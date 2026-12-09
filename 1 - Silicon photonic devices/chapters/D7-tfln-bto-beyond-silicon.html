@@ -1,0 +1,923 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>D7 · Beyond silicon: TFLN, BTO, EAMs and polymers</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/chapters.js"></script>
+<script src="../assets/plot.js"></script>
+<script src="../assets/course.js"></script>
+</head>
+<body data-chapter="D7">
+<main>
+
+<div class="bg">
+  <dl>
+    <dt>Pockels effect</dt><dd>Index change linear in the field, $\Delta n = \tfrac12 n^3 r E$, with no added loss; silicon has none. <a data-ch-link="D1"></a></dd>
+    <dt>$V_\pi L$</dt><dd>Voltage × length for a π phase shift: the efficiency of a phase shifter. Silicon pn junction: 0.5–3 V·cm. <a data-ch-link="D2"></a></dd>
+    <dt>Push-pull MZM</dt><dd>Mach–Zehnder modulator with opposite phase shifts in its two arms; $V_\pi$ swings the output from on to off. <a data-ch-link="D3"></a></dd>
+    <dt>Travelling-wave electrode</dt><dd>The radio-frequency (RF) drive runs along the modulator as a wave; RF loss and velocity mismatch set the bandwidth. <a data-ch-link="D4"></a></dd>
+    <dt>Band-edge absorption</dt><dd>A field moves the absorption edge by about 10 meV (Franz–Keldysh, quantum-confined Stark effect). <a data-ch-link="D1"></a></dd>
+  </dl>
+</div>
+
+<div class="bigpic">
+<figure class="fig" style="border:0;padding:0;margin:0">
+<svg class="sch" viewBox="0 0 720 282" role="img" aria-label="Bar chart on a logarithmic length axis from 10 micrometres to 10 centimetres: the active length each modulator platform needs for a half-wave voltage of 2 volts, with the optical loss of that length. Plasmonic slot 25 micrometres, electro-absorption about 100 micrometres, silicon-organic slot 0.2 millimetres, silicon pn junction 2.3 millimetres, indium phosphide 3 millimetres, barium titanate on silicon nitride with one arm driven 3.1 millimetres, thin-film lithium niobate 11.5 millimetres.">
+  <text x="60" y="22" class="t">Active length for V<tspan dy="4" font-size="10">π</tspan><tspan dy="-4"> = 2 V, and the optical loss of that length</tspan></text>
+  <!-- bars: x = 60 + 150·log10(L / 10 µm) -->
+  <rect class="m-org" x="60" y="38" width="60" height="14"/>
+  <text x="130" y="50">plasmonic–organic slot (POH) · 25 µm · ≥ 10 dB</text>
+  <rect class="m-ge" x="60" y="64" width="150" height="14"/>
+  <text x="220" y="76">electro-absorption (GeSi, InP) · ≈ 0.1 mm · no V<tspan dy="4" font-size="10">π</tspan><tspan dy="-4">: loss is the signal</tspan></text>
+  <rect class="m-org" x="60" y="90" width="197" height="14"/>
+  <text x="267" y="102">silicon–organic slot (SOH) · 0.2 mm · 0.5 dB</text>
+  <rect class="m-si" x="60" y="116" width="354" height="14"/>
+  <text x="424" y="128">silicon pn junction · 2.3 mm · 2.9 dB</text>
+  <rect class="m-iiiv" x="60" y="142" width="372" height="14"/>
+  <text x="442" y="154">InP MZM · 3.0 mm · 0.45 dB</text>
+  <rect class="m-bto" x="60" y="168" width="374" height="14"/>
+  <text x="444" y="180">BTO on SiN, one arm · 3.1 mm · 0.16 dB</text>
+  <rect class="m-ln" x="60" y="194" width="459" height="14"/>
+  <text x="529" y="206">TFLN · 11.5 mm · 0.35 dB</text>
+  <!-- log axis -->
+  <line x1="60" y1="228" x2="676" y2="228"/>
+  <path d="M60 222 V234 M210 222 V234 M360 222 V234 M510 222 V234 M660 222 V234"/>
+  <text x="60" y="250" class="mid s">10 µm</text><text x="210" y="250" class="mid s">100 µm</text><text x="360" y="250" class="mid s">1 mm</text><text x="510" y="250" class="mid s">1 cm</text><text x="660" y="250" class="mid s">10 cm</text>
+  <text x="360" y="274" class="mid m">length = V<tspan dy="3" font-size="9">π</tspan><tspan dy="-3">L / 2 V · loss = (α·V</tspan><tspan dy="3" font-size="9">π</tspan><tspan dy="-3">L) / 2 V · measured values, sources in the first table below</tspan></text>
+</svg>
+<div class="key-row"><span><i class="sw m-ln"></i>thin-film LiNbO₃ (TFLN)</span><span><i class="sw m-bto"></i>BaTiO₃ (BTO)</span><span><i class="sw m-org"></i>electro-optic (EO) polymer</span><span><i class="sw m-si"></i>Si</span><span><i class="sw m-iiiv"></i>indium phosphide (InP)</span><span><i class="sw m-ge"></i>germanium (Ge) / GeSi</span></div>
+<figcaption><b>Plotted:</b> the active length each modulator platform needs for $V_\pi = 2$ V, as one bar per platform on a log length axis (10 µm to 10 cm), each bar labelled with its length and the optical loss of that length (length $= V_\pi L / 2$ V); measured values, sources in the first table below. Three decades of length for the same drive voltage; each platform pays for its place with loss, bandwidth, stability or manufacturability.</figcaption>
+</figure>
+<ul class="take">
+  <li><b>Pockels: phase without loss</b>$V_\pi L = \lambda g/(n^3 r\,\Gamma)$. No carriers, so no junction $RC$: only the electrode limits speed.</li>
+  <li><b>Squeeze the field</b>A 100 nm slot filled with a polymer cuts $V_\pi L$ fifty-fold below TFLN; a metal slot cuts length to µm and pays in dB.</li>
+  <li><b>Or absorb</b>An electro-absorption modulator (EAM) is 0.1 mm long with no interferometer, but sits tens of nm from a band edge that moves with temperature.</li>
+</ul>
+</div>
+
+<section class="sec" id="why">
+<h2>Why look beyond the pn junction</h2>
+<p class="lead">The silicon junction is weak and its phase comes with loss and with an $RC$ (<a data-ch-link="D2"></a>). One product says how much loss a platform charges per volt saved.</p>
+
+<div class="eq key" data-label="Loss–efficiency product" data-src="Kieninger et al., Opt. Express 28, 24693 (2020), §1: the product aUπL · same form as D2" data-cite="3">
+$$ \mathrm{IL}_{\mathrm{ps}}\,[\mathrm{dB}] = \alpha L = \frac{\alpha V_\pi L}{V_\pi}, \qquad L = \frac{V_\pi L}{V_\pi} $$
+<div class="where">$\mathrm{IL}_{\mathrm{ps}}$ optical loss of the phase shifter · $\alpha$ its propagation loss (dB/cm) · $V_\pi L$ efficiency (V·cm) · $V_\pi$ the half-wave voltage you design for · $L$ active length · $\alpha V_\pi L$ in V·dB: the loss at $V_\pi = 1$ V</div>
+</div>
+
+<p>The loss of a phase shifter is its propagation loss times its length, and the length is the efficiency divided by the half-wave voltage chosen. The product $\alpha V_\pi L$ therefore fixes the loss at any given $V_\pi$, whatever the length turns out to be.</p>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Platform (push-pull MZM unless noted)</th><th class="num">$V_\pi L$ (V·cm)</th><th class="num">$\alpha$ (dB/cm)</th><th class="num">$\alpha V_\pi L$ (V·dB)</th><th>Reported in</th></tr></thead>
+<tbody>
+<tr><td>Silicon pn junction (U-shaped, O-band)</td><td class="num">0.46</td><td class="num">12.6 *</td><td class="num">5.8</td><td>Yong 2017 (OFC Tu2H.2), as quoted by Kieninger 2020 <a class="cite" href="#src-3">[3]</a></td></tr>
+<tr><td>Indium phosphide (InP) MZM</td><td class="num">0.6</td><td class="num">1.5 *</td><td class="num">0.9</td><td>Ogiso 2019, as quoted by Kieninger 2020 <a class="cite" href="#src-3">[3]</a></td></tr>
+<tr><td>Thin-film LiNbO₃ (TFLN)</td><td class="num">2.2–2.8</td><td class="num">≈ 0.3</td><td class="num">0.5–0.8</td><td>Wang 2018 <a class="cite" href="#src-2">[2]</a>; Zhu 2021 Table <a class="cite" href="#src-1">[1]</a> 3</td></tr>
+<tr><td>BaTiO₃ (BTO) under silicon nitride (SiN), one arm driven</td><td class="num">0.62</td><td class="num">0.53</td><td class="num">0.33</td><td>PsiQuantum 2025 (300 mm wafers)</td></tr>
+<tr><td>Silicon–organic hybrid (SOH)</td><td class="num">0.041</td><td class="num">25</td><td class="num">1.0</td><td>Kieninger 2020 <a class="cite" href="#src-3">[3]</a></td></tr>
+<tr><td>Plasmonic–organic hybrid (POH)</td><td class="num">0.005</td><td class="num">≥ 4000 *</td><td class="num">&gt; 20</td><td>Heni 2017, as quoted by Kieninger 2020 <a class="cite" href="#src-3">[3]</a></td></tr>
+</tbody></table></div>
+<p><span class="asof">* implied: the source quotes $V_\pi L$ and the product, so $\alpha$ is their ratio.</span></p>
+
+<div class="demo" id="demo-platform"></div>
+<script>
+/* plotLabels(ctx, series, list, avoid): write numbers onto a plot (call it from draw(ctx)). Each label goes next to
+   its point, at the first spot where it crosses no curve, no other label and stays inside the plot box.
+   list item: { at: [x, y] or [[x, y], ...] (tried in turn), text ('\n' = new line), color: 1..8 | css,
+                dot: true (draw the point), dirs: 'ne nw se sw e w n s' (order tried) }
+   avoid: [{ v: x }, { h: y }, { seg: [x1, y1, x2, y2] }] lines the labels must not cross besides the curves. */
+/* markAvoid(ctx, [xmin, xmax], [ymin, ymax], logx, logy): the outline of every text a mark has written on the plot, as
+   avoid lines for plotLabels (call it in draw(ctx), before plotLabels), so the numbers never sit on those texts. */
+window.markAvoid = window.markAvoid || function (ctx, X, Y, lx, ly) {
+  var B = ctx.box, out = [], inv = function (f, a, lg) { return lg ? Math.pow(10, Math.log10(a[0]) + f * (Math.log10(a[1]) - Math.log10(a[0]))) : a[0] + f * (a[1] - a[0]); };
+  var fx = function (p) { return inv((p - B.x) / B.w, X, lx); }, fy = function (p) { return inv(1 - (p - B.y) / B.h, Y, ly); };
+  [].forEach.call(ctx.svg.querySelectorAll('text.mark-text'), function (t) {
+    var b = t.getBBox(), x1 = fx(b.x - 2), x2 = fx(b.x + b.width + 2), y1 = fy(b.y - 1), y2 = fy(b.y + b.height + 1);
+    out.push({ seg: [x1, y1, x2, y1] }, { seg: [x1, y2, x2, y2] }, { seg: [x1, y1, x1, y2] }, { seg: [x2, y1, x2, y2] });
+  });
+  return out;
+};
+window.plotLabels = window.plotLabels || function (ctx, series, list, avoid) {
+  var B = ctx.box, segs = [], used = [];
+  function px(p) { return [ctx.sx(p[0]), ctx.sy(p[1])]; }
+  (series || []).forEach(function (s) {
+    if (!s || !s.pts || s.line === false) return; var q = null;
+    s.pts.forEach(function (p) { var P = p ? px(p) : null; if (!P || !isFinite(P[0]) || !isFinite(P[1])) { q = null; return; } if (q) segs.push([q[0], q[1], P[0], P[1]]); q = P; });
+  });
+  (avoid || []).forEach(function (a) {
+    if (a.v != null) segs.push([ctx.sx(a.v), B.y, ctx.sx(a.v), B.y + B.h]);
+    if (a.h != null) segs.push([B.x, ctx.sy(a.h), B.x + B.w, ctx.sy(a.h)]);
+    if (a.seg) { var p1 = px([a.seg[0], a.seg[1]]), p2 = px([a.seg[2], a.seg[3]]); segs.push([p1[0], p1[1], p2[0], p2[1]]); }
+  });
+  function cross(r, s) {                    // does segment s touch rectangle r (Liang-Barsky)
+    var x0 = s[0], y0 = s[1], dx = s[2] - x0, dy = s[3] - y0, t0 = 0, t1 = 1, P = [-dx, dx, -dy, dy], Q = [x0 - r.l, r.r - x0, y0 - r.t, r.b - y0];
+    for (var i = 0; i < 4; i++) {
+      if (P[i] === 0) { if (Q[i] < 0) return false; continue; }
+      var t = Q[i] / P[i];
+      if (P[i] < 0) { if (t > t1) return false; if (t > t0) t0 = t; } else { if (t < t0) return false; if (t < t1) t1 = t; }
+    }
+    return true;
+  }
+  function cost(r) {
+    var n = 0;
+    if (r.l < B.x + 2 || r.r > B.x + B.w - 2 || r.t < B.y + 1 || r.b > B.y + B.h - 1) n += 1000;
+    segs.forEach(function (s) { if (cross(r, s)) n++; });
+    used.forEach(function (u) { if (r.l < u.r && r.r > u.l && r.t < u.b && r.b > u.t) n += 100; });
+    return n;
+  }
+  (list || []).forEach(function (L) { if (L && L.dot && typeof L.at[0] === 'number') { var A = px(L.at); used.push({ l: A[0] - 6, r: A[0] + 6, t: A[1] - 6, b: A[1] + 6 }); } });
+  function col(c) { return c == null ? null : typeof c === 'string' ? c : 'var(--s' + c + ')'; }
+  (list || []).forEach(function (L) {
+    if (!L) return;
+    var ats = typeof L.at[0] === 'number' ? [L.at] : L.at, lines = String(L.text).split('\n'), lh = 16;
+    var t = ctx.S('text', { class: 'mark-text' }, ctx.svg), w = 0; t.style.fontWeight = 600;   // bold before measuring, so the width is right
+    var spans = lines.map(function (s) { var e = ctx.S('tspan', {}, t); e.textContent = s; return e; });
+    spans.forEach(function (e, i) { var x = 0; try { x = e.getComputedTextLength(); } catch (er) { } w = Math.max(w, x || 6.6 * lines[i].length); });
+    var h = lh * lines.length - 2, best = null, dirs = (L.dirs || 'ne nw se sw e w n s').split(' '), gaps = L.gaps || [6, 12, 20, 32, 48, 70, 95, 125];
+    for (var gi = 0; gi < gaps.length && !(best && best.n === 0); gi++) for (var ai = 0; ai < ats.length && !(best && best.n === 0); ai++) {
+      var A = px(ats[ai]); if (!isFinite(A[0]) || !isFinite(A[1])) continue;
+      for (var di = 0; di < dirs.length; di++) {
+        var d = dirs[di], g = gaps[gi], x, y;
+        x = /e/.test(d) ? A[0] + g : /w/.test(d) ? A[0] - g - w : A[0] - w / 2;
+        y = /^n/.test(d) ? A[1] - g - h : /^s/.test(d) ? A[1] + g : A[1] - h / 2;
+        var r = { l: x - 2, r: x + w + 2, t: y - 1, b: y + h + 1 }, n = cost(r);
+        if (!best || n < best.n) best = { n: n, x: x, y: y, r: r, A: A, g: g };
+        if (n === 0) break;
+      }
+    }
+    if (best && best.n > 0) {    // nothing free near the point: the nearest free spot in the whole box
+      var A0 = best.A, bd = Infinity;
+      for (var yy = B.y + 2; yy + h < B.y + B.h - 2; yy += 5) for (var xx = B.x + 3; xx + w < B.x + B.w - 3; xx += 6) {
+        var rr = { l: xx - 2, r: xx + w + 2, t: yy - 1, b: yy + h + 1 }, ex = Math.max(rr.l - A0[0], 0, A0[0] - rr.r), ey = Math.max(rr.t - A0[1], 0, A0[1] - rr.b), dd = ex * ex + ey * ey;
+        if (dd < bd && cost(rr) === 0) { bd = dd; best = { n: 0, x: xx, y: yy, r: rr, A: A0, g: 99 }; }
+      }
+    }
+    if (!best) { t.remove(); return; }
+    spans.forEach(function (e, i) { e.setAttribute('x', best.x); e.setAttribute('y', best.y + 10 + i * lh); });
+    if (L.color != null) t.style.fill = col(L.color);
+    used.push(best.r);
+    if (best.g >= 32 && L.leader !== false) {     // far from its point: a thin leader line to it
+      var r = best.r, cx = Math.max(r.l, Math.min(r.r, best.A[0])), cy = Math.max(r.t, Math.min(r.b, best.A[1]));
+      ctx.S('line', { x1: best.A[0], y1: best.A[1], x2: cx, y2: cy, stroke: col(L.color) || 'var(--ink-3)', 'stroke-width': 0.9, opacity: 0.7 }, ctx.svg);
+    }
+    if (L.dot) { ctx.S('circle', { cx: best.A[0], cy: best.A[1], r: 4.5, fill: col(L.color) || 'var(--ink)', stroke: 'var(--surface)', 'stroke-width': 2 }, ctx.svg); }
+  });
+};
+
+(function () {
+  var P = [['Si pn junction', 0.46, 12.6, 1, '5.8', 'Si pn'], ['InP MZM', 0.6, 1.5, 4, '0.9', 'InP'], ['TFLN', 2.3, 0.3, 3, '0.69', 'TFLN'], ['BTO (one arm)', 0.62, 0.53, 5, '0.33', 'BTO'], ['SOH', 0.041, 25, 6, '1.0', 'SOH'], ['POH', 0.005, 4000, 2, '≥ 20', 'POH']];
+  Course.demo('#demo-platform', {
+    title: 'Platform chart — pick the half-wave voltage, read the length and the loss',
+    plots: 2,
+    controls: [
+      { key: 'vpi', label: 'Design half-wave voltage Vπ', min: 0.5, max: 6, value: 2, log: true, fmt: function (v) { return v.toFixed(2); }, unit: 'V' }
+    ],
+    render: function (v, ui) {
+      var M = Course.math, xs = M.logspace(0.002, 5, 40), vs = M.logspace(0.4, 8, 50);
+      var s0 = [{ name: '1 dB at your Vπ', color: 7, dash: true, pts: xs.map(function (x) { return [x, v.vpi / x]; }) }];
+      var vdb = function (p) { return p[4] + ' V·dB'; };
+      ui.plot(0, {
+        title: 'Efficiency against propagation loss: α·VπL of each platform', h: 400,
+        x: { label: 'VπL (V·cm)', log: true, min: 0.002, max: 5 }, y: { label: 'Phase-shifter loss α (dB/cm)', log: true, min: 0.1, max: 10000 },
+        series: s0,
+        marks: [{ text: 'below the line: under 1 dB at Vπ = ' + v.vpi.toFixed(2) + ' V', at: [0.0024, 0.16] }],
+        draw: function (ctx) { plotLabels(ctx, s0, P.map(function (p) { return { at: [p[1], p[2]], dot: true, color: p[3], text: p[0] + ': ' + vdb(p), dirs: p[3] === 3 ? 'nw w sw n' : 'ne e se nw w sw n s' }; }), [{ seg: [0.0024, 0.2, 0.3, 0.2] }]); }
+      });
+      var s1 = P.map(function (p) { return { name: p[0], color: p[3], pts: vs.map(function (x) { return [x, p[1] * p[2] / x]; }) }; });
+      var lab1 = P.map(function (p) {
+        var L = p[1] / v.vpi * 10, il = p[1] * p[2] / v.vpi;                    // mm, dB
+        return { at: [v.vpi, il], dot: true, color: p[3], dirs: 'e w ne nw se sw', text: p[5] + ': ' + (L >= 1 ? L.toFixed(1) + ' mm' : (L * 1000).toFixed(0) + ' µm') + ', ' + (il >= 10 ? il.toFixed(0) : (il + 1e-9).toFixed(2)) + ' dB' };
+      });
+      ui.plot(1, {
+        title: 'Length and loss of the phase shifter at your Vπ', h: 400,
+        x: { label: 'Design Vπ (V)', log: true, min: 0.4, max: 8 }, y: { label: 'Phase-shifter loss (dB)', log: true, min: 0.03, max: 60 },
+        series: s1,
+        marks: [{ v: v.vpi, label: 'Vπ = ' + v.vpi.toFixed(2) + ' V' }],
+        draw: function (ctx) { plotLabels(ctx, s1, lab1, [{ v: v.vpi }]); }
+      });
+      ui.note('Model: L = VπL / Vπ, loss = α·L, measured pairs of the table above (TFLN 2.3 V·cm, 0.3 dB/cm). Left: each platform labelled with its product α·VπL, the loss at Vπ = 1 V (the lateral junction design point of D2: 27.6 V·dB for one arm, 13.8 V·dB in push-pull). Right: each dot gives the length and the loss at the chosen Vπ. BTO as reported, one arm driven; push-pull would halve its VπL. POH loss is a lower bound. Splitters, couplers and speed are not included.');
+    }
+  });
+})();
+</script>
+
+</section>
+
+<section class="sec" id="pockels">
+<h2>The Pockels modulator design equation</h2>
+<p class="lead">Put the Pockels index change of <a data-ch-link="D1"></a> into $\Delta\phi = 2\pi\,\Delta\neff L/\lambda$ and ask for π.</p>
+
+<div class="eq key" data-label="Half-wave voltage–length product of a Pockels phase shifter" data-src="Derived from Δn = ½n³rE (Coldren App. 16, Eq. A16.11) with E = V/g and Δφ = π" data-cite="6">
+$$ \Delta\neff = \Gamma\,\frac{n^3 r}{2}\,\frac{V}{g} \quad\Longrightarrow\quad V_\pi L = \frac{\lambda\,g}{n^3\,r\,\Gamma} \;\;\text{(one arm)}, \qquad V_\pi L = \frac{\lambda\,g}{2\,n^3\,r\,\Gamma} \;\;\text{(push-pull)} $$
+<div class="where">$\Delta\neff$ index change at drive voltage $V$ · $\lambda$ vacuum wavelength · $g$ electrode gap · $n$ index of the electro-optic material · $r$ the Pockels coefficient the field direction uses ($r_{33}$ in LiNbO₃) · $\Gamma \le 1$ electro-optic overlap, defined next</div>
+</div>
+<p>Setting the phase shift to $\pi$ gives a voltage inversely proportional to length, so the product $V_\pi L$ is the figure of merit: a smaller gap $g$ or a larger $n^3 r$ lowers it. The expression assumes a field of exactly $V/g$ seen by all of the light; the overlap $\Gamma$ corrects for both assumptions.</p>
+<p>Where (D7.2) comes from: following Coldren, Corzine &amp; Mašanović Appendix 16, Eq. (A16.11) <a class="cite" href="#src-6">[6]</a>, as derived in <a data-ch-link="D1"></a> (D1.4), the field across the gap changes the index; the phase of (D1.1) then sets the length for π.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ E = \frac{V}{g} $$</div><div class="dw">ideal drive field: the voltage $V$ dropped uniformly across the electrode gap $g$</div></div>
+<div class="dl"><div class="dm">$$ \Delta n = \frac{n^3}{2}\,r\,E = \frac{n^3 r}{2}\,\frac{V}{g} $$</div><div class="dw">Pockels index change of the material, (D1.4)</div></div>
+<div class="dl"><div class="dm">$$ \Delta\neff = \Gamma\,\frac{n^3 r}{2}\,\frac{V}{g} $$</div><div class="dw">the mode sees only part of that change: $\Gamma$ (D7.3) counts the light inside the electro-optic material and the real field there against $V/g$</div></div>
+<div class="dl"><div class="dm">$$ \Delta\phi = \frac{2\pi}{\lambda}\,\Delta\neff\,L = \frac{\pi\,\Gamma\,n^3 r\,V L}{\lambda\,g} $$</div><div class="dw">phase over the length $L$, (D1.1)</div></div>
+<div class="dl"><div class="dm">$$ \pi = \frac{\pi\,\Gamma\,n^3 r\,V_\pi L}{\lambda\,g} \;\Longrightarrow\; V_\pi L = \frac{\lambda\,g}{n^3\,r\,\Gamma} $$</div><div class="dw">set $\Delta\phi = \pi$ at $V = V_\pi$: one arm driven, equation (D7.2)</div></div>
+<div class="dl"><div class="dm">$$ \Delta\phi_1 - \Delta\phi_2 = \frac{2\pi}{\lambda}\,\big(2\,\Delta\neff\big)\,L = \pi \;\Longrightarrow\; V_\pi L = \frac{\lambda\,g}{2\,n^3\,r\,\Gamma} $$</div><div class="dw">push-pull: the two arms see opposite fields, $\pm\Delta\neff$, so the phase difference between them doubles and $V_\pi L$ halves: equation (D7.2)</div></div>
+</div>
+
+<div class="eq" data-label="Electro-optic overlap" data-src="Definition that makes the design equation exact; computed with a mode solver (Zhu et al., Adv. Opt. Photon. 13, 242 (2021), §3.2.2)" data-cite="1">
+$$ \Gamma = \frac{g}{V}\;\frac{\displaystyle\iint_{\mathrm{EO}} E_{\mathrm{RF}}(x,y)\,|E_{\mathrm{opt}}(x,y)|^2\,\dd x\,\dd y}{\displaystyle\iint |E_{\mathrm{opt}}(x,y)|^2\,\dd x\,\dd y} $$
+<div class="where">$E_{\mathrm{RF}}$ drive field along the active crystal axis · $E_{\mathrm{opt}}$ optical mode field · $x, y$ cross-section coordinates · numerator: over the electro-optic material only · $\Gamma$ counts both the light in the material and the share of $V/g$ that reaches it</div>
+</div>
+
+<p>$\Gamma$ is the drive field averaged over the optical intensity, counted only inside the electro-optic material and measured against $V/g$. The figure shows the two reasons it falls below one.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 300" role="img" aria-label="Sketch of one arm of a thin-film lithium niobate modulator: two electrodes a gap g apart on a lithium niobate slab with a ridge in the middle carrying the optical mode. Below, the drive field across the gap: high in the low-permittivity cladding beside the ridge, low inside the high-permittivity lithium niobate, with the naive value V over g in between.">
+  <!-- cross-section of one arm -->
+  <text x="240" y="30" class="mid t">One arm, voltage V across gap g</text>
+  <line class="dim" x1="120" y1="64" x2="360" y2="64" marker-start="url(#arr-mute)" marker-end="url(#arr-mute)"/>
+  <text x="240" y="56" class="mid s">g</text>
+  <rect class="m-ox" x="40" y="150" width="400" height="30"/>
+  <rect class="m-ln" x="40" y="134" width="400" height="16"/>
+  <polygon class="m-ln" points="196,134 204,92 276,92 284,134"/>
+  <rect class="m-metal" x="40" y="100" width="80" height="34"/>
+  <rect class="m-metal" x="360" y="100" width="80" height="34"/>
+  <text x="80" y="122" class="mid">G</text><text x="400" y="122" class="mid">S</text>
+  <ellipse class="glow" cx="240" cy="118" rx="30" ry="18"/>
+  <line class="elec" x1="356" y1="110" x2="124" y2="110" marker-end="url(#arr-elec)"/>
+  <text x="158" y="88" class="mid s">cladding</text>
+  <text x="322" y="88" class="mid s">cladding</text>
+  <text x="40" y="198" class="s m">slab on buried oxide</text>
+  <!-- field profile across the gap -->
+  <line x1="120" y1="282" x2="372" y2="282" marker-end="url(#arr)"/>
+  <line x1="120" y1="282" x2="120" y2="214" marker-end="url(#arr)"/>
+  <text x="112" y="226" class="end s">|E|</text>
+  <path class="dim" d="M196 186 V282 M284 186 V282"/>
+  <path class="elec thick" d="M120 230 H196 V274 H284 V230 H360"/>
+  <line class="dash mute" x1="120" y1="250" x2="360" y2="250"/>
+  <text x="378" y="234" class="s elec">beside the ridge (ε ≈ 3.9)</text>
+  <text x="378" y="254" class="s">V/g, the naive field</text>
+  <text x="378" y="276" class="s elec">inside LiNbO₃ (ε ≈ 28)</text>
+  <!-- right column -->
+  <text x="520" y="114" class="t">Γ loses twice</text>
+  <text x="520" y="138" class="s">① only part of the mode</text>
+  <text x="520" y="154" class="s">    is in the LiNbO₃</text>
+  <text x="520" y="178" class="s">② the field in the LiNbO₃</text>
+  <text x="520" y="194" class="s">    is below V/g</text>
+  <text x="520" y="218" class="s elec">TFLN: Γ ≈ 0.5–0.6 per arm</text>
+  <text x="690" y="30" class="s m end">sketch, not to scale</text>
+</svg>
+<div class="key-row"><span><i class="sw m-ln"></i>LiNbO₃</span><span><i class="sw m-ox"></i>SiO₂</span><span><i class="sw m-metal"></i>metal</span><span><i class="sw c-opt" style="opacity:.35"></i>optical mode</span><span><i class="sw c-elec"></i>drive field |E|</span></div>
+<figcaption><b>Drawn:</b> one arm of a TFLN modulator: top, G and S electrodes a gap $g$ apart on the LiNbO₃ slab, with the ridge carrying the optical mode and cladding beside it; below, a sketch (not to scale) of the drive field $|E|$ across the gap, high beside the ridge ($\varepsilon \approx 3.9$), below the naive $V/g$ inside the LiNbO₃ ($\varepsilon \approx 28$); ① and ② mark the two losses in $\Gamma$. Why $\Gamma \lt 1$: the electrodes see a series stack of low-permittivity cladding and high-permittivity crystal, so most of $V$ drops beside the ridge rather than across the light.</figcaption>
+</figure>
+
+<div class="ex" data-title="Thin-film lithium niobate: ideal against measured">
+<p>$\lambda = 1550\un{nm}$, $g = 5\um$, $n_e = 2.13$, $r_{33} = 30.9\un{pm/V}$ (LiNbO₃ at 1550 nm, Zhu et al. <a class="cite" href="#src-1">[1]</a>, Table 1), $\Gamma = 1$ (an ideal overlap), in the one-arm form of (D7.2):</p>
+$$ V_\pi L = \frac{\lambda\,g}{n^3\,r\,\Gamma} = \frac{1.55\e{-6} \times 5\e{-6}}{(2.13)^3 \times 30.9\e{-12}} = 0.0260\un{V\,m} = 2.6\un{V\,cm} \;\;\text{(one arm)} $$
+<p>The best measured push-pull MZMs give 2.2 V·cm, which is 4.4 V·cm per arm (one-arm $V_\pi L$ is twice the push-pull one, (D7.2)), so, since $V_\pi L \propto 1/\Gamma$, $\Gamma = (V_\pi L)_{\Gamma=1}/(V_\pi L)_{\mathrm{meas}} = 2.6/4.4 \approx 0.6$.</p>
+</div>
+
+<div class="trap"><p><b>The field in the crystal is not $V/g$.</b> RF permittivity is 28 along the LiNbO₃ axis against 3.9 in the oxide beside it, so the voltage drops mostly across the oxide. The ideal one-arm 2.6 V·cm matches the measured push-pull 2.2–2.8 V·cm only because $\Gamma \approx 0.5$–$0.6$ cancels the factor of two.</p></div>
+</section>
+
+<section class="sec" id="tfln">
+<h2>Thin-film lithium niobate</h2>
+<p class="lead">A sub-micron LiNbO₃ film bonded on oxide and etched into a ridge confines light tightly enough for a 5 µm electrode gap, against tens of µm in the bulk devices it replaces.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 368" role="img" aria-label="Cross-section of an X-cut thin-film lithium niobate Mach–Zehnder modulator: two etched ridges in a lithium niobate film on buried oxide on a silicon handle, with ground, signal and ground electrodes on the slab. The RF field runs from the signal electrode to each ground, through the two ridges in opposite directions along the crystal Z axis.">
+  <!-- crystal axis -->
+  <line x1="40" y1="26" x2="100" y2="26" marker-end="url(#arr)"/>
+  <text x="110" y="30">Z: the crystal axis that carries r<tspan dy="4" font-size="10">33</tspan></text>
+  <text x="40" y="52" class="s">X-cut film: Z lies in the plane, along the RF field</text>
+  <text x="680" y="30" class="end elec">RF field: S → G on both sides</text>
+  <text x="680" y="52" class="s end">opposite along Z in the two arms = push-pull</text>
+  <!-- stack -->
+  <rect class="m-sub" x="40" y="290" width="640" height="36"/>
+  <rect class="m-ox" x="40" y="222" width="640" height="68"/>
+  <rect class="m-ln" x="40" y="200" width="640" height="22"/>
+  <polygon class="m-ln" points="229,200 237,160 293,160 301,200"/>
+  <polygon class="m-ln" points="419,200 427,160 483,160 491,200"/>
+  <!-- electrodes -->
+  <rect class="m-metal" x="60" y="152" width="150" height="48"/>
+  <rect class="m-metal" x="320" y="152" width="80" height="48"/>
+  <rect class="m-metal" x="510" y="152" width="150" height="48"/>
+  <text x="135" y="181" class="mid">G</text><text x="360" y="181" class="mid">S</text><text x="585" y="181" class="mid">G</text>
+  <!-- optical modes -->
+  <ellipse class="glow" cx="265" cy="188" rx="32" ry="20"/>
+  <ellipse class="glow" cx="455" cy="188" rx="32" ry="20"/>
+  <!-- RF field through the ridges and the slab -->
+  <line class="elec" x1="316" y1="180" x2="216" y2="180" marker-end="url(#arr-elec)"/>
+  <line class="elec" x1="404" y1="180" x2="504" y2="180" marker-end="url(#arr-elec)"/>
+  <line class="elec thin" x1="316" y1="211" x2="216" y2="211" marker-end="url(#arr-elec)"/>
+  <line class="elec thin" x1="404" y1="211" x2="504" y2="211" marker-end="url(#arr-elec)"/>
+  <text x="265" y="96" class="mid elec">E along −Z</text>
+  <text x="455" y="96" class="mid elec">E along +Z</text>
+  <!-- dimensions -->
+  <line class="dim" x1="212" y1="140" x2="318" y2="140" marker-start="url(#arr-mute)" marker-end="url(#arr-mute)"/>
+  <text x="265" y="128" class="mid s">gap g ≈ 5 µm</text>
+  <line class="dim" x1="425" y1="140" x2="485" y2="140" marker-start="url(#arr-mute)" marker-end="url(#arr-mute)"/>
+  <text x="455" y="128" class="mid s">ridge ≈ 1–2 µm wide</text>
+  <!-- layer notes -->
+  <text x="672" y="215" class="s end">LiNbO₃ slab</text>
+  <text x="360" y="260" class="mid s">buried oxide: its thickness tunes the RF index</text>
+  <text x="360" y="313" class="mid s">silicon (or quartz) handle</text>
+  <text x="360" y="352" class="mid m">sub-micron film, etched part-way so a slab remains · light travels into the page · electrodes 5–20 mm long</text>
+</svg>
+<div class="key-row"><span><i class="sw m-ln"></i>LiNbO₃</span><span><i class="sw m-ox"></i>SiO₂</span><span><i class="sw m-metal"></i>metal</span><span><i class="sw m-sub"></i>handle</span><span><i class="sw c-opt" style="opacity:.35"></i>optical mode</span><span><i class="sw c-elec"></i>RF field</span></div>
+<figcaption><b>Drawn:</b> cross-section of the modulator, light travelling into the page: two etched LiNbO₃ ridges on a slab over buried oxide and a silicon (or quartz) handle, G, S, G electrodes on the slab, and arrows for the RF field from S to each G, along $-Z$ in one arm and $+Z$ in the other. X-cut TFLN Mach–Zehnder modulator: one ground–signal–ground (GSG) coplanar line drives both arms in opposite directions, with no junction and no doping.</figcaption>
+</figure>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Quantity</th><th class="num">Bulk-like LiNbO₃ value</th><th>What it does to the modulator</th></tr></thead>
+<tbody>
+<tr><td>$r_{33}$ · $n_e$ (1550 nm)</td><td class="num">30.9 pm/V · 2.13</td><td>$n^3 r \approx 300$ pm/V: modest, so devices are 5–20 mm long</td></tr>
+<tr><td>RF permittivity $\varepsilon_{33}$ · $\varepsilon_{11}$</td><td class="num">27.9 · 44</td><td>Bulk: RF far slower than light. Thin film: little RF field in the LiNbO₃, so the oxide thickness sets the RF index</td></tr>
+<tr><td>Ridge propagation loss</td><td class="num" style="white-space:nowrap">typically &lt; 0.3 dB/cm</td><td>A 2 cm phase shifter costs about half a dB</td></tr>
+<tr><td>Coplanar-line RF loss $a_0$</td><td class="num" style="white-space:nowrap">0.7–1.1 dB cm⁻¹ GHz⁻½</td><td>The bandwidth limit; 0.26 with a segmented (capacitively loaded) electrode</td></tr>
+</tbody></table></div>
+
+<h3>Bandwidth: the electrode is the whole story</h3>
+<p class="lead">With no junction, the $m(f)$ of <a data-ch-link="D4"></a> loses its $RC$ factor. Velocity matching is nearly free ($n_\mu \approx \ng \approx 2.3$), so metal loss decides.</p>
+
+<div class="eq" data-label="Travelling-wave response without a junction" data-src="Loss and walk-off factor of the D4 response · matched-impedance limit of Zhu et al. (2021) Eq. (2)" data-cite="1">
+$$ m(f) = \left|\frac{1-e^{-u}}{u}\right|, \qquad u = \left(\frac{a_0\sqrt f}{8.686} + j\,\frac{2\pi f\,(n_\mu - \ng)}{c}\right) L $$
+<div class="where">$m$ phase modulation relative to DC · $f$ frequency (in GHz inside $a_0\sqrt f$, in Hz in the phase term) · $a_0$ electrode loss in dB/cm at 1 GHz (skin effect, so $\propto\sqrt f$) · $n_\mu$ RF index · $\ng$ optical group index · $L$ electrode length (cm in the loss term) · $c$ speed of light</div>
+</div>
+<p>The real part of $u$ is the RF attenuation over the electrode and the imaginary part is the phase slip between the RF wave and the light. With the indices matched only the attenuation is left, and the response is 3 dB down when the electrode loss reaches 6.4 dB.</p>
+
+<div class="eq key" data-label="Loss-limited bandwidth and the voltage–bandwidth trade" data-src="Derived from the 6.4 dB rule (D4; Zhu et al. 2021, §3.2.2) with electrode loss a₀√f and Vπ = VπL / L" data-cite="1">
+$$ a_0\sqrt{f_{3\mathrm{dB}}}\;L = 6.4\un{dB} \quad\Longrightarrow\quad f_{3\mathrm{dB}} = \left(\frac{6.4}{a_0 L}\right)^{2} = \left(\frac{6.4\,V_\pi}{a_0\,V_\pi L}\right)^{2} $$
+<div class="where">$f_{3\mathrm{dB}}$ electro-optic 3 dB bandwidth in GHz (velocity- and impedance-matched) · $a_0 L$ in dB at 1 GHz · halving the length quadruples the bandwidth and doubles $V_\pi$</div>
+</div>
+
+<p>Because skin-effect loss grows as $\sqrt f$, the bandwidth goes as the inverse square of $a_0 L$. Length is also what sets $V_\pi$, so at a fixed $V_\pi L$ the only way to gain bandwidth without paying in voltage is a lower $a_0$.</p>
+<p>Where (D7.5) comes from: with the indices matched, (D7.4) keeps only the electrode attenuation, and the 6.4 dB rule (D4.8) of <a data-ch-link="D4"></a> says where its response is 3 dB down; following Zhu et al. §3.2.2 <a class="cite" href="#src-1">[1]</a>, the skin-effect loss $a_0\sqrt f$ then turns that rule into a bandwidth.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ n_\mu = \ng \;\Rightarrow\; u = x = \frac{a_0\sqrt f\,L}{8.686}, \qquad m = \frac{1 - e^{-x}}{x} $$</div><div class="dw">no phase slip: $u$ in (D7.4) is real, the electrode loss in nepers ($1\ \mathrm{Np} = 8.686$ dB)</div></div>
+<div class="dl"><div class="dm">$$ \frac{1 - e^{-x}}{x} = \frac{1}{\sqrt2} \;\Longrightarrow\; x = 0.738\ \mathrm{Np} $$</div><div class="dw">electro-optic 3 dB point; solved numerically in (D4.8)</div></div>
+<div class="dl"><div class="dm">$$ a_0\sqrt{f_{3\mathrm{dB}}}\;L = 8.686 \times 0.738 = 6.4\ \mathrm{dB} $$</div><div class="dw">back to dB: the 6.4 dB rule with the loss written as $a_0\sqrt f\,L$</div></div>
+<div class="dl"><div class="dm">$$ f_{3\mathrm{dB}} = \left(\frac{6.4}{a_0 L}\right)^{2} $$</div><div class="dw">divide by $a_0 L$ and square; $f$ in GHz because $a_0$ is the loss at 1 GHz</div></div>
+<div class="dl"><div class="dm">$$ L = \frac{V_\pi L}{V_\pi} \;\Longrightarrow\; f_{3\mathrm{dB}} = \left(\frac{6.4\,V_\pi}{a_0\,V_\pi L}\right)^{2} $$</div><div class="dw">the length is fixed by the half-wave voltage chosen, as in (D7.1): equation (D7.5)</div></div>
+</div>
+
+<div class="ex" data-title="Checking the rule on a measured device">
+<p>Segmented-electrode TFLN MZM (Kharel et al., 2021): $L = 20\un{mm}$, $V_\pi = 1.35\un{V}$ (2.7 V·cm), $a_0 = 0.26\un{dB\,cm^{-1}\,GHz^{-1/2}}$.</p>
+<p>Bandwidth from (D7.5); roll-off at 50 GHz from (D7.4) with matched indices, so $u = x = a_0\sqrt f L/8.686$ and $m = (1-e^{-x})/x$:</p>
+$$ f_{3\mathrm{dB}} = \left(\frac{6.4}{a_0 L}\right)^{2} = \left(\frac{6.4}{0.26 \times 2}\right)^2 = 151\un{GHz} $$
+<p>At 50 GHz:</p>
+$$ a_0\sqrt f L = 0.26 \times \sqrt{50} \times 2 = 3.7\un{dB}, \qquad x = \frac{3.7}{8.686} = 0.42 $$
+$$ 20\log_{10}\frac{1-e^{-x}}{x}\bigg|_{x = 0.42} = -1.8\un{dB} $$
+<p>Reported: 1.8 dB roll-off at 50 GHz, extrapolated to about 175 GHz. A plain electrode at 0.75 would give $f_{3\mathrm{dB}} = (6.4/a_0 L)^2$ (D7.5) $= (6.4/1.5)^2 = 18\un{GHz}$ at that length.</p>
+</div>
+
+<div class="demo" id="demo-tfln"></div>
+<script>
+Course.demo('#demo-tfln', {
+  title: 'TFLN travelling-wave modulator — length trades voltage for bandwidth',
+  controls: [
+    { key: 'L', label: 'Electrode length L', min: 2, max: 25, step: 0.5, value: 10, unit: 'mm' },
+    { key: 'a0', label: 'RF loss a₀ at 1 GHz', min: 0.2, max: 1.2, step: 0.01, value: 0.75, unit: 'dB/cm/√GHz' },
+    { key: 'dn', label: 'Index mismatch |nµ − n_g|', min: 0, max: 0.4, step: 0.01, value: 0.05 },
+    { key: 'vpl', label: 'VπL (push-pull)', min: 1.8, max: 3.2, step: 0.1, value: 2.3, unit: 'V·cm' }
+  ],
+  render: function (v, ui) {
+    var Lcm = v.L / 10, c = 2.998e8;
+    function m(f, dn) {                                   // f in GHz
+      var re = v.a0 * Math.sqrt(f) * Lcm / 8.686, im = 2 * Math.PI * f * 1e9 * dn * (v.L * 1e-3) / c;
+      if (re < 1e-9 && im < 1e-9) return 1;
+      var er = Math.exp(-re), nr = 1 - er * Math.cos(im), ni = er * Math.sin(im);
+      return Math.hypot(nr, ni) / Math.hypot(re, im);
+    }
+    var pts = [], lossOnly = [], f3 = null;
+    for (var i = 0; i <= 600; i++) {
+      var f = 0.5 + 249.5 * i / 600, d = 20 * Math.log10(m(f, v.dn));
+      pts.push([f, d]); lossOnly.push([f, 20 * Math.log10(m(f, 0))]);
+      if (f3 == null && d <= -3) f3 = f;
+    }
+    var vpi = v.vpl / Lcm, fl = Math.pow(6.4 / (v.a0 * Lcm), 2), fwo = v.dn > 0 ? 0.443 * c / (v.L * 1e-3 * v.dn) / 1e9 : Infinity;
+    ui.badge(f3 == null || f3 >= 113.4 ? 'Covers the 400G PAM4 Nyquist frequency' : f3 >= 56.7 ? 'Covers 200G PAM4, not 400G PAM4' : 'Below the 200G PAM4 Nyquist frequency', f3 == null || f3 >= 113.4 ? 'good' : f3 >= 56.7 ? 'warn' : 'bad');
+    var s0 = [{ name: 'Loss + walk-off', pts: pts, color: 3 }, { name: 'Loss only', pts: lossOnly, color: 3, dash: true, opacity: 0.6 }], lab = [], mk = [];
+    var gh = function (x) { return x > 999 ? '> 999 GHz' : x.toFixed(0) + ' GHz'; };
+    if (f3 != null) lab.push({ at: [f3, -3], dot: true, color: 3, dirs: 'se s sw e w', gaps: [10, 16, 24, 34, 48, 70], text: 'EO f_{3dB}\n= ' + f3.toFixed(0) + ' GHz' });
+    else mk.push({ text: 'EO f_{3dB} > 250 GHz', at: [246, -2.4], anchor: 'end', color: 3, bold: true });
+    if (fl <= 250 && (f3 == null || Math.abs(fl - f3) > 2)) lab.push({ at: [fl, -3], dot: true, color: 'var(--ink-3)', dirs: 'ne n e nw', text: 'loss limit (6.4/a₀L)² = ' + fl.toFixed(0) + ' GHz' });
+    else if (fl <= 250) lab[0].text += '\nloss limit (6.4/a₀L)² = ' + fl.toFixed(0) + ' GHz';
+    else mk.push({ text: 'loss limit (6.4/a₀L)² = ' + gh(fl) + ' →', at: [246, -10.6], anchor: 'end' });
+    lab.push({ at: [[113.4, -9], [113.4, -7], [113.4, -5], [113.4, -11]], color: 'var(--ink-3)', dirs: 'e w', gaps: [6, 10, 16], text: 'electrode RF loss\nat 113 GHz: ' + (v.a0 * Math.sqrt(113.4) * Lcm).toFixed(1) + ' dB' });
+    if (fwo <= 250) mk.push({ v: fwo, label: 'walk-off limit ' + fwo.toFixed(0) + ' GHz', dy: 32 });
+    else mk.push({ text: 'walk-off limit ' + (isFinite(fwo) ? gh(fwo) : 'none (indices matched)') + (isFinite(fwo) ? ' →' : ''), at: [246, -11.6], anchor: 'end' });
+    ui.plot({
+      x: { label: 'Modulation frequency (GHz)', min: 0, max: 250, short: 'f (GHz)' }, y: { label: 'Electro-optic response (dB, electrical)', min: -12, max: 1 },
+      series: s0,
+      marks: [{ h: -3, label: '−3 dB', left: true }, { v: 56.7, label: '200G PAM4 Nyquist' }, { v: 113.4, label: '400G PAM4 Nyquist', dy: 16 }].concat(mk),
+      draw: function (ctx) {
+        var boxes = markAvoid(ctx, [0, 250], [-12, 1]);
+        plotLabels(ctx, s0, lab, [{ h: -3 }, { v: 54.7 }, { v: 58.7 }, { v: 111.4 }, { v: 115.4 }].concat(fwo <= 250 ? [{ v: fwo - 2 }, { v: fwo + 2 }] : []).concat([{ seg: [0, -2.6, 25, -2.6] }]).concat(boxes)); }
+    });
+    ui.readout([['Half-wave voltage Vπ = VπL / L', vpi.toFixed(2) + ' V']]);
+    ui.note('Model: m(f) = |(1 − e^(−u))/u|, skin-effect loss a₀√f, constant index mismatch, matched impedances; dielectric loss ignored. Coplanar electrodes on TFLN: 0.7–1.1 dB cm⁻¹ GHz⁻½; segmented: 0.26 (Zhu et al. 2021). Set 20 mm, 0.26 and a zero index mismatch to reproduce the worked example.');
+  }
+});
+</script>
+<p>Two further limits do not appear in this response: a line below 50&nbsp;Ω, which raises the effective $V_\pi$, and a DC bias that drifts. Both are in the appendix, (D7.A1) and (D7.A2).</p>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Issue</th><th>Cause</th><th>What designers do</th></tr></thead>
+<tbody>
+<tr><td>DC bias drift</td><td>Charge migrates and screens a static field (dielectric relaxation, photorefraction)</td><td>Bias with a heater, not a DC voltage; RF is AC-coupled (control loop: <a data-ch-link="D6"></a>)</td></tr>
+<tr><td>Footprint</td><td>$V_\pi L \approx 2.3$ V·cm: 2.3 cm for 1 V, 1.2 cm for 2 V</td><td>Fold the modulator; drive harder; accept less extinction</td></tr>
+<tr><td>Everything else is missing</td><td>No laser, no photodiode, no CMOS-foundry process</td><td>Bond LiNbO₃ on silicon or SiN, or assemble a TFLN chip beside a silicon one</td></tr>
+<tr><td>Wafer supply</td><td>Films are ion-sliced from bulk crystals and bonded; 6-inch was the largest on sale in 2021</td><td>Foundry lines on 6- and 8-inch wafers (announced 2026, see the industry box)</td></tr>
+</tbody></table></div>
+</section>
+
+<section class="sec" id="bto">
+<h2>Barium titanate on silicon</h2>
+<p class="lead">BaTiO₃ (BTO) has a Pockels coefficient thirty times that of LiNbO₃ and can be grown on a silicon wafer. The price is a very high permittivity and a ferroelectric film that must be poled.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 270" role="img" aria-label="Cross-section of a barium titanate phase shifter on a silicon wafer: a thin barium titanate film on buried oxide, a silicon or silicon nitride strip on top that guides the light, and two electrodes on the film on either side giving an in-plane field through the barium titanate under the strip.">
+  <rect class="m-sub" x="40" y="214" width="640" height="34"/>
+  <rect class="m-ox" x="40" y="66" width="640" height="148"/>
+  <rect class="m-bto" x="40" y="150" width="640" height="24"/>
+  <rect class="m-si" x="328" y="124" width="64" height="26"/>
+  <rect class="m-metal" x="170" y="112" width="100" height="38"/>
+  <rect class="m-metal" x="450" y="112" width="100" height="38"/>
+  <text x="220" y="136" class="mid">+</text><text x="500" y="136" class="mid">−</text>
+  <ellipse class="glow" cx="360" cy="150" rx="48" ry="22"/>
+  <line class="elec" x1="274" y1="162" x2="444" y2="162" marker-end="url(#arr-elec)"/>
+  <text x="672" y="167" class="s end">BaTiO₃ film</text>
+  <text x="360" y="196" class="mid s">buried oxide</text>
+  <text x="360" y="236" class="mid s">silicon wafer (200 or 300 mm)</text>
+  <text x="360" y="88" class="mid s">Si or SiN strip: it guides; part of the mode sits in the film below</text>
+  <line class="dim" x1="360" y1="94" x2="360" y2="120" marker-end="url(#arr-mute)"/>
+  <text x="48" y="34" class="t">In-plane field through the film</text>
+  <text x="48" y="54" class="s elec">uses r<tspan dy="3" font-size="9">42</tspan><tspan dy="-3">, the largest coefficient</tspan></text>
+  <text x="672" y="34" class="t end">Film on a silicon wafer</text>
+  <text x="672" y="54" class="s end">grown by epitaxy, or bonded on oxide</text>
+</svg>
+<div class="key-row"><span><i class="sw m-bto"></i>BaTiO₃</span><span><i class="sw m-si"></i>Si (or SiN) strip</span><span><i class="sw m-ox"></i>SiO₂</span><span><i class="sw m-metal"></i>metal</span><span><i class="sw m-sub"></i>Si wafer</span><span><i class="sw c-elec"></i>drive field</span><span><i class="sw c-opt" style="opacity:.35"></i>optical mode</span></div>
+<figcaption><b>Drawn:</b> cross-section of a barium titanate phase shifter: a BaTiO₃ film on buried oxide on a silicon wafer, a Si or SiN strip on top that guides the light with part of the mode in the film below, and + and − electrodes on either side giving an in-plane field through the film. BTO phase shifter: silicon photonics keeps its waveguides, detectors and wafer size; a Pockels film under the strip replaces the junction.</figcaption>
+</figure>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Reported</th><th class="num">Value</th><th>Source</th></tr></thead>
+<tbody>
+<tr><td>Pockels coefficient, film on silicon · data modulation</td><td class="num" style="white-space:nowrap">$r_{42}$ = 923 pm/V<br>50 Gb/s</td><td>Abel et al. <a class="cite" href="#src-5">[5]</a>, Nat. Mater. 2019</td></tr>
+<tr><td>Pockels coefficient, molecular-beam epitaxy on 300 mm wafers</td><td class="num">&gt; 1000 pm/V</td><td rowspan="4">PsiQuantum, Nature 2025: BTO-on-SiN phase shifters in optical switches for quantum computing, DC values</td></tr>
+<tr><td>$V_\pi L$, 2 mm phase shifter, one arm driven</td><td class="num" style="white-space:nowrap">0.62 V·cm<br>(so $V_\pi$ = 3.1 V)</td></tr>
+<tr><td>Propagation loss of the phase shifter</td><td class="num">53 ± 3 dB/m</td></tr>
+<tr><td>Loss–efficiency product</td><td class="num">0.33 ± 0.02 V·dB</td></tr>
+</tbody></table></div>
+
+<div class="ex" data-title="What a silicon-sized BTO modulator costs">
+<p>Take 0.62 V·cm per arm, so 0.31 V·cm in push-pull, and 0.53 dB/cm. For $V_\pi = 1\un{V}$, with $L = V_\pi L/V_\pi$ and $\mathrm{IL}_{\mathrm{ps}} = \alpha L$ (D7.1):</p>
+$$ L = \frac{V_\pi L}{V_\pi} = \frac{0.31\un{V\,cm}}{1\un{V}} = 3.1\un{mm}, \qquad \mathrm{IL}_{\mathrm{ps}} = \alpha L = 0.53\un{dB/cm} \times 0.31\un{cm} = 0.16\un{dB} $$
+<p>By the same (D7.1), the silicon junction of the first table (0.46 V·cm, 12.6 dB/cm) needs $L = 0.46\un{V\,cm}/1\un{V} = 0.46\un{cm} = 4.6$ mm and loses $12.6 \times 0.46 = 5.8$ dB for the same volt. That is the best published U-shaped junction; the course design point of <a data-ch-link="D2"></a> and <a data-ch-link="D3"></a> (1.325 V·cm in push-pull, 10.4 dB/cm) needs $L = 1.325$ cm $\approx 13$ mm and loses $10.4 \times 1.325 = 13.8$ dB.</p>
+</div>
+
+<p>The example counts length and optical loss only. Speed and drive energy depend on the electrode capacitance, which scales with the permittivity the drive field sees. For a lumped electrode, a larger $C'L$ lowers the $RC$ bandwidth and raises the energy per bit in the same proportion.</p>
+
+<div class="eq" data-label="Why high permittivity matters: the lumped limit" data-src="RC low-pass (D4) and switching energy CV²/4 (D5), with a capacitance proportional to the RF permittivity">
+$$ f_{RC} = \frac{1}{2\pi R\,C'L}, \qquad E_{\mathrm{drv}} = \tfrac14\,C'L\,V_{pp}^2, \qquad C' \propto \varepsilon_{\mathrm{RF}} $$
+<div class="where">$f_{RC}$ lumped bandwidth · $C'$ electrode capacitance per length · $L$ length · $R$ driver resistance · $E_{\mathrm{drv}}$ driver energy per bit for a lumped load · $V_{pp}$ peak-to-peak drive · $\varepsilon_{\mathrm{RF}}$ permittivity seen by the drive field: large and frequency-dependent in BTO (Chelladurai 2025) against a constant 28–44 in LiNbO₃, so the line is slower and lower in impedance</div>
+</div>
+
+<div class="trap"><p><b>A Pockels coefficient is not a device.</b> BTO's largest tensor element needs a field at an angle to the polar axis, the film splits into domains, and the value depends on orientation, growth and frequency. Compare measured $V_\pi L$, loss and bandwidth of finished phase shifters, never $r$ alone.</p></div>
+</section>
+
+<section class="sec" id="organic">
+<h2>Electro-optic polymers and slots</h2>
+<p class="lead">A poled organic film has $r_{33}$ of hundreds of pm/V but a low index, so it cannot guide by itself. Fill a 100 nm slot with it and both the light and the full drive voltage sit in the same gap.</p>
+
+<div class="eq" data-label="Slot modulator" data-src="The Pockels design equation with g → w_slot · measured values: Kieninger et al., Opt. Express 28, 24693 (2020)" data-cite="3">
+$$ E_{\mathrm{slot}} = \frac{V}{w_{\mathrm{slot}}}, \qquad V_\pi L = \frac{\lambda\,w_{\mathrm{slot}}}{2\,n^3\,r_{33}\,\Gamma} \;\;\text{(push-pull)} $$
+<div class="where">$E_{\mathrm{slot}}$ drive field in the slot at voltage $V$ · $w_{\mathrm{slot}}$ slot width, ≈ 100 nm against the 5 µm gap of TFLN · $n$, $r_{33}$ of the poled polymer · $\Gamma$ fraction of the mode in the slot</div>
+</div>
+
+<p>This is the push-pull Pockels design equation with the electrode gap $g$ replaced by the slot width. The field for a given voltage rises in the same ratio as the gap shrinks, and $V_\pi L$ falls with it.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 350" role="img" aria-label="Two slot-waveguide cross-sections side by side. Left, silicon-organic hybrid: two n-doped silicon rails 240 by 220 nanometres with a 130 nanometre slot between them, connected by thin doped silicon slabs to metal electrodes, all covered by an electro-optic polymer that fills the slot. Right, plasmonic-organic hybrid: two metal rails form the slot, acting as both electrodes and waveguide, with polymer in the gap.">
+  <line class="dim dash" x1="360" y1="18" x2="360" y2="340"/>
+  <!-- SOH -->
+  <text x="180" y="26" class="mid t">Silicon–organic hybrid (SOH)</text>
+  <text x="180" y="46" class="mid s">slot 130 nm · rails 240 × 220 nm · n-doped slabs 70 nm</text>
+  <rect class="m-org" x="40" y="96" width="280" height="104"/>
+  <rect class="m-ox" x="40" y="200" width="280" height="46"/>
+  <rect class="m-n" x="70" y="182" width="34" height="18"/><rect class="m-n" x="256" y="182" width="34" height="18"/>
+  <rect class="m-n" x="104" y="144" width="60" height="56"/><rect class="m-n" x="196" y="144" width="60" height="56"/>
+  <rect class="m-metal" x="40" y="160" width="30" height="40"/><rect class="m-metal" x="290" y="160" width="30" height="40"/>
+  <ellipse class="glow" cx="180" cy="172" rx="26" ry="30"/>
+  <line class="elec" x1="167" y1="172" x2="193" y2="172" marker-end="url(#arr-elec)"/>
+  <text x="180" y="82" class="mid s elec">all of V falls across the slot: E = V / w</text>
+  <text x="180" y="122" class="mid s">poled polymer fills the slot</text>
+  <text x="87" y="220" class="mid s">slab</text><text x="134" y="220" class="mid s">Si rail</text>
+  <text x="226" y="220" class="mid s">Si rail</text><text x="273" y="220" class="mid s">slab</text>
+  <text x="180" y="238" class="mid s">slot</text>
+  <text x="180" y="268" class="mid s">0.041 V·cm · 2.5 dB/mm · 280 µm long</text>
+  <text x="180" y="286" class="mid s">speed limit: slab resistance × slot capacitance</text>
+  <!-- POH -->
+  <text x="540" y="26" class="mid t">Plasmonic–organic hybrid (POH)</text>
+  <text x="540" y="46" class="mid s">metal rails: electrodes and waveguide in one</text>
+  <rect class="m-org" x="400" y="96" width="280" height="104"/>
+  <rect class="m-ox" x="400" y="200" width="280" height="46"/>
+  <rect class="m-metal" x="430" y="150" width="94" height="50"/><rect class="m-metal" x="556" y="150" width="94" height="50"/>
+  <ellipse class="glow" cx="540" cy="175" rx="14" ry="26"/>
+  <line class="elec" x1="527" y1="175" x2="553" y2="175" marker-end="url(#arr-elec)"/>
+  <text x="540" y="82" class="mid s opt">light rides the metal surfaces of the slot</text>
+  <text x="540" y="122" class="mid s">polymer in the gap</text>
+  <text x="477" y="220" class="mid s">metal rail</text><text x="603" y="220" class="mid s">metal rail</text>
+  <text x="540" y="238" class="mid s">slot</text>
+  <text x="540" y="268" class="mid s">≈ 0.005 V·cm · loss × efficiency &gt; 20 V·dB</text>
+  <text x="540" y="286" class="mid s">femtofarads: bandwidth of hundreds of GHz</text>
+  <!-- legends, one per panel -->
+  <line class="mute thin" x1="40" y1="300" x2="320" y2="300"/><line class="mute thin" x1="400" y1="300" x2="680" y2="300"/>
+  <rect class="m-org" x="40" y="310" width="14" height="10"/><text x="61" y="318" class="s">EO polymer</text>
+  <rect class="m-n" x="180" y="310" width="14" height="10"/><text x="201" y="318" class="s">n-doped Si</text>
+  <rect class="m-metal" x="40" y="328" width="14" height="10"/><text x="61" y="336" class="s">metal</text>
+  <rect class="m-ox" x="180" y="328" width="14" height="10"/><text x="201" y="336" class="s">SiO₂</text>
+  <rect class="m-org" x="400" y="310" width="14" height="10"/><text x="421" y="318" class="s">EO polymer</text>
+  <rect class="m-metal" x="540" y="310" width="14" height="10"/><text x="561" y="318" class="s">metal</text>
+  <rect class="m-ox" x="400" y="328" width="14" height="10"/><text x="421" y="336" class="s">SiO₂</text>
+</svg>
+<div class="key-row"><span><i class="sw c-elec"></i>drive field across the slot</span><span><i class="sw c-opt" style="opacity:.35"></i>optical mode</span><span><i class="sw c-opt"></i>light</span><span>materials: key under each panel</span></div>
+<figcaption><b>Drawn:</b> two slot-waveguide cross-sections, colours as in the keys: left, silicon–organic hybrid (SOH), two n-doped Si rails with a 130 nm slot, joined to the metal by thin doped slabs and covered by EO polymer that fills the slot; right, plasmonic–organic hybrid (POH), two metal rails forming the slot with polymer in the gap; measured figures under each. Left: the silicon rails are the electrodes, fed through thin doped slabs. Right: metal rails guide a surface plasmon, and every micrometre costs a fraction of a dB.</figcaption>
+</figure>
+
+<div class="ex" data-title="Reading the SOH and POH numbers">
+<p>SOH (Kieninger 2020) <a class="cite" href="#src-3">[3]</a>: $L = 280\um$, $V_\pi = 1.48\un{V}$, loss 2.5 dB/mm, slot 130 nm. Product and loss from (D7.1), material figure from (D7.7) solved for $n^3 r_{33}\Gamma$:</p>
+$$ L = \frac{V_\pi L}{V_\pi},\quad \mathrm{IL}_{\mathrm{ps}} = \alpha L \;\text{(D7.1)}, \qquad V_\pi L = \frac{\lambda\,w_{\mathrm{slot}}}{2\,n^3\,r_{33}\,\Gamma} \;\text{(D7.7)} \;\Rightarrow\; n^3 r_{33}\Gamma = \frac{\lambda\,w_{\mathrm{slot}}}{2\,V_\pi L} $$
+<p>The numbers:</p>
+$$ V_\pi L = 1.48 \times 0.28 = 0.414\un{V\,mm}, \qquad \mathrm{IL}_{\mathrm{ps}} = 2.5 \times 0.28 = 0.7\un{dB} $$
+$$ n^3 r_{33}\Gamma = \frac{1.55\um \times 130\un{nm}}{2 \times 0.414\un{V\,mm}} = 243\un{pm/V} $$
+<p>POH at 0.05 V·mm and more than 20 V·dB: for $V_\pi = 2.5\un{V}$, by (D7.1),</p>
+$$ L = \frac{V_\pi L}{V_\pi} = \frac{0.05\un{V\,mm}}{2.5\un{V}} = 20\um, \qquad \mathrm{IL}_{\mathrm{ps}} = \frac{\alpha V_\pi L}{V_\pi} \gt \frac{20\un{V\,dB}}{2.5\un{V}} = 8\un{dB} $$
+</div>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Organic-specific issue</th><th>Number (Kieninger 2020 <a class="cite" href="#src-3">[3]</a> and its references)</th></tr></thead>
+<tbody>
+<tr><td>Poling: heat, apply a field to align the molecules, cool</td><td>Done once per chip, through the modulator's own electrodes</td></tr>
+<tr><td>Thermal stability: alignment relaxes near the glass transition</td><td>82 °C for the high-efficiency material used; 160 °C for a cross-linked one with 300 pm/V</td></tr>
+<tr><td>Photo-oxidation at high optical intensity</td><td>Needs an oxygen-blocking seal</td></tr>
+<tr><td>Slab $RC$</td><td>Low slab doping limits it: 40 GHz only with a gate field that raises the slab conductivity</td></tr>
+</tbody></table></div>
+</section>
+
+<section class="sec" id="eam">
+<h2>Electro-absorption modulators</h2>
+<p class="lead">An electro-absorption modulator (EAM) is a short reverse-biased diode whose absorption edge sits just above the photon energy. Voltage pulls the edge onto the light: intensity modulation with no interferometer.</p>
+
+<div class="eq key" data-label="EAM transmission, extinction and insertion loss" data-src="Beer–Lambert law with the modal absorption of Coldren, Corzine &amp; Mašanović Eq. (8.10)" data-cite="6">
+$$ T(V) = e^{-\Gamma\alpha(V)L}, \qquad \mathrm{ER_{dB}} = 4.343\,\Gamma\,\Delta\alpha\,L, \qquad \mathrm{IL_{dB}} = 4.343\,\Gamma\,\alpha_{\mathrm{on}}\,L, \qquad \frac{\mathrm{ER_{dB}}}{\mathrm{IL_{dB}}} = \frac{\Delta\alpha}{\alpha_{\mathrm{on}}} $$
+<div class="where">$T$ power transmission · $\Gamma$ confinement in the absorbing layer · $\alpha(V)$ material absorption · $\Delta\alpha = \alpha_{\mathrm{off}} - \alpha_{\mathrm{on}}$ · $L$ absorber length · ER extinction ratio · IL insertion loss in the on state · length cancels in ER/IL: it is set by material and detuning alone</div>
+</div>
+<p>Extinction and insertion loss are the same exponential read at two voltages, so both grow in proportion to $\Gamma L$. The light that is removed does not vanish: the reverse-biased diode collects it as current.</p>
+<p>Where (D7.8) comes from: following Coldren, Corzine &amp; Mašanović §8.2.4 <a class="cite" href="#src-6">[6]</a>, whose Eq. (8.10) is the same exponential solved for the length, the guided power decays at the modal absorption rate $\Gamma\alpha$; extinction and insertion loss are that decay read in decibels at the two voltages.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ \frac{\mathrm{d}P}{\mathrm{d}z} = -\Gamma\,\alpha(V)\,P \;\Longrightarrow\; T(V) = \frac{P(L)}{P_{\mathrm{in}}} = e^{-\Gamma\alpha(V)L} $$</div><div class="dw">Beer–Lambert with modal absorption: only the share $\Gamma$ of the mode in the absorbing layer is absorbed</div></div>
+<div class="dl"><div class="dm">$$ \frac{T_{\mathrm{on}}}{T_{\mathrm{off}}} = \frac{e^{-\Gamma\alpha_{\mathrm{on}}L}}{e^{-\Gamma\alpha_{\mathrm{off}}L}} = e^{\Gamma\Delta\alpha L} $$</div><div class="dw">extinction ratio: on and off transmissions, with $\Delta\alpha = \alpha_{\mathrm{off}} - \alpha_{\mathrm{on}}$</div></div>
+<div class="dl"><div class="dm">$$ \mathrm{ER_{dB}} = 10\log_{10} e^{\Gamma\Delta\alpha L} = \frac{10}{\ln 10}\,\Gamma\Delta\alpha L = 4.343\,\Gamma\,\Delta\alpha\,L $$</div><div class="dw">$\log_{10} e^{y} = y/\ln 10$ and $10/\ln 10 = 4.343$</div></div>
+<div class="dl"><div class="dm">$$ \mathrm{IL_{dB}} = 10\log_{10}\frac{1}{T_{\mathrm{on}}} = 4.343\,\Gamma\,\alpha_{\mathrm{on}}\,L $$</div><div class="dw">insertion loss: the residual absorption in the on state, same conversion</div></div>
+<div class="dl"><div class="dm">$$ \frac{\mathrm{ER_{dB}}}{\mathrm{IL_{dB}}} = \frac{4.343\,\Gamma\,\Delta\alpha\,L}{4.343\,\Gamma\,\alpha_{\mathrm{on}}\,L} = \frac{\Delta\alpha}{\alpha_{\mathrm{on}}} $$</div><div class="dw">$\Gamma$ and $L$ cancel: equation (D7.8)</div></div>
+</div>
+
+<div class="eq" data-label="Absorbed light becomes photocurrent" data-src="Responsivity, one electron per absorbed photon (C6 background) applied to the absorber · photodiodes in E1, ahead">
+$$ I_{\mathrm{ph}} = \frac{q\lambda}{hc}\,\big(1 - T\big)\,P_{\mathrm{in}} $$
+<div class="where">$I_{\mathrm{ph}}$ photocurrent the driver must sink · $q$ electron charge · $h$ Planck constant · $\lambda$ wavelength · $c$ speed of light · $P_{\mathrm{in}}$ optical power entering the absorber · at 1310 nm, $q\lambda/hc = 1.06$ A/W: the absorber heats and saturates at high power</div>
+</div>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 356" role="img" aria-label="Left: cross-section of a germanium-silicon electro-absorption modulator, a germanium block on a silicon slab with p-doped and n-doped sides and a lateral field across the undoped centre. Right: side view of an electro-absorption modulated laser on indium phosphide, a distributed-feedback laser section with a grating driven by a DC current, an isolation gap, and a short absorber section driven by the data voltage, with a high-reflection coating on the back facet and an anti-reflection coating on the output facet.">
+  <line class="dim dash" x1="350" y1="18" x2="350" y2="346"/>
+  <!-- GeSi EAM cross-section -->
+  <text x="180" y="26" class="mid t">GeSi EAM on silicon (cross-section)</text>
+  <text x="180" y="46" class="mid s">Franz–Keldysh effect in bulk GeSi</text>
+  <rect class="m-ox" x="30" y="70" width="300" height="180"/>
+  <rect class="m-pp" x="30" y="184" width="60" height="22"/><rect class="m-p" x="90" y="184" width="90" height="22"/>
+  <rect class="m-n" x="180" y="184" width="90" height="22"/><rect class="m-nn" x="270" y="184" width="60" height="22"/>
+  <rect class="m-p" x="136" y="124" width="22" height="60"/><rect class="m-ge" x="158" y="124" width="44" height="60"/><rect class="m-n" x="202" y="124" width="22" height="60"/>
+  <rect class="m-metal" x="40" y="150" width="40" height="34"/><rect class="m-metal" x="280" y="150" width="40" height="34"/>
+  <ellipse class="glow" cx="180" cy="156" rx="26" ry="24"/>
+  <line class="elec" x1="200" y1="156" x2="162" y2="156" marker-end="url(#arr-elec)"/>
+  <text x="180" y="104" class="mid s elec">reverse bias: field across the Ge</text>
+  <text x="60" y="222" class="mid s">p++</text><text x="135" y="222" class="mid s">p</text><text x="225" y="222" class="mid s">n</text><text x="300" y="222" class="mid s">n++</text>
+  <text x="180" y="242" class="mid s">buried oxide</text>
+  <text x="180" y="272" class="mid s">tens of µm long, butt-coupled to the Si waveguide</text>
+  <text x="180" y="290" class="mid s">a lumped capacitor: no travelling wave</text>
+  <!-- EML side view -->
+  <text x="535" y="26" class="mid t">EML on InP (side view)</text>
+  <text x="535" y="46" class="mid s">laser and absorber grown on one chip</text>
+  <rect class="m-iiiv" x="380" y="196" width="310" height="50"/>
+  <rect class="m-i" x="380" y="180" width="310" height="16"/>
+  <rect class="m-iiiv" x="380" y="134" width="180" height="46"/><rect class="m-iiiv" x="590" y="134" width="100" height="46"/>
+  <rect class="m-metal" x="392" y="122" width="156" height="12"/><rect class="m-metal" x="600" y="122" width="80" height="12"/>
+  <polyline class="thin" points="390,174 398,168 406,174 414,168 422,174 430,168 438,174 446,168 454,174 462,168 470,174 478,168 486,174 494,168 502,174 510,168 518,174 526,168 534,174 542,168 550,174"/>
+  <line class="thick" x1="378" y1="134" x2="378" y2="246"/>
+  <line class="dash" x1="692" y1="134" x2="692" y2="246"/>
+  <line class="opt thick" x1="694" y1="188" x2="714" y2="188" marker-end="url(#arr-opt)"/>
+  <line x1="470" y1="84" x2="470" y2="118" marker-end="url(#arr)"/>
+  <text x="470" y="76" class="mid">DC current</text>
+  <line class="elec" x1="640" y1="84" x2="640" y2="118" marker-end="url(#arr-elec)"/>
+  <text x="640" y="76" class="mid elec">data voltage</text>
+  <text x="470" y="156" class="mid s">DFB laser ≈ 400 µm</text>
+  <text x="640" y="158" class="mid s">EAM ≈ 100 µm</text>
+  <text x="575" y="112" class="mid s">gap</text>
+  <text x="535" y="226" class="mid s">n-InP substrate · quantum-well layer above it</text>
+  <text x="380" y="268" class="s">HR &gt; 90 %</text>
+  <text x="692" y="268" class="s end">AR &lt; 1 %</text>
+  <text x="535" y="290" class="mid s">zigzag: grating · the gap isolates the two contacts</text>
+  <!-- legends, one per panel -->
+  <line class="mute thin" x1="30" y1="304" x2="330" y2="304"/><line class="mute thin" x1="380" y1="304" x2="690" y2="304"/>
+  <rect class="m-ge" x="30" y="314" width="14" height="10"/><text x="51" y="322" class="s">Ge / GeSi</text>
+  <rect class="m-p" x="140" y="314" width="14" height="10"/><text x="161" y="322" class="s">p</text>
+  <rect class="m-n" x="200" y="314" width="14" height="10"/><text x="221" y="322" class="s">n</text>
+  <rect class="m-metal" x="30" y="332" width="14" height="10"/><text x="51" y="340" class="s">metal</text>
+  <rect class="m-ox" x="140" y="332" width="14" height="10"/><text x="161" y="340" class="s">SiO₂</text>
+  <rect class="m-iiiv" x="380" y="314" width="14" height="10"/><text x="401" y="322" class="s">InP</text>
+  <rect class="m-i" x="480" y="314" width="14" height="10"/><text x="501" y="322" class="s">quantum wells</text>
+  <rect class="m-metal" x="380" y="332" width="14" height="10"/><text x="401" y="340" class="s">metal</text>
+</svg>
+<div class="key-row"><span><i class="sw c-elec"></i>reverse-bias field, data voltage</span><span><i class="sw line"></i>DC current; HR facet (thick)</span><span><i class="sw line" style="border-top-style:dashed"></i>AR facet</span><span><i class="sw c-opt"></i>light out</span><span><i class="sw c-opt" style="opacity:.35"></i>optical mode</span><span>materials: key under each panel</span></div>
+<figcaption><b>Drawn:</b> two devices, colours as in the keys: left, end-on cross-section of a Ge/GeSi block on a silicon slab doped p++/p on one side and n/n++ on the other, with the reverse-bias field across the Ge; right, side view along an InP chip: a laser section with a grating (zigzag) on DC current, an isolation gap, then a short absorber section driven by the data voltage. Left: germanium–silicon EAM on a silicon photonics wafer. Right: electro-absorption modulated laser (EML), a distributed-feedback (DFB) laser and a quantum-well EAM on one InP chip, with high-reflection (HR) and anti-reflection (AR) facets.</figcaption>
+</figure>
+
+<div class="ex" data-title="Sizing a Franz–Keldysh absorber (Coldren Example 8.6)">
+<p>Target 10 : 1 on/off with a 2 V swing; $\Gamma = 0.66$, $\Delta\alpha = 140\un{cm^{-1}}$ (bulk material with its edge at 1.45 µm, used at 1.55 µm), residual loss $10\un{cm^{-1}}$. From (D7.8): 10 : 1 means $T_{\mathrm{on}}/T_{\mathrm{off}} = e^{\Gamma\Delta\alpha L} = 10$, and the residual loss plays $\Gamma\alpha_{\mathrm{on}}$ in $\mathrm{IL_{dB}} = 4.343\,\Gamma\,\alpha_{\mathrm{on}}\,L$:</p>
+$$ L = \frac{\ln 10}{\Gamma\,\Delta\alpha} = \frac{2.303}{0.66 \times 140\un{cm^{-1}}} = 249\um, \qquad \mathrm{IL} = 4.343\,\Gamma\,\alpha_{\mathrm{on}}\,L = 4.343 \times 10\un{cm^{-1}} \times 0.0249\un{cm} = 1.1\un{dB} $$
+<p>Quantum wells have a sharper edge, so the same extinction takes about 100 µm.</p>
+</div>
+
+<div class="demo" id="demo-eam"></div>
+<script>
+Course.demo('#demo-eam', {
+  title: 'EAM transfer — an absorption edge that moves with voltage and with temperature',
+  plots: 2,
+  controls: [
+    { key: 'det', label: 'Laser detuning from the edge at 25 °C', min: 30, max: 140, step: 1, value: 80, unit: 'nm' },
+    { key: 'vpp', label: 'Voltage swing', min: 0.5, max: 4, step: 0.1, value: 2, unit: 'V' },
+    { key: 'L', label: 'Absorber length', min: 20, max: 300, step: 5, value: 80, unit: 'µm' },
+    { key: 'T', label: 'Temperature', min: -5, max: 85, step: 1, value: 25, unit: '°C' }
+  ],
+  render: function (v, ui) {
+    var aE = 5000, Lam = 22, S = 10, G = 0.66, ai = 10, dEdge = 0.5, dLas = 0.1;      // cm⁻¹, nm, nm/V, –, cm⁻¹, nm/K, nm/K
+    function alpha(x, V, T) { var d = x - dEdge * (T - 25) - S * V; return (d > 0 ? aE * Math.exp(-d / Lam) : aE) + ai; }   // x = λ − λ_edge(25 °C)
+    function TdB(x, V, T) { return -4.343 * G * alpha(x, V, T) * v.L * 1e-4; }
+    function op(T) { var x = v.det + dLas * (T - 25), on = TdB(x, 0, T), off = TdB(x, v.vpp, T); return { x: x, il: -on, er: on - off, oma: Math.pow(10, on / 10) - Math.pow(10, off / 10) }; }
+    var on = [], off = [], er = [], il = [], i;
+    for (i = 0; i <= 340; i++) { var x = -20 + 0.5 * i; on.push([x, Math.max(TdB(x, 0, v.T), -40)]); off.push([x, Math.max(TdB(x, v.vpp, v.T), -40)]); }
+    for (i = -5; i <= 85; i++) { var o = op(i); er.push([i, o.er]); il.push([i, o.il]); }
+    var now = op(v.T), pen = -10 * Math.log10(now.oma);
+    ui.badge(pen < 6 ? 'Good operating point' : pen < 9 ? 'Marginal: check the power budget' : 'Too much loss or too little extinction', pen < 6 ? 'good' : pen < 9 ? 'warn' : 'bad');
+    var xe = dEdge * (v.T - 25), tOn = TdB(now.x, 0, v.T), tOff = TdB(now.x, v.vpp, v.T), cy = function (y) { return Math.max(-30, Math.min(4, y)); };
+    var s0 = [{ name: 'On (0 V)', pts: on, color: 1 }, { name: 'Off (−' + v.vpp.toFixed(1) + ' V)', pts: off, color: 2 }];
+    ui.plot(0, {
+      title: 'Transmission at ' + v.T + ' °C',
+      x: { label: 'Wavelength − edge at 25 °C (nm)', min: -20, max: 150, short: 'Δλ (nm)' }, y: { label: 'Transmission (dB)', min: -30, max: 4, tickMax: 0 },
+      series: s0,
+      marks: [{ v: now.x }, { v: xe, color: 'var(--ink-3)' }, { dim: [xe, now.x], y: 1.2, label: 'laser ' + (now.x - xe).toFixed(0) + ' nm beyond the edge' },
+              { vdim: [cy(tOn), cy(tOff)], x: now.x, color: 2, ends: false }],
+      draw: function (ctx) { plotLabels(ctx, s0, [
+        { at: [now.x, cy(tOn)], dot: true, color: 1, dirs: 'e ne n se', text: 'on: IL = ' + now.il.toFixed(1) + ' dB' },
+        { at: [[now.x, cy((tOn + tOff) / 2)], [now.x, cy(tOff)]], color: 2, dirs: 'se e sw w ne nw', text: 'ER = ' + now.er.toFixed(1) + ' dB\nOMA = −' + pen.toFixed(1) + ' dB re P_in' }], [{ v: now.x }, { v: xe }, { h: 1.2 }]); }
+    });
+    var s1 = [{ name: 'Extinction ratio', pts: er.map(function (p) { return [p[0], Math.min(p[1], 30)]; }), color: 2 }, { name: 'Insertion loss', pts: il.map(function (p) { return [p[0], Math.min(p[1], 30)]; }), color: 1 }];
+    ui.plot(1, {
+      title: 'At the laser wavelength, against temperature',
+      x: { label: 'Temperature (°C)', min: -5, max: 85, short: 'T (°C)' }, y: { label: 'dB', min: 0, max: 20 },
+      series: s1,
+      marks: [{ v: v.T, label: v.T + ' °C' }],
+      draw: function (ctx) { plotLabels(ctx, s1, [
+        { at: [v.T, Math.min(now.er, 20)], dot: true, color: 2, text: 'ER ' + now.er.toFixed(1) + ' dB' },
+        { at: [v.T, Math.min(now.il, 20)], dot: true, color: 1, text: 'IL ' + now.il.toFixed(1) + ' dB' }], [{ v: v.T }].concat(markAvoid(ctx, [-5, 85], [0, 20]))); }
+    });
+    ui.readout([['Extinction per insertion loss, ER / IL', (now.er / now.il).toFixed(2)]]);
+    ui.note('Illustrative model, not a fit to a device: an exponential absorption tail (5000 cm⁻¹ at the edge, 22 nm decay) that shifts rigidly by 10 nm per volt, Γ = 0.66, 10 cm⁻¹ residual loss. The edge moves 0.5 nm/K (the bandgap rate Coldren quotes for quantum-well gain, ch. 1; not a GeSi value) and the DFB laser 0.1 nm/K (C4), so the detuning shrinks by 0.4 nm/K. A real Franz–Keldysh edge also broadens, and a quantum-well edge has an exciton peak. OMA / P_in: optical modulation amplitude, on-state minus off-state transmission.');
+  }
+});
+</script>
+
+<div class="trap"><p><b>ER and IL are one knob, not two.</b> A smaller detuning, a hotter chip or a longer absorber raise extinction and insertion loss together. Only a sharper edge (quantum wells) or more swing improves $\Delta\alpha/\alpha_{\mathrm{on}}$, which is why EMLs were cooled for decades and uncooled designs detune wide and drive hard.</p></div>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Device</th><th>Effect · material</th><th>Where it is used</th></tr></thead>
+<tbody>
+<tr><td>GeSi EAM</td><td>Franz–Keldysh · bulk GeSi on silicon</td><td>Compact modulator in a silicon photonics process; the edge fixes the band (near 1550 nm for Ge-rich GeSi)</td></tr>
+<tr><td>EML</td><td>Quantum-confined Stark effect · InP quantum wells</td><td>The workhorse single-wavelength transmitter of 100G and 200G-per-lane pluggables</td></tr>
+<tr><td>Heterogeneous InP EAM on silicon</td><td>Same wells, bonded onto a silicon wafer</td><td>Laser, EAM and silicon waveguides on one chip</td></tr>
+<tr><td>InP MZM</td><td>Band-edge electro-refraction in InP wells</td><td>Coherent transmitters: 0.6 V·cm, 80 GHz at $V_\pi$ = 1.5 V (Ogiso 2019)</td></tr>
+<tr><td>Graphene EAM</td><td>Gate-tuned absorption of a graphene sheet on the waveguide</td><td>Research</td></tr>
+</tbody></table></div>
+</section>
+
+<section class="sec" id="lanes">
+<h2>What 200G and 400G per lane demand</h2>
+<p class="lead">The lane rate and the modulation format fix the symbol rate; the symbol rate fixes the bandwidth; the driver fixes the volts. Course 2 takes the format side further in <a data-ch-link="G2"></a>.</p>
+
+<div class="eq key" data-label="Symbol rate and modulator bandwidth" data-src="Symbol rate and bandwidth rule 0.5–0.7 × baud: C2 background (symbols and the bandwidth rule) · Säckinger (2018) Eq. (4.66) gives 0.6–0.7 for NRZ · taken further in G2 (Course 2)" data-cite="15">
+$$ f_{\mathrm{baud}} = \frac{R_{\mathrm{line}}}{\log_2 M}, \qquad f_N = \frac{f_{\mathrm{baud}}}{2}, \qquad BW_{3\mathrm{dB}} \approx (0.5\text{–}0.7)\,f_{\mathrm{baud}} $$
+<div class="where">$f_{\mathrm{baud}}$ symbol rate · $R_{\mathrm{line}}$ lane bit rate including forward-error-correction overhead · $M$ levels of pulse-amplitude modulation (PAM4: 2 bits per symbol; PAM6: 2.5, sent as pairs of symbols; PAM8: 3) · $f_N$ Nyquist frequency · $BW_{3\mathrm{dB}}$ modulator bandwidth; the lower end leans on equalisation</div>
+</div>
+<p>The first chain turns a lane rate into a bandwidth target: more levels per symbol mean fewer symbols per second. The second relation prices the voltage. A modulator at quadrature driven with less than $V_\pi$ reaches only the fraction $s$ of its full swing, and the shortfall is a penalty in modulation amplitude.</p>
+
+<div class="eq" data-label="Price of a drive below the half-wave voltage" data-src="D3: ER and OMA at quadrature">
+$$ s = \sin\!\left(\frac{\pi V_{pp}}{2V_\pi}\right), \qquad \text{swing penalty} = 10\log_{10}\frac1s \;\;\text{dB of optical modulation amplitude} $$
+<div class="where">$V_{pp}$ peak-to-peak drive difference between the arms · $s$ fraction of full on–off swing reached · 0 dB at $V_{pp} = V_\pi$, 1.5 dB at $V_\pi/2$, 4.2 dB at $V_\pi/4$</div>
+</div>
+
+<div class="demo" id="demo-lane"></div>
+<script>
+Course.demo('#demo-lane', {
+  title: 'Bandwidth needed against lane rate and format',
+  controls: [
+    { key: 'R', label: 'Line rate per lane', min: 100, max: 500, step: 0.625, value: 453.75, unit: 'Gb/s', fmt: function (v) { return v.toFixed(1); } },
+    { key: 'k', label: 'Bandwidth rule: BW / baud', min: 0.5, max: 0.7, step: 0.01, value: 0.5 }
+  ],
+  render: function (v, ui) {
+    var F = [['PAM4', 2, 1, 4], ['PAM6', 2.5, 2, 6], ['PAM8', 3, 5, 8]], rs = Course.math.linspace(100, 500, 41);
+    var s0 = F.map(function (f) { return { name: f[0], color: f[2], pts: rs.map(function (r) { return [r, v.k * r / f[1]]; }) }; });
+    var ref = [[60, 'silicon MZM, 60 GHz'], [100, 'TFLN, 100 GHz (2018)'], [145, 'TFLN, 145 GHz (company, 2026)']];
+    ui.plot({
+      h: 360, x: { label: 'Line rate per lane (Gb/s)', min: 100, max: 670, short: 'R (Gb/s)', fmt: function (x) { return x > 500.5 ? '' : x.toFixed(0); } }, y: { label: 'Bandwidth needed (GHz)', min: 0, max: 180 },
+      series: s0.concat(ref.map(function (r) { return { pts: [[100, r[0]], [500, r[0]]], color: 'var(--ink-3)', dash: '4 4', width: 1.2, hover: false }; })),
+      marks: [{ v: v.R, label: v.R.toFixed(1) + ' Gb/s' }].concat(ref.map(function (r) { return { text: r[1], at: [104, r[0] + 3] }; })),
+      draw: function (ctx) {
+        /* the values at the chosen rate, stacked in the free strip right of 500 Gb/s, each with a leader to its dot */
+        var L = F.map(function (f) {
+          var b = v.R / f[1], y = v.k * b;
+          return { f: f, py: ctx.sy(y), px: ctx.sx(v.R), t1: f[0] + ': ' + y.toFixed(0) + ' GHz', t2: b.toFixed(1) + ' GBd' + (f[3] > 4 ? ', eye −' + (20 * Math.log10((f[3] - 1) / 3)).toFixed(1) + ' dB' : '') };
+        }).sort(function (a, b) { return a.py - b.py; });
+        var B = ctx.box, gap = 34, x0 = ctx.sx(508);
+        L.forEach(function (l, k) { l.y = Math.max(l.py - 12, B.y + 4, k ? L[k - 1].y + gap : -1e9); });
+        var over = L[L.length - 1].y + 30 - (B.y + B.h - 4); if (over > 0) L.forEach(function (l) { l.y -= over; });
+        L.forEach(function (l) {
+          var c = 'var(--s' + l.f[2] + ')';
+          ctx.S('line', { x1: l.px, y1: l.py, x2: x0 - 3, y2: l.y + 9, stroke: c, 'stroke-width': 0.9, opacity: 0.8 }, ctx.svg);
+          ctx.S('circle', { cx: l.px, cy: l.py, r: 4.5, fill: c, stroke: 'var(--surface)', 'stroke-width': 2 }, ctx.svg);
+          var t = ctx.S('text', { class: 'mark-text', x: x0, y: l.y + 12 }, ctx.svg); t.textContent = l.t1; t.style.fill = c; t.style.fontWeight = 600;
+          t = ctx.S('text', { class: 'mark-text', x: x0, y: l.y + 27 }, ctx.svg); t.textContent = l.t2; t.style.fill = c;
+        });
+      }
+    });
+    ui.note('BW = k · f_baud (k = 0.5 is the Nyquist frequency). “Eye”: eye height relative to PAM4 at the same peak swing, 20·log₁₀[(M − 1)/3] in electrical dB. Lane rates: 212.5 and 226.875 Gb/s for 200G (P802.3dj drafts); 453.75 Gb/s is twice the latter, an assumption until P802.3dv sets it. Dashed lines: reported modulator bandwidths (D4; Wang 2018; HyperLight 2026, company figure).');
+  }
+});
+</script>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Lane</th><th>Format</th><th class="num">Line rate (Gb/s)</th><th class="num">Symbol rate (GBd)</th><th class="num">Nyquist (GHz)</th><th>Modulators shown at this rate</th></tr></thead>
+<tbody>
+<tr><td>200G</td><td>PAM4</td><td class="num">226.875</td><td class="num">113.4</td><td class="num">56.7</td><td>Silicon MZM and ring, EML, TFLN: all of them</td></tr>
+<tr><td>400G</td><td>PAM4</td><td class="num">453.75</td><td class="num">226.9</td><td class="num">113.4</td><td>TFLN, BTO, InP EAM on silicon, silicon MZM (420 Gb/s open eye)</td></tr>
+<tr><td>400G</td><td>PAM6</td><td class="num">453.75</td><td class="num">181.5</td><td class="num">90.8</td><td>InP EAM; silicon ring (with digital signal processing, DSP, and averaging)</td></tr>
+<tr><td>400G</td><td>PAM8</td><td class="num">453.75</td><td class="num">151.3</td><td class="num">75.6</td><td>—</td></tr>
+</tbody></table></div>
+<p><span class="asof">As of 2026: 200G rates from P802.3dj drafts; the 400G line rate is assumed (2 × 226.875) and the format is still open in P802.3dv.</span></p>
+
+<div class="ex" data-title="A 1 V driver on a 400G TFLN modulator">
+<p>Ask for $f_{3\mathrm{dB}} = 113\un{GHz}$, the Nyquist frequency of 400G PAM4 in the table above, with $V_\pi L = 2.3\un{V\,cm}$, on a plain coplanar electrode ($a_0 = 0.75\un{dB\,cm^{-1}\,GHz^{-1/2}}$) and a segmented one ($a_0 = 0.26$). The loss-limited rule, solved for $V_\pi$:</p>
+$$ f_{3\mathrm{dB}} = \left(\frac{6.4\,V_\pi}{a_0\,V_\pi L}\right)^{2} \;\text{(D7.5)} \quad\Rightarrow\quad V_\pi = \frac{a_0\,V_\pi L\,\sqrt{f_{3\mathrm{dB}}}}{6.4} $$
+<p>The numbers:</p>
+$$ V_\pi = \frac{0.75 \times 2.3 \times \sqrt{113}}{6.4} = 2.87\un{V} \;\;(L = V_\pi L/V_\pi = 8\un{mm}), \qquad a_0 = 0.26:\;\; V_\pi = 1.0\un{V} \;\;(L = 23\un{mm}) $$
+<p>A 1 V swing on the plain electrode reaches $s = \sin(\pi V_{pp}/2V_\pi)$ (D7.11) $= \sin\big(\pi \times 1/(2 \times 2.87)\big) = \sin(\pi/5.73) = 0.52$, a swing penalty $10\log_{10}(1/s)$ (D7.11) of 2.8 dB; the segmented one has none, but is 23 mm long.</p>
+</div>
+</section>
+
+<section class="sec" id="compare">
+<h2>Choosing a platform</h2>
+<p class="lead">Every row wins one column. The numbers are the measured ones quoted above.</p>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Platform · mechanism</th><th class="num">$V_\pi L$ or drive</th><th>Optical loss</th><th>Bandwidth shown</th><th>Active length</th><th>Bias stability</th><th>Maturity · who</th></tr></thead>
+<tbody>
+<tr><td><b>Silicon pn MZM</b><br>Plasma dispersion</td><td class="num" style="white-space:nowrap">0.5–3 V·cm</td><td style="white-space:nowrap">5.8 V·dB<br>and up</td><td>60 GHz</td><td>2–5 mm</td><td>Heater bias, stable</td><td>Volume · every silicon photonics foundry</td></tr>
+<tr><td><b>TFLN</b><br>Pockels, $r_{33}$</td><td class="num" style="white-space:nowrap">2.2–2.8 V·cm</td><td style="white-space:nowrap">0.5–0.8 V·dB</td><td>100 GHz; &gt; 145 GHz packaged (company, 2026)</td><td>5–20 mm</td><td>DC drift: heater bias</td><td>Ramping · HyperLight, Liobate</td></tr>
+<tr><td><b>BTO on silicon</b><br>Pockels, $r_{42}$</td><td class="num" style="white-space:nowrap">0.62 V·cm<br>one arm</td><td style="white-space:nowrap">0.33 V·dB</td><td>50 Gb/s (2019); 448 Gb/s PAM4 lanes (2026)</td><td>2 mm</td><td>Ferroelectric: needs poling, hysteresis</td><td>Early · Lumiphase, PsiQuantum</td></tr>
+<tr><td><b>SOH slot</b><br>Pockels, polymer</td><td class="num" style="white-space:nowrap">0.03–0.05 V·cm</td><td style="white-space:nowrap">1.0 V·dB</td><td>40 GHz; 80–110 GHz (company, 2025)</td><td>0.3–1 mm</td><td>Poling relaxes with heat</td><td>Sampling · NLM Photonics; test tape-outs · Lightwave Logic</td></tr>
+<tr><td><b>POH slot</b><br>Pockels, polymer + plasmon</td><td class="num" style="white-space:nowrap">≈ 0.005 V·cm</td><td style="white-space:nowrap">&gt; 20 V·dB</td><td>Hundreds of GHz</td><td>10–25 µm</td><td>As SOH</td><td>Early · Polariton (Marvell acquisition announced 2026)</td></tr>
+<tr><td><b>GeSi EAM</b><br>Franz–Keldysh</td><td class="num" style="white-space:nowrap">≈ 2 V swing</td><td style="white-space:nowrap">A few dB</td><td>Lumped $RC$; beyond 110 GHz (imec, 2025)</td><td>Tens of µm</td><td>Edge drifts with heat</td><td>Foundry device</td></tr>
+<tr><td><b>InP EAM / EML</b><br>Quantum-confined Stark effect</td><td class="num" style="white-space:nowrap">≈ 2 V swing</td><td style="white-space:nowrap">A few dB</td><td>Approaching 100 GHz (company, 2026)</td><td>≈ 100 µm</td><td>Edge drifts with heat</td><td>Volume · Lumentum, Coherent; samples · OpenLight (III-V on silicon)</td></tr>
+<tr><td><b>InP MZM</b><br>Electro-refraction</td><td class="num" style="white-space:nowrap">0.6 V·cm</td><td style="white-space:nowrap">0.9 V·dB</td><td>80 GHz</td><td>≈ 4 mm</td><td>Bias per arm</td><td>Volume, coherent</td></tr>
+</tbody></table></div>
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 330" role="img" aria-label="Active length of eight modulator platforms on a logarithmic axis from 10 micrometres to 30 millimetres, shortest at the top: plasmonic slot 10 to 25 micrometres, GeSi EAM tens of micrometres, InP EAM about 100 micrometres, silicon-organic slot 0.3 to 1 millimetre, BTO 2 millimetres, silicon pn 2 to 5 millimetres, InP MZM about 4 millimetres, TFLN 5 to 20 millimetres, each with the bandwidth shown in the table.">
+  <text x="360" y="20" class="mid t">Active length and speed of each platform (table above)</text>
+  <text x="140" y="44" class="end s m">platform</text>
+  <text x="335" y="44" class="mid s m">active length</text>
+  <text x="530" y="44" class="s m">bandwidth shown</text>
+  <line x1="150.0" y1="280" x2="150.0" y2="285"/>
+  <text x="150.0" y="296" class="mid s">10 µm</text>
+  <line x1="256.4" y1="280" x2="256.4" y2="285"/>
+  <text x="256.4" y="296" class="mid s">100 µm</text>
+  <line x1="362.8" y1="280" x2="362.8" y2="285"/>
+  <text x="362.8" y="296" class="mid s">1 mm</text>
+  <line x1="469.2" y1="280" x2="469.2" y2="285"/>
+  <text x="469.2" y="296" class="mid s">10 mm</text>
+  <line x1="150" y1="280" x2="520.0" y2="280"/>
+  <line x1="150" y1="54" x2="150" y2="280"/>
+  <text x="335" y="318" class="mid s">active length, logarithmic scale</text>
+  <text x="140" y="72" class="end">POH slot</text>
+  <rect class="m-org" x="150.0" y="61" width="42.3" height="14"/>
+  <text x="198.3" y="72" class="s">10–25 µm</text>
+  <text x="530" y="72" class="s">hundreds of GHz</text>
+  <text x="140" y="100" class="end">GeSi EAM</text>
+  <rect class="m-ge" x="150.0" y="89" width="105.9" height="14"/>
+  <text x="261.9" y="100" class="s">tens of µm</text>
+  <text x="530" y="100" class="s">beyond 110 GHz (imec, 2025)</text>
+  <text x="140" y="128" class="end">InP EAM / EML</text>
+  <rect class="m-iiiv" x="253.4" y="117" width="6.0" height="14"/>
+  <text x="265.4" y="128" class="s">≈ 100 µm</text>
+  <text x="530" y="128" class="s">approaching 100 GHz (2026)</text>
+  <text x="140" y="156" class="end">SOH slot</text>
+  <rect class="m-org" x="307.2" y="145" width="55.6" height="14"/>
+  <text x="368.8" y="156" class="s">0.3–1 mm</text>
+  <text x="530" y="156" class="s">40 GHz; 80–110 GHz (2025)</text>
+  <text x="140" y="184" class="end">BTO on Si</text>
+  <rect class="m-bto" x="391.8" y="173" width="6.0" height="14"/>
+  <text x="403.8" y="184" class="s">2 mm</text>
+  <text x="530" y="184" class="s">448 Gb/s PAM4 lanes (2026)</text>
+  <text x="140" y="212" class="end">Si pn MZM</text>
+  <rect class="m-si" x="394.8" y="201" width="42.3" height="14"/>
+  <text x="443.2" y="212" class="s">2–5 mm</text>
+  <text x="530" y="212" class="s">60 GHz</text>
+  <text x="140" y="240" class="end">InP MZM</text>
+  <rect class="m-iiiv" x="423.9" y="229" width="6.0" height="14"/>
+  <text x="435.9" y="240" class="s">≈ 4 mm</text>
+  <text x="530" y="240" class="s">80 GHz</text>
+  <text x="140" y="268" class="end">TFLN</text>
+  <rect class="m-ln" x="437.2" y="257" width="64.1" height="14"/>
+  <text x="431.2" y="268" class="end s">5–20 mm</text>
+  <text x="530" y="268" class="s">100 GHz; > 145 GHz packaged</text>
+</svg>
+<div class="key-row"><span><i class="sw m-org"></i>EO polymer (SOH, POH)</span><span><i class="sw m-ge"></i>GeSi</span><span><i class="sw m-iiiv"></i>InP</span><span><i class="sw m-bto"></i>BaTiO₃</span><span><i class="sw m-si"></i>Si</span><span><i class="sw m-ln"></i>LiNbO₃</span></div>
+<figcaption><b>Drawn:</b> the active-length and bandwidth columns of the table above, on a logarithmic length axis; bars are the reported ranges, narrow marks single values (BTO 2 mm, InP MZM ≈ 4 mm, InP EAM ≈ 100 µm), and “tens of µm” for the GeSi EAM is drawn as 10–100 µm. Three decades separate the plasmonic slot (10–25 µm, hundreds of GHz) from TFLN (5–20 mm, 100 GHz): the slot and the absorbers win on length, the Pockels crystals on loss (the platform chart of Section 1), silicon on maturity.</figcaption>
+</figure>
+
+
+<div class="industry" data-title="Pockels platforms race to 400G per lane">
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Company</th><th>Platform</th><th>Reported</th></tr></thead>
+<tbody>
+<tr><td><span class="co">HyperLight</span></td><td>TFLN</td><td>400G-per-lane transmitter chips; a packaged modulator above 145 GHz for 448 Gb/s per lane (company figure); a 1.6T (8 × 200G) reference module run from the DSP's native low-swing output; wafers from <span class="co">UMC</span> and its subsidiary <span class="co">Wavetek</span> on 6- and 8-inch lines (all March 2026)</td></tr>
+<tr><td><span class="co">Ciena</span> with HyperLight and McGill University</td><td>TFLN</td><td>8 × 448 Gb/s PAM4 at 224 GBd over 2 km, 140 GHz modulators, a 3 nm CMOS digital-to-analogue converter (OFC 2025)</td></tr>
+<tr><td><span class="co">Lumiphase</span></td><td>BTO on silicon photonics</td><td>With McGill and Ciena: an O-band DR4 chip on a commercial silicon photonics platform, 4 × 448 Gb/s PAM4 (OFC 2026 postdeadline Th4B.3)</td></tr>
+<tr><td><span class="co">NLM Photonics</span></td><td>SOH</td><td>Eight channels at 224 Gb/s each, $V_\pi L$ about 0.5 V·mm (best channel 0.31 V·mm), more than 80 GHz for 200G parts and about 110 GHz for 400G parts (company preprint, September 2025; bandwidth measured at VLC Photonics); 1.6T and 3.2T chips sampled (March 2026)</td></tr>
+<tr><td><span class="co">Lightwave Logic</span></td><td>EO polymer</td><td>Agreement with <span class="co">Tower Semiconductor</span>: reference designs aimed at 110 GHz and beyond in Tower's PH18 kit, test tape-outs for 200G and 400G in 2026 (March 2026)</td></tr>
+<tr><td><span class="co">Liobate</span></td><td>TFLN</td><td>Chinese maker of TFLN chips and devices; co-author with Nokia Bell Labs of 260 GBd coherent transmission through a 110 GHz TFLN IQ modulator (ECOC 2022; J. Lightwave Technol. 2023)</td></tr>
+<tr><td><span class="co">Marvell</span></td><td>POH</td><td>Announced the acquisition of <span class="co">Polariton</span> (April 2026)</td></tr>
+</tbody></table></div>
+<p><b>The shared challenge</b> is manufacturing, not bandwidth: wafer-scale LiNbO₃ bonding and etching, ferroelectric film quality across 300 mm, polymers that survive 85 °C and high optical power for years, and attachment to silicon photonics. <span class="asof">as of November 2026</span></p>
+</div>
+<div class="industry" data-title="Absorbers and III-V on silicon">
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Who</th><th>Device</th><th>Reported</th></tr></thead>
+<tbody>
+<tr><td><span class="co">OpenLight</span> and <span class="co">Tower Semiconductor</span></td><td>Heterogeneous III-V on silicon</td><td>400G-per-lane PAM4 on four coarse-wavelength-division-multiplexing (CWDM) wavelengths, 0.6 V drive, more than 3.5 dB extinction (March 2025)</td></tr>
+<tr><td><span class="co">OpenLight</span></td><td>3.2T chip with InP EAMs</td><td>400G-per-lane (448G-class) EAMs beside 1310 nm DFB lasers, bandwidth “approaching 100 GHz”, extinction above 3.5 dB at 2 V differential (company figures; samples, March 2026)</td></tr>
+<tr><td>OFC 2024, Tu2D.1</td><td>InP EAM</td><td>155 GBd PAM4 (310 Gb/s); 400 Gb/s with PAM6</td></tr>
+<tr><td>OFC 2024, Th4C.8</td><td>Heterogeneous InP modulator on silicon</td><td>170 GBd PAM4 over 500 m</td></tr>
+<tr><td><span class="co">Coherent</span> and <span class="co">Tower</span></td><td>Silicon MZM (<a data-ch-link="D3"></a>)</td><td>420 Gb/s PAM4 open eye in a production silicon photonics process (March 2026)</td></tr>
+</tbody></table></div>
+<p><b>The shared challenge:</b> 2 V of swing at more than 100 GHz, with only 3–5 dB of extinction, an absorber that turns launch power into heat and photocurrent, and a band edge held against temperature without a cooler. <span class="asof">as of 2026</span></p>
+</div>
+</section>
+
+<section class="sec check" id="check">
+<h2>Check yourself</h2>
+<details><summary>A platform has $V_\pi L = 0.5$ V·cm and 10 dB/cm. What does a 1 V modulator cost in length and loss, and how does TFLN compare?</summary><p>Length $L = V_\pi L/V_\pi$ (D7.1) $= 0.5/1 = 5\un{mm}$, loss $\mathrm{IL} = \alpha L$ (D7.1) $= 10 \times 0.5 = 5\un{dB}$ (the product $\alpha V_\pi L$ is 5 V·dB). By the same relations, TFLN at 2.3 V·cm and 0.3 dB/cm needs $L = 2.3/1 = 2.3$ cm $= 23$ mm but loses only $0.3 \times 2.3 = 0.7$ dB. The first is short and lossy, the second long and transparent.</p></details>
+<details><summary>Why does a thin-film LiNbO₃ modulator reach 100 GHz when a silicon one of similar length struggles at 50 GHz?</summary><p>The silicon electrode is loaded by a junction: its $r_s c_j$ adds a loss $\propto f^2$ and an $RC$ pole (<a data-ch-link="D4"></a>). The TFLN electrode is bare metal on dielectric, so only skin-effect loss $\propto\sqrt f$ remains, and the RF index can be matched to $\ng \approx 2.3$ by choosing the oxide thickness.</p></details>
+<details><summary>An electrode has $a_0 = 0.9$ dB cm⁻¹ GHz⁻½ and $V_\pi L = 2.3$ V·cm. What $V_\pi$ goes with a 100 GHz loss-limited bandwidth?</summary><p>Loss-limited rule $a_0\sqrt{f_{3\mathrm{dB}}}\,L = 6.4\un{dB}$ (D7.5): $a_0 L\sqrt{100} = 6.4 \Rightarrow L = 6.4/(0.9 \times 10) = 0.71\un{cm}$, so $V_\pi = V_\pi L/L$ (D7.1) $= 2.3/0.71 = 3.2\un{V}$. To get 1.6 V at the same bandwidth the loss must halve to 0.45.</p></details>
+<details><summary>An SOH modulator has a 130 nm slot. What field does a 1 V drive produce, and why can TFLN not copy the trick?</summary><p>Slot field $E_{\mathrm{slot}} = V/w_{\mathrm{slot}}$ (D7.7): $E = 1\un{V}/130\un{nm} = 7.7\un{V/\mu m}$, against $V/g = 1\un{V}/5\um = 0.2\un{V/\mu m}$ across a 5 µm gap: $7.7/0.2 = 38$ times more. The slot works because doped silicon rails bring the voltage to the edge of the light; LiNbO₃ is an insulator, so its electrodes are metal and must stay micrometres from the mode to avoid absorbing it.</p></details>
+<details><summary>An EAM has $\Delta\alpha/\alpha_{\mathrm{on}} = 1.5$ and you need 6 dB of extinction. What is the insertion loss, and what happens if you double the length?</summary><p>From $\mathrm{ER_{dB}}/\mathrm{IL_{dB}} = \Delta\alpha/\alpha_{\mathrm{on}}$ (D7.8), $\mathrm{IL} = \mathrm{ER}/(\Delta\alpha/\alpha_{\mathrm{on}}) = 6/1.5 = 4\un{dB}$. Both ER and IL grow as $L$ (D7.8), so doubling the length gives 12 dB of extinction and 8 dB of loss: the ratio is fixed by the material and detuning, so length only moves you along the same line.</p></details>
+<details><summary>What symbol rate and Nyquist frequency does a 453.75 Gb/s lane need with PAM4 and with PAM6, and what does PAM6 cost?</summary><p>Symbol rate $f_{\mathrm{baud}} = R_{\mathrm{line}}/\log_2 M$ and $f_N = f_{\mathrm{baud}}/2$ (D7.10). PAM4: $453.75/2 = 226.9\un{GBd}$, $f_N = 113.4\un{GHz}$. PAM6: $453.75/2.5 = 181.5\un{GBd}$, $f_N = 90.8\un{GHz}$. PAM6 saves 20 % of bandwidth and shrinks each eye to 3/5 of the PAM4 height at the same swing (eye height $\propto 1/(M-1)$), penalty $20\log_{10}\frac{M_6-1}{M_4-1} = 20\log_{10}(5/3) = 4.4\un{dB}$ electrical.</p></details>
+</section>
+
+<section class="sec appendix" id="appendix"><h2>Appendix</h2>
+
+<h3>Two further limits of a TFLN modulator</h3>
+<p>This belongs to Section 3, after the bandwidth demo: two limits that the travelling-wave response (D7.4) leaves out.</p>
+<p>A line below 50&nbsp;Ω takes a smaller share of the source voltage than a matched 50&nbsp;Ω line does, which raises the effective $V_\pi$. Within the relaxation time $\tau_r$ mobile charge screens a static bias field, so a DC voltage does not hold the operating point; that is why the table of practical issues in Section 3 biases TFLN with a heater.</p>
+
+<div class="grid2">
+<div class="eq" data-label="Cost of a low-impedance line" data-src="Zhu et al. (2021), §3.2.2" data-cite="1" data-num="A1" id="eq-A1">
+$$ \frac{V_\pi^{\mathrm{eff}}}{V_\pi} = \frac{Z_0 + 50\,\Omega}{2Z_0} $$
+<div class="where">$V_\pi^{\mathrm{eff}}$ half-wave voltage seen by the source · $Z_0$ line impedance · 50 Ω source and load · $Z_0 = 40\,\Omega$: 12.5&nbsp;% more voltage, a 1&nbsp;dB offset in response</div>
+</div>
+<div class="eq" data-label="Bias drift: dielectric relaxation" data-src="Zhu et al. (2021), §7.1" data-cite="1" data-num="A2" id="eq-A2">
+$$ \tau_r = \varepsilon\,\rho $$
+<div class="where">$\tau_r$ time for mobile charge to screen a DC field · $\varepsilon$ permittivity · $\rho$ resistivity · observed drift: milliseconds to hours</div>
+</div>
+</div>
+</section>
+
+<section class="sec sources" id="sources">
+<h2>Sources</h2>
+<ol class="srclist"><li id="src-1">D. Zhu et al., “Integrated photonics on thin-film lithium niobate,” <i>Advances in Optics and Photonics</i> 13(2), 242–352 (2021), arXiv:2102.11956. Read for: material constants (its Table 1: $r_{33}$ = 30.9 pm/V, indices, $\varepsilon$ = 27.9 / 44), §3.2.2 (gap ≈ 5 µm, $V_\pi L$ 2.1–2.5 V·cm, field non-uniformity, velocity matching, electrode loss, impedance penalty, the 6.4 dB rule, Eq. 2), Table 3 (device results, including Wang 2018 and the segmented-electrode device of Kharel et al.), §7.1 (drift), §2.2 (wafers up to 6 inch).</li><li id="src-2">C. Wang et al., “Integrated lithium niobate electro-optic modulators operating at CMOS-compatible voltages,” <i>Nature</i> 562, 101–104 (2018): 4.4 / 2.3 / 1.4 V at 5 / 10 / 20 mm with 100 / 80 / 45 GHz, as tabulated in source 1.</li><li id="src-3">C. Kieninger et al., “Silicon-organic hybrid (SOH) Mach-Zehnder modulators for 100 GBd PAM4 signaling with sub-1 dB phase-shifter loss,” <i>Optics Express</i> 28(17), 24693–24707 (2020), arXiv:2002.08176. Read for: the SOH device, and its §1 comparison of TFLN, InP (Ogiso et al., J. Lightwave Technol. 2019/2020), silicon (Yong et al., OFC 2017, Tu2H.2) and POH (Heni et al., Opt. Express 25, 2627 (2017), abstract: 50–70 V·µm for slots of about 50 nm; its loss figures were not read). Journal version: Z. Yong et al., “U-shaped PN junctions for efficient silicon Mach-Zehnder and microring modulators in the O-band,” <i>Optics Express</i> 25, 8425 (2017), abstract: $V_\pi L$ 4.6 V·mm at −0.5 V (2.6 V·mm in another device), 13 GHz; its loss was not read, so the 12.6 dB/cm in the first table is implied by Kieninger's two numbers.</li><li id="src-4">K. Alexander et al. (PsiQuantum), “A manufacturable platform for photonic quantum computing,” <i>Nature</i> 641, 876–883 (2025), arXiv:2404.17570: BTO grown by molecular-beam epitaxy on 300 mm wafers, Fig. 5 and the accompanying text.</li><li id="src-5">S. Abel et al., “Large Pockels effect in micro- and nanostructured barium titanate integrated on silicon,” <i>Nature Materials</i> 18, 42–47 (2019), abstract. Domains, hysteresis, poling by a DC bias, Si or SiN strip and the permittivity: F. Eltes et al., “An integrated cryogenic optical modulator,” arXiv:1904.10902; D. Chelladurai et al., “Barium titanate and lithium niobate permittivity and Pockels coefficients from megahertz to sub-terahertz frequencies,” <i>Nature Materials</i> 24, 868 (2025).</li><li id="src-6"><a data-book="coldren">Coldren, Corzine &amp; Mašanović, <i>Diode Lasers and Photonic Integrated Circuits</i>, 2nd ed. (2012)</a>, §8.2.4: Eq. (8.10), Example 8.6, Figs. 8.16–8.18 (400 µm DFB with a 100 µm quantum-well EAM); Appendix 16, Eq. (A16.11).</li><li id="src-7"><a data-book="agrawal">Agrawal, <i>Fiber-Optic Communication Systems</i>, 5th ed. (2021)</a>, §3.4.2: LiNbO₃ and electro-absorption modulators, facet coatings and section spacing of the modulator-integrated DFB laser.</li><li id="src-8"><a data-book="chrostowski">Chrostowski &amp; Hochberg, <i>Silicon Photonics Design</i> (2015)</a>, chapter 1: graphene and hybrid-silicon electro-absorption modulators as research directions.</li><li id="src-9">M. Burla et al., “500 GHz plasmonic Mach-Zehnder modulator enabling sub-THz microwave photonics,” <i>APL Photonics</i> 4, 056106 (2019); S. Ummethala et al., <i>Nature Photonics</i> 13, 519–524 (2019) — plasmonic bandwidths of hundreds of GHz, cited through source 3, not read directly.</li><li id="src-10">Z. Huang et al. (Hewlett Packard Labs), “Co-design of silicon microring modulator beyond 200 Gb/s per lane,” arXiv:2609.36690 (September 2026), §I: its survey of InP EAM (OFC 2024, Tu2D.1), heterogeneous InP (OFC 2024, Th4C.8) and silicon microring (400 Gb/s PAM6 eyes, F. Hu et al., arXiv:2509.01555) results.</li><li id="src-11">B. Qiu et al. (McGill, Ciena, Lumiphase), “Barium titanate enabling net 1.6T (4×448 Gbps PAM4) on a silicon photonics platform,” OFC 2026, postdeadline paper Th4B.3 (title, authors and abstract read in the OFC 2026 postdeadline session guide).</li><li id="src-12">Company pages and press releases, read November 2026: HyperLight (Business Wire, 11–12, 13, 16 and 17 March 2026: 145 GHz modulator; UMC, Wavetek and Jabil; 1.6T DR8 reference transceiver; 400G-per-lane PICs); Ciena newsroom (1 April 2025: 3.2 Tb/s, 8 × 448 Gb/s IMDD over 2 km); lumiphase.com; liobate.com, and the author list of S. Almonacil et al., <i>J. Lightwave Technol.</i> 41, 3674 (2023) (Nokia Bell Labs, Keysight, III-V Lab, Sun Yat-sen University and Liobate Technologies); Lightwave Logic and Tower Semiconductor (11 March 2026); nlmphotonics.com (posts of 29 September 2025 and 4 March 2026) and L. E. Johnson et al., arXiv:2509.24825 (NLM Photonics and Enosemi); lightwavelogic.com; OpenLight (release of 10 March 2026: 3.2T DR8 PIC); Tower Semiconductor (12 March 2025 with OpenLight; 23 March 2026 with Coherent); marvell.com (release of 22 April 2026, which announces the acquisition; Marvell's 10-Qs to 1 August 2026 do not mention it); lumentum.com and coherent.com (100G and 200G EML products; Coherent Form 10-K, fiscal 2024: 100G-per-lane EMLs in manufacture, 200G-per-lane EML introduced in 2022); europractice-ic.com (imec iSiPP50G: GeSi EAM); imec press release (ECOC 2025: C-band GeSi EAM on 300 mm, bandwidth beyond the 110 GHz of the test set, net 400 Gb/s per lane).</li><li id="src-13">Lane rates and standards status: IEEE P802.3dj drafts, P802.3dv, OIF CEI-448G framework; G2 (Course 2) uses the same lane rates <a data-ch-link="G2"></a>.</li><li id="src-14">Study notes, sprint 2: <a data-note="sprint2">Phase shifter and microring</a> (TFLN contrast row, 2.6 V·cm).</li>
+<li id="src-15"><a data-book="saeckinger" data-page="460">Säckinger (2018)</a>, App. E.3 (ADC-based equalisers, interleaving).</li></ol>
+</section>
+
+</main>
+</body>
+</html>

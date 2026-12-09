@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verification log — Silicon Photonics &amp; High-Speed Links</title>
+<link rel="stylesheet" href="assets/course.css">
+<script src="assets/chapters.js"></script>
+<script src="assets/plot.js"></script>
+<script src="assets/course.js"></script>
+<script src="assets/verification.js"></script>
+<style>
+  .vl-tools { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; font: 14px var(--font-ui); color: var(--ink-2); }
+  .vl-sum { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 18px 0 6px; }
+  .vl-sum div { border: 1px solid var(--rule); border-radius: 12px; background: var(--surface); padding: 12px 14px; font: 13px var(--font-ui); color: var(--ink-2); }
+  .vl-sum b { display: block; font: 600 28px/1.1 var(--font-ui); color: var(--ink); letter-spacing: -.02em; }
+  .vl details.ch { border: 1px solid var(--rule); border-radius: 12px; background: var(--surface); margin: 8px 0; }
+  .vl details.ch > summary { cursor: pointer; padding: 10px 14px; font: 600 15px var(--font-ui); display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: baseline; }
+  .vl summary .cid { color: var(--accent); min-width: 28px; }
+  .vl summary .cnt { margin-left: auto; font-weight: 400; color: var(--ink-3); font-size: 13px; }
+  .vl .chip { font: 600 11.5px var(--font-ui); border-radius: 999px; padding: 2px 9px; border: 1px solid var(--rule); color: var(--ink-2); white-space: nowrap; }
+  .vl .chip.open { border-color: var(--c-ctrl, #b45309); color: var(--c-ctrl, #b45309); }
+  .vl .chip.good { border-color: var(--c-opt, #2a7); color: var(--ink-2); }
+  .vl .body { padding: 2px 14px 14px; border-top: 1px solid var(--rule); }
+  .vl h4 { font: 600 12px var(--font-ui); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); margin: 16px 0 6px; }
+  .vl ul { margin: 0; padding-left: 18px; }
+  .vl li { font: 14px/1.5 var(--font-ui); color: var(--ink); margin: 5px 0; overflow-wrap: anywhere; }
+  .vl li small { display: block; color: var(--ink-3); font-size: 12.5px; line-height: 1.45; }
+  .vl li .was { color: var(--ink-3); text-decoration: line-through; text-decoration-color: var(--rule); }
+  .vl li .w { font-weight: 600; }
+  .vl .reason { font: 14px/1.5 var(--font-ui); color: var(--ink-2); margin: 12px 0 0; }
+  .vl .to { font: 13px var(--font-ui); }
+  html.w760 .vl-sum { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+</style>
+</head>
+<body data-page="verification">
+<main>
+<div class="hero">
+  <h1>Verification log</h1>
+  <p>Every chapter was checked by an independent reviewer against the reference books, a recalculation and primary sources on the web. This page lists what was corrected, what was confirmed, and what is still open. It also lists what changed after that review: explanatory text added to the chapters (checked separately afterwards), symbols made the same across chapters, and the six chapters merged with the Fundamentals course, which were reviewed again as a whole and checked block by block so that nothing was lost.</p>
+  <div class="vl-tools">
+    <input class="filter-input" id="vf" type="search" placeholder="Filter, e.g. “TDECQ”, “responsivity”, “802.3dj”…" aria-label="Filter the log">
+    <label><input type="checkbox" id="vopen"> chapters with open items only</label>
+    <label><input type="checkbox" id="vafter"> chapters whose added text was corrected only</label>
+    <span id="vdate"></span>
+  </div>
+  <div class="vl-sum" id="vsum"></div>
+</div>
+<div class="vl" id="vl"></div>
+</main>
+<script>
+(function () {
+  var D = window.VERIFY || { chapters: [] }, by = {};
+  D.chapters.forEach(function (c) {
+    by[c.id] = c; var r = c.after && c.after.review;      /* the review of a merged chapter adds to its lists */
+    if (r) { c.corrections = r.corrections.concat(c.corrections); c.confirmed = r.confirmed.concat(c.confirmed); c.open = r.open.concat(c.open); }
+  });
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); }
+  function has(c, q) { return !q || JSON.stringify(c).toLowerCase().indexOf(q) >= 0; }
+  function hit(s, q) { return !q || String(s).toLowerCase().indexOf(q) >= 0; }
+  function list(title, items, fn, q) {
+    var rows = items.filter(function (x) { return hit(JSON.stringify(x), q); });
+    if (!rows.length) return '';
+    return '<h4>' + title + ' · ' + rows.length + '</h4><ul>' + rows.map(fn).join('') + '</ul>';
+  }
+  function sum() {
+    var n = { ch: 0, corr: 0, res: 0, open: 0, unsure: 0, merged: 0, nr: 0 };
+    D.chapters.forEach(function (c) { n.ch++; n.corr += c.corrections.length + c.consistency.length; n.res += c.resolved.length + c.confirmed.length + (c.settled || []).length; n.open += c.open.length; var a = c.after || {}; n.unsure += a.text && a.text.checked ? a.text.checked.corrections.length : 0; n.merged += a.merged ? 1 : 0; n.nr += c.verdict === 'not reviewed' ? 1 : 0; });
+    document.getElementById('vsum').innerHTML =
+      '<div><b>' + (n.ch - n.nr) + '</b>chapters reviewed</div><div><b>' + n.corr + '</b>corrections made</div>' +
+      '<div><b>' + n.res + '</b>claims confirmed or settled</div><div><b>' + n.open + '</b>items still open</div>' +
+      '<div><b>' + n.unsure + '</b>corrections to the added text</div><div><b>' + n.merged + '</b>chapters merged, then reviewed</div>' +
+      '<div><b>' + n.nr + '</b>chapters not reviewed</div>';
+    if (D.date) document.getElementById('vdate').textContent = 'Last updated ' + D.date;
+  }
+  function draw() {
+    var q = (document.getElementById('vf').value || '').trim().toLowerCase(), openOnly = document.getElementById('vopen').checked, afterOnly = document.getElementById('vafter').checked;
+    var host = document.getElementById('vl'), html = '';
+    Course.chapters().forEach(function (ch) {
+      var c = by[ch.id]; if (!c || !has(c, q) || (openOnly && !c.open.length)) return;
+      var a = c.after || {}, uns = a.text ? a.text.unsure : [];
+      if (afterOnly && !(a.text && a.text.checked && a.text.checked.corrections.length)) return;
+      var counts = [];
+      if (c.corrections.length + c.consistency.length) counts.push((c.corrections.length + c.consistency.length) + ' corrected');
+      if (c.resolved.length + c.confirmed.length + (c.settled || []).length) counts.push((c.resolved.length + c.confirmed.length + (c.settled || []).length) + ' confirmed or settled');
+      html += '<details class="ch"' + (q ? ' open' : '') + '><summary><span class="cid">' + ch.id + '</span>' + esc(ch.title) +
+        (c.verdict === 'not reviewed' ? ' <span class="chip open">not reviewed</span>' : c.open.length ? ' <span class="chip open">' + c.open.length + ' open</span>' : ' <span class="chip good">nothing open</span>') +
+        (a.merged ? ' <span class="chip">merged, then reviewed</span>' : '') + 
+        '<span class="cnt">' + counts.join(' · ') + '</span></summary><div class="body">' +
+        '<p class="reason">' + (c.verdict ? '<b>' + esc(c.verdict.charAt(0).toUpperCase() + c.verdict.slice(1)) + '.</b> ' : '') + esc(c.reason) +
+        ' <a class="to" href="' + Course.url(ch.file ? 'chapters/' + ch.file : '') + '">Open chapter ' + ch.id + '</a></p>' +
+        (a.merged ? '<h4>Merged with the Fundamentals course</h4><p class="reason" style="margin-top:4px">' + esc(a.merged) + '</p>' : '') +
+        (a.lossless ? '<h4>Nothing lost in the merge</h4><p class="reason" style="margin-top:4px">' + a.lossless.dropped + ' blocks of the earlier chapter had been removed as repeats. Each was checked against the merged chapter: ' + a.lossless.covered + ' are fully covered by the derivation; the other ' + a.lossless.restored.length + ' carried something the derivation did not, and were put back whole.</p>' : '') +
+        list('Blocks put back, and what each carried', (a.lossless || {}).restored || [], function (x) { return '<li>' + esc(x) + '</li>'; }, q) +
+        (a.text ? '<h4>Changed after the review · added text</h4><p class="reason" style="margin-top:4px">' + a.text.paras + ' explanatory paragraphs (about ' + a.text.words + ' words) were added around the equations. Nothing was removed. ' + (a.text.checked ? 'The added text was then checked separately: ' + esc(a.text.checked.summary) : 'The added text has not been checked.') + '</p>' : '') +
+        list('Added text: corrections', (a.text && a.text.checked) ? a.text.checked.corrections : [], function (x) { return '<li><span class="was">' + esc(x.was) + '</span> → ' + esc(x.now) + '<small>' + esc(x.evidence) + '</small></li>'; }, q) +
+        list('Added text: sentences its writer was unsure of, and the outcome', uns, function (x) { return '<li>' + esc(x) + '</li>'; }, q) +
+        list('Changed after the review · symbols and values made the same across chapters', a.unified || [], function (x) { return '<li>' + esc(x) + '</li>'; }, q) +
+        list('Still open', c.open, function (x) { var k = x.indexOf(' — Why it is still open: '); return k < 0 ? '<li>' + esc(x) + '</li>' : '<li>' + esc(x.slice(0, k)) + '<small><b>Why it is still open:</b> ' + esc(x.slice(k + 25)) + '</small></li>'; }, q) +
+        list('Open items settled after the review', c.settled || [], function (x) { return '<li><span class="w">' + esc(x.outcome) + '.</span> ' + esc(x.claim) + '<small>' + esc(x.evidence) + '</small></li>'; }, q) +
+        list('Corrected', c.corrections, function (x) { return '<li><span class="w">' + esc(x.where) + '</span> — <span class="was">' + esc(x.was) + '</span> → ' + esc(x.now) + '<small>' + esc(x.evidence) + '</small></li>'; }, q) +
+        list('Made consistent with other chapters', c.consistency, function (x) { return '<li>' + esc(x) + '</li>'; }, q) +
+        list('Doubts settled', c.resolved, function (x) { return '<li><span class="w">' + esc(x.claim) + '</span> — ' + esc(x.outcome) + '<small>' + esc(x.evidence) + '</small></li>'; }, q) +
+        list('High-risk items confirmed', c.confirmed, function (x) { return '<li>' + esc(x) + '</li>'; }, q) +
+        '</div></details>';
+    });
+    host.innerHTML = html || '<p class="lead">Nothing matches.</p>';
+  }
+  function start() { sum(); draw(); }
+  document.getElementById('vf').addEventListener('input', draw);
+  document.getElementById('vopen').addEventListener('change', draw);
+  document.getElementById('vafter').addEventListener('change', draw);
+  if (window.Course && Course.chapters) start(); else document.addEventListener('DOMContentLoaded', start);
+})();
+</script>
+</body>
+</html>

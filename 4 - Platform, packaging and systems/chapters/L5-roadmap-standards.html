@@ -1,0 +1,790 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L5 · Roadmap and standards</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/chapters.js"></script>
+<script src="../assets/plot.js"></script>
+<script src="../assets/course.js"></script>
+</head>
+<body data-chapter="L5">
+<main>
+
+<div class="bg">
+  <dl>
+    <dt>Lane, PMD, line rate</dt><dd>A port is $N$ lanes; the physical-medium-dependent layer (PMD) carries the payload plus coding and forward-error-correction (FEC) overhead. <a data-ch-link="G5"></a></dd>
+    <dt>PAM-$M$ and baud</dt><dd>Pulse-amplitude modulation, $M$ levels: $\log_2 M$ bits per symbol; symbol rate $f_{\mathrm{baud}}$ in GBd; Nyquist frequency $f_{\mathrm{baud}}/2$. <a data-ch-link="G2"></a></dd>
+    <dt>KP4 FEC</dt><dd>Reed–Solomon RS(544,514): a raw bit error ratio (BER) of $2.4\times10^{-4}$ is corrected to a frame-loss level. <a data-ch-link="I4"></a></dd>
+    <dt>Pluggable, LPO, CPO</dt><dd>Linear pluggable optics (LPO), co-packaged optics (CPO): where the optics sit relative to the switch chip, and what electrical path is left. <a data-ch-link="L1"></a></dd>
+    <dt>Pockels modulators</dt><dd>Thin-film lithium niobate (TFLN) and barium titanate (BTO): field-driven, no junction, &gt; 100 GHz. <a data-ch-link="D7"></a></dd>
+  </dl>
+</div>
+
+<div class="bigpic">
+<figure class="fig" style="border:0;padding:0;margin:0">
+<svg class="sch" viewBox="0 0 720 330" role="img" aria-label="One end of an Ethernet link with the owner of each interface. The electrical lane from the switch chip to the module belongs to IEEE 802.3 (AUI) and OIF (CEI-VSR). The module's size, connector and power class belong to multi-source agreements; its management to OIF CMIS. The optical lane belongs to IEEE 802.3 (PMDs), MSAs (extra PMDs and grids) and OIF (coherent ZR and LR). Below: copper and backplane (IEEE KR, CR; OIF MR, LR), the FEC inside the DSP (IEEE), and co-packaged optics (OIF).">
+  <text x="16" y="40" class="t">Owner of</text>
+  <text x="16" y="58" class="t">each interface</text>
+  <!-- owner brackets -->
+  <path class="dim" d="M132 108 V116 H264 V108"/>
+  <path class="dim" d="M272 108 V116 H496 V108"/>
+  <path class="dim" d="M504 108 V116 H700 V108"/>
+  <text x="198" y="40" class="mid t">Electrical lane</text>
+  <text x="198" y="62" class="mid s"><tspan font-weight="700">IEEE 802.3</tspan>: AUI (C2M)</text>
+  <text x="198" y="78" class="mid s"><tspan font-weight="700">OIF</tspan>: CEI-VSR</text>
+  <text x="384" y="40" class="mid t">Module</text>
+  <text x="384" y="62" class="mid s"><tspan font-weight="700">MSAs</tspan>: QSFP-DD, OSFP, OSFP-XD</text>
+  <text x="384" y="78" class="mid s">size, connector, power class</text>
+  <text x="384" y="94" class="mid s"><tspan font-weight="700">OIF</tspan>: CMIS management</text>
+  <text x="602" y="40" class="mid t">Optical lane</text>
+  <text x="602" y="62" class="mid s"><tspan font-weight="700">IEEE 802.3</tspan>: PMD (DR, FR, LR)</text>
+  <text x="602" y="78" class="mid s"><tspan font-weight="700">MSAs</tspan>: extra PMDs, WDM grids</text>
+  <text x="602" y="94" class="mid s"><tspan font-weight="700">OIF</tspan>: coherent ZR, LR</text>
+  <!-- physical row -->
+  <rect class="box-elec" x="16" y="140" width="110" height="60" rx="4"/>
+  <text x="71" y="165" class="mid t">Switch / XPU</text>
+  <text x="71" y="184" class="mid s">SerDes</text>
+  <line class="elec thick" x1="126" y1="170" x2="268" y2="170"/>
+  <text x="198" y="190" class="mid s elec">host trace + connector</text>
+  <rect class="box" x="268" y="126" width="232" height="88" rx="6"/>
+  <text x="384" y="142" class="mid s m">pluggable module</text>
+  <rect class="box-ctrl" x="280" y="150" width="64" height="40" rx="3"/>
+  <text x="312" y="167" class="mid s">DSP</text><text x="312" y="182" class="mid s">FEC, CDR</text>
+  <rect class="box-elec" x="352" y="150" width="58" height="40" rx="3"/>
+  <text x="381" y="167" class="mid s">driver</text><text x="381" y="182" class="mid s">TIA</text>
+  <rect class="box-opt" x="418" y="150" width="74" height="40" rx="3"/>
+  <text x="455" y="167" class="mid s">laser, mod.</text><text x="455" y="182" class="mid s">PD</text>
+  <line class="opt thick" x1="500" y1="170" x2="700" y2="170" marker-end="url(#arr-opt)"/>
+  <text x="602" y="160" class="mid s opt">fibre, 50 m to 40 km</text>
+  <!-- leaders to bottom notes -->
+  <line class="elec dash" x1="71" y1="200" x2="71" y2="234"/>
+  <line class="dim" x1="312" y1="214" x2="312" y2="234"/>
+  <!-- bottom notes -->
+  <text x="16" y="252" class="t">Copper and backplane</text>
+  <text x="16" y="272" class="s"><tspan font-weight="700">IEEE 802.3</tspan>: KR, CR</text>
+  <text x="16" y="288" class="s"><tspan font-weight="700">OIF</tspan>: CEI-MR, CEI-LR</text>
+  <text x="268" y="252" class="t">Inside the DSP</text>
+  <text x="268" y="272" class="s"><tspan font-weight="700">IEEE 802.3</tspan>: PCS, KP4 and inner FEC</text>
+  <text x="268" y="288" class="s"><tspan font-weight="700">OIF</tspan>: retimed-Tx / linear-Rx (EEI)</text>
+  <text x="520" y="252" class="t">Optics on the package</text>
+  <text x="520" y="272" class="s"><tspan font-weight="700">OIF</tspan>: co-packaging framework,</text>
+  <text x="520" y="288" class="s">3.2T CPO module, ELSFP laser</text>
+  <text x="16" y="318" class="s m">Owners as of November 2026. IEEE writes the PMD and its AUI; OIF writes electrical channels that match them.</text>
+</svg>
+<div class="key-row"><span><i class="sw" style="background:color-mix(in srgb, var(--c-elec) 12%, var(--surface));border-color:var(--c-elec)"></i>electrical chip or circuit</span><span><i class="sw" style="background:color-mix(in srgb, var(--c-ctrl) 12%, var(--surface));border-color:var(--c-ctrl)"></i>DSP</span><span><i class="sw" style="background:color-mix(in srgb, var(--c-opt) 12%, var(--surface));border-color:var(--c-opt)"></i>optical parts</span><span><i class="sw" style="background:var(--surface-2);border-color:var(--ink-2)"></i>module housing</span><span><i class="sw line" style="border-top-color:var(--c-elec)"></i>electrical lane</span><span><i class="sw line" style="border-top-color:var(--c-opt)"></i>fibre</span></div>
+<figcaption><b>Drawn:</b> one link from switch or XPU through host trace, pluggable module and fibre, with the standards body that owns each interface written above and below the block it governs. Who owns which interface of a link: the IEEE 802.3 working group (Institute of Electrical and Electronics Engineers), the Optical Internetworking Forum (OIF) and multi-source agreements (MSAs). PHY physical layer · PCS physical coding sublayer · AUI attachment unit interface · C2M chip-to-module · CEI Common Electrical I/O · SerDes serialiser/deserialiser · XPU any compute chip (CPU, GPU, accelerator) · DSP digital signal processor · CDR clock and data recovery · TIA transimpedance amplifier · PD photodiode · WDM wavelength-division multiplexing · CMIS Common Management Interface Specification · EEI energy-efficient interfaces · ELSFP external laser small form-factor pluggable.</figcaption>
+</figure>
+<ul class="take">
+  <li><b>Three owners, one link</b>IEEE writes the PHY, OIF writes the electrical channel and the co-packaging parts, MSAs write the box.</li>
+  <li><b>A doubling every 4–5 years, now faster</b>The electrical lane went 10 → 100G in 15.5 years; 200G is finishing in 2026 and 400G is planned for 2029.</li>
+  <li><b>400G per lane is a component problem</b>212.5 GBd PAM4 in the first optical proposal: &gt; 100 GHz parts and ≈ 3 dB more receiver power per generation. That is the opening for TFLN and BTO.</li>
+</ul>
+</div>
+
+<section class="sec" id="owners">
+<h2>Who standardises what</h2>
+<p class="lead">An IEEE project starts with a Project Authorization Request (PAR) and ends with a Standards Board vote; the draft number tells you how far along it is.</p>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Body</th><th>Document</th><th>Owns</th><th>Example, 2026</th></tr></thead>
+<tbody>
+<tr><td>IEEE 802.3</td><td>Standard (amendment, e.g. 802.3dj)</td><td>Media access control (MAC) rates, PCS and FEC, AUIs, KR/CR copper, optical PMDs</td><td>P802.3dj (200G/lane), P802.3dv (400G/lane)</td></tr>
+<tr><td>OIF</td><td>Implementation agreement (IA)</td><td>CEI electrical channels, coherent ZR/LR, CMIS, co-packaging, ELSFP</td><td>OIF-CEI-06.0, OIF-1600ZR-01.0</td></tr>
+<tr><td>MSAs</td><td>MSA specification</td><td>Form factor, connector, power class, extra PMDs and grids</td><td>OSFP Rev 5.22, OSFP-XD Rev 1.11, QSFP-DD Rev 7.1</td></tr>
+</tbody></table></div>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 236" role="img" aria-label="Life of an IEEE 802.3 project in eight stages, from study group to published standard. P802.3dv sits at the task-force baseline stage; P802.3dj has finished its standards-association ballot and waits for the review committee.">
+  <text x="8" y="26" class="t">IEEE 802.3 project, start to finish</text>
+  <text x="712" y="26" class="end s m">technical motions need ≥ 75 %</text>
+  <!-- 8 stages: x = 8 + 89 i, w = 74 -->
+  <rect class="box" x="8" y="62" width="74" height="48" rx="4"/><text x="45" y="82" class="mid s">Study</text><text x="45" y="98" class="mid s">group</text>
+  <rect class="box" x="97" y="62" width="74" height="48" rx="4"/><text x="134" y="82" class="mid s">PAR and</text><text x="134" y="98" class="mid s">objectives</text>
+  <rect class="box-ctrl" x="186" y="62" width="74" height="48" rx="4"/><text x="223" y="82" class="mid s">Task force</text><text x="223" y="98" class="mid s">baselines</text>
+  <rect class="box" x="275" y="62" width="74" height="48" rx="4"/><text x="312" y="82" class="mid s">D1.x</text><text x="312" y="98" class="mid s">TF review</text>
+  <rect class="box" x="364" y="62" width="74" height="48" rx="4"/><text x="401" y="82" class="mid s">D2.x</text><text x="401" y="98" class="mid s">WG ballot</text>
+  <rect class="box" x="453" y="62" width="74" height="48" rx="4"/><text x="490" y="82" class="mid s">D3.x</text><text x="490" y="98" class="mid s">SA ballot</text>
+  <rect class="box-ctrl" x="542" y="62" width="74" height="48" rx="4"/><text x="579" y="82" class="mid s">RevCom,</text><text x="579" y="98" class="mid s">SASB vote</text>
+  <rect class="box" x="631" y="62" width="74" height="48" rx="4"/><text x="668" y="82" class="mid s">IEEE Std</text><text x="668" y="98" class="mid s">published</text>
+  <line x1="82" y1="86" x2="95" y2="86" marker-end="url(#arr)"/><line x1="171" y1="86" x2="184" y2="86" marker-end="url(#arr)"/>
+  <line x1="260" y1="86" x2="273" y2="86" marker-end="url(#arr)"/><line x1="349" y1="86" x2="362" y2="86" marker-end="url(#arr)"/>
+  <line x1="438" y1="86" x2="451" y2="86" marker-end="url(#arr)"/><line x1="527" y1="86" x2="540" y2="86" marker-end="url(#arr)"/>
+  <line x1="616" y1="86" x2="629" y2="86" marker-end="url(#arr)"/>
+  <text x="401" y="52" class="mid s m">drafts D1 → D3 with comment rounds: years</text>
+  <!-- markers -->
+  <line class="ctrl" x1="223" y1="146" x2="223" y2="114" marker-end="url(#arr-ctrl)"/>
+  <text x="150" y="164" class="t ctrl">P802.3dv · 400G/lane</text>
+  <text x="150" y="182" class="s">PAR 25 Sep 2026 · objectives 12 Nov 2026</text>
+  <text x="150" y="198" class="s">first optical baseline not adopted (45 : 55)</text>
+  <text x="150" y="214" class="s">plan: SA ballot Sep 2028, RevCom Sep 2029</text>
+  <line class="ctrl" x1="579" y1="146" x2="579" y2="114" marker-end="url(#arr-ctrl)"/>
+  <text x="440" y="164" class="t ctrl">P802.3dj · 200G/lane</text>
+  <text x="440" y="182" class="s">C3.3: 3rd SA recirculation, 25 Sep–10 Oct 2026</text>
+  <text x="440" y="198" class="s">conditional approval to go to RevCom</text>
+  <text x="440" y="214" class="s">task-force meetings ended 14 Oct 2026</text>
+</svg>
+<div class="key-row"><span><i class="sw" style="background:var(--surface-2);border-color:var(--ink-2)"></i>project stage</span><span><i class="sw" style="background:color-mix(in srgb, var(--c-ctrl) 12%, var(--surface));border-color:var(--c-ctrl)"></i>stage where a lane-rate project stands now</span></div>
+<figcaption><b>Drawn:</b> the steps of an IEEE 802.3 project as a row of boxes from study group to published standard, with P802.3dv (400G/lane) and P802.3dj (200G/lane) marked at their current step. Where the two lane-rate projects stand <span class="asof">as of November 2026</span>. TF task force · WG working group · SA Standards Association · RevCom Review Committee · SASB Standards Board.</figcaption>
+</figure>
+
+<div class="trap"><p><b>“802.3dj-compliant” in a 2026 datasheet means compliant to a draft.</b> Numbers can still change between D3.x recirculations. Quote the draft number with any 802.3dj parameter, and check the IEEE page before quoting a status.</p></div>
+</section>
+
+<section class="sec" id="history">
+<h2>Lane-rate history</h2>
+<p class="lead">Each generation doubles (or more) the rate per lane; on a log scale the approval dates fall on a straight line.</p>
+
+<p>A constant doubling time means the lane rate grows exponentially with the year. Any two generations then give the doubling time $T_2$: divide the years between them by the number of doublings, $\log_2(R_2/R_1)$.</p>
+
+<div class="eq key" data-label="Exponential roadmap" data-src="Derived: least-squares fit of log₂ R against the IEEE approval dates in the table below">
+$$ R(t) = R_0\;2^{(t - t_0)/T_2}, \qquad T_2 = \frac{t_2 - t_1}{\log_2(R_2/R_1)} $$
+<div class="where">$R$ lane rate (payload, Gb/s) · $t$ year · $R_0$ rate at reference year $t_0$ · $T_2$ doubling time · $(t_1, R_1)$, $(t_2, R_2)$ two generations</div>
+</div>
+<div class="eq" data-label="Port rate" data-src="Definition (IEEE 802.3 naming; G5)">
+$$ R_{\mathrm{port}} = N_{\mathrm{lane}}\,R_{\mathrm{lane}}, \qquad 8 \times 200\un{G} = 1.6\un{T}, \qquad 8 \times 400\un{G} = 3.2\un{T} $$
+<div class="where">$N_{\mathrm{lane}}$ lanes per port: 8 electrical lanes in QSFP-DD and OSFP, 16 in OSFP-XD</div>
+</div>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Lane</th><th>First IEEE electrical lane</th><th>First IEEE optical lane</th><th>Port rates it enabled</th></tr></thead>
+<tbody>
+<tr><td>10G NRZ</td><td>802.3ap, Mar 2007</td><td>802.3ae, Jun 2002</td><td>10GbE</td></tr>
+<tr><td>25G NRZ</td><td>802.3bj, Jun 2014</td><td>802.3ba, Jun 2010 (4 × 25G LR4)</td><td>100GbE (4 lanes)</td></tr>
+<tr><td>50G PAM4</td><td>802.3cd, 5 Dec 2018 (backplane, copper; 802.3bs already had 50G AUIs)</td><td>802.3bs, 6 Dec 2017 (FR8, LR8)</td><td>200/400GbE</td></tr>
+<tr><td>100G PAM4</td><td>802.3ck, 21 Sep 2022</td><td>802.3bs, 6 Dec 2017 (DR4)</td><td>400GbE, 800GbE (802.3df, 16 Feb 2024)</td></tr>
+<tr><td>200G PAM4</td><td colspan="2">P802.3dj: SA ballot finished Oct 2026, approval pending</td><td>800GbE, 1.6TbE</td></tr>
+<tr><td>400G</td><td colspan="2">P802.3dv: PAR Sep 2026, RevCom planned Sep 2029</td><td>400G, 800G, 1.6T in 1, 2, 4 lanes; 3.2T in 8 needs a new MAC</td></tr>
+</tbody></table></div>
+
+<div class="demo" id="demo-roadmap"></div>
+<script>
+/* freeSpot(o, cands, taken): a text mark for plot o at the first candidate spot that stays inside the plot box and
+   that no curve, dot, level line, dimension arrow or earlier label (boxes in taken) crosses; if none is clear, the one with the fewest crossings.
+   A candidate is { at: [x, y] (data), dx, dy (px), anchor, text }; the result is a { text, at, anchor, bold } mark.
+   text may be an array of lines (15 px apart): the result then carries the other lines in .more (see putSpot). */
+function freeSpot(o, cands, taken) {
+  var W = o.w || 640, H = o.h || 340, l = o.ml || 64, t = o.mt || 12, pw = W - l - (o.mr || 18), ph = H - t - 46, X = o.x, Y = o.y;
+  function f(ax, v) { return ax.log ? Math.log10(v) : v; }
+  function sx(v) { return l + (f(X, v) - f(X, X.min)) / (f(X, X.max) - f(X, X.min)) * pw; }
+  function sy(v) { return t + ph - (f(Y, v) - f(Y, Y.min)) / (f(Y, Y.max) - f(Y, Y.min)) * ph; }
+  function ix(p) { var a = f(X, X.min) + (p - l) / pw * (f(X, X.max) - f(X, X.min)); return X.log ? Math.pow(10, a) : a; }
+  function iy(p) { var a = f(Y, Y.min) + (t + ph - p) / ph * (f(Y, Y.max) - f(Y, Y.min)); return Y.log ? Math.pow(10, a) : a; }
+  function hits(b) {
+    var n = b[0] >= l && b[2] <= l + pw && b[1] >= t && b[3] <= t + ph ? 0 : 100;
+    (taken || []).forEach(function (k) { if (b[0] < k[2] && k[0] < b[2] && b[1] < k[3] && k[1] < b[3]) n += 3; });
+    (o.marks || []).forEach(function (mk) {
+      if (mk.pt) { var x = sx(mk.pt[0]), y = sy(mk.pt[1]); if (x > b[0] - 5 && x < b[2] + 5 && y > b[1] - 5 && y < b[3] + 5) n += 2; }
+      if (mk.h != null) { var yh = sy(mk.h); if (yh > b[1] && yh < b[3]) n += 1; }
+      if (mk.v != null) { var xv = sx(mk.v); if (xv > b[0] && xv < b[2]) n += 1; }
+      if (mk.dim) { var yd = sy(mk.y), xa = Math.min(sx(mk.dim[0]), sx(mk.dim[1])), xb = Math.max(sx(mk.dim[0]), sx(mk.dim[1])); if (yd > b[1] - 3 && yd < b[3] + 3 && xb > b[0] && xa < b[2]) n += 1; }
+      if (mk.vdim) { var xd = sx(mk.x), ya = Math.min(sy(mk.vdim[0]), sy(mk.vdim[1])), yb = Math.max(sy(mk.vdim[0]), sy(mk.vdim[1])); if (xd > b[0] - 3 && xd < b[2] + 3 && yb > b[1] && ya < b[3]) n += 1; }
+    });
+    (o.series || []).forEach(function (s) {
+      for (var i = 1; i < s.pts.length; i++) {
+        var a = s.pts[i - 1], c = s.pts[i]; if (!a || !c) continue;
+        var p = [sx(a[0]), sy(a[1])], q = [sx(c[0]), sy(c[1])]; if (![p[0], p[1], q[0], q[1]].every(isFinite)) continue;
+        for (var k = 0; k <= 8; k++) { var x = p[0] + (q[0] - p[0]) * k / 8, y = p[1] + (q[1] - p[1]) * k / 8; if (x > b[0] && x < b[2] && y > b[1] && y < b[3]) { n += 1; return; } }
+      }
+    });
+    return n;
+  }
+  var best = null;
+  for (var i = 0; i < cands.length; i++) {
+    var c = cands[i], L = [].concat(c.text), x = sx(c.at[0]) + (c.dx || 0), y = sy(c.at[1]) + (c.dy || 0);
+    var w = Math.max.apply(null, L.map(function (s) { return 6.9 * String(s).replace(/[_^{}]/g, '').length; }));
+    var x0 = c.anchor === 'end' ? x - w : c.anchor === 'middle' ? x - w / 2 : x, b = [x0 - 2, y - 12, x0 + w + 2, y + 4 + 15 * (L.length - 1)], n = hits(b);
+    if (!best || n < best[2]) best = [{ text: L[0], at: [ix(x), iy(y)], anchor: c.anchor || 'start', bold: true,
+      more: L.slice(1).map(function (s, k) { return { text: s, at: [ix(x), iy(y + 15 * (k + 1))], anchor: c.anchor || 'start' }; }) }, b, n];
+    if (n === 0) break;
+  }
+  if (taken && best) taken.push(best[1]);
+  if (best) best[0].hits = best[2];   /* 0 when the spot is clear */
+  return best && best[0];
+}
+/* putSpot(o, mark, style): add a placed mark (and its further lines) to plot o, with the same colour and weight */
+function putSpot(o, m, color, bold) {
+  [m].concat(m.more || []).forEach(function (k) { if (color != null) k.color = color; k.bold = bold !== false; o.marks.push(k); });
+}
+</script>
+<script>
+Course.demo('#demo-roadmap', {
+  title: 'Lane-rate roadmap — fit a doubling time to the IEEE dates',
+  controls: [
+    { key: 'ser', type: 'select', label: 'Series', options: [['elec', 'Electrical lane (backplane, AUI)'], ['opt', 'Optical lane (per wavelength)'], ['mac', 'Port (MAC) rate']], value: 'elec' },
+    { key: 'dj', type: 'toggle', label: 'Include P802.3dj (approval pending)', value: false },
+    { key: 'yr', label: 'Project the trend to', min: 2026, max: 2036, step: 0.5, value: 2030, unit: '', fmt: function (v) { return v.toFixed(1); } }
+  ],
+  render: function (v, ui) {
+    var D = {
+      elec: { pts: [[2007.2, 10, '802.3ap'], [2014.45, 25, '802.3bj'], [2018.93, 50, '802.3cd'], [2022.72, 100, '802.3ck']], dj: [2026.8, 200, 'P802.3dj'], plan: [2029.7, 400, 'P802.3dv plan'] },
+      opt: { pts: [[2002.45, 10, '802.3ae'], [2010.45, 25, '802.3ba'], [2017.93, 50, ''], [2017.93, 100, '802.3bs']], dj: [2026.8, 200, 'P802.3dj'], plan: [2029.7, 400, 'P802.3dv plan'] },
+      mac: { pts: [[2002.45, 10, '802.3ae'], [2010.45, 100, '802.3ba'], [2017.93, 400, '802.3bs'], [2024.13, 800, '802.3df']], dj: [2026.8, 1600, 'P802.3dj'], plan: null }
+    }[v.ser];
+    var P = D.pts.slice(); if (v.dj) P.push(D.dj);
+    var n = P.length, sx = 0, sy = 0, sxx = 0, sxy = 0;
+    P.forEach(function (p) { var y = Math.log2(p[1]); sx += p[0]; sy += y; sxx += p[0] * p[0]; sxy += p[0] * y; });
+    var b = (n * sxy - sx * sy) / (n * sxx - sx * sx), a = (sy - b * sx) / n, T2 = 1 / b;
+    var fit = []; for (var t = 2000; t <= 2036.01; t += 0.5) fit.push([t, Math.pow(2, a + b * t)]);
+    var last = P[P.length - 1][1], next = 2 * last, tNext = (Math.log2(next) - a) / b, Ry = Math.pow(2, a + b * v.yr);
+    var ymax = v.ser === 'mac' ? 20000 : 2000, t1 = (Math.log2(last) - a) / b;
+    var o = {
+      x: { label: 'Year', min: 2000, max: 2036, fmt: function (x) { return x.toFixed(0); } },
+      y: { label: v.ser === 'mac' ? 'Port rate (Gb/s)' : 'Lane rate (Gb/s)', log: true, min: 5, max: ymax },
+      series: [{ name: 'trend', pts: fit, color: 8, dash: true, width: 1.6 }],
+      marks: [{ v: v.yr }]
+    }, tk = [], lab = [];
+    /* the standards as dots; the doubling time as a dimension arrow from the trend at the last rate to where the trend has doubled it */
+    P.forEach(function (p) { o.marks.push({ pt: [p[0], p[1]], color: 1 }); if (p[2]) lab.push([p, p[2], 1]); });
+    if (!v.dj) { o.marks.push({ pt: [D.dj[0], D.dj[1]], color: 2 }); lab.push([D.dj, D.dj[2] + ' (pending)', 2]); }
+    if (D.plan) { o.marks.push({ pt: [D.plan[0], D.plan[1]], color: 5 }); lab.push([D.plan, D.plan[2] + ', Sep 2029', 5]); }
+    if (tNext <= 2036) o.marks.push({ dim: [t1, tNext], y: last, color: 8 }, { vdim: [last, next], x: tNext, color: 8 });
+    o.marks.push({ pt: [v.yr, Ry], color: 8 });
+    var tl = 'trend in ' + v.yr.toFixed(1) + ': ' + Course.fmt(Ry, 3) + ' Gb/s', right = v.yr < 2031;
+    putSpot(o, freeSpot(o, [{ at: [v.yr, ymax], dx: right ? 5 : -5, dy: 14, anchor: right ? 'start' : 'end', text: tl }, { at: [v.yr, ymax], dx: right ? -5 : 5, dy: 14, anchor: right ? 'end' : 'start', text: tl }, { at: [v.yr, Ry], dx: 8, dy: 17, text: tl }], tk), 8);
+    lab.forEach(function (q) {
+      putSpot(o, freeSpot(o, [[-8, -7, 'end'], [8, 17, 'start'], [-8, 17, 'end'], [8, -7, 'start'], [-8, -21, 'end'], [8, 31, 'start'], [-8, -35, 'end'], [8, 45, 'start']].map(function (d) { return { at: [q[0][0], q[0][1]], dx: d[0], dy: d[1], anchor: d[2], text: q[1] }; }), tk), null, false);
+    });
+    if (tNext <= 2036) {
+      /* the doubling time, the ten-fold time and when the trend reaches the next rate: beside the arrow, else in a free corner */
+      var dl = ['T₂ = ' + T2.toFixed(2) + ' years per doubling', '×10 in ' + (T2 * Math.log2(10)).toFixed(1) + ' years', 'trend reaches ' + (next >= 1000 ? next / 1000 + 'T' : next + 'G') + ' in ' + tNext.toFixed(1)];
+      putSpot(o, freeSpot(o, [{ at: [t1, last], dx: -10, dy: -48, anchor: 'end', text: dl }, { at: [2036, last], dx: -6, dy: 18, anchor: 'end', text: dl }, { at: [2036, last], dx: -6, dy: 34, anchor: 'end', text: dl }, { at: [(t1 + tNext) / 2, last], dy: 18, anchor: 'middle', text: dl }, { at: [2036, 5], dx: -6, dy: -36, anchor: 'end', text: dl }, { at: [2000, ymax], dx: 8, dy: 18, text: dl }], tk), 8);
+    }
+    ui.plot(o);
+    ui.note('Dates are IEEE Standards Board approvals (P802.3dj: end of SA ballot, Oct 2026; P802.3dv: RevCom date in its PAR). Fit: least squares on log₂R. Optical lanes jumped from 25G to 100G in one standard, so their fit is cruder.');
+  }
+});
+</script>
+
+<div class="ex" data-title="Doubling times of the electrical lane">
+<p>Doubling time (L5.1); each step below is one doubling ($\log_2 2 = 1$), so $T_2 = t_2 - t_1$, with the dates as decimal years (802.3bj 2014.45, 802.3cd 2018.93, 802.3ck 2022.72, P802.3dj ballot end 2026.8, P802.3dv plan 2029.7):</p>
+$$ \begin{aligned} T_2 &= \frac{t_2 - t_1}{\log_2(R_2/R_1)} \;\text{(L5.1)} = t_2 - t_1 \\ \text{bj} \to \text{cd}&: \; 2018.93 - 2014.45 = 4.48\un{y}, \qquad \text{cd} \to \text{ck}: \; 2022.72 - 2018.93 = 3.79\un{y} \\ \text{ck} \to \text{dj}&: \; 2026.8 - 2022.72 = 4.08\un{y}, \qquad \text{dj} \to \text{dv}: \; 2029.7 - 2026.8 = 2.9\un{y} \end{aligned} $$
+<p>A least-squares fit of $\log_2 R$ against $t$ over 10G to 100G (802.3ap 2007.2 to 802.3ck) gives $T_2 = 4.72$ y, and the fitted line reaches 100G at $t_0 = 2023.28$. Solving $R(t) = R_0\,2^{(t - t_0)/T_2}$ (L5.1) for $t$, with $R_0 = 100$ G:</p>
+$$ t = t_0 + T_2\log_2\frac{R}{R_0} = 2023.28 + 4.72 \times \log_2\frac{400}{100} = 2023.28 + 9.43 = 2032.7, \qquad \text{PAR plan: Sep 2029} $$
+<p>The AI build-out pulled 400G per lane in by about three years.</p>
+</div>
+</section>
+
+<section class="sec" id="baud">
+<h2>Baud, FEC and the line rate</h2>
+<p class="lead">The name gives the payload; the wire carries transcoding and FEC parity too. Divide by bits per symbol to get the baud the components must handle.</p>
+
+<p>Start from the payload and multiply by each overhead in turn to get the bit rate on the wire. Dividing that line rate by the bits per symbol then gives the symbol rate, and half the symbol rate is the Nyquist frequency.</p>
+
+<div class="grid2">
+<div class="eq key" data-label="Line rate" data-src="Derived; KP4 form as G5 (OIF-400ZR-01.0 §12.5 values); inner-code factor 113.4375/106.25 from the P802.3dj baselines (Welch et al.; Rodes et al., 2023)">
+$$ R_{\mathrm{line}} = R_{\mathrm{MAC}}\cdot\frac{257}{256}\cdot\frac{544}{514}\cdot\rho_{\mathrm{in}} $$
+<div class="where">$R_{\mathrm{line}}$ bit rate on the wire · $R_{\mathrm{MAC}}$ payload per lane · 257/256 transcoding · 544/514 RS(544,514) "KP4" parity · $\rho_{\mathrm{in}}$ = 1, or 1.0676 with the 802.3dj inner code</div>
+</div>
+<div class="eq" data-label="Symbol rate and Nyquist frequency" data-src="Definition (G2) · Nyquist: G2, I1">
+$$ f_{\mathrm{baud}} = \frac{R_{\mathrm{line}}}{b}, \quad b = \log_2 M, \quad f_N = \frac{f_{\mathrm{baud}}}{2} $$
+<div class="where">$f_{\mathrm{baud}}$ symbol rate (GBd) · $b$ bits per symbol (PAM6 as used: 2.5) · $f_N$ Nyquist frequency</div>
+</div>
+</div>
+
+<p>The overhead factors are all close to one, so the bits per symbol matter most: at the same line rate PAM4 needs half the baud of NRZ.</p>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Lane</th><th>Coding / FEC</th><th class="num">$f_{\mathrm{baud}}$ (GBd)</th><th class="num">$f_N$ (GHz)</th><th class="num">Raw BER the FEC needs</th></tr></thead>
+<tbody>
+<tr><td>10G NRZ</td><td>64b/66b, no FEC</td><td class="num">10.3125</td><td class="num">5.16</td><td class="num">$10^{-12}$</td></tr>
+<tr><td>25G NRZ</td><td>64b/66b, or RS(528,514) "KR4"</td><td class="num">25.78125</td><td class="num">12.9</td><td class="num">$10^{-12}$ / $\approx 5\times10^{-5}$</td></tr>
+<tr><td>50G PAM4</td><td>RS(544,514) "KP4"</td><td class="num">26.5625</td><td class="num">13.3</td><td class="num">$2.4\times10^{-4}$</td></tr>
+<tr><td>100G PAM4</td><td>KP4</td><td class="num">53.125</td><td class="num">26.6</td><td class="num">$2.4\times10^{-4}$</td></tr>
+<tr><td>200G PAM4</td><td>KP4 (copper, DR, FR4-500)</td><td class="num">106.25</td><td class="num">53.1</td><td class="num">$2.4\times10^{-4}$</td></tr>
+<tr><td>200G PAM4</td><td>KP4 + inner code (DR-2, FR4, LR4)</td><td class="num">113.4375</td><td class="num">56.7</td><td class="num">$2\times10^{-3}$ (2023 baseline)</td></tr>
+<tr><td>400G PAM4</td><td>KP4 (first 802.3dv optical proposal)</td><td class="num">212.5</td><td class="num">106.25</td><td class="num">open</td></tr>
+</tbody></table></div>
+
+<p>FEC history in one line: none → KR4 → KP4 (50G and 100G lanes) → KP4 plus an inner code in the module (200G optics). The inner code tolerates a raw BER about eight times higher for 6.8 % more baud; its latency and power are in <a data-ch-link="I4"></a>.</p>
+</section>
+
+<section class="sec" id="ieee">
+<h2>IEEE 802.3: the projects</h2>
+<p class="lead">Every lane rate since 50G has needed at least one electrical project and one optical project. Approval dates are from each task force's page.</p>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Project</th><th>Lane</th><th>Scope</th><th>Status</th></tr></thead>
+<tbody>
+<tr><td>802.3bs</td><td>50G, 100G optical</td><td>200/400GbE; 400G over multimode fibre (MMF) and 500 m, 2 km, 10 km single-mode fibre (SMF)</td><td>Approved 6 Dec 2017</td></tr>
+<tr><td>802.3cd</td><td>50G</td><td>50/100/200GbE: copper, backplane, MMF, SMF</td><td>Approved 5 Dec 2018</td></tr>
+<tr><td>802.3cu</td><td>100G per λ</td><td>100G 2 and 10 km; 400G four-λ 2 and 6 km</td><td>Approved 9 Feb 2021</td></tr>
+<tr><td>802.3ck</td><td>100G electrical</td><td>100/200/400G AUIs, backplane, copper cable</td><td>Approved 21 Sep 2022</td></tr>
+<tr><td>802.3db</td><td>100G MMF</td><td>100/200/400G over MMF, 50 and 100 m</td><td>Approved 21 Sep 2022</td></tr>
+<tr><td>802.3df</td><td>100G</td><td>800GbE over 8 lanes; 400G over 4 SMF pairs, 2 km</td><td>Approved 16 Feb 2024</td></tr>
+<tr><td>P802.3dj</td><td>200G</td><td>200G to 1.6T: AUIs, KR (≤ 40 dB at 53.125 GHz), CR (1 m), DR, FR, LR4, coherent LR1, ER1-20, ER1</td><td>C3.3; 3rd SA recirculation closed 10 Oct 2026; conditional approval to RevCom</td></tr>
+<tr><td>P802.3ds</td><td>200G per λ, MMF</td><td>200G to 1.6T over MMF, 30 and 50 m</td><td>PAR 10 Dec 2025; RevCom target Aug 2027 (PAR projection; the task force's adopted timeline of January 2026 runs later, <a data-ch-link="C6"></a>)</td></tr>
+<tr><td>P802.3dv</td><td>400G</td><td>400G/800G/1.6T over 1/2/4 SMF pairs, 500 m; backplane; 1 m copper; AUIs</td><td>PAR 25 Sep 2026; RevCom target Sep 2029</td></tr>
+</tbody></table></div>
+<p><span class="asof">Status as of November 2026, from the IEEE 802.3 pages.</span></p>
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 284" role="img" aria-label="Timeline of IEEE 802.3 projects from 2017 to 2030, one row per lane rate. 50G: bs (2017, optical) and cd (2018, electrical and optical). 100G: bs (2017, optical), cu (2021, optical), ck (2022, electrical) and db (2022, multimode optical), df (2024). 200G: dj, approval pending in late 2026; ds for multimode fibre, from its PAR in December 2025 to a target in 2027. 400G: dv, from its PAR in September 2026 to a target in 2029.">
+  <line class="dim" x1="120" y1="256" x2="692" y2="256"/>
+  <line class="dim" x1="120.0" y1="252" x2="120.0" y2="260"/>
+  <text x="120.0" y="274" class="mid s m">’17</text>
+  <line class="dim" x1="164.0" y1="252" x2="164.0" y2="260"/>
+  <text x="164.0" y="274" class="mid s m">’18</text>
+  <line class="dim" x1="208.0" y1="252" x2="208.0" y2="260"/>
+  <text x="208.0" y="274" class="mid s m">’19</text>
+  <line class="dim" x1="252.0" y1="252" x2="252.0" y2="260"/>
+  <text x="252.0" y="274" class="mid s m">’20</text>
+  <line class="dim" x1="296.0" y1="252" x2="296.0" y2="260"/>
+  <text x="296.0" y="274" class="mid s m">’21</text>
+  <line class="dim" x1="340.0" y1="252" x2="340.0" y2="260"/>
+  <text x="340.0" y="274" class="mid s m">’22</text>
+  <line class="dim" x1="384.0" y1="252" x2="384.0" y2="260"/>
+  <text x="384.0" y="274" class="mid s m">’23</text>
+  <line class="dim" x1="428.0" y1="252" x2="428.0" y2="260"/>
+  <text x="428.0" y="274" class="mid s m">’24</text>
+  <line class="dim" x1="472.0" y1="252" x2="472.0" y2="260"/>
+  <text x="472.0" y="274" class="mid s m">’25</text>
+  <line class="dim" x1="516.0" y1="252" x2="516.0" y2="260"/>
+  <text x="516.0" y="274" class="mid s m">’26</text>
+  <line class="dim" x1="560.0" y1="252" x2="560.0" y2="260"/>
+  <text x="560.0" y="274" class="mid s m">’27</text>
+  <line class="dim" x1="604.0" y1="252" x2="604.0" y2="260"/>
+  <text x="604.0" y="274" class="mid s m">’28</text>
+  <line class="dim" x1="648.0" y1="252" x2="648.0" y2="260"/>
+  <text x="648.0" y="274" class="mid s m">’29</text>
+  <line class="dim" x1="692.0" y1="252" x2="692.0" y2="260"/>
+  <text x="692.0" y="274" class="mid s m">’30</text>
+  <text x="100" y="78" class="s end">50G lanes</text>
+  <text x="100" y="128" class="s end">100G lanes</text>
+  <text x="100" y="188" class="s end">200G lanes</text>
+  <text x="100" y="238" class="s end">400G lanes</text>
+  <text x="100" y="30" class="s end m">lane rate</text>
+  <circle class="nostroke f-ink" cx="160.8" cy="74" r="6"/>
+  <text x="160.8" y="62" class="s mid">bs</text>
+  <circle class="nostroke f-ink" cx="204.7" cy="74" r="6"/>
+  <text x="204.7" y="62" class="s mid">cd</text>
+  <circle class="nostroke f-opt" cx="160.8" cy="124" r="6"/>
+  <text x="160.8" y="112" class="s mid">bs</text>
+  <circle class="nostroke f-opt" cx="300.7" cy="124" r="6"/>
+  <text x="300.7" y="112" class="s mid">cu</text>
+  <circle class="nostroke f-elec" cx="371.7" cy="118" r="6"/>
+  <text x="361.7" y="118" class="s end">ck</text>
+  <circle class="nostroke f-opt" cx="371.7" cy="132" r="6"/>
+  <text x="361.7" y="146" class="s end">db</text>
+  <circle class="nostroke f-ink" cx="433.5" cy="124" r="6"/>
+  <text x="433.5" y="112" class="s mid">df</text>
+  <circle class="f-surface" cx="550.0" cy="176" r="6"/>
+  <text x="540.0" y="180" class="s end">dj (C3.3, approval pending)</text>
+  <line class="opt thick dash" x1="513.3" y1="200" x2="585.5" y2="200"/>
+  <circle class="nostroke f-opt" cx="513.3" cy="200" r="3.5"/>
+  <text x="505.3" y="204" class="s end">ds (MMF): PAR → RevCom target</text>
+  <line class="thick dash" x1="548.2" y1="234" x2="677.3" y2="234"/>
+  <circle class="nostroke f-ink" cx="548.2" cy="234" r="3.5"/>
+  <text x="540.2" y="238" class="s end">dv: PAR → RevCom target</text>
+  <line class="ctrl" x1="554.3" y1="40" x2="554.3" y2="256"/><text x="558.3" y="50" class="s">Nov 2026</text>
+</svg>
+<div class="key-row"><span><i class="sw c-elec"></i>electrical project</span><span><i class="sw c-opt"></i>optical project</span><span><i class="sw" style="background:var(--ink)"></i>electrical and optical in one project</span><span><i class="sw line" style="border-top:2px dashed var(--ink-2)"></i>PAR → RevCom target</span></div>
+<figcaption><b>Drawn:</b> the projects of the table on a time line, one row per lane rate; a filled dot is the approval date, the open dot a project in its last ballots, a dashed bar a project from its PAR to its RevCom target. Each lane rate gets an optical project and an electrical one: at 50G the optical lanes and the chip-to-module electrical lanes (200GAUI-4, 400GAUI-8) arrived together in bs (December 2017), with backplane and copper following in cd (December 2018); at 100G optics came first (bs) and the electrical lanes followed in ck (September 2022). 200G (dj) and 400G (dv) put both in one project; dv's 2029 target is three years after its PAR.</figcaption>
+</figure>
+
+
+<div class="ex" data-title="The first 400G optical proposal, read as numbers">
+<p>Welch and Rodes (Nov 2026) proposed for 400GBASE-DR1, 800GBASE-DR2 and 1.6TBASE-DR4: PAM4 at $212.5\un{GBd}$, 1304.5–1317.5 nm, 3 dB channel loss over 500 m, a 7.05 dB power budget against 6.7 dB at 200G, a 22-tap feed-forward plus 1-tap decision-feedback reference equaliser, and $\mathrm{RIN}\cdot\mathrm{OMA} \le -142\un{dB/Hz}$ (relative intensity noise times optical modulation amplitude).</p>
+<p>Line rate, $R_{\mathrm{line}} = R_{\mathrm{MAC}}\cdot\frac{257}{256}\cdot\frac{544}{514}\cdot\rho_{\mathrm{in}}$ (L5.3) with $\rho_{\mathrm{in}} = 1$; then $f_{\mathrm{baud}} = R_{\mathrm{line}}/b$ and $f_N = f_{\mathrm{baud}}/2$ (L5.4) with $b = 2$:</p>
+$$ R_{\mathrm{line}} = 400 \times \tfrac{257}{256}\times\tfrac{544}{514} = 425\un{Gb/s} \;\Rightarrow\; f_{\mathrm{baud}} = \tfrac{425}{2} = 212.5\un{GBd}, \quad f_N = 106.25\un{GHz} $$
+<p>KP4 only, no inner code. The straw poll to adopt it failed 45 : 55 (10 Nov 2026), so every number above is still open.</p>
+</div>
+</section>
+
+<section class="sec" id="cei">
+<h2>OIF CEI: the electrical lane</h2>
+<p class="lead">CEI defines electrical channels by reach class and loss at Nyquist; IEEE AUIs and backplane PHYs are written to the same physics. Each generation doubles the lane rate (table below).</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 356" role="img" aria-label="Side view of a line card. A switch package carries the ASIC die and an optical engine; the link between them is XSR, inside the package. A trace runs from the switch package to a front-panel module (VSR). Another trace runs to a second chip on the same board (MR, up to 500 mm and one connector). From that chip a trace runs through a connector into the backplane (LR, up to 1000 mm and two connectors). Brackets under the board mark the span of each reach class; the specification of each is listed below.">
+  <!-- backplane and connector -->
+  <rect class="m-org" x="14" y="24" width="14" height="150"/>
+  <text x="36" y="40" class="s m">backplane</text>
+  <rect class="m-metal" x="28" y="114" width="16" height="30"/>
+  <!-- line card -->
+  <rect class="m-org" x="44" y="120" width="556" height="14"/>
+  <text x="205" y="110" class="mid s m">line card</text>
+  <!-- second chip -->
+  <rect class="m-org" x="80" y="104" width="90" height="10"/>
+  <rect class="m-si" x="100" y="82" width="50" height="22"/>
+  <text x="125" y="74" class="mid s">chip</text>
+  <circle class="m-solder" cx="92" cy="117" r="3"/><circle class="m-solder" cx="125" cy="117" r="3"/><circle class="m-solder" cx="158" cy="117" r="3"/>
+  <!-- switch package: ASIC + optical engine -->
+  <rect class="m-org" x="240" y="104" width="210" height="10"/>
+  <rect class="m-si" x="256" y="76" width="100" height="28"/>
+  <text x="306" y="68" class="mid s">switch ASIC</text>
+  <rect class="box-opt" x="380" y="82" width="56" height="22"/>
+  <text x="408" y="68" class="mid s">optical engine</text>
+  <circle class="m-solder" cx="252" cy="117" r="3"/><circle class="m-solder" cx="290" cy="117" r="3"/><circle class="m-solder" cx="330" cy="117" r="3"/><circle class="m-solder" cx="370" cy="117" r="3"/><circle class="m-solder" cx="410" cy="117" r="3"/><circle class="m-solder" cx="440" cy="117" r="3"/>
+  <!-- module, panel, fibre -->
+  <rect class="box" x="520" y="90" width="78" height="30" rx="3"/>
+  <text x="559" y="109" class="mid s">module</text>
+  <line class="thick" x1="600" y1="60" x2="600" y2="170"/>
+  <line class="opt thick" x1="602" y1="105" x2="704" y2="105" marker-end="url(#arr-opt)"/>
+  <text x="652" y="96" class="mid s opt">fibre</text>
+  <!-- electrical traces -->
+  <line class="elec thick" x1="356" y1="109" x2="380" y2="109"/>
+  <line class="elec thick" x1="170" y1="127" x2="240" y2="127"/>
+  <line class="elec thick" x1="450" y1="127" x2="520" y2="127"/>
+  <path class="elec thick" d="M80 127 H21 V48" marker-end="url(#arr-elec)"/>
+  <!-- reach brackets -->
+  <path class="dim" d="M21 162 V170 H100 V162"/><text x="60" y="190" class="mid t">LR</text>
+  <path class="dim" d="M150 162 V170 H256 V162"/><text x="203" y="190" class="mid t">MR</text>
+  <path class="dim" d="M356 162 V170 H520 V162"/><text x="438" y="190" class="mid t">VSR</text>
+  <path class="dim" d="M356 196 V204 H380 V196"/><text x="368" y="224" class="mid t">XSR</text>
+  <!-- specifications -->
+  <text x="16" y="256" class="t">LR <tspan class="s m" font-weight="400">long reach</tspan></text>
+  <text x="16" y="274" class="s">backplane, ≤ 1000 mm,</text>
+  <text x="16" y="290" class="s">2 connectors</text>
+  <text x="16" y="306" class="s">224G: 40 dB at Nyquist,</text>
+  <text x="16" y="322" class="s">raw BER 10⁻⁴</text>
+  <text x="196" y="256" class="t">MR <tspan class="s m" font-weight="400">medium reach</tspan></text>
+  <text x="196" y="274" class="s">chip to chip, ≤ 500 mm,</text>
+  <text x="196" y="290" class="s">1 connector</text>
+  <text x="196" y="306" class="s">224G: 35 dB,</text>
+  <text x="196" y="322" class="s">raw BER 5 × 10⁻⁶</text>
+  <text x="376" y="256" class="t">XSR <tspan class="s m" font-weight="400">extra-short reach</tspan></text>
+  <text x="376" y="274" class="s">die to die, die to optical</text>
+  <text x="376" y="290" class="s">engine, inside the package</text>
+  <text x="376" y="306" class="s">224G: not in CEI-06.0</text>
+  <text x="556" y="256" class="t">VSR <tspan class="s m" font-weight="400">very-short reach</tspan></text>
+  <text x="556" y="274" class="s">host chip to module</text>
+  <text x="556" y="290" class="s">224G: not in CEI-06.0</text>
+  <text x="16" y="348" class="s m">loss at Nyquist, die edge to die edge; 72–116 GBd PAM4; COM ≥ 3 dB</text>
+</svg>
+<div class="key-row"><span><i class="sw m-si"></i>Si die</span><span><i class="sw m-org"></i>organic substrate, PCB</span><span><i class="sw m-solder"></i>solder ball</span><span><i class="sw m-metal"></i>connector</span><span><i class="sw line" style="border-top-color:var(--c-elec)"></i>electrical channel</span><span><i class="sw line" style="border-top-color:var(--c-opt)"></i>fibre</span><span><i class="sw" style="background:color-mix(in srgb, var(--c-opt) 12%, var(--surface));border-color:var(--c-opt)"></i>optical engine</span></div>
+<figcaption><b>Drawn:</b> a line card in side view (backplane, chip, switch ASIC, optical engine, module, fibre) with brackets marking the span of the LR, MR, VSR and XSR channels; the boxes below give each class's reach, loss and BER; colours follow the key. The four CEI reach classes on one line card; brackets mark what each channel spans. Medium-reach (MR) and long-reach (LR) numbers are from OIF-CEI-06.0 clauses 32 and 33 (13 Nov 2026); extra-short (XSR) and very-short (VSR) 224G clauses are not yet in the IA. COM: channel operating margin.</figcaption>
+</figure>
+
+<p>Dividing a loss budget at the Nyquist frequency by the reach the IA names gives the average loss per millimetre the channel may have.</p>
+
+<div class="eq" data-label="Average loss slope a budget allows" data-src="Derived; budgets from OIF-CEI-06.0 Tables 32-8, 33-8 (224G) and OIF-CEI-05.3 Tables 26-10, 27-10 (112G)">
+$$ \bar\alpha = \frac{IL(f_N)}{L} \qquad \text{224G-MR: } \frac{35\un{dB}}{500\un{mm}} = 0.07\un{dB/mm}, \qquad \text{112G-MR: } \frac{20\un{dB}}{500\un{mm}} = 0.04\un{dB/mm} $$
+<div class="where">$\bar\alpha$ average loss per unit length · $IL(f_N)$ insertion-loss budget at the Nyquist frequency · $L$ the reach the IA names · packages, vias and connectors are inside the budget, so the trace itself gets less · reference planes differ: 224G die edge to die edge, 112G package ball to ball</div>
+</div>
+
+<p>The 224G budget allows a steeper average slope than 112G over the same 500 mm, but it is taken at a Nyquist frequency about twice as high and between different reference planes.</p>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>IA</th><th>Date</th><th>New rate</th><th>MR / LR loss at Nyquist</th></tr></thead>
+<tbody>
+<tr><td>OIF-CEI-03.0</td><td>Sep 2011</td><td>25G+ NRZ</td><td>—</td></tr>
+<tr><td>OIF-CEI-04.0</td><td>Dec 2017</td><td>56G+</td><td>—</td></tr>
+<tr><td>OIF-CEI-05.0 (05.3, Jul 2025)</td><td>May 2022</td><td>112G+ PAM4, 36–58 GBd</td><td>20 / 28 dB (ball to ball)</td></tr>
+<tr><td>OIF-CEI-06.0</td><td>13 Nov 2026</td><td>224G+ PAM4, 72–116 GBd</td><td>35 / 40 dB (die to die)</td></tr>
+<tr><td>CEI-448G</td><td>framework 12 Nov 2025</td><td>448G; PAM6 and PAM8 explored</td><td>VSR and LR projects since 3 Mar 2026</td></tr>
+</tbody></table></div>
+<p>The 224G-Linear project (launched May 2024, announced June 2024) and an EEI-448G retimed-transmit, linear-receive (RTLR) project (Nov 2026) carry the linear-optics idea of <a data-ch-link="L1"></a> to the next two generations. <span class="asof">OIF IA list and releases, as of November 2026</span></p>
+</section>
+
+<section class="sec" id="options">
+<h2>Four ways to 400G per lane</h2>
+<p class="lead">More levels lower the baud but shrink the eye; coherent detection lowers the baud most but adds a laser and four receivers. The components see the baud, the receiver pays for the levels.</p>
+
+<p>Each block in the link adds rise time, and the rise times add in squares. Written for bandwidths, the inverse squares add, so the end-to-end bandwidth is lower than that of any single block. With $N$ equal blocks, each needs $\sqrt N$ times the end-to-end bandwidth.</p>
+
+<div class="eq key" data-label="Bandwidth of a cascade" data-src="Agrawal (2021) Eqs. (5.2.7) and (5.2.9): T_r Δf = 0.35 and T_r² = Σ T_r,i², rewritten for bandwidths" data-cite="10">
+$$ \frac{1}{f_{\mathrm{tot}}^2} = \sum_{i=1}^{N} \frac{1}{f_i^2} \;\;\xrightarrow{\text{equal blocks}}\;\; f_i = \sqrt N\,f_{\mathrm{tot}}, \qquad f_{\mathrm{tot}} \approx k\,f_{\mathrm{baud}},\;\; k = 0.35\text{–}0.7 $$
+<div class="where">$f_{\mathrm{tot}}$ end-to-end 3 dB bandwidth · $N$ number of blocks · $f_i$ bandwidth of block $i$ (digital-to-analogue converter (DAC) and driver, modulator, photodiode and TIA) · $k$ bandwidth-to-baud ratio, typical range 0.35–0.7: ≈ 0.5 without heavy equalisation (Agrawal <a class="cite" href="#src-10">[10]</a>: $\Delta f \approx B/2$ for NRZ, his $B$ = bit rate $R_b$, equal to $f_{\mathrm{baud}}$ for NRZ), lower with a feed-forward equaliser (the lower end, 0.35, is an assumption)</div>
+</div>
+<p>Where (L5.6) comes from: following Agrawal §5.2.4, Eqs. (5.2.7) and (5.2.9) <a class="cite" href="#src-10">[10]</a>, and <a data-ch-link="F2"></a> (F2.7), (F2.11). The impulse responses of the blocks convolve, so their spreads in time add as squares; for Gaussian blocks both the rise time and $1/f_{3\mathrm{dB}}$ are fixed multiples of that spread, which turns the rise-time rule into one for bandwidths. For other smooth, non-peaking responses it is the approximation Agrawal states.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ h_{\mathrm{tot}} = h_1 * h_2 * \cdots * h_N \;\Rightarrow\; \sigma_{\mathrm{tot}}^2 = \sum_{i=1}^{N} \sigma_i^2 $$</div><div class="dw">the transfer functions multiply (F2.11), so the impulse responses convolve; for responses of unit area the variances $\sigma_i^2$ of their time spreads add under convolution, as for independent random delays</div></div>
+<div class="dl"><div class="dm">$$ T_{r,i} = 2\times1.28\,\sigma_i = 2.56\,\sigma_i $$</div><div class="dw">a Gaussian block: its step response is the integral of the Gaussian, which passes 10 % and 90 % at $\mp 1.28\,\sigma_i$</div></div>
+<div class="dl"><div class="dm">$$ |H_i|^2 = e^{-4\pi^2\sigma_i^2 f^2} = \tfrac12 \;\Rightarrow\; f_i = \frac{\sqrt{\ln 2}}{2\pi\,\sigma_i} = \frac{0.133}{\sigma_i} $$</div><div class="dw">its transfer function is again a Gaussian (F2.3), Gaussian ↔ Gaussian; the 3 dB point is where $|H_i|^2 = \tfrac12$</div></div>
+<div class="dl"><div class="dm">$$ T_{r,i}\,f_i = 2.56 \times 0.133 = 0.34 \approx 0.35, \qquad T_r^2 = \sum_{i=1}^{N} T_{r,i}^2 $$</div><div class="dw">the same product as the RC rule $T_r\,\Delta f = 0.35$ (Agrawal Eq. (5.2.7), (F2.7)); the sum of squares is Agrawal Eq. (5.2.9)</div></div>
+<div class="dl"><div class="dm">$$ \frac{0.133^2}{f_{\mathrm{tot}}^2} = \sum_{i=1}^{N} \frac{0.133^2}{f_i^2} \;\Rightarrow\; \frac{1}{f_{\mathrm{tot}}^2} = \sum_{i=1}^{N} \frac{1}{f_i^2} $$</div><div class="dw">put $\sigma = 0.133/f$ into the first row; the constant cancels, so only an equal product $T_r f$ for every block matters</div></div>
+<div class="dl"><div class="dm">$$ f_i = f_1 \;\;\forall i: \quad \frac{1}{f_{\mathrm{tot}}^2} = \frac{N}{f_1^2} \;\Rightarrow\; f_i = \sqrt N\,f_{\mathrm{tot}} $$</div><div class="dw">$N$ equal blocks</div></div>
+<div class="dl"><div class="dm">$$ f_{\mathrm{tot}} \approx k\,f_{\mathrm{baud}}, \qquad k = 0.35\text{–}0.7 $$</div><div class="dw">not derived: a design rule for how much end-to-end bandwidth a symbol stream needs; Agrawal gives $\Delta f \approx B/2$ for NRZ ($k = 0.5$), an equaliser lowers it. Together with the rows above: equation (L5.6)</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} f_i &= \sqrt N\,k\,f_{\mathrm{baud}} \\ &= \sqrt3 \times 0.5 \times 212.5\ \mathrm{GHz} \\ &= 184\ \mathrm{GHz} \end{aligned} $$</div><div class="dw">check with the example below: 400G PAM4 with KP4, three blocks, $k = 0.5$</div></div>
+</div>
+<p>More levels lower the baud and so the bandwidth each block needs. The cost appears at the slicer: with $M$ levels in the same swing the levels sit closer together, and the SNR needed for a given BER rises with the factor $(M^2-1)/3$.</p>
+
+<div class="eq" data-label="SNR a PAM-M slicer needs" data-src="G2 (Säckinger (2018) Eq. (A.20) for M = 4; general M standard)" data-cite="12">
+$$ \mathrm{SNR} = \frac{M^2 - 1}{3}\,x_M^{\,2}, \qquad x_M = Q^{-1}\!\left(\frac{\mathrm{BER}\cdot b}{2(1 - 1/M)}\right) $$
+<div class="where">SNR ratio of signal power (without DC) to noise power · BER raw bit error ratio · $Q^{-1}$ inverse Gaussian tail function · $x_M$ level-to-threshold distance in rms noise units · at $\mathrm{BER} = 2.4\times10^{-4}$: PAM4 17.7 dB, PAM6 21.3 dB, PAM8 23.7 dB</div>
+</div>
+<p>The Shannon floor is the lowest SNR at which $b$ bits per symbol are possible at all, which shows how far a plain slicer sits from the limit. The optical penalty turns the slicer requirement into extra received power against PAM4: its first term is the smaller eye, its second the noise saved by the lower baud.</p>
+
+<div class="grid2">
+<div class="eq" data-label="Shannon floor at the Nyquist rate" data-src="Shannon capacity of a real band-limited channel, C = W log₂(1 + SNR), with f_baud = 2W; derived">
+$$ b \le \tfrac12\log_2(1 + \mathrm{SNR}) \;\Rightarrow\; \mathrm{SNR}_{\min} = 2^{2b} - 1 $$
+<div class="where">$b = 2$: 11.8 dB · $b = 2.5$: 14.9 dB · $b = 3$: 18.0 dB · the slicer needs ≈ 6 dB more than the floor at KP4</div>
+</div>
+<div class="eq key" data-label="Optical penalty against PAM4, same bit rate" data-src="Derived from G2 (PP_opt = 10 log[(M−1)/b^{p/2}]), difference M against 4">
+$$ \Delta P_{\mathrm{opt}} = 10\log_{10}\frac{M-1}{3} - \frac{p}{2}\,10\log_{10}\frac{b}{2} $$
+<div class="where">$p$ noise law $\sigma^2 \propto f_{\mathrm{baud}}^{\,p}$: 0 same receiver, 1 white noise, 3 TIA $f^2$ noise (<a data-ch-link="H2"></a>) · $p = 1$: PAM6 +1.7 dB, PAM8 +2.8 dB</div>
+</div>
+</div>
+<p>Where (L5.9) comes from: (G2.10) of <a data-ch-link="G2"></a> gives each format's optical penalty against NRZ at the same bit rate. PAM-M and PAM4 are measured against the same NRZ reference, so their difference in dB is the penalty of PAM-M against PAM4. In (G2.10) the receiver bandwidth scales as $1/\log_2 M$ because $\log_2 M$ is the number of bits per symbol; here the bits actually carried, $b$, take its place (PAM6 as used carries $b = 2.5$).</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ PP_{\mathrm{opt}}(M) = 10\log_{10}\frac{M-1}{b^{\,p/2}} = 10\log_{10}(M-1) - \frac{p}{2}\,10\log_{10} b $$</div><div class="dw">(G2.10) with $b$ bits per symbol: $M-1$ eyes in the swing, and noise $\sigma \propto f_{\mathrm{baud}}^{\,p/2} \propto b^{-p/2}$ at a fixed bit rate</div></div>
+<div class="dl"><div class="dm">$$ PP_{\mathrm{opt}}(4) = 10\log_{10}3 - \frac{p}{2}\,10\log_{10}2 $$</div><div class="dw">PAM4: $M = 4$, $b = 2$</div></div>
+<div class="dl"><div class="dm">$$ \Delta P_{\mathrm{opt}} = PP_{\mathrm{opt}}(M) - PP_{\mathrm{opt}}(4) $$</div><div class="dw">both against the same NRZ receiver at the same bit rate, so the NRZ reference cancels in the difference</div></div>
+<div class="dl"><div class="dm">$$ \Delta P_{\mathrm{opt}} = 10\log_{10}\frac{M-1}{3} - \frac{p}{2}\,10\log_{10}\frac{b}{2} $$</div><div class="dw">subtract the two rows, a difference of logarithms is the logarithm of the ratio: equation (L5.9)</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} \Delta P_{\mathrm{opt}} &= 10\log_{10}\tfrac{5}{3} - \tfrac12\,10\log_{10}\tfrac{2.5}{2} \\ &= 2.218 - 0.485 = 1.73\ \mathrm{dB} \end{aligned} $$</div><div class="dw">check with white noise, $p = 1$, for PAM6 ($M = 6$, $b = 2.5$): the +1.7 dB of the card</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} \Delta P_{\mathrm{opt}} &= 10\log_{10}\tfrac{7}{3} - \tfrac12\,10\log_{10}\tfrac{3}{2} \\ &= 3.680 - 0.880 = 2.80\ \mathrm{dB} \end{aligned} $$</div><div class="dw">and for PAM8 ($M = 8$, $b = 3$): the +2.8 dB of the card</div></div>
+</div>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 300" role="img" aria-label="Four 400G lane options. PAM4: four levels at 212.5 GBd, Nyquist 106 GHz. PAM6: six levels at 170 GBd, Nyquist 85 GHz. PAM8: eight levels at 141.7 GBd, Nyquist 71 GHz. Dual-polarisation 16QAM: a 4 by 4 constellation per polarisation at 53.1 GBd, Nyquist 27 GHz. Bars under each show the Nyquist bandwidth to scale.">
+  <line class="dim" x1="180" y1="10" x2="180" y2="290"/><line class="dim" x1="360" y1="10" x2="360" y2="290"/><line class="dim" x1="540" y1="10" x2="540" y2="290"/>
+  <!-- headers -->
+  <text x="90" y="26" class="mid t">PAM4</text><text x="90" y="44" class="mid s">2 bits/symbol · 212.5 GBd</text>
+  <text x="270" y="26" class="mid t">PAM6</text><text x="270" y="44" class="mid s">2.5 bits/symbol · 170 GBd</text>
+  <text x="450" y="26" class="mid t">PAM8</text><text x="450" y="44" class="mid s">3 bits/symbol · 141.7 GBd</text>
+  <text x="630" y="26" class="mid t">DP-16QAM</text><text x="630" y="44" class="mid s">8 bits/symbol · 53.1 GBd</text>
+  <!-- PAM4 ladder: y 70..190, 4 levels -->
+  <line class="opt thick" x1="50" y1="70" x2="130" y2="70"/><line class="opt thick" x1="50" y1="110" x2="130" y2="110"/><line class="opt thick" x1="50" y1="150" x2="130" y2="150"/><line class="opt thick" x1="50" y1="190" x2="130" y2="190"/>
+  <line class="dim" x1="40" y1="70" x2="40" y2="190" marker-start="url(#arr-mute)" marker-end="url(#arr-mute)"/>
+  <!-- PAM6: 6 levels -->
+  <line class="opt thick" x1="230" y1="70" x2="310" y2="70"/><line class="opt thick" x1="230" y1="94" x2="310" y2="94"/><line class="opt thick" x1="230" y1="118" x2="310" y2="118"/><line class="opt thick" x1="230" y1="142" x2="310" y2="142"/><line class="opt thick" x1="230" y1="166" x2="310" y2="166"/><line class="opt thick" x1="230" y1="190" x2="310" y2="190"/>
+  <line class="dim" x1="220" y1="70" x2="220" y2="190" marker-start="url(#arr-mute)" marker-end="url(#arr-mute)"/>
+  <!-- PAM8: 8 levels -->
+  <line class="opt thick" x1="410" y1="70" x2="490" y2="70"/><line class="opt thick" x1="410" y1="87.1" x2="490" y2="87.1"/><line class="opt thick" x1="410" y1="104.3" x2="490" y2="104.3"/><line class="opt thick" x1="410" y1="121.4" x2="490" y2="121.4"/><line class="opt thick" x1="410" y1="138.6" x2="490" y2="138.6"/><line class="opt thick" x1="410" y1="155.7" x2="490" y2="155.7"/><line class="opt thick" x1="410" y1="172.9" x2="490" y2="172.9"/><line class="opt thick" x1="410" y1="190" x2="490" y2="190"/>
+  <line class="dim" x1="400" y1="70" x2="400" y2="190" marker-start="url(#arr-mute)" marker-end="url(#arr-mute)"/>
+  <!-- 16QAM grid, x 590..670, y 90..170 -->
+  <line class="dim" x1="580" y1="130" x2="680" y2="130"/><line class="dim" x1="630" y1="84" x2="630" y2="178"/>
+  <g>
+    <circle class="f-opt nostroke" cx="594" cy="94" r="4"/><circle class="f-opt nostroke" cx="618" cy="94" r="4"/><circle class="f-opt nostroke" cx="642" cy="94" r="4"/><circle class="f-opt nostroke" cx="666" cy="94" r="4"/>
+    <circle class="f-opt nostroke" cx="594" cy="118" r="4"/><circle class="f-opt nostroke" cx="618" cy="118" r="4"/><circle class="f-opt nostroke" cx="642" cy="118" r="4"/><circle class="f-opt nostroke" cx="666" cy="118" r="4"/>
+    <circle class="f-opt nostroke" cx="594" cy="142" r="4"/><circle class="f-opt nostroke" cx="618" cy="142" r="4"/><circle class="f-opt nostroke" cx="642" cy="142" r="4"/><circle class="f-opt nostroke" cx="666" cy="142" r="4"/>
+    <circle class="f-opt nostroke" cx="594" cy="166" r="4"/><circle class="f-opt nostroke" cx="618" cy="166" r="4"/><circle class="f-opt nostroke" cx="642" cy="166" r="4"/><circle class="f-opt nostroke" cx="666" cy="166" r="4"/>
+  </g>
+  <text x="688" y="134" class="s">I</text><text x="636" y="80" class="s">Q</text>
+  <!-- captions under ladders -->
+  <text x="90" y="210" class="mid s">level gap = swing / 3</text>
+  <text x="270" y="210" class="mid s">level gap = swing / 5</text>
+  <text x="450" y="210" class="mid s">level gap = swing / 7</text>
+  <text x="630" y="210" class="mid s">per polarisation, × 2</text>
+  <!-- Nyquist bars to scale: 106.25 GHz = 150 px -->
+  <rect class="box-opt" x="15" y="222" width="150" height="12"/>
+  <rect class="box-opt" x="210" y="222" width="120" height="12"/>
+  <rect class="box-opt" x="400" y="222" width="100" height="12"/>
+  <rect class="box-opt" x="611" y="222" width="38" height="12"/>
+  <text x="90" y="252" class="mid s">Nyquist 106 GHz</text>
+  <text x="270" y="252" class="mid s">Nyquist 85 GHz</text>
+  <text x="450" y="252" class="mid s">Nyquist 71 GHz</text>
+  <text x="630" y="252" class="mid s">Nyquist 27 GHz</text>
+  <text x="90" y="272" class="mid s ctrl">reference</text>
+  <text x="270" y="272" class="mid s ctrl">+1.7 dB optical</text>
+  <text x="450" y="272" class="mid s ctrl">+2.8 dB optical</text>
+  <text x="630" y="272" class="mid s ctrl">LO laser, 4 balanced PDs</text>
+</svg>
+<div class="key-row"><span><i class="sw" style="background:var(--c-opt)"></i>signal levels or constellation points</span><span><i class="sw" style="background:color-mix(in srgb, var(--c-opt) 12%, var(--surface));border-color:var(--c-opt)"></i>Nyquist bandwidth, to scale</span><span><i class="sw" style="background:var(--c-ctrl)"></i>optical penalty against PAM4, receiver note</span></div>
+<figcaption><b>Drawn:</b> four formats for 425 Gb/s (PAM4, PAM6, PAM8, DP-16QAM), each with its levels or constellation, symbol rate, a bar to scale for its Nyquist bandwidth and its optical penalty relative to PAM4. Four ways to carry 425 Gb/s (400G payload with KP4). Bars show the Nyquist bandwidth to scale. Optical penalties are relative to PAM4 at the same bit rate with white receiver noise, from (L5.9) above; PAM6 is counted at 2.5 bits per symbol (five bits in two symbols). DP-16QAM dual-polarisation 16-level quadrature amplitude modulation · LO local oscillator.</figcaption>
+</figure>
+
+<p>For $p = 0$ the second term vanishes and the penalty is the eye term alone; a steeper noise law gives more back to the higher-order formats. In the demo, compare the per-block bandwidth with the 110 GHz mark while changing $k$, $N$ and the noise law.</p>
+
+<div class="demo" id="demo-req"></div>
+<script>
+Course.demo('#demo-req', {
+  title: 'What a lane rate asks of the components — PAM4, PAM6, PAM8, coherent',
+  plots: 2,
+  controls: [
+    { key: 'R', type: 'select', label: 'Payload per lane', options: [['200', '200 Gb/s'], ['400', '400 Gb/s'], ['800', '800 Gb/s']], value: '400' },
+    { key: 'fec', type: 'select', label: 'FEC', options: [['1', 'RS(544,514) only'], ['1.067647', 'RS(544,514) + inner code']], value: '1' },
+    { key: 'k', label: 'End-to-end bandwidth / baud, k', min: 0.35, max: 0.7, step: 0.01, value: 0.5, fmt: function (v) { return v.toFixed(2); } },
+    { key: 'N', label: 'Equal blocks in cascade', min: 1, max: 4, step: 1, value: 3, fmt: function (v) { return v.toFixed(0); } },
+    { key: 'p', type: 'select', label: 'Receiver noise law', options: [['0', 'same receiver (p = 0)'], ['1', 'white, σ² ∝ f_baud (p = 1)'], ['3', 'TIA f², σ² ∝ f_baud³ (p = 3)']], value: '1' }
+  ],
+  render: function (v, ui) {
+    var M = Course.math, L = (+v.R) * 257 / 256 * 544 / 514 * (+v.fec), p = +v.p;
+    var F = [['PAM4', 4, 2, 1], ['PAM6', 6, 2.5, 2], ['PAM8', 8, 3, 3], ['DP-16QAM', 4, 8, 7]];
+    var per = F.map(function (f) { var B = L / f[2]; return { f: f, B: B, fi: v.k * B * Math.sqrt(v.N) }; });
+    function snr(Mn, b) { var x = M.Qinv(2.4e-4 * b / (2 * (1 - 1 / Mn))); return 10 * Math.log10((Mn * Mn - 1) / 3 * x * x); }
+    /* under each bar: its symbol rate and Nyquist frequency (left), the slicer SNR it needs (right) */
+    ui.bars(0, { title: 'Bandwidth each block needs (GHz), line rate ' + L.toFixed(2) + ' Gb/s', y: { label: 'Per-block 3 dB bandwidth (GHz)', min: 0 }, mb: 72,
+      groups: per.map(function (q) { return { label: q.f[0] + '\n' + q.B.toFixed(1) + ' GBd\nf_N ' + (q.B / 2).toFixed(1) + ' GHz' + (q.f[0] === 'DP-16QAM' ? '\nper I/Q' : ''), value: q.fi.toFixed(0), segs: [{ from: 0, to: q.fi, color: q.f[3], name: 'per block' }] }; }),
+      marks: [{ h: 110, label: '110 GHz' }] });
+    var pen = F.slice(0, 3).map(function (f) { return 10 * Math.log10((f[1] - 1) / 3) - p / 2 * 10 * Math.log10(f[2] / 2); });
+    ui.bars(1, { title: 'Extra optical power against PAM4 (dB)', y: { label: 'ΔP_opt (dB)', min: 0, max: 4.5 }, mb: 72,
+      groups: F.slice(0, 3).map(function (f, i) { return { label: f[0] + '\nneeds SNR\n' + snr(f[1], f[2]).toFixed(1) + ' dB', value: (pen[i] >= 0 ? '+' : '') + pen[i].toFixed(2) + ' dB', segs: [{ from: 0, to: Math.max(pen[i], 0.02), color: f[3], name: 'penalty' }] }; }) });
+    ui.note('Line rate and per-block bandwidth k·f_baud·√N from the equations above (N equal single-pole-like blocks). SNR is what a PAM-M slicer needs at a raw BER of 2.4 × 10⁻⁴ (signal power without DC over noise). Optical penalty uses G2’s formula, PAM6 at 2.5 bits/symbol; coherent is not on the same scale (it needs a local-oscillator laser, an IQ modulator per polarisation and four balanced photodiodes).');
+  }
+});
+</script>
+
+<div class="ex" data-title="400G PAM4 through three blocks">
+<p>$f_{\mathrm{baud}} = 212.5\un{GBd}$, three equal blocks (DAC + driver, modulator, PD + TIA), $k = 0.5$, then an equaliser carrying $k = 0.35$:</p>
+$$ \begin{aligned} f_i &= \sqrt N\,f_{\mathrm{tot}} = \sqrt N\,k\,f_{\mathrm{baud}} \;\text{(L5.6)} \\ k = 0.5&: \quad f_i = \sqrt3 \times 0.5 \times 212.5 = \sqrt3 \times 106.25 = 184\un{GHz} \\ k = 0.35&: \quad f_i = \sqrt3 \times 0.35 \times 212.5 = \sqrt3 \times 74.4 = 129\un{GHz} \end{aligned} $$
+<p>Either way every block is beyond 110 GHz. Other formats, $f_{\mathrm{baud}} = R_{\mathrm{line}}/b$ (L5.4) with $R_{\mathrm{line}} = 425$ Gb/s:</p>
+$$ \text{PAM6: } f_{\mathrm{baud}} = \frac{425}{2.5} = 170\un{GBd}, \;\; f_i = \sqrt3 \times 0.5 \times 170 = 147\un{GHz}; \qquad \text{PAM8: } f_{\mathrm{baud}} = \frac{425}{3} = 141.7\un{GBd} $$
+<p>The price is $\Delta P_{\mathrm{opt}}$ (L5.9) at $p = 1$: 1.7 dB more optical power for PAM6, 2.8 dB for PAM8.</p>
+</div>
+
+<div class="trap"><p><b>PAM6 is not "free bandwidth".</b> It cuts the baud by 20 % but its eyes are 3/5 the size of PAM4's at the same swing, its levels must be linear to a few per cent (<a data-ch-link="G2"></a>), and mapping RS-FEC symbols onto six levels needs new coding and test patterns: the list Brown gave 802.3dv in November 2026.</p></div>
+</section>
+
+<section class="sec" id="platforms">
+<h2>Which platforms can deliver</h2>
+<p class="lead">Each lane-rate generation has changed which modulator and receiver technologies can keep up. The receiver needs about 3 dB more optical modulation amplitude (OMA) per generation.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 286" role="img" aria-label="Roadmap arrow from 50G to 400G per lane with symbol rates. Below it, bars show which modulator platforms cover which generations: silicon pn modulators to 200G, InP electro-absorption lasers to 200G and reaching for 400G, Pockels platforms (TFLN, BTO, polymer) from 200G onward. A receiver row notes the 400G receiver targets.">
+  <!-- generation columns -->
+  <text x="110" y="34" class="mid t">50G</text><text x="110" y="52" class="mid s">26.6 GBd</text><text x="110" y="68" class="mid s m">2017–18</text>
+  <text x="260" y="34" class="mid t">100G</text><text x="260" y="52" class="mid s">53.1 GBd</text><text x="260" y="68" class="mid s m">2017–22</text>
+  <text x="420" y="34" class="mid t">200G</text><text x="420" y="52" class="mid s">106–113 GBd</text><text x="420" y="68" class="mid s m">2026</text>
+  <text x="590" y="34" class="mid t">400G</text><text x="590" y="52" class="mid s">212.5 GBd proposed</text><text x="590" y="68" class="mid s m">plan 2029</text>
+  <line class="thick" x1="30" y1="90" x2="706" y2="90" marker-end="url(#arr)"/>
+  <circle class="f-ink nostroke" cx="110" cy="90" r="4"/><circle class="f-ink nostroke" cx="260" cy="90" r="4"/><circle class="f-ink nostroke" cx="420" cy="90" r="4"/><circle class="f-ink nostroke" cx="590" cy="90" r="4"/>
+  <!-- platform bars -->
+  <rect class="box-opt" x="40" y="112" width="430" height="22" rx="3"/>
+  <rect class="box-opt dash" x="470" y="112" width="130" height="22" rx="3"/>
+  <text x="50" y="127" class="s">silicon pn modulator: MZM, ring (D3, D5)</text>
+  <text x="535" y="127" class="mid s">eyes shown</text>
+  <rect class="box-opt" x="40" y="146" width="480" height="22" rx="3"/>
+  <rect class="box-opt dash" x="520" y="146" width="130" height="22" rx="3"/>
+  <text x="50" y="161" class="s">InP electro-absorption: EML, EAM on silicon (D7)</text>
+  <text x="585" y="161" class="mid s">≈ 100 GHz EAMs</text>
+  <rect class="box-opt dash" x="330" y="180" width="140" height="22" rx="3"/>
+  <text x="400" y="195" class="mid s">200G samples</text>
+  <rect class="box-opt dash" x="470" y="180" width="236" height="22" rx="3"/>
+  <text x="480" y="195" class="s">Pockels: TFLN, BTO, EO polymer (D7)</text>
+  <!-- receiver row -->
+  <rect class="box-elec" x="40" y="214" width="666" height="22" rx="3"/>
+  <text x="50" y="229" class="s">receiver: Ge PD + TIA (E1, H2) — 400G target: TIA noise ≤ 20 pA/√Hz, 0.5 A/W after coupling</text>
+  <text x="30" y="262" class="s m">solid: in products or standards baselines · dashed: research and samples · widths are schematic</text>
+</svg>
+<div class="key-row"><span><i class="sw" style="background:var(--c-opt)"></i>modulator platform</span><span><i class="sw" style="background:var(--c-elec)"></i>receiver</span></div>
+<figcaption><b>Drawn:</b> a roadmap arrow of lane rates 50G, 100G, 200G and 400G left to right, with symbol rates and years; below it one bar per modulator platform (silicon pn, InP electro-absorption, Pockels) spanning the generations it covers, and a receiver row; solid bars are in products or baselines, dashed ones research and samples. Platform hand-offs along the lane-rate roadmap. Silicon pn modulators carried 50G to 200G; at 400G the open question is whether silicon and InP absorbers stretch, or the Pockels platforms of <a data-ch-link="D7"></a> take over. Receiver targets from Rodes (802.3dv, Nov 2026). MZM Mach–Zehnder modulator · EML electro-absorption modulated laser · EAM electro-absorption modulator · EO electro-optic.</figcaption>
+</figure>
+
+<p>On the receiver side the question is sensitivity. The slicer needs each level to sit $x_M$ times the rms noise from its threshold; dividing the resulting current swing by the responsivity gives the smallest OMA the receiver can detect. The rms noise is the noise density times the square root of the noise bandwidth.</p>
+
+<div class="eq" data-label="OMA sensitivity of a PAM-M receiver" data-src="H3 (derived from G2 and Säckinger (2018) Eq. (A.20)); noise bandwidth 1.11 × BW for a Butterworth response: H2" data-cite="12">
+$$ \mathrm{OMA}_{\mathrm{sens}} = \frac{2(M-1)\,x_M\,i_n^{\mathrm{rms}}}{\mathcal{R}}, \qquad i_n^{\mathrm{rms}} = I_{\mathrm{RN}}\sqrt{\mathrm{BW}_n}, \qquad \mathrm{BW}_n \approx 1.11\,\mathrm{BW} $$
+<div class="where">$\mathcal{R}$ effective responsivity (A/W, after coupling) · $i_n^{\mathrm{rms}}$ input-referred rms noise current · $I_{\mathrm{RN}}$ average input-referred noise density (A/√Hz) · $\mathrm{BW}_n$ noise bandwidth · $\mathrm{BW}$ receiver 3 dB bandwidth · PAM4 at KP4: $2(M-1)x_M = 20.5$</div>
+</div>
+
+<p>The sensitivity therefore worsens as the square root of the bandwidth, in direct proportion to the noise density, and inversely with the responsivity.</p>
+
+<div class="ex" data-title="Closing the 400G receiver">
+<p>Rodes' target: $I_{\mathrm{RN}} = 20\un{pA/\sqrt{Hz}}$, $\mathcal{R} = 0.5\un{A/W}$. <b>Take $\mathrm{BW} = 0.5\,f_{\mathrm{baud}}$ (assumed)</b> $= 0.5 \times 212.5 = 106.25\un{GHz}$, so $\mathrm{BW}_n \approx 1.11\,\mathrm{BW}$ (L5.10) $= 118\un{GHz}$. For PAM4 at KP4, $2(M-1)x_M = 20.5$; and $P[\mathrm{dBm}] = 10\log_{10}(P/1\un{mW})$:</p>
+$$ \begin{aligned} i_n^{\mathrm{rms}} &= I_{\mathrm{RN}}\sqrt{\mathrm{BW}_n} \;\text{(L5.10)} = 20\e{-12}\sqrt{1.18\e{11}} = 6.87\un{\mu A} \\ \mathrm{OMA}_{\mathrm{sens}} &= \frac{2(M-1)\,x_M\,i_n^{\mathrm{rms}}}{\mathcal{R}} \;\text{(L5.10)} = \frac{20.5 \times 6.87\un{\mu A}}{0.5\un{A/W}} = 0.28\un{mW} \;\Rightarrow\; 10\log_{10}0.28 = -5.5\un{dBm} \end{aligned} $$
+<p>Add the 2–3 dB implementation penalty Rodes quotes and the result is −3.5 to −2.5 dBm, against −1.9 dBm in the proposed baseline. The same receiver at 106.25 GBd ($\mathrm{BW}_n = 1.11 \times 53.1 = 59$ GHz, $i_n^{\mathrm{rms}} = 4.86\un{\mu A}$) gives 0.20 mW = −7.0 dBm; since $\mathrm{OMA}_{\mathrm{sens}} \propto \sqrt{\mathrm{BW}_n}$ (L5.10), halving the bandwidth gains $10\log_{10}\sqrt2 = 1.5$ dB. So bandwidth alone costs 1.5 dB of the ≈ 3.7 dB step to 400G; noise density, responsivity and transmitter penalty supply the rest.</p>
+</div>
+</section>
+
+<section class="sec" id="modules">
+<h2>Modules: lanes × rate</h2>
+<p class="lead">The module generation is the electrical lane count times the lane rate. Halving the lanes at the same port rate halves the fibres.</p>
+
+<figure class="fig narrow">
+<svg class="sch" viewBox="0 0 560 250" role="img" aria-label="Front faces of three pluggable modules drawn to scale at 6 pixels per millimetre: QSFP-DD 18.35 by 8.5 mm, OSFP 22.58 by 13.0 mm, OSFP-XD 22.58 by 15.5 mm.">
+  <text x="95" y="30" class="mid t">QSFP-DD</text><text x="95" y="48" class="mid s">18.35 × 8.5 mm</text>
+  <text x="267" y="30" class="mid t">OSFP</text><text x="267" y="48" class="mid s">22.58 × 13.0 mm</text>
+  <text x="453" y="30" class="mid t">OSFP-XD</text><text x="453" y="48" class="mid s">22.58 × 15.5 mm</text>
+  <rect class="box" x="40" y="119" width="110" height="51" rx="3"/>
+  <rect class="box" x="200" y="92" width="135" height="78" rx="3"/>
+  <rect class="box" x="386" y="77" width="135" height="93" rx="3"/>
+  <line class="thick" x1="20" y1="170" x2="540" y2="170"/>
+  <text x="95" y="192" class="mid s">8 electrical lanes</text><text x="95" y="208" class="mid s">QSFP-DD1600: 1.6T</text>
+  <text x="267" y="192" class="mid s">8 electrical lanes</text><text x="267" y="208" class="mid s">OSFP1600: 1.6T, ≤ 42.9 W</text>
+  <text x="453" y="192" class="mid s">16 electrical lanes</text><text x="453" y="208" class="mid s">3.2TAUI-16: 3.2T</text>
+  <line x1="40" y1="236" x2="100" y2="236"/><line x1="40" y1="231" x2="40" y2="241"/><line x1="100" y1="231" x2="100" y2="241"/>
+  <text x="110" y="240" class="s">10 mm</text>
+</svg>
+<figcaption><b>Drawn:</b> the front faces of QSFP-DD, OSFP and OSFP-XD modules side by side to scale (10 mm scale bar), each labelled with its width × height and electrical lanes. Front faces to scale. Width sets how many ports fit on a 1U panel; height sets the heatsink. Dimensions from OSFP MSA Rev 5.22 Fig. 3-2, OSFP-XD Rev 1.11 Fig. 3-2 and QSFP-DD Rev 7.1 Figs. 42–43; OSFP-XD lane modes from its §10.4.</figcaption>
+</figure>
+
+<p>Each optical lane needs one path out and one back. Wavelength multiplexing puts $n_\lambda$ lanes on one fibre, so the fibre count is the two-way lane count divided by $n_\lambda$.</p>
+
+<div class="eq" data-label="Fibres of a module" data-src="Derived (G5 parallel-fibre and WDM counts)">
+$$ N_{\mathrm{fibre}} = \frac{2\,N_{\mathrm{lane}}}{n_\lambda} $$
+<div class="where">$N_{\mathrm{lane}}$ optical lanes · $n_\lambda$ wavelengths per fibre: 1 for DR, 4 for FR4 and LR4 · factor 2 for transmit and receive</div>
+</div>
+
+<div class="demo" id="demo-module"></div>
+<script>
+Course.demo('#demo-module', {
+  title: 'Module planner — lane rate × lanes × wavelengths',
+  plots: 2,
+  controls: [
+    { key: 'r', type: 'select', label: 'Lane rate', options: [['100', '100G (53.125 GBd)'], ['200', '200G (106.25 GBd)'], ['400', '400G (212.5 GBd, proposed)']], value: '200' },
+    { key: 'n', type: 'select', label: 'Optical lanes', options: [['1', '1'], ['2', '2'], ['4', '4'], ['8', '8'], ['16', '16']], value: '8' },
+    { key: 'w', type: 'select', label: 'Wavelengths per fibre', options: [['1', '1 (DR, parallel fibre)'], ['4', '4 (FR4, LR4)'], ['8', '8 (FR8-style)']], value: '1' }
+  ],
+  render: function (v, ui) {
+    var r = +v.r, n = +v.n, w = Math.min(+v.w, n), port = r * n, fib = 2 * Math.ceil(n / w);
+    var conn = fib <= 2 ? 'duplex LC' : fib <= 8 ? 'MPO-12 (' + fib + ' used)' : fib <= 16 ? 'MPO-16' : '2 × MPO-16';
+    var ff = n <= 8 ? (r <= 200 ? 'QSFP-DD or OSFP (8 lanes)' : n <= 4 ? '1–4 lanes on 400G AUIs (P802.3dv)' : '8 × 400G = 3.2T: beyond P802.3dv (no MAC yet)') : (r <= 200 ? 'OSFP-XD (16 lanes)' : '16 × 400G: no MSA yet');
+    var opts = [[100, 'r100'], [200, 'r200'], [400, 'r400']];
+    ui.bars(0, { title: 'Port rate (Tb/s): one laser, or laser split, per lane', y: { label: 'Port rate (Tb/s)', min: 0, max: 6.4 }, mb: 58,
+      groups: [1, 2, 4, 8, 16].map(function (k) { return { label: k + (k === 1 ? ' lane' : ' lanes'), value: (r * k / 1000).toFixed(1), segs: [{ from: 0, to: r * k / 1000, color: k === n ? 2 : 1, name: 'port' }] }; }) });
+    var connOf = function (f) { return f <= 2 ? 'duplex LC' : f <= 8 ? 'MPO-12 (' + f + ' used)' : f <= 16 ? 'MPO-16' : '2 × MPO-16'; };
+    ui.bars(1, { title: 'Fibres for this port, and the connector', y: { label: 'Fibres', min: 0, max: 34 }, mb: 58,
+      groups: [[1, 'DR'], [4, 'FR4'], [8, 'FR8']].map(function (q) { var f = 2 * Math.ceil(n / Math.min(q[0], n)); return { label: q[1] + '\n' + connOf(f), value: String(f), segs: [{ from: 0, to: f, color: q[0] === w ? 2 : 3, name: 'fibres' }] }; }) });
+    ui.readout([['Module class (form factor)', ff]]);
+    ui.note('One electrical lane per optical lane (no gearbox); highlighted bars are your choice. 1.6T as 8 × 200G DR needs 16 fibres; as 4 × 400G DR it needs 8 — the fibre count is one reason the 400G lane matters. Form factors: QSFP-DD and OSFP carry 8 electrical lanes; OSFP-XD 16 (3.2TAUI-16 at 106.25 GBd).');
+  }
+});
+</script>
+</section>
+
+<section class="sec" id="watch">
+<h2>What to watch</h2>
+<p class="lead">The open decisions, and where they will be made.</p>
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Decision</th><th>Where it stands (Nov 2026)</th><th>Why it matters</th></tr></thead>
+<tbody>
+<tr><td>IEEE Std 802.3dj approval</td><td>Draft 3.3 with conditional approval to RevCom</td><td>200G parts stop being "draft-compliant"</td></tr>
+<tr><td>400G optical baseline</td><td>212.5 GBd PAM4 proposal failed 45 : 55</td><td>Fixes baud, budget and test method for TFLN, BTO, EML</td></tr>
+<tr><td>PAM4 or PAM6 electrical lanes</td><td>Straw polls: "both" favoured for copper and backplane; PAM4 for C2M and near-package (C2M-S)</td><td>Decides SerDes, retimers and linear optics at 448G</td></tr>
+<tr><td>OIF 448G IAs</td><td>VSR and LR projects since Mar 2026; RTLR project Nov 2026</td><td>The electrical side of every 3.2T module</td></tr>
+<tr><td>3.2 Tb/s Ethernet</td><td>New Ethernet Applications (NEA) assessment: "define new MAC rate"</td><td>8 × 400G modules need a MAC to carry</td></tr>
+<tr><td>Fibre count</td><td>OIF BiDi O-band 200G/lane project (Nov 2026); multicore and hollow-core fibre have no specification</td><td>Fibres per GPU grow faster than cable plants</td></tr>
+</tbody></table></div>
+
+<div class="industry" data-title="400G per lane: the receiver and the format">
+<p><span class="co">Coherent</span><span class="co">Cisco</span><span class="co">Broadcom</span><span class="co">Marvell</span><span class="co">NVIDIA</span><span class="co">Qualcomm</span> In November 2026 P802.3dv contributions, Rodes (Coherent) showed the required receiver OMA rising +2.8 dB to 200G and +3.7 dB to 400G, and the margin to specification shrinking from +6.2 dB (100G) to +4.4 dB (200G) to +2.5 dB (400G) even with a 20 pA/√Hz, 0.5 A/W receiver. Brown (Qualcomm) listed what PAM6 electrical lanes would need: symbol mapping, test patterns, COM and training updates.</p>
+<p><b>The shared challenge:</b> close a 500 m link at 212.5 GBd with photodiodes, TIAs and modulators beyond 100 GHz, while the electrical side argues PAM4 against PAM6 and 3.2T modules wait for both. <span class="asof">as of November 2026</span></p>
+</div>
+<div class="industry" data-title="interoperability before the standard">
+<p><span class="co">OIF</span><span class="co">Semtech</span><span class="co">NTT</span> Live multi-vendor 448G links (OFC 2026, four months after the CEI-448G framework, and ECOC 2026), 224G linear drivers and TIAs, 200-GBd-class long-haul channels (dated list in the appendix). As at 200G, silicon and demos arrive before the standard text.</p>
+<p><b>The shared challenge:</b> agree on a channel (loss, package model, equaliser) early enough that the 448G SerDes, the module DSP and the optics are designed to the same numbers. <span class="asof">as of 2026</span></p>
+</div>
+</section>
+
+<section class="sec check" id="check">
+<h2>Check yourself</h2>
+<details><summary>What symbol rate does a 400G PAM4 lane need with KP4 only, and with the 802.3dj inner code?</summary><p>Line rate, $R_{\mathrm{line}} = R_{\mathrm{MAC}}\cdot\frac{257}{256}\cdot\frac{544}{514}\cdot\rho_{\mathrm{in}}$ (L5.3): $400 \times \tfrac{257}{256}\times\tfrac{544}{514} = 425\un{Gb/s}$; symbol rate, $f_{\mathrm{baud}} = R_{\mathrm{line}}/b$ (L5.4) with $b = 2$: $f_{\mathrm{baud}} = 212.5\un{GBd}$. With the inner code ($\rho_{\mathrm{in}} = 1.0676$): $453.75\un{Gb/s} \Rightarrow 226.9\un{GBd}$. The first 802.3dv optical proposal used 212.5 GBd.</p></details>
+<details><summary>A data sheet says "802.3dj C3.2 compliant". Is it an IEEE standard?</summary><p>No. D3.x drafts are in Standards Association ballot. C3.3's third recirculation closed on 10 October 2026 and the draft has conditional approval to go to RevCom; it becomes IEEE Std 802.3dj only when the Standards Board approves it. Parameters could still change in a recirculation.</p></details>
+<details><summary>Using only 802.3cd (Dec 2018) and 802.3ck (Sep 2022), what doubling time do you get, and when would 400G arrive?</summary><p>Doubling time, $T_2 = \frac{t_2 - t_1}{\log_2(R_2/R_1)}$ (L5.1): $T_2 = (2022.72 - 2018.93)/\log_2 2 = 3.79\un{y}$. From $R(t) = R_0\,2^{(t - t_0)/T_2}$ (L5.1), 400G comes at $t = t_0 + T_2\log_2(400/R_0)$ with $t_0 = 2022.72$, $R_0 = 100\un{G}$, two more doublings: $2022.72 + 3.79 \times 2 = 2022.72 + 7.6 = 2030.3$. The full fit gives 4.7 y and ≈ 2032.7; the PAR plans Sep 2029.</p></details>
+<details><summary>Why does a PAM8 lane need 2.8 dB more optical power than PAM4 at the same bit rate, if its baud is lower?</summary><p>Optical penalty, $\Delta P_{\mathrm{opt}} = 10\log_{10}\frac{M-1}{3} - \frac{p}{2}\,10\log_{10}\frac{b}{2}$ (L5.9), with $M = 8$, $b = 3$, $p = 1$ (white noise). First term: at fixed swing the PAM8 eye is $3/7$ of PAM4's: $10\log_{10}(7/3) = 3.68\un{dB}$ more OMA. Second term: by $f_{\mathrm{baud}} = R_{\mathrm{line}}/b$ (L5.4) its baud is $2/3$ of PAM4's, so white noise falls by $10\log_{10}(3/2) = 1.76\un{dB}$ in power, worth $0.88\un{dB}$ in optical OMA. Net $3.68 - 0.88 = 2.8\un{dB}$.</p></details>
+<details><summary>A CEI-224G-MR channel is 500 mm long. What average loss per millimetre does the budget allow, and why is the trace allowed less?</summary><p>Average loss slope, $\bar\alpha = IL(f_N)/L$ (L5.5): $35\un{dB}/500\un{mm} = 0.07\un{dB/mm}$ at Nyquist. The 35 dB is die edge to die edge, so two package traces, vias and the connector are inside it; the PCB trace gets the remainder.</p></details>
+<details><summary>Who would you ask for: (a) the loss budget of a 1.6T DR8 link, (b) the width of an OSFP module, (c) a 448G chip-to-module channel, (d) a 1.6T 120 km coherent link?</summary><p>(a) IEEE 802.3 (P802.3dj PMD clause). (b) OSFP MSA (22.58 mm). (c) OIF CEI-448G-VSR project, and the IEEE P802.3dv chip-to-module AUI. (d) OIF 1600ZR IA.</p></details>
+</section>
+
+<section class="sec appendix" id="appendix"><h2>Appendix</h2>
+<h3>What OFC and ECOC showed, 2025–2026</h3>
+<p>A dated record behind the "What to watch" table and the two industry boxes above: what the 2026 conferences showed.</p>
+<p class="lead">Dated highlights from the organisers' and the OIF's own releases.</p>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>When</th><th>Where</th><th>What was shown</th></tr></thead>
+<tbody>
+<tr><td>Mar 2026</td><td>OFC, Los Angeles (≈ 18 000 attendees)</td><td>Organisers' themes: 224G now, progress toward 448G; 1.6T toward deployment; CPO, near-package optics (NPO) and optical I/O for power</td></tr>
+<tr><td>Mar 2026</td><td>OFC postdeadline session</td><td>Barium titanate enabling 1.6T on silicon photonics (<a data-ch-link="D7"></a>)</td></tr>
+<tr><td>Mar 2026</td><td>OFC, OIF booth, 40 member companies</td><td>Live multi-vendor 448G electrical demo; CEI-224G from VSR to LR plus Linear; retimed, half-retimed and linear optics; ZR over multi-span multicore fibre; multicore-native 800G DR modules</td></tr>
+<tr><td>Mar 2026</td><td>OFC, NTT</td><td>&gt; 100 Tb/s over 2 000 km of one fibre: 92 channels of 200-GBd-class signals, &gt; 1 Tb/s per wavelength, S+C+L bands</td></tr>
+<tr><td>Mar 2026</td><td>OFC, Semtech</td><td>224G-per-lane TIAs and MZM drivers for linear 800G, 1.6T and 3.2T</td></tr>
+<tr><td>Sep 2026</td><td>ECOC exhibition, Málaga, 21–23 Sep, OIF, 39 companies</td><td>448G beyond 1 m of passive reach; 12.8 Tb/s near-package optics; RTLR at 224G and 112G; CPO, ELSFP and high-density connectors</td></tr>
+<tr><td>Sep 2026</td><td>OIF</td><td>OIF-1600ZR-01.0: one 1.6TbE client on one DP-16QAM wavelength, ≈ 236.4 GBd, up to 120 km amplified</td></tr>
+<tr><td>2024–26</td><td>Broadcom, Meta, NVIDIA</td><td>Co-packaged switches: Broadcom Bailly delivered (Mar 2024), Meta lab reliability data (2025) (<a data-ch-link="L1"></a>); NVIDIA Photonics switches deployed by Lambda for &gt; 10 000 GPUs (Nov 2026)</td></tr>
+<tr><td>2022</td><td>Google</td><td>Apollo: micro-electro-mechanical (MEMS) optical circuit switches in production data-centre networks (Urata et al. <a class="cite" href="#src-11">[11]</a>)</td></tr>
+</tbody></table></div>
+<p><span class="asof">Sources dated as listed; read November 2026.</span> On fibre: the IEEE 802.3 "Ethernet for AI" assessment (June 2026) notes no industry specification or channel model yet for multicore or hollow-core fibre, and names fibre congestion as a problem for AI networks.</p>
+</section>
+
+<section class="sec sources" id="sources">
+<h2>Sources</h2>
+<ol class="srclist"><li id="src-1">IEEE 802.3 Ethernet Working Group, ieee802.org/3 (read Nov 2026): task-force pages for 802.3ae, ap, ba, bj, bm, bs, by, cd, ck, cu, db, df (Standards Board approval dates); list of active task forces (updated 12 Nov 2026).</li><li id="src-2">IEEE P802.3dj: adopted objectives (14 Mar 2024); M. Brown, chief editor's reports P802.3dj C3.0 (May 2026: SA ballot 17 Feb–26 Mar 2026), C3.1 (Jul 2026: recirculation 6–21 Jun 2026) and C3.3 (12 Oct 2026); agenda, motions and unapproved minutes of 14 Oct 2026 (conditional approval to forward to RevCom; future meetings cancelled).</li><li id="src-3">IEEE P802.3dv: PAR (approved 25 Sep 2026; SA ballot Sep 2028; RevCom Sep 2029); objectives (12 Nov 2026); Nov 2026 motions and straw polls; B. Welch, R. Rodes, “Revised baseline proposal for 400GPL single wavelength objectives”; R. Rodes, “400G/lane optical specification challenges”; M. Brown, “PAM6 considerations” (all Nov 2026).</li><li id="src-4">IEEE P802.3ds PAR (10 Dec 2025) and 200GMMF objectives (13 Nov 2025). J. D'Ambrosia, IEEE 802.3 NEA “Ethernet for AI” assessment (11 Jun 2026).</li><li id="src-5">P802.3dj baselines for the 113.4375 GBd rate and inner-FEC BER: B. Welch et al., 200G/L PMD baselines for 500 m and 2 km (Nov 2023); R. Rodes et al., baseline for 800GBASE-LR4 (Nov 2023).</li><li id="src-6">OIF-CEI-06.0 (13 Nov 2026): clauses 32 (CEI-224G-MR-PAM4) and 33 (CEI-224G-LR-PAM4), Tables 32-8 and 33-8; OIF-CEI-05.3 (Jul 2025): clauses 24–27, Tables 26-10 and 27-10; OIF IA list (read Nov 2026); OIF-1600ZR-01.0 (1 Sep 2026), frame-structure figure.</li><li id="src-7">OIF releases: CEI-448G framework (12 Nov 2025); Q1 2026 projects, CEI-448G-VSR and -LR (3 Mar 2026); OFC 2026 demonstrations (18 Feb 2026); ECOC 2026 demonstrations (26 Aug 2026); Q3 2026 meeting (2 Sep 2026); 1600ZR (9 Sep 2026); Q4 2026 projects (9 Nov 2026); CEI 6.0 (23 Nov 2026); CEI-224G hot-topic page (224G-Linear launch, announced Jun 2024).</li><li id="src-8">OFC releases: “OFC 2026 opens next week…” (11 Mar 2026); “OFC 2026 delivers a high-impact week…” (20 Mar 2026); “Researchers send 100 Tb/s of data over 2,000 km…” (NTT, 5 Mar 2026). Semtech, “Semtech Launches 224Gbps IC Family for Linear Optics Era” (16 Mar 2026).</li><li id="src-9">OSFP MSA, OSFP Module Specification Rev 5.22 (9 Aug 2025), Fig. 3-2; OSFP-XD Specification Rev 1.11, Fig. 3-2 and §10.4; QSFP-DD MSA Hardware Specification Rev 7.1 (25 Jun 2024), Figs. 42–43.</li><li id="src-10"><a data-book="agrawal">Agrawal, <i>Fiber-Optic Communication Systems</i>, 5th ed. (2021)</a>, §5.2.4, Eqs. (5.2.7)–(5.2.9): rise-time budget.</li><li id="src-11">R. Urata et al., “Mission Apollo: Landing Optical Circuit Switching at Datacenter Scale,” arXiv:2208.10041 (2022).</li><li id="src-12">Within this course: SNR and penalty formulas from <a data-ch-link="G2"></a> and <a data-ch-link="H3"></a> (Säckinger); noise bandwidth from <a data-ch-link="H2"></a>; co-packaging products from <a data-ch-link="L1"></a>, with Broadcom (14 Mar 2024, Bailly delivered) and Lambda (16 Nov 2026, CPO deployment) releases; modulator demonstrations from <a data-ch-link="D7"></a>.</li></ol>
+</section>
+
+</main>
+</body>
+</html>

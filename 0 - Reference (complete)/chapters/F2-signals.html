@@ -1,0 +1,942 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>F2 · Signals essentials</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/chapters.js"></script>
+<script src="../assets/plot.js"></script>
+<script src="../assets/course.js"></script>
+</head>
+<body data-chapter="F2">
+<main>
+
+<div class="bg">
+  <dl>
+    <dt>Decibels</dt><dd>$10\log_{10}$ of a power ratio, $20\log_{10}$ of a voltage or current ratio. $-3\un{dB}$ is half the power, $0.707$ of the amplitude. <a data-ch-link="F1"></a></dd>
+    <dt>Baud and unit interval</dt><dd>Symbol rate $f_{\mathrm{baud}}$ in baud (Bd); one symbol lasts $T = 1/f_{\mathrm{baud}}$, the unit interval (UI). Bit rate $R_b = f_{\mathrm{baud}}\log_2 M$ for $M$ levels. <a data-ch-link="F1"></a></dd>
+    <dt>Complex exponential</dt><dd>$e^{j\theta} = \cos\theta + j\sin\theta$. A sinusoid is the real part of $A\,e^{j2\pi ft}$; the complex number $A$ is its phasor.</dd>
+    <dt>$kT$ and $q$</dt><dd>Thermal energy $kT = 4.14\e{-21}\un{J}$ at 300 K; electron charge $q = 1.602\e{-19}\un{C}$. <a data-ch-link="F1"></a></dd>
+  </dl>
+</div>
+
+<div class="bigpic">
+<figure class="fig" style="border:0;padding:0;margin:0">
+<svg class="sch" viewBox="0 0 720 304" role="img" aria-label="A data link as a signal chain: transmitted bits pass through a low-pass filter, noise is added, the result is sampled once per symbol and compared with a threshold. Four small waveforms show the signal at each stage.">
+  <!-- chain -->
+  <rect class="box" x="24" y="40" width="84" height="44" rx="6"/>
+  <text x="66" y="59" class="mid s">data</text>
+  <text x="66" y="75" class="mid">bits a<tspan dy="4" font-size="10">k</tspan></text>
+  <line class="elec" x1="108" y1="62" x2="196" y2="62" marker-end="url(#arr-elec)"/>
+  <text x="152" y="52" class="mid s elec">x(t)</text>
+  <rect class="box-elec" x="200" y="34" width="128" height="56" rx="6"/>
+  <path class="elec" d="M214 52 H262 Q284 52 300 80"/>
+  <text x="216" y="78" class="s">H(f)</text>
+  <text x="264" y="24" class="mid s">channel + filter</text>
+  <line class="elec" x1="328" y1="62" x2="388" y2="62" marker-end="url(#arr-elec)"/>
+  <circle cx="404" cy="62" r="12"/>
+  <path d="M397 62 H411 M404 55 V69"/>
+  <line class="ctrl" x1="404" y1="22" x2="404" y2="46" marker-end="url(#arr-ctrl)"/>
+  <text x="414" y="26" class="s ctrl">noise n(t), rms σ</text>
+  <line class="elec" x1="416" y1="62" x2="474" y2="62"/>
+  <text x="446" y="52" class="mid s elec">y(t)</text>
+  <!-- sampler -->
+  <path class="elec" d="M474 62 L492 50"/>
+  <circle cx="474" cy="62" r="2.5" class="f-elec nostroke"/><circle cx="496" cy="62" r="2.5" class="f-elec nostroke"/>
+  <line class="elec" x1="496" y1="62" x2="540" y2="62"/>
+  <text x="468" y="86" class="mid s">sample once per symbol</text>
+  <!-- slicer -->
+  <use href="#s-amp" x="574" y="62"/>
+  <text x="600" y="108" class="mid s">slicer: above V<tspan dy="3" font-size="9">th</tspan><tspan dy="-3"> ?</tspan></text>
+  <line x1="608" y1="62" x2="652" y2="62" marker-end="url(#arr)"/>
+  <text x="660" y="59" class="s">bits</text>
+  <text x="660" y="75" class="s">out</text>
+  <!-- four waveforms -->
+  <text x="24" y="140" class="t">① sent</text>
+  <text x="204" y="140" class="t">② filtered</text>
+  <text x="384" y="140" class="t">③ plus noise</text>
+  <text x="564" y="140" class="t">④ sampled, sliced</text>
+  <text x="33" y="166" class="mid m">1</text>
+  <text x="51" y="166" class="mid m">0</text>
+  <text x="69" y="166" class="mid m">1</text>
+  <text x="87" y="166" class="mid m">1</text>
+  <text x="105" y="166" class="mid m">0</text>
+  <text x="123" y="166" class="mid m">1</text>
+  <text x="141" y="166" class="mid m">0</text>
+  <text x="159" y="166" class="mid m">0</text>
+  <path class="elec" d="M24 180 V180 H42 V224 H60 V180 H78 V180 H96 V224 H114 V180 H132 V224 H150 V224 H168"/>
+  <path class="elec" d="M204.0 202.0 L206.2 196.3 L208.5 192.1 L210.8 189.0 L213.0 186.7 L215.2 185.0 L217.5 183.7 L219.8 182.7 L222.0 182.0 L224.2 192.8 L226.5 200.9 L228.8 206.8 L231.0 211.2 L233.2 214.5 L235.5 217.0 L237.8 218.8 L240.0 220.1 L242.2 209.8 L244.5 202.1 L246.8 196.4 L249.0 192.2 L251.2 189.1 L253.5 186.7 L255.8 185.0 L258.0 183.7 L260.2 182.8 L262.5 182.0 L264.8 181.5 L267.0 181.1 L269.2 180.8 L271.5 180.6 L273.8 180.5 L276.0 180.3 L278.2 191.6 L280.5 199.9 L282.8 206.1 L285.0 210.7 L287.2 214.1 L289.5 216.7 L291.8 218.6 L294.0 220.0 L296.2 209.7 L298.5 202.0 L300.8 196.4 L303.0 192.2 L305.2 189.0 L307.5 186.7 L309.8 185.0 L312.0 183.7 L314.2 194.1 L316.5 201.8 L318.8 207.5 L321.0 211.7 L323.2 214.9 L325.5 217.2 L327.8 219.0 L330.0 220.3 L332.2 221.2 L334.5 221.9 L336.8 222.5 L339.0 222.9 L341.2 223.2 L343.5 223.4 L345.8 223.5 L348.0 223.7"/>
+  <line class="dim dash" x1="384" y1="202" x2="528" y2="202"/>
+  <path class="elec thin" d="M384.0 195.3 L385.1 200.8 L386.2 196.2 L387.4 192.5 L388.5 195.3 L389.6 190.4 L390.8 189.0 L391.9 194.7 L393.0 182.7 L394.1 183.4 L395.2 187.4 L396.4 185.0 L397.5 181.7 L398.6 184.2 L399.8 183.7 L400.9 188.1 L402.0 179.8 L403.1 187.3 L404.2 191.7 L405.4 203.2 L406.5 194.3 L407.6 203.4 L408.8 208.3 L409.9 201.2 L411.0 211.4 L412.1 218.7 L413.2 216.1 L414.4 224.9 L415.5 212.8 L416.6 219.6 L417.8 221.7 L418.9 215.3 L420.0 226.7 L421.1 212.5 L422.2 218.0 L423.4 208.3 L424.5 206.9 L425.6 193.3 L426.8 189.4 L427.9 195.5 L429.0 188.9 L430.1 191.2 L431.2 186.8 L432.4 190.8 L433.5 193.5 L434.6 192.9 L435.8 183.5 L436.9 175.4 L438.0 182.6 L439.1 185.3 L440.2 175.2 L441.4 181.4 L442.5 181.6 L443.6 180.8 L444.8 182.0 L445.9 182.5 L447.0 186.8 L448.1 179.0 L449.2 181.2 L450.4 176.0 L451.5 182.1 L452.6 188.1 L453.8 180.9 L454.9 173.7 L456.0 181.9 L457.1 189.9 L458.2 196.3 L459.4 200.2 L460.5 201.1 L461.6 207.9 L462.8 200.2 L463.9 209.7 L465.0 210.3 L466.1 206.9 L467.2 208.2 L468.4 216.3 L469.5 215.4 L470.6 214.8 L471.8 219.3 L472.9 226.4 L474.0 217.4 L475.1 210.9 L476.2 208.0 L477.4 209.2 L478.5 202.8 L479.6 201.3 L480.8 197.6 L481.9 189.0 L483.0 186.1 L484.1 187.8 L485.2 186.9 L486.4 185.1 L487.5 186.7 L488.6 186.1 L489.8 187.6 L490.9 184.5 L492.0 174.7 L493.1 185.8 L494.2 195.4 L495.4 200.1 L496.5 205.2 L497.6 203.4 L498.8 205.9 L499.9 215.5 L501.0 209.8 L502.1 215.7 L503.2 209.2 L504.4 215.5 L505.5 210.4 L506.6 220.0 L507.8 220.1 L508.9 218.5 L510.0 216.1 L511.1 218.5 L512.2 226.1 L513.4 220.9 L514.5 221.9 L515.6 223.9 L516.8 225.0 L517.9 215.8 L519.0 224.4 L520.1 226.4 L521.2 220.6 L522.4 222.8 L523.5 223.7 L524.6 220.4 L525.8 221.6 L526.9 222.2 L528.0 219.8"/>
+  <line class="dim dash" x1="564" y1="202" x2="708" y2="202"/>
+  <circle cx="578.4" cy="181.1" r="3.2" class="f-elec nostroke"/>
+  <circle cx="596.4" cy="221.3" r="3.2" class="f-elec nostroke"/>
+  <circle cx="614.4" cy="181.6" r="3.2" class="f-elec nostroke"/>
+  <circle cx="632.4" cy="182.3" r="3.2" class="f-elec nostroke"/>
+  <circle cx="650.4" cy="214.4" r="3.2" class="f-elec nostroke"/>
+  <circle cx="668.4" cy="210.6" r="3.2" class="f-ctrl nostroke"/>
+  <circle cx="686.4" cy="214.0" r="3.2" class="f-elec nostroke"/>
+  <circle cx="704.4" cy="224.8" r="3.2" class="f-elec nostroke"/>
+  <text x="578.4" y="244" class="mid m">1</text>
+  <text x="596.4" y="244" class="mid m">0</text>
+  <text x="614.4" y="244" class="mid m">1</text>
+  <text x="632.4" y="244" class="mid m">1</text>
+  <text x="650.4" y="244" class="mid m">0</text>
+  <text x="668.4" y="244" class="mid ctrl">0</text>
+  <text x="686.4" y="244" class="mid m">0</text>
+  <text x="704.4" y="244" class="mid m">0</text>
+  <text x="24" y="262" class="s">ideal edges: infinite</text>
+  <text x="24" y="278" class="s">bandwidth</text>
+  <text x="204" y="262" class="s">edge time ≈ 0.35 / f<tspan dy="3" font-size="9">3dB</tspan></text>
+  <text x="204" y="278" class="s">bits smear into neighbours</text>
+  <text x="384" y="262" class="s">σ² = noise density</text>
+  <text x="384" y="278" class="s">× noise bandwidth</text>
+  <text x="564" y="262" class="s">error when noise</text>
+  <text x="564" y="278" class="s">exceeds half the swing</text>
+  <text x="564" y="294" class="s ctrl">violet: a bit read wrongly</text>
+</svg>
+<div class="key-row"><span><i class="sw c-elec"></i>signal</span><span><i class="sw c-ctrl"></i>noise, and a bit read wrongly</span><span><i class="sw line" style="border-top-color:var(--ink-3);border-top-style:dashed"></i>decision threshold</span></div>
+<figcaption><b>Drawn:</b> a data link as a signal chain, left to right: bits $a_k$ become $x(t)$, pass the channel and filter $H(f)$, get noise $n(t)$ of rms $\sigma$ added to form $y(t)$, are sampled once per symbol and sliced against a threshold; the small waveforms ① to ④ show the signal at each stage. Every link in this course is this chain. Bandwidth decides how much of each bit survives the filter; noise decides how often the comparison at the end goes wrong.</figcaption>
+</figure>
+<ul class="take">
+  <li><b>Time and frequency are one picture</b>Short in time means wide in frequency: $t_r \approx 0.35/f_{3\mathrm{dB}}$.</li>
+  <li><b>Noise is a density</b>Given per hertz: mean-square = density × noise bandwidth. Independent sources add as squares.</li>
+  <li><b>Errors live in a Gaussian tail</b>Bit-error ratio $\mathrm{BER} = Q(\text{half swing}/\sigma)$, $\sigma$ the root-mean-square (rms) noise. A ratio of 7 gives $10^{-12}$.</li>
+</ul>
+</div>
+
+<section class="sec" id="fourier">
+<h2>Time and frequency</h2>
+<p class="lead">Any waveform is a sum of sinusoids. The Fourier transform says how much of each frequency it contains.</p>
+
+<p>The first integral multiplies the waveform by the complex exponential at frequency $f$ and integrates over all time: what survives is the amount of that frequency in $x(t)$.</p>
+
+<div class="eq" data-label="Fourier transform pair" data-src="Standard definition, engineering sign convention · Grivet-Talocia &amp; Gustavsen (2016) §2.4.3 (in ω = 2πf form) · Oppenheim &amp; Willsky, Signals and Systems, ch. 4" data-cite="4,5">
+$$ X(f) = \int_{-\infty}^{\infty} x(t)\,e^{-j2\pi ft}\,\dd t \qquad\Longleftrightarrow\qquad x(t) = \int_{-\infty}^{\infty} X(f)\,e^{+j2\pi ft}\,\dd f $$
+<div class="where">$x(t)$ waveform in volts or amperes · $X(f)$ its spectrum · $f$ frequency in Hz · $j = \sqrt{-1}$</div>
+</div>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 290" role="img" aria-label="Four Fourier pairs. A sine wave gives two spectral lines. A rectangle of width T gives a sinc with nulls at multiples of 1/T. A Gaussian gives a Gaussian. A decaying exponential gives a low-pass response.">
+  <text x="6" y="86" class="m">time</text>
+  <text x="6" y="222" class="m">frequency</text>
+  <line class="dim" x1="222" y1="14" x2="222" y2="280"/><line class="dim" x1="388" y1="14" x2="388" y2="280"/><line class="dim" x1="554" y1="14" x2="554" y2="280"/>
+  <text x="139" y="26" class="mid t">Sine</text>
+  <text x="305" y="26" class="mid t">Rectangle</text>
+  <text x="471" y="26" class="mid t">Gaussian</text>
+  <text x="637" y="26" class="mid t">Exponential decay</text>
+  <!-- time row -->
+  <line class="dim" x1="71" y1="82" x2="207" y2="82"/>
+  <path class="elec" d="M71.0 56.0 L73.0 57.8 L75.0 62.8 L77.0 70.4 L79.0 79.6 L81.0 89.1 L83.0 97.7 L85.0 104.1 L87.0 107.6 L89.0 107.6 L91.0 104.1 L93.0 97.7 L95.0 89.1 L97.0 79.6 L99.0 70.4 L101.0 62.8 L103.0 57.8 L105.0 56.0 L107.0 57.8 L109.0 62.8 L111.0 70.4 L113.0 79.6 L115.0 89.1 L117.0 97.7 L119.0 104.1 L121.0 107.6 L123.0 107.6 L125.0 104.1 L127.0 97.7 L129.0 89.1 L131.0 79.6 L133.0 70.4 L135.0 62.8 L137.0 57.8 L139.0 56.0 L141.0 57.8 L143.0 62.8 L145.0 70.4 L147.0 79.6 L149.0 89.1 L151.0 97.7 L153.0 104.1 L155.0 107.6 L157.0 107.6 L159.0 104.1 L161.0 97.7 L163.0 89.1 L165.0 79.6 L167.0 70.4 L169.0 62.8 L171.0 57.8 L173.0 56.0 L175.0 57.8 L177.0 62.8 L179.0 70.4 L181.0 79.6 L183.0 89.1 L185.0 97.7 L187.0 104.1 L189.0 107.6 L191.0 107.6 L193.0 104.1 L195.0 97.7 L197.0 89.1 L199.0 79.6 L201.0 70.4 L203.0 62.8 L205.0 57.8 L207.0 56.0"/>
+  <path class="elec" d="M237 108 H283 V56 H327 V108 H373"/>
+  <line class="dim" x1="403" y1="108" x2="539" y2="108"/>
+  <path class="elec" d="M403.0 108.0 L405.0 108.0 L407.0 108.0 L409.0 108.0 L411.0 108.0 L413.0 108.0 L415.0 108.0 L417.0 108.0 L419.0 108.0 L421.0 108.0 L423.0 107.9 L425.0 107.9 L427.0 107.8 L429.0 107.7 L431.0 107.5 L433.0 107.3 L435.0 106.9 L437.0 106.3 L439.0 105.5 L441.0 104.4 L443.0 102.9 L445.0 101.0 L447.0 98.5 L449.0 95.6 L451.0 92.1 L453.0 88.1 L455.0 83.6 L457.0 78.9 L459.0 74.0 L461.0 69.3 L463.0 65.0 L465.0 61.3 L467.0 58.4 L469.0 56.6 L471.0 56.0 L473.0 56.6 L475.0 58.4 L477.0 61.3 L479.0 65.0 L481.0 69.3 L483.0 74.0 L485.0 78.9 L487.0 83.6 L489.0 88.1 L491.0 92.1 L493.0 95.6 L495.0 98.5 L497.0 101.0 L499.0 102.9 L501.0 104.4 L503.0 105.5 L505.0 106.3 L507.0 106.9 L509.0 107.3 L511.0 107.5 L513.0 107.7 L515.0 107.8 L517.0 107.9 L519.0 107.9 L521.0 108.0 L523.0 108.0 L525.0 108.0 L527.0 108.0 L529.0 108.0 L531.0 108.0 L533.0 108.0 L535.0 108.0 L537.0 108.0 L539.0 108.0"/>
+  <path class="elec" d="M569 108 H597 L597.0 56.0 L599.0 60.2 L601.0 64.0 L603.0 67.5 L605.0 70.7 L607.0 73.7 L609.0 76.5 L611.0 79.0 L613.0 81.3 L615.0 83.4 L617.0 85.4 L619.0 87.2 L621.0 88.9 L623.0 90.4 L625.0 91.8 L627.0 93.1 L629.0 94.3 L631.0 95.4 L633.0 96.4 L635.0 97.3 L637.0 98.2 L639.0 99.0 L641.0 99.7 L643.0 100.4 L645.0 101.0 L647.0 101.5 L649.0 102.0 L651.0 102.5 L653.0 103.0 L655.0 103.4 L657.0 103.7 L659.0 104.1 L661.0 104.4 L663.0 104.7 L665.0 104.9 L667.0 105.2 L669.0 105.4 L671.0 105.6 L673.0 105.8 L675.0 106.0 L677.0 106.1 L679.0 106.3 L681.0 106.4 L683.0 106.6 L685.0 106.7 L687.0 106.8 L689.0 106.9 L691.0 107.0 L693.0 107.0 L695.0 107.1 L697.0 107.2 L699.0 107.3 L701.0 107.3 L703.0 107.4 L705.0 107.4"/>
+  <text x="139" y="130" class="mid s">period 1/f₀</text>
+  <text x="305" y="130" class="mid s">width T</text>
+  <text x="471" y="130" class="mid s">width Δt (FWHM)</text>
+  <text x="637" y="130" class="mid s">time constant τ</text>
+  <text x="139" y="158" class="mid t">⇕</text><text x="305" y="158" class="mid t">⇕</text><text x="471" y="158" class="mid t">⇕</text><text x="637" y="158" class="mid t">⇕</text>
+  <!-- frequency row -->
+  <line class="dim" x1="71" y1="250" x2="207" y2="250"/>
+  <line class="elec" x1="105" y1="250" x2="105" y2="204" marker-end="url(#arr-elec)"/>
+  <line class="elec" x1="173" y1="250" x2="173" y2="204" marker-end="url(#arr-elec)"/>
+  <text x="105" y="190" class="mid s">−f₀</text><text x="173" y="190" class="mid s">+f₀</text>
+  <line class="dim" x1="237" y1="236" x2="373" y2="236"/>
+  <path class="elec" d="M237.0 237.5 L239.0 236.0 L241.0 234.5 L243.0 232.9 L245.0 231.6 L247.0 230.5 L249.0 229.8 L251.0 229.6 L253.0 229.9 L255.0 230.7 L257.0 232.1 L259.0 233.9 L261.0 236.0 L263.0 238.3 L265.0 240.7 L267.0 243.0 L269.0 244.8 L271.0 246.2 L273.0 246.8 L275.0 246.6 L277.0 245.5 L279.0 243.3 L281.0 240.1 L283.0 236.0 L285.0 231.1 L287.0 225.5 L289.0 219.5 L291.0 213.3 L293.0 207.1 L295.0 201.3 L297.0 196.2 L299.0 191.9 L301.0 188.7 L303.0 186.7 L305.0 186.0 L307.0 186.7 L309.0 188.7 L311.0 191.9 L313.0 196.2 L315.0 201.3 L317.0 207.1 L319.0 213.3 L321.0 219.5 L323.0 225.5 L325.0 231.1 L327.0 236.0 L329.0 240.1 L331.0 243.3 L333.0 245.5 L335.0 246.6 L337.0 246.8 L339.0 246.2 L341.0 244.8 L343.0 243.0 L345.0 240.7 L347.0 238.3 L349.0 236.0 L351.0 233.9 L353.0 232.1 L355.0 230.7 L357.0 229.9 L359.0 229.6 L361.0 229.8 L363.0 230.5 L365.0 231.6 L367.0 232.9 L369.0 234.5 L371.0 236.0 L373.0 237.5"/>
+  <line x1="327" y1="230" x2="327" y2="242"/>
+  <text x="331" y="224" class="s">1/T</text>
+  <line class="dim" x1="403" y1="250" x2="539" y2="250"/>
+  <path class="elec" d="M403.0 249.8 L405.0 249.8 L407.0 249.7 L409.0 249.6 L411.0 249.4 L413.0 249.2 L415.0 249.0 L417.0 248.6 L419.0 248.2 L421.0 247.7 L423.0 247.1 L425.0 246.3 L427.0 245.4 L429.0 244.3 L431.0 243.0 L433.0 241.4 L435.0 239.7 L437.0 237.7 L439.0 235.5 L441.0 233.1 L443.0 230.5 L445.0 227.7 L447.0 224.7 L449.0 221.6 L451.0 218.5 L453.0 215.3 L455.0 212.2 L457.0 209.3 L459.0 206.6 L461.0 204.1 L463.0 202.0 L465.0 200.3 L467.0 199.0 L469.0 198.3 L471.0 198.0 L473.0 198.3 L475.0 199.0 L477.0 200.3 L479.0 202.0 L481.0 204.1 L483.0 206.6 L485.0 209.3 L487.0 212.2 L489.0 215.3 L491.0 218.5 L493.0 221.6 L495.0 224.7 L497.0 227.7 L499.0 230.5 L501.0 233.1 L503.0 235.5 L505.0 237.7 L507.0 239.7 L509.0 241.4 L511.0 243.0 L513.0 244.3 L515.0 245.4 L517.0 246.3 L519.0 247.1 L521.0 247.7 L523.0 248.2 L525.0 248.6 L527.0 249.0 L529.0 249.2 L531.0 249.4 L533.0 249.6 L535.0 249.7 L537.0 249.8 L539.0 249.8"/>
+  <line class="dim" x1="569" y1="250" x2="705" y2="250"/>
+  <path class="elec" d="M569.0 236.7 L571.0 236.3 L573.0 235.9 L575.0 235.5 L577.0 235.1 L579.0 234.6 L581.0 234.1 L583.0 233.6 L585.0 233.0 L587.0 232.4 L589.0 231.7 L591.0 231.1 L593.0 230.3 L595.0 229.5 L597.0 228.7 L599.0 227.7 L601.0 226.7 L603.0 225.7 L605.0 224.5 L607.0 223.2 L609.0 221.9 L611.0 220.4 L613.0 218.8 L615.0 217.1 L617.0 215.2 L619.0 213.2 L621.0 211.1 L623.0 209.0 L625.0 206.7 L627.0 204.5 L629.0 202.5 L631.0 200.7 L633.0 199.2 L635.0 198.3 L637.0 198.0 L639.0 198.3 L641.0 199.2 L643.0 200.7 L645.0 202.5 L647.0 204.5 L649.0 206.7 L651.0 209.0 L653.0 211.1 L655.0 213.2 L657.0 215.2 L659.0 217.1 L661.0 218.8 L663.0 220.4 L665.0 221.9 L667.0 223.2 L669.0 224.5 L671.0 225.7 L673.0 226.7 L675.0 227.7 L677.0 228.7 L679.0 229.5 L681.0 230.3 L683.0 231.1 L685.0 231.7 L687.0 232.4 L689.0 233.0 L691.0 233.6 L693.0 234.1 L695.0 234.6 L697.0 235.1 L699.0 235.5 L701.0 235.9 L703.0 236.3 L705.0 236.7"/>
+  <text x="139" y="274" class="mid s">two lines at ±f₀</text>
+  <text x="305" y="274" class="mid s">sinc, nulls at k/T</text>
+  <text x="471" y="274" class="mid s">Gaussian, Δf·Δt = 0.44</text>
+  <text x="637" y="274" class="mid s">low-pass, f₃dB = 1/(2πτ)</text>
+</svg>
+<figcaption><b>Drawn:</b> four Fourier pairs, one per column, time signal on top and its spectrum below: a sine (two lines at $\pm f_0$), a rectangle of width $T$ (a sinc with nulls at $k/T$), a Gaussian (a Gaussian) and an exponential decay with time constant $\tau$ (a low-pass). Squeeze the top picture and the bottom one stretches. The exponential is the impulse response of an RC circuit.</figcaption>
+</figure>
+
+<div class="grid2">
+<div class="eq" data-label="Rectangle ↔ sinc" data-src="Razavi (2012) Eq. (2.3)" data-cite="2">
+$$ \mathrm{rect}\!\left(\frac{t}{T}\right) \;\Longleftrightarrow\; T\,\frac{\sin(\pi fT)}{\pi fT} $$
+<div class="where">$\mathrm{rect}(t/T)$ unit pulse of width $T$ · zeros at $f = k/T$, $k \ne 0$</div>
+</div>
+<div class="eq" data-label="Gaussian ↔ Gaussian" data-src="Derived from the transform of exp(−t²/2σ²)">
+$$ e^{-t^2/2\sigma_t^2} \;\Longleftrightarrow\; \sqrt{2\pi}\,\sigma_t\; e^{-f^2/2\sigma_f^2} $$
+$$ \sigma_f = \frac{1}{2\pi\sigma_t} $$
+<div class="where">$\sigma_t$, $\sigma_f$ widths in time and frequency · full widths at half maximum (FWHM) of the <i>power</i> $|x|^2$, $|X|^2$: $\Delta f\,\Delta t = 2\ln 2/\pi = 0.441$</div>
+</div>
+</div>
+
+<p>In both pairs the widths move in opposite directions: a rectangle of width $T$ has its first null at $1/T$, and a smaller $\sigma_t$ gives a larger $\sigma_f$. A shorter pulse always needs a wider spectrum: 90 % of a rectangle's energy lies below its first null at $1/T$.</p>
+</section>
+
+<section class="sec" id="lti">
+<h2>Linear systems: impulse response and transfer function</h2>
+<p class="lead">A linear time-invariant (LTI) system scales and delays each sinusoid but never changes its frequency. One function, $H(f)$, describes it completely.</p>
+
+<p>In the time domain the output is a weighted sum of past inputs, with the impulse response $h$ as the weights: a convolution. The Fourier transform turns that integral into a plain product.</p>
+
+<div class="eq key" data-label="Output of an LTI system" data-src="Grivet-Talocia &amp; Gustavsen (2016) Eq. (2.4) and §2.4.3 (convolution property) · Oppenheim &amp; Willsky ch. 2 and 4" data-cite="4,5">
+$$ y(t) = \int_{-\infty}^{\infty} h(\tau)\,x(t-\tau)\,\dd\tau \qquad\Longleftrightarrow\qquad Y(f) = H(f)\,X(f) $$
+<div class="where">$h(t)$ impulse response (output for an infinitely short input) · $H(f)$ transfer function, its Fourier transform · $x$, $y$ input, output</div>
+</div>
+<p>Where (F2.4) comes from: write the input as a row of weighted impulses, let time invariance and linearity turn each into a shifted, weighted impulse response, then Fourier-transform the sum (following Grivet-Talocia &amp; Gustavsen, Eqs. (2.3)–(2.4) <a class="cite" href="#src-4">[4]</a>).</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ x(t) = \int_{-\infty}^{\infty} x(\tau)\,\delta(t-\tau)\,\dd\tau $$</div><div class="dw">the input as a sum of impulses at times $\tau$, each of weight $x(\tau)\,\dd\tau$ (sifting property of $\delta$)</div></div>
+<div class="dl"><div class="dm">$$ \delta(t-\tau) \;\longrightarrow\; h(t-\tau) $$</div><div class="dw">time invariance: an impulse delayed by $\tau$ gives the impulse response delayed by $\tau$</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} y(t) &= \int_{-\infty}^{\infty} x(\tau)\,h(t-\tau)\,\dd\tau \\ &= \int_{-\infty}^{\infty} h(\tau)\,x(t-\tau)\,\dd\tau \end{aligned} $$</div><div class="dw">linearity: the weighted sum of impulses gives the same weighted sum of responses; then rename $\tau \to t-\tau$: left half of (F2.4)</div></div>
+<div class="dl"><div class="dm">$$ Y(f) = \int_{-\infty}^{\infty}\!\int_{-\infty}^{\infty} h(\tau)\,x(t-\tau)\,e^{-j2\pi f t}\,\dd t\,\dd\tau $$</div><div class="dw">transform $y(t)$ with (F2.1)</div></div>
+<div class="dl"><div class="dm">$$ e^{-j2\pi f t} = e^{-j2\pi f \tau}\,e^{-j2\pi f (t-\tau)}, \qquad u = t-\tau $$</div><div class="dw">split the exponential and change the inner variable to $u$, so $\dd t = \dd u$ at fixed $\tau$</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} Y(f) &= \int_{-\infty}^{\infty} h(\tau)\,e^{-j2\pi f\tau}\,\dd\tau \int_{-\infty}^{\infty} x(u)\,e^{-j2\pi f u}\,\dd u \\ &= H(f)\,X(f) \end{aligned} $$</div><div class="dw">the double integral splits into two transforms (F2.1): right half of equation (F2.4)</div></div>
+</div>
+<p>Apply $Y = H\,X$ to an input with a single spectral line. The output has the same line, with its amplitude multiplied by $|H(f)|$ and its phase shifted by $\angle H(f)$.</p>
+
+<div class="eq" data-label="A sinusoid in, the same sinusoid out" data-src="Follows from Y = H·X for a single spectral line">
+$$ A\cos(2\pi f t) \;\longrightarrow\; |H(f)|\,A\cos\!\big(2\pi f t + \angle H(f)\big), \qquad |H|_{\mathrm{dB}} = 20\log_{10}|H(f)| $$
+<div class="where">$A$ amplitude · $|H|$ gain · $\angle H$ phase shift · $|H|_{\mathrm{dB}}$ against $\log f$ is the Bode magnitude plot</div>
+</div>
+
+<h3>The first-order low-pass (RC)</h3>
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 240" role="img" aria-label="An RC low-pass circuit, its Bode magnitude plot with the corner at f3dB and a slope of minus 20 dB per decade, and its step response with the 10 to 90 percent rise time marked.">
+  <text x="24" y="28" class="t">Circuit</text>
+  <text x="300" y="28" class="t">|H(f)| on log axes</text>
+  <text x="530" y="28" class="t">Step response</text>
+  <!-- circuit -->
+  <use href="#s-vac" class="elec" transform="translate(56,130) rotate(-90)"/>
+  <path d="M56 100 V70 H96 M156 70 H236 M206 70 V85 M206 145 V170 M56 160 V170 H206"/>
+  <use href="#s-res" x="126" y="70"/>
+  <use href="#s-cap" transform="translate(206,115) rotate(90)"/>
+  <use href="#s-dot" x="206" y="70"/>
+  <use href="#s-gnd" x="131" y="170"/>
+  <circle cx="240" cy="70" r="3"/>
+  <text x="34" y="134" class="end">v<tspan dy="4" font-size="10">in</tspan></text>
+  <text x="126" y="54" class="mid">R</text>
+  <text x="224" y="119">C</text>
+  <text x="240" y="56" class="mid">v<tspan dy="4" font-size="10">out</tspan></text>
+  <text x="131" y="218" class="mid s">τ = RC</text>
+  <!-- bode -->
+  <path class="dim" d="M303 46 V150 H476"/>
+  <line class="dim dash" x1="385" y1="70" x2="385" y2="150"/>
+  <path class="elec" d="M303.4 70.1 L306.3 70.1 L309.2 70.1 L312.0 70.1 L314.9 70.1 L317.8 70.1 L320.7 70.2 L323.6 70.2 L326.5 70.3 L329.3 70.3 L332.2 70.4 L335.1 70.5 L338.0 70.6 L340.9 70.7 L343.7 70.8 L346.6 71.0 L349.5 71.2 L352.4 71.4 L355.3 71.7 L358.1 72.1 L361.0 72.5 L363.9 73.0 L366.8 73.6 L369.7 74.2 L372.6 75.0 L375.4 75.8 L378.3 76.8 L381.2 78.0 L384.1 79.2 L387.0 80.6 L389.8 82.1 L392.7 83.7 L395.6 85.5 L398.5 87.4 L401.4 89.4 L404.2 91.5 L407.1 93.6 L410.0 95.9 L412.9 98.2 L415.8 100.6 L418.7 103.0 L421.5 105.5 L424.4 108.0 L427.3 110.6 L430.2 113.2 L433.1 115.8 L435.9 118.4 L438.8 121.0 L441.7 123.7 L444.6 126.3 L447.5 129.0 L450.3 131.7 L453.2 134.4 L456.1 137.0 L459.0 139.7 L461.9 142.4 L464.8 145.1 L467.6 147.8 L470.5 150.5 L473.4 153.2"/>
+  <circle cx="385" cy="79.6" r="3" class="f-elec nostroke"/>
+  <text x="392" y="66" class="s">−3 dB</text>
+  <text x="385" y="166" class="mid s">f<tspan dy="3" font-size="9">3dB</tspan></text>
+  <text x="432" y="92" class="s">−20 dB/decade</text>
+  <text x="476" y="166" class="end s">log f</text>
+  <text x="385" y="194" class="mid s">f<tspan dy="3" font-size="9">3dB</tspan><tspan dy="-3"> = 1/(2πRC)</tspan></text>
+  <!-- step -->
+  <path class="dim" d="M530 46 V190 H704"/>
+  <line class="dim dash" x1="530" y1="80" x2="704" y2="80"/>
+  <path class="elec" d="M530.0 190.0 L532.9 180.4 L535.9 171.6 L538.8 163.6 L541.7 156.3 L544.6 149.6 L547.6 143.5 L550.5 138.0 L553.4 132.9 L556.4 128.3 L559.3 124.0 L562.2 120.2 L565.1 116.7 L568.1 113.5 L571.0 110.5 L573.9 107.9 L576.9 105.4 L579.8 103.2 L582.7 101.2 L585.6 99.3 L588.6 97.6 L591.5 96.1 L594.4 94.7 L597.4 93.4 L600.3 92.2 L603.2 91.2 L606.1 90.2 L609.1 89.3 L612.0 88.5 L614.9 87.7 L617.9 87.1 L620.8 86.4 L623.7 85.9 L626.7 85.4 L629.6 84.9 L632.5 84.5 L635.4 84.1 L638.4 83.7 L641.3 83.4 L644.2 83.1 L647.2 82.8 L650.1 82.6 L653.0 82.4 L655.9 82.1 L658.9 82.0 L661.8 81.8 L664.7 81.6 L667.7 81.5 L670.6 81.4 L673.5 81.2 L676.4 81.1 L679.4 81.0 L682.3 80.9 L685.2 80.9 L688.2 80.8 L691.1 80.7 L694.0 80.7 L696.9 80.6 L699.9 80.5 L702.8 80.5"/>
+  <line class="dim dash" x1="533.4" y1="179" x2="533.4" y2="204"/>
+  <line class="dim dash" x1="603.7" y1="91" x2="603.7" y2="204"/>
+  <circle cx="533.4" cy="179" r="3" class="f-elec nostroke"/><circle cx="603.7" cy="91" r="3" class="f-elec nostroke"/>
+  <text x="543" y="182" class="s">10 %</text>
+  <text x="611" y="106" class="s">90 %</text>
+  <text x="700" y="72" class="end s">final value</text>
+  <line x1="538" y1="204" x2="599" y2="204" marker-start="url(#arr)" marker-end="url(#arr)"/>
+  <text x="568" y="222" class="mid s">t<tspan dy="3" font-size="9">r</tspan><tspan dy="-3"> = 2.2 RC</tspan></text>
+  <text x="704" y="206" class="end s">t</text>
+</svg>
+<figcaption><b>Drawn:</b> three panels: the RC low-pass circuit ($v_\mathrm{in}$, $R$, $C$, $v_\mathrm{out}$); its magnitude $|H(f)|$ on log axes, flat to the −3 dB corner at $f_{3\mathrm{dB}}$ and then falling at −20 dB/decade; and its step response against time, with the 10 % and 90 % points that define the rise time $t_r$. The model behind every "bandwidth" in this course: one $\tau = RC$ sets both the corner frequency and the edge time.</figcaption>
+</figure>
+
+<p>For the RC circuit, $H(f)$ is the voltage divider formed by $R$ and the capacitor. At low frequency the capacitor is an open circuit and $H = 1$; at high frequency it shorts the output and $|H|$ falls as $1/f$.</p>
+
+<div class="eq" data-label="RC transfer function and bandwidth" data-src="Agrawal (2021) Eq. (5.2.6)" data-cite="3">
+$$ H(f) = \frac{1}{1 + j\,2\pi f RC}, \qquad f_{3\mathrm{dB}} = \frac{1}{2\pi RC} $$
+<div class="where">$f_{3\mathrm{dB}}$: frequency where $|H|^2 = \tfrac12$</div>
+</div>
+<p>The same time constant appears in the time domain. A step charges the capacitor exponentially towards $V_0$; the time between 10 % and 90 % is $(\ln 9)\,RC$, and replacing $RC$ by $1/(2\pi f_{3\mathrm{dB}})$ gives the rise-time rule.</p>
+
+<div class="eq key" data-label="Step response and rise time" data-src="Agrawal (2021) Eqs. (5.2.4), (5.2.5), (5.2.7)" data-cite="3">
+$$ v_{\mathrm{out}}(t) = V_0\big(1 - e^{-t/RC}\big), \qquad t_r = (\ln 9)\,RC = \frac{0.35}{f_{3\mathrm{dB}}} $$
+<div class="where">$t_r$ rise time from 10 % to 90 % of the final value $V_0$ · $\ln 9/(2\pi) = 0.350$</div>
+</div>
+<p>Where (F2.7) comes from: the capacitor charges through $R$, which gives a first-order differential equation; solve it for a step, read off the 10 % and 90 % times, and use $f_{3\mathrm{dB}}$ from (F2.6) (following Agrawal §5.2.4, Eqs. (5.2.4)–(5.2.7) <a class="cite" href="#src-3">[3]</a>).</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ RC\,\frac{\dd v_{\mathrm{out}}}{\dd t} + v_{\mathrm{out}} = V_0, \qquad t \ge 0 $$</div><div class="dw">the capacitor current $C\,\dd v_{\mathrm{out}}/\dd t$ flows through $R$, which has $V_0 - v_{\mathrm{out}}$ across it after the input steps from 0 to $V_0$</div></div>
+<div class="dl"><div class="dm">$$ v_{\mathrm{out}}(t) = V_0\big(1 - e^{-t/RC}\big) $$</div><div class="dw">solution with an uncharged capacitor, $v_{\mathrm{out}}(0) = 0$: first part of (F2.7)</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} 1 - e^{-t_{10}/RC} = 0.1 \;&\Rightarrow\; t_{10} = RC\,\ln\tfrac{10}{9} \\ 1 - e^{-t_{90}/RC} = 0.9 \;&\Rightarrow\; t_{90} = RC\,\ln 10 \end{aligned} $$</div><div class="dw">times at which the output reaches 10 % and 90 % of $V_0$</div></div>
+<div class="dl"><div class="dm">$$ t_r = t_{90} - t_{10} = RC\left(\ln 10 - \ln\tfrac{10}{9}\right) = (\ln 9)\,RC $$</div><div class="dw">the difference of the two logarithms is $\ln 9$</div></div>
+<div class="dl"><div class="dm">$$ RC = \frac{1}{2\pi f_{3\mathrm{dB}}} \;\Rightarrow\; t_r = \frac{\ln 9}{2\pi f_{3\mathrm{dB}}} = \frac{0.35}{f_{3\mathrm{dB}}} $$</div><div class="dw">$RC$ from (F2.6): equation (F2.7)</div></div>
+<div class="dl"><div class="dm">$$ \frac{\ln 9}{2\pi} = \frac{2.197}{6.283} = 0.350 $$</div><div class="dw">check: the constant</div></div>
+</div>
+
+<div class="ex" data-title="A 50 Ω driver into 100 fF">
+<p>$R = 50\un{\Omega}$, $C = 100\un{fF}$, so $\tau = RC = 5\un{ps}$.</p>
+$$ f_{3\mathrm{dB}} = \frac{1}{2\pi RC}\ \text{(F2.6)} = \frac{1}{2\pi \times 5\un{ps}} = 31.8\un{GHz}, \qquad t_r = (\ln 9)\,RC\ \text{(F2.7)} = 2.2 \times 5\un{ps} = 11.0\un{ps} $$
+<p>One unit interval at 53.125 GBd is $T = 1/f_{\mathrm{baud}} = 1/53.125\un{GBd} = 18.8$ ps: the edge alone uses $11.0/18.8 = 58$ % of it.</p>
+</div>
+</section>
+
+<section class="sec" id="second-order">
+<h2>Second-order systems: $\omega_0$ and $Q$</h2>
+<p class="lead">Two energy-storing elements with feedback give two poles. Their natural frequency $\omega_0$ sets the speed; their quality factor $Q$ sets the shape.</p>
+
+<p>With two poles the denominator gains a term in $s^2$. The response depends on frequency only through the ratio $\omega/\omega_0$, so $\omega_0$ scales the frequency axis and $Q$ alone fixes the shape.</p>
+
+<div class="eq" data-label="Second-order low-pass" data-src="Säckinger (2018) Eq. (H.1); Q = 1/(2ζ): §6.2, footnote 1 · ω-form derived from it" data-cite="1">
+$$ H(s) = \frac{1}{1 + \dfrac{s}{\omega_0 Q} + \dfrac{s^2}{\omega_0^2}} \;=\; \frac{\omega_0^2}{\omega_0^2 - \omega^2 + j\omega\gamma}, \qquad s = j\omega, \qquad Q = \frac{1}{2\zeta} = \frac{\omega_0}{\gamma} $$
+<div class="where">$\omega_0 = 2\pi f_0$ natural (pole) frequency · $Q$ pole quality factor · $\zeta$ damping factor · $\gamma$ damping rate (the form used for lasers in <a data-ch-link="C2"></a>) · poles are complex for $Q \gt 0.5$</div>
+</div>
+<p>Setting $|H|^2 = \tfrac12$ and solving for the frequency gives the 3 dB bandwidth: the natural frequency times a factor $\rho$ that depends only on $Q$.</p>
+
+<div class="eq" data-label="3 dB bandwidth" data-src="Säckinger (2018) Eqs. (H.2), (H.3)" data-cite="1">
+$$ f_{3\mathrm{dB}} = \rho\,f_0, \quad \rho = \sqrt{\sqrt{a^2 + 1} + a}, \quad a = 1 - \frac{1}{2Q^2} $$
+<div class="where">$\rho = 1$ exactly for $Q = 1/\sqrt2$ (Butterworth); $\rho \lt 1$ below it, $\rho \gt 1$ above it</div>
+</div>
+<p>A higher $Q$ gives more bandwidth for the same $f_0$, at a price: above $Q = 1/\sqrt2$ the gain rises above its DC value before it rolls off, and above $Q = \tfrac12$ the step response overshoots its final value.</p>
+
+<div class="eq" data-label="Peaking and step overshoot" data-src="Säckinger (2018) Appendix H: peaking before Table H.2, step overshoot after Table H.3 (both quoted for Q ≥ 1/√2 and Q ≥ 1/2)" data-cite="1">
+$$ |H|_{\max} = \frac{Q}{\sqrt{1 - \frac{1}{4Q^2}}}\;\; \big(Q \gt \tfrac{1}{\sqrt2}\big), \qquad \mathrm{OS} = e^{-\pi/\sqrt{4Q^2 - 1}}\;\; \big(Q \gt \tfrac12\big) $$
+<div class="where">$|H|_{\max}$ peak gain relative to DC · OS overshoot as a fraction of the step</div>
+</div>
+
+<p>The demo below also marks the noise bandwidth $\mathrm{BW}_n$, the width of an ideal brick-wall filter that passes the same white-noise power as $H(f)$: $\mathrm{BW}_n = \int_0^\infty |H(f)|^2\,\dd f$ for unit DC gain. Section 7 derives it as (F2.16).</p>
+
+<div class="demo" id="demo-second"></div>
+<script>
+/* plotLabels(ctx, series, list, avoid): write numbers onto a plot (call it from draw(ctx)). Each label goes next to
+   its point, at the first spot where it crosses no curve, no other label and stays inside the plot box.
+   list item: { at: [x, y] or [[x, y], ...] (tried in turn), text ('\n' = new line), color: 1..8 | css,
+                dot: true (draw the point), dirs: 'ne nw se sw e w n s' (order tried) }
+   avoid: [{ v: x }, { h: y }, { seg: [x1, y1, x2, y2] }] lines the labels must not cross besides the curves. */
+window.plotLabels = window.plotLabels || function (ctx, series, list, avoid) {
+  var B = ctx.box, segs = [], used = [];
+  function px(p) { return [ctx.sx(p[0]), ctx.sy(p[1])]; }
+  (series || []).forEach(function (s) {
+    if (!s || !s.pts || s.line === false) return; var q = null;
+    s.pts.forEach(function (p) { var P = p ? px(p) : null; if (!P || !isFinite(P[0]) || !isFinite(P[1])) { q = null; return; } if (q) segs.push([q[0], q[1], P[0], P[1]]); q = P; });
+  });
+  (avoid || []).forEach(function (a) {
+    if (a.v != null) segs.push([ctx.sx(a.v), B.y, ctx.sx(a.v), B.y + B.h]);
+    if (a.h != null) segs.push([B.x, ctx.sy(a.h), B.x + B.w, ctx.sy(a.h)]);
+    if (a.seg) { var p1 = px([a.seg[0], a.seg[1]]), p2 = px([a.seg[2], a.seg[3]]); segs.push([p1[0], p1[1], p2[0], p2[1]]); }
+  });
+  function cross(r, s) {                    // does segment s touch rectangle r (Liang-Barsky)
+    var x0 = s[0], y0 = s[1], dx = s[2] - x0, dy = s[3] - y0, t0 = 0, t1 = 1, P = [-dx, dx, -dy, dy], Q = [x0 - r.l, r.r - x0, y0 - r.t, r.b - y0];
+    for (var i = 0; i < 4; i++) {
+      if (P[i] === 0) { if (Q[i] < 0) return false; continue; }
+      var t = Q[i] / P[i];
+      if (P[i] < 0) { if (t > t1) return false; if (t > t0) t0 = t; } else { if (t < t0) return false; if (t < t1) t1 = t; }
+    }
+    return true;
+  }
+  function cost(r) {
+    var n = 0;
+    if (r.l < B.x + 2 || r.r > B.x + B.w - 2 || r.t < B.y + 1 || r.b > B.y + B.h - 1) n += 1000;
+    segs.forEach(function (s) { if (cross(r, s)) n++; });
+    used.forEach(function (u) { if (r.l < u.r && r.r > u.l && r.t < u.b && r.b > u.t) n += 100; });
+    return n;
+  }
+  (list || []).forEach(function (L) { if (L && L.dot && typeof L.at[0] === 'number') { var A = px(L.at); used.push({ l: A[0] - 6, r: A[0] + 6, t: A[1] - 6, b: A[1] + 6 }); } });
+  function col(c) { return c == null ? null : typeof c === 'string' ? c : 'var(--s' + c + ')'; }
+  (list || []).forEach(function (L) {
+    if (!L) return;
+    var ats = typeof L.at[0] === 'number' ? [L.at] : L.at, lines = String(L.text).split('\n'), lh = 16;
+    var t = ctx.S('text', { class: 'mark-text' }, ctx.svg), w = 0; t.style.fontWeight = 600;   // bold before measuring, so the width is right
+    var spans = lines.map(function (s) { var e = ctx.S('tspan', {}, t); e.textContent = s; return e; });
+    spans.forEach(function (e, i) { var x = 0; try { x = e.getComputedTextLength(); } catch (er) { } w = Math.max(w, x || 6.6 * lines[i].length); });
+    var h = lh * lines.length - 2, best = null, dirs = (L.dirs || 'ne nw se sw e w n s').split(' '), gaps = L.gaps || [6, 12, 20, 32, 48, 70, 95, 125];
+    for (var gi = 0; gi < gaps.length && !(best && best.n === 0); gi++) for (var ai = 0; ai < ats.length && !(best && best.n === 0); ai++) {
+      var A = px(ats[ai]); if (!isFinite(A[0]) || !isFinite(A[1])) continue;
+      for (var di = 0; di < dirs.length; di++) {
+        var d = dirs[di], g = gaps[gi], x, y;
+        x = /e/.test(d) ? A[0] + g : /w/.test(d) ? A[0] - g - w : A[0] - w / 2;
+        y = /^n/.test(d) ? A[1] - g - h : /^s/.test(d) ? A[1] + g : A[1] - h / 2;
+        var r = { l: x - 2, r: x + w + 2, t: y - 1, b: y + h + 1 }, n = cost(r);
+        if (!best || n < best.n) best = { n: n, x: x, y: y, r: r, A: A, g: g };
+        if (n === 0) break;
+      }
+    }
+    if (best && best.n > 0) {    // nothing free near the point: the nearest free spot in the whole box
+      var A0 = best.A, bd = Infinity;
+      for (var yy = B.y + 2; yy + h < B.y + B.h - 2; yy += 5) for (var xx = B.x + 3; xx + w < B.x + B.w - 3; xx += 6) {
+        var rr = { l: xx - 2, r: xx + w + 2, t: yy - 1, b: yy + h + 1 }, ex = Math.max(rr.l - A0[0], 0, A0[0] - rr.r), ey = Math.max(rr.t - A0[1], 0, A0[1] - rr.b), dd = ex * ex + ey * ey;
+        if (dd < bd && cost(rr) === 0) { bd = dd; best = { n: 0, x: xx, y: yy, r: rr, A: A0, g: 99 }; }
+      }
+    }
+    if (!best) { t.remove(); return; }
+    spans.forEach(function (e, i) { e.setAttribute('x', best.x); e.setAttribute('y', best.y + 10 + i * lh); });
+    if (L.color != null) t.style.fill = col(L.color);
+    used.push(best.r);
+    if (best.g >= 32 && L.leader !== false) {     // far from its point: a thin leader line to it
+      var r = best.r, cx = Math.max(r.l, Math.min(r.r, best.A[0])), cy = Math.max(r.t, Math.min(r.b, best.A[1]));
+      ctx.S('line', { x1: best.A[0], y1: best.A[1], x2: cx, y2: cy, stroke: col(L.color) || 'var(--ink-3)', 'stroke-width': 0.9, opacity: 0.7 }, ctx.svg);
+    }
+    if (L.dot) { ctx.S('circle', { cx: best.A[0], cy: best.A[1], r: 4.5, fill: col(L.color) || 'var(--ink)', stroke: 'var(--surface)', 'stroke-width': 2 }, ctx.svg); }
+  });
+};
+
+Course.demo('#demo-second', {
+  title: 'Second-order low-pass: frequency response and step response',
+  plots: 2,
+  controls: [
+    { key: 'f0', label: 'Natural frequency f₀', min: 5, max: 100, step: 1, value: 30, unit: 'GHz' },
+    { key: 'Q', label: 'Quality factor Q', min: 0.3, max: 3, value: 0.7071, log: true, fmt: function (v) { return v.toFixed(3); } }
+  ],
+  render: function (v, ui) {
+    var M = Course.math, Q = v.Q, f0 = v.f0;
+    var a = 1 - 1 / (2 * Q * Q), rho = Math.sqrt(a + Math.sqrt(a * a + 1)), f3 = rho * f0;
+    var mag = M.logspace(1, 300, 260).map(function (f) { var u = f / f0; return [f, -10 * Math.log10(Math.pow(1 - u * u, 2) + u * u / (Q * Q))]; });
+    function step(x) {                       /* x = ω0·t */
+      var z = 1 / (2 * Q);
+      if (Math.abs(Q - 0.5) < 1e-4) return 1 - (1 + x) * Math.exp(-x);
+      if (Q > 0.5) { var wd = Math.sqrt(1 - z * z); return 1 - Math.exp(-z * x) * (Math.cos(wd * x) + z / wd * Math.sin(wd * x)); }
+      var s = Math.sqrt(z * z - 1), p1 = z - s, p2 = z + s; return 1 - (p2 * Math.exp(-p1 * x) - p1 * Math.exp(-p2 * x)) / (p2 - p1);
+    }
+    var w0 = 2 * Math.PI * f0 * 1e-3, tmax = 2500 / f0, st = [], i;           /* rad/ps, ps */
+    for (i = 0; i <= 400; i++) { var t = tmax * i / 400; st.push([t, step(w0 * t)]); }
+    var t10 = null, t90 = null;
+    for (i = 0; i <= 6000; i++) { var x = 40 * i / 6000, y = step(x); if (t10 == null && y >= 0.1) t10 = x / w0; if (t90 == null && y >= 0.9) { t90 = x / w0; break; } }
+    var tr = t90 - t10;
+    var pk = Q > Math.SQRT1_2 ? Q / Math.sqrt(1 - 1 / (4 * Q * Q)) : 1, os = Q > 0.5 ? Math.exp(-Math.PI / Math.sqrt(4 * Q * Q - 1)) : 0;
+    var near = function (q) { return Math.abs(Q / q - 1) < 0.04; };
+    if (Q < 0.48) ui.badge('Overdamped: two real poles', 'warn');
+    else if (near(0.5)) ui.badge('Critically damped', 'good');
+    else if (near(0.5774)) ui.badge('Bessel: flattest delay', 'good');
+    else if (near(0.7071)) ui.badge('Butterworth: flattest gain', 'good');
+    else if (Q > 0.7071) ui.badge('Peaking and ringing', 'bad');
+    else ui.badge('No peaking', 'good');
+    var bwn = Math.PI * Q * f0 / 2, s0 = [{ name: '|H|', pts: mag, color: 1 }], lab0 = [
+      { at: [[bwn, 9], [bwn, 6]], color: 3, dirs: 'e w', gaps: [5, 9], text: 'noise bandwidth\n' + bwn.toFixed(1) + ' GHz' },
+      { at: [f3, -3], dot: true, color: 1, dirs: 'sw w nw', gaps: [8, 14, 22, 32], text: 'f_{3dB} = ' + f3.toFixed(1) + ' GHz' }];
+    if (Q > Math.SQRT1_2 + 0.01) { var fp = f0 * Math.sqrt(1 - 1 / (2 * Q * Q)); lab0.push({ at: [fp, 20 * Math.log10(pk)], dot: true, color: 2, dirs: 'nw ne n w', text: 'peaking +' + (20 * Math.log10(pk)).toFixed(2) + ' dB' }); }
+    ui.plot(0, {
+      title: 'Gain |H(f)|',
+      x: { label: 'Frequency (GHz)', log: true, min: 1, max: 300, short: 'f (GHz)' }, y: { label: 'Gain (dB)', min: -20, max: 12 },
+      series: s0,
+      marks: [{ h: -3, label: '−3 dB', left: true }, { v: f3 }, { v: bwn, color: 3 }],
+      draw: function (ctx) { plotLabels(ctx, s0, lab0, [{ h: -3 }, { v: f3 }, { v: bwn }, { seg: [1.05, -1.6, 2.2, -1.6] }]); }
+    });
+    var yd = 1.3, s1 = [{ name: 'step', pts: st, color: 1 }, { pts: [[t10, 0.1], [t10, yd]], color: 'var(--ink-3)', dash: '3 3', width: 1, hover: false }, { pts: [[t90, 0.9], [t90, yd]], color: 'var(--ink-3)', dash: '3 3', width: 1, hover: false }],
+        mk1 = [{ h: 1 }, { dim: [t10, t90], y: yd, color: 2, ends: false }], lab1 = [
+      { at: [t10, 0.1], dot: true, color: 2, dirs: 'e se', gaps: [6, 10], text: '10 %' }, { at: [t90, 0.9], dot: true, color: 2, dirs: 'se e s', gaps: [6, 10, 16], text: '90 %' },
+      { at: [(t10 + t90) / 2, yd], color: 2, dirs: 'n ne nw', gaps: [4, 8, 14], text: '10–90 % rise time ' + tr.toFixed(1) + ' ps' }];
+    if (Q > 0.5 && os > 0.001) { var tp = Math.PI / (w0 * Math.sqrt(1 - 1 / (4 * Q * Q))); lab1.push({ at: [tp, 1 + os], dot: true, color: 8, dirs: 'ne e n', text: 'overshoot ' + (100 * os).toFixed(1) + ' %' }); }
+    ui.plot(1, {
+      title: 'Step response',
+      x: { label: 'Time (ps)', min: 0, max: tmax, short: 't (ps)' }, y: { label: 'Output / final value', min: 0, max: 1.7 },
+      series: s1, marks: mk1,
+      draw: function (ctx) { plotLabels(ctx, s1, lab1, [{ h: 1 }, { seg: [t10, yd, t90, yd] }]); }
+    });
+    ui.readout([['Rise time × bandwidth, t_r · f_{3dB}', (tr * f3 * 1e-3).toFixed(3)]]);
+    ui.note('Model: ideal two-pole low-pass, unit DC gain. Raise Q: the bandwidth grows for the same f₀, but the gain peaks above Q = 0.707 and the step rings. The product tᵣ × f₃dB stays close to 0.35 until the peaking is strong.');
+  }
+});
+</script>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Response</th><th class="num">$Q$</th><th class="num">$f_{3\mathrm{dB}}/f_0$</th><th class="num">Peaking</th><th class="num">Step overshoot</th><th class="num">$\mathrm{BW}_n/f_{3\mathrm{dB}}$</th><th>Known for</th></tr></thead>
+<tbody>
+<tr><td>First-order (RC)</td><td class="num">—</td><td class="num">1</td><td class="num">0 dB</td><td class="num">0 %</td><td class="num">1.57</td><td>One pole</td></tr>
+<tr><td>Critically damped</td><td class="num">0.500</td><td class="num">0.644</td><td class="num">0 dB</td><td class="num">0 %</td><td class="num">1.22</td><td>Two equal real poles</td></tr>
+<tr><td>Bessel–Thomson</td><td class="num">0.577</td><td class="num">0.786</td><td class="num">0 dB</td><td class="num">0.43 %</td><td class="num">1.15</td><td>Flattest group delay</td></tr>
+<tr><td>Butterworth</td><td class="num">0.707</td><td class="num">1.000</td><td class="num">0 dB</td><td class="num">4.3 %</td><td class="num">1.11</td><td>Flattest gain</td></tr>
+<tr><td>$Q = 1$</td><td class="num">1.000</td><td class="num">1.272</td><td class="num">1.25 dB</td><td class="num">16.3 %</td><td class="num">1.23</td><td>Visible ringing</td></tr>
+</tbody></table></div>
+<p>$\mathrm{BW}_n$ is the noise bandwidth defined above the demo. The values are computed from the equations above; they match Säckinger Tables <a class="cite" href="#src-1">[1]</a> 4.7, H.1, H.2, his Eq. (H.8) for $Q = 1$, and the overshoots quoted after Table H.3.</p>
+</section>
+
+<section class="sec" id="cascade">
+<h2>Blocks in cascade</h2>
+<p class="lead">Transfer functions multiply, so every block slows the edge a little more. For smooth, non-peaking responses the rise times add as squares.</p>
+
+<p>The output spectrum of one block is the input of the next, so the transfer functions multiply. Each block also spreads the edge by its own rise time. For Gaussian responses these spreads combine as a sum of squares, and $t_r = 0.35/f_{3\mathrm{dB}}$ turns that into the same rule for bandwidths.</p>
+
+<div class="eq" data-label="Cascade of bandwidths" data-src="Agrawal (2021) Eq. (5.2.9) for rise times; bandwidth form derived with Eq. (5.2.7)" data-cite="3">
+$$ H_{\mathrm{tot}}(f) = \prod_i H_i(f), \qquad t_{r,\mathrm{tot}}^2 \approx \sum_i t_{r,i}^2 \qquad\Longleftrightarrow\qquad \frac{1}{f_{\mathrm{tot}}^2} \approx \sum_i \frac{1}{f_i^2} $$
+<div class="where">$t_{r,i}$, $f_i$ rise time and 3 dB bandwidth of block $i$ · exact for Gaussian responses, an estimate otherwise</div>
+</div>
+<p>The appendix tests the rule on a chain of identical single-pole stages, where the exact answer is known: the rule is slightly optimistic.</p>
+
+<div class="ex" data-title="Four blocks, one link">
+<p>Driver 55 GHz, modulator 40 GHz, photodiode 50 GHz, transimpedance amplifier 35 GHz.</p>
+$$ t_r = \frac{0.35}{f_{3\mathrm{dB}}}\ \text{(F2.7)} = \frac{350}{f\,[\mathrm{GHz}]}\un{ps}: \quad 6.36,\; 8.75,\; 7.0,\; 10.0\un{ps} $$
+$$ t_{r,\mathrm{tot}} \approx \sqrt{\textstyle\sum_i t_{r,i}^2}\ \text{(F2.11)} = \sqrt{6.36^2 + 8.75^2 + 7.0^2 + 10.0^2} = 16.3\un{ps} $$
+$$ f_{\mathrm{tot}} = \frac{0.35}{t_{r,\mathrm{tot}}}\ \text{(F2.7)} = \frac{350}{16.3} = 21.5\un{GHz} $$
+<p>None slower than 35 GHz, yet a 21.5 GHz link: the slowest block dominates, but never alone.</p>
+</div>
+
+<div class="trap"><p><b>The quadrature rule assumes smooth roll-offs.</b> A peaking block (inductively peaked amplifier, equaliser) can <i>raise</i> the total bandwidth; designs use this to cancel a slower block. When it matters, multiply the actual $H_i(f)$.</p></div>
+</section>
+
+<section class="sec" id="sampling">
+<h2>Sampling and the Nyquist limit</h2>
+<p class="lead">Sampling at rate $f_s$ copies the spectrum to every multiple of $f_s$. If the copies overlap, different frequencies become indistinguishable.</p>
+
+<p>A sampler keeps only the values at multiples of $1/f_s$. Two sinusoids whose frequencies differ by a multiple of $f_s$ pass through exactly the same sample points, so the samples cannot tell them apart. Nothing is lost only if the signal band and its first copy do not overlap.</p>
+
+<div class="eq" data-label="Sampling theorem and aliasing" data-src="Agrawal (2021) §1.2.1 (sampling theorem, Nyquist criterion fₛ ≥ 2Δf); alias frequency derived from the replicated spectrum" data-cite="3">
+$$ f_s \ge 2\,B_{\max} \quad\text{(no information lost)}, \qquad f_{\mathrm{alias}} = \big|\,f - k f_s\,\big| \ \text{ for the integer } k \text{ that gives } f_{\mathrm{alias}} \le \tfrac{f_s}{2} $$
+<div class="where">$f_s$ sampling rate · $B_{\max}$ highest signal frequency · $f$ input frequency · $f_s/2$ Nyquist frequency of the sampler</div>
+</div>
+
+<p>A tone above $f_s/2$ therefore appears at the alias frequency, its distance to the nearest multiple of $f_s$.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 256" role="img" aria-label="Spectrum of a sampled signal. Top: the sampling rate exceeds twice the signal bandwidth and the spectral copies stay apart. Bottom: the sampling rate is too low, the copies overlap and the overlap is aliasing.">
+  <text x="24" y="24" class="t">fₛ &gt; 2B: the copies stay apart</text>
+  <line class="dim" x1="60" y1="100" x2="712" y2="100" marker-end="url(#arr-mute)"/>
+  <polygon class="box-elec" points="90,100 150,50 210,100"/>
+  <polygon class="elec dash" points="260,100 320,50 380,100"/>
+  <polygon class="elec dash" points="430,100 490,50 550,100"/>
+  <path class="elec dash" d="M600 100 L660 50 L708 90"/>
+  <line class="dim dash" x1="235" y1="44" x2="235" y2="100"/>
+  <text x="150" y="116" class="mid s">0</text><text x="210" y="116" class="mid s">B</text><text x="238" y="116" class="mid s">fₛ/2</text>
+  <text x="320" y="116" class="mid s">fₛ</text><text x="490" y="116" class="mid s">2fₛ</text><text x="660" y="116" class="mid s">3fₛ</text>
+  <text x="150" y="42" class="mid s elec">signal</text><text x="320" y="42" class="mid s">copy</text><text x="490" y="42" class="mid s">copy</text>
+  <text x="24" y="152" class="t">fₛ &lt; 2B: the copies overlap</text>
+  <line class="dim" x1="60" y1="224" x2="712" y2="224" marker-end="url(#arr-mute)"/>
+  <polygon class="box-elec" points="90,224 150,174 210,224"/>
+  <polygon class="elec dash" points="170,224 230,174 290,224"/>
+  <polygon class="elec dash" points="250,224 310,174 370,224"/>
+  <polygon class="elec dash" points="330,224 390,174 450,224"/>
+  <polygon class="f-ctrl nostroke" points="170,224 190,207.3 210,224"/>
+  <polygon class="f-ctrl nostroke" points="250,224 270,207.3 290,224"/>
+  <polygon class="f-ctrl nostroke" points="330,224 350,207.3 370,224"/>
+  <text x="150" y="240" class="mid s">0</text><text x="190" y="240" class="mid s">fₛ/2</text><text x="230" y="240" class="mid s">fₛ</text>
+  <text x="310" y="240" class="mid s">2fₛ</text><text x="390" y="240" class="mid s">3fₛ</text>
+  <line class="ctrl" x1="486" y1="196" x2="362" y2="214" marker-end="url(#arr-ctrl)"/>
+  <text x="492" y="192" class="s ctrl">aliasing: content above fₛ/2</text>
+  <text x="492" y="208" class="s ctrl">folds back below it</text>
+  <text x="708" y="240" class="end s">f</text><text x="708" y="116" class="end s">f</text>
+</svg>
+<div class="key-row"><span><i class="sw c-elec"></i>signal band</span><span><i class="sw line" style="border-top-color:var(--c-elec);border-top-style:dashed"></i>copies at multiples of fₛ</span><span><i class="sw c-ctrl"></i>overlap: aliasing</span></div>
+<figcaption><b>Plotted:</b> sketched spectra against frequency $f$ of a sampled signal: top, $f_s > 2B$, the signal and its copies at multiples of $f_s$ stay apart; bottom, $f_s < 2B$, the copies overlap and the overlap folds back below $f_s/2$. Sampling in time is replication in frequency. A filter in front of the sampler (anti-alias filter) removes what would otherwise fold back.</figcaption>
+</figure>
+
+<p>A receiver samples once per symbol, $f_s = f_{\mathrm{baud}}$, so its Nyquist frequency is $f_{\mathrm{baud}}/2$: 26.6 GHz at 53.125 GBd and 53.1 GHz at 106.25 GBd, the lane rates of <a data-ch-link="F1"></a>.</p>
+</section>
+
+<section class="sec" id="data-spectrum">
+<h2>The spectrum of random data</h2>
+<p class="lead">Random data has no single frequency. Its power spreads over a band whose shape is the spectrum of one pulse.</p>
+
+<p>A data stream is the same pulse repeated every $T$, each one multiplied by a random symbol: $x(t) = \sum_k a_k\,p(t - kT)$. For NRZ the pulse $p(t)$ is a rectangle of height 1 that lasts one symbol period, $0 \le t \lt T$, and the symbols are $a_k = \pm1$, independent and equally likely. Because the symbols are independent and average to zero, the powers of the pulses add, and the spectrum of the stream is the power spectrum of one pulse, $|P(f)|^2$ with $P(f)$ the Fourier transform of $p(t)$, divided by $T$.</p>
+
+<div class="eq" data-label="Power spectral density of random NRZ" data-src="Razavi (2012) Eqs. (2.2), (2.4), levels ±1" data-cite="2">
+$$ S_x(f) = \frac{1}{T}\,|P(f)|^2 = T\left[\frac{\sin(\pi fT)}{\pi fT}\right]^2 $$
+<div class="where">$S_x(f)$ power per hertz · $p(t)$ one NRZ pulse: height 1 for $0 \le t \lt T$ · $P(f) = \int p(t)\,e^{-j2\pi ft}\,dt$ its Fourier transform · symbols $a_k = \pm1$ · $T = 1/f_{\mathrm{baud}}$ symbol period · $f_{\mathrm{baud}}$ symbol rate (Bd) · nulls at $f = f_{\mathrm{baud}}, 2f_{\mathrm{baud}}, \dots$ · NRZ non-return-to-zero, two levels</div>
+</div>
+<p>Where (F2.13) comes from: take $N$ symbols of the stream, find their Fourier transform, average its square over the random symbols, and divide the energy by the duration $NT$ to get power per hertz (Razavi §2.1 <a class="cite" href="#src-2">[2]</a>). The second step is the transform of the rectangle.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ X_N(f) = \sum_{k=0}^{N-1} a_k\,P(f)\,e^{-j2\pi fkT} $$</div><div class="dw">transform of $x(t) = \sum_k a_k\,p(t-kT)$: each pulse delayed by $kT$ gets the phase factor $e^{-j2\pi fkT}$</div></div>
+<div class="dl"><div class="dm">$$ \langle |X_N(f)|^2\rangle = |P(f)|^2 \sum_{k}\sum_{l} \langle a_k a_l\rangle\, e^{-j2\pi f(k-l)T} = N\,\sigma_a^2\,|P(f)|^2 $$</div><div class="dw">average over the symbols: independent and zero-mean, so $\langle a_k a_l\rangle = 0$ for $k \ne l$ and only the $N$ terms $k = l$ remain, each $\langle a_k^2\rangle = \sigma_a^2$</div></div>
+<div class="dl"><div class="dm">$$ S_x(f) = \frac{\langle |X_N(f)|^2\rangle}{N\,T} = \frac{\sigma_a^2}{T}\,|P(f)|^2 $$</div><div class="dw">energy per hertz divided by the duration $NT$; for $a_k = \pm1$, $\sigma_a^2 = 1$: the first form of (F2.13)</div></div>
+<div class="dl"><div class="dm">$$ P(f) = \int_0^T e^{-j2\pi ft}\,dt = \frac{1 - e^{-j2\pi fT}}{j2\pi f} = T\,e^{-j\pi fT}\,\frac{\sin(\pi fT)}{\pi fT} $$</div><div class="dw">transform of the rectangle of height 1 and length $T$; take out $e^{-j\pi fT}$ and use $e^{jx} - e^{-jx} = 2j\sin x$</div></div>
+<div class="dl"><div class="dm">$$ S_x(f) = \frac{1}{T}\,T^2\left[\frac{\sin(\pi fT)}{\pi fT}\right]^2 = T\left[\frac{\sin(\pi fT)}{\pi fT}\right]^2 $$</div><div class="dw">$|e^{-j\pi fT}| = 1$: equation (F2.13). Zero where $\sin(\pi fT) = 0$: $f = 1/T = f_{\mathrm{baud}}$, $2f_{\mathrm{baud}}$, …</div></div>
+<div class="dl"><div class="dm">$$ \int_{-\infty}^{\infty} S_x(f)\,df = T\cdot\frac{1}{T} = 1 $$</div><div class="dw">check: the total power is 1, the power of a signal that is always $+1$ or $-1$</div></div>
+</div>
+<p>With $M$ levels the pulse shape is unchanged, so the spectrum keeps its sinc-squared form. Two things change: the scale, through the variance $\sigma_a^2$ of the levels ($S_x = \sigma_a^2\,|P(f)|^2/T$ before $\sigma_a^2 = 1$ was put in), and the symbol period $T$, which at the same bit rate is longer because each symbol carries $\log_2 M$ bits.</p>
+
+<div class="eq" data-label="M-level pulse-amplitude modulation (PAM-M)" data-src="Derived from Razavi Eq. (2.2) with symbol variance σ_a²; PAM4 levels ±1, ±⅓ give σ_a² = 5/9" data-cite="2">
+$$ S_x(f) = \sigma_a^2\,T\left[\frac{\sin(\pi fT)}{\pi fT}\right]^2 $$
+$$ T = \frac{\log_2 M}{R_b} \quad\Rightarrow\quad \text{first null at } \frac{R_b}{\log_2 M} $$
+<div class="where">$M$ number of levels · $\sigma_a^2$ variance of the symbol levels · $R_b$ bit rate · PAM4 ($M = 4$): half the baud rate and half the spectral width of NRZ at the same $R_b$</div>
+</div>
+
+<figure class="fig">
+<div id="plot-psd"></div>
+<figcaption><b>Plotted:</b> power spectral density (dB relative to NRZ at DC) against frequency divided by the bit rate, for NRZ (baud = bit rate) and PAM4 (baud = bit rate / 2); the vertical marks are the PAM4 null (0.5) and the NRZ null (1). Same bit rate, same peak-to-peak swing. PAM4 packs its power into half the bandwidth; that is why 100 Gb/s lanes run at 53 GBd and not 106 GBd.</figcaption>
+</figure>
+<script>
+(function () {
+  var nrz = [], pam = [], sinc2 = function (x) { if (Math.abs(x) < 1e-9) return 1; var s = Math.sin(Math.PI * x) / (Math.PI * x); return s * s; };
+  for (var i = 0; i <= 1000; i++) {
+    var x = 2.5 * i / 1000;
+    nrz.push([x, 10 * Math.log10(Math.max(sinc2(x), 1e-6))]);
+    pam.push([x, 10 * Math.log10(Math.max(10 / 9 * sinc2(2 * x), 1e-6))]);
+  }
+  Course.plot('#plot-psd', {
+    h: 320,
+    x: { label: 'Frequency / bit rate', min: 0, max: 2.5 }, y: { label: 'PSD (dB re NRZ at DC)', min: -40, max: 5 },
+    series: [{ name: 'NRZ, baud = bit rate', pts: nrz, color: 1 }, { name: 'PAM4, baud = bit rate / 2', pts: pam, color: 2 }],
+    marks: [{ v: 0.5, label: 'PAM4 null' }, { v: 1, label: 'NRZ null' }]
+  });
+})();
+</script>
+
+<div class="trap"><p><b>A 10 Gb/s NRZ signal contains no 10 GHz tone.</b> The spectrum is zero exactly at the baud rate, so no clock can be filtered out of the data. Clock recovery creates the tone with a non-linear operation on the edges — <a data-ch-link="I3"></a>.</p></div>
+
+<div class="demo" id="demo-eye"></div>
+<script>
+Course.demo('#demo-eye', {
+  title: 'Random NRZ through a low-pass: bandwidth against noise',
+  plots: 2,
+  controls: [
+    { key: 'bw', label: 'Bandwidth f₃dB / baud rate', min: 0.2, max: 1.5, step: 0.01, value: 0.5 },
+    { key: 'type', type: 'select', label: 'Filter', options: [['rc', 'First-order (RC)'], ['0.5774', 'Second-order Bessel (Q = 0.58)'], ['0.7071', 'Second-order Butterworth (Q = 0.71)'], ['1.2', 'Second-order, peaked (Q = 1.2)']], value: 'rc' },
+    { key: 'n', label: 'Noise σ in a baud-rate band', min: 0, max: 20, step: 0.5, value: 8, unit: '% of swing' }
+  ],
+  render: function (v, ui) {
+    var M = Course.math, N = 32, NB = 127, TAPS = 12, bw = v.bw, rc = v.type === 'rc', Q = rc ? 0 : +v.type, i, j, k;
+    var rho = 1, bwn;
+    if (!rc) { var a = 1 - 1 / (2 * Q * Q); rho = Math.sqrt(a + Math.sqrt(a * a + 1)); bwn = Math.PI * Q / (2 * rho) * bw; } else bwn = Math.PI / 2 * bw;
+    var w0 = 2 * Math.PI * bw / rho;                         /* rad per UI */
+    function step(t) {
+      if (t <= 0) return 0;
+      if (rc) return 1 - Math.exp(-2 * Math.PI * bw * t);
+      var z = 1 / (2 * Q), wd = Math.sqrt(1 - z * z), x = w0 * t;
+      return 1 - Math.exp(-z * x) * (Math.cos(wd * x) + z / wd * Math.sin(wd * x));
+    }
+    var p = []; for (i = 0; i < TAPS * N; i++) p.push(step(i / N) - step(i / N - 1));
+    var bits = [], s = 0x7f; for (i = 0; i < NB; i++) { var b = ((s >> 6) ^ (s >> 5)) & 1; s = ((s << 1) | b) & 0x7f; bits.push(b); }
+    var tot = NB * N, y = new Array(tot);
+    for (k = 0; k < NB; k++) for (i = 0; i < N; i++) { var acc = 0; for (j = 0; j < TAPS; j++) if (bits[(k - j + NB * 2) % NB]) acc += p[i + j * N]; y[k * N + i] = acc; }
+    var best = -9, mb = 0, lo1b = 0, hi0b = 0;
+    for (var m = 0; m < 2 * N; m++) {
+      var lo1 = 9, hi0 = -9;
+      for (k = 0; k < NB; k++) { var val = y[(k * N + m) % tot]; if (bits[k]) { if (val < lo1) lo1 = val; } else if (val > hi0) hi0 = val; }
+      if (lo1 - hi0 > best) { best = lo1 - hi0; mb = m; lo1b = lo1; hi0b = hi0; }
+    }
+    var sig = v.n / 100 * Math.sqrt(bwn), r = M.rng(11);
+    var clean = [], noisy = [], ideal = [];
+    for (i = 0; i <= 24 * N; i++) { var t = i / N, yy = y[i % tot]; clean.push([t, yy]); noisy.push([t, yy + sig * M.gauss(r)]); }
+    for (k = 0; k < 24; k++) { ideal.push([k, bits[k]]); ideal.push([k + 1, bits[k]]); }
+    var eye = [];
+    for (k = 0; k < NB; k++) { for (j = -N; j <= N; j++) eye.push([j / N, y[(k * N + mb + j + tot) % tot] + sig * M.gauss(r)]); eye.push([NaN, NaN]); }
+    ui.plot(0, {
+      title: 'Waveform (first 24 bits)',
+      x: { label: 'Time (UI)', min: 0, max: 24, short: 't (UI)' }, y: { label: 'Signal / swing', min: -0.5, max: 1.5 },
+      series: [{ name: 'sent', pts: ideal, color: 'var(--ink-3)', dash: true, width: 1, hover: false }, { name: 'filtered + noise', pts: noisy, color: 2, width: 1, hover: false }, { name: 'filtered', pts: clean, color: 1, width: 2 }]
+    });
+    var q = sig > 0 && best > 0 ? best / (2 * sig) : (best > 0 ? Infinity : 0), ber = best > 0 ? M.Q(q) : 0.5;
+    var berT = best <= 0 ? '≈ 0.5' : q > 38 ? '< 10⁻³⁰⁰' : Course.fmt(ber, 2);
+    var marks = [{ v: 0, label: 'sample' }];
+    if (best > 0) marks.push({ hband: [hi0b, lo1b] }, { text: 'ISI-only eye', at: [-0.06, (hi0b + lo1b) / 2 + 0.035], anchor: 'end' }, { text: (100 * best).toFixed(1) + ' %', at: [-0.06, (hi0b + lo1b) / 2 - 0.075], anchor: 'end', bold: true });
+    /* the noise: ±σ around the one level, at the sampling instant */
+    if (sig > 0.004) marks.push({ vdim: [1 - sig, 1 + sig], x: -0.03, color: 8, ends: false });
+    if (sig > 0.004 && best > 0) marks.push({ text: 'noise ±σ = ±' + (100 * sig).toFixed(1) + ' %', at: [-0.06, (hi0b + lo1b) / 2 - 0.185], anchor: 'end', color: 8, bold: true });
+    ui.plot(1, {
+      title: best > 0 ? 'Eye: Q = ' + (isFinite(q) ? q.toFixed(2) : '∞') + ', worst-pattern BER ' + berT : 'Eye diagram: closed by ISI',
+      x: { label: 'Time from the sampling instant (UI)', min: -1, max: 1, short: 't (UI)' }, y: { label: 'Signal / swing', min: -0.5, max: 1.5 },
+      series: [{ name: 'eye', pts: eye, color: 2, width: 1, opacity: 0.35, hover: false }], marks: marks,
+      draw: function (ctx) { [].forEach.call(ctx.svg.querySelectorAll('text.mark-text'), function (t) { t.style.paintOrder = 'stroke'; t.style.stroke = 'var(--surface)'; t.style.strokeWidth = '3.5px'; t.style.strokeLinejoin = 'round'; }); }
+    });
+    ui.badge(best <= 0 ? 'Eye closed by ISI' : q >= 7.03 ? 'BER below 10⁻¹²' : q >= 3.49 ? 'Within FEC limit' : 'Too many errors', best <= 0 ? 'bad' : q >= 7.03 ? 'good' : q >= 3.49 ? 'warn' : 'bad');
+    ui.readout([['Noise bandwidth of the filter', bwn.toFixed(2) + ' × baud']]);
+    ui.note('Model: ideal rectangular NRZ (repeating 127-bit pseudo-random pattern) into the chosen low-pass; white Gaussian noise of fixed density added after the filter, so σ grows as √(noise bandwidth). The sampling instant is the one with the tallest noise-free eye. The error estimate uses the worst bit pattern. Narrow the bandwidth and inter-symbol interference (ISI) closes the eye; widen it and noise does. In this idealised worst-pattern model the best Q is near 0.4 × baud for one pole and near 0.5 × baud for the Bessel and Butterworth filters; the usual rule for real NRZ receivers is 0.6–0.7 × the bit rate (Säckinger Eq. 4.66).');
+  }
+});
+</script>
+</section>
+
+<section class="sec" id="noise">
+<h2>Noise as a random process</h2>
+<p class="lead">Noise has no predictable waveform, only statistics. In the frequency domain it is a power spectral density (PSD); integrating the PSD gives the mean-square value.</p>
+
+<p>A filter multiplies the power density at each frequency by $|H(f)|^2$. The mean-square output noise is the area under the filtered density. When the input density is flat, $S_0$ comes out of the integral, and what remains depends only on the filter.</p>
+
+<div class="eq" data-label="From density to rms" data-src="Säckinger (2018) §4.5, Eq. (4.39) written for a white input density" data-cite="1">
+$$ \sigma^2 = \avg{n^2(t)} = \int_0^{\infty} S_n(f)\,|H(f)|^2\,\dd f \;\;\xrightarrow{\;S_n = S_0\ \text{(white)}\;}\;\; S_0 \cdot \mathrm{BW}_n $$
+<div class="where">$n(t)$ noise waveform · $\avg{\cdot}$ time average · $S_n(f)$ one-sided PSD in $\mathrm{V^2/Hz}$ or $\mathrm{A^2/Hz}$ · $S_0$ white (flat) density · $\sigma$ rms noise · $H(f)$ normalised to 1 at low frequency</div>
+</div>
+<p>That remaining integral, divided by the low-frequency gain squared, is the noise bandwidth. It is larger than $f_{3\mathrm{dB}}$ because the filter still passes noise beyond its corner.</p>
+
+<div class="eq key" data-label="Noise bandwidth" data-src="Säckinger (2018) Eq. (4.44) and Table 4.7 · Agrawal (2021) Eq. (4.4.4)" data-cite="1,3">
+$$ \mathrm{BW}_n = \frac{1}{|H_0|^2}\int_0^{\infty} |H(f)|^2\,\dd f, \qquad \mathrm{BW}_n = \frac{\pi}{2}\,f_{3\mathrm{dB}} = 1.57\,f_{3\mathrm{dB}} \ \text{ for one pole} $$
+<div class="where">$\mathrm{BW}_n$ width of the brick-wall filter that passes the same white-noise power · $H_0$ low-frequency gain · second-order values are in the table above</div>
+</div>
+<p>Where (F2.16) comes from: ask how wide a brick-wall filter with the same low-frequency gain must be to pass the same white-noise power as $H(f)$, using (F2.15); for one pole the integral is an arctangent (following Säckinger §4.5, Eq. (4.44) and Table 4.7 <a class="cite" href="#src-1">[1]</a>).</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ S_0\int_0^{\infty} |H(f)|^2\,\dd f = S_0\,|H_0|^2\,\mathrm{BW}_n $$</div><div class="dw">(F2.15) for the real filter on the left; a brick wall of gain $H_0$ and width $\mathrm{BW}_n$ on the right</div></div>
+<div class="dl"><div class="dm">$$ \mathrm{BW}_n = \frac{1}{|H_0|^2}\int_0^{\infty} |H(f)|^2\,\dd f $$</div><div class="dw">divide by $S_0\,|H_0|^2$: first part of (F2.16)</div></div>
+<div class="dl"><div class="dm">$$ |H(f)|^2 = \frac{1}{1 + (f/f_{3\mathrm{dB}})^2}, \qquad H_0 = 1 $$</div><div class="dw">one pole: (F2.6) with $2\pi RC = 1/f_{3\mathrm{dB}}$</div></div>
+<div class="dl"><div class="dm">$$ \mathrm{BW}_n = \int_0^{\infty}\frac{\dd f}{1 + (f/f_{3\mathrm{dB}})^2} = f_{3\mathrm{dB}}\int_0^{\infty}\frac{\dd u}{1+u^2} $$</div><div class="dw">substitute $u = f/f_{3\mathrm{dB}}$, $\dd f = f_{3\mathrm{dB}}\,\dd u$</div></div>
+<div class="dl"><div class="dm">$$ \mathrm{BW}_n = f_{3\mathrm{dB}}\,\big[\arctan u\big]_0^{\infty} = \frac{\pi}{2}\,f_{3\mathrm{dB}} = 1.57\,f_{3\mathrm{dB}} $$</div><div class="dw">$\arctan$ runs from 0 to $\pi/2$: equation (F2.16)</div></div>
+</div>
+
+<h3>The two fundamental sources</h3>
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 236" role="img" aria-label="Noise sources as circuit elements. A resistor is a noiseless resistor in series with a noise voltage source, or equivalently in parallel with a noise current source. A photodiode carrying a current has a shot-noise current source in parallel.">
+  <line class="dim" x1="240" y1="14" x2="240" y2="226"/><line class="dim" x1="480" y1="14" x2="480" y2="226"/>
+  <text x="120" y="28" class="mid t">Thermal: series voltage</text>
+  <text x="360" y="28" class="mid t">Thermal: parallel current</text>
+  <text x="600" y="28" class="mid t">Shot: parallel current</text>
+  <!-- panel 1 -->
+  <circle cx="30" cy="118" r="3"/><circle cx="210" cy="118" r="3"/>
+  <path d="M33 118 H52 M112 118 H122 M182 118 H207"/>
+  <use href="#s-vac" class="ctrl" x="82" y="118"/>
+  <use href="#s-res" x="152" y="118"/>
+  <text x="82" y="92" class="mid ctrl">v<tspan dy="4" font-size="10">n</tspan></text>
+  <text x="152" y="92" class="mid">R</text>
+  <text x="152" y="144" class="mid s">noiseless</text>
+  <text x="120" y="188" class="mid">v<tspan dy="4" font-size="10">n</tspan><tspan dy="-4">² = 4kTR · Δf</tspan></text>
+  <text x="120" y="210" class="mid s">50 Ω: 0.91 nV/√Hz</text>
+  <!-- panel 2 -->
+  <use href="#s-isrc" class="ctrl" transform="translate(320,118) rotate(-90)"/>
+  <use href="#s-res" transform="translate(400,118) rotate(90)"/>
+  <path d="M320 88 V78 H437 M400 78 V88 M320 148 V158 H437 M400 148 V158"/>
+  <circle cx="440" cy="78" r="3"/><circle cx="440" cy="158" r="3"/>
+  <text x="298" y="122" class="end ctrl">i<tspan dy="4" font-size="10">n</tspan></text>
+  <text x="418" y="122">R</text>
+  <text x="360" y="188" class="mid">i<tspan dy="4" font-size="10">n</tspan><tspan dy="-4">² = (4kT / R) · Δf</tspan></text>
+  <text x="360" y="210" class="mid s">50 Ω: 18.2 pA/√Hz</text>
+  <!-- panel 3 -->
+  <use href="#s-pd" class="opt" transform="translate(560,118) rotate(-90)"/>
+  <use href="#s-isrc" class="ctrl" transform="translate(640,118) rotate(-90)"/>
+  <path d="M560 88 V78 H677 M640 78 V88 M560 148 V158 H677 M640 148 V158"/>
+  <circle cx="680" cy="78" r="3"/><circle cx="680" cy="158" r="3"/>
+  <text x="582" y="122">I</text>
+  <text x="662" y="122" class="ctrl">i<tspan dy="4" font-size="10">n</tspan></text>
+  <text x="600" y="188" class="mid">i<tspan dy="4" font-size="10">n</tspan><tspan dy="-4">² = 2qI · Δf</tspan></text>
+  <text x="600" y="210" class="mid s">I = 1 mA: 17.9 pA/√Hz</text>
+</svg>
+<div class="key-row"><span><i class="sw c-ctrl"></i>noise source</span><span><i class="sw line"></i>noiseless element</span><span><i class="sw c-opt"></i>photodiode (driven by light)</span></div>
+<figcaption><b>Drawn:</b> noise sources as circuit elements, in three panels: a resistor as a noiseless $R$ with a series noise voltage $v_n$, the same resistor with a parallel noise current $i_n$, and a photodiode carrying current $I$ with a parallel shot-noise current $i_n$; each with its formula and a sample value. Noise is an extra source beside a noiseless element. The two thermal forms are the same resistor (Thévenin, Norton); use the one in the signal's units.</figcaption>
+</figure>
+
+<p>Both sources are white, so a density and a bandwidth $\Delta f$ describe each. Thermal noise is set by the temperature and by $R$; shot noise only by the average current $I$. The $kT/C$ card is the thermal noise of $R$ integrated over the noise bandwidth of the RC low-pass.</p>
+
+<div class="grid2">
+<div class="eq" data-label="Thermal (Johnson) noise of a resistor" data-src="Current form: Agrawal (2021) Eq. (4.4.8), Razavi (2012) §4.1, Säckinger (2018) §6.1 · voltage form: the integrand of Razavi Eq. (4.92)" data-cite="3,2,1">
+$$ \avg{i_n^2} = \frac{4kT}{R}\,\Delta f, \qquad \avg{v_n^2} = 4kTR\,\Delta f $$
+<div class="where">$k$ Boltzmann constant · $T$ temperature in K · $\Delta f$ noise bandwidth · $4kT = 1.66\e{-20}\un{J}$ at 300 K</div>
+</div>
+<div class="eq" data-label="Shot noise of a current" data-src="Agrawal (2021) Eqs. (4.4.3), (4.4.5) · Säckinger (2018) Eq. (3.7)" data-cite="3,1">
+$$ \avg{i_n^2} = 2qI\,\Delta f $$
+<div class="where">$I$ average current made of independent carrier crossings (photodiode, pn junction) · $q$ electron charge</div>
+</div>
+<div class="eq" data-label="Independent sources add as squares" data-src="Agrawal (2021) Eq. (4.4.10)" data-cite="3">
+$$ \sigma_{\mathrm{tot}}^2 = \sigma_1^2 + \sigma_2^2 + \dots $$
+<div class="where">Two equal sources give $\sqrt2$ more rms, not 2×; a source 3× smaller adds only 5 %</div>
+</div>
+<div class="eq" data-label="Noise on a capacitor (kT/C)" data-src="Razavi (2012) Eq. (4.92): 4kTR integrated over the RC low-pass" data-cite="2">
+$$ \avg{v_n^2} = 4kTR \cdot \frac{\pi}{2}\cdot\frac{1}{2\pi RC} = \frac{kT}{C} $$
+<div class="where">Independent of $R$ · 100 fF: 204 µV rms · 10 fF: 644 µV rms</div>
+</div>
+</div>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Source at 300 K</th><th class="num">Voltage density</th><th class="num">Current density</th></tr></thead>
+<tbody>
+<tr><td>50 Ω resistor</td><td class="num">0.91 nV/√Hz</td><td class="num">18.2 pA/√Hz</td></tr>
+<tr><td>1 kΩ resistor</td><td class="num">4.07 nV/√Hz</td><td class="num">4.07 pA/√Hz</td></tr>
+<tr><td>10 kΩ resistor</td><td class="num">12.9 nV/√Hz</td><td class="num">1.29 pA/√Hz</td></tr>
+<tr><td>Shot noise, 1 µA</td><td class="num">—</td><td class="num">0.57 pA/√Hz</td></tr>
+<tr><td>Shot noise, 100 µA</td><td class="num">—</td><td class="num">5.66 pA/√Hz</td></tr>
+<tr><td>Shot noise, 1 mA</td><td class="num">—</td><td class="num">17.9 pA/√Hz</td></tr>
+</tbody></table></div>
+
+<div class="ex" data-title="50 Ω and 1 mA in a 30 GHz receiver">
+<p>A photodiode delivers $I = 1\un{mA}$ into a $50\un{\Omega}$ load, followed by a single-pole response with $f_{3\mathrm{dB}} = 30\un{GHz}$.</p>
+$$ \mathrm{BW}_n = \frac{\pi}{2}\,f_{3\mathrm{dB}}\ \text{(F2.16)} = \tfrac{\pi}{2}\times 30 = 47.1\un{GHz} $$
+$$ \sigma_{\mathrm{th}} = \sqrt{\frac{4kT}{R}}\sqrt{\mathrm{BW}_n}\ \text{(F2.15), (F2.17)} = 18.2\un{pA/\sqrt{Hz}} \times \sqrt{47.1\e{9}\un{Hz}} = 3.95\un{\mu A} $$
+$$ \sigma_{\mathrm{shot}} = \sqrt{2qI}\sqrt{\mathrm{BW}_n}\ \text{(F2.15), (F2.18)} = 17.9\un{pA/\sqrt{Hz}} \times \sqrt{47.1\e{9}\un{Hz}} = 3.89\un{\mu A} $$
+$$ \sigma_{\mathrm{tot}} = \sqrt{\sigma_{\mathrm{th}}^2 + \sigma_{\mathrm{shot}}^2}\ \text{(F2.19)} = \sqrt{3.95^2 + 3.89^2} = 5.54\un{\mu A} $$
+<p>Shot noise equals the thermal noise of a resistor $R$ when $2qI = 4kT/R$ (F2.18), (F2.17), i.e. $I = 2kT/(qR)$: 1.03 mA for 50 Ω. Receivers see far less current, so thermal noise usually limits them — <a data-ch-link="G3"></a>.</p>
+</div>
+
+<div class="trap"><p><b>One-sided or two-sided?</b> One-sided (circuit texts, this course): $4kT/R$, $2qI$ over $f \gt 0$. Two-sided (physics, communications; Agrawal Eq. 4.4.7 <a class="cite" href="#src-3">[3]</a>): $2kT/R$, $qI$ over $-\infty \lt f \lt \infty$. Same rms; mixing the two conventions costs a factor of 2.</p></div>
+</section>
+
+<section class="sec" id="gaussian">
+<h2>Gaussian statistics and the Q function</h2>
+<p class="lead">Thermal and shot noise sum many small independent events, so their amplitude is Gaussian. The error rate is the tail area beyond the decision threshold.</p>
+
+<p>The probability that the noise exceeds a given value is the area under the Gaussian beyond that value. With the value measured in units of $\sigma$, this area is the function $Q(x)$.</p>
+
+<div class="grid2">
+<div class="eq" data-label="Gaussian probability density" data-src="Razavi (2012) Eq. (2.8)" data-cite="2">
+$$ p(n) = \frac{1}{\sigma\sqrt{2\pi}}\;e^{-n^2/2\sigma^2} $$
+<div class="where">$n$ noise value · $\sigma$ rms (standard deviation) · 68.3 % within $\pm\sigma$, 95.4 % within $\pm2\sigma$</div>
+</div>
+<div class="eq" data-label="Tail probability Q(x)" data-src="Razavi (2012) Eqs. (2.13), (2.16) · Säckinger (2018) Eq. (4.9)" data-cite="2,1">
+$$ \begin{aligned} Q(x) &= \int_x^{\infty}\frac{e^{-u^2/2}}{\sqrt{2\pi}}\,\dd u = \tfrac12\,\mathrm{erfc}\!\Big(\frac{x}{\sqrt2}\Big) \\ &\approx \frac{e^{-x^2/2}}{x\sqrt{2\pi}} \end{aligned} $$
+<div class="where">Probability that the noise exceeds $x\sigma$ on one side · $\mathrm{erfc}$ complementary error function · approximation within 10 % for $x \gt 3$</div>
+</div>
+</div>
+<p>With the threshold midway, each level is half the swing away from it. A bit is read wrongly when the noise exceeds that distance, so the argument of $Q$ is $v_{pp}/2\sigma$. The same ratio, squared, is the signal-to-noise ratio.</p>
+
+<div class="eq key" data-label="Bit-error ratio of a two-level signal" data-src="Säckinger (2018) Eqs. (4.8), (4.13) · Razavi (2012) Eq. (2.14)" data-cite="1,2">
+$$ \mathrm{BER} = Q\!\left(\frac{v_{pp}}{2\sigma}\right), \qquad \mathrm{SNR} = \left(\frac{v_{pp}}{2\sigma}\right)^{2}, \qquad \mathrm{SNR_{dB}} = 20\log_{10}\frac{v_{pp}}{2\sigma} $$
+<div class="where">BER bit-error ratio · $v_{pp}$ peak-to-peak swing at the decision point · threshold midway, equal noise on both levels · SNR signal-to-noise power ratio, mean-free signal power $(v_{pp}/2)^2$ over $\sigma^2$</div>
+</div>
+<p>Where (F2.23) comes from: each level arrives with Gaussian noise (F2.21) centred on it; an error is the part of that Gaussian beyond the midway threshold, averaged over equally likely zeros and ones (following Säckinger §4.2, Eqs. (4.7)–(4.8) <a class="cite" href="#src-1">[1]</a>).</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ \mathrm{BER} = \tfrac12\,P(1\,|\,0) + \tfrac12\,P(0\,|\,1) $$</div><div class="dw">zeros and ones are equally likely; an error is a 0 read as 1 or a 1 read as 0</div></div>
+<div class="dl"><div class="dm">$$ P(1\,|\,0) = P\!\left(n > \frac{v_{pp}}{2}\right) = \int_{v_{pp}/2}^{\infty} \frac{1}{\sigma\sqrt{2\pi}}\,e^{-n^2/2\sigma^2}\,\dd n $$</div><div class="dw">the threshold is $v_{pp}/2$ above the zero level; $p(n)$ from (F2.21)</div></div>
+<div class="dl"><div class="dm">$$ P(1\,|\,0) = \int_{v_{pp}/2\sigma}^{\infty} \frac{e^{-u^2/2}}{\sqrt{2\pi}}\,\dd u = Q\!\left(\frac{v_{pp}}{2\sigma}\right) $$</div><div class="dw">substitute $u = n/\sigma$, then (F2.22)</div></div>
+<div class="dl"><div class="dm">$$ P(0\,|\,1) = P\!\left(n < -\frac{v_{pp}}{2}\right) = Q\!\left(\frac{v_{pp}}{2\sigma}\right) $$</div><div class="dw">the one level lies $v_{pp}/2$ above the threshold, and the Gaussian is symmetric, so its lower tail has the same area</div></div>
+<div class="dl"><div class="dm">$$ \mathrm{BER} = \tfrac12\,Q\!\left(\frac{v_{pp}}{2\sigma}\right) + \tfrac12\,Q\!\left(\frac{v_{pp}}{2\sigma}\right) = Q\!\left(\frac{v_{pp}}{2\sigma}\right) $$</div><div class="dw">first part of (F2.23)</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} \mathrm{SNR} &= \frac{(v_{pp}/2)^2}{\sigma^2} = \left(\frac{v_{pp}}{2\sigma}\right)^{2} \\ \mathrm{SNR_{dB}} &= 10\log_{10}\mathrm{SNR} = 20\log_{10}\frac{v_{pp}}{2\sigma} \end{aligned} $$</div><div class="dw">with the mean removed the signal is $\pm v_{pp}/2$, power $(v_{pp}/2)^2$; a power ratio in dB is $10\log_{10}$: equation (F2.23)</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} Q(x) &\approx \frac{e^{-x^2/2}}{x\sqrt{2\pi}} \\ &= \frac{e^{-7.03^2/2}}{7.03 \times 2.507} = \frac{1.85\times10^{-11}}{17.6} \\ &= 1.05\times10^{-12} \end{aligned} $$</div><div class="dw">check against the table: $v_{pp}/2\sigma = 7.03$ gives BER $\approx 10^{-12}$ (approximation from (F2.22))</div></div>
+</div>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Target BER</th><th class="num">10⁻³</th><th class="num">2.4 × 10⁻⁴</th><th class="num">10⁻⁶</th><th class="num">10⁻⁹</th><th class="num">10⁻¹²</th><th class="num">10⁻¹⁵</th></tr></thead>
+<tbody>
+<tr><td>Required $v_{pp}/2\sigma = Q^{-1}(\mathrm{BER})$</td><td class="num">3.09</td><td class="num">3.49</td><td class="num">4.75</td><td class="num">6.00</td><td class="num">7.03</td><td class="num">7.94</td></tr>
+<tr><td>As SNR, $20\log_{10}$ (dB)</td><td class="num">9.8</td><td class="num">10.9</td><td class="num">13.5</td><td class="num">15.6</td><td class="num">16.9</td><td class="num">18.0</td></tr>
+</tbody></table></div>
+<p>At $10^{-12}$ the swing must be $v_{pp} = 2 \times 7.03\,\sigma = 14.1\,\sigma$. The odd target $2.4\times10^{-4}$ is the error ratio that the optical PAM4 clauses of IEEE 802.3 budget at the input of the forward error correction (FEC) — <a data-ch-link="I4"></a>.</p>
+
+<p><b>What the demo below computes.</b> The voltage at the decision point is the zero level, 0, or the one level, $v_{pp}$, plus Gaussian noise of rms $\sigma$ (card (F2.21)); the receiver decides "1" when it is above the threshold $v_{th}$. An error is noise that carries a level across the threshold, and its probability is the Gaussian tail $Q(x)$ of (F2.22), with $x$ the distance to the threshold counted in $\sigma$:</p>
+$$ P(0\to1) = Q\!\left(\frac{v_{th}}{\sigma}\right) $$
+$$ P(1\to0) = Q\!\left(\frac{v_{pp}-v_{th}}{\sigma}\right) $$
+$$ \mathrm{BER} = \tfrac12\left[P(0\to1) + P(1\to0)\right] $$
+<p>With the threshold in the middle both distances are $v_{pp}/2$, and the BER is $Q(v_{pp}/2\sigma)$, equation (F2.23). The left plot shows the two noisy levels and shades the two error areas, each labelled with its probability; the right plot is $Q(x)$ against $x = v_{pp}/2\sigma$, with the present setting marked.</p>
+<div class="demo" id="demo-tail"></div>
+<script>
+Course.demo('#demo-tail', {
+  title: 'The Gaussian tail: swing, noise and threshold set the error rate',
+  plots: 2,
+  controls: [
+    { key: 'vpp', label: 'Signal swing v_pp', min: 100, max: 1000, step: 10, value: 500, unit: 'mV' },
+    { key: 'sig', label: 'Noise rms σ', min: 10, max: 150, step: 1, value: 40, unit: 'mV' },
+    { key: 'th', label: 'Threshold position', min: 10, max: 90, step: 1, value: 50, unit: '% of swing' },
+    { key: 'scale', type: 'select', label: 'Vertical scale', options: [['log', 'Logarithmic (shows the tails)'], ['lin', 'Linear']], value: 'log' }
+  ],
+  render: function (v, ui) {
+    var M = Course.math, vpp = v.vpp, sg = v.sig, vth = vpp * v.th / 100, log = v.scale === 'log', floor = 1e-16;
+    var g = function (x, mu) { return Math.exp(-Math.pow((x - mu) / sg, 2) / 2); };
+    var x0 = -5 * sg, x1 = vpp + 5 * sg, p0 = [], p1 = [], t0 = [], t1 = [], n = 500, i, x;
+    var cl = function (y) { return log ? Math.max(y, floor) : y; };
+    for (i = 0; i <= n; i++) {
+      x = x0 + (x1 - x0) * i / n; p0.push([x, cl(g(x, 0))]); p1.push([x, cl(g(x, vpp))]);
+    }
+    for (i = 0; i <= 200; i++) {
+      x = vth + (x1 - vth) * i / 200; t0.push([x, cl(g(x, 0))]);
+      x = x0 + (vth - x0) * i / 200; t1.push([x, cl(g(x, vpp))]);
+    }
+    var e01 = M.Q(vth / sg), e10 = M.Q((vpp - vth) / sg), ber = 0.5 * (e01 + e10), q = vpp / (2 * sg);
+    var Y = log ? [3e3, 1.5e2, 8] : [1.5, 1.41, 1.32];          // three label rows above the peaks (both scales)
+    ui.plot(0, {
+      title: 'Probability density at the decision point',
+      x: { label: 'Voltage (mV)', min: x0, max: x1, short: 'v (mV)' },
+      y: log ? { label: 'Density / peak', log: true, min: floor, max: 1e5, tickMax: 1 } : { label: 'Density / peak', min: 0, max: 1.6, tickMax: 1 },
+      series: [
+        { name: 'zero level + noise', pts: p0, color: 1 }, { name: 'one level + noise', pts: p1, color: 2 },
+        { name: 'shaded: 0 read as 1', pts: t0, color: 1, area: true, width: 0.5, hover: false }, { name: 'shaded: 1 read as 0', pts: t1, color: 2, area: true, width: 0.5, hover: false }
+      ],
+      marks: [{ v: vth, label: 'v_th = ' + vth.toFixed(0) + ' mV' },
+              { text: '1 read as 0:', at: [x0 + 0.02 * (x1 - x0), Y[0]], color: 2, bold: true },
+              { text: 'Q((v_pp − v_th)/σ) = Q(' + ((vpp - vth) / sg).toFixed(2) + ')', at: [x0 + 0.02 * (x1 - x0), Y[1]], color: 2 },
+              { text: '= ' + Course.fmt(e10, 2), at: [x0 + 0.02 * (x1 - x0), Y[2]], color: 2, bold: true },
+              { text: '0 read as 1:', at: [x1 - 0.02 * (x1 - x0), Y[0]], anchor: 'end', color: 1, bold: true },
+              { text: 'Q(v_th/σ) = Q(' + (vth / sg).toFixed(2) + ')', at: [x1 - 0.02 * (x1 - x0), Y[1]], anchor: 'end', color: 1 },
+              { text: '= ' + Course.fmt(e01, 2), at: [x1 - 0.02 * (x1 - x0), Y[2]], anchor: 'end', color: 1, bold: true }]
+    });
+    var curve = [], apx = [];
+    for (i = 0; i <= 180; i++) { x = 9 * i / 180; curve.push([x, Math.max(M.Q(x), 1e-18)]); if (x >= 1) apx.push([x, Math.exp(-x * x / 2) / (x * Math.sqrt(2 * Math.PI))]); }
+    var mtbe = 1 / (ber * 1e11), mt = !isFinite(mtbe) ? '∞' : mtbe < 1e-6 ? (mtbe * 1e9).toFixed(1) + ' ns' : mtbe < 1e-3 ? (mtbe * 1e6).toFixed(1) + ' µs' : mtbe < 1 ? (mtbe * 1e3).toFixed(1) + ' ms' : mtbe < 3600 ? mtbe.toFixed(1) + ' s' : mtbe < 86400 * 365 ? (mtbe / 3600).toFixed(1) + ' h' : Course.fmt(mtbe / (86400 * 365), 2) + ' years';
+    var s1 = [{ name: 'Q(x) exact', pts: curve, color: 3 }, { name: 'approximation', pts: apx, color: 4, dash: true }];
+    ui.plot(1, {
+      title: 'Error ratio against v_pp / 2σ',
+      x: { label: 'v_pp / 2σ', min: 0, max: 9 }, y: { label: 'BER', log: true, min: 1e-16, max: 1 },
+      series: s1,
+      marks: [{ h: 1e-12, label: '10⁻¹²', left: true }, { h: 2.4e-4, label: '2.4×10⁻⁴ (FEC input)', left: true }],
+      draw: function (ctx) { plotLabels(ctx, s1, [
+        { at: [3.49, 2.4e-4], dot: true, color: 3, dirs: 'sw s w', gaps: [6, 10, 16, 24], text: 'needs v_pp/2σ = 3.49' },
+        { at: [7.03, 1e-12], dot: true, color: 3, dirs: 'sw s w', gaps: [6, 10, 16, 24], text: 'needs v_pp/2σ = 7.03' },
+        { at: [Math.min(q, 9), Math.max(ber, 1e-16)], dot: true, color: 8, dirs: 'ne e n se sw nw',
+        text: 'BER = ' + Course.fmt(ber, 2) + '\nv_pp/2σ = ' + q.toFixed(2) + ', SNR ' + (20 * Math.log10(q)).toFixed(1) + ' dB\none error every ' + mt + ' at 100 Gb/s' }],
+        [{ h: 1e-12 }, { h: 2.4e-4 }, { seg: [0.1, 2.5e-12, 1.3, 2.5e-12] }, { seg: [0.1, 9e-12, 1.3, 9e-12] }, { seg: [0.1, 6e-4, 3.4, 6e-4] }, { seg: [0.1, 2.5e-3, 3.4, 2.5e-3] }]); }
+    });
+    ui.badge(ber <= 1e-12 ? 'Error-free grade (≤ 10⁻¹²)' : ber <= 2.4e-4 ? 'Correctable by FEC' : 'Too many errors', ber <= 1e-12 ? 'good' : ber <= 2.4e-4 ? 'warn' : 'bad');
+    ui.note('Model: two equally likely levels, the same Gaussian noise on both, one sample per bit, no inter-symbol interference. Shaded areas are the two error probabilities, written above each side; BER is their average. On the logarithmic scale a Gaussian is a parabola. Move the threshold off centre: one tail grows much faster than the other shrinks.');
+  }
+});
+</script>
+
+<div class="ex" data-title="A quarter less noise, five decades fewer errors">
+<p>Swing at the decision circuit $v_{pp} = 500\un{mV}$, noise $\sigma = 40\un{mV}$ rms (Säckinger <a class="cite" href="#src-1">[1]</a>'s example, §4.2):</p>
+$$ \mathrm{BER} = Q\!\left(\frac{v_{pp}}{2\sigma}\right)\ \text{(F2.23)}: \quad \frac{v_{pp}}{2\sigma} = \frac{500}{2\times40} = 6.25 \;\Rightarrow\; \mathrm{BER} = Q(6.25) = 2.1\e{-10} $$
+<p>With 25 % less noise, $\sigma = 30\un{mV}$: $v_{pp}/2\sigma = 500/(2\times30) = 8.33$ and $\mathrm{BER} = Q(v_{pp}/2\sigma)$ (F2.23) $= Q(8.33) = 3.9\e{-17}$. The tail is that steep.</p>
+</div>
+</section>
+
+<section class="sec" id="jitter">
+<h2>Jitter: noise on the time axis</h2>
+<p class="lead">Noise during an edge moves the instant it crosses the threshold: voltage noise becomes timing noise, called jitter.</p>
+
+<figure class="fig narrow">
+<svg class="sch" viewBox="0 0 560 270" role="img" aria-label="A rising edge crossing a threshold. Amplitude noise of plus or minus sigma v around the edge maps into a spread of plus or minus sigma t in the crossing time, through the slope of the edge.">
+  <text x="60" y="34" class="t">σₜ = σᵥ / slope</text>
+  <text x="60" y="54" class="s">slope = dv/dt at the threshold</text>
+  <line class="dim dash" x1="60" y1="140" x2="500" y2="140"/>
+  <text x="496" y="158" class="end s">threshold</text>
+  <path class="ctrl thin dash" d="M60.0 193.2 L65.0 193.1 L70.0 193.0 L75.0 192.9 L80.0 192.7 L85.0 192.6 L90.0 192.4 L95.0 192.2 L100.0 192.0 L105.0 191.8 L110.0 191.5 L115.0 191.2 L120.0 190.8 L125.0 190.4 L130.0 190.0 L135.0 189.5 L140.0 189.0 L145.0 188.4 L150.0 187.7 L155.0 187.0 L160.0 186.2 L165.0 185.2 L170.0 184.2 L175.0 183.1 L180.0 181.8 L185.0 180.5 L190.0 179.0 L195.0 177.3 L200.0 175.5 L205.0 173.5 L210.0 171.4 L215.0 169.1 L220.0 166.6 L225.0 163.9 L230.0 161.0 L235.0 157.9 L240.0 154.7 L245.0 151.3 L250.0 147.7 L255.0 144.0 L260.0 140.2 L265.0 136.2 L270.0 132.2 L275.0 128.1 L280.0 124.0 L285.0 119.9 L290.0 115.8 L295.0 111.8 L300.0 107.8 L305.0 104.0 L310.0 100.3 L315.0 96.7 L320.0 93.3 L325.0 90.1 L330.0 87.0 L335.0 84.1 L340.0 81.4 L345.0 78.9 L350.0 76.6 L355.0 74.5 L360.0 72.5 L365.0 70.7 L370.0 69.0 L375.0 67.5 L380.0 66.2 L385.0 64.9 L390.0 63.8 L395.0 62.8 L400.0 61.8 L405.0 61.0 L410.0 60.3 L415.0 59.6 L420.0 59.0 L425.0 58.5 L430.0 58.0 L435.0 57.6 L440.0 57.2 L445.0 56.8 L450.0 56.5 L455.0 56.2 L460.0 56.0 L465.0 55.8 L470.0 55.6 L475.0 55.4 L480.0 55.3 L485.0 55.1 L490.0 55.0 L495.0 54.9 L500.0 54.8"/>
+  <path class="ctrl thin dash" d="M60.0 225.2 L65.0 225.1 L70.0 225.0 L75.0 224.9 L80.0 224.7 L85.0 224.6 L90.0 224.4 L95.0 224.2 L100.0 224.0 L105.0 223.8 L110.0 223.5 L115.0 223.2 L120.0 222.8 L125.0 222.4 L130.0 222.0 L135.0 221.5 L140.0 221.0 L145.0 220.4 L150.0 219.7 L155.0 219.0 L160.0 218.2 L165.0 217.2 L170.0 216.2 L175.0 215.1 L180.0 213.8 L185.0 212.5 L190.0 211.0 L195.0 209.3 L200.0 207.5 L205.0 205.5 L210.0 203.4 L215.0 201.1 L220.0 198.6 L225.0 195.9 L230.0 193.0 L235.0 189.9 L240.0 186.7 L245.0 183.3 L250.0 179.7 L255.0 176.0 L260.0 172.2 L265.0 168.2 L270.0 164.2 L275.0 160.1 L280.0 156.0 L285.0 151.9 L290.0 147.8 L295.0 143.8 L300.0 139.8 L305.0 136.0 L310.0 132.3 L315.0 128.7 L320.0 125.3 L325.0 122.1 L330.0 119.0 L335.0 116.1 L340.0 113.4 L345.0 110.9 L350.0 108.6 L355.0 106.5 L360.0 104.5 L365.0 102.7 L370.0 101.0 L375.0 99.5 L380.0 98.2 L385.0 96.9 L390.0 95.8 L395.0 94.8 L400.0 93.8 L405.0 93.0 L410.0 92.3 L415.0 91.6 L420.0 91.0 L425.0 90.5 L430.0 90.0 L435.0 89.6 L440.0 89.2 L445.0 88.8 L450.0 88.5 L455.0 88.2 L460.0 88.0 L465.0 87.8 L470.0 87.6 L475.0 87.4 L480.0 87.3 L485.0 87.1 L490.0 87.0 L495.0 86.9 L500.0 86.8"/>
+  <path class="elec" d="M60.0 209.2 L65.0 209.1 L70.0 209.0 L75.0 208.9 L80.0 208.7 L85.0 208.6 L90.0 208.4 L95.0 208.2 L100.0 208.0 L105.0 207.8 L110.0 207.5 L115.0 207.2 L120.0 206.8 L125.0 206.4 L130.0 206.0 L135.0 205.5 L140.0 205.0 L145.0 204.4 L150.0 203.7 L155.0 203.0 L160.0 202.2 L165.0 201.2 L170.0 200.2 L175.0 199.1 L180.0 197.8 L185.0 196.5 L190.0 195.0 L195.0 193.3 L200.0 191.5 L205.0 189.5 L210.0 187.4 L215.0 185.1 L220.0 182.6 L225.0 179.9 L230.0 177.0 L235.0 173.9 L240.0 170.7 L245.0 167.3 L250.0 163.7 L255.0 160.0 L260.0 156.2 L265.0 152.2 L270.0 148.2 L275.0 144.1 L280.0 140.0 L285.0 135.9 L290.0 131.8 L295.0 127.8 L300.0 123.8 L305.0 120.0 L310.0 116.3 L315.0 112.7 L320.0 109.3 L325.0 106.1 L330.0 103.0 L335.0 100.1 L340.0 97.4 L345.0 94.9 L350.0 92.6 L355.0 90.5 L360.0 88.5 L365.0 86.7 L370.0 85.0 L375.0 83.5 L380.0 82.2 L385.0 80.9 L390.0 79.8 L395.0 78.8 L400.0 77.8 L405.0 77.0 L410.0 76.3 L415.0 75.6 L420.0 75.0 L425.0 74.5 L430.0 74.0 L435.0 73.6 L440.0 73.2 L445.0 72.8 L450.0 72.5 L455.0 72.2 L460.0 72.0 L465.0 71.8 L470.0 71.6 L475.0 71.4 L480.0 71.3 L485.0 71.1 L490.0 71.0 L495.0 70.9 L500.0 70.8"/>
+  <line class="ctrl thick" x1="260.6" y1="140" x2="299.4" y2="140"/>
+  <line class="dim dash" x1="260.6" y1="140" x2="260.6" y2="236"/><line class="dim dash" x1="299.4" y1="140" x2="299.4" y2="236"/>
+  <line class="ctrl" x1="264" y1="236" x2="296" y2="236" marker-start="url(#arr-ctrl)" marker-end="url(#arr-ctrl)"/>
+  <text x="280" y="256" class="mid s ctrl">± σₜ  timing jitter</text>
+  <line class="ctrl" x1="486" y1="57" x2="486" y2="86" marker-start="url(#arr-ctrl)" marker-end="url(#arr-ctrl)"/>
+  <text x="500" y="38" class="end s ctrl">± σᵥ amplitude noise</text>
+  <text x="330" y="176" class="s">a slow edge spends longer</text>
+  <text x="330" y="192" class="s">near the threshold</text>
+</svg>
+<div class="key-row"><span><i class="sw c-elec"></i>noiseless edge</span><span><i class="sw line" style="border-top-color:var(--c-ctrl);border-top-style:dashed"></i>edge ± σᵥ</span><span><i class="sw c-ctrl"></i>spread of crossing times ± σₜ</span><span><i class="sw line" style="border-top-color:var(--ink-3);border-top-style:dashed"></i>threshold</span></div>
+<figcaption><b>Drawn:</b> a rising edge, voltage against time, crossing the threshold: the band $\pm\sigma_v$ of amplitude noise around the edge maps, through the slope $\dd v/\dd t$ at the threshold, into the spread $\pm\sigma_t$ of crossing times. The same noise voltage produces less jitter on a faster edge. Bandwidth buys timing accuracy.</figcaption>
+</figure>
+
+<p>Near the threshold the edge is close to a straight line of slope $S$, so a voltage error shifts the crossing time by that voltage divided by the slope. For a single-pole edge the slope at mid-swing follows from the exponential step response, and $\tau = t_r/\ln 9$ expresses it through the rise time.</p>
+
+<div class="eq key" data-label="Amplitude noise to timing jitter" data-src="Razavi (2012) Eqs. (2.32) and (2.34) (single-pole edge, slope V₀/τ at mid-swing) · rise-time form derived with Agrawal Eq. (5.2.5)" data-cite="2,3">
+$$ \sigma_t = \frac{\sigma_v}{|S|}, \qquad |S|_{\text{one pole, mid-swing}} = \frac{v_{pp}}{2\tau} = \frac{(\ln 9)\,v_{pp}}{2\,t_r} \approx 1.1\,\frac{v_{pp}}{t_r} $$
+<div class="where">$\sigma_t$ rms jitter in seconds · $\sigma_v$ rms voltage noise · $S = \dd v/\dd t$ slope (slew rate) of the edge at the threshold · $\tau$ time constant, $t_r$ 10–90 % rise time</div>
+</div>
+<p>Where (F2.24) comes from: linearise the edge around its noiseless threshold crossing, so a noise voltage moves the crossing by voltage over slope; then take the slope of the single-pole step (F2.7) at mid-swing (following Razavi §2.6, Eqs. (2.32)–(2.34) <a class="cite" href="#src-2">[2]</a>, and Agrawal Eq. (5.2.5) <a class="cite" href="#src-3">[3]</a>).</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ v(t_0 + \Delta t) + n \approx v(t_0) + S\,\Delta t + n $$</div><div class="dw">first-order Taylor expansion of the edge about the noiseless crossing time $t_0$, with noise $n$ added; valid while $\sigma_v$ is small enough that the edge is straight over $\pm\sigma_t$</div></div>
+<div class="dl"><div class="dm">$$ v(t_0) = V_{\mathrm{th}} \;\Rightarrow\; S\,\Delta t + n = 0 \;\Rightarrow\; \Delta t = -\frac{n}{S} $$</div><div class="dw">the noisy waveform crosses the threshold $V_{\mathrm{th}}$ where the two added terms cancel</div></div>
+<div class="dl"><div class="dm">$$ \sigma_t = \frac{\sigma_v}{|S|} $$</div><div class="dw">take the rms of both sides: first part of (F2.24)</div></div>
+<div class="dl"><div class="dm">$$ v(t) = v_{pp}\big(1 - e^{-t/\tau}\big), \qquad S = \frac{\dd v}{\dd t} = \frac{v_{pp}}{\tau}\,e^{-t/\tau} $$</div><div class="dw">single-pole edge: the step response (F2.7) with $V_0 = v_{pp}$ and $\tau = RC$</div></div>
+<div class="dl"><div class="dm">$$ e^{-t_0/\tau} = \tfrac12 \;\Rightarrow\; |S| = \frac{v_{pp}}{2\tau} $$</div><div class="dw">threshold at mid-swing, $v(t_0) = v_{pp}/2$</div></div>
+<div class="dl"><div class="dm">$$ \tau = \frac{t_r}{\ln 9} \;\Rightarrow\; |S| = \frac{(\ln 9)\,v_{pp}}{2\,t_r} \approx 1.1\,\frac{v_{pp}}{t_r} $$</div><div class="dw">$t_r = (\ln 9)\,\tau$ from (F2.7), and $\ln 9/2 = 1.10$: equation (F2.24)</div></div>
+</div>
+
+<p>The jitter is proportional to the voltage noise and to the rise time, and inversely proportional to the swing.</p>
+
+<div class="ex" data-title="4 mV of noise on an 8 ps edge">
+<p>$v_{pp} = 400\un{mV}$, single-pole edge with $t_r = 8\un{ps}$ ($\tau = t_r/\ln 9 = 3.64\un{ps}$), $\sigma_v = 4\un{mV}$:</p>
+$$ |S| = \frac{v_{pp}}{2\tau}\ \text{(F2.24)} = \frac{400\un{mV}}{2 \times 3.64\un{ps}} = 54.9\un{mV/ps}, \qquad \sigma_t = \frac{\sigma_v}{|S|}\ \text{(F2.24)} = \frac{4\un{mV}}{54.9\un{mV/ps}} = 73\un{fs} $$
+<p>That is $73\un{fs}/18.8\un{ps} = 0.39$ % of the 18.8 ps unit interval at 53.125 GBd ($T = 1/f_{\mathrm{baud}}$). Jitter budgets: <a data-ch-link="I3"></a>.</p>
+</div>
+
+<div class="industry" data-title="bandwidth, sampling and noise in test equipment">
+<p><span class="co">Keysight</span> Infiniium UXR real-time oscilloscopes: 110 GHz analogue bandwidth, 256 GSa/s, 10-bit converter — about 2.3 samples per hertz, just above the Nyquist limit. <b>The challenge:</b> the instrument's own white noise grows as $\sqrt{BW_n}$, so every extra gigahertz that sharpens an edge also blurs the levels. <span class="asof">as of 2026</span></p>
+<p><span class="co">IEEE 802.3</span> Transmitter quality (TDECQ, transmitter and dispersion eye closure for PAM4) is measured through a <i>reference receiver</i>: in clause 121.8.5 the optical-to-electrical converter plus oscilloscope have a fourth-order Bessel–Thomson response of 13.28125 GHz, half the 26.5625 GBd symbol rate. <b>The challenge:</b> the penalty depends on $H(f)$, so the filter shape is part of the specification and every instrument must reproduce it — <a data-ch-link="G2"></a>. <span class="asof">as of 2018</span></p>
+</div>
+</section>
+
+<section class="sec check" id="check">
+<h2>Check yourself</h2>
+<details><summary>A photodiode has a single-pole bandwidth of 40 GHz. What is its 10–90 % rise time?</summary><p>$t_r = 0.35/f_{3\mathrm{dB}}$ (F2.7) $= 0.35/40\un{GHz} = 8.75\un{ps}$.</p></details>
+<details><summary>An oscilloscope with 50 GHz bandwidth displays an edge whose true rise time is 10 ps. What does the screen show?</summary><p>The oscilloscope's own rise time, $t_r = 0.35/f_{3\mathrm{dB}}$ (F2.7): $350/50 = 7\un{ps}$. In quadrature, $t_{r,\mathrm{tot}}^2 \approx \sum_i t_{r,i}^2$ (F2.11): $\sqrt{10^2 + 7^2} = 12.2\un{ps}$, a 22 % error. With a 110 GHz instrument ($3.2\un{ps}$ by (F2.7)) the reading by (F2.11) is $10.5\un{ps}$.</p></details>
+<details><summary>A tone at 30 GHz is sampled at 50 GSa/s. At what frequency does it appear?</summary><p>The Nyquist frequency is $f_s/2$ (F2.12) $= 25\un{GHz}$, so the tone aliases to $f_{\mathrm{alias}} = |f - k f_s|$ (F2.12) $= |30 - 50| = 20\un{GHz}$, indistinguishable from a real 20 GHz tone.</p></details>
+<details><summary>What rms noise current does a 1 kΩ resistor contribute in a single-pole 20 GHz bandwidth?</summary><p>Density from $\avg{i_n^2} = (4kT/R)\,\Delta f$ (F2.17): $\sqrt{4kT/R} = 4.07\un{pA/\sqrt{Hz}}$. Noise bandwidth $\mathrm{BW}_n = \tfrac{\pi}{2}\,f_{3\mathrm{dB}}$ (F2.16) $= \tfrac{\pi}{2}\times 20 = 31.4\un{GHz}$. $\sigma = \sqrt{S_0\cdot\mathrm{BW}_n}$ (F2.15) $= 4.07\e{-12}\times\sqrt{31.4\e{9}} = 0.72\un{\mu A}$ rms.</p></details>
+<details><summary>A receiver has 300 mV of swing and 25 mV rms of noise at the decision point. What is the BER, and how much must the noise fall to reach $10^{-12}$?</summary><p>$\mathrm{BER} = Q(v_{pp}/2\sigma)$ (F2.23): $v_{pp}/2\sigma = 300/50 = 6.0$, so $\mathrm{BER} \approx 10^{-9}$. For $10^{-12}$ the ratio must be 7.03: $\sigma \le v_{pp}/(2\times 7.03) = 300/(2\times 7.03) = 21.3\un{mV}$, a 15 % reduction. Three decades of BER for 15 % of noise.</p></details>
+<details><summary>Why does PAM4 need less analogue bandwidth than NRZ at the same bit rate, and what does it pay?</summary><p>Two bits per symbol halve the baud rate, so the first spectral null moves from $R_b$ to $R_b/2$ and every block needs about half the bandwidth. The price: three eyes share the swing, so each eye is one third as tall and needs $20\log_{10}3 = 9.5$ dB more signal-to-noise ratio — <a data-ch-link="G2"></a>.</p></details>
+<details><summary>At what photocurrent does shot noise equal the thermal noise of a 50 Ω load?</summary><p>Shot (F2.18) equal to thermal (F2.17): $2qI = 4kT/R \Rightarrow I = 2kT/(qR) = 2 \times 4.14\e{-21}\un{J}/(1.602\e{-19}\un{C} \times 50\un{\Omega}) = 1.03\un{mA}$, with $kT$ and $q$ from the background box.</p></details>
+</section>
+
+<section class="sec appendix" id="appendix"><h2>Appendix</h2>
+
+<h3>The cascade rule against an exact case</h3>
+<p>This belongs to Section 4, Blocks in cascade: it tests the quadrature rule (F2.11) on $n$ identical single-pole stages, a case with an exact answer. The total gain is the gain of one stage to the power $n$, and its 3 dB point can be solved directly.</p>
+
+<div class="eq" data-label="n identical first-order stages (exact)" data-src="Derived: |H|²ⁿ = ½ for H = 1/(1 + jf/f₁)" data-num="A1" id="eq-A1">
+$$ f_{\mathrm{tot}} = f_1\sqrt{2^{1/n} - 1} \;\approx\; \frac{f_1}{\sqrt{n}}\ \text{(rule (F2.11))} $$
+<div class="where">$f_1$ bandwidth of one stage · $n = 2$: 0.64 against 0.71 · $n = 4$: 0.43 against 0.50 — the rule is optimistic for identical single poles</div>
+</div>
+</section>
+
+<section class="sec sources" id="sources">
+<h2>Sources</h2>
+<ol class="srclist"><li id="src-1"><a data-book="saeckinger">E. Säckinger, <i>Analysis and Design of Transimpedance Amplifiers for Optical Receivers</i> (2018)</a>: §4.2, Eqs. (4.8), (4.9), Table 4.1 (Personick Q against BER) and the 500 mV / 40 mV example; Eq. (4.13) SNR = Q²; §4.5, Eqs. (4.39), (4.44), Table 4.7 (noise bandwidths); Eq. (4.66) optimum NRZ bandwidth 0.6–0.7 B (his B = R<sub>b</sub>, bit rate); Eq. (3.7) shot noise; §6.1 (18 pA/√Hz for 50 Ω); §6.2 footnote Q = 1/(2ζ); Appendix H, Eqs. (H.1)–(H.3), (H.6), (H.8), Tables H.1–H.3.</li><li id="src-2"><a data-book="razavi">B. Razavi, <i>Design of Integrated Circuits for Optical Communications</i>, 2nd ed. (2012)</a>: §2.1, Eqs. (2.1)–(2.4) spectrum of random binary data (and "a 10-Gb/s sequence does not contain a 10-GHz component"); §2.5, Eqs. (2.8)–(2.16) Gaussian noise and the Q function; §2.6, Eqs. (2.32)–(2.34) jitter from additive noise; §4.1, Eq. (4.1) and Eq. (4.92) (kT/C).</li><li id="src-3"><a data-book="agrawal">G. P. Agrawal, <i>Fiber-Optic Communication Systems</i>, 5th ed. (2021)</a>: §1.2.1 sampling theorem; §4.4, Eqs. (4.4.2)–(4.4.10) shot and thermal noise, one- and two-sided densities; §5.2.4 rise-time budget, Eqs. (5.2.4)–(5.2.9).</li><li id="src-4"><a data-book="grivet">S. Grivet-Talocia, B. Gustavsen, <i>Passive Macromodeling</i> (2016)</a>: §2.2.1, Eq. (2.4) convolution integral; §2.4.3 Fourier transform and the convolution property.</li><li id="src-5">A. V. Oppenheim, A. S. Willsky, with S. H. Nawab, <i>Signals and Systems</i>, 2nd ed. (1997): convolution, the Fourier transform and its pairs (general reference, cited at chapter level).</li><li id="src-6">J. B. Johnson, <i>Phys. Rev.</i> 32, 97 (1928) and H. Nyquist, <i>Phys. Rev.</i> 32, 110 (1928): the measurement and the theory of thermal noise (as cited by Agrawal, refs. 66–67).</li><li id="src-7">IEEE Std 802.3-2018, clause 121.8.5 (TDECQ, from P802.3bs): text of 121.8.5.1 read in Draft P802.3bs/D3.1 (excerpt in J. King, king_3bs_01_0317, March 2017), where the filter was still 19.34 GHz; 13.3 GHz from C3.3 per K. Tamura, M. Akashi, tamura_3bs_01a_0917 (September 2017); 13.28125 GHz receiver bandwidth in the TDECQ filter at 26.5625 GBd in R. Murty, P802.3cm contribution murty_3cm_01_0119 (January 2019).</li><li id="src-8">Keysight Technologies, Infiniium UXR-Series real-time oscilloscopes, product page (keysight.com), read November 2026: up to 110 GHz, 256 GSa/s, 10-bit converter.</li></ol>
+</section>
+
+</main>
+</body>
+</html>

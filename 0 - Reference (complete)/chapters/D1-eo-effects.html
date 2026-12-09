@@ -1,0 +1,754 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>D1 · Electro-optic effects</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/chapters.js"></script>
+<script src="../assets/plot.js"></script>
+<script src="../assets/course.js"></script>
+</head>
+<body data-chapter="D1">
+<main>
+
+<div class="bg">
+  <dl>
+    <dt>Refractive index $n$</dt><dd>Light of vacuum wavelength $\lambda$ picks up phase $\phi = 2\pi n L/\lambda$ over a length $L$. <a data-ch-link="A1"></a></dd>
+    <dt>Absorption $\alpha$</dt><dd>Power decays as $P = P_0\,e^{-\alpha L}$, and $\alpha_{\mathrm{dB}} = (10\log_{10}e)\,\alpha = 4.343\,\alpha$: $1\un{cm^{-1}}$ is 4.3 dB/cm. <a data-ch-link="A1" data-hash="#bg-decibels"></a></dd>
+    <dt>Electrons, holes, doping</dt><dd>Free carriers; a pn junction injects them (forward bias) or sweeps them out (reverse bias). <a data-ch-link="A3"></a></dd>
+    <dt>Effective index $\neff$</dt><dd>The index a guided mode experiences: an overlap-weighted average of core and cladding. <a data-ch-link="B1"></a></dd>
+  </dl>
+</div>
+
+<div class="bigpic">
+<figure class="fig" style="border:0;padding:0;margin:0">
+<svg class="sch" viewBox="0 0 720 356" role="img" aria-label="Four ways a voltage can change light in a waveguide: the Pockels effect acting on bound charge, plasma dispersion from moving free carriers, band-edge shift (Franz–Keldysh and quantum-confined Stark effect) changing absorption, and the thermo-optic effect through heating.">
+  <!-- lane backgrounds -->
+  <rect class="f-soft nostroke" x="8" y="8" width="170" height="296" rx="10"/>
+  <rect class="f-soft nostroke" x="186" y="8" width="170" height="296" rx="10"/>
+  <rect class="f-soft nostroke" x="364" y="8" width="170" height="296" rx="10"/>
+  <rect class="f-soft nostroke" x="542" y="8" width="170" height="296" rx="10"/>
+  <text x="93" y="30" class="mid t">Pockels</text>
+  <text x="271" y="30" class="mid t">Plasma dispersion</text>
+  <text x="449" y="30" class="mid t">Band-edge shift</text>
+  <text x="627" y="30" class="mid t">Thermo-optic</text>
+
+  <!-- 1 Pockels: two fixed ions, the bound charge between them displaced by the field -->
+  <circle cx="46" cy="92" r="16"/><circle cx="140" cy="92" r="16"/>
+  <circle class="dash mute" cx="93" cy="92" r="9"/>
+  <circle class="f-ink" cx="104" cy="92" r="9"/>
+  <line class="elec" x1="146" y1="130" x2="40" y2="130" marker-end="url(#arr-elec)"/>
+  <text x="93" y="150" class="mid s elec">field E shifts bound charge</text>
+  <text x="93" y="176" class="mid">Δn = ½ n³ r E</text>
+  <text x="93" y="196" class="mid s">bound charge · sub-ps</text>
+  <text x="93" y="213" class="mid s">LiNbO₃, BaTiO₃, polymers</text>
+  <text x="93" y="230" class="mid s">absent in bulk silicon</text>
+
+  <!-- 2 plasma dispersion: rib with pn junction and mode -->
+  <rect class="m-ox" x="200" y="44" width="142" height="92"/>
+  <rect class="m-p" x="208" y="110" width="63" height="14"/>
+  <rect class="m-n" x="271" y="110" width="63" height="14"/>
+  <rect class="m-p" x="245" y="74" width="20" height="36"/>
+  <rect class="m-i" x="265" y="74" width="12" height="50"/>
+  <rect class="m-n" x="277" y="74" width="20" height="36"/>
+  <ellipse class="glow" cx="271" cy="98" rx="30" ry="21"/>
+  <line class="elec thin" x1="262" y1="60" x2="232" y2="60" marker-end="url(#arr-elec)"/>
+  <line class="elec thin" x1="280" y1="60" x2="310" y2="60" marker-end="url(#arr-elec)"/>
+  <text x="271" y="150" class="mid s elec">carriers leave the mode</text>
+  <text x="271" y="176" class="mid">Δn, Δα ∝ ΔN</text>
+  <text x="271" y="196" class="mid s">free carriers · ps to ns</text>
+  <text x="271" y="213" class="mid s">silicon</text>
+  <text x="271" y="230" class="mid s">index and loss together</text>
+
+  <!-- 3 band-edge shift: tilted bands, sub-gap photon, tunnelling -->
+  <line x1="384" y1="50" x2="506" y2="86"/>
+  <line x1="384" y1="100" x2="506" y2="136"/>
+  <text x="511" y="90" class="s">E<tspan dy="3" font-size="9">c</tspan></text>
+  <text x="511" y="140" class="s">E<tspan dy="3" font-size="9">v</tspan></text>
+  <line class="opt" x1="420" y1="110" x2="420" y2="80" marker-end="url(#arr-opt)"/>
+  <line class="ctrl dash" x1="420" y1="76" x2="472" y2="76"/>
+  <text x="413" y="98" class="s opt end">ħω</text>
+  <text x="428" y="93" class="s ctrl">tunnel</text>
+  <text x="449" y="150" class="mid s elec">field tilts the bands</text>
+  <text x="449" y="176" class="mid">Δα near the band gap</text>
+  <text x="449" y="196" class="mid s">Franz–Keldysh, QCSE · sub-ps</text>
+  <text x="449" y="213" class="mid s">GeSi, III-V quantum wells</text>
+  <text x="449" y="230" class="mid s">narrow-band, T-sensitive</text>
+
+  <!-- 4 thermo-optic: heater above a waveguide -->
+  <rect class="m-ox" x="556" y="44" width="142" height="92"/>
+  <rect class="m-metal" x="590" y="54" width="74" height="8"/>
+  <rect class="m-si" x="606" y="102" width="42" height="24"/>
+  <path class="heat thin" d="M610 68 q5 5 0 10 q-5 5 0 10" marker-end="url(#arr-heat)"/>
+  <path class="heat thin" d="M627 68 q5 5 0 10 q-5 5 0 10" marker-end="url(#arr-heat)"/>
+  <path class="heat thin" d="M644 68 q5 5 0 10 q-5 5 0 10" marker-end="url(#arr-heat)"/>
+  <text x="627" y="150" class="mid s heat">heater warms the core</text>
+  <text x="627" y="176" class="mid">Δn = (dn/dT) ΔT</text>
+  <text x="627" y="196" class="mid s">heat flow · µs to ms</text>
+  <text x="627" y="213" class="mid s">Si: 1.87 × 10⁻⁴ per K</text>
+  <text x="627" y="230" class="mid s">lossless, slow: tuning only</text>
+
+  <!-- legends, one per panel -->
+  <line class="mute thin" x1="20" y1="244" x2="166" y2="244"/><line class="mute thin" x1="198" y1="244" x2="344" y2="244"/><line class="mute thin" x1="376" y1="244" x2="522" y2="244"/><line class="mute thin" x1="554" y1="244" x2="700" y2="244"/>
+  <circle cx="27" cy="259" r="6"/><text x="41" y="262" class="s">fixed ion</text>
+  <circle class="f-ink" cx="97" cy="259" r="5"/><text x="111" y="262" class="s">bound charge</text>
+  <circle class="dash mute" cx="27" cy="279" r="5"/><text x="41" y="282" class="s">at rest</text>
+  <line class="elec" x1="90" y1="279" x2="106" y2="279"/><text x="111" y="282" class="s">field E</text>
+  <rect class="m-p" x="198" y="254" width="14" height="10"/><text x="219" y="262" class="s">p-type Si</text>
+  <rect class="m-n" x="284" y="254" width="14" height="10"/><text x="305" y="262" class="s">n-type Si</text>
+  <rect class="m-i" x="198" y="272" width="14" height="10"/><text x="219" y="280" class="s">depleted</text>
+  <rect class="m-ox" x="284" y="272" width="14" height="10"/><text x="305" y="280" class="s">SiO₂</text>
+  <ellipse class="glow" cx="205" cy="295" rx="8" ry="5"/><text x="219" y="298" class="s">optical mode</text>
+  <line class="elec thin" x1="284" y1="295" x2="300" y2="295"/><text x="305" y="298" class="s">carriers</text>
+  <line class="opt" x1="376" y1="259" x2="392" y2="259"/><text x="397" y="262" class="s">photon ħω</text>
+  <line class="ctrl dash" x1="376" y1="279" x2="392" y2="279"/><text x="397" y="282" class="s">tunnelling (absorption)</text>
+  <rect class="m-metal" x="554" y="254" width="14" height="10"/><text x="575" y="262" class="s">metal heater</text>
+  <rect class="m-si" x="554" y="272" width="14" height="10"/><text x="575" y="280" class="s">Si core</text>
+  <rect class="m-ox" x="634" y="272" width="14" height="10"/><text x="655" y="280" class="s">SiO₂</text>
+  <path class="heat thin" d="M561 289 q4 3 0 6 q-4 3 0 6"/><text x="575" y="298" class="s">heat</text>
+
+  <text x="360" y="326" class="mid s">Pockels, plasma dispersion and heat change the phase: they need an interferometer or a resonator to become intensity.</text>
+  <text x="360" y="344" class="mid s">A band-edge shift changes absorption: it modulates intensity directly.</text>
+</svg>
+<figcaption><b>Drawn:</b> four ways a voltage changes light in a waveguide, one column each: Pockels effect, plasma dispersion, band-edge shift and thermo-optic effect; each column gives the mechanism, its formula, speed and materials, above a cross-section or band sketch of what moves. Four handles on light. What the voltage acts on sets strength, speed and loss. QCSE = quantum-confined Stark effect.</figcaption>
+</figure>
+<ul class="take">
+  <li><b>Silicon has no Pockels effect</b>Its crystal is symmetric, so silicon modulators move free carriers — which change loss along with index.</li>
+  <li><b>Holes are the better carrier</b>At $5\times10^{17}\,\mathrm{cm^{-3}}$ a hole shifts the index 2.8× more than an electron, for less absorption.</li>
+  <li><b>Mechanism sets speed</b>Bound charge (sub-ps) → depletion (ps) → injection (ns) → heat (µs).</li>
+</ul>
+</div>
+
+<section class="sec" id="need">
+<h2>What a modulator needs from the material</h2>
+<p class="lead">The product $\Delta n\cdot L$ must reach half a wavelength for a full on–off swing.</p>
+
+<p>A phase shifter works by changing the effective index of the guided mode. The phase collected over a length $L$ is $2\pi\neff L/\lambda$, so a change $\Delta\neff$ changes the phase in proportion. Setting $\Delta\phi = \pi$ and solving for $L$ gives the length a phase shifter needs.</p>
+
+<div class="eq key" data-label="Phase shift and the length for π" data-src="Standard result; equivalent to Chrostowski &amp; Hochberg Eq. (6.13), which gives the phase per unit length" data-cite="1">
+$$ \Delta\phi = \frac{2\pi}{\lambda}\,\Delta\neff\,L \qquad\Longrightarrow\qquad L_\pi = \frac{\lambda}{2\,\Delta\neff} $$
+<div class="where">$\Delta\phi$ phase change (rad) · $\lambda$ vacuum wavelength · $\Delta\neff$ change of effective index · $L$ phase-shifter length · $L_\pi$ length for $\Delta\phi = \pi$</div>
+</div>
+
+<p>$L_\pi$ is inversely proportional to $\Delta\neff$: every factor of ten in index change shortens the phase shifter by ten. The table places the mechanisms of this chapter on that scale.</p>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th class="num">Index change $\Delta\neff$</th><th class="num">$L_\pi$ at 1550 nm</th><th>Who lives here</th></tr></thead>
+<tbody>
+<tr><td class="num">$10^{-4}$</td><td class="num">7.75 mm</td><td>Silicon depletion junction at a few volts; lithium niobate at ~1 V/µm</td></tr>
+<tr><td class="num">$10^{-3}$</td><td class="num">775 µm</td><td>Carrier injection; barium titanate; a few kelvin of heating</td></tr>
+<tr><td class="num">$10^{-2}$</td><td class="num">78 µm</td><td>Tens of kelvin of heating; near-band-edge effects</td></tr>
+</tbody></table></div>
+
+<p>Some effects change the absorption instead of the index. Absorption is carried by the imaginary part $\kappa$ of a complex index. A change $\Delta\alpha$ over a length $L$ changes the transmitted power by the factor $e^{-\Delta\alpha L}$, and that ratio in decibels is the extinction ratio.</p>
+
+<div class="eq" data-label="Absorption and the complex index" data-src="Standard optics; see A1">
+$$ \tilde n = n + i\kappa, \qquad \alpha = \frac{4\pi\kappa}{\lambda}, \qquad \mathrm{ER_{dB}} = 4.343\;\Delta\alpha\,L $$
+<div class="where">$\tilde n$ complex index · $n$ real index · $\kappa$ extinction coefficient · $\alpha$ power absorption coefficient · ER extinction ratio (on/off power ratio) when the absorption changes by $\Delta\alpha$ over length $L$</div>
+</div>
+
+<p>Both routes depend on a product with length: $\Delta\neff\,L$ for phase and $\Delta\alpha\,L$ for extinction. A weak effect has to be made up by a long device, which is the situation of silicon. A π shift at 1550 nm needs $\Delta\neff\,L = \lambda/2 = 0.775\um$ (D1.1), while a silicon depletion junction gives a typical $\Delta\neff$ of $3\e{-5}$ per volt: silicon phase shifters are millimetres long, or resonant.</p>
+</section>
+
+<section class="sec" id="pockels">
+<h2>The Pockels effect — and why silicon lacks it</h2>
+<p class="lead">A field pulls on the bound electrons. In a crystal with no centre of symmetry the index then changes in proportion to the field.</p>
+
+<p>The field displaces the bound charge, and the resulting dipole moment per volume is the polarisation $P$. For a weak field $P$ is proportional to $E$. For a stronger field the response is written as a power series, and each term is a separate optical effect.</p>
+
+<div class="eq" data-label="Polarisation of a material in a field" data-src="Standard nonlinear optics">
+$$ P = \varepsilon_0\left(\chi^{(1)}E + \chi^{(2)}E^2 + \chi^{(3)}E^3 + \dots\right) $$
+<div class="where">$P$ polarisation (dipole moment per volume) · $\varepsilon_0$ vacuum permittivity · $E$ electric field · $\chi^{(1)}$ ordinary index, $n^2 = 1+\chi^{(1)}$ · $\chi^{(2)}$ Pockels effect · $\chi^{(3)}$ Kerr effect</div>
+</div>
+
+<p>The first term gives the ordinary index. The second term contains $E^2$, which is the same for $+E$ and $-E$, so it describes a response that does not reverse when the field reverses. The figure shows why a crystal with a centre of symmetry cannot respond that way.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 262" role="img" aria-label="Left: in a centrosymmetric crystal such as silicon the restoring potential is symmetric, so reversing the field exactly reverses the response and the second-order term vanishes. Right: in a non-centrosymmetric crystal such as lithium niobate the potential is lopsided, so the response is not odd in the field and the index changes linearly with it.">
+  <g transform="translate(80,0)">
+  <line class="dim" x1="280" y1="14" x2="280" y2="250"/>
+  <text x="140" y="24" class="mid t">Silicon: centre of symmetry</text>
+  <text x="420" y="24" class="mid t">LiNbO₃: no centre of symmetry</text>
+  <text x="140" y="44" class="mid s m">binding potential of the electron</text>
+  <text x="420" y="44" class="mid s m">binding potential of the electron</text>
+  <!-- symmetric potential: minimum at (140,193) -->
+  <path class="thick" d="M50 60 Q140 326 230 60"/>
+  <line class="dim dash thin" x1="140" y1="66" x2="140" y2="176"/>
+  <circle class="dash elec" cx="104" cy="165" r="7"/>
+  <circle class="dash elec" cx="176" cy="165" r="7"/>
+  <circle class="f-ink" cx="140" cy="186" r="7"/>
+  <text x="104" y="146" class="mid s elec">−E</text><text x="176" y="146" class="mid s elec">+E</text>
+  <text x="140" y="222" class="mid s">equal and opposite shifts</text>
+  <text x="140" y="244" class="mid">P(−E) = −P(E)  ⇒  χ⁽²⁾ = 0</text>
+  <!-- asymmetric potential: minimum at (384,193), steep on the left, shallow on the right -->
+  <path class="thick" d="M330 60 C344 250 410 225 510 60"/>
+  <line class="dim dash thin" x1="384" y1="66" x2="384" y2="176"/>
+  <circle class="dash elec" cx="366" cy="176" r="7"/>
+  <circle class="dash elec" cx="436" cy="150" r="7"/>
+  <circle class="f-ink" cx="384" cy="186" r="7"/>
+  <text x="366" y="158" class="mid s elec">−E</text><text x="436" y="132" class="mid s elec">+E</text>
+  <text x="420" y="222" class="mid s">stiff one way, soft the other</text>
+  <text x="420" y="244" class="mid">χ⁽²⁾ ≠ 0  ⇒  Δn ∝ E</text>
+</g>
+</svg>
+<div class="key-row"><span><i class="sw" style="background:var(--ink)"></i>electron at rest</span><span><i class="sw c-elec"></i>dashed: displaced by a field ±E</span></div>
+<figcaption><b>Drawn:</b> the binding potential of an electron (curve) with the electron at rest (solid dot) and displaced by fields $-E$ and $+E$ (dashed), for silicon (left, symmetric potential) and lithium niobate (right, lopsided potential). Inversion symmetry forces the even-order response to cancel. Silicon's diamond lattice has it; lithium niobate, barium titanate and poled polymers do not.</figcaption>
+</figure>
+
+<p>Where $\chi^{(2)}$ is not zero, an applied field changes the index in proportion to the field. The strength of the effect in a given material is the Pockels coefficient $r$.</p>
+
+<div class="eq key" data-label="Pockels (linear electro-optic) index change" data-src="Coldren, Corzine &amp; Mašanović, Appendix 16, book Appendix 16, Eq. (A16.11)" data-cite="2">
+$$ \Delta n = \frac{n^3}{2}\,r\,E $$
+<div class="where">$n$ unperturbed index · $r$ Pockels coefficient (m/V), one element of the tensor $r_{ij}$ · $E$ applied field · sign set by crystal axis and field direction · figure of merit $n^3 r$</div>
+</div>
+<p>Where (D1.4) comes from: following Coldren, Corzine &amp; Mašanović Appendix 16 <a class="cite" href="#src-2">[2]</a>, the field changes $1/n^2$ (the index ellipsoid) in proportion to $E$, not $n$ itself. Turning a small change of $1/n^2$ into a change of $n$ gives the factor $n^3/2$.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ \Delta\!\left(\frac{1}{n^2}\right)_{ij} = \sum_k r_{ijk}\,E_k $$</div><div class="dw">definition of the Pockels tensor: the applied field distorts the index ellipsoid linearly (Coldren Eq. (A16.4))</div></div>
+<div class="dl"><div class="dm">$$ \frac{1}{n'^2} = \frac{1}{n^2} - r\,E $$</div><div class="dw">along one new principal axis, after rotating to remove the cross terms; for GaAs with $E$ along [001] this is the [1$\bar{1}$0] axis with $r = r_{41}$, and the orthogonal axis gets $+r\,E$ (Coldren Eq. (A16.10)): this is the sign set by axis and field direction</div></div>
+<div class="dl"><div class="dm">$$ \mathrm{d}\!\left(\frac{1}{n^2}\right) = -\frac{2}{n^3}\,\mathrm{d}n $$</div><div class="dw">differentiate $n^{-2}$; valid as a linear step because $r\,E \ll 1/n^2$</div></div>
+<div class="dl"><div class="dm">$$ \Delta n = -\frac{n^3}{2}\,\Delta\!\left(\frac{1}{n^2}\right) = -\frac{n^3}{2}\,\left(-r\,E\right) $$</div><div class="dw">solve for $\Delta n$ and insert $\Delta(1/n^2) = -r\,E$ from the second row</div></div>
+<div class="dl"><div class="dm">$$ \Delta n = \frac{n^3}{2}\,r\,E $$</div><div class="dw">equation (D1.4); the orthogonal axis gets the same magnitude with a minus sign (Coldren Eq. (A16.11))</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} r\,E &= 30\times10^{-12}\ \mathrm{m/V} \times 10^{6}\ \mathrm{V/m} = 3\times10^{-5} \\ \frac{1}{n^2} &= \frac{1}{2.14^2} = 0.218 \end{aligned} $$</div><div class="dw">check of the linear step with the lithium niobate numbers of the example below ($r_{33} = 30$ pm/V, $E = 1$ V/µm, $n_e = 2.14$): $r\,E$ is about 7000 times smaller than $1/n^2$</div></div>
+</div>
+<p>The table compares materials by the figure of merit $n^3 r$: the index enters as its cube, so it counts alongside the coefficient. The demo after it turns a voltage across an electrode gap into a field and an index change for three of these materials, with the silicon pn junction as a reference line.</p>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Material</th><th class="num">Index</th><th class="num">Pockels coefficient</th><th>Source</th></tr></thead>
+<tbody>
+<tr><td>GaAs</td><td class="num">≈ 3.4</td><td class="num">$r_{41}$ = 1.1–1.5 pm/V ($n^3r \sim 55$ pm/V)</td><td>Coldren <a class="cite" href="#src-2">[2]</a> App. 16</td></tr>
+<tr><td>Lithium niobate, LiNbO₃</td><td class="num">$n_o$ 2.22, $n_e$ 2.14</td><td class="num">$r_{33} \sim 30$ pm/V ($n_o^3r_{33} \sim 328$ pm/V; $n_e^3r_{33} \approx 294$ pm/V)</td><td>Coldren <a class="cite" href="#src-2">[2]</a> App. 16 (at 1.3 µm)</td></tr>
+<tr><td>Barium titanate, BaTiO₃, thin film on Si</td><td class="num">≈ 2.3 (typical)</td><td class="num">$r_{42}$ = 923 pm/V (best); effective 148 pm/V in the first films</td><td>Abel et al. <a class="cite" href="#src-5">[5]</a>, Nat. Mater. 18, 42 (2019); Nat. Commun. 4, 1671 (2013)</td></tr>
+<tr><td>Electro-optic polymers</td><td class="num">≈ 1.7–1.9</td><td class="num">$r_{33}$ up to 390 pm/V in-device ($n^3r_{33}$ = 2300 pm/V)</td><td>Kieninger et al., Optica 5, 739 (2018); see <a data-ch-link="D7"></a></td></tr>
+<tr><td>Silicon (unstrained)</td><td class="num">3.48</td><td class="num">0</td><td>symmetry</td></tr>
+</tbody></table></div>
+
+<script>
+/* PL(plot, items): writes value labels onto a drawn plot. Each item { at: [x, y], text, color, bold, dot, cand } gets a dot at
+   its point and a label beside it, at the first of several positions where the label stays inside the plot box and
+   touches no curve, no line and no other text (cand: preferred positions [dx, dy, anchor], tried first). A label set far from its dot gets a thin leader line. */
+window.PL = window.PL || function (P, items) {
+  if (!P || !P.svg) return;
+  var svg = P.svg, S = Course.svg, cr = svg.querySelector('clipPath rect'); if (!cr) return;
+  var B = { l: +cr.getAttribute('x'), t: +cr.getAttribute('y') }; B.r = B.l + +cr.getAttribute('width'); B.b = B.t + +cr.getAttribute('height');
+  var pts = [], taken = [];
+  svg.querySelectorAll('path, line').forEach(function (g) {
+    if (g.closest('defs') || g.classList.contains('grid') || g.classList.contains('frame') || g.getAttribute('visibility') === 'hidden') return;
+    if (g.getAttribute('stroke') === 'none' && g.tagName === 'path' && !g.getAttribute('fill')) return;
+    var len = 0, op = parseFloat(g.getAttribute('opacity')), w = op < 0.5 ? 0.1 : 1; try { len = g.getTotalLength(); } catch (e) { return; }
+    for (var d = 0; d <= len; d += 2) { var p = g.getPointAtLength(d); if (p.x >= B.l - 2 && p.x <= B.r + 2 && p.y >= B.t - 2 && p.y <= B.b + 2) pts.push([p.x, p.y, w]); }
+  });
+  svg.querySelectorAll('circle').forEach(function (c) { if (c.getAttribute('visibility') === 'hidden') return; var x = +c.getAttribute('cx'), y = +c.getAttribute('cy'); for (var a = 0; a < 6.3; a += 0.8) pts.push([x + 5 * Math.cos(a), y + 5 * Math.sin(a), 1]); });
+  svg.querySelectorAll('text').forEach(function (t) { if (t.closest('[transform]')) return; try { var b = t.getBBox(); if (b.width > 0) taken.push(b); } catch (e) { } });
+  var C0 = [[9, -8, 'start'], [9, 17, 'start'], [-9, -8, 'end'], [-9, 17, 'end'], [0, -13, 'middle'], [0, 24, 'middle'],
+    [16, -24, 'start'], [-16, -24, 'end'], [16, 33, 'start'], [-16, 33, 'end'], [0, -30, 'middle'], [0, 40, 'middle'],
+    [26, 5, 'start'], [-26, 5, 'end'], [0, -46, 'middle'], [0, 56, 'middle'], [40, -36, 'start'], [-40, -36, 'end'], [40, 45, 'start'], [-40, 45, 'end'], [0, -64, 'middle'], [0, 74, 'middle'], [60, -56, 'start'], [-60, -56, 'end'], [60, 65, 'start'], [-60, 65, 'end']];
+  function col(c) { return c == null ? null : typeof c === 'string' ? c : 'var(--s' + (((c - 1) % 8) + 1) + ')'; }
+  (items || []).forEach(function (it) {
+    var px = P.sx(it.at[0]), py = P.sy(it.at[1]); if (!isFinite(px) || !isFinite(py)) return;
+    var c = col(it.color);
+    if (it.dot !== false) { S('circle', { cx: px, cy: py, r: 4.5, fill: c || 'var(--ink)', stroke: 'var(--surface)', 'stroke-width': 2 }, svg); for (var a = 0; a < 6.3; a += 0.8) pts.push([px + 5 * Math.cos(a), py + 5 * Math.sin(a), 1]); }
+    if (!it.text) return;
+    var g = S('g', null, svg), t = S('text', { class: 'mark-text', x: px, y: py }, g); t.textContent = it.text;
+    if (c) t.style.fill = c; if (it.bold !== false) t.style.fontWeight = 600;
+    Course.svgSup(g);
+    var best = null, bestN = Infinity;
+    (it.cand || []).concat(C0).some(function (k) {
+      t.setAttribute('x', px + k[0]); t.setAttribute('y', py + k[1] + 4); t.setAttribute('text-anchor', k[2]);
+      var b = t.getBBox(), n = 0;
+      if (b.x < B.l + 2 || b.x + b.width > B.r - 2 || b.y < B.t + 1 || b.y + b.height > B.b - 1) return false;
+      taken.forEach(function (q) { if (b.x < q.x + q.width + 2 && q.x < b.x + b.width + 2 && b.y < q.y + q.height && q.y < b.y + b.height) n += 50; });
+      pts.forEach(function (p) { if (p[0] > b.x - 1 && p[0] < b.x + b.width + 1 && p[1] > b.y + 1 && p[1] < b.y + b.height - 1) n += p[2]; });
+      if (it.dot !== false && Math.abs(k[0]) + Math.abs(k[1]) > 30) {   // a leader would be drawn: it must not cross another label
+        var lx = Math.max(b.x, Math.min(px, b.x + b.width)), ly = Math.max(b.y + 2, Math.min(py, b.y + b.height - 2));
+        taken.forEach(function (q) { for (var u = 0.1; u < 0.95; u += 0.05) { var X = px + u * (lx - px), Y = py + u * (ly - py); if (X > q.x && X < q.x + q.width && Y > q.y && Y < q.y + q.height) { n += 30; break; } } });
+      }
+      if (n < bestN) { bestN = n; best = k; }
+      return n <= 0.3;
+    });
+    if (!best) best = C0[0];
+    t.setAttribute('x', px + best[0]); t.setAttribute('y', py + best[1] + 4); t.setAttribute('text-anchor', best[2]);
+    if (Course.rootBars) Course.rootBars(g);   // a root bar (√x) follows its text to the chosen place
+    var bb = t.getBBox(); taken.push(bb);
+    if (it.dot !== false && Math.abs(best[0]) + Math.abs(best[1]) > 30) {   // far from its dot: a thin leader to the label
+      var lx = Math.max(bb.x, Math.min(px, bb.x + bb.width)), ly = Math.max(bb.y + 2, Math.min(py, bb.y + bb.height - 2));
+      var dx = lx - px, dy = ly - py, L = Math.hypot(dx, dy) || 1;
+      S('line', { x1: px + 6 * dx / L, y1: py + 6 * dy / L, x2: lx - 2 * dx / L, y2: ly - 2 * dy / L, stroke: c || 'var(--ink-3)', 'stroke-width': 0.9, opacity: 0.7 }, svg);
+      for (var u = 0.1; u < 0.95; u += 0.04) pts.push([px + u * dx, py + u * dy, 1]);
+    }
+  });
+};
+</script>
+<div class="demo" id="demo-pockels"></div>
+<script>
+Course.demo('#demo-pockels', {
+  title: 'Pockels index change: voltage across an electrode gap',
+  controls: [
+    { key: 'V', label: 'Voltage across the gap', min: 0.1, max: 10, value: 2, log: true, fmt: function (v) { return v.toFixed(2); }, unit: 'V' },
+    { key: 'g', label: 'Electrode gap g', min: 0.2, max: 20, value: 5, log: true, fmt: function (v) { return v.toFixed(1); }, unit: 'µm' },
+    { key: 'G', label: 'Field–mode overlap Γ', min: 0.1, max: 1, step: 0.05, value: 0.5 }
+  ],
+  render: function (v, ui) {
+    var M = Course.math, lam = 1.55;                              // µm
+    var mats = [['LiNbO₃ (r₃₃ = 30 pm/V)', 2.14, 30, 1], ['BaTiO₃ (effective r = 500 pm/V)', 2.3, 500, 2], ['EO polymer (r₃₃ = 150 pm/V)', 1.7, 150, 3]];
+    var E = v.V / v.g;                                            // V/µm
+    var Es = M.logspace(0.01, 50, 80);
+    var dn = function (m, e) { return 0.5 * Math.pow(m[1], 3) * m[2] * 1e-6 * e * v.G; };   // r in pm/V = 1e-6 µm/V
+    var P = ui.plot({
+      x: { label: 'Electric field in the gap (V/µm)', log: true, min: 0.01, max: 50, short: 'E (V/µm)' },
+      y: { label: 'Effective index change Δn_eff', log: true, min: 1e-6, max: 1e-1 },
+      series: mats.map(function (m) { return { name: m[0], color: m[3], pts: Es.map(function (e) { return [e, dn(m, e)]; }) }; }),
+      marks: [{ v: E, label: 'E = ' + E.toFixed(2) + ' V/µm' }, { h: 3e-5 * v.V, label: 'Si pn junction at ' + v.V.toFixed(2) + ' V (3×10⁻⁵ per V)' }]
+    });
+    /* each material at the chosen field: its index change and the VπL that follows */
+    PL(P, mats.map(function (m) {
+      var d = dn(m, E), vpl = lam * v.g / (Math.pow(m[1], 3) * m[2] * 1e-6 * v.G) / 1e4;   // V·cm
+      return { at: [E, d], color: m[3], text: 'Δn_eff = ' + Course.fmt(d, 2), cand: E > 2 ? [[-9, -8, 'end'], [-9, 17, 'end']] : [[9, 17, 'start'], [-9, -8, 'end']] };
+    }));
+    var vp = mats.map(function (m) { var x = lam * v.g / (Math.pow(m[1], 3) * m[2] * 1e-6 * v.G) / 1e4; return x >= 1 ? x.toFixed(1) : x.toFixed(2); });   // V·cm
+    ui.readout([['VπL (set by the gap, not the field): LiNbO₃ / BaTiO₃ / polymer', vp.join(' / ') + ' V·cm']]);
+    ui.note('Model: uniform field E = V/g, Δn_eff = Γ·½n³rE, single-arm VπL = λg/(n³rΓ) at 1550 nm (push-pull halves it). Coefficients: LiNbO₃ from Coldren App. 16; BaTiO₃ thin films range from 148 pm/V (effective, Abel 2013) to 923 pm/V (r₄₂, Abel 2019) depending on film quality and orientation, 500 is used here; polymer in-device values reach 390 pm/V (Kieninger 2018), a conservative 150 is used here. The Pockels effect adds no optical loss, which the silicon junction cannot say.');
+  }
+});
+</script>
+
+<div class="ex" data-title="One volt per micron in lithium niobate">
+<p>$n_e = 2.14$, $r_{33} = 30\un{pm/V}$, $E = 10^6\un{V/m}$, <b>the whole mode in the field, so $\Delta\neff = \Delta n$</b>. Pockels index change (D1.4), then the length for π (D1.1):</p>
+$$ \begin{aligned} \Delta n &= \frac{n^3}{2}\,r\,E \\ &= \tfrac12 (2.14)^3 (30\e{-12})(10^6) \\ &= 1.5\e{-4} \\ L_\pi &= \frac{\lambda}{2\,\Delta\neff} = \frac{1.55\um}{2 \times 1.5\e{-4}} \approx 5\un{mm} \end{aligned} $$
+<p>Small, but lossless and sub-picosecond. The same field in thin-film BaTiO₃ at its best reported coefficient ($n \approx 2.3$, $r_{42} = 923\un{pm/V}$, table above) gives, by the same $\Delta n = \frac{n^3}{2}\,r\,E$ (D1.4), $\tfrac12 (2.3)^3 (923\e{-12})(10^6) = 5.6\e{-3}$.</p>
+</div>
+</section>
+
+<section class="sec" id="plasma">
+<h2>Plasma dispersion: free carriers change the index</h2>
+<p class="lead">Free electrons and holes respond to the optical field like a dilute plasma: more carriers lower the index and add absorption. Every all-silicon high-speed modulator uses this effect.</p>
+
+<p>The Drude model treats each free carrier as a charge driven by the optical field, with an effective mass and a mobility. The motion of the carriers lowers the index in proportion to their density. Scattering takes energy from the light, so the absorption term contains the mobility as well.</p>
+
+<div class="eq" data-label="Drude model of free carriers" data-src="Soref &amp; Bennett, IEEE J. Quantum Electron. 23, 123 (1987), their Drude expressions" data-cite="3">
+$$ \begin{aligned}
+\Delta n &= -\frac{q^2\lambda^2}{8\pi^2 c^2\varepsilon_0 n}\left(\frac{\Delta N_e}{m^*_{ce}} + \frac{\Delta N_h}{m^*_{ch}}\right) \\[4pt]
+\Delta\alpha &= \frac{q^3\lambda^2}{4\pi^2 c^3\varepsilon_0 n}\left(\frac{\Delta N_e}{m^{*2}_{ce}\,\mu_e} + \frac{\Delta N_h}{m^{*2}_{ch}\,\mu_h}\right)
+\end{aligned} $$
+<div class="where">$\Delta N_e, \Delta N_h$ change in electron and hole density · $m^*_{ce}, m^*_{ch}$ conductivity effective masses · $\mu_e, \mu_h$ mobilities · $q$ electron charge · $c$ speed of light · $n$ index of silicon · both scale as $\lambda^2$</div>
+</div>
+<p class="lead">Drude gives the scaling. Design uses fits to measured absorption, because silicon's valence band makes holes deviate from the simple model.</p>
+
+<p>The fits keep the structure of the Drude result: an electron term plus a hole term, with coefficients taken from measurement. The one change of form is in the index, where the hole term goes as $(\Delta N_h)^{0.8}$ and not linearly.</p>
+
+<div class="eq key" data-label="Soref–Bennett at 1550 nm" data-src="Chrostowski &amp; Hochberg (2015) Eqs. (6.1)–(6.2), after Soref &amp; Bennett (1987)" data-cite="1,3">
+$$ \begin{aligned}
+\Delta n &= -\left[\,8.8\e{-22}\,\Delta N_e + 8.5\e{-18}\,(\Delta N_h)^{0.8}\right] \\[4pt]
+\Delta\alpha &= 8.5\e{-18}\,\Delta N_e + 6.0\e{-18}\,\Delta N_h \;\;[\mathrm{cm^{-1}}]
+\end{aligned} $$
+<div class="where">$\Delta N_e$, $\Delta N_h$ in $\mathrm{cm^{-3}}$ · the hole exponent 0.8 is sub-linear, so holes are relatively stronger at low density</div>
+</div>
+<p>At 1310 nm the fits have the same form with smaller coefficients.</p>
+
+<div class="eq" data-label="Soref–Bennett at 1310 nm" data-src="Chrostowski &amp; Hochberg (2015) Eqs. (6.1)–(6.2)" data-cite="1">
+$$ \begin{aligned}
+\Delta n &= -\left[\,6.2\e{-22}\,\Delta N_e + 6.0\e{-18}\,(\Delta N_h)^{0.8}\right] \\[4pt]
+\Delta\alpha &= 6.0\e{-18}\,\Delta N_e + 4.0\e{-18}\,\Delta N_h \;\;[\mathrm{cm^{-1}}]
+\end{aligned} $$
+<div class="where">Smaller than at 1550 nm, as $\lambda^2$ predicts: $(1310/1550)^2 = 0.71$. A 2011 re-fit (Nedeljkovic <a class="cite" href="#src-4">[4]</a>, Soref &amp; Mashanovich <a class="cite" href="#src-3">[3]</a>; Chrostowski Eqs. 6.3–6.4 <a class="cite" href="#src-1">[1]</a>) changes the coefficients somewhat; the 1987 values remain the common reference.</div>
+</div>
+
+<p>In the demo, compare the two carriers at one density. The hole curve lies above the electron curve for index change over most of the range, and below it for absorption at every density.</p>
+
+<div class="demo" id="demo-soref"></div>
+<script>
+Course.demo('#demo-soref', {
+  title: 'Soref–Bennett explorer — index change and absorption versus carrier density',
+  plots: 2,
+  controls: [
+    { key: 'N', label: 'Carrier density change ΔN', min: 1e16, max: 1e20, value: 5e17, log: true, fmt: function (v) { return Course.fmt(v, 2); }, unit: 'cm⁻³' },
+    { key: 'band', type: 'select', label: 'Wavelength', options: [['1550', '1550 nm (C-band)'], ['1310', '1310 nm (O-band)']], value: '1550' }
+  ],
+  render: function (v, ui) {
+    var M = Course.math;
+    var c = v.band === '1550' ? { ne: 8.8e-22, nh: 8.5e-18, ae: 8.5e-18, ah: 6.0e-18, lam: 1.55e-4 } : { ne: 6.2e-22, nh: 6.0e-18, ae: 6.0e-18, ah: 4.0e-18, lam: 1.31e-4 };
+    var dne = function (N) { return c.ne * N; }, dnh = function (N) { return c.nh * Math.pow(N, 0.8); };
+    var dae = function (N) { return 4.343 * c.ae * N; }, dah = function (N) { return 4.343 * c.ah * N; };
+    var Ns = M.logspace(1e16, 1e20, 80), N = v.N;
+    var P0 = ui.plot(0, {
+      title: 'Index change  −Δn',
+      x: { label: 'Carrier density (cm⁻³)', log: true, min: 1e16, max: 1e20, short: 'ΔN' }, y: { label: '−Δn', log: true, min: 1e-6, max: 1e-1 },
+      series: [{ name: 'Electrons', color: 1, pts: Ns.map(function (n) { return [n, dne(n)]; }) }, { name: 'Holes', color: 2, pts: Ns.map(function (n) { return [n, dnh(n)]; }) }],
+      marks: [{ v: N }]
+    });
+    /* upper line: label above-left; lower line: label below-right (both lines rise to the right, so these sides are clear) */
+    var up = [[-9, -8, 'end'], [-9, -24, 'end'], [9, -8, 'start']], dn = [[9, 17, 'start'], [9, 30, 'start'], [-9, 30, 'end']];
+    var sci = function (x) { var p = x.toExponential(2).split('e'), e = +p[1]; return (e >= -2 && e <= 2) ? String(+x.toPrecision(3)) : String(+p[0]) + '×10' + String(e).replace(/[-0-9]/g, function (ch) { return '⁻⁰¹²³⁴⁵⁶⁷⁸⁹'.charAt('-0123456789'.indexOf(ch)); }); };
+    PL(P0, [{ at: [N, dnh(N)], color: 2, text: 'holes ' + sci(dnh(N)) + ' (' + (dnh(N) / dne(N)).toFixed(1) + '×)', cand: up },
+      { at: [N, dne(N)], color: 1, text: 'electrons ' + sci(dne(N)), cand: dn }]);
+    var P1 = ui.plot(1, {
+      title: 'Added absorption  Δα',
+      x: { label: 'Carrier density (cm⁻³)', log: true, min: 1e16, max: 1e20, short: 'ΔN' }, y: { label: 'Δα (dB/cm)', log: true, min: 0.1, max: 1e4 },
+      series: [{ name: 'Electrons', color: 1, pts: Ns.map(function (n) { return [n, dae(n)]; }) }, { name: 'Holes', color: 2, pts: Ns.map(function (n) { return [n, dah(n)]; }) }],
+      marks: [{ v: N }]
+    });
+    PL(P1, [{ at: [N, dae(N)], color: 1, text: 'electrons ' + dae(N).toFixed(dae(N) < 10 ? 2 : 1) + ' dB/cm', cand: up },
+      { at: [N, dah(N)], color: 2, text: 'holes ' + dah(N).toFixed(dah(N) < 10 ? 2 : 1) + ' dB/cm', cand: dn }]);
+    var lpe = dae(N) * c.lam / (2 * dne(N)), lph = dah(N) * c.lam / (2 * dnh(N));
+    ui.readout([['Loss per π of phase: electrons / holes', lpe.toFixed(2) + ' / ' + lph.toFixed(2) + ' dB']]);
+    ui.note('Model: the two Soref–Bennett fits exactly as printed above; "loss per π" = Δα·λ/(2Δn), the absorption carried by exactly the carriers that produce a π phase shift. For electrons it does not depend on density; for holes it rises slowly (∝ N^{0.2}). Holes absorb less at every density and give the larger index change below about 8×10¹⁹ cm⁻³.');
+  }
+});
+</script>
+
+<div class="ex" data-title="5 × 10¹⁷ cm⁻³ at 1550 nm">
+<p>Soref–Bennett at 1550 nm (D1.6), one carrier at a time; dB from $\alpha\,[\mathrm{dB/cm}] = 4.343\,\alpha\,[\mathrm{cm^{-1}}]$:</p>
+$$ \begin{aligned} |\Delta n|_e &= 8.8\e{-22}\,\Delta N_e = 8.8\e{-22}\times 5\e{17} = 4.4\e{-4} \\ |\Delta n|_h &= 8.5\e{-18}\,(\Delta N_h)^{0.8} = 8.5\e{-18}\times(5\e{17})^{0.8} = 1.23\e{-3} \end{aligned} $$
+$$ \Delta\alpha_e = 8.5\e{-18}\,\Delta N_e = 4.25\un{cm^{-1}} = 18.5\un{dB/cm}, \qquad \Delta\alpha_h = 6.0\e{-18}\,\Delta N_h = 3.0\un{cm^{-1}} = 13.0\un{dB/cm} $$
+<p>Holes give 2.8 times the index change for 0.7 times the absorption. The Drude index term (D1.5) for one carrier, $\Delta n = -q^2\lambda^2\Delta N/(8\pi^2c^2\varepsilon_0 n\,m^*)$, with $n = 3.48$, $\Delta N = 5\e{17}\un{cm^{-3}}$, and $m^*_{ce} = 0.26\,m_0$ or $m^*_{ch} = 0.39\,m_0$, gives $-6.0\e{-4}$ (electrons) and $-4.0\e{-4}$ (holes): right order of magnitude, wrong ranking — hence the empirical fit.</p>
+</div>
+
+<p>Index change and absorption come from the same carriers, so the two can be combined into one number: the absorption collected over exactly the length that gives a π shift. Multiply $\Delta\alpha$ by $L_\pi = \lambda/(2\,|\Delta n|)$ from the first section. The last form follows from $\alpha = 4\pi\kappa/\lambda$.</p>
+
+<div class="eq" data-label="Material figure of merit: loss per π" data-src="Derived from the Soref–Bennett fits and α = 4πκ/λ" data-cite="3">
+$$ \begin{gathered}
+\mathrm{Loss}_\pi = \Delta\alpha\,L_\pi = \frac{\Delta\alpha\,\lambda}{2\,|\Delta n|} = \frac{2\pi}{|\Delta n/\Delta\kappa|} \;\;[\times 4.343 \to \mathrm{dB}] \\[4pt]
+\text{electrons: } 3.25\un{dB}, \qquad \text{holes: } 0.82\un{dB} \qquad (5\e{17}\un{cm^{-3}},\; 1550\un{nm})
+\end{gathered} $$
+<div class="where">$\mathrm{Loss}_\pi$ absorption added by the carriers that give a π shift · $\Delta n/\Delta\kappa$ index change per extinction change (8.4 for electrons, 33 for holes here) · a Pockels material has $\Delta\kappa = 0$</div>
+</div>
+
+<p>For electrons the density cancels, because $\Delta n$ and $\Delta\alpha$ are both linear in $\Delta N_e$. At this density holes cost about a quarter of the loss that electrons do for the same phase shift.</p>
+
+<div class="trap"><p><b>Real modulators lose far more than "loss per π".</b> That figure counts only the carriers you move; a depletion modulator moves a thin sliver and leaves the rest in the mode, absorbing at every bias (<a data-ch-link="D2"></a>). <b>Second trap:</b> 1550 nm coefficients in an O-band design overstate the effect by about 40 %.</p></div>
+
+</section>
+
+<section class="sec" id="kk">
+<h2>Index and absorption are one function</h2>
+<p class="lead">Causality ties them together: change the absorption spectrum anywhere and the index changes everywhere.</p>
+
+<p>The relation below gives the index change at one frequency $\omega$ from the absorption change at every other frequency $\omega'$. The denominator $\omega'^2 - \omega^2$ sets the sign and the weight of each contribution: positive for $\omega' \gt \omega$, negative for $\omega' \lt \omega$, and largest in effect when $\omega'$ is close to $\omega$.</p>
+
+<div class="eq" data-label="Kramers–Kronig relation for changes" data-src="Standard dispersion relation; applied to silicon in Soref &amp; Bennett (1987)" data-cite="3">
+$$ \Delta n(\omega) = \frac{c}{\pi}\;\mathcal{P}\!\!\int_0^\infty \frac{\Delta\alpha(\omega')}{\omega'^2 - \omega^2}\,\dd\omega' $$
+<div class="where">$\omega$ angular frequency · $\mathcal{P}$ principal value · $\Delta\alpha(\omega')$ absorption change at $\omega'$ · absorption added at <i>higher</i> frequency raises the index at $\omega$; added at <i>lower</i> frequency (free carriers, far infrared) lowers it</div>
+</div>
+
+<p>So a band-edge shift (absorption added above $\omega$) raises the index, and free carriers (absorption added far below it) lower it. There is no free lunch: a large $\Delta n$ always comes with a $\Delta\alpha$ at some wavelength.</p>
+
+<p>The demo applies the relation to an absorption edge that a field shifts to lower energy. Look at where each curve peaks: $\Delta\alpha$ at the edge, and $\Delta n$ just on its long-wavelength side.</p>
+
+<div class="demo" id="demo-kk"></div>
+<script>
+Course.demo('#demo-kk', {
+  title: 'Shift an absorption edge and watch the index follow (Kramers–Kronig)',
+  plots: 2,
+  controls: [
+    { key: 'd', label: 'Band-edge shift from the field', min: 2, max: 30, step: 1, value: 10, unit: 'meV' },
+    { key: 'lam', label: 'Operating wavelength', min: 1500, max: 1650, step: 2, value: 1580, unit: 'nm' }
+  ],
+  render: function (v, ui) {
+    var hc = 1.97327e-5, Eg = 0.80, A = 8e3, G = 0.010, dl = v.d / 1000;      // eV·cm, eV, cm^-1 eV^-1/2, eV
+    var al = function (E, eg) { return A * Math.sqrt(0.5 * ((E - eg) + Math.sqrt((E - eg) * (E - eg) + G * G))); };
+    var E0 = 0.4, E1 = 2.0, Mn = 3200, h = (E1 - E0) / Mn, da = [];
+    for (var j = 0; j < Mn; j++) { var Ep = E0 + (j + 0.5) * h; da.push(al(Ep, Eg - dl) - al(Ep, Eg)); }
+    var dnAt = function (E) { var Eq = E0 + Math.round((E - E0) / h) * h, s = 0; for (var j = 0; j < Mn; j++) { var Ep = E0 + (j + 0.5) * h; s += da[j] / (Ep * Ep - Eq * Eq) * h; } return hc / Math.PI * s; };
+    var pa = [], pn = [], p0 = [];
+    for (var l = 1400; l <= 1700; l += 3) { var E = 1239.84 / l; pa.push([l, al(E, Eg - dl) - al(E, Eg)]); pn.push([l, dnAt(E)]); p0.push([l, al(E, Eg)]); }
+    var Eo = 1239.84 / v.lam, a0 = al(Eo, Eg), dA = al(Eo, Eg - dl) - a0, dN = dnAt(Eo);
+    var P0 = ui.plot(0, { title: 'Absorption', x: { label: 'Wavelength (nm)', short: 'λ (nm)' }, y: { label: 'Absorption (cm⁻¹)', min: 0 },
+      series: [{ name: 'No field', color: 'var(--ink-3)', pts: p0, dash: true }, { name: 'Change Δα with field', color: 8, pts: pa }], marks: [{ v: v.lam, label: 'operating λ' }, { v: 1239.84 / Eg }, { text: 'band edge', at: [1239.84 / Eg - 3, 0.80 * p0[0][1]], anchor: 'end' }] });
+    /* at the operating wavelength: the loss with no field, the change Δα and the extinction it gives over 50 µm; Δn and Δn/Δκ */
+    var rt = v.lam > 1600 ? 'end' : 'start', sx = rt === 'end' ? -9 : 9;
+    PL(P0, [{ at: [v.lam, dA], color: 8, text: 'Δα = ' + dA.toFixed(0) + ' cm⁻¹', cand: [[sx, -3, rt], [sx, -8, rt], [sx, 17, rt]] },
+      { at: [v.lam, a0], color: 'var(--ink-2)', text: 'no field: α = ' + a0.toFixed(0) + ' cm⁻¹', cand: [[sx, -14, rt], [sx, -8, rt], [sx, -24, rt]] }]);
+    var P1 = ui.plot(1, { title: 'Index change', x: { label: 'Wavelength (nm)', short: 'λ (nm)' }, y: { label: 'Δn' },
+      series: [{ name: 'Δn', color: 7, pts: pn }], marks: [{ v: v.lam }, { h: 0 }] });
+    ui.readout([['Extinction per 50 µm from Δα', (4.343 * dA * 50e-4).toFixed(1) + ' dB']]);
+    PL(P1, [{ at: [v.lam, dN], color: 7, text: 'Δn = ' + Course.fmt(dN, 2) + ', Δn/Δκ = ' + (4 * Math.PI * dN / (v.lam * 1e-7 * dA)).toFixed(1), cand: [[sx, 17, rt], [sx, -8, rt]] }]);
+    ui.note('Illustrative model: a square-root absorption edge at 0.80 eV (1550 nm) with 10 meV smoothing, rigidly shifted to lower energy by the field; Δn from a numerical Kramers–Kronig integral over 0.4–2.0 eV. Magnitudes are representative of a direct-gap edge, not a fit to a specific material. Read the shapes: Δα is largest at the edge, Δn peaks just on the long-wavelength side — an electro-absorption modulator is always also a phase modulator (chirp).');
+  }
+});
+</script>
+</section>
+
+<section class="sec" id="carriers">
+<h2>Three ways to move carriers</h2>
+<p class="lead">The carrier density inside the optical mode must change with voltage. A junction can inject carriers (p–intrinsic–n, PIN), deplete them (pn), or pile them up against an oxide (metal–oxide–semiconductor, MOS).</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 364" role="img" aria-label="Three silicon waveguide cross-sections. Injection: a PIN diode under forward bias floods the intrinsic rib with electrons and holes. Depletion: a reverse-biased pn junction in the rib widens its depletion region and removes a thin sliver of carriers. Accumulation: a thin gate oxide between two silicon layers collects charge on both sides.">
+  <text x="120" y="22" class="mid t">Injection</text><text x="120" y="40" class="mid s">PIN diode, forward bias</text>
+  <text x="360" y="22" class="mid t">Depletion</text><text x="360" y="40" class="mid s">pn junction, reverse bias</text>
+  <text x="600" y="22" class="mid t">Accumulation</text><text x="600" y="40" class="mid s">MOS capacitor (SISCAP)</text>
+
+  <!-- A: PIN, forward bias -->
+  <rect class="m-ox" x="10" y="52" width="220" height="132"/>
+  <rect class="m-pp" x="20" y="140" width="44" height="16"/><rect class="m-i" x="64" y="140" width="112" height="16"/><rect class="m-nn" x="176" y="140" width="44" height="16"/>
+  <rect class="m-i" x="90" y="100" width="60" height="40"/>
+  <rect class="m-metal" x="30" y="92" width="24" height="48"/><rect class="m-metal" x="186" y="92" width="24" height="48"/>
+  <ellipse class="glow" cx="120" cy="128" rx="38" ry="24"/>
+  <line class="elec" x1="66" y1="148" x2="98" y2="148" marker-end="url(#arr-elec)"/>
+  <line class="elec" x1="174" y1="148" x2="142" y2="148" marker-end="url(#arr-elec)"/>
+  <text x="42" y="82" class="mid t elec">+</text><text x="198" y="82" class="mid t elec">−</text>
+  <text x="78" y="174" class="mid s elec">holes</text><text x="162" y="174" class="mid s elec">electrons</text>
+  <text x="120" y="204" class="mid s">core floods with electrons and holes</text>
+  <text x="120" y="222" class="mid s">strong · no loss at 0 V</text>
+  <text x="120" y="240" class="mid s">slow: recombination lifetime, ~ns</text>
+
+  <!-- B: pn, reverse bias -->
+  <rect class="m-ox" x="250" y="52" width="220" height="132"/>
+  <rect class="m-pp" x="260" y="140" width="34" height="16"/><rect class="m-p" x="294" y="140" width="58" height="16"/><rect class="m-n" x="368" y="140" width="58" height="16"/><rect class="m-nn" x="426" y="140" width="34" height="16"/>
+  <rect class="m-p" x="330" y="100" width="22" height="40"/><rect class="m-i" x="352" y="100" width="16" height="56"/><rect class="m-n" x="368" y="100" width="22" height="40"/>
+  <rect class="m-metal" x="265" y="92" width="24" height="48"/><rect class="m-metal" x="431" y="92" width="24" height="48"/>
+  <ellipse class="glow" cx="360" cy="128" rx="38" ry="24"/>
+  <line class="elec" x1="352" y1="90" x2="326" y2="90" marker-end="url(#arr-elec)"/>
+  <line class="elec" x1="368" y1="90" x2="394" y2="90" marker-end="url(#arr-elec)"/>
+  <text x="277" y="82" class="mid t elec">−</text><text x="443" y="82" class="mid t elec">+</text>
+  <text x="360" y="76" class="mid s elec">depletion widens</text>
+  <text x="360" y="174" class="mid s elec">depleted strip: no carriers</text>
+  <text x="360" y="204" class="mid s">a thin sliver of the mode is emptied</text>
+  <text x="360" y="222" class="mid s">weak · lossy at every bias</text>
+  <text x="360" y="240" class="mid s">fast: majority carriers, ps</text>
+
+  <!-- C: MOS capacitor: n-Si below, p-Si above, thin oxide between -->
+  <rect class="m-ox" x="490" y="52" width="220" height="132"/>
+  <rect class="m-nn" x="500" y="131" width="34" height="22"/><rect class="m-n" x="534" y="131" width="106" height="22"/>
+  <rect class="m-p" x="560" y="105" width="106" height="22"/><rect class="m-pp" x="666" y="105" width="34" height="22"/>
+  <rect class="m-metal" x="505" y="92" width="24" height="39"/><rect class="m-metal" x="671" y="80" width="24" height="25"/>
+  <line class="elec thick" x1="562" y1="126" x2="638" y2="126"/><line class="elec thick" x1="562" y1="132" x2="638" y2="132"/>
+  <ellipse class="glow" cx="600" cy="129" rx="38" ry="24"/>
+  <line class="dim" x1="578" y1="84" x2="578" y2="122" marker-end="url(#arr-mute)"/>
+  <text x="517" y="82" class="mid t elec">−</text><text x="683" y="72" class="mid t elec">+</text>
+  <text x="590" y="76" class="mid s">gate oxide, a few nm</text>
+  <text x="600" y="174" class="mid s elec">charge sheets at the oxide</text>
+  <text x="600" y="204" class="mid s">both sides of the oxide charge up</text>
+  <text x="600" y="222" class="mid s">efficient · no DC current</text>
+  <text x="600" y="240" class="mid s">large capacitance per length</text>
+  <!-- legends, one per panel -->
+  <line class="mute thin" x1="10" y1="254" x2="230" y2="254"/><line class="mute thin" x1="250" y1="254" x2="470" y2="254"/><line class="mute thin" x1="490" y1="254" x2="710" y2="254"/>
+  <rect class="m-pp" x="14" y="265" width="14" height="10"/><text x="35" y="273" class="s">P++ contact</text><rect class="m-nn" x="124" y="265" width="14" height="10"/><text x="145" y="273" class="s">N++ contact</text>
+  <rect class="m-i" x="14" y="285" width="14" height="10"/><text x="35" y="293" class="s">intrinsic Si</text><rect class="m-ox" x="124" y="285" width="14" height="10"/><text x="145" y="293" class="s">SiO₂</text>
+  <rect class="m-metal" x="14" y="305" width="14" height="10"/><text x="35" y="313" class="s">metal contact</text><ellipse class="glow" cx="131" cy="310" rx="8" ry="5"/><text x="145" y="313" class="s">optical mode</text>
+  <line class="elec" x1="14" y1="330" x2="30" y2="330"/><text x="35" y="333" class="s">carrier motion, bias sign</text>
+  <rect class="m-p" x="254" y="265" width="14" height="10"/><text x="275" y="273" class="s">P</text><rect class="m-n" x="364" y="265" width="14" height="10"/><text x="385" y="273" class="s">N</text>
+  <rect class="m-pp" x="254" y="285" width="14" height="10"/><text x="275" y="293" class="s">P++ contact</text><rect class="m-nn" x="364" y="285" width="14" height="10"/><text x="385" y="293" class="s">N++ contact</text>
+  <rect class="m-i" x="254" y="305" width="14" height="10"/><text x="275" y="313" class="s">depleted Si</text><rect class="m-ox" x="364" y="305" width="14" height="10"/><text x="385" y="313" class="s">SiO₂</text>
+  <rect class="m-metal" x="254" y="325" width="14" height="10"/><text x="275" y="333" class="s">metal contact</text><ellipse class="glow" cx="371" cy="330" rx="8" ry="5"/><text x="385" y="333" class="s">optical mode</text>
+  <line class="elec" x1="254" y1="350" x2="270" y2="350"/><text x="275" y="353" class="s">carrier motion, bias sign</text>
+  <rect class="m-p" x="494" y="265" width="14" height="10"/><text x="515" y="273" class="s">P</text><rect class="m-n" x="604" y="265" width="14" height="10"/><text x="625" y="273" class="s">N</text>
+  <rect class="m-pp" x="494" y="285" width="14" height="10"/><text x="515" y="293" class="s">P++ contact</text><rect class="m-nn" x="604" y="285" width="14" height="10"/><text x="625" y="293" class="s">N++ contact</text>
+  <rect class="m-ox" x="494" y="305" width="14" height="10"/><text x="515" y="313" class="s">SiO₂</text><rect class="m-metal" x="604" y="305" width="14" height="10"/><text x="625" y="313" class="s">metal contact</text>
+  <ellipse class="glow" cx="501" cy="330" rx="8" ry="5"/><text x="515" y="333" class="s">optical mode</text><line class="elec" x1="604" y1="330" x2="620" y2="330"/><text x="625" y="333" class="s">charge, bias sign</text>
+</svg>
+<figcaption><b>Drawn:</b> three silicon rib-waveguide cross-sections: injection (PIN diode, forward bias), depletion (pn junction, reverse bias) and accumulation (MOS capacitor, SISCAP); the glow is the optical mode, arrows show carrier motion and bias sign, and the notes below each give strength, loss and speed. Speed follows from what has to move: stored minority charge (slow), the edge of a depletion region (fast), or the charge on a capacitor (RC-limited). SISCAP = silicon–insulator–silicon capacitor.</figcaption>
+</figure>
+
+<p>For injection the density follows from a balance. The current supplies carriers, and each one lasts a time $\tau_n$ before it recombines, so the stored charge is $I\,\tau_n$. Dividing by $q$ and by the volume gives the density. The same lifetime sets how fast the density can follow the drive.</p>
+
+<div class="eq" data-label="Injected carrier density and its speed limit" data-src="Chrostowski &amp; Hochberg (2015) Eq. (6.22); bandwidth from the single-pole lifetime response" data-cite="1">
+$$ N = \frac{I\,\tau_n}{q\,V_{\mathrm{vol}}}, \qquad f_{3\mathrm{dB}} \approx \frac{1}{2\pi\tau_n} $$
+<div class="where">$N$ injected carrier density · $I$ forward current · $\tau_n$ recombination lifetime (≈ 1 ns in a silicon rib) · $V_{\mathrm{vol}}$ volume of the intrinsic region · $f_{3\mathrm{dB}}$ modulation bandwidth: stored charge must recombine before the index recovers</div>
+</div>
+
+<p>A longer lifetime gives more carriers for the same current and a lower bandwidth, so strength and speed pull against each other in an injection device. Depletion and accumulation store no minority charge; the table shows that resistance and capacitance limit them instead ($R_sC_j$: series resistance times junction capacitance).</p>
+<p>The table quotes strength as $V_\pi L$, the voltage that gives a π shift times the phase-shifter length (smaller is stronger). From (D1.1), with $\Delta\neff = (\dd\neff/\dd V)\,V$: $V_\pi L = \lambda/(2\,\dd\neff/\dd V)$; for the typical depletion slope $3\e{-5}$ per volt, $V_\pi L = 1.55\e{-4}\un{cm}/(2 \times 3\e{-5}) = 2.6\un{V\cdot cm}$.</p>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th></th><th>Injection</th><th>Depletion</th><th>Accumulation</th></tr></thead>
+<tbody>
+<tr><td>Bias</td><td>forward, ≈ 1 V, mA</td><td>reverse, 0–5 V, no DC current</td><td>across the oxide, ≈ 1 V</td></tr>
+<tr><td>What changes</td><td>electron–hole plasma in the core</td><td>width of the depletion region</td><td>sheet charge at the oxide</td></tr>
+<tr><td>Speed limit</td><td>lifetime: ~0.1–1 GHz</td><td>$R_sC_j$: tens of GHz</td><td>$RC$: tens of GHz</td></tr>
+<tr><td>Strength</td><td>π in a few mm at a few mA</td><td>$V_\pi L \approx$ 1–3 V·cm</td><td>$V_\pi L \approx$ 0.2–0.3 V·cm reported</td></tr>
+<tr><td>Loss</td><td>none unbiased; rises with current</td><td>5–20 dB/cm, always</td><td>poly-silicon and doping loss</td></tr>
+<tr><td>Used for</td><td>variable attenuators, slow phase tuning</td><td>nearly all high-speed silicon modulators</td><td>short, low-voltage Mach–Zehnder modulators (MZMs)</td></tr>
+<tr><td>Reference device</td><td>π at 5 mA in 3 mm (Chrostowski &amp; Hochberg §6.5.1 <a class="cite" href="#src-1">[1]</a>); ~90 MHz measured response (§6.4)</td><td>$V_\pi L$ = 1.6 V·cm, calculated (Chrostowski &amp; Hochberg §6.2.2 <a class="cite" href="#src-1">[1]</a>)</td><td>Webster et al. <a class="cite" href="#src-7">[7]</a> (Cisco, 2014); the 0.2–0.3 V·cm figure is quoted second-hand, not checked against the paper</td></tr>
+</tbody></table></div>
+</section>
+
+<section class="sec" id="thermal">
+<h2>Thermo-optic effect</h2>
+<p class="lead">Silicon's index rises with temperature: a small heater gives a large, loss-free phase shift — slowly.</p>
+
+<p>This is the phase relation of the first section with the index change written as $\Delta n = (\dd n/\dd T)\,\Delta T$.</p>
+
+<div class="eq key" data-label="Thermo-optic phase shift" data-src="Chrostowski &amp; Hochberg (2015) §3.1.1 (coefficient) and §6.5.2" data-cite="1">
+$$ \Delta\phi = \frac{2\pi}{\lambda}\,\frac{\dd n}{\dd T}\,\Delta T\,L, \qquad \frac{\dd n}{\dd T}\bigg|_{\mathrm{Si}} = 1.87\e{-4}\un{K^{-1}} $$
+<div class="where">$\dd n/\dd T$ thermo-optic coefficient · $\Delta T$ temperature rise of the core · $L$ heated length · response time set by heat flow through the oxide: µs to ms</div>
+</div>
+
+<p>The phase depends on the product $\Delta T\,L$, so a shorter heater needs a proportionally larger temperature rise. The example sets $\Delta\phi = \pi$ and solves for $\Delta T$.</p>
+
+<div class="ex" data-title="Temperature rise for π in a 100-micron heater">
+<p>Thermo-optic phase shift (D1.11) with $\Delta\phi = \pi$, solved for $\Delta T$:</p>
+$$ \Delta T_\pi = \frac{\lambda}{2\,L\,(\dd n/\dd T)} = \frac{1.55\e{-6}}{2 \times 100\e{-6} \times 1.87\e{-4}} = 41\un{K} $$
+<p>The same 41 K gives $\Delta n = (\dd n/\dd T)\,\Delta T = 7.7\e{-3}$, about 250 times what one volt does in a depletion junction. Heaters set bias points and tune resonances; they never carry data (<a data-ch-link="D6"></a>).</p>
+</div>
+</section>
+
+<section class="sec" id="ea">
+<h2>Electro-absorption: Franz–Keldysh and QCSE</h2>
+<p class="lead">Just below the band gap a semiconductor is nearly transparent. A strong field lets photons with slightly too little energy be absorbed: the absorption edge moves to longer wavelength.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 340" role="img" aria-label="Three band diagrams. With no field the bands are flat and a photon with less energy than the gap is not absorbed. In the Franz–Keldysh effect a field tilts the bands, electron and hole wavefunctions leak into the gap, and the photon is absorbed with the help of tunnelling. In the quantum-confined Stark effect a field tilts a quantum well, lowers the transition energy and pulls the electron and hole apart.">
+  <line class="dim" x1="240" y1="14" x2="240" y2="330"/><line class="dim" x1="480" y1="14" x2="480" y2="330"/>
+  <text x="120" y="24" class="mid t">No field</text>
+  <text x="360" y="24" class="mid t">Franz–Keldysh (bulk)</text>
+  <text x="600" y="24" class="mid t">QCSE (quantum well)</text>
+
+  <!-- no field: flat bands, photon falls short -->
+  <line class="thick" x1="30" y1="80" x2="196" y2="80"/><line class="thick" x1="30" y1="170" x2="196" y2="170"/>
+  <text x="202" y="84" class="s">E<tspan dy="3" font-size="9">c</tspan></text><text x="202" y="174" class="s">E<tspan dy="3" font-size="9">v</tspan></text>
+  <line class="opt" x1="80" y1="170" x2="80" y2="112" marker-end="url(#arr-opt)"/>
+  <text x="90" y="144" class="s opt">ħω &lt; E<tspan dy="3" font-size="9">g</tspan></text>
+  <line class="dim" x1="160" y1="84" x2="160" y2="166" marker-start="url(#arr-mute)" marker-end="url(#arr-mute)"/><text x="167" y="129" class="s">E<tspan dy="3" font-size="9">g</tspan></text>
+  <text x="120" y="236" class="mid s">photon falls short of the gap</text>
+  <text x="120" y="258" class="mid s">transparent</text>
+
+  <!-- Franz–Keldysh: tilted bands, photon + horizontal tunnelling -->
+  <line class="thick" x1="262" y1="56" x2="458" y2="116"/><line class="thick" x1="262" y1="146" x2="458" y2="206"/>
+  <line class="opt" x1="310" y1="161" x2="310" y2="102" marker-end="url(#arr-opt)"/>
+  <line class="ctrl dash" x1="310" y1="96" x2="392" y2="96"/>
+  <circle class="ctrl" cx="393" cy="96" r="3"/>
+  <text x="302" y="134" class="s opt end">ħω</text>
+  <text x="320" y="113" class="s ctrl">tunnelling</text>
+  <line class="elec" x1="318" y1="232" x2="262" y2="232" marker-end="url(#arr-elec)"/><text x="326" y="236" class="s elec">field E ≈ 2–3 × 10⁵ V/cm</text>
+  <text x="360" y="258" class="mid s">edge shifts ~10 meV → absorbs</text>
+
+  <!-- QCSE: tilted well, electron to the low corner, hole to the opposite corner -->
+  <path class="thick" d="M500 66 L548 76 L548 104 L652 125 L652 97 L700 107"/>
+  <path class="thick" d="M500 166 L548 176 L548 152 L652 173 L652 197 L700 207"/>
+  <line class="ctrl thin" x1="560" y1="106" x2="652" y2="106"/>
+  <path class="ctrl" d="M560 106 C600 106 612 84 628 84 C640 84 646 98 652 106"/>
+  <line class="ctrl thin" x1="548" y1="170" x2="636" y2="170"/>
+  <path class="ctrl" d="M548 170 C554 180 560 192 572 192 C590 192 602 170 636 170"/>
+  <line class="opt" x1="600" y1="170" x2="600" y2="113" marker-end="url(#arr-opt)"/>
+  <text x="606" y="52" class="mid s ctrl">electron pulled to the right</text>
+  <text x="590" y="226" class="mid s ctrl">hole pulled to the left</text>
+  <text x="600" y="258" class="mid s">transition energy drops; sharper edge</text>
+  <!-- legends, one per panel -->
+  <line class="mute thin" x1="20" y1="272" x2="220" y2="272"/><line class="mute thin" x1="260" y1="272" x2="460" y2="272"/><line class="mute thin" x1="500" y1="272" x2="700" y2="272"/>
+  <line class="opt" x1="24" y1="290" x2="40" y2="290"/><text x="45" y="293" class="s">photon ħω</text>
+  <line class="opt" x1="264" y1="290" x2="280" y2="290"/><text x="285" y="293" class="s">photon ħω</text>
+  <line class="ctrl dash" x1="264" y1="310" x2="280" y2="310"/><text x="285" y="313" class="s">tunnelling</text>
+  <line class="elec" x1="264" y1="330" x2="280" y2="330"/><text x="285" y="333" class="s">applied field</text>
+  <line class="opt" x1="504" y1="290" x2="520" y2="290"/><text x="525" y="293" class="s">photon ħω</text>
+  <line class="ctrl" x1="504" y1="310" x2="520" y2="310"/><text x="525" y="313" class="s">electron / hole wavefunctions</text>
+</svg>
+<figcaption><b>Drawn:</b> band diagrams ($E_c$, $E_v$ against position) in three panels: no field, Franz–Keldysh effect (bulk, bands tilted by the field) and quantum-confined Stark effect (tilted quantum well); the arrow is the photon $\hbar\omega$, the curves are the electron and hole wavefunctions. Franz–Keldysh in bulk material (germanium–silicon, GeSi, on silicon) and the quantum-confined Stark effect (QCSE) in quantum wells (III-V, Ge/SiGe). Both move the absorption edge by about 10 meV for fields of a few $10^5$ V/cm — roughly 10–20 nm of wavelength.</figcaption>
+</figure>
+
+<p>Two estimates follow from the figure. The edge shift is the energy the field gives a carrier over the tunnelling distance $x_t$, which is $q\,E\,x_t$. The length comes from requiring the on/off power ratio $e^{\Gamma\,\Delta\alpha\,L}$ to equal ER and solving for $L$.</p>
+
+<div class="eq" data-label="Franz–Keldysh edge shift and modulator length" data-src="Coldren, Corzine &amp; Mašanović §8.2.4, around Eq. (8.10)" data-cite="2">
+$$ \Delta E_{\mathrm{edge}} \approx q\,E\,x_t \sim 10\un{meV}, \qquad L_m = \frac{\ln(\mathrm{ER})}{\Gamma\,\Delta\alpha} $$
+<div class="where">$\Delta E_{\mathrm{edge}}$ shift of the absorption edge · $E$ applied field · $x_t$ effective tunnelling distance (≈ 0.4 nm for 10 meV at $2.5\e{5}$ V/cm) · $L_m$ modulator length · ER required on/off power ratio · $\Gamma$ mode confinement in the absorbing layer · $\Delta\alpha$ absorption change: a few hundred cm⁻¹ gives a device tens to hundreds of µm long</div>
+</div>
+
+<p>The length is inversely proportional to $\Gamma\,\Delta\alpha$. With $\Delta\alpha$ of a few hundred $\mathrm{cm^{-1}}$, an absorption modulator is far shorter than the millimetre-scale silicon phase shifter of the first section.</p>
+
+<div class="trap"><p><b>An electro-absorption modulator only works near its band edge.</b> The edge is a band gap and moves with temperature, so the usable window is tens of nanometres and drifts thermally. A carrier-depletion or Pockels phase shifter works across the whole band.</p></div>
+</section>
+
+<section class="sec" id="choose">
+<h2>Choosing a mechanism</h2>
+<p class="lead">No effect wins on every axis; each device chapter that follows is built on one row.</p>
+
+<p>Read the table by column. The second column separates the effects that change phase from those that change absorption, and the loss column shows that only the thermo-optic and Pockels rows add none.</p>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Mechanism</th><th>Changes</th><th>Intrinsic speed</th><th>Strength</th><th>Optical loss</th><th>Where it is used</th></tr></thead>
+<tbody>
+<tr><td>Carrier depletion (Si)</td><td>$n$ and $\alpha$</td><td>ps; device limited by $RC$</td><td>$\Delta\neff \sim 3\e{-5}$/V</td><td>5–20 dB/cm</td><td>Si MZMs and ring modulators — <a data-ch-link="D2"></a>, <a data-ch-link="D3"></a>, <a data-ch-link="D5"></a></td></tr>
+<tr><td>Carrier injection (Si)</td><td>$n$ and $\alpha$</td><td>~ns</td><td>$\Delta n \sim 10^{-3}$</td><td>rises with current</td><td>attenuators, slow tuning</td></tr>
+<tr><td>Thermo-optic (Si)</td><td>$n$</td><td>µs–ms</td><td>$1.87\e{-4}$/K</td><td>none</td><td>bias and wavelength tuning — <a data-ch-link="D6"></a></td></tr>
+<tr><td>Pockels (LiNbO₃, BaTiO₃, polymers)</td><td>$n$</td><td>sub-ps</td><td>$\tfrac12 n^3 r E$</td><td>none</td><td>thin-film modulators — <a data-ch-link="D7"></a></td></tr>
+<tr><td>Franz–Keldysh (GeSi)</td><td><span style="white-space:nowrap">$\alpha$ (and $n$)</span></td><td>sub-ps; device limited by $RC$</td><td>$\Delta\alpha$ ~ 10²–10³ cm⁻¹</td><td>a few dB on-state</td><td>compact absorption modulators on Si — <a data-ch-link="D7"></a></td></tr>
+<tr><td>QCSE (III-V quantum wells)</td><td><span style="white-space:nowrap">$\alpha$ (and $n$)</span></td><td>sub-ps; device limited by $RC$</td><td>sharper edge than bulk</td><td>a few dB on-state</td><td>electro-absorption modulated lasers (EMLs): laser + modulator on indium phosphide (InP)</td></tr>
+</tbody></table></div>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 286" role="img" aria-label="The six electro-optic mechanisms on one logarithmic time axis from 0.1 ps to 10 ms: Pockels, Franz–Keldysh and QCSE are sub-picosecond, carrier depletion is picoseconds, carrier injection nanoseconds and thermo-optic microseconds to milliseconds; a dashed line marks 3.2 ps, the time constant of a 50 GHz bandwidth.">
+  <text x="8" y="22" class="m">Mechanism</text><text x="180" y="22" class="m">Changes</text><text x="417" y="22" class="mid m">Intrinsic response time</text><text x="590" y="22" class="m">Optical loss</text>
+  <line class="dim" x1="8" y1="32" x2="712" y2="32"/>
+  <text x="8" y="56">Carrier depletion (Si)</text><text x="180" y="56">n, α</text>
+  <rect class="box" x="290.2" y="45" width="28.2" height="14" rx="2"/>
+  <text x="324" y="56" class="s m">device: RC limit</text>
+  <text x="590" y="56" class="s">5–20 dB/cm</text>
+  <text x="8" y="88">Carrier injection (Si)</text><text x="180" y="88">n, α</text>
+  <rect class="box" x="360.1" y="77" width="28.2" height="14" rx="2"/>
+  <text x="590" y="88" class="s">rises with current</text>
+  <text x="8" y="120">Thermo-optic (Si)</text><text x="180" y="120">n</text>
+  <rect class="box" x="459.4" y="109" width="84.6" height="14" rx="2"/>
+  <text x="590" y="120" class="s">none</text>
+  <text x="8" y="152">Pockels (LiNbO₃, BaTiO₃)</text><text x="180" y="152">n</text>
+  <rect class="box" x="262.0" y="141" width="28.2" height="14" rx="2"/>
+  <text x="590" y="152" class="s">none</text>
+  <text x="8" y="184">Franz–Keldysh (GeSi)</text><text x="180" y="184">α (and n)</text>
+  <rect class="box" x="262.0" y="173" width="28.2" height="14" rx="2"/>
+  <text x="312" y="184" class="s m">device: RC limit</text>
+  <text x="590" y="184" class="s">a few dB on-state</text>
+  <text x="8" y="216">QCSE (III-V wells)</text><text x="180" y="216">α (and n)</text>
+  <rect class="box" x="262.0" y="205" width="28.2" height="14" rx="2"/>
+  <text x="312" y="216" class="s m">device: RC limit</text>
+  <text x="590" y="216" class="s">a few dB on-state</text>
+  <line class="thin" x1="262" y1="232" x2="572.2" y2="232"/>
+  <line class="thin" x1="262.0" y1="232" x2="262.0" y2="236"/>
+  <line class="thin" x1="290.2" y1="232" x2="290.2" y2="236"/>
+  <line class="thin" x1="318.4" y1="232" x2="318.4" y2="236"/>
+  <line class="thin" x1="346.6" y1="232" x2="346.6" y2="236"/>
+  <line class="thin" x1="374.8" y1="232" x2="374.8" y2="236"/>
+  <line class="thin" x1="403.0" y1="232" x2="403.0" y2="236"/>
+  <line class="thin" x1="431.2" y1="232" x2="431.2" y2="236"/>
+  <line class="thin" x1="459.4" y1="232" x2="459.4" y2="236"/>
+  <line class="thin" x1="487.6" y1="232" x2="487.6" y2="236"/>
+  <line class="thin" x1="515.8" y1="232" x2="515.8" y2="236"/>
+  <line class="thin" x1="544.0" y1="232" x2="544.0" y2="236"/>
+  <line class="thin" x1="572.2" y1="232" x2="572.2" y2="236"/>
+  <text x="290.2" y="250" class="mid s">1 ps</text>
+  <text x="374.8" y="250" class="mid s">1 ns</text>
+  <text x="459.4" y="250" class="mid s">1 µs</text>
+  <text x="544.0" y="250" class="mid s">1 ms</text>
+  <line class="ctrl dash" x1="304.4" y1="36" x2="304.4" y2="232"/>
+  <text x="300.4" y="272" class="s ctrl">1/(2π × 50 GHz) = 3.2 ps: the bandwidth a 200 Gb/s lane needs</text>
+</svg>
+<div class="key-row"><span><i class="sw" style="background:var(--surface-2)"></i>intrinsic response time, one decade around the scale in the table</span><span><i class="sw line" style="border-top-color:var(--c-ctrl);border-top-style:dashed"></i>time constant of a 50 GHz bandwidth</span></div>
+<figcaption><b>Drawn:</b> the six rows of the table on one logarithmic time axis (0.1 ps to 10 ms). Each bar spans one decade around the intrinsic speed the table gives (sub-ps: 0.1–1 ps; ps: 1–10 ps; ~ns: 0.3–3 ns; µs–ms: 1 µs–1 ms), so it is an order-of-magnitude illustration, not measured data. The dashed line is $1/(2\pi \times 50\un{GHz}) = 3.2\un{ps}$, the time constant of the 50 GHz modulator bandwidth a 200 Gb/s lane needs (In industry, below): only the field effects (depletion, Pockels, Franz–Keldysh, QCSE) are fast enough, and of those only Pockels adds no loss.</figcaption>
+</figure>
+
+
+
+<div class="industry" data-title="one effect per company">
+<p><span class="co">Marvell</span><span class="co">Cisco</span><span class="co">Broadcom</span><span class="co">Jabil (ex-Intel)</span> ship silicon-photonic transceivers built on free-carrier (plasma-dispersion) modulators made in CMOS-style (complementary metal–oxide–semiconductor) fabs; Marvell showed a 32-channel, 200 Gb/s-per-lane silicon photonics engine at the Optical Fiber Communication conference (OFC) 2024. <span class="co">HyperLight</span> (thin-film lithium niobate) and <span class="co">Lumiphase</span> (barium titanate on silicon) build on the Pockels effect. <span class="co">Kotura</span> (later Mellanox) published germanium-silicon electro-absorption (Franz–Keldysh) modulators on silicon waveguides, with a 3 dB bandwidth of about 40 GHz (Feng et al. <a class="cite" href="#src-8">[8]</a>, 2012).</p>
+<p><b>The shared challenge:</b> 200 Gb/s per lane (PAM4 near 113 GBd) needs about 50 GHz of modulator bandwidth at a drive of 2–3 V; 400 Gb/s per lane (near 226 GBd) needs about 100 GHz. Silicon answers its weak, lossy effect with length (travelling-wave MZMs) or resonance (rings); Pockels materials answer with a lossless effect that is harder to manufacture at scale. A 2026 trade-press article, written by a thin-film lithium niobate foundry, gives the 200G figures (50 GHz, 2–3 V) and the 226 GBd rate for 400G, and reports the 200G short-reach generation served almost entirely by InP EMLs and silicon photonics, with thin-film lithium niobate offering more than 100 GHz at under 1 V but not industrially mature in time for 200G. <span class="asof">As of 2026.</span></p>
+</div>
+</section>
+
+<section class="sec check" id="check">
+<h2>Check yourself</h2>
+<details><summary>Why can unstrained silicon not be a Pockels modulator, in one argument?</summary><p>Silicon's lattice has a centre of inversion, so reversing the field must reverse the polarisation exactly: $P(-E) = -P(E)$. In the polarisation series (D1.3) the term $\chi^{(2)}E^2$ does not change sign with $E$, so $\chi^{(2)} = 0$, and with it the Pockels coefficient $r$ of (D1.4).</p></details>
+<details><summary>At 1550 nm, what index change and absorption do $2\times10^{17}\,\mathrm{cm^{-3}}$ holes produce?</summary><p>Hole terms of Soref–Bennett at 1550 nm (D1.6): $|\Delta n| = 8.5\e{-18}\,(\Delta N_h)^{0.8} = 8.5\e{-18}\times(2\e{17})^{0.8} = 5.9\e{-4}$. $\Delta\alpha = 6.0\e{-18}\,\Delta N_h = 6.0\e{-18}\times 2\e{17} = 1.2\un{cm^{-1}}$, and with $\alpha\,[\mathrm{dB/cm}] = 4.343\,\alpha\,[\mathrm{cm^{-1}}]$, $= 5.2\un{dB/cm}$.</p></details>
+<details><summary>A design removes $5\times10^{17}$ electrons from the whole mode. How long must it be for a π shift, and what would those electrons have absorbed over that length?</summary><p>Length for π, $L_\pi = \lambda/(2\,\Delta\neff)$ (D1.1), with $\Delta\neff = \Delta n$ since the whole mode sees the change: $= 1.55\um/(2\times4.4\e{-4}) = 1.76\un{mm}$. Absorption, $\mathrm{Loss}_\pi = \Delta\alpha\,L_\pi$ (D1.8): $18.5\un{dB/cm}\times0.176\un{cm} = 3.25\un{dB}$: the electron "loss per π", independent of density.</p></details>
+<details><summary>Why is a forward-biased PIN phase shifter slow while a reverse-biased pn phase shifter is fast?</summary><p>Injection stores minority carriers in the intrinsic region; the index recovers only when they recombine (about a nanosecond), so the bandwidth is $f_{3\mathrm{dB}} \approx 1/(2\pi\tau_n)$ (D1.10) $\sim 100$ MHz–1 GHz. Depletion shifts majority carriers at the edge of a space-charge region in picoseconds, and the device is limited by its $R_sC_j$ instead.</p></details>
+<details><summary>You operate an electro-absorption modulator on the long-wavelength side of its band edge. Is the accompanying index change positive or negative?</summary><p>Positive. The field adds absorption just above the operating photon energy, and by Kramers–Kronig (D1.9) absorption added at higher frequency ($\omega' \gt \omega$, positive denominator) raises the index at lower frequency. This is the origin of chirp in electro-absorption modulators.</p></details>
+<details><summary>Rank the four mechanisms by speed and say what limits each.</summary><p>Pockels and band-edge shift: under a picosecond (bound electrons, tunnelling), limited only by electrode $RC$ or velocity matching. Depletion: $R_sC_j$ of the junction (tens of GHz). Injection: carrier lifetime (~ns). Thermo-optic: heat diffusion (µs to ms).</p></details>
+</section>
+
+<section class="sec appendix" id="appendix"><h2>Appendix</h2>
+
+<h3>The quadratic (Kerr) electro-optic effect</h3>
+<p>This part belongs to Section 2, which used only the second-order term of the polarisation (D1.3). The third-order term, $\chi^{(3)}E^3$, is odd in $E$, so symmetry allows it in every material, silicon included. It gives an index change of the same form as (D1.4), with $r\,E$ replaced by $s\,E^2$.</p>
+
+<div class="eq" data-label="Kerr (quadratic) index change" data-src="Coldren, Appendix 16, book Appendix 16, Eq. (A16.12)" data-cite="2" data-num="A1" id="eq-A1">
+$$ \Delta n_q = \frac{n^3}{2}\,s\,E^2 $$
+<div class="where">$\Delta n_q$ quadratic index change · $s$ quadratic electro-optic coefficient · present in every material, silicon included, but weak far from the band edge</div>
+</div>
+</section>
+
+<section class="sec sources" id="sources">
+<h2>Sources</h2>
+<ol class="srclist"><li id="src-1"><a data-book="chrostowski">Chrostowski &amp; Hochberg, <i>Silicon Photonics Design</i> (2015)</a>, §6.1 (plasma dispersion: Eqs. 6.1–6.5), §6.2 (pn-junction phase shifter), §6.4–6.5 (PIN junction, Eq. 6.22, thermal phase shifter), §3.1.1 (thermo-optic coefficient). Soref–Bennett coefficients here checked against Eqs. (6.1)–(6.2).</li><li id="src-2"><a data-book="coldren">Coldren, Corzine &amp; Mašanović, <i>Diode Lasers and Photonic Integrated Circuits</i>, 2nd ed. (2012)</a>, Appendix 16 (Eqs. A16.11–A16.12, GaAs and LiNbO₃ coefficients) and §8.2.4 (electro-absorption modulators, Eq. 8.10).</li><li id="src-3">R. A. Soref and B. R. Bennett, “Electrooptical effects in silicon,” <i>IEEE J. Quantum Electronics</i> 23(1), 123–129 (1987) — the original fits and the Drude expressions.</li><li id="src-4">M. Nedeljkovic, R. Soref, G. Z. Mashanovich, “Free-carrier electrorefraction and electroabsorption modulation predictions for silicon over the 1–14 µm infrared wavelength range,” <i>IEEE Photonics Journal</i> 3(6), 1171–1180 (2011) — the updated fits.</li><li id="src-5">S. Abel et al., “Large Pockels effect in micro- and nanostructured barium titanate integrated on silicon,” <i>Nature Materials</i> 18, 42–47 (2019) — $r_{42}$ = 923 pm/V. S. Abel et al., “A strong electro-optically active lead-free ferroelectric integrated on silicon,” <i>Nature Communications</i> 4, 1671 (2013) — effective 148 pm/V. C. Kieninger et al., “Ultra-high electro-optic activity demonstrated in a silicon-organic hybrid modulator,” <i>Optica</i> 5, 739–748 (2018) — in-device $r_{33}$ = 390 pm/V ($n^3r_{33}$ = 2300 pm/V, $n$ = 1.81).</li><li id="src-6">G. T. Reed, G. Mashanovich, F. Y. Gardes, D. J. Thomson, “Silicon optical modulators,” <i>Nature Photonics</i> 4, 518–526 (2010) — review of the three carrier devices.</li><li id="src-7">M. Webster et al., “An efficient MOS-capacitor based silicon modulator and CMOS drivers for optical transmitters,” IEEE Group IV Photonics (2014).</li><li id="src-8">D. Feng et al. (Kotura), “High speed GeSi electro-absorption modulator at 1550 nm wavelength on SOI waveguide,” <i>Opt. Express</i> 20(20), 22224 (2012): 40.7 GHz at 2.8 V reverse bias.</li><li id="src-9"><a data-book="agrawal">Agrawal, <i>Fiber-Optic Communication Systems</i>, 5th ed. (2021)</a>, §3.4.2 (external modulation).</li><li id="src-10">Marvell press release, “Marvell Demonstrates Industry's First 200G 3D Silicon Photonics Engine…” (25 March 2024); <i>PIC Magazine</i>, “Making terabit optics: what 400G per lane really demands from the photonic engine” (Issue 3, 2026).</li><li id="src-11">Study notes, <a data-note="sprint2">Sprint 2 — Phase shifter and microring</a>.</li></ol>
+</section>
+
+</main>
+</body>
+</html>

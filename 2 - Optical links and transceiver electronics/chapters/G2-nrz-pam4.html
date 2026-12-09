@@ -1,0 +1,712 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>G2 · NRZ versus PAM4</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/chapters.js"></script>
+<script src="../assets/plot.js"></script>
+<script src="../assets/course.js"></script>
+</head>
+<body data-chapter="G2">
+<main>
+
+<div class="bg">
+  <dl>
+    <dt>Optical modulation amplitude (OMA)</dt><dd>The optical swing between the top and bottom levels; the photocurrent swing is $i^{pp} = \mathcal{R}\cdot\mathrm{OMA}$. <a data-ch-link="G1"></a></dd>
+    <dt>Optical dB versus electrical dB</dt><dd>Current follows optical power, so a factor $k$ in swing is $10\log_{10}k$ optical dB but $20\log_{10}k$ electrical dB. <a data-ch-link="F1"></a></dd>
+    <dt>Gaussian noise and $Q(x)$</dt><dd>Noise with rms value $\sigma$ exceeds $x\sigma$ with probability $Q(x) = \tfrac12\mathrm{erfc}(x/\sqrt2)$. <a data-ch-link="F2"></a></dd>
+    <dt>Bandwidth and rise time</dt><dd>A low-pass with −3 dB bandwidth $BW$ has a 10–90 % rise time $t_r \approx 0.35/BW$. <a data-ch-link="F2"></a></dd>
+    <dt>Forward error correction (FEC)</dt><dd>Parity added at the transmitter lets the receiver repair errors, so the raw link may run at a bit-error ratio (BER) near $10^{-4}$: $2.4\times10^{-4}$ for the KP4 code. <a data-ch-link="G1" data-hash="#bg-ber"></a></dd>
+  </dl>
+</div>
+
+<div class="bigpic">
+<figure class="fig" style="border:0;padding:0;margin:0">
+<svg class="sch" viewBox="0 0 720 316" role="img" aria-label="Two eye diagrams with the same swing and the same symbol period. NRZ has two levels, one threshold and one eye as tall as the swing. PAM4 has four levels, three thresholds and three stacked eyes, each one third of the swing, labelled with the Gray code 00, 01, 11, 10 from bottom to top.">
+  <text x="180" y="28" class="mid t">NRZ — 1 bit per symbol</text>
+  <text x="528" y="28" class="mid t">PAM4 — 2 bits per symbol</text>
+  <!-- NRZ eye -->
+  <path class="opt" d="M60 250H88C114 250 114 250 140 250H180M180 250H220C246 250 246 250 272 250H300M60 250H88C114 250 114 70 140 70H180M180 250H220C246 250 246 70 272 70H300M60 70H88C114 70 114 250 140 250H180M180 70H220C246 70 246 250 272 250H300M60 70H88C114 70 114 70 140 70H180M180 70H220C246 70 246 70 272 70H300"/>
+  <line class="ctrl dash" x1="60" y1="160" x2="300" y2="160"/>
+  <line x1="180" y1="77" x2="180" y2="243" marker-start="url(#arr)" marker-end="url(#arr)"/>
+  <text x="188" y="126" class="s">1 eye</text><text x="188" y="141" class="s">= swing</text>
+  <text x="52" y="74" class="end s">1</text><text x="52" y="254" class="end s">0</text>
+  <line class="dim" x1="114" y1="268" x2="246" y2="268" marker-start="url(#arr-mute)" marker-end="url(#arr-mute)"/>
+  <text x="180" y="285" class="mid s">one symbol period T</text>
+  <text x="180" y="306" class="mid s ctrl">1 threshold</text>
+  <!-- centre -->
+  <text x="354" y="150" class="mid m">same swing,</text><text x="354" y="166" class="mid m">same symbol</text><text x="354" y="182" class="mid m">period</text>
+  <!-- PAM4 eye -->
+  <path class="opt thin" d="M408 250H436C462 250 462 250 488 250H528M528 250H568C594 250 594 250 620 250H648M408 250H436C462 250 462 190 488 190H528M528 250H568C594 250 594 190 620 190H648M408 250H436C462 250 462 130 488 130H528M528 250H568C594 250 594 130 620 130H648M408 250H436C462 250 462 70 488 70H528M528 250H568C594 250 594 70 620 70H648M408 190H436C462 190 462 250 488 250H528M528 190H568C594 190 594 250 620 250H648M408 190H436C462 190 462 190 488 190H528M528 190H568C594 190 594 190 620 190H648M408 190H436C462 190 462 130 488 130H528M528 190H568C594 190 594 130 620 130H648M408 190H436C462 190 462 70 488 70H528M528 190H568C594 190 594 70 620 70H648M408 130H436C462 130 462 250 488 250H528M528 130H568C594 130 594 250 620 250H648M408 130H436C462 130 462 190 488 190H528M528 130H568C594 130 594 190 620 190H648M408 130H436C462 130 462 130 488 130H528M528 130H568C594 130 594 130 620 130H648M408 130H436C462 130 462 70 488 70H528M528 130H568C594 130 594 70 620 70H648M408 70H436C462 70 462 250 488 250H528M528 70H568C594 70 594 250 620 250H648M408 70H436C462 70 462 190 488 190H528M528 70H568C594 70 594 190 620 190H648M408 70H436C462 70 462 130 488 130H528M528 70H568C594 70 594 130 620 130H648M408 70H436C462 70 462 70 488 70H528M528 70H568C594 70 594 70 620 70H648"/>
+  <line class="ctrl dash" x1="408" y1="100" x2="648" y2="100"/><line class="ctrl dash" x1="408" y1="160" x2="648" y2="160"/><line class="ctrl dash" x1="408" y1="220" x2="648" y2="220"/>
+  <line x1="528" y1="76" x2="528" y2="124" marker-start="url(#arr)" marker-end="url(#arr)"/>
+  <line x1="528" y1="136" x2="528" y2="184" marker-start="url(#arr)" marker-end="url(#arr)"/>
+  <line x1="528" y1="196" x2="528" y2="244" marker-start="url(#arr)" marker-end="url(#arr)"/>
+  <text x="536" y="92" class="s">⅓</text><text x="536" y="152" class="s">⅓</text><text x="536" y="212" class="s">⅓</text>
+  <text x="658" y="50" class="m">bits</text>
+  <text x="658" y="74" class="s">1 0</text><text x="658" y="134" class="s">1 1</text><text x="658" y="194" class="s">0 1</text><text x="658" y="254" class="s">0 0</text>
+  <line class="dim" x1="462" y1="268" x2="594" y2="268" marker-start="url(#arr-mute)" marker-end="url(#arr-mute)"/>
+  <text x="528" y="285" class="mid s">one symbol period T</text>
+  <text x="528" y="306" class="mid s ctrl">3 thresholds · 3 eyes, each ⅓ of the swing</text>
+</svg>
+<figcaption><b>Drawn:</b> two eye diagrams with the same swing and symbol period $T$: left, two levels with one dashed threshold and one eye; right, four levels with three dashed thresholds and three eyes of ⅓ of the swing each, labelled with their bit pairs. Eye diagram: every symbol of a long random sequence overlaid on one symbol period. Non-return-to-zero (NRZ): two levels, one bit; four-level pulse-amplitude modulation (PAM4): four levels, two bits.</figcaption>
+</figure>
+<ul class="take">
+  <li><b>Twice the bits per symbol</b>Same bit rate at half the symbol rate: every component needs half the bandwidth.</li>
+  <li><b>One third of the eye</b>Three eyes share one swing: 9.54 dB of electrical signal-to-noise ratio, 4.77 dB of optical power.</li>
+  <li><b>Linearity becomes a specification</b>Unequal level spacing closes the smallest eye. FEC is what makes PAM4 affordable.</li>
+</ul>
+</div>
+
+<section class="sec" id="levels">
+<h2>Levels, bits and the Gray code</h2>
+<p class="lead">$M$ levels carry $\log_2 M$ bits per symbol. The symbol rate, in baud (Bd), is what the analogue hardware sees.</p>
+
+<p>Each symbol selects one of $M$ levels, so it carries $\log_2 M$ bits. For a fixed bit rate the symbols can then come more slowly, and the symbol period $T$ grows by the same factor.</p>
+
+<div class="eq key" data-label="Bits per symbol and symbol rate" data-src="Definition · Säckinger (2018) §1.2 and Appendix A.3" data-cite="1">
+$$ b = \log_2 M, \qquad f_{\mathrm{baud}} = \frac{R_b}{\log_2 M}, \qquad T = \frac{1}{f_{\mathrm{baud}}} $$
+<div class="where">$M$ number of levels (2 for NRZ, 4 for PAM4) · $b$ bits per symbol · $R_b$ bit rate on the line · $f_{\mathrm{baud}}$ symbol rate · $T$ symbol period, also called the unit interval (UI)</div>
+</div>
+
+<figure class="fig narrow">
+<svg class="sch" viewBox="0 0 560 290" role="img" aria-label="Four PAM4 levels with a bell-shaped noise distribution on each and three decision thresholds halfway between them. With the Gray code 00, 01, 11, 10 every threshold crossing changes one bit; with plain binary counting the middle threshold changes two bits.">
+  <text x="145" y="14" class="mid m">level</text><text x="275" y="14" class="mid m">symbol</text><text x="340" y="14" class="mid m">noise</text><text x="436" y="14" class="mid m">Gray</text><text x="510" y="14" class="mid m">binary</text>
+  <line class="opt thick" x1="40" y1="50" x2="250" y2="50"/><line class="opt thick" x1="40" y1="110" x2="250" y2="110"/><line class="opt thick" x1="40" y1="170" x2="250" y2="170"/><line class="opt thick" x1="40" y1="230" x2="250" y2="230"/>
+  <text x="32" y="54" class="end">P<tspan dy="4" font-size="10">3</tspan></text><text x="32" y="114" class="end">P<tspan dy="4" font-size="10">2</tspan></text><text x="32" y="174" class="end">P<tspan dy="4" font-size="10">1</tspan></text><text x="32" y="234" class="end">P<tspan dy="4" font-size="10">0</tspan></text>
+  <text x="275" y="54" class="mid">3</text><text x="275" y="114" class="mid">2</text><text x="275" y="174" class="mid">1</text><text x="275" y="234" class="mid">0</text>
+  <line class="dim" x1="300" y1="20" x2="300" y2="260"/>
+  <polyline class="ctrl" points="301.7,200 303.4,203 306.5,206 311.3,209 318.4,212 327.6,215 338.6,218 350.1,221 360.3,224 367.4,227 370.0,230 367.4,233 360.3,236 350.1,239 338.6,242 327.6,245 318.4,248 311.3,251 306.5,254 303.4,257 301.7,260"/>
+  <polyline class="ctrl" points="301.7,140 303.4,143 306.5,146 311.3,149 318.4,152 327.6,155 338.6,158 350.1,161 360.3,164 367.4,167 370.0,170 367.4,173 360.3,176 350.1,179 338.6,182 327.6,185 318.4,188 311.3,191 306.5,194 303.4,197 301.7,200"/>
+  <polyline class="ctrl" points="301.7,80 303.4,83 306.5,86 311.3,89 318.4,92 327.6,95 338.6,98 350.1,101 360.3,104 367.4,107 370.0,110 367.4,113 360.3,116 350.1,119 338.6,122 327.6,125 318.4,128 311.3,131 306.5,134 303.4,137 301.7,140"/>
+  <polyline class="ctrl" points="301.7,20 303.4,23 306.5,26 311.3,29 318.4,32 327.6,35 338.6,38 350.1,41 360.3,44 367.4,47 370.0,50 367.4,53 360.3,56 350.1,59 338.6,62 327.6,65 318.4,68 311.3,71 306.5,74 303.4,77 301.7,80"/>
+  <line class="dash" x1="40" y1="80" x2="392" y2="80"/><line class="dash" x1="40" y1="140" x2="392" y2="140"/><line class="dash" x1="40" y1="200" x2="392" y2="200"/>
+  <text x="44" y="74" class="s">threshold</text><text x="44" y="134" class="s">threshold</text><text x="44" y="194" class="s">threshold</text>
+  <text x="436" y="54" class="mid t">1 0</text><text x="436" y="114" class="mid t">1 1</text><text x="436" y="174" class="mid t">0 1</text><text x="436" y="234" class="mid t">0 0</text>
+  <text x="510" y="54" class="mid">1 1</text><text x="510" y="114" class="mid">1 0</text><text x="510" y="174" class="mid">0 1</text><text x="510" y="234" class="mid">0 0</text>
+  <text x="436" y="84" class="mid s">1 bit</text><text x="436" y="144" class="mid s">1 bit</text><text x="436" y="204" class="mid s">1 bit</text>
+  <text x="510" y="84" class="mid s">1 bit</text><text x="510" y="144" class="mid s ctrl">2 bits</text><text x="510" y="204" class="mid s">1 bit</text>
+  <text x="280" y="282" class="mid s">bits changed when noise carries a symbol across a threshold</text>
+</svg>
+<figcaption><b>Drawn:</b> the four PAM4 levels $P_0$ to $P_3$, each with a bell-shaped noise spread, and the three thresholds halfway between them; the columns give each level's bits in Gray code and in plain binary, and the number of bits that change when noise carries a symbol across each threshold. Noise almost always moves a symbol to a neighbouring level. Gray-coded neighbours differ in exactly one bit, so one symbol error costs one bit error, not two.</figcaption>
+</figure>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 286" role="img" aria-label="The same sixteen bits sent as NRZ, sixteen two-level symbols, and as PAM4, eight four-level symbols each lasting two bit periods.">
+  <text x="84" y="44" class="end m">bits</text>
+  <g class="s" text-anchor="middle">
+  <text x="109" y="44">0</text><text x="147" y="44">1</text><text x="185" y="44">1</text><text x="223" y="44">1</text><text x="261" y="44">1</text><text x="299" y="44">0</text><text x="337" y="44">0</text><text x="375" y="44">0</text><text x="413" y="44">0</text><text x="451" y="44">1</text><text x="489" y="44">0</text><text x="527" y="44">0</text><text x="565" y="44">1</text><text x="603" y="44">1</text><text x="641" y="44">1</text><text x="679" y="44">0</text>
+  </g>
+  <path class="dim" d="M166 54V114M242 54V114M318 54V114M394 54V114M470 54V114M546 54V114M622 54V114M166 152V258M242 152V258M318 152V258M394 152V258M470 152V258M546 152V258M622 152V258"/>
+  <text x="14" y="84" class="t">NRZ</text><text x="14" y="100" class="s">16 symbols</text>
+  <text x="84" y="74" class="end s">1</text><text x="84" y="110" class="end s">0</text>
+  <path class="opt thick" d="M90 106H128V70H280V106H432V70H470V106H546V70H660V106H698"/>
+  <line x1="90" y1="130" x2="128" y2="130" marker-start="url(#arr)" marker-end="url(#arr)"/><text x="136" y="134" class="s">1 bit</text>
+  <line x1="394" y1="140" x2="470" y2="140" marker-start="url(#arr)" marker-end="url(#arr)"/><text x="478" y="144" class="s">1 PAM4 symbol = 2 bits</text>
+  <text x="8" y="222" class="t">PAM4</text><text x="8" y="240" class="s">8 symbols</text>
+  <text x="84" y="164" class="end s">1 0</text><text x="84" y="194" class="end s">1 1</text><text x="84" y="224" class="end s">0 1</text><text x="84" y="254" class="end s">0 0</text>
+  <path class="dim dash" d="M90 160H698M90 190H698M90 220H698M90 250H698"/>
+  <path class="opt thick" d="M90 220H166V190H242V160H318V250H394V220H470V250H546V190H622V160H698"/>
+  <text x="84" y="278" class="end m">level</text>
+  <g class="s" text-anchor="middle">
+  <text x="128" y="278">1</text><text x="204" y="278">2</text><text x="280" y="278">3</text><text x="356" y="278">0</text><text x="432" y="278">1</text><text x="508" y="278">0</text><text x="584" y="278">2</text><text x="660" y="278">3</text>
+  </g>
+</svg>
+<figcaption><b>Drawn:</b> one 16-bit sequence (top row) sent as NRZ, 16 two-level symbols, and as PAM4, 8 four-level symbols each two bit periods long, with the level number written under each PAM4 symbol. The same 16 bits both ways, taken in pairs and Gray-mapped (00 → 0, 01 → 1, 11 → 2, 10 → 3). PAM4 edges come half as often, in three sizes.</figcaption>
+</figure>
+</section>
+
+<section class="sec" id="rates">
+<h2>Line rates: why 53.125 and not 50</h2>
+<p class="lead">The line carries the payload plus coding overhead. The oddly precise baud rates are the payload rate times exact fractions.</p>
+
+<div class="eq" data-label="Ethernet line rate per lane" data-src="Arithmetic of the IEEE 802.3 encodings: 64B/66B (Clause 49); 256B/257B transcoding and RS(544,514) (Clauses 91, 119). The products reproduce the standard's signalling rates.">
+$$ \begin{aligned} R_b &= R_{\mathrm{payload}}\times\frac{66}{64} && \text{64B/66B, no FEC} \\[12pt] R_b &= R_{\mathrm{payload}}\times\frac{257}{256}\times\frac{544}{514} = R_{\mathrm{payload}}\times\frac{17}{16} && \text{KP4 FEC} \end{aligned} $$
+<div class="where">$R_{\mathrm{payload}}$ data rate of the lane · 64B/66B: 2 framing bits per 64 · 256B/257B: 1 per 256 · RS(544,514): the Reed–Solomon code called KP4, 30 parity symbols per 514 · KR4: RS(528,514) (<a data-ch-link="I4"></a>)</div>
+</div>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Lane</th><th>Format</th><th class="num">Symbol rate (GBd)</th><th class="num">Nyquist $f_{\mathrm{baud}}/2$ (GHz)</th><th class="num">0.5–0.7 × baud (GHz)</th><th>Raw BER target</th><th>Example</th></tr></thead>
+<tbody>
+<tr><td>10G</td><td>NRZ</td><td class="num">10.3125</td><td class="num">5.2</td><td class="num">5–7</td><td>$10^{-12}$, no FEC</td><td>10GBASE-LR</td></tr>
+<tr><td>25G</td><td>NRZ</td><td class="num">25.78125</td><td class="num">12.9</td><td class="num">13–18</td><td>$10^{-12}$; $5\times10^{-5}$ with KR4</td><td style="white-space:nowrap">100GBASE-LR4; -SR4</td></tr>
+<tr><td>50G</td><td>PAM4</td><td class="num">26.5625</td><td class="num">13.3</td><td class="num">13–19</td><td>$2.4\times10^{-4}$, KP4</td><td style="white-space:nowrap">400GBASE-FR8 / LR8</td></tr>
+<tr><td>100G</td><td>PAM4</td><td class="num">53.125</td><td class="num">26.6</td><td class="num">27–37</td><td>$2.4\times10^{-4}$, KP4</td><td>400GBASE-DR4</td></tr>
+<tr><td>200G</td><td>PAM4</td><td class="num">106.25</td><td class="num">53.1</td><td class="num">53–74</td><td>KP4 alone</td><td style="white-space:nowrap">200GBASE-DR1 (draft)</td></tr>
+<tr><td>200G</td><td>PAM4</td><td class="num">113.4375</td><td class="num">56.7</td><td class="num">57–79</td><td>KP4 + inner code</td><td style="white-space:nowrap">800GBASE-FR4 (draft)</td></tr>
+</tbody></table></div>
+<p>Nyquist column: $f_N = f_{\mathrm{baud}}/2$, the fundamental of the fastest pattern, which alternates every symbol. Bandwidth column: the rule of thumb $BW_{3\mathrm{dB}} \approx (0.5 \ldots 0.7)\,f_{\mathrm{baud}}$ of the chain, explained with (G2.4) in the next section; not a specification. The 200G rates are from P802.3dj drafts (third recirculation, C3.3, closed 10 October 2026 with 97 % approval; not yet approved or published at the November 2026 plenary): check the final text. <span class="asof">as of 2026</span></p>
+
+</section>
+
+<section class="sec" id="spectrum">
+<h2>Spectrum and bandwidth</h2>
+<p class="lead">A random stream of rectangular symbols has a sinc² spectrum whose first null is at the symbol rate. Halve the baud and the whole spectrum shrinks by two.</p>
+
+<div class="eq" data-label="Power spectral density of random NRZ and PAM4" data-src="Säckinger (2018) Eqs. (A.2) and (A.16), rewritten with the symbol rate; first nulls: Eqs. (A.3), (A.17); 3 dB points: Eqs. (A.4), (A.18)" data-cite="1">
+$$ S_{\mathrm{NRZ}}(f) = \frac{(v^{pp})^2}{2\,f_{\mathrm{baud}}}\,\mathrm{sinc}^2\!\left(\frac{f}{f_{\mathrm{baud}}}\right), \qquad S_{\mathrm{PAM4}}(f) = \frac{5\,(v^{pp})^2}{18\,f_{\mathrm{baud}}}\,\mathrm{sinc}^2\!\left(\frac{f}{f_{\mathrm{baud}}}\right), \qquad \mathrm{sinc}\,x = \frac{\sin\pi x}{\pi x} $$
+<div class="where">$S(f)$ one-sided power spectral density without the DC line · $v^{pp}$ peak-to-peak swing · first null at $f_{\mathrm{baud}}$ · half-power point at $0.44\,f_{\mathrm{baud}}$</div>
+</div>
+
+<figure class="fig">
+<div id="plot-psd"></div>
+<figcaption><b>Plotted:</b> power spectral density, normalised as $\mathrm{PSD}\times R_b/(v^{pp})^2$, against frequency over bit rate $f/R_b$, for NRZ at symbol rate $R_b$ and PAM4 at $R_b/2$ (shaded curves), with vertical marks at the two Nyquist frequencies. Same bit rate $R_b$, same swing. PAM4 puts its first null at $R_b/2$ and has 5/9 of the NRZ signal power, packed into half the band. Dashed lines: each format's Nyquist frequency $f_N = f_{\mathrm{baud}}/2$. Dots: each format's first null.</figcaption>
+</figure>
+<script>
+/* Fit(plot): after a plot is drawn, move each mark label the least distance that keeps it inside the plot box and clear of
+   the curves, the mark lines, the points and the labels placed before it (so labels stay readable at any slider setting). */
+window.Fit = window.Fit || function (res, opt) {
+  opt = opt || {};
+  var svg = res && res.svg, cr = svg && svg.querySelector('clipPath rect'); if (!cr) return;
+  var B = { l: +cr.getAttribute('x') + 2, t: +cr.getAttribute('y') + 2 }; B.r = B.l + +cr.getAttribute('width') - 4; B.b = B.t + +cr.getAttribute('height') - 4;
+  var segs = [], rects = [];
+  function poly(p) { for (var i = 1; i < p.length; i++) segs.push([p[i - 1][0], p[i - 1][1], p[i][0], p[i][1]]); }
+  svg.querySelectorAll('path').forEach(function (p) {
+    var st = p.getAttribute('stroke'), fl = p.getAttribute('fill'); if (!st || st === 'none' || (fl && fl !== 'none')) return;
+    var re = /([MLVH])\s*(-?[\d.]+)(?:[ ,]+(-?[\d.]+))?/g, m, cur = [], d = p.getAttribute('d') || '';
+    while ((m = re.exec(d))) { if (m[1] === 'M') { poly(cur); cur = []; } if (m[1] === 'M' || m[1] === 'L') cur.push([+m[2], +m[3]]); }
+    poly(cur);
+  });
+  svg.querySelectorAll('line').forEach(function (l) {
+    if (l.classList.contains('grid') || l.classList.contains('rt-bar') || l.getAttribute('visibility') === 'hidden') return;
+    segs.push(['x1', 'y1', 'x2', 'y2'].map(function (k) { return +l.getAttribute(k); }));
+  });
+  svg.querySelectorAll('circle').forEach(function (c) { if (c.getAttribute('visibility') === 'hidden') return; var x = +c.getAttribute('cx'), y = +c.getAttribute('cy'); rects.push({ l: x - 5, r: x + 5, t: y - 5, b: y + 5 }); });
+  function hitSeg(q, s) {   // Liang–Barsky: does segment s cross rectangle q?
+    var x0 = s[0], y0 = s[1], dx = s[2] - x0, dy = s[3] - y0, t0 = 0, t1 = 1, P = [-dx, dx, -dy, dy], Q = [x0 - q.l, q.r - x0, y0 - q.t, q.b - y0];
+    for (var i = 0; i < 4; i++) { if (P[i] === 0) { if (Q[i] < 0) return false; } else { var r = Q[i] / P[i]; if (P[i] < 0) { if (r > t1) return false; if (r > t0) t0 = r; } else { if (r < t0) return false; if (r < t1) t1 = r; } } }
+    return true;
+  }
+  function over(a, b) { return a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b; }
+  function ring(mx, my, st) {
+    var c = []; for (var dx = -mx; dx <= mx; dx += st) for (var dy = -my; dy <= my; dy += st * 0.75) c.push([dx, dy]);
+    return c.sort(function (a, b) { return (a[0] * a[0] + 2 * a[1] * a[1]) - (b[0] * b[0] + 2 * b[1] * b[1]); });
+  }
+  var near = ring(opt.mx || 110, opt.my || 64, 4), far = ring(2 * (opt.mx || 110), 2 * (opt.my || 64), 8);
+  svg.querySelectorAll('text.mark-text').forEach(function (t) {
+    var dot = t.previousElementSibling;   // a point's label takes the point's colour, a coloured line's label the line's
+    if (opt.tint !== false && dot && !t.style.fill) { if (dot.tagName === 'circle') t.style.fill = dot.getAttribute('fill'); else if (dot.tagName === 'line' && dot.style.stroke) t.style.fill = dot.style.stroke; }
+    var bb = t.getBBox(), pad = 1.5, b0 = { l: bb.x - pad, r: bb.x + bb.width + pad, t: bb.y - 1, b: bb.y + bb.height - 1 };
+    function ok(q, curves) {
+      if (q.l < B.l || q.r > B.r || q.t < B.t - 1 || q.b > B.b) return false;
+      for (var i = 0; i < rects.length; i++) if (over(q, rects[i])) return false;
+      if (curves) for (i = 0; i < segs.length; i++) if (hitSeg(q, segs[i])) return false;
+      return true;
+    }
+    var best = null;   // nearest clear place; then a wider search; then clear of text only (opt.keep: labels left in place)
+    if (!(opt.keep && opt.keep(t))) [[near, true], [far, true], [far, false]].some(function (pass) {
+      return pass[0].some(function (c) { var q = { l: b0.l + c[0], r: b0.r + c[0], t: b0.t + c[1], b: b0.b + c[1] }; if (ok(q, pass[1])) { best = c; return true; } return false; });
+    });
+    if (!best && !(opt.keep && opt.keep(t))) best = [Math.max(B.l - b0.l, Math.min(0, B.r - b0.r)), Math.max(B.t - b0.t, Math.min(0, B.b - b0.b))];   // at least inside the box
+    if (best && (best[0] || best[1])) {
+      t.setAttribute('x', +t.getAttribute('x') + best[0]); t.setAttribute('y', +t.getAttribute('y') + best[1]);
+      t.querySelectorAll('.rt-r').forEach(function (r) { var bar = r.__bar; if (bar) ['1', '2'].forEach(function (k) { bar.setAttribute('x' + k, +bar.getAttribute('x' + k) + best[0]); bar.setAttribute('y' + k, +bar.getAttribute('y' + k) + best[1]); }); });
+    }
+    var c = best || [0, 0]; rects.push({ l: b0.l + c[0] - 2, r: b0.r + c[0] + 2, t: b0.t + c[1] - 2, b: b0.b + c[1] + 2 });
+  });
+};
+</script>
+<script>
+(function () {
+  var a = [], b = [], s2 = function (x) { if (x === 0) return 1; var y = Math.sin(Math.PI * x) / (Math.PI * x); return y * y; };
+  for (var i = 0; i <= 400; i++) { var f = 2 * i / 400; a.push([f, 0.5 * s2(f)]); b.push([f, (5 / 9) * s2(2 * f)]); }
+  Fit(Course.plot('#plot-psd', { h: 300,
+    x: { label: 'Frequency / bit rate, f / R_b', min: 0, max: 2, short: 'f/R_b' }, y: { label: 'PSD × R_b / (v^{pp})²', min: 0, max: 0.6 },
+    series: [{ name: 'NRZ at R_b', pts: a, color: 1, area: true }, { name: 'PAM4 at R_b / 2', pts: b, color: 2, area: true }],
+    marks: [{ v: 0.25, label: 'PAM4 f_N' }, { text: '= R_b/4', at: [0.263, 0.549] }, { v: 0.5, label: 'NRZ f_N' }, { text: '= R_b/2', at: [0.513, 0.549] },
+      { pt: [0.5, 0], color: 2, label: 'PAM4 first null at R_b/2', dy: -28 }, { pt: [1, 0], color: 1, label: 'NRZ first null at R_b', dy: -28 }]
+  }));
+})();
+</script>
+
+<p>The chain does not have to pass the spectrum up to its first null. The fastest pattern alternates every symbol and has its fundamental at half the symbol rate, the Nyquist frequency; the bandwidth rule sits at or a little above it.</p>
+
+<div class="eq" data-label="Nyquist frequency and the bandwidth rule" data-src="Nyquist frequency: definition (I1). Rule: Säckinger (2018) Eq. (4.66), BW ≈ 0.6B…0.7B for NRZ, applied per symbol; the 0.5 end is the reference receiver of the IEEE 802.3 PAM4 optical clauses" data-cite="1">
+$$ f_N = \frac{f_{\mathrm{baud}}}{2} = \frac{R_b}{2\log_2 M}, \qquad\qquad BW_{3\mathrm{dB}} \approx (0.5 \ldots 0.7)\,f_{\mathrm{baud}} $$
+<div class="where">$f_N$ Nyquist frequency, the fastest alternating pattern · $BW_{3\mathrm{dB}}$ bandwidth of the transmitter–receiver chain · in Säckinger <a class="cite" href="#src-1">[1]</a>’s Eq. (4.66) $B$ is the bit rate, $B = R_b = f_{\mathrm{baud}}$ for NRZ · narrower: inter-symbol interference (ISI, <a data-ch-link="I1"></a>) · wider: more noise for no more signal</div>
+</div>
+
+<div class="ex" data-title="One 100G lane">
+<p>Payload 100 Gb/s with KP4 FEC, sent as PAM4:</p>
+$$ \begin{aligned} R_b &= R_{\mathrm{payload}}\times\frac{17}{16} && \text{(G2.2)} &&= 100\times\frac{17}{16} = 106.25\un{Gb/s} \\[4pt] f_{\mathrm{baud}} &= \frac{R_b}{\log_2 M} && \text{(G2.1)} &&= \frac{106.25}{2} = 53.125\un{GBd} \\[4pt] T &= \frac{1}{f_{\mathrm{baud}}} && \text{(G2.1)} &&= \frac{1}{53.125\un{GBd}} = 18.8\un{ps} \\[4pt] f_N &= \frac{f_{\mathrm{baud}}}{2} && \text{(G2.4)} &&= \frac{53.125}{2} = 26.56\un{GHz} \end{aligned} $$
+<p>As NRZ: 106.25 GBd, edges every 9.4 ps, components good to 53 GHz and beyond.</p>
+</div>
+</section>
+
+<section class="sec" id="eyes">
+<h2>One eye or three</h2>
+<p class="lead">In a fixed swing, $M$ levels leave $M-1$ eyes. The receiver's noise does not shrink with them.</p>
+
+<p>Divide the swing $v^{pp}$ equally among the $M-1$ gaps between levels: that is the eye height. The penalty is the ratio of the NRZ eye to this eye, written in dB.</p>
+
+<div class="eq key" data-label="Eye height and the amplitude penalty" data-src="Säckinger (2018) Appendix A.3 (three steps in the swing); the 20 log₁₀(M − 1) form is derived below" data-cite="1">
+$$ \begin{gathered} h_{\mathrm{eye}} = \frac{v^{pp}}{M-1} \\[6pt] \text{penalty} = 20\log_{10}(M-1)\;\text{electrical dB} = 10\log_{10}(M-1)\;\text{optical dB} \end{gathered} $$
+<div class="where">$h_{\mathrm{eye}}$ height of one eye with ideal, equally spaced levels · $v^{pp}$ peak-to-peak swing · PAM4: $20\log_{10}3 = 9.54$ dB electrical, $10\log_{10}3 = 4.77$ dB optical</div>
+</div>
+<p>Where (G2.5) comes from: equally spaced levels split the swing into $M-1$ equal gaps, and the eye is one gap. The penalty is the factor by which the swing must grow to give back the NRZ eye; the photocurrent is proportional to optical power, so that one factor is 20 log in current and 10 log in light.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ \begin{aligned} V_k &= V_0 + k\,d, \qquad k = 0,\ldots,M-1 \\ v^{pp} &= V_{M-1} - V_0 = (M-1)\,d \end{aligned} $$</div><div class="dw">$M$ equally spaced levels: the swing holds $M-1$ spacings $d$</div></div>
+<div class="dl"><div class="dm">$$ h_{\mathrm{eye}} = d = \frac{v^{pp}}{M-1} $$</div><div class="dw">with ideal levels and no noise, each eye opens over one full spacing</div></div>
+<div class="dl"><div class="dm">$$ \frac{v^{pp}_{M}}{v^{pp}_{\mathrm{NRZ}}} = M-1 $$</div><div class="dw">NRZ ($M = 2$) has $h_{\mathrm{eye}} = v^{pp}$; to open the same eye in front of the same noise, the $M$-level swing must be $M-1$ times larger</div></div>
+<div class="dl"><div class="dm">$$ 20\log_{10}\frac{v^{pp}_{M}}{v^{pp}_{\mathrm{NRZ}}} = 20\log_{10}(M-1)\;\text{electrical dB} $$</div><div class="dw">the swing is a current or voltage amplitude, whose electrical power goes as its square: 20 log</div></div>
+<div class="dl"><div class="dm">$$ v^{pp} = \mathcal{R}\,\mathrm{OMA} \;\Rightarrow\; 10\log_{10}\frac{\mathrm{OMA}_{M}}{\mathrm{OMA}_{\mathrm{NRZ}}} = 10\log_{10}(M-1)\;\text{optical dB} $$</div><div class="dw">photocurrent swing is linear in the optical modulation amplitude (responsivity $\mathcal{R}$, <a data-ch-link="G1"></a>), and OMA is already a power: 10 log. Together: equation (G2.5)</div></div>
+<div class="dl"><div class="dm">$$ M = 4:\quad 20\log_{10}3 = 9.54\ \mathrm{dB}, \qquad 10\log_{10}3 = 4.77\ \mathrm{dB} $$</div><div class="dw">check for PAM4: one factor of 3, written two ways</div></div>
+</div>
+
+<div class="trap"><p><b>9.54 dB and 4.77 dB are the same penalty.</b> A one-third eye is 9.54 dB in current (electrical dB) and 4.77 dB in optical power. Link budgets are in optical dB: PAM4 costs 4.8 dB of OMA, not 9.5.</p></div>
+
+<h3>Twelve transitions, not two</h3>
+<p class="lead">PAM4 has 12 different edges with three step sizes. They cross a threshold at different times, so the eye narrows even with a perfect clock.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 330" role="img" aria-label="All twelve PAM4 transitions drawn as straight ramps of equal duration t_e. Ramps of different step size cross the upper threshold at times spread over two thirds of t_e, and the middle threshold over half of t_e.">
+  <line class="opt" x1="100" y1="18" x2="128" y2="18"/><text x="136" y="22" class="s">6 rising edges</text>
+  <line class="opt thin" x1="100" y1="38" x2="128" y2="38"/><text x="136" y="42" class="s">6 falling edges</text>
+  <text x="90" y="46" class="end s m">level</text>
+  <path class="opt" d="M100 70H230M100 130H230M100 190H230M100 250H230M470 70H560M470 130H560M470 190H560M470 250H560"/>
+  <path class="opt" d="M230 250L470 190M230 250L470 130M230 250L470 70M230 190L470 130M230 190L470 70M230 130L470 70"/>
+  <path class="opt thin" d="M230 70L470 130M230 70L470 190M230 70L470 250M230 130L470 190M230 130L470 250M230 190L470 250"/>
+  <line class="ctrl dash" x1="100" y1="100" x2="560" y2="100"/><line class="ctrl dash" x1="100" y1="160" x2="560" y2="160"/><line class="ctrl dash" x1="100" y1="220" x2="560" y2="220"/>
+  <text x="568" y="104" class="s ctrl">upper threshold</text><text x="568" y="164" class="s ctrl">middle threshold</text><text x="568" y="224" class="s ctrl">lower threshold</text>
+  <text x="90" y="74" class="end">3</text><text x="90" y="134" class="end">2</text><text x="90" y="194" class="end">1</text><text x="90" y="254" class="end">0</text>
+  <path class="dim" d="M270 100V34M430 100V34M290 160V304M410 160V304M230 250V284M470 250V284"/>
+  <circle cx="270" cy="100" r="4" class="f-ctrl nostroke"/><circle cx="430" cy="100" r="4" class="f-ctrl nostroke"/>
+  <circle cx="290" cy="160" r="4" class="f-ctrl nostroke"/><circle cx="410" cy="160" r="4" class="f-ctrl nostroke"/>
+  <line class="ctrl" x1="272" y1="42" x2="428" y2="42" marker-start="url(#arr-ctrl)" marker-end="url(#arr-ctrl)"/>
+  <text x="350" y="30" class="mid s ctrl">⅔ tₑ: spread of crossings, outer thresholds</text>
+  <line x1="232" y1="278" x2="468" y2="278" marker-start="url(#arr)" marker-end="url(#arr)"/>
+  <text x="480" y="282" class="s">tₑ: edge duration (0–100 %)</text>
+  <line class="ctrl" x1="292" y1="298" x2="408" y2="298" marker-start="url(#arr-ctrl)" marker-end="url(#arr-ctrl)"/>
+  <text x="350" y="320" class="mid s ctrl">½ tₑ: spread of crossings, middle threshold</text>
+</svg>
+<figcaption><b>Drawn:</b> PAM4 level (0 to 3) against time across one edge, the 6 rising and 6 falling ramps overlaid, with the upper, middle and lower thresholds; the bars mark the edge duration $t_e$ and the spread of threshold-crossing times, ⅔ $t_e$ at the outer thresholds and ½ $t_e$ at the middle one. All 12 PAM4 transitions (step of 1, 2 or 3 levels) as straight ramps of equal duration $t_e$. A one-level step crosses its threshold mid-edge; a three-level step crosses the outer thresholds early or late.</figcaption>
+</figure>
+
+<div class="eq" data-label="Eye width lost to the edges (straight-ramp model)" data-src="Derived from the figure: threshold-crossing times of the 12 ramps, all of duration t_e">
+$$ w_{\mathrm{outer}} = T - \tfrac23\,t_e, \qquad w_{\mathrm{middle}} = T - \tfrac12\,t_e, \qquad w_{\mathrm{NRZ}} = T $$
+<div class="where">$w$ eye width at the threshold, before jitter and noise · $t_e$ 0–100 % duration of a straight-ramp edge · PAM4 needs tighter sampling-clock timing than NRZ at the same baud (<a data-ch-link="I3"></a>)</div>
+</div>
+
+<p>Each width is the symbol period minus the spread of crossing times read from the figure. A shorter edge $t_e$ gives width back at all three thresholds.</p>
+
+<script>
+/* Shared engine for the two eye-based demos: random PAM-M symbols through a 4th-order Bessel–Thomson low-pass. */
+var B2 = (function () {
+  var W3 = 2.1139177;   /* −3 dB angular frequency of the unit-delay 4th-order Bessel filter, rad/s */
+  function step(tn) {   /* its step response; poles −2.8962 ± 0.8672j and −2.1038 ± 2.6574j */
+    if (tn <= 0) return 0;
+    return 1 + 2 * Math.exp(-2.8962106 * tn) * (-1.3237327 * Math.cos(0.8672341 * tn) - 2.502689 * Math.sin(0.8672341 * tn)) +
+               2 * Math.exp(-2.1037894 * tn) * (0.8237327 * Math.cos(2.657418 * tn) + 0.0261791 * Math.sin(2.657418 * tn));
+  }
+  function levels(M, rlm) {
+    if (M === 4) { var es = (2 - rlm) / 3; return [0, (1 - es) / 2, (1 + es) / 2, 1]; }
+    return [0, 1];
+  }
+  /* bw = −3 dB bandwidth / baud; OS samples per UI. Returns waveform, best sampling phase, eye heights, thresholds. */
+  function run(M, bw, rlm, N, OS, seed) {
+    var lev = levels(M, rlm), r = Course.math.rng(seed), sym = [], k, i, m;
+    for (k = 0; k < N; k++) sym.push(Math.floor(r() * M));
+    var K = 2 * Math.PI * bw / W3, span = Math.min(14, Math.ceil(1.52 / bw) + 1), st = [];
+    for (i = 0; i <= span * OS; i++) st.push(step(i / OS * K));
+    var w = new Array(N * OS);
+    for (i = 0; i < N * OS; i++) {
+      var kc = Math.floor(i / OS), k0 = Math.max(0, kc - span), s = lev[sym[k0]];
+      for (k = k0 + 1; k <= kc; k++) s += (lev[sym[k]] - lev[sym[k - 1]]) * st[i - k * OS];
+      w[i] = s;
+    }
+    var c0 = Math.round((W3 / (2 * Math.PI * bw) + 0.5) * OS), best = null, open = 0, c1 = null, c2 = null;
+    for (var c = c0 - OS / 2; c <= c0 + OS / 2; c++) {
+      if (c < 0) continue;
+      var lo = [], hi = [], sum = [], cnt = [];
+      for (m = 0; m < M; m++) { lo.push(Infinity); hi.push(-Infinity); sum.push(0); cnt.push(0); }
+      for (k = span + 1; k < N - span - 2; k++) { var x = w[k * OS + c]; m = sym[k]; if (x < lo[m]) lo[m] = x; if (x > hi[m]) hi[m] = x; sum[m] += x; cnt[m]++; }
+      var eyes = [], thr = [], mn = Infinity;
+      for (m = 0; m < M - 1; m++) { var e = lo[m + 1] - hi[m]; eyes.push(e); thr.push((sum[m] / cnt[m] + sum[m + 1] / cnt[m + 1]) / 2); if (e < mn) mn = e; }
+      if (mn > 0) { open++; if (c1 === null) c1 = c; c2 = c; }
+      if (!best || mn > best.min) best = { c: c, min: mn, eyes: eyes, thr: thr, lo: lo, hi: hi };
+    }
+    best.width = Math.min(1, open / OS); best.open = c1 === null ? null : [(c1 - best.c - 0.5) / OS, (c2 - best.c + 0.5) / OS]; best.w = w; best.sym = sym; best.span = span; best.M = M; best.N = N; best.OS = OS;
+    best.smp = []; for (k = span + 1; k < N - span - 2; k++) best.smp.push([sym[k], w[k * OS + best.c]]);
+    return best;
+  }
+  /* symbol-error ratio: every sampled symbol against its neighbouring thresholds; g scales the samples into the units of sigma */
+  function ser(A, g, sigma) {
+    var s = 0, Q = Course.math.Q;
+    for (var i = 0; i < A.smp.length; i++) {
+      var m = A.smp[i][0], x = A.smp[i][1];
+      if (m > 0) s += Q((x - A.thr[m - 1]) * g / sigma);
+      if (m < A.M - 1) s += Q((A.thr[m] - x) * g / sigma);
+    }
+    return s / A.smp.length;
+  }
+  function sci(b) { return b < 1e-30 ? '< 10⁻³⁰' : Course.fmt(b, 2); }
+  return { run: run, ser: ser, sci: sci };
+})();
+</script>
+
+<div class="demo" id="demo-eye"></div>
+<script>
+Course.demo('#demo-eye', {
+  title: 'Eye-diagram generator — format, bandwidth, noise and level compression',
+  controls: [
+    { key: 'fmt', type: 'select', label: 'Format', options: [['2', 'NRZ (2 levels)'], ['4', 'PAM4 (4 levels)']], value: '4' },
+    { key: 'bw', label: 'Bandwidth / baud', min: 0.25, max: 1.5, step: 0.01, value: 0.6, fmt: function (v) { return v.toFixed(2); } },
+    { key: 'snr', label: 'Outer swing / rms noise', min: 14, max: 44, step: 0.5, value: 30, unit: 'dB', fmt: function (v) { return v.toFixed(1); } },
+    { key: 'rlm', label: 'Level mismatch ratio R_LM (PAM4)', min: 0.6, max: 1, step: 0.01, value: 1, fmt: function (v) { return v.toFixed(2); } }
+  ],
+  render: function (v, ui) {
+    var M = Course.math, Mn = +v.fmt, OS = 32, A = B2.run(Mn, v.bw, v.rlm, 420, OS, 11);
+    var sigma = Math.pow(10, -v.snr / 20), r = M.rng(5), a = Math.exp(-2 * Math.PI * v.bw / OS), bq = Math.sqrt(1 - a * a), pts = [];
+    for (var k = A.span + 2, n = 0; k < A.N - A.span - 3 && n < 170; k++, n++) {
+      var c = k * OS + A.c, nz = sigma * M.gauss(r);
+      for (var j = -OS; j <= OS; j++) { nz = a * nz + bq * sigma * M.gauss(r); pts.push([j / OS, A.w[c + j] + nz]); }
+      pts.push([NaN, NaN]);
+    }
+    var marks = A.thr.map(function (t) { return { h: t, color: 'var(--c-ctrl)' }; });
+    marks.push({ v: 0, label: 'sampling instant' });
+    /* on the eye: each eye height as an arrow at the sampling instant (noise-free, % of the outer swing); the eye width as an
+       arrow along the middle threshold, over the sampling phases at which every eye is open. Text sits right of the arrow. */
+    var mid = (Mn - 2) / 2, ink = 'var(--ink)';
+    A.eyes.forEach(function (e, m) {
+      var y0 = A.hi[m], y1 = A.lo[m + 1], t = (100 * e).toFixed(1) + ' %';
+      if (e <= 0) { marks.push({ text: 'closed', at: [0.04, A.thr[m] + 0.02], bold: true, color: 'var(--bad)' }); return; }
+      marks.push({ vdim: [y0, y1], x: 0, color: ink });
+      marks.push({ text: t, at: [0.04, A.thr[m] + 0.025], bold: true });
+    });
+    if (A.open && A.eyes[mid] > 0) {
+      marks.push({ dim: [A.open[0], A.open[1]], y: A.thr[mid], color: ink });
+      marks.push({ text: A.width.toFixed(2) + ' UI', at: [0.04, A.thr[mid] - 0.08], bold: true });
+    }
+    ui.plot({
+      h: 360, title: 'Arrows: eye heights (% of outer swing; ideal ' + (100 / (Mn - 1)).toFixed(1) + ' %) and the eye width (UI)',
+      x: { label: 'Time (unit intervals)', min: -1, max: 1, short: 't (UI)' }, y: { label: 'Signal / outer swing', min: -0.3, max: 1.3 },
+      series: [{ name: 'eye', pts: pts, color: Mn === 4 ? 2 : 1, opacity: 0.38, width: 1, hover: false }], marks: marks
+    });
+    var ser = B2.ser(A, 1, sigma), ber = ser / Math.log2(Mn);
+    ui.readout([['Smallest eye over twice the rms noise', (Math.max(A.min, 0) / (2 * sigma)).toFixed(2)], ['Bit-error ratio', B2.sci(ber)]]);
+    ui.badge(ber <= 2.4e-4 ? 'Below the KP4 limit' : 'Above 2.4×10⁻⁴', ber <= 2.4e-4 ? 'good' : 'bad');
+    ui.note('Model: 420 random symbols, ideal edges, 4th-order Bessel–Thomson low-pass (the reference-receiver shape of the IEEE 802.3 optical clauses); no equaliser, no jitter. Gaussian noise of equal rms on every level, band-limited to the same bandwidth. Eye heights: noise-free, as a fraction of the outer swing, at the sampling phase that maximises the smallest eye. Dashed lines: thresholds midway between the mean sampled levels. BER averages over every symbol, so it includes ISI. R_LM &lt; 1 moves the two inner levels outward symmetrically at fixed outer swing (a sine-shaped modulator curve, a limiting amplifier); no effect on NRZ.');
+  }
+});
+</script>
+</section>
+
+<section class="sec" id="ber">
+<h2>From eye to bit-error ratio</h2>
+<p class="lead">An error happens when noise carries a sample across a threshold. With Gaussian noise the probability depends only on the distance to the threshold in units of $\sigma$.</p>
+
+<div class="eq" data-label="NRZ" data-src="Agrawal (2021) Eqs. (4.6.10)–(4.6.11) · Säckinger (2018) Eqs. (4.8), (4.10)" data-cite="2,1">
+$$ \mathrm{BER} = Q(\mathcal{Q}) = \tfrac12\,\mathrm{erfc}\!\left(\frac{\mathcal{Q}}{\sqrt2}\right), \qquad \mathcal{Q} = \frac{\mu_1 - \mu_0}{\sigma_1 + \sigma_0} \;\xrightarrow{\;\sigma_1 = \sigma_0 = \sigma\;}\; \frac{v^{pp}}{2\sigma} $$
+<div class="where">$\mu_1$, $\mu_0$ mean sampled values of a one and a zero · $\sigma_1$, $\sigma_0$ rms noise on each · $\mathcal{Q}$ the Personick Q of <a data-ch-link="G1"></a> · $Q(\cdot)$ the Gaussian tail function · threshold set where both error probabilities are equal</div>
+</div>
+<p>For $M$ levels the same argument applies at each threshold, with the level spacing $d$ in place of $v^{pp}$: a sample sits $d/2$ from its nearest threshold. The prefactor counts the thresholds next to a level, averaged over the levels.</p>
+
+<div class="eq key" data-label="PAM-M with Gray coding" data-src="Säckinger (2018) Appendix A.3, Eq. (A.20) for M = 4 (factors 3/2 and 1/2); general M is the standard result for M-level PAM with nearest-neighbour errors" data-cite="1">
+$$ \begin{gathered} \mathrm{SER} = 2\left(1 - \frac1M\right) Q\!\left(\frac{d}{2\sigma}\right), \qquad \mathrm{BER} \approx \frac{\mathrm{SER}}{\log_2 M}, \qquad d = \frac{v^{pp}}{M-1} \\[6pt] M = 4:\qquad \mathrm{BER}_{\mathrm{PAM4}} = \tfrac34\,Q\!\left(\frac{v^{pp}}{6\sigma}\right) \end{gathered} $$
+<div class="where">SER symbol-error ratio · $d$ spacing of adjacent levels · $2(1-1/M)$: the two outer levels can err in one direction, the inner ones in two · equal noise $\sigma$ on every level</div>
+</div>
+<p>Where (G2.8) comes from: following <a data-book="saeckinger">Säckinger</a> Appendix A.3, apply the NRZ tail probability at each threshold, count how many thresholds border each level, and let Gray coding turn a symbol error into one bit error.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ P(\text{cross one threshold}) = Q\!\left(\frac{d}{2\sigma}\right) $$</div><div class="dw">thresholds sit midway between levels, so a sample is $d/2$ from its nearest threshold; Gaussian noise $\sigma$, as in (G2.7) with $v^{pp} \to d$</div></div>
+<div class="dl"><div class="dm">$$ P_{\mathrm{outer}} = Q\!\left(\frac{d}{2\sigma}\right), \qquad P_{\mathrm{inner}} = 2\,Q\!\left(\frac{d}{2\sigma}\right) $$</div><div class="dw">the 2 outer levels have one neighbouring threshold, the $M-2$ inner levels have two</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} \mathrm{SER} &= \frac1M\left[\,2\,Q\!\left(\frac{d}{2\sigma}\right) + (M-2)\,2\,Q\!\left(\frac{d}{2\sigma}\right)\right] \\ &= 2\left(1 - \frac1M\right) Q\!\left(\frac{d}{2\sigma}\right) \end{aligned} $$</div><div class="dw">equally likely levels: average over all $M$</div></div>
+<div class="dl"><div class="dm">$$ \mathrm{BER} \approx \frac{\mathrm{SER}}{\log_2 M} $$</div><div class="dw">Gray code: a slip to the adjacent level flips one of the $\log_2 M$ bits; slips across two thresholds need $Q(3d/2\sigma)$ and are neglected</div></div>
+<div class="dl"><div class="dm">$$ d = \frac{v^{pp}}{M-1} $$</div><div class="dw">level spacing from (G2.5)</div></div>
+<div class="dl"><div class="dm">$$ M = 4:\quad \mathrm{BER}_{\mathrm{PAM4}} = \frac{2\cdot\tfrac34}{2}\,Q\!\left(\frac{v^{pp}}{3\cdot 2\sigma}\right) = \tfrac34\,Q\!\left(\frac{v^{pp}}{6\sigma}\right) $$</div><div class="dw">equation (G2.8); Säckinger writes it as $\tfrac38\,\mathrm{erfc}(\tilde{\mathcal{Q}}/\sqrt2)$, Eq. (A.20), the same since $Q(x) = \tfrac12\mathrm{erfc}(x/\sqrt2)$</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} \mathrm{BER}_{\mathrm{PAM4}} &= \tfrac34\,Q(x_4) = \tfrac34\,Q(6.99) \\ &= 0.75 \times 1.37\times10^{-12} = 1.0\times10^{-12} \end{aligned} $$</div><div class="dw">numeric check: a swing $v^{pp} = 42.0\,\sigma$ gives $x_4 = v^{pp}/6\sigma = 6.99$, and BER $= 10^{-12}$</div></div>
+</div>
+<p>Inverting the PAM-M expression for a target BER gives the distance $x_M$ needed in units of $\sigma$, and from it the swing. The table lists the result for three BER targets.</p>
+<div class="eq" data-label="Swing and signal-to-noise ratio needed" data-src="Derived from the two cards above; SNR forms agree with Säckinger (2018) Eqs. (A.5), (A.20) and Table A.1 (16.9 dB and 23.9 dB at BER 10⁻¹²)" data-cite="1">
+$$ \begin{gathered} \frac{v^{pp}}{\sigma} = 2\,(M-1)\,x_M, \qquad x_M = Q^{-1}\!\left(\frac{\mathrm{BER}\,\log_2 M}{2(1-1/M)}\right) \\[6pt] \mathrm{SNR} = \frac{\text{signal power without DC}}{\sigma^2} = \frac{M^2-1}{3}\,x_M^{\,2} \end{gathered} $$
+<div class="where">$x_M$ required distance to the threshold in units of $\sigma$ · $Q^{-1}$ inverse of the Gaussian tail function · SNR, signal-to-noise ratio: here a ratio of average electrical powers, as in <a data-book="saeckinger">Säckinger</a></div>
+</div>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Raw BER target</th><th class="num">NRZ: $\mathcal{Q}$</th><th class="num">NRZ: $v^{pp}/\sigma$</th><th class="num">PAM4: $x_4$</th><th class="num">PAM4: $v^{pp}/\sigma$</th><th class="num">Optical gap</th></tr></thead>
+<tbody>
+<tr><td>$10^{-12}$ (no FEC)</td><td class="num">7.03</td><td class="num">14.1 (23.0 dB)</td><td class="num">6.99</td><td class="num">42.0 (32.5 dB)</td><td class="num">4.75 dB</td></tr>
+<tr><td>$5\times10^{-5}$ (KR4)</td><td class="num">3.89</td><td class="num">7.8 (17.8 dB)</td><td class="num">3.82</td><td class="num">22.9 (27.2 dB)</td><td class="num">4.69 dB</td></tr>
+<tr><td>$2.4\times10^{-4}$ (KP4)</td><td class="num">3.49</td><td class="num">7.0 (16.9 dB)</td><td class="num">3.41</td><td class="num">20.5 (26.2 dB)</td><td class="num">4.67 dB</td></tr>
+</tbody></table></div>
+<p>The gap is slightly below 4.77 dB because the factor ¾ is smaller than 1. Dropping the target from $10^{-12}$ to $2.4\times10^{-4}$ halves the swing either format needs: that is what FEC buys.</p>
+
+<div class="demo" id="demo-ber"></div>
+<script>
+Course.demo('#demo-ber', {
+  title: 'BER against swing-to-noise ratio — NRZ, PAM4, PAM8',
+  controls: [
+    { key: 'snr', label: 'Outer swing / rms noise', min: 12, max: 44, step: 0.5, value: 26, unit: 'dB', fmt: function (v) { return v.toFixed(1); } },
+    { key: 'p', type: 'select', label: 'Held equal for all formats', options: [['0', 'Baud and noise'], ['1', 'Bit rate — white noise, σ ∝ √baud'], ['3', 'Bit rate — f-squared noise, σ ∝ baud·√baud']], value: '0' }
+  ],
+  render: function (v, ui) {
+    var M = Course.math, p = +v.p, fm = [[2, 'NRZ', 1], [4, 'PAM4', 2], [8, 'PAM8', 5]];
+    function ber(Mn, d) { var b = Math.log2(Mn); return 2 * (1 - 1 / Mn) / b * M.Q(Math.pow(10, d / 20) * Math.pow(b, p / 2) / (2 * (Mn - 1))); }
+    function need(Mn, t) { var lo = 0, hi = 80; for (var i = 0; i < 50; i++) { var m = (lo + hi) / 2; if (ber(Mn, m) > t) lo = m; else hi = m; } return hi; }
+    var xs = M.linspace(12, 44, 161), series = fm.map(function (f) { return { name: f[1], color: f[2], pts: xs.map(function (d) { var y = ber(f[0], d); return [d, y > 1e-16 ? y : NaN]; }) }; });
+    var n2 = need(2, 2.4e-4), n4 = need(4, 2.4e-4), n8 = need(8, 2.4e-4), right = v.snr > 30;
+    /* on the plot: the swing each format needs at the KP4 limit (dots on that line), the PAM4 − NRZ gap between them,
+       and the BER of each format at the slider (dots on the curves; a value below the axis is written at the bottom) */
+    var marks = [{ h: 2.4e-4, label: 'KP4 limit 2.4×10⁻⁴' }, { h: 1e-12, label: 'no FEC: 10⁻¹²', left: true }, { v: v.snr },
+      { dim: [n2, n4], y: 2.4e-4, label: 'PAM4 − NRZ = ' + (n4 - n2).toFixed(2) + ' dB = ' + ((n4 - n2) / 2).toFixed(2) + ' optical dB', dy: 30 }];
+    fm.forEach(function (f, i) { marks.push({ pt: [[n2, n4, n8][i], 2.4e-4], color: f[2], label: [n2, n4, n8][i].toFixed(1) + ' dB', anchor: 'end', dy: -4 }); });
+    var low = 0;
+    fm.forEach(function (f) {
+      var b = ber(f[0], v.snr);
+      if (b >= 1e-15) marks.push({ pt: [v.snr, b], color: f[2], label: B2.sci(b), anchor: 'start' });
+      else marks.push({ text: f[1] + ': ' + B2.sci(b) + ', below the axis', at: [v.snr + (right ? -0.4 : 0.4), 3e-15 * Math.pow(30, low++)], anchor: right ? 'end' : 'start', color: 'var(--s' + f[2] + ')' });
+    });
+    Fit(ui.plot({
+      h: 360, x: { label: p ? 'Outer swing / rms noise of the NRZ receiver (dB, 20·log₁₀)' : 'Outer swing / rms noise (dB, 20·log₁₀)', min: 12, max: 44, short: 'swing/noise (dB)' }, y: { label: 'Bit-error ratio', log: true, min: 1e-15, max: 1 },
+      series: series, marks: marks
+    }));
+    ui.readout([]);
+    ui.note('Ideal levels and sampling, no ISI, equal Gaussian noise on every level, Gray coding. “Baud and noise”: every format uses the same receiver. “Bit rate”: a format with b bits per symbol has baud and receiver bandwidth 1/b of NRZ, so its noise shrinks: σ² ∝ bandwidth for white noise, σ² ∝ bandwidth³ for a transimpedance amplifier limited by f² noise (see the TIA-noise chapter). The x-axis is then the swing relative to the NRZ receiver’s noise.');
+  }
+});
+</script>
+
+<div class="ex" data-title="The capstone receiver of G1, as NRZ and as PAM4">
+<p>Input-referred noise $\sigma = 1.74\un{\mu A}$ rms, responsivity $\mathcal{R} = 0.8\un{A/W}$, <b>same baud and equal noise on every level</b>. NRZ without FEC ($\mathcal{Q} = 7.03$ at $10^{-12}$, the $x_M$ of $M = 2$) against PAM4 with KP4 ($x_4 = 3.41$ at $2.4\times10^{-4}$), both from the table above. The swing needed is (G2.9); with the photocurrent swing $v^{pp} = \mathcal{R}\cdot\mathrm{OMA}$ it gives the OMA:</p>
+$$ \frac{v^{pp}}{\sigma} = 2\,(M-1)\,x_M \;\text{(G2.9)} \;\Rightarrow\; \mathrm{OMA} = \frac{2\,(M-1)\,x_M\,\sigma}{\mathcal{R}} $$
+$$ \begin{aligned} \mathrm{OMA}_{\mathrm{NRZ}} &= \frac{2\,\mathcal{Q}\,\sigma}{\mathcal{R}} = \frac{2\times7.03\times1.74\un{\mu A}}{0.8\un{A/W}} = 30.6\un{\mu W} = -15.1\un{dBm} \\[4pt] \mathrm{OMA}_{\mathrm{PAM4}} &= \frac{6\,x_4\,\sigma}{\mathcal{R}} = \frac{6\times3.41\times1.74\un{\mu A}}{0.8\un{A/W}} = 44.5\un{\mu W} = -13.5\un{dBm} \end{aligned} $$
+<p>Twice the bit rate in the same bandwidth for 1.6 dB more light, because FEC came with it. (G1 uses $2.26\times10^{-4}$, $\mathcal{Q} = 3.43$, and gets 44.8 µW, the same −13.5 dBm.)</p>
+</div>
+</section>
+
+<section class="sec" id="fair">
+<h2>The comparison, both ways</h2>
+<p class="lead">"PAM4 costs 4.8 dB" holds at equal baud. At equal bit rate PAM4 runs at half the baud with half the receiver bandwidth, so it sees less noise.</p>
+
+<p>Let the noise variance scale as $\sigma^2 \propto BW^{\,p}$ and the bandwidth as the baud. A format with $\log_2 M$ bits per symbol then has $\sigma$ smaller by the factor $(\log_2 M)^{p/2}$, which divides the amplitude penalty $M-1$.</p>
+
+<div class="eq key" data-label="Optical penalty of PAM-M against NRZ at equal bit rate" data-src="Derived from the PAM-M card with σ² ∝ BWᵖ and BW ∝ baud; p = 3 is the BW³ law of the TIA-noise chapter (H2)">
+$$ \begin{gathered} PP_{\mathrm{opt}} = 10\log_{10}\frac{M-1}{(\log_2 M)^{p/2}}\;\;\mathrm{dB} \\[6pt] \text{PAM4:}\qquad 4.77\un{dB}\;(p=0), \qquad 3.27\un{dB}\;(p=1), \qquad 0.26\un{dB}\;(p=3) \end{gathered} $$
+<div class="where">$PP_{\mathrm{opt}}$ extra OMA for the same BER, ignoring the ¾ factor · $p$ exponent of the noise law $\sigma^2 \propto BW^{\,p}$: 0 same receiver, 1 white noise, 3 a transimpedance amplifier (TIA) whose input noise density rises as $f^2$, so $\sigma^2 \propto \int_0^{BW} f^2\,df = BW^3/3$ (derived in <a data-ch-link="H2"></a>, Course 2)</div>
+</div>
+<p>Where (G2.10) comes from: hold the BER fixed, so the eye must stand the same number of $\sigma$ above the threshold in both formats; at equal bit rate the PAM-M receiver is narrower and its $\sigma$ smaller, which takes back part of the factor $M-1$ of (G2.5).</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ \frac{v^{pp}_{M}}{(M-1)\,\sigma_M} = \frac{v^{pp}_{\mathrm{NRZ}}}{\sigma_{\mathrm{NRZ}}} $$</div><div class="dw">equal argument of $Q$ in (G2.7) and (G2.8), i.e. equal BER with the prefactor ¾ ignored</div></div>
+<div class="dl"><div class="dm">$$ BW_M = \frac{BW_{\mathrm{NRZ}}}{\log_2 M} $$</div><div class="dw">equal $R_b$: the symbol rate is $R_b/\log_2 M$ (G2.1), and the receiver bandwidth scales with the symbol rate</div></div>
+<div class="dl"><div class="dm">$$ \sigma^2 \propto BW^{\,p} \;\Rightarrow\; \frac{\sigma_M}{\sigma_{\mathrm{NRZ}}} = (\log_2 M)^{-p/2} $$</div><div class="dw">noise law of the receiver; $p = 3$ for a TIA whose noise density rises as $f^2$, since $\int_0^{BW} f^2\,df \propto BW^3$ (<a data-ch-link="H2"></a>)</div></div>
+<div class="dl"><div class="dm">$$ \frac{v^{pp}_{M}}{v^{pp}_{\mathrm{NRZ}}} = (M-1)\,\frac{\sigma_M}{\sigma_{\mathrm{NRZ}}} = \frac{M-1}{(\log_2 M)^{p/2}} $$</div><div class="dw">substitute the noise ratio into the first row</div></div>
+<div class="dl"><div class="dm">$$ PP_{\mathrm{opt}} = 10\log_{10}\frac{\mathrm{OMA}_M}{\mathrm{OMA}_{\mathrm{NRZ}}} = 10\log_{10}\frac{M-1}{(\log_2 M)^{p/2}}\;\;\mathrm{dB} $$</div><div class="dw">$v^{pp} = \mathcal{R}\,\mathrm{OMA}$, so the swing ratio is the OMA ratio, in optical dB: equation (G2.10)</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} p = 1:&\quad 10\log_{10}\frac{3}{2^{1/2}} = 10\log_{10}2.12 = 3.27\ \mathrm{dB} \\ p = 3:&\quad 10\log_{10}\frac{3}{2^{3/2}} = 10\log_{10}1.061 = 0.26\ \mathrm{dB} \end{aligned} $$</div><div class="dw">check for PAM4 ($M = 4$, $\log_2 M = 2$); $p = 0$ gives back $10\log_{10}3 = 4.77$ dB</div></div>
+</div>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>What is held equal</th><th class="num">PAM4 needs, electrical</th><th class="num">PAM4 needs, optical</th><th>Reading</th></tr></thead>
+<tbody>
+<tr><td>Baud, swing reference, noise, BER</td><td class="num">+9.54 dB</td><td class="num">+4.77 dB</td><td>The price of two extra levels in the same receiver</td></tr>
+<tr><td>Baud, noise; average signal power instead of swing</td><td class="num">+7.0 dB</td><td class="num">—</td><td>PAM4 has 5/9 of the NRZ power at equal swing: 16.9 dB → 23.9 dB</td></tr>
+<tr><td>Bit rate; white noise</td><td class="num">+6.53 dB</td><td class="num">+3.27 dB</td><td>Half the bandwidth returns 3 dB of noise power</td></tr>
+<tr><td>Bit rate; $f^2$-limited TIA</td><td class="num">+0.51 dB</td><td class="num">+0.26 dB</td><td>Noise falls as $BW^3$: almost even</td></tr>
+<tr><td>Baud, noise; NRZ at $10^{-12}$, PAM4 at $2.4\times10^{-4}$</td><td class="num">+3.26 dB</td><td class="num">+1.63 dB</td><td>Twice the bits; FEC pays for most of it</td></tr>
+</tbody></table></div>
+
+<p>None of these rows includes the channel. If the hardware cannot supply the NRZ bandwidth, the NRZ eye closes from ISI and PAM4 wins outright.</p>
+
+<div class="demo" id="demo-same"></div>
+<script>
+Course.demo('#demo-same', {
+  title: 'Same bit rate, same hardware — NRZ or PAM4?',
+  controls: [
+    { key: 'rb', label: 'Bit rate on the line', min: 25, max: 450, value: 106.25, log: true, unit: 'Gb/s', fmt: function (v) { return v.toFixed(v < 100 ? 1 : 0); } },
+    { key: 'fc', label: 'System bandwidth (−3 dB)', min: 8, max: 150, value: 25, log: true, unit: 'GHz', fmt: function (v) { return v.toFixed(v < 20 ? 1 : 0); } },
+    { key: 'in', label: 'Noise current density', min: 4, max: 40, value: 14, log: true, unit: 'pA/√Hz', fmt: function (v) { return v.toFixed(1); } }
+  ],
+  render: function (v, ui) {
+    var M = Course.math, R = 0.9, sig = v.in * 1e-12 * Math.sqrt(1.046 * v.fc * 1e9), T = 2.4e-4, out = [], series = [];
+    [[2, 'NRZ', 1], [4, 'PAM4', 2]].forEach(function (f) {
+      var b = Math.log2(f[0]), baud = v.rb / b, bw = Math.max(0.16, Math.min(3, v.fc / baud)), A = B2.run(f[0], bw, 1, 500, 16, 11);
+      var ber = function (d) { return B2.ser(A, R * M.fromdBm(d), sig) / b; };
+      var s = NaN; if (ber(12) <= T) { var lo = -45, hi = 12; for (var i = 0; i < 45; i++) { var m = (lo + hi) / 2; if (ber(m) > T) lo = m; else hi = m; } s = hi; }
+      var eye = Math.max(A.min, 0) * (f[0] - 1);
+      series.push({ name: f[1] + ' at ' + baud.toFixed(1) + ' GBd: bandwidth ' + (v.fc / baud).toFixed(2) + ' × baud, eye ' + (eye > 0 ? (100 * eye).toFixed(0) + ' % of ideal' : 'closed'), color: f[2], pts: M.linspace(-24, 4, 113).map(function (d) { var y = ber(d); return [d, y > 1e-16 ? y : NaN]; }) });
+      out.push({ name: f[1], baud: baud, bw: v.fc / baud, eye: eye, s: s, c: f[2] });
+    });
+    var r1 = function (x) { return Math.round(x * 10) / 10; }, d = r1(out[0].s) - r1(out[1].s), marks   /* gap of the two values as printed */ = [{ h: T, label: 'KP4 limit 2.4×10⁻⁴' }];
+    /* on the plot: each format's sensitivity (dot where its curve crosses the KP4 limit) and the gap between them */
+    if (isFinite(d)) marks.push({ dim: [Math.min(out[0].s, out[1].s), Math.max(out[0].s, out[1].s)], y: T, label: (d > 0 ? 'PAM4' : 'NRZ') + ' better by ' + Math.abs(d).toFixed(1) + ' dB', dy: 30 });
+    out.forEach(function (o) { if (isFinite(o.s)) marks.push({ pt: [o.s, T], color: o.c, label: o.name + ' ' + o.s.toFixed(1).replace('-', '−') + ' dBm', anchor: 'end', dy: -4 }); });
+    Fit(ui.plot({
+      h: 360, x: { label: 'Received outer OMA (dBm)', min: -24, max: 4, short: 'OMA (dBm)' }, y: { label: 'Bit-error ratio', log: true, min: 1e-15, max: 1 },
+      series: series, marks: marks
+    }));
+    ui.readout([['Input-referred rms noise current, both formats', (sig * 1e6).toFixed(2) + ' µA']]);
+    if (!isFinite(out[1].s) && !isFinite(out[0].s)) ui.badge('Both eyes closed', 'bad');
+    else if (!isFinite(out[0].s)) ui.badge('Only PAM4 works', 'good');
+    else if (!isFinite(out[1].s)) ui.badge('Only NRZ works', 'warn');
+    else ui.badge(d > 0 ? 'PAM4 better by ' + d.toFixed(1) + ' dB' : 'NRZ better by ' + (-d).toFixed(1) + ' dB', d > 0 ? 'good' : 'warn');
+    ui.note('Same bit rate, same hardware: one 4th-order Bessel–Thomson low-pass for the whole transmitter–receiver chain; white input-referred noise integrated over its noise bandwidth (1.046 × the −3 dB bandwidth); responsivity 0.9 A/W; no equaliser, jitter or laser noise. Sensitivity = outer OMA at BER 2.4×10⁻⁴ (KP4 limit), including ISI. Widen the bandwidth and NRZ wins by up to 4.7 dB; narrow it below about 0.26 × the bit rate and the NRZ eye collapses first.');
+  }
+});
+</script>
+
+<div class="trap"><p><b>PAM4 was not chosen for sensitivity.</b> With unlimited bandwidth NRZ needs less light at any bit rate; PAM4 wins when bandwidth is scarce (drivers, modulators, photodiodes, packages and electrical channels good to 25–30 GHz but not to 50 GHz). Electrical-channel form: NRZ meets the channel loss at its Nyquist frequency $f_N$, PAM4 at $f_N/2$ but with $20\log_{10}3 = 9.54$ dB less swing per eye, so PAM4 wins when the channel loses more than 9.54 dB across its top octave (<a data-ch-link="I1"></a>, Course 3).</p></div>
+</section>
+
+<section class="sec" id="linearity">
+<h2>Level spacing and linearity</h2>
+<p class="lead">NRZ survives any compression: two levels stay two levels. PAM4's inner levels must sit at exactly one third and two thirds, so every block from driver to TIA has to be linear.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 300" role="img" aria-label="A sine-shaped modulator transfer curve. Four equally spaced drive voltages spanning 0.8 of V-pi map to four optical levels that are crowded at the top and bottom, giving a top eye of 0.29, a middle eye of 0.43 and a bottom eye of 0.29 of the outer swing.">
+  <line x1="70" y1="262" x2="344" y2="262" marker-end="url(#arr)"/><line x1="70" y1="262" x2="70" y2="38" marker-end="url(#arr)"/>
+  <text x="80" y="30" class="s">optical power out</text>
+  <text x="207" y="296" class="mid s">drive voltage: four equal steps spanning 0.8 Vπ</text>
+  <polyline class="opt thick" points="80,250.0 86,249.7 92,248.8 98,247.2 104,245.1 110,242.4 116,239.1 122,235.3 128,230.9 134,226.0 140,220.7 146,214.9 152,208.8 158,202.2 164,195.4 170,188.3 176,180.9 182,173.3 188,165.6 194,157.8 200,150.0 206,142.2 212,134.4 218,126.7 224,119.1 230,111.7 236,104.6 242,97.8 248,91.2 254,85.1 260,79.3 266,74.0 272,69.1 278,64.7 284,60.9 290,57.6 296,54.9 302,52.8 308,51.2 314,50.3 320,50.0"/>
+  <path class="elec dash" d="M104 262V245.1M168 262V190.7M232 262V109.3M296 262V54.9"/>
+  <path class="opt dash thin" d="M104 245.1H436M168 190.7H436M232 109.3H436M296 54.9H436"/>
+  <circle cx="104" cy="245.1" r="3.5" class="f-opt nostroke"/><circle cx="168" cy="190.7" r="3.5" class="f-opt nostroke"/><circle cx="232" cy="109.3" r="3.5" class="f-opt nostroke"/><circle cx="296" cy="54.9" r="3.5" class="f-opt nostroke"/>
+  <text x="104" y="277" class="mid elec">V<tspan dy="4" font-size="10">0</tspan></text><text x="168" y="277" class="mid elec">V<tspan dy="4" font-size="10">1</tspan></text><text x="232" y="277" class="mid elec">V<tspan dy="4" font-size="10">2</tspan></text><text x="296" y="277" class="mid elec">V<tspan dy="4" font-size="10">3</tspan></text>
+  <text x="510" y="26" class="mid t">levels at the output</text>
+  <line class="opt thick" x1="440" y1="54.9" x2="578" y2="54.9"/><line class="opt thick" x1="440" y1="109.3" x2="578" y2="109.3"/><line class="opt thick" x1="440" y1="190.7" x2="578" y2="190.7"/><line class="opt thick" x1="440" y1="245.1" x2="578" y2="245.1"/>
+  <text x="586" y="59" class="s">P<tspan dy="4" font-size="9">3</tspan></text><text x="586" y="113" class="s">P<tspan dy="4" font-size="9">2</tspan></text><text x="586" y="195" class="s">P<tspan dy="4" font-size="9">1</tspan></text><text x="586" y="249" class="s">P<tspan dy="4" font-size="9">0</tspan></text>
+  <line x1="616" y1="60" x2="616" y2="104" marker-start="url(#arr)" marker-end="url(#arr)"/>
+  <line x1="616" y1="115" x2="616" y2="185" marker-start="url(#arr)" marker-end="url(#arr)"/>
+  <line x1="616" y1="196" x2="616" y2="240" marker-start="url(#arr)" marker-end="url(#arr)"/>
+  <text x="626" y="86" class="s ctrl">top eye 0.29</text><text x="626" y="154" class="s">middle 0.43</text><text x="626" y="222" class="s ctrl">bottom 0.29</text>
+  <text x="510" y="278" class="mid s">eye / outer swing — ideal: 0.33 each</text>
+</svg>
+<div class="key-row"><span><i class="sw c-opt"></i>transfer curve and output power levels</span><span><i class="sw c-elec"></i><bdi>drive voltages V<sub>0</sub> to V<sub>3</sub></bdi></span><span><i class="sw c-ctrl"></i>outer eyes, compressed below the ideal 0.33</span></div>
+<figcaption><b>Plotted:</b> the sine-shaped transfer curve of a Mach–Zehnder modulator (MZM), optical power out against drive voltage, with four equal drive steps $V_0$ to $V_3$ and the output levels $P_0$ to $P_3$ they give; the numbers are each eye's height as a fraction of the outer swing (ideal 0.33). Four equal voltage steps spanning 0.8 $\Vpi$ (half-wave voltage) around the mid-point give unequal power levels: the outer eyes shrink to 0.29 of the swing, and $R_{LM} = 0.72$.</figcaption>
+</figure>
+
+<p>The standard measure of this compression looks at the two inner levels. Each is written as a fraction $ES$ of the half-swing from the mid-point, and $R_{LM}$ falls below 1 as either fraction moves away from the ideal ⅓, in either direction.</p>
+
+<div class="eq key" data-label="Level separation mismatch ratio" data-src="IEEE 802.3 Annex 120D transmitter linearity (text as proposed by A. Healey, IEEE P802.3bs, March 2016): R_LM ≥ 0.95">
+$$ \begin{gathered} R_{LM} = \min\!\big(3\,ES_1,\; 3\,ES_2,\; 2-3\,ES_1,\; 2-3\,ES_2\big) \\[6pt] ES_1 = \frac{V_1 - V_{\mathrm{mid}}}{V_0 - V_{\mathrm{mid}}}, \qquad ES_2 = \frac{V_2 - V_{\mathrm{mid}}}{V_3 - V_{\mathrm{mid}}}, \qquad V_{\mathrm{mid}} = \frac{V_0 + V_3}{2} \end{gathered} $$
+<div class="where">$V_0 \ldots V_3$ mean measured levels · $ES_1$, $ES_2$ effective symbol levels: how far each inner level sits from the mid-point, ideal value ⅓ · $R_{LM} = 1$ for equal spacing</div>
+</div>
+<p>When an outer eye is the compressed one, its inner level has moved outward, so $ES \gt \tfrac13$ and $R_{LM} = 2 - 3\,ES$. That eye is $(1 - ES)$ of the half-swing, which gives the ratio below.</p>
+<div class="eq" data-label="What R_LM does to the worst outer eye" data-src="Derived from the definition: top eye = (1 − ES₂) × half-swing, and R_LM = 2 − 3·ES₂ when the top eye is the compressed one">
+$$ \frac{h_{\mathrm{outer}}}{v^{pp}/3} = \frac{1 + R_{LM}}{2} \qquad\Longrightarrow\qquad \text{penalty} = 10\log_{10}\frac{2}{1+R_{LM}}\;\;\text{optical dB} $$
+<div class="where">$h_{\mathrm{outer}}$ height of the compressed outer eye · $v^{pp}$ the measured outer swing · $R_{LM} = 0.95$: 0.11 dB optical</div>
+</div>
+
+<div class="ex" data-title="Five per cent compression of the top level">
+<p>Levels $(-1, -\tfrac13, +\tfrac13, 0.95)$, with (G2.11): $V_{\mathrm{mid}} = (V_0 + V_3)/2 = -0.025$, $ES_1 = (V_1 - V_{\mathrm{mid}})/(V_0 - V_{\mathrm{mid}}) = 0.316$, $ES_2 = (V_2 - V_{\mathrm{mid}})/(V_3 - V_{\mathrm{mid}}) = 0.368$.</p>
+$$ \begin{gathered} R_{LM} = \min\!\big(3\,ES_1,\; 3\,ES_2,\; 2-3\,ES_1,\; 2-3\,ES_2\big)\;\text{(G2.11)} \\ = \min(0.949,\; 1.103,\; 1.051,\; 0.897) = 0.897 \\[4pt] \frac{\text{top eye}}{\text{eye before compression}} = \frac{V_3 - V_2}{2/3} = \frac{0.617}{0.667} = 0.925 \\ \Rightarrow\; 20\log_{10}\frac{1}{0.925} = 0.68\un{dB}\ \text{electrical} = 0.34\un{dB}\ \text{optical} \end{gathered} $$
+<p>A power meter sees the mean-square signal fall by only 0.20 dB. Against the measured swing of 1.95 the top eye is $h_{\mathrm{outer}}/(v^{pp}/3) = (1 + R_{LM})/2$ (G2.12) $= (1 + 0.897)/2 = 0.949$ of ideal.</p>
+</div>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Block</th><th>How it compresses</th><th>Chapter</th></tr></thead>
+<tbody>
+<tr><td>Driver</td><td>Output stage runs out of headroom at the largest swing</td><td><a data-ch-link="H4"></a></td></tr>
+<tr><td>Mach–Zehnder modulator</td><td>Sine-shaped transfer curve; phase shifter not linear in voltage</td><td><a data-ch-link="D3"></a></td></tr>
+<tr><td>Ring modulator</td><td>Lorentzian resonance: asymmetric about the bias point</td><td><a data-ch-link="D5"></a></td></tr>
+<tr><td>Photodiode</td><td>Saturation at high photocurrent</td><td><a data-ch-link="E1"></a></td></tr>
+<tr><td>TIA</td><td>Gain compression at large input current; needs gain control</td><td><a data-ch-link="H1"></a></td></tr>
+</tbody></table></div>
+</section>
+
+<section class="sec" id="impairments">
+<h2>Noise that grows with the level, and TDECQ</h2>
+<p class="lead">Laser relative intensity noise (RIN) and multi-path interference (MPI, from double reflections) scale with the optical power. They hit the top PAM4 level hardest, and more light does not help.</p>
+
+<div class="eq" data-label="Level-dependent noise and the RIN floor" data-src="Agrawal (2021) Eqs. (4.7.5)–(4.7.7) for the intensity-noise term; the four-level Q and its limit are derived here for P₀ = 0 and equal spacing" data-cite="2">
+$$ \begin{gathered} \sigma_k^2 = \sigma_T^2 + (\mathcal{R}\,P_k\,r_I)^2, \qquad r_I^2 = \mathrm{RIN}\cdot \mathrm{BW}_n \\[6pt] \mathcal{Q}_{\mathrm{top}} = \frac{\mathcal{R}\,(P_3 - P_2)}{\sigma_3 + \sigma_2} \;\xrightarrow{\;\sigma_T \to 0\;}\; \frac{1}{5\,r_I} \qquad \Big(\text{NRZ: } \frac{1}{r_I}\Big) \end{gathered} $$
+<div class="where">$\sigma_k$ rms noise on level $k$ · $\sigma_T$ thermal (TIA) noise · $\mathcal{R}$ photodiode responsivity · $P_k$ optical power of level $k$ · $r_I$ rms relative intensity noise in the noise bandwidth $\mathrm{BW}_n$ · RIN in 1/Hz · $\mathcal{Q}_{\mathrm{top}}$ Q of the top eye</div>
+</div>
+
+<p>With the thermal noise removed, eye and noise both scale with the optical power, so $\mathcal{Q}_{\mathrm{top}}$ no longer depends on it. The top eye is one third of $P_3$, while the noise comes from levels at $P_3$ and $\tfrac23 P_3$: that is the factor 5.</p>
+
+<div class="ex" data-title="RIN floor of a 53 GBd PAM4 lane">
+<p><b>With no thermal noise, a dark zero level ($P_0 = 0$) and equally spaced levels</b>, the top eye's Q is $1/(5\,r_I)$ (G2.13). It must still reach $x_4 = 3.41$, the PAM4 distance for the KP4 limit $2.4\times10^{-4}$ (table above). Noise bandwidth $\mathrm{BW}_n = 28\un{GHz}$:</p>
+$$ \mathcal{Q}_{\mathrm{top}} \to \frac{1}{5\,r_I}\;\text{(G2.13)} \ge 3.41 \;\Rightarrow\; r_I \le \frac{1}{5\times3.41} = 0.0586 $$
+$$ \mathrm{RIN} = \frac{r_I^2}{\mathrm{BW}_n}\;\text{(G2.13)} \;\Rightarrow\; \mathrm{RIN} \le \frac{0.0586^2}{28\e{9}\un{Hz}} = 1.2\e{-13}\un{Hz^{-1}} = -129\un{dB/Hz} $$
+<p>At this RIN the link fails at any power. (3.41 assumes all three eyes equally closed, $\mathrm{BER} = \tfrac34 Q(\mathcal{Q})$, and is conservative here: if only the top eye makes errors, $\mathrm{BER} \approx \tfrac14 Q(\mathcal{Q}_{\mathrm{top}})$ reaches $2.4\e{-4}$ at $\mathcal{Q}_{\mathrm{top}} \approx 3.1$ and the limit moves to −128 dB/Hz, <a data-ch-link="C3"></a>.) NRZ at the same $\mathcal{Q}$ ($1/r_I$ instead of $1/(5\,r_I)$, (G2.13)) tolerates $20\log_{10}5 = 14$ dB more. Budgets and finite extinction ratio: <a data-ch-link="G3"></a>.</p>
+</div>
+
+<h3>TDECQ: the PAM4 eye as one number</h3>
+<p class="lead">Transmitter and dispersion eye closure, quaternary (TDECQ): the noise a reference receiver could add to this eye before the SER reaches $4.8\times10^{-4}$, against an ideal PAM4 signal of the same OMA. Bandwidth, unequal levels, jitter and transmitter noise all land in it (<a data-ch-link="I5"></a>).</p>
+<div class="eq" data-label="TDECQ" data-src="IEEE 802.3 Clause 121.8.5; form and constants as in J. King, “TDEC for PAM4 (TDECQ)”, IEEE P802.3bs contribution, May 2016">
+$$ \mathrm{TDECQ} = 10\log_{10}\!\left(\frac{\mathrm{OMA}_{\mathrm{outer}}}{6}\cdot\frac{1}{Q_t\,\sigma_R}\right), \qquad Q_t = 3.414 $$
+<div class="where">$\mathrm{OMA}_{\mathrm{outer}}$ swing between the two outer levels · $\sigma_R$ rms noise the reference receiver could add (after a reference equaliser) at the target SER · $Q_t$: $\tfrac32 Q(3.414) = 4.8\times10^{-4}$, i.e. BER $2.4\times10^{-4}$ · an ideal signal tolerates $\sigma_R = \mathrm{OMA}_{\mathrm{outer}}/(6Q_t)$, giving 0 dB</div>
+</div>
+<p>The factor $\mathrm{OMA}_{\mathrm{outer}}/6$ is half of one ideal eye, the distance from a level to its threshold. Dividing it by $Q_t$ gives the noise an ideal signal tolerates, so TDECQ is that noise over the noise this eye tolerates, in dB.</p>
+</section>
+
+<section class="sec" id="beyond">
+<h2>Beyond four levels</h2>
+<p class="lead">Each extra bit per symbol narrows the spectrum a little less and shrinks the eye a lot more.</p>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Format</th><th class="num">Bits per symbol</th><th class="num">Eyes</th><th class="num">Eye / swing</th><th class="num">Penalty vs NRZ, electrical</th><th class="num">optical</th><th class="num">Baud for 400 Gb/s payload</th></tr></thead>
+<tbody>
+<tr><td>NRZ</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0 dB</td><td class="num">0 dB</td><td class="num">425 GBd</td></tr>
+<tr><td>PAM4</td><td class="num">2</td><td class="num">3</td><td class="num">1/3</td><td class="num">9.54 dB</td><td class="num">4.77 dB</td><td class="num">212.5 GBd</td></tr>
+<tr><td>PAM6</td><td class="num">≤ 2.58</td><td class="num">5</td><td class="num">1/5</td><td class="num">13.98 dB</td><td class="num">6.99 dB</td><td class="num">≥ 164 GBd</td></tr>
+<tr><td>PAM8</td><td class="num">3</td><td class="num">7</td><td class="num">1/7</td><td class="num">16.90 dB</td><td class="num">8.45 dB</td><td class="num">141.7 GBd</td></tr>
+</tbody></table></div>
+<p>Baud assumes the 17/16 KP4 overhead only. PAM4 → PAM8 costs another 7.4 dB electrical for 1.5 × the bits, and $R_{LM}$-type errors bite seven eyes instead of three.</p>
+<figure class="fig">
+<div id="plot-beyond"></div>
+<figcaption><b>Plotted:</b> the table above as a trade-off: SNR penalty against NRZ, electrical $20\log_{10}(M-1)$ and optical $10\log_{10}(M-1)$, against the symbol rate needed for a 400 Gb/s payload, $425/\log_2 M$ GBd (17/16 KP4 overhead only). Going NRZ → PAM4 halves the baud (425 → 212.5 GBd) for 9.54 dB electrical; PAM4 → PAM8 saves only a third more (→ 141.7 GBd) for another 7.4 dB (→ 16.90 dB). The dashed lines join the formats for continuous $M$, a guide only.</figcaption>
+</figure>
+<script>
+(function () {
+  var el = [], op = [];
+  for (var M = 2; M <= 8.001; M += 0.05) { var b = 425 / Math.log2(M); el.push([b, 20 * Math.log10(M - 1)]); op.push([b, 10 * Math.log10(M - 1)]); }
+  var F = [['NRZ', 2], ['PAM4', 4], ['PAM6', 6], ['PAM8', 8]], mk = [];
+  F.forEach(function (f) { var M = f[1], b = 425 / Math.log2(M), e = 20 * Math.log10(M - 1), o = e / 2;
+    if (M > 2) { mk.push({ pt: [b, e], color: 2, label: f[0] + ': ' + Course.fmt(b, 4) + ' GBd, ' + e.toFixed(2) + ' dB', anchor: 'start', dx: 8, dy: -4 });
+                 mk.push({ pt: [b, o], color: 1, label: o.toFixed(2) + ' dB', anchor: 'end', dx: -8, dy: 16 }); }
+    else mk.push({ pt: [b, 0], color: 3, label: 'NRZ: 425 GBd, 0 dB', anchor: 'end', dx: -4, dy: -34 }); });
+  Course.plot('#plot-beyond', { h: 300, title: 'Fewer baud, much more penalty: 400 Gb/s payload',
+    x: { label: 'Symbol rate for 400 Gb/s (GBd)', short: 'GBd', min: 100, max: 450 }, y: { label: 'Penalty vs NRZ (dB)', min: 0, max: 20 },
+    series: [{ name: 'electrical, 20 log₁₀(M−1)', pts: el, color: 2, dash: '5 4', width: 1.5 },
+             { name: 'optical, 10 log₁₀(M−1)', pts: op, color: 1, dash: '5 4', width: 1.5 }],
+    marks: mk });
+})();
+</script>
+
+
+<p>PAM puts all the bits on the optical power. A coherent receiver recovers the field instead, which has two quadratures in each of two polarisations, and each of the four can carry its own PAM signal.</p>
+
+<div class="eq" data-label="The other way out: detect the field" data-src="Standard result for square M-QAM (two independent √M-level PAM signals in quadrature); coherent detection: G1">
+$$ \begin{gathered} \text{bits per symbol} = \underbrace{2}_{\text{polarisations}}\times\underbrace{2}_{\text{I and Q}}\times\log_2\!\sqrt{M_{\mathrm{QAM}}} \\[4pt] \text{dual-polarisation 16-QAM:}\quad 2\times2\times2 = 8 \text{ bits per symbol, each axis a PAM4} \end{gathered} $$
+<div class="where">QAM quadrature amplitude modulation · I, Q in-phase and quadrature components of the optical field · $M_{\mathrm{QAM}}$ constellation size · a coherent receiver (<a data-ch-link="G1"></a>) gets four PAM signals per wavelength instead of one, at the cost of a local-oscillator laser and a larger digital signal processor (DSP)</div>
+</div>
+
+<div class="industry" data-title="200G lanes ship as PAM4; 400G lanes are being decided">
+<p><span class="co">Marvell</span><span class="co">Broadcom</span> The DSPs inside 1.6 Tb/s modules run eight 200 Gb/s PAM4 lanes at 106–113 GBd: Marvell's Ara (announced 3 December 2024) and Broadcom's Sian3 (25 March 2025) are both 3 nm devices built for that lane rate.</p>
+<p><span class="co">IEEE 802.3</span><span class="co">OIF</span> For 400 Gb/s per lane, the Optical Internetworking Forum (OIF) published its CEI-448G framework for electrical lanes in November 2025; IEEE 802.3 chartered a study group in March 2026 that became project P802.3dv (authorisation request approved 25 September 2026). K. Lusted <a class="cite" href="#src-6">[6]</a> wrote in June 2026 of an emerging alignment on PAM4 for the optical lanes, with PAM4 versus a higher-order format still open for the electrical ones.</p>
+<p><b>The shared challenge:</b> PAM4 at ≈ 212–227 GBd needs modulators, photodiodes, drivers and TIAs beyond 100 GHz; PAM6 or PAM8 relax the bandwidth by a quarter to a third but demand 4–7 dB more signal-to-noise ratio and tighter linearity from the same parts. Which is cheaper depends on the channel: the question of this chapter, one generation later. <span class="asof">As of 2026.</span></p>
+</div>
+</section>
+
+<section class="sec check" id="check">
+<h2>Check yourself</h2>
+<details><summary>Why is PAM4 Gray-coded? Count the bit errors both ways for a symbol 1 received as symbol 2.</summary><p>Gray: 01 → 11, one bit wrong. Plain binary: 01 → 10, both bits wrong. Almost all errors are to a neighbour, so Gray coding gives $\mathrm{BER} \approx \mathrm{SER}/\log_2 M$ (G2.8) $= \mathrm{SER}/2$ instead of up to $\mathrm{SER}$.</p></details>
+<details><summary>A 400 Gb/s module uses 8 PAM4 lanes with KP4 FEC. What is the symbol rate and the Nyquist frequency?</summary><p>Each lane carries $R_b = R_{\mathrm{payload}}\times 17/16$ (G2.2) $= 50 \times 17/16 = 53.125\un{Gb/s}$, so $f_{\mathrm{baud}} = R_b/\log_2 M$ (G2.1) $= 53.125/2 = 26.5625\un{GBd}$ and $f_N = f_{\mathrm{baud}}/2$ (G2.4) $= 26.5625/2 = 13.28\un{GHz}$.</p></details>
+<details><summary>A receiver delivers a swing 24 dB above its rms noise ($20\log_{10}$). What is the BER as NRZ and as PAM4?</summary><p>From $24\un{dB} = 20\log_{10}(v^{pp}/\sigma)$: $v^{pp}/\sigma = 10^{24/20} = 15.85$. NRZ, $\mathcal{Q} = v^{pp}/2\sigma$ and $\mathrm{BER} = Q(\mathcal{Q})$ (G2.7): $\mathcal{Q} = 7.92$, $\mathrm{BER} = Q(7.92) \approx 1.2\times10^{-15}$. PAM4, $\mathrm{BER}_{\mathrm{PAM4}} = \tfrac34\,Q(v^{pp}/6\sigma)$ (G2.8): $v^{pp}/6\sigma = 2.64$, $\mathrm{BER} = \tfrac34 Q(2.64) \approx 3.1\times10^{-3}$, above the KP4 limit. PAM4 needs 26.2 dB ($v^{pp}/\sigma = 2\,(M-1)\,x_M$ (G2.9), table above).</p></details>
+<details><summary>The PAM4 penalty is quoted as 9.54 dB and as 4.77 dB. Which belongs in an optical link budget?</summary><p>Penalty $= 20\log_{10}(M-1)$ electrical dB $= 10\log_{10}(M-1)$ optical dB (G2.5). 4.77 dB: the eye is one third as tall in photocurrent, which is proportional to optical power ($10\log_{10}3$). 9.54 dB is the same factor as electrical power, $20\log_{10}3$.</p></details>
+<details><summary>Measured levels are 0, 0.30, 0.64 and 1.00. What is $R_{LM}$, and which eye is the smallest?</summary><p>From (G2.11): $V_{\mathrm{mid}} = (V_0 + V_3)/2 = 0.5$, $ES_1 = (V_1 - V_{\mathrm{mid}})/(V_0 - V_{\mathrm{mid}}) = (0.30-0.5)/(0-0.5) = 0.40$, $ES_2 = (V_2 - V_{\mathrm{mid}})/(V_3 - V_{\mathrm{mid}}) = (0.64-0.5)/0.5 = 0.28$. $R_{LM} = \min(3\,ES_1, 3\,ES_2, 2-3\,ES_1, 2-3\,ES_2) = \min(1.20, 0.84, 0.80, 1.16) = 0.80$. Eyes: 0.30, 0.34, 0.36; the bottom eye is 0.30, which is $h_{\mathrm{outer}}/(v^{pp}/3) = (1+R_{LM})/2$ (G2.12) $= (1+0.80)/2 = 0.90$ of the ideal 0.333.</p></details>
+<details><summary>At the same bit rate and with white noise, how much more OMA does PAM4 need than NRZ, and why is that not the whole story?</summary><p>$PP_{\mathrm{opt}} = 10\log_{10}\big[(M-1)/(\log_2 M)^{p/2}\big]$ (G2.10) with $p = 1$: $10\log_{10}(3/\sqrt2) = 3.27$ dB: the eye is a third, the noise bandwidth is half. But NRZ needs twice the bandwidth from every component; without it the NRZ eye closes from ISI and the 3.27 dB advantage is lost many times over.</p></details>
+<details><summary>How much more signal-to-noise ratio does PAM8 need than PAM4 at the same baud, and what does it buy?</summary><p>Penalty $20\log_{10}(M-1)$ (G2.5), PAM8 minus PAM4: $20\log_{10}(7/3) = 7.36$ dB electrical (3.68 dB optical) for 3 bits per symbol instead of 2: 50 % more bit rate, or, with $f_{\mathrm{baud}} = R_b/\log_2 M$ (G2.1), two thirds of the bandwidth.</p></details>
+</section>
+
+<section class="sec appendix" id="appendix"><h2>Appendix</h2>
+
+<h3>Driving an MZM for PAM4</h3>
+<p>This belongs to Section 7, Level spacing and linearity. It applies $R_{LM}$ (G2.11) to the sine-shaped MZM curve of Fig G2.6 and asks how large equal drive steps may be before $R_{LM}$ falls below the 0.95 limit.</p>
+<div class="ex" data-title="How hard can an MZM be driven?">
+<p><b>Biased at the mid-point of its curve</b>, the MZM gives $P \propto 1 + \sin(\pi v/\Vpi)$. <b>Equal drive steps</b> $v = \pm a$, $\pm a/3$ put the inner levels at the fraction $ES = \sin(\pi a/3\Vpi)/\sin(\pi a/\Vpi)$ of the half-swing, above the ideal ⅓, so the compressed-outer-eye branch of (G2.11) applies:</p>
+$$ \begin{gathered} R_{LM} = 2 - 3\,ES \;\text{(G2.11)} = 2 - \frac{3\sin(\pi a/3\Vpi)}{\sin(\pi a/\Vpi)} \\[6pt] R_{LM} \ge 0.95 \;\Longrightarrow\; \frac{\pi a}{\Vpi} \le 0.570 \;\Longrightarrow\; v^{pp} = 2a \le 0.36\,\Vpi \\[6pt] \frac{\mathrm{OMA}}{\text{full on–off swing}} = \sin\!\left(\frac{\pi a}{\Vpi}\right) = \sin(0.570) = 0.54 \;\;(-2.7\un{dB}) \end{gathered} $$
+<p>Equal steps limit the drive to about a third of $\Vpi$; transmitters recover swing by pre-distorting the four drive levels (<a data-ch-link="D3"></a>).</p>
+</div>
+</section>
+
+<section class="sec sources" id="sources">
+<h2>Sources</h2>
+<ol class="srclist"><li id="src-1"><a data-book="saeckinger">E. Säckinger, <i>Analysis and Design of Transimpedance Amplifiers for Optical Receivers</i> (Wiley, 2018)</a>: §1.2 (NRZ, 4-PAM and the Gray mapping 00, 01, 11, 10; Table 1.2 line rates); §4.2 Eqs. (4.8), (4.10); Eq. (4.66); §5.3 (level separation mismatch ratio above 92 % commonly required of TIAs); Appendix A.1 and A.3, Eqs. (A.2)–(A.6) and (A.15)–(A.23), Table A.1. Equation numbers checked against the book.</li><li id="src-2"><a data-book="agrawal">G. P. Agrawal, <i>Fiber-Optic Communication Systems</i>, 5th ed. (Wiley, 2021)</a>: §4.6.1 Eqs. (4.6.10)–(4.6.11); §4.7.2 intensity noise, Eqs. (4.7.5)–(4.7.11). Checked against the book.</li><li id="src-3">IEEE Std 802.3: Clause 91 and Clause 119 (RS(528,514) and RS(544,514) FEC), Clauses 121, 122 and 124 (200G/400G PAM4 optical types, pre-FEC BER $2.4\times10^{-4}$, TDECQ), Annex 120D (transmitter linearity, $R_{LM}$). The $R_{LM}$ text was read in A. Healey, “Transmitter linearity”, IEEE P802.3bs contribution healey_3bs_02_0316 (March 2016); TDECQ in J. King, “TDEC for PAM4 (TDECQ)”, IEEE P802.3bs contribution (May 2016).</li><li id="src-4">IEEE P802.3dj task-force contributions (ieee802.org/3/dj, 2023): 106.25 GBd with RS(544,514) alone (200GBASE-DR1) and 113.4375 GBd with the inner Hamming(128,120) code (800GBASE-FR4); task-force opening report to the November 2026 plenary for the ballot status. The same two lane rates, 212.5 and 226.875 Gb/s, are listed in the Marvell Ara product brief (rev. 11/24).</li><li id="src-5">Marvell press release, “Marvell Unveils Industry's First 3nm 1.6 Tbps PAM4 Interconnect Platform” (December 2024); Broadcom press release on the Sian3 3 nm 200G/lane DSP (March 2025).</li><li id="src-6">K. Lusted, “Defining the Path to 400 Gbps-per-Lane Ethernet Signaling”, Ethernet Alliance blog (16 June 2026); IEEE 802.3 400 Gb/s/Lane Signaling Study Group page (ieee802.org/3/400GPL: chartered 13 March 2026, P802.3dv PAR approved 25 September 2026); OIF press release on the CEI-448G framework (12 November 2025).</li></ol>
+</section>
+
+</main>
+</body>
+</html>

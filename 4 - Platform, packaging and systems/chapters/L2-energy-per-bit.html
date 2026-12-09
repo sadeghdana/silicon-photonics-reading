@@ -1,0 +1,649 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L2 · Energy per bit</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/chapters.js"></script>
+<script src="../assets/plot.js"></script>
+<script src="../assets/course.js"></script>
+</head>
+<body data-chapter="L2">
+<main>
+
+<div class="bg">
+  <dl>
+    <dt>pJ/bit</dt><dd>Energy to move one bit across a link. 1 pJ = 10⁻¹² J, 1 fJ = 10⁻¹⁵ J. <a data-ch-link="F1"></a></dd>
+    <dt>Lane, NRZ, PAM4</dt><dd>A lane is one serial data stream: one modulator, one photodiode, one wavelength. It is signalled as NRZ (non-return-to-zero, 1 bit per symbol) or PAM4 (4-level pulse-amplitude modulation, 2 bits per symbol). <a data-ch-link="G2"></a></dd>
+    <dt>Receiver noise grows as B<sup>1.5</sup></dt><dd>In a fixed technology, rms receiver noise rises as bandwidth to the power 3/2. <a data-ch-link="H2"></a></dd>
+    <dt>SerDes, DSP, FEC</dt><dd>The serialiser/deserialiser (SerDes) clocks bits on and off a lane; digital signal processing (DSP) equalises them; forward error correction (FEC) repairs the remaining errors. <a data-ch-link="I2"></a> · <a data-ch-link="I4"></a></dd>
+    <dt>Co-packaged optics (CPO)</dt><dd>Optical engines on the same package as the switch or processor chip. <a data-ch-link="L1"></a></dd>
+  </dl>
+</div>
+
+<div class="bigpic">
+<figure class="fig" style="border:0;padding:0;margin:0">
+<svg class="sch" viewBox="0 0 720 322" role="img" aria-label="Two ways to carry the same traffic. Top: slow and wide — one multi-wavelength laser feeds sixteen ring modulators on one bus, each at 32 gigabits per second, with simple receivers and no DSP. Bottom: fast and narrow — a few lanes at 200 to 400 gigabits per second, each needing DSP, a DAC and driver, a modulator, a TIA, an ADC and more DSP with FEC.">
+  <!-- ============ slow and wide ============ -->
+  <text x="20" y="22" class="t">Slow and wide — many simple lanes</text>
+  <text x="700" y="22" class="end s">cost: static power per lane, E = P / R</text>
+  <rect class="box-opt" x="20" y="60" width="78" height="30" rx="5"/>
+  <text x="59" y="79" class="mid s">multi-λ laser</text>
+  <line class="opt thick" x1="98" y1="75" x2="318" y2="75"/>
+  <circle class="opt" cx="130" cy="62" r="9"/><circle class="opt" cx="160" cy="62" r="9"/><circle class="opt" cx="190" cy="62" r="9"/>
+  <text x="220" y="65" class="mid">···</text>
+  <circle class="opt" cx="250" cy="62" r="9"/><circle class="opt" cx="280" cy="62" r="9"/>
+  <path class="elec" d="M130 42 V52 M160 42 V52 M190 42 V52 M250 42 V52 M280 42 V52"/>
+  <text x="205" y="35" class="mid s elec">CMOS drivers, about 1 V into a few fF</text>
+  <text x="205" y="104" class="mid s">16 ring modulators · 16 λ × 32 Gb/s NRZ</text>
+  <path class="opt thick" d="M318 75 C340 75 344 58 368 58 C392 58 396 75 418 75"/>
+  <text x="368" y="48" class="mid s">one fibre</text>
+  <line class="opt thick" x1="418" y1="75" x2="622" y2="75" marker-end="url(#arr-opt)"/>
+  <circle class="opt" cx="450" cy="62" r="9"/><circle class="opt" cx="480" cy="62" r="9"/><circle class="opt" cx="510" cy="62" r="9"/>
+  <text x="540" y="65" class="mid">···</text>
+  <circle class="opt" cx="570" cy="62" r="9"/><circle class="opt" cx="600" cy="62" r="9"/>
+  <path class="elec" d="M450 42 V52 M480 42 V52 M510 42 V52 M570 42 V52 M600 42 V52"/>
+  <text x="525" y="35" class="mid s elec">drop rings → photodiodes → clocked receivers</text>
+  <text x="525" y="104" class="mid s">no ADC, no DSP, FEC optional</text>
+  <text x="20" y="130" class="s">512 Gb/s per fibre. Each lane burns laser, ring-tuning and clock power whether or not bits flow.</text>
+  <line class="dim" x1="20" y1="150" x2="700" y2="150"/>
+  <!-- ============ fast and narrow ============ -->
+  <text x="20" y="178" class="t">Fast and narrow — a few heavily equalised lanes</text>
+  <text x="700" y="178" class="end s">cost: energy per bit, rising with lane rate</text>
+  <rect class="box-elec" x="20" y="196" width="88" height="40" rx="5"/><text x="64" y="220" class="mid s">DSP + FEC</text>
+  <rect class="box-elec" x="130" y="196" width="88" height="40" rx="5"/><text x="174" y="220" class="mid s">DAC + driver</text>
+  <rect class="box-opt" x="240" y="196" width="80" height="40" rx="5"/><text x="280" y="220" class="mid s">modulator</text>
+  <rect class="box-opt" x="240" y="256" width="80" height="26" rx="5"/><text x="280" y="273" class="mid s">CW laser</text>
+  <rect class="box-elec" x="424" y="196" width="72" height="40" rx="5"/><text x="460" y="220" class="mid s">PD + TIA</text>
+  <rect class="box-elec" x="518" y="196" width="56" height="40" rx="5"/><text x="546" y="220" class="mid s">ADC</text>
+  <rect class="box-elec" x="596" y="196" width="104" height="40" rx="5"/><text x="648" y="220" class="mid s">DSP + FEC</text>
+  <line class="elec" x1="108" y1="216" x2="128" y2="216" marker-end="url(#arr-elec)"/>
+  <line class="elec" x1="218" y1="216" x2="238" y2="216" marker-end="url(#arr-elec)"/>
+  <line class="opt" x1="280" y1="256" x2="280" y2="238" marker-end="url(#arr-opt)"/>
+  <line class="opt thick" x1="320" y1="216" x2="422" y2="216" marker-end="url(#arr-opt)"/>
+  <text x="371" y="207" class="mid s">one fibre</text>
+  <line class="elec" x1="496" y1="216" x2="516" y2="216" marker-end="url(#arr-elec)"/>
+  <line class="elec" x1="574" y1="216" x2="594" y2="216" marker-end="url(#arr-elec)"/>
+  <text x="340" y="273" class="s">× 4 or 8 lanes · 1 λ × 200–400 Gb/s PAM4 each</text>
+  <text x="20" y="308" class="s">Every bit pays for conversion, equalisation and coding, and all three get harder as the lane gets faster.</text>
+</svg>
+<div class="key-row"><span><i class="sw" style="background:color-mix(in srgb, var(--c-opt) 12%, var(--surface));border-color:var(--c-opt)"></i>optical part (laser, modulator, ring)</span><span><i class="sw" style="background:color-mix(in srgb, var(--c-elec) 12%, var(--surface));border-color:var(--c-elec)"></i>electronics</span><span><i class="sw line" style="border-top-color:var(--c-opt)"></i>light</span><span><i class="sw line" style="border-top-color:var(--c-elec)"></i>electrical signal</span></div>
+<figcaption><b>Drawn:</b> two block diagrams of one link carrying the same traffic: top, slow and wide (one multi-λ laser, 16 ring modulators at 32 Gb/s, one fibre, simple receivers); bottom, fast and narrow (4 or 8 lanes at 200–400 Gb/s, each with DSP, DAC, modulator, PD + TIA, ADC and DSP + FEC). The same traffic, carried two ways. CMOS: complementary metal–oxide–semiconductor · DAC, ADC: digital-to-analogue and analogue-to-digital converter · PD: photodiode · TIA: transimpedance amplifier · CW: continuous-wave.</figcaption>
+</figure>
+<ul class="take">
+  <li><b>Power = energy per bit × bit rate</b>1 pJ/bit is 1 mW per Gb/s, or 1 W per Tb/s. A 102.4 Tb/s switch at 17.5 pJ/bit spends 1.8 kW on optics.</li>
+  <li><b>Two kinds of energy</b>Static power is divided by the lane rate; per-bit energy grows with it.</li>
+  <li><b>There is an optimum lane rate</b>It moves with the fixed overhead per lane and with how hard the channel is to equalise.</li>
+</ul>
+</div>
+
+<section class="sec" id="definition">
+<h2>Energy per bit and link power</h2>
+<p class="lead">Divide the power of everything that serves a link by the bit rate it carries: the result is a figure of merit that does not depend on how fast the link is.</p>
+
+<p>Power is energy per second and bit rate is bits per second, so their ratio is the energy spent on each bit. In practical units, one picojoule per bit is the same as one milliwatt for every gigabit per second.</p>
+
+<div class="eq key" data-label="Energy per bit" data-src="Definition">
+$$ E_{\mathrm{bit}} = \frac{P}{R} \qquad\Longleftrightarrow\qquad 1\un{pJ/bit} = 1\,\frac{\mathrm{mW}}{\mathrm{Gb/s}} = 1\,\frac{\mathrm{W}}{\mathrm{Tb/s}} $$
+<div class="where">$P$ electrical power drawn (W) · $R$ bit rate carried (bit/s) · $E_{\mathrm{bit}}$ in joules per bit</div>
+</div>
+
+<p>Turn the definition round to get power. One link draws its energy per bit times its rate, and a switch or a cluster is the sum over all its links. When every port is the same, the sum becomes a product of three numbers.</p>
+
+<div class="eq key" data-label="Link, switch and cluster power" data-src="Definition">
+$$ P_{\mathrm{link}} = E_{\mathrm{bit}}\,R, \qquad\qquad P_{\mathrm{system}} = \sum_{\text{links}} E_{\mathrm{bit}}\,R \;=\; E_{\mathrm{bit}} \times N_{\mathrm{ports}} \times R_{\mathrm{port}} $$
+<div class="where">$P_{\mathrm{link}}$ power of one link · $N_{\mathrm{ports}}$ number of ports · $R_{\mathrm{port}}$ rate of one port. Count both ends of every link once.</div>
+</div>
+
+<div class="ex" data-title="A pluggable module, and a switch full of them">
+<p>An 800 Gb/s retimed module draws about 14 W. Energy per bit (L2.1):</p>
+$$ E_{\mathrm{bit}} = \frac{P}{R} \;\text{(L2.1)} = \frac{14\un{W}}{800\e{9}\un{bit/s}} = 17.5\un{pJ/bit} $$
+<p>A 102.4 Tb/s switch has 128 such ports. Switch power (L2.2):</p>
+$$ \begin{aligned} P_{\mathrm{system}} &= E_{\mathrm{bit}} \times N_{\mathrm{ports}} \times R_{\mathrm{port}} \;\text{(L2.2)} = 17.5\un{pJ/bit} \times 128 \times 800\un{Gb/s} \\ &= 17.5\un{pJ/bit} \times 102.4\un{Tb/s} = 1.79\un{kW} \end{aligned} $$
+<p>That is front-panel optics. At the 3.5 W per 800 Gb/s Broadcom quotes for its third-generation co-packaged switch, each port's link power is $P_{\mathrm{link}} = E_{\mathrm{bit}}\,R = 3.5$ W, and the same ports draw</p>
+$$ P_{\mathrm{system}} = \sum_{\text{links}} E_{\mathrm{bit}}\,R \;\text{(L2.2)} = 128 \times 3.5\un{W} = 448\un{W} $$
+</div>
+
+<figure class="fig narrow">
+<div id="plot-published"></div>
+<figcaption><b>Plotted:</b> energy per bit (pJ/bit) as one bar per link type (retimed pluggable, linear pluggable, CPO 2024, optical I/O prototype, CPO 2025), with each module's power per 800G written under its bar and the value on top; the last bar, for scale, is the Optical Internetworking Forum (OIF) target for one CEI-112G-XSR+ SerDes, 1.8 pJ/bit. Published energy per bit, normalised to an 800 Gb/s port. Scopes differ (host SerDes and laser counted or not): read the trend, not the last digit. Optical I/O prototype: Intel's optical compute interconnect (OCI).</figcaption>
+</figure>
+<script>
+Course.bars('#plot-published', {
+  w: 560, h: 310, mb: 66, barWidth: 30,
+  y: { label: 'Energy per bit (pJ/bit)', min: 0, max: 20 },
+  groups: [
+    { label: 'Retimed\npluggable\n14 W', value: '17.5', segs: [{ from: 0, to: 17.5, color: 8, name: 'Retimed pluggable' }] },
+    { label: 'Linear\npluggable\n8.5 W', value: '10.6', segs: [{ from: 0, to: 10.6, color: 2, name: 'Linear pluggable (Meta: CPO 35 % below LPO)' }] },
+    { label: 'CPO 2024\n5.5 W', value: '6.9', segs: [{ from: 0, to: 6.9, color: 4, name: 'Broadcom Bailly' }] },
+    { label: 'Optical I/O\nprototype', value: '5.0', segs: [{ from: 0, to: 5, color: 3, name: 'Intel OCI, 64 × 32 Gb/s' }] },
+    { label: 'CPO 2025\n3.5 W', value: '4.4', segs: [{ from: 0, to: 4.4, color: 1, name: 'Broadcom TH6-Davisson' }] },
+    { label: 'OIF target:\none XSR+\nSerDes', value: '1.8', segs: [{ from: 0, to: 1.8, color: 7, name: 'OIF CEI-112G-XSR+ target, one SerDes' }] }
+  ]
+});
+</script>
+
+<div class="trap"><p><b>Compare like with like.</b> A quoted pJ/bit may or may not include the laser, the host SerDes, thermal tuning, or both ends of the link. A "200 fJ/bit" transmitter and a "5 pJ/bit" link are not on the same scale until the scope is the same.</p></div>
+</section>
+
+<section class="sec" id="budget">
+<h2>Where the energy goes</h2>
+<p class="lead">Every block has its own law: a fixed power, one capacitor charge per transition, or a fixed energy per bit.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 262" role="img" aria-label="An optical link drawn as blocks, each annotated with how its energy per bit is calculated: transmit SerDes, driver, modulator with heater and laser, fibre, photodiode, TIA and receive SerDes.">
+  <rect class="box-elec" x="16" y="96" width="88" height="40" rx="5"/><text x="60" y="120" class="mid s">TX SerDes</text>
+  <rect class="box-elec" x="128" y="96" width="76" height="40" rx="5"/><text x="166" y="120" class="mid s">driver</text>
+  <rect class="box-opt" x="228" y="96" width="92" height="40" rx="5"/><text x="274" y="120" class="mid s">modulator</text>
+  <rect class="box-ctrl" x="228" y="22" width="92" height="34" rx="5"/><text x="274" y="43" class="mid s">heater + loop</text>
+  <rect class="box-opt" x="228" y="182" width="92" height="34" rx="5"/><text x="274" y="203" class="mid s">laser</text>
+  <rect class="box-elec" x="404" y="96" width="60" height="40" rx="5"/><text x="434" y="120" class="mid s">PD</text>
+  <rect class="box-elec" x="488" y="96" width="60" height="40" rx="5"/><text x="518" y="120" class="mid s">TIA</text>
+  <rect class="box-elec" x="572" y="96" width="132" height="40" rx="5"/><text x="638" y="120" class="mid s">RX SerDes (CDR, EQ)</text>
+  <line class="elec" x1="104" y1="116" x2="126" y2="116" marker-end="url(#arr-elec)"/>
+  <line class="elec" x1="204" y1="116" x2="226" y2="116" marker-end="url(#arr-elec)"/>
+  <line class="opt thick" x1="320" y1="116" x2="402" y2="116" marker-end="url(#arr-opt)"/>
+  <text x="361" y="108" class="mid s">fibre</text>
+  <line class="elec" x1="464" y1="116" x2="486" y2="116" marker-end="url(#arr-elec)"/>
+  <line class="elec" x1="548" y1="116" x2="570" y2="116" marker-end="url(#arr-elec)"/>
+  <line class="heat" x1="274" y1="56" x2="274" y2="94" marker-end="url(#arr-heat)"/>
+  <line class="opt" x1="274" y1="182" x2="274" y2="138" marker-end="url(#arr-opt)"/>
+  <!-- annotations -->
+  <text x="60" y="154" class="mid s">per bit:</text><text x="60" y="169" class="mid s">1–5 pJ/bit</text>
+  <text x="166" y="154" class="mid s">¼CV² or</text><text x="166" y="169" class="mid s">V·I into 50 Ω</text>
+  <text x="332" y="36" class="s ctrl">static:  P / R</text><text x="332" y="51" class="s">a few mW per ring</text>
+  <text x="332" y="196" class="s opt">static:  P<tspan dy="3" font-size="9">opt</tspan><tspan dy="-3"> / (η · R)</tspan></text><text x="332" y="211" class="s">0.3–2 pJ/bit at 100 Gb/s</text>
+  <text x="476" y="154" class="mid s">static: P / R</text><text x="476" y="169" class="mid s">0.1–1.5 pJ/bit</text>
+  <text x="638" y="154" class="mid s">per bit:</text><text x="638" y="169" class="mid s">1–5 pJ/bit</text>
+  <text x="16" y="248" class="m">Ranges are typical values for 25–200 Gb/s lanes; each is derived or sourced in this section.</text>
+</svg>
+<div class="key-row"><span><i class="sw" style="background:color-mix(in srgb, var(--c-elec) 12%, var(--surface));border-color:var(--c-elec)"></i>electronic block</span><span><i class="sw" style="background:color-mix(in srgb, var(--c-opt) 12%, var(--surface));border-color:var(--c-opt)"></i>optical block (laser, modulator)</span><span><i class="sw" style="background:color-mix(in srgb, var(--c-ctrl) 12%, var(--surface));border-color:var(--c-ctrl)"></i>thermal tuning and its control loop</span><span><i class="sw line" style="border-top-color:var(--c-elec)"></i>electrical signal</span><span><i class="sw line" style="border-top-color:var(--c-opt)"></i>light</span><span><i class="sw line" style="border-top-color:var(--c-heat)"></i>heat</span></div>
+<figcaption><b>Drawn:</b> one optical lane as a chain of blocks from transmit SerDes to receive SerDes, each annotated with its energy per bit and whether it is a per-bit cost or a static power divided by the bit rate $R$. Energy budget of one lane: static blocks get cheaper per bit as the lane speeds up, per-bit blocks do not. CDR: clock and data recovery · EQ: equaliser.</figcaption>
+</figure>
+
+<p>Start with the blocks that draw constant power. The laser must send enough light for the receiver to reach its sensitivity after the link loss $L$ and the margin $M$, and the electrical power behind that light is larger by the factor $1/\eta_{\mathrm{wp}}$. Heaters, bias, the TIA and the clocks follow the same rule: a fixed power shared among however many bits pass.</p>
+
+<div class="grid2">
+<div class="eq" data-label="Laser" data-src="Derived: wall-plug efficiency and the optical link budget">
+$$ E_{\mathrm{laser}} = \frac{P_{\mathrm{opt}}}{\eta_{\mathrm{wp}}\,R}, \qquad P_{\mathrm{opt}} = P_{\mathrm{sens}}\cdot 10^{(L+M)/10} $$
+<div class="where">$E_{\mathrm{laser}}$ laser electrical energy per bit · $P_{\mathrm{opt}}$ laser optical power for the lane · $\eta_{\mathrm{wp}}$ wall-plug efficiency (typically 10–25 %) · $P_{\mathrm{sens}}$ receiver sensitivity · $L$ link loss, $M$ margin (dB)</div>
+</div>
+<div class="eq" data-label="Static blocks (heater, bias, TIA, clocks)" data-src="Definition">
+$$ E_{\mathrm{static}} = \frac{P_{\mathrm{static}}}{R} $$
+<div class="where">$P_{\mathrm{static}}$ power drawn at any bit rate. 5 mW of ring tuning costs 156 fJ/bit at 32 Gb/s and 25 fJ/bit at 200 Gb/s.</div>
+</div>
+</div>
+
+<p>Both expressions have $R$ in the denominator, so these blocks get cheaper per bit as the lane speeds up. The driver is different, and its law depends on the load it drives: a capacitor or a terminated line.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 214" role="img" aria-label="Two driver loads. Left: an inverter charging a small capacitor, the ring modulator junction; energy is drawn only on a zero-to-one transition. Right: a source with a 50 ohm back-termination driving a 50 ohm electrode into a 50 ohm termination; current flows all the time.">
+  <text x="20" y="22" class="t">Capacitive load: ring or lumped modulator</text>
+  <text x="124" y="56" class="mid s">V<tspan dy="3" font-size="9">DD</tspan></text>
+  <line class="elec" x1="124" y1="62" x2="124" y2="72"/>
+  <use href="#s-amp" class="elec" x="124" y="94"/>
+  <path class="elec" d="M40 94 H90 M158 94 H236 V104"/>
+  <use href="#s-cap" class="elec" transform="translate(236,134) rotate(90)"/>
+  <use href="#s-gnd" x="236" y="164"/>
+  <text x="44" y="86" class="s">data</text>
+  <text x="197" y="84" class="mid s elec">Q = CV</text>
+  <text x="124" y="134" class="mid s">CMOS driver</text>
+  <text x="252" y="130" class="s">C ≈ 20–40 fF</text>
+  <text x="252" y="146" class="s">junction + pad</text>
+  <text x="20" y="200" class="s">The supply delivers CV² on each 0→1 transition: ¼ of the bits.</text>
+  <line class="dim" x1="372" y1="14" x2="372" y2="204"/>
+  <text x="392" y="22" class="t">50 Ω load: travelling-wave modulator</text>
+  <use href="#s-vac" class="elec" transform="translate(420,124) rotate(-90)"/>
+  <path class="elec" d="M420 94 V80 H436 M420 154 V164"/>
+  <use href="#s-gnd" x="420" y="164"/>
+  <use href="#s-res" class="elec" x="466" y="80"/>
+  <rect class="elec" x="496" y="72" width="128" height="16" rx="8"/>
+  <path class="elec" d="M624 80 H660 V90"/>
+  <use href="#s-res" class="elec" transform="translate(660,120) rotate(90)"/>
+  <use href="#s-gnd" x="660" y="150"/>
+  <text x="466" y="64" class="mid s">50 Ω</text>
+  <text x="560" y="64" class="mid s">Z₀ = 50 Ω electrode</text>
+  <text x="676" y="124" class="s">50 Ω</text>
+  <text x="442" y="128" class="s">driver</text>
+  <text x="560" y="110" class="mid s elec">I = V<tspan dy="3" font-size="9">pp</tspan><tspan dy="-3"> / 25 Ω, always on</tspan></text>
+  <text x="392" y="200" class="s">The driver sees 25 Ω and sources current all the time.</text>
+</svg>
+<figcaption><b>Drawn:</b> two driver circuits side by side: left, a CMOS driver charging a ring or lumped modulator of capacitance $C$; right, a driver into a 50 Ω travelling-wave electrode terminated in 50 Ω. A ring stores charge (femtojoules per bit); a travelling-wave Mach–Zehnder modulator (MZM) dissipates current all the time (picojoules per bit).</figcaption>
+</figure>
+
+<p>A capacitive load takes the charge $Q = CV$ from the supply only when the data goes from 0 to 1, which happens for a quarter of the bits in random data. A 50 Ω load draws current all the time, so its driver is a static block and its power is divided by the bit rate.</p>
+
+<div class="grid2">
+<div class="eq key" data-label="Capacitive drive" data-src="Standard CMOS switching energy; Miller, J. Lightwave Technol. 35(3) (2017)" data-cite="1">
+$$ E_{\mathrm{drv}} = \tfrac14\,C\,V^2 \quad\text{(random NRZ)} $$
+<div class="where">$E_{\mathrm{drv}}$ driver energy per bit · $C$ total switched capacitance · $V$ drive swing. A 0→1 transition (probability ¼ per bit) takes $CV^2$ from the supply.</div>
+</div>
+<div class="eq" data-label="50 Ω drive" data-src="Derived: back-terminated current-mode driver">
+$$ E_{\mathrm{drv}} = \frac{V_{\mathrm{supply}}\,V_{pp}}{R_{\mathrm{eff}}\,R}, \qquad R_{\mathrm{eff}} = 25\un{\Omega} $$
+<div class="where">$V_{pp}$ swing on the electrode · $R_{\mathrm{eff}}$ the 50 Ω line in parallel with the 50 Ω back-termination · $V_{\mathrm{supply}}$ driver supply · $R$ bit rate. <a data-ch-link="H4"></a></div>
+</div>
+</div>
+
+<p>Where (L2.5) comes from: count the energy the supply delivers when it charges the capacitance through the driver, then weight it by how often random NRZ data makes a 0→1 transition (the standard CMOS switching argument, as in Miller 2017 <a href="#src-1">[1]</a>).</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ Q = C\,V $$</div><div class="dw">charge the supply moves onto $C$ on a 0→1 transition</div></div>
+<div class="dl"><div class="dm">$$ E_{\mathrm{supply}} = Q\,V = C\,V^2 $$</div><div class="dw">the supply delivers that charge at the fixed voltage $V$</div></div>
+<div class="dl"><div class="dm">$$ E_{\mathrm{stored}} = \tfrac12\,C\,V^2, \qquad E_{\mathrm{lost}} = C\,V^2 - \tfrac12\,C\,V^2 = \tfrac12\,C\,V^2 $$</div><div class="dw">half ends up on the capacitor, half is dissipated in the pull-up resistance, whatever its value</div></div>
+<div class="dl"><div class="dm">$$ E_{1\to0} = E_{0\to0} = E_{1\to1} = 0 $$</div><div class="dw">energy from the supply for the other three cases: on 1→0 the stored $\tfrac12 CV^2$ is dumped to ground; with no transition nothing moves</div></div>
+<div class="dl"><div class="dm">$$ p_{0\to1} = p(b_{k-1}=0)\,p(b_k=1) = \tfrac12 \times \tfrac12 = \tfrac14 $$</div><div class="dw">independent, equally likely bits</div></div>
+<div class="dl"><div class="dm">$$ E_{\mathrm{drv}} = p_{0\to1}\,C\,V^2 = \tfrac14\,C\,V^2 $$</div><div class="dw">average supply energy per bit: equation (L2.5)</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} E_{\mathrm{drv}} &= \tfrac14\,C\,V^2 \\ &= \tfrac14 \times 30\times10^{-15}\ \mathrm{F} \times (1.5\ \mathrm{V})^2 \\ &= 16.9\ \mathrm{fJ/bit} \end{aligned} $$</div><div class="dw">check with the ring of the example below: $C = 30$ fF, $V = 1.5$ V</div></div>
+</div>
+
+<p>The capacitive result has no $R$ in it: the energy is set per transition, not per second. The 50 Ω result falls as $1/R$, but it starts from a much larger power, as the example shows.</p>
+
+<div class="ex" data-title="Ring driver against Mach–Zehnder driver, both 1.5 V">
+<p>Ring, $C = 30\un{fF}$, capacitive drive, at any bit rate:</p>
+$$ E_{\mathrm{drv}} = \tfrac14\,C\,V^2 \;\text{(L2.5)} = \tfrac14 \times 30\e{-15} \times 1.5^2 = 16.9\un{fJ/bit} $$
+<p>Travelling-wave MZM, 50 Ω drive from a 3.3 V supply, at 100 Gb/s:</p>
+$$ E_{\mathrm{drv}} = \frac{V_{\mathrm{supply}}\,V_{pp}}{R_{\mathrm{eff}}\,R} \;\text{(L2.6)} = \frac{3.3 \times 1.5}{25 \times 100\e{9}} = 1.98\un{pJ/bit} $$
+<p>Behind it: a current $I = V_{pp}/R_{\mathrm{eff}} = 1.5\un{V}/25\un{\Omega} = 60\un{mA}$, a power $P = V_{\mathrm{supply}}\,I = 3.3 \times 0.060 = 198\un{mW}$, drawn at every bit rate and shared among the bits.</p>
+<p>That is $1.98\un{pJ}/16.9\un{fJ} = 117$ times the ring.</p>
+</div>
+
+<p>The demo adds the blocks for one lane and multiplies by the number of lanes. Lower the lane rate and the static bars grow; switch the modulator to the travelling-wave MZM and the driver joins them.</p>
+
+<div class="demo" id="demo-budget"></div>
+<script>
+/* freeSpot(o, cands, taken): a text mark for plot o at the first candidate spot that stays inside the plot box and
+   that no curve, dot, level line, dimension arrow or earlier label (boxes in taken) crosses; if none is clear, the one with the fewest crossings.
+   A candidate is { at: [x, y] (data), dx, dy (px), anchor, text }; the result is a { text, at, anchor, bold } mark.
+   text may be an array of lines (15 px apart): the result then carries the other lines in .more (see putSpot). */
+function freeSpot(o, cands, taken) {
+  var W = o.w || 640, H = o.h || 340, l = o.ml || 64, t = o.mt || 12, pw = W - l - (o.mr || 18), ph = H - t - 46, X = o.x, Y = o.y;
+  function f(ax, v) { return ax.log ? Math.log10(v) : v; }
+  function sx(v) { return l + (f(X, v) - f(X, X.min)) / (f(X, X.max) - f(X, X.min)) * pw; }
+  function sy(v) { return t + ph - (f(Y, v) - f(Y, Y.min)) / (f(Y, Y.max) - f(Y, Y.min)) * ph; }
+  function ix(p) { var a = f(X, X.min) + (p - l) / pw * (f(X, X.max) - f(X, X.min)); return X.log ? Math.pow(10, a) : a; }
+  function iy(p) { var a = f(Y, Y.min) + (t + ph - p) / ph * (f(Y, Y.max) - f(Y, Y.min)); return Y.log ? Math.pow(10, a) : a; }
+  function hits(b) {
+    var n = b[0] >= l && b[2] <= l + pw && b[1] >= t && b[3] <= t + ph ? 0 : 100;
+    (taken || []).forEach(function (k) { if (b[0] < k[2] && k[0] < b[2] && b[1] < k[3] && k[1] < b[3]) n += 3; });
+    (o.marks || []).forEach(function (mk) {
+      if (mk.pt) { var x = sx(mk.pt[0]), y = sy(mk.pt[1]); if (x > b[0] - 5 && x < b[2] + 5 && y > b[1] - 5 && y < b[3] + 5) n += 2; }
+      if (mk.h != null) { var yh = sy(mk.h); if (yh > b[1] && yh < b[3]) n += 1; }
+      if (mk.v != null) { var xv = sx(mk.v); if (xv > b[0] && xv < b[2]) n += 1; }
+      if (mk.dim) { var yd = sy(mk.y), xa = Math.min(sx(mk.dim[0]), sx(mk.dim[1])), xb = Math.max(sx(mk.dim[0]), sx(mk.dim[1])); if (yd > b[1] - 3 && yd < b[3] + 3 && xb > b[0] && xa < b[2]) n += 1; }
+      if (mk.vdim) { var xd = sx(mk.x), ya = Math.min(sy(mk.vdim[0]), sy(mk.vdim[1])), yb = Math.max(sy(mk.vdim[0]), sy(mk.vdim[1])); if (xd > b[0] - 3 && xd < b[2] + 3 && yb > b[1] && ya < b[3]) n += 1; }
+    });
+    (o.series || []).forEach(function (s) {
+      for (var i = 1; i < s.pts.length; i++) {
+        var a = s.pts[i - 1], c = s.pts[i]; if (!a || !c) continue;
+        var p = [sx(a[0]), sy(a[1])], q = [sx(c[0]), sy(c[1])]; if (![p[0], p[1], q[0], q[1]].every(isFinite)) continue;
+        for (var k = 0; k <= 8; k++) { var x = p[0] + (q[0] - p[0]) * k / 8, y = p[1] + (q[1] - p[1]) * k / 8; if (x > b[0] && x < b[2] && y > b[1] && y < b[3]) { n += 1; return; } }
+      }
+    });
+    return n;
+  }
+  var best = null;
+  for (var i = 0; i < cands.length; i++) {
+    var c = cands[i], L = [].concat(c.text), x = sx(c.at[0]) + (c.dx || 0), y = sy(c.at[1]) + (c.dy || 0);
+    var w = Math.max.apply(null, L.map(function (s) { return 6.9 * String(s).replace(/[_^{}]/g, '').length; }));
+    var x0 = c.anchor === 'end' ? x - w : c.anchor === 'middle' ? x - w / 2 : x, b = [x0 - 2, y - 12, x0 + w + 2, y + 4 + 15 * (L.length - 1)], n = hits(b);
+    if (!best || n < best[2]) best = [{ text: L[0], at: [ix(x), iy(y)], anchor: c.anchor || 'start', bold: true,
+      more: L.slice(1).map(function (s, k) { return { text: s, at: [ix(x), iy(y + 15 * (k + 1))], anchor: c.anchor || 'start' }; }) }, b, n];
+    if (n === 0) break;
+  }
+  if (taken && best) taken.push(best[1]);
+  if (best) best[0].hits = best[2];   /* 0 when the spot is clear */
+  return best && best[0];
+}
+/* putSpot(o, mark, style): add a placed mark (and its further lines) to plot o, with the same colour and weight */
+function putSpot(o, m, color, bold) {
+  [m].concat(m.more || []).forEach(function (k) { if (color != null) k.color = color; k.bold = bold !== false; o.marks.push(k); });
+}
+</script>
+<script>
+Course.demo('#demo-budget', {
+  title: 'Energy budget of one lane — and the power of the link',
+  controls: [
+    { key: 'R', label: 'Lane rate', min: 4, max: 400, value: 100, log: true, fmt: function (v) { return v.toFixed(0); }, unit: 'Gb/s' },
+    { key: 'N', label: 'Lanes in the link', min: 1, max: 64, step: 1, value: 8, fmt: function (v) { return v.toFixed(0); } },
+    { key: 'Popt', label: 'Laser optical power per lane', min: 0.5, max: 50, value: 10, log: true, fmt: function (v) { return v.toFixed(1); }, unit: 'mW' },
+    { key: 'eta', label: 'Laser wall-plug efficiency', min: 5, max: 40, step: 1, value: 15, unit: '%' },
+    { key: 'drv', type: 'select', label: 'Modulator and driver', options: [['ring', 'Ring, capacitive (30 fF)'], ['mzm', 'Travelling-wave MZM (50 Ω, 3.3 V supply)']], value: 'ring' },
+    { key: 'V', label: 'Drive swing', min: 0.5, max: 4, step: 0.1, value: 1.5, unit: 'V' },
+    { key: 'heat', label: 'Tuning and bias, static', min: 0, max: 40, step: 1, value: 5, unit: 'mW' },
+    { key: 'rx', label: 'Receiver analogue (TIA, clock)', min: 2, max: 300, value: 60, log: true, fmt: function (v) { return v.toFixed(0); }, unit: 'mW' },
+    { key: 'ser', type: 'select', label: 'SerDes / DSP, both ends', options: [['0.6', 'Forwarded clock, no equaliser: 0.6 pJ/bit'], ['3.6', 'Two XSR+ SerDes: 3.6 pJ/bit'], ['10', 'Retiming DSP with FEC: 10 pJ/bit']], value: '3.6' }
+  ],
+  render: function (v, ui) {
+    var R = v.R * 1e9, pj = 1e12;
+    var laser = v.Popt * 1e-3 / (v.eta / 100) / R * pj;
+    var drv = (v.drv === 'ring' ? 0.25 * 30e-15 * v.V * v.V : 3.3 * v.V / 25 / R) * pj;
+    var heat = v.heat * 1e-3 / R * pj, rx = v.rx * 1e-3 / R * pj, ser = +v.ser;
+    var tot = laser + drv + heat + rx + ser, stat = laser + heat + rx + (v.drv === 'mzm' ? drv : 0);
+    var f = function (x) { return x < 0.1 ? (x * 1000).toFixed(0) + ' fJ' : x.toFixed(2); };
+    var g = function (label, val, col) { return { label: label, value: f(val), segs: [{ from: 0, to: val, color: col, name: label.replace('\n', ' ') }] }; };
+    var link = v.N * v.R >= 1000 ? (v.N * v.R / 1000).toFixed(2) + ' Tb/s' : (v.N * v.R).toFixed(0) + ' Gb/s';
+    ui.bars({
+      title: 'Link: ' + v.N + ' × ' + v.R.toFixed(0) + ' Gb/s = ' + link + ' · link power ' + (tot * v.R * v.N / 1000).toFixed(2) + ' W',
+      y: { label: 'Energy per bit (pJ/bit)', min: 0, max: Math.max(1, Math.ceil(tot * 1.15)) }, barWidth: 36, mb: 58,
+      groups: [g('Laser', laser, 8), g('Driver', drv, 2), g('Tuning\n+ bias', heat, 4), g('Receiver', rx, 3), g('SerDes\n/ DSP', ser, 7),
+        { label: 'Total\n' + (tot * v.R).toFixed(0) + ' mW per lane\n' + (100 * stat / tot).toFixed(0) + ' % static', value: tot.toFixed(2) + ' pJ/bit', segs: [{ from: 0, to: tot, color: 1, name: 'Total' }] }]
+    });
+    ui.note('Model: E = P_opt/(η·R) + driver + P_static/R + P_rx/R + E_SerDes. Ring driver = ¼CV² with C = 30 fF; MZM driver = V_supply·V_pp/(25 Ω·R). SerDes options are per-bit constants: 1.8 pJ/bit per SerDes is the OIF CEI-112G-XSR+ target; the other two are typical values. Lower the lane rate and the static blocks take over; raise it and only the SerDes is left.');
+  }
+});
+</script>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Block</th><th>Law</th><th>Scales with lane rate $R$ as</th><th class="num">Typical today</th></tr></thead>
+<tbody>
+<tr><td>Laser</td><td>$P_{\mathrm{opt}}/(\eta_{\mathrm{wp}} R)$</td><td>$1/R$ at fixed power; $\sqrt R$ if it tracks sensitivity</td><td class="num">0.3–2 pJ/bit</td></tr>
+<tr><td>Ring driver</td><td>$\tfrac14 CV^2$</td><td>constant</td><td class="num">10–50 fJ/bit</td></tr>
+<tr><td>50 Ω MZM driver</td><td>$V_{\mathrm{supply}}V_{pp}/(25\,\Omega \cdot R)$</td><td>$1/R$</td><td class="num">1–3 pJ/bit</td></tr>
+<tr><td>Thermal tuning</td><td>$P_{\mathrm{heater}}/R$</td><td>$1/R$</td><td class="num">25–300 fJ/bit</td></tr>
+<tr><td>TIA, receiver analogue</td><td>$P/R$</td><td>$1/R$, but $P$ rises with bandwidth</td><td class="num">0.1–1.5 pJ/bit</td></tr>
+<tr><td>SerDes, equaliser, FEC</td><td>per bit</td><td>rises with $R$ and channel loss</td><td class="num">1–5 pJ/bit per end</td></tr>
+</tbody></table></div>
+</section>
+
+<section class="sec" id="optimum">
+<h2>Static against per-bit: the optimum lane rate</h2>
+<p class="lead">Add the three behaviours: one term falls with lane rate and two rise, so the sum has a minimum.</p>
+
+<p>The laser was treated above as a fixed power. The optical power a receiver needs is not fixed, though: it follows the receiver noise, and the noise grows with the lane rate. Dividing the sensitivity by the bit rate gives the optical energy needed per bit.</p>
+
+<div class="eq" data-label="Optical energy per bit at the receiver" data-src="Derived from the thermal-noise sensitivity and the B³ law of chapter H2 (Säckinger 2018, Eqs. 6.14, 6.52 and 6.64, §6.4)" data-cite="2">
+$$ E_{\mathrm{opt}} = \frac{\bar P_{\mathrm{sens}}}{R} = \frac{\mathcal{Q}\; i_{n}^{\mathrm{rms}}}{\mathcal{R}\,R}, \qquad i_n^{\mathrm{rms}} \propto R^{3/2} \;\;\Longrightarrow\;\; E_{\mathrm{opt}} \propto \sqrt{R} $$
+<div class="where">$\bar P_{\mathrm{sens}}$ average optical power at sensitivity · $\mathcal{Q}$ the Q-factor for the target error rate · $i_n^{\mathrm{rms}}$ receiver input-referred noise · $\mathcal{R}$ photodiode responsivity (A/W). A faster lane needs more photons <i>per bit</i>, not just per second.</div>
+</div>
+
+<p>Noise rising as $R^{3/2}$ with one power of $R$ in the denominator leaves $\sqrt{R}$, and this is the second term of the model below. The third term stands for the SerDes, equaliser and FEC, whose energy per bit rises with lane rate at a pace set by the exponent $\gamma$.</p>
+
+<div class="eq key" data-label="Energy per bit versus lane rate (model)" data-src="Model built in this chapter; γ is an empirical exponent, not a law">
+$$ E_{\mathrm{bit}}(R) = \underbrace{\frac{P_{\mathrm{static}}}{R}}_{\text{fixed overhead}} + \underbrace{E_{\mathrm{ph}}\sqrt{\frac{R}{R_0}}}_{\text{photons}} + \underbrace{E_{\mathrm{eq}}\left(\frac{R}{R_0}\right)^{\gamma}}_{\text{conversion, equalisation, coding}} $$
+<div class="where">$P_{\mathrm{static}}$ power a lane draws at any rate · $E_{\mathrm{ph}}$, $E_{\mathrm{eq}}$ energies at the reference rate $R_0 = 50$ Gb/s · $\gamma \ge 0$: growth of electronics energy per bit with lane rate ($\gamma = 0$: none; $\gamma \approx 1$: doubles when the rate doubles)</div>
+</div>
+
+<p>The first term falls with $R$ and the other two rise, so the sum has a minimum. To find it in closed form, drop the photon term, write the electronics term as $aR^{\gamma}$ and set the derivative with respect to $R$ to zero.</p>
+
+<div class="eq key" data-label="Optimum lane rate (two-term form)" data-src="Derived: set dE/dR = 0 for E = P_static/R + aR^γ">
+$$ \begin{aligned} R_{\mathrm{opt}} &= \left(\frac{P_{\mathrm{static}}}{\gamma\,a}\right)^{\frac{1}{1+\gamma}}, \qquad a = \frac{E_{\mathrm{eq}}}{R_0^{\gamma}} \\[6pt] \gamma = 1:\quad R_{\mathrm{opt}} &= \sqrt{\frac{P_{\mathrm{static}}}{a}},\qquad E_{\min} = \frac{2P_{\mathrm{static}}}{R_{\mathrm{opt}}} \end{aligned} $$
+<div class="where">$R_{\mathrm{opt}}$ lane rate of minimum energy per bit · $a$ electronics energy per bit per unit of $R^\gamma$ · $E_{\min}$ energy per bit at $R_{\mathrm{opt}}$. The photon term is left out.</div>
+</div>
+
+<p>Where (L2.9) comes from: keep the static and electronics terms of (L2.8), set the derivative with respect to $R$ to zero, and check that the stationary point is a minimum.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ E_{\mathrm{bit}}(R) = \frac{P_{\mathrm{static}}}{R} + E_{\mathrm{eq}}\left(\frac{R}{R_0}\right)^{\gamma} = \frac{P_{\mathrm{static}}}{R} + a\,R^{\gamma}, \qquad a = \frac{E_{\mathrm{eq}}}{R_0^{\gamma}} $$</div><div class="dw">(L2.8) without the photon term; $a$ collects the constants</div></div>
+<div class="dl"><div class="dm">$$ \frac{\mathrm{d}E_{\mathrm{bit}}}{\mathrm{d}R} = -\frac{P_{\mathrm{static}}}{R^2} + \gamma\,a\,R^{\gamma-1} = 0 $$</div><div class="dw">stationary point</div></div>
+<div class="dl"><div class="dm">$$ R^{1+\gamma} = \frac{P_{\mathrm{static}}}{\gamma\,a} \;\;\Rightarrow\;\; R_{\mathrm{opt}} = \left(\frac{P_{\mathrm{static}}}{\gamma\,a}\right)^{\frac{1}{1+\gamma}} $$</div><div class="dw">multiply by $R^2$ and solve; needs $\gamma &gt; 0$ (for $\gamma = 0$ the energy only falls with $R$)</div></div>
+<div class="dl"><div class="dm">$$ \frac{\mathrm{d}^2E_{\mathrm{bit}}}{\mathrm{d}R^2}\bigg|_{R_{\mathrm{opt}}} = \frac{2P_{\mathrm{static}}}{R^3} + \gamma(\gamma-1)\,a\,R^{\gamma-2} = \frac{(1+\gamma)\,P_{\mathrm{static}}}{R_{\mathrm{opt}}^3} &gt; 0 $$</div><div class="dw">use $\gamma a R^{\gamma-1} = P_{\mathrm{static}}/R^2$ from the stationary point: a minimum</div></div>
+<div class="dl"><div class="dm">$$ \gamma = 1:\quad R_{\mathrm{opt}} = \sqrt{\frac{P_{\mathrm{static}}}{a}}, \qquad a\,R_{\mathrm{opt}} = \frac{P_{\mathrm{static}}}{R_{\mathrm{opt}}} $$</div><div class="dw">the stationary condition says the two terms are equal at the optimum</div></div>
+<div class="dl"><div class="dm">$$ E_{\min} = \frac{P_{\mathrm{static}}}{R_{\mathrm{opt}}} + a\,R_{\mathrm{opt}} = \frac{2P_{\mathrm{static}}}{R_{\mathrm{opt}}} $$</div><div class="dw">add them: equation (L2.9)</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} a &= \frac{E_{\mathrm{eq}}}{R_0} = \frac{1\times10^{-12}\ \mathrm{J}}{50\times10^{9}\ \mathrm{s^{-1}}} = 2\times10^{-23}\ \mathrm{J\,s} \\ R_{\mathrm{opt}} &= \sqrt{\frac{P_{\mathrm{static}}}{a}} = \sqrt{\frac{0.1\ \mathrm{W}}{2\times10^{-23}\ \mathrm{J\,s}}} = 70.7\ \mathrm{Gb/s} \end{aligned} $$</div><div class="dw">check with the demo's defaults, $P_{\mathrm{static}} = 100$ mW, $E_{\mathrm{eq}} = 1$ pJ/bit, but $\gamma = 1$</div></div>
+<div class="dl"><div class="dm">$$ E_{\min} = \frac{2P_{\mathrm{static}}}{R_{\mathrm{opt}}} = \frac{2 \times 0.1\ \mathrm{W}}{70.7\times10^{9}\ \mathrm{bit/s}} = 2.83\ \mathrm{pJ/bit} $$</div><div class="dw">without the photon term, which adds $0.3\sqrt{70.7/50} = 0.36$ pJ/bit there</div></div>
+</div>
+
+<p>More static power pushes the optimum to a higher lane rate; electronics that cost more per bit pull it down. For $\gamma = 1$ the static and electronics terms are equal at the optimum, which is why $E_{\min}$ is twice the static term. The demo plots all three terms and marks the minimum of their sum.</p>
+
+<div class="demo" id="demo-optimum"></div>
+<script>
+Course.demo('#demo-optimum', {
+  title: 'Energy per bit versus lane rate — find the optimum',
+  controls: [
+    { key: 'Ps', label: 'Static power per lane', min: 1, max: 300, value: 100, log: true, fmt: function (v) { return v.toFixed(v < 10 ? 1 : 0); }, unit: 'mW' },
+    { key: 'Eph', label: 'Photon term at 50 Gb/s', min: 0.02, max: 2, value: 0.3, log: true, fmt: function (v) { return v.toFixed(2); }, unit: 'pJ/bit' },
+    { key: 'Eeq', label: 'Electronics term at 50 Gb/s', min: 0.1, max: 6, value: 1, log: true, fmt: function (v) { return v.toFixed(2); }, unit: 'pJ/bit' },
+    { key: 'g', label: 'Electronics exponent γ', min: 0, max: 2, step: 0.05, value: 0.9 }
+  ],
+  render: function (v, ui) {
+    var M = Course.math, Rs = M.logspace(2, 800, 240);
+    var st = function (r) { return v.Ps / r; }, ph = function (r) { return v.Eph * Math.sqrt(r / 50); }, eq = function (r) { return v.Eeq * Math.pow(r / 50, v.g); };
+    var E = function (r) { return st(r) + ph(r) + eq(r); };
+    var best = Rs.reduce(function (b, r) { return E(r) < E(b) ? r : b; }, Rs[0]);
+    var o = {
+      x: { label: 'Lane rate (Gb/s)', log: true, min: 2, max: 800, short: 'R (Gb/s)' },
+      y: { label: 'Energy per bit (pJ/bit)', log: true, min: 0.05, max: 100 },
+      series: [
+        { name: 'Total', pts: Rs.map(function (r) { return [r, E(r)]; }), color: 1, width: 2.8 },
+        { name: 'Static ÷ rate', pts: Rs.map(function (r) { return [r, st(r)]; }), color: 4, dash: true },
+        { name: 'Photons (grow as √R)', pts: Rs.map(function (r) { return [r, ph(r)]; }), color: 8, dash: true },
+        { name: 'Electronics (grow as R^γ)', pts: Rs.map(function (r) { return [r, eq(r)]; }), color: 7, dash: true }
+      ],
+      marks: [{ v: best, label: 'optimum ' + best.toFixed(0) + ' Gb/s' }, { pt: [best, E(best)], color: 1 }]
+    };
+    /* px ↔ data on this plot (640 × 340: 558 × 282 inside, x 2–800 and y 0.05–100, both log) */
+    var yAt = function (px) { return Math.pow(10, 2 - (px - 12) / 282 * Math.log10(2000)); }, pyOf = function (e) { return 12 + 282 * Math.log10(100 / e) / Math.log10(2000); };
+    /* the minimum under the optimum label; the total at four common lane rates in a row near the top, joined to their dots */
+    var right = 64 + 558 * Math.log10(best / 2) / Math.log10(400) < 64 + 558 * 0.72;
+    o.marks.push({ text: 'minimum ' + E(best).toFixed(2) + ' pJ/bit', at: [best * Math.pow(400, (right ? 5 : -5) / 558), yAt(40)], anchor: right ? 'start' : 'end', color: 1, bold: true });
+    var pxOf = function (r) { return 64 + 558 * Math.log10(r / 2) / Math.log10(400); }, tk = [[pxOf(best) + (right ? 2 : -150), 12, pxOf(best) + (right ? 150 : -2), 46]], high = [];
+    [32, 106, 212, 425].forEach(function (r) {
+      var e = E(r), py = pyOf(e); if (py < 14 || py > 294) return;
+      o.marks.push({ pt: [r, e], color: 1 });
+      if (Math.abs(Math.log10(r / best)) < 0.08) return;          /* on top of the optimum: its own label says it */
+      if (py > 96) {
+        o.series.push({ pts: [[r, yAt(py - 6)], [r, yAt(78)]], color: 'var(--ink-3)', width: 1, dash: '2 3', hover: false });
+        o.marks.push({ text: r + ' Gb/s', at: [r, yAt(58)], anchor: 'middle' }, { text: e.toFixed(2), at: [r, yAt(73)], anchor: 'middle', bold: true, color: 1 });
+        tk.push([pxOf(r) - 28, 46, pxOf(r) + 28, 77]);
+      } else high.push([r, e]);
+    });
+    /* a total too high for the row: its label beside its dot, where nothing else is */
+    high.forEach(function (q) {
+      var t = q[0] + ' Gb/s: ' + q[1].toFixed(2);
+      var m = freeSpot(o, [{ at: q, dx: -10, dy: -2, anchor: 'end', text: t }, { at: q, dx: -8, dy: -6, anchor: 'end', text: t }, { at: q, dx: -8, dy: 16, anchor: 'end', text: t }, { at: q, dx: 8, dy: 16, text: t }, { at: q, dx: -8, dy: 30, anchor: 'end', text: t }, { at: q, dx: 8, dy: 30, text: t }], tk);
+      if (!m.hits) putSpot(o, m, 1);              /* no clear spot (a very steep curve): the dot alone, read on the axis */
+    });
+    ui.plot(o);
+    ui.badge(best < 45 ? 'Optimum is slow and wide' : best < 150 ? 'Optimum is in between' : 'Optimum is fast and narrow', best < 45 ? 'good' : best < 150 ? 'warn' : 'bad');
+    ui.note('Model: E(R) = P_static/R + E_ph·√(R/50) + E_eq·(R/50)^γ, R in Gb/s. The defaults (100 mW, 0.3 and 1 pJ/bit, γ = 0.9) are a calibration, not a fit: they give 4.0 pJ/bit at 32 Gb/s and 4.6 pJ/bit at 200 Gb/s, within about 20 % of two published points, 5 pJ/bit (Intel OCI) and 4.4 pJ/bit (Broadcom TH6-Davisson). γ is a modelling choice: high for a lossy electrical channel with a heavy equaliser, low for a short co-packaged channel. Less static power moves the optimum left; more moves it right.');
+  }
+});
+</script>
+
+<div class="ex" data-title="Three lanes, three optima">
+<p>Take $\gamma = 1$ and $E_{\mathrm{eq}} = 1$ pJ/bit at 50 Gb/s, so $a = E_{\mathrm{eq}}/R_0^{\gamma}$ (L2.9) $= 1\e{-12}/50\e{9} = 2\e{-23}\un{J\,s/bit^2}$, and ignore the photon term.</p>
+<p>The optimum for $\gamma = 1$ (L2.9), for three static powers: a ring lane with 20 mW, the same lane cut to 2 mW (no heater, shared laser), and a lane with 200 mW of fixed overhead:</p>
+$$ \begin{aligned} R_{\mathrm{opt}} &= \sqrt{\frac{P_{\mathrm{static}}}{a}}, \quad E_{\min} = \frac{2P_{\mathrm{static}}}{R_{\mathrm{opt}}} \;\text{(L2.9)} \\ 20\un{mW}&: \quad R_{\mathrm{opt}} = \sqrt{\frac{0.020}{2\e{-23}}} = 31.6\un{Gb/s}, \quad E_{\min} = \frac{2 \times 0.020}{31.6\e{9}} = 1.26\un{pJ/bit} \\ 2\un{mW}&: \quad R_{\mathrm{opt}} = \sqrt{\frac{0.002}{2\e{-23}}} = 10\un{Gb/s}, \quad E_{\min} = \frac{2 \times 0.002}{10\e{9}} = 0.40\un{pJ/bit} \\ 200\un{mW}&: \quad R_{\mathrm{opt}} = \sqrt{\frac{0.200}{2\e{-23}}} = 100\un{Gb/s}, \quad E_{\min} = \frac{2 \times 0.200}{100\e{9}} = 4.0\un{pJ/bit} \end{aligned} $$
+<p>Heavy lanes want to be fast.</p>
+</div>
+</section>
+
+<section class="sec" id="compare">
+<h2>Slow-and-wide versus fast-and-narrow</h2>
+<p class="lead">Energy is one axis. The choice also sets the count of lanes, wavelengths and fibres, how long the bits wait, and how much package edge you need.</p>
+
+<p>The lane rate also fixes the amount of hardware. The traffic divided by the lane rate gives the number of lanes, each with its own modulator and photodiode. The wavelengths per fibre then give the number of fibres, and the fibre pitch gives the bandwidth that crosses each millimetre of chip edge.</p>
+
+<div class="eq" data-label="Counting lanes, fibres and edge" data-src="Definition">
+$$ N_{\mathrm{lanes}} = \frac{R_{\mathrm{total}}}{R_{\mathrm{lane}}}, \qquad N_{\mathrm{fibres}} = \left\lceil \frac{N_{\mathrm{lanes}}}{n_\lambda} \right\rceil \text{ per direction}, \qquad D_{\mathrm{edge}} = \frac{n_\lambda\,R_{\mathrm{lane}}}{p} $$
+<div class="where">$R_{\mathrm{total}}$ traffic to carry · $R_{\mathrm{lane}}$ lane rate · $n_\lambda$ wavelengths per fibre · $p$ fibre pitch (127 µm or 250 µm) · $D_{\mathrm{edge}}$ one-direction bandwidth per millimetre of chip edge, single row of fibres</div>
+</div>
+
+<p>The edge density depends on the product $n_\lambda R_{\mathrm{lane}}$, the rate carried by one fibre, not on the lane rate alone. The figure compares two cases at the same pitch: sixteen slow wavelengths in a fibre carry more than one fast wavelength.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 226" role="img" aria-label="Top view of a chip edge with fibres at 127 micrometre pitch. Left: seven fibres each carrying sixteen wavelengths at 32 gigabits per second, 3.6 terabits per second in 0.9 millimetres. Right: sixteen fibres each carrying one wavelength at 200 gigabits per second, 3.2 terabits per second in 2 millimetres.">
+  <text x="20" y="22" class="t">Slow and wide: 16 λ × 32 Gb/s per fibre</text>
+  <rect class="m-si" x="20" y="38" width="320" height="34"/>
+  <text x="180" y="59" class="mid s">photonic chip edge (top view)</text>
+  <path class="opt thick" d="M60 72 V150 M78 72 V150 M96 72 V150 M114 72 V150 M132 72 V150 M150 72 V150 M168 72 V150"/>
+  <line class="dim" x1="51" y1="164" x2="177" y2="164" marker-start="url(#arr-mute)" marker-end="url(#arr-mute)"/>
+  <text x="114" y="181" class="mid s">7 fibres, 0.9 mm</text>
+  <text x="190" y="106" class="s">pitch 127 µm</text>
+  <text x="190" y="122" class="s">16 λ in each fibre</text>
+  <text x="20" y="210" class="s">7 × 16 × 32 Gb/s = 3.6 Tb/s  →  4.0 Tb/s per mm</text>
+  <line class="dim" x1="360" y1="14" x2="360" y2="216"/>
+  <text x="380" y="22" class="t">Fast and narrow: 1 λ × 200 Gb/s per fibre</text>
+  <rect class="m-si" x="380" y="38" width="320" height="34"/>
+  <text x="540" y="59" class="mid s">photonic chip edge (top view)</text>
+  <path class="opt thick" d="M405 72 V150 M423 72 V150 M441 72 V150 M459 72 V150 M477 72 V150 M495 72 V150 M513 72 V150 M531 72 V150 M549 72 V150 M567 72 V150 M585 72 V150 M603 72 V150 M621 72 V150 M639 72 V150 M657 72 V150 M675 72 V150"/>
+  <line class="dim" x1="396" y1="164" x2="684" y2="164" marker-start="url(#arr-mute)" marker-end="url(#arr-mute)"/>
+  <text x="540" y="181" class="mid s">16 fibres, 2.0 mm</text>
+  <text x="380" y="210" class="s">16 × 1 × 200 Gb/s = 3.2 Tb/s  →  1.6 Tb/s per mm</text>
+</svg>
+<div class="key-row"><span><i class="sw m-si"></i>photonic chip</span><span><i class="sw line" style="border-top-color:var(--c-opt)"></i>fibre</span></div>
+<figcaption><b>Drawn:</b> a photonic chip edge in top view, two panels at the same scale with fibres at 127 µm pitch: left, 7 fibres each with 16 λ × 32 Gb/s; right, 16 fibres each with 1 λ × 200 Gb/s; the bottom line of each gives the Tb/s per mm of edge. Wavelength multiplexing, not lane speed, fills a fibre: 4 λ × 400 Gb/s would reach 12.6 Tb/s per mm. One direction, both panels to the same scale.</figcaption>
+</figure>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th></th><th>Slow and wide</th><th>Fast and narrow</th></tr></thead>
+<tbody>
+<tr><td>Lane</td><td>4–50 Gb/s NRZ</td><td>100–400 Gb/s PAM4</td></tr>
+<tr><td>Electronics per lane</td><td>CMOS driver, simple receiver, forwarded clock</td><td>DAC/driver, linear TIA, ADC, equaliser, FEC</td></tr>
+<tr><td>Dominant energy</td><td>static: laser, tuning, clocks</td><td>per bit: conversion, equalisation, coding</td></tr>
+<tr><td>Added latency</td><td>none if FEC is skipped</td><td>FEC decode, typically ≈ 100–200 ns per hop (assumed; ≥ 51.2 ns of codeword buffering, <a data-ch-link="I4"></a>)</td></tr>
+<tr><td>Parts count</td><td>many; lane yield multiplies</td><td>few, but each needs &gt; 50 GHz devices</td></tr>
+<tr><td>Fibre fill</td><td>dense wavelength-division multiplexing (WDM, 8–32 λ) or many fibres</td><td>1 λ (DR, 500 m class) or 4 λ (FR, 2 km class) per fibre</td></tr>
+<tr><td>Fit to the host chip</td><td>gearbox or wide parallel interface (UCIe, Universal Chiplet Interconnect Express)</td><td>matches the switch's 100G/200G SerDes</td></tr>
+<tr><td>Examples</td><td>Intel OCI 64 × 32 Gb/s; microLED arrays at 4 Gb/s</td><td>800G-DR8, 1.6T-DR8, co-packaged switches at 200 Gb/s per lane</td></tr>
+</tbody></table></div>
+
+<div class="demo" id="demo-planner"></div>
+<script>
+Course.demo('#demo-planner', {
+  title: 'Planner — one target, two architectures',
+  plots: 2,
+  controls: [
+    { key: 'T', type: 'select', label: 'Target, each direction', options: [['0.8', '0.8 Tb/s'], ['1.6', '1.6 Tb/s'], ['3.2', '3.2 Tb/s'], ['6.4', '6.4 Tb/s'], ['12.8', '12.8 Tb/s']], value: '3.2' },
+    { key: 'Rs', type: 'select', label: 'Slow lane rate', options: [['4', '4 Gb/s'], ['10', '10 Gb/s'], ['16', '16 Gb/s'], ['25', '25 Gb/s'], ['32', '32 Gb/s'], ['50', '50 Gb/s']], value: '32' },
+    { key: 'Ls', type: 'select', label: 'Slow: wavelengths per fibre', options: [['1', '1'], ['4', '4'], ['8', '8'], ['16', '16'], ['32', '32']], value: '16' },
+    { key: 'Rf', type: 'select', label: 'Fast lane rate', options: [['100', '100 Gb/s'], ['200', '200 Gb/s'], ['400', '400 Gb/s']], value: '200' },
+    { key: 'Lf', type: 'select', label: 'Fast: wavelengths per fibre', options: [['1', '1 (DR)'], ['4', '4 (FR)'], ['8', '8']], value: '1' },
+    { key: 'p', type: 'select', label: 'Fibre pitch', options: [['127', '127 µm'], ['250', '250 µm']], value: '127' },
+    { key: 'Ps', label: 'Static power per lane', min: 1, max: 300, value: 100, log: true, fmt: function (v) { return v.toFixed(v < 10 ? 1 : 0); }, unit: 'mW' },
+    { key: 'g', label: 'Electronics exponent γ', min: 0, max: 2, step: 0.05, value: 0.9 }
+  ],
+  render: function (v, ui) {
+    var T = +v.T * 1000, p = +v.p / 1000;
+    var mk = function (R, L, fec) {
+      var lanes = Math.ceil(T / R), fib = Math.ceil(lanes / L);
+      var st = v.Ps / R, ph = 0.3 * Math.sqrt(R / 50), eq = Math.pow(R / 50, v.g), E = st + ph + eq;
+      return { R: R, L: L, lanes: lanes, fib: fib, edge: 2 * fib * p, st: st, ph: ph, eq: eq, E: E, P: E * T / 1000, fec: fec, dens: L * R / p / 1000 };
+    };
+    var a = mk(+v.Rs, +v.Ls, 0), b = mk(+v.Rf, +v.Lf, 150);
+    var row = function (n, x, y) { return '<tr><td>' + n + '</td><td class="num">' + x + '</td><td class="num">' + y + '</td></tr>'; };
+    ui.slot(0).innerHTML = '<table class="tbl" style="margin:0"><thead><tr><th></th><th class="num">Slow and wide</th><th class="num">Fast and narrow</th></tr></thead><tbody>' +
+      row('Lanes (modulators, detectors, wavelengths) per direction', a.lanes, b.lanes) +
+      row('Fibres per direction', a.fib, b.fib) +
+      row('Chip edge, both directions, one row', a.edge.toFixed(1) + ' mm', b.edge.toFixed(1) + ' mm') +
+      row('Edge density, one direction', a.dens.toFixed(1) + ' Tb/s/mm', b.dens.toFixed(1) + ' Tb/s/mm') +
+      row('Energy per bit (model)', a.E.toFixed(2) + ' pJ/bit', b.E.toFixed(2) + ' pJ/bit') +
+      row('Power for ' + v.T + ' Tb/s, one direction', a.P.toFixed(1) + ' W', b.P.toFixed(1) + ' W') +
+      row('FEC latency assumed', 'none', '≈ 150 ns') + '</tbody></table>';
+    var seg = function (o) { return [{ from: 0, to: o.st, color: 4, name: 'Static ÷ rate' }, { from: o.st, to: o.st + o.ph, color: 8, name: 'Photons' }, { from: o.st + o.ph, to: o.E, color: 7, name: 'Electronics' }]; };
+    ui.bars(1, {
+      title: 'Energy per bit, by cause', y: { label: 'pJ/bit', min: 0 }, barWidth: 46,
+      legend: [{ name: 'Static ÷ rate', color: 4 }, { name: 'Photons', color: 8 }, { name: 'Electronics', color: 7 }],
+      groups: [{ label: 'Slow and wide\n' + a.lanes + ' × ' + a.R + ' Gb/s', value: a.E.toFixed(2), segs: seg(a) }, { label: 'Fast and narrow\n' + b.lanes + ' × ' + b.R + ' Gb/s', value: b.E.toFixed(2), segs: seg(b) }]
+    });
+    ui.badge(a.E < b.E * 0.8 ? 'Slow and wide wins on energy' : b.E < a.E * 0.8 ? 'Fast and narrow wins on energy' : 'Energy is close', a.E < b.E * 0.8 ? 'good' : b.E < a.E * 0.8 ? 'bad' : 'warn');
+    ui.note('Same energy model as the previous demo (E_ph = 0.3 pJ/bit and E_eq = 1 pJ/bit at 50 Gb/s; static power and γ are yours to set). With the defaults the two architectures land within about 15 % of each other, roughly where published results stand. Assumed: slow lanes without FEC, fast lanes with one FEC decode of about 150 ns; the same static power for both kinds of lane. Try γ = 0.3 and 300 mW: fast-and-narrow wins. Try γ = 1.2 and 5 mW: slow-and-wide wins by a wide margin.');
+  }
+});
+</script>
+</section>
+
+<section class="sec" id="latency">
+<h2>Latency and the price of skipping FEC</h2>
+<p class="lead">FEC lets a receiver run with over a hundred million times more raw errors. It pays for that in time, and inside an AI cluster time is the scarce resource.</p>
+
+<p>To judge a FEC delay, compare it with the time the light spends in the fibre. Light travels at $c/n_g$, so each metre of fibre adds a fixed delay, and any other delay can be stated as the length of fibre that takes as long.</p>
+
+<div class="eq" data-label="Time of flight and its FEC equivalent" data-src="Definition; n_g ≈ 1.468 for standard single-mode fibre">
+$$ t = \frac{n_g\,\ell}{c} \approx 4.9\un{ns/m}, \qquad \ell_{\mathrm{FEC}} = \frac{c\,t_{\mathrm{FEC}}}{n_g} $$
+<div class="where">$t$ time of flight · $n_g$ group index, 1.468 for standard single-mode fibre, so $n_g/c = 1.468/(3\e{8}\un{m/s}) = 4.9\un{ns/m}$ · $c$ speed of light · $\ell$ fibre length · $t_{\mathrm{FEC}}$ decode latency · $\ell_{\mathrm{FEC}}$ the fibre length with the same delay</div>
+</div>
+
+<p>Skipping FEC removes that delay, but the receiver must then reach the target error rate on its own. In a thermal-noise-limited receiver the optical power needed is proportional to the Q-factor, so the ratio of the two Q-factors gives the extra power.</p>
+
+<div class="eq" data-label="Optical power saved by FEC (thermal-noise-limited NRZ)" data-src="Derived: thermal-limited sensitivity is proportional to the Q-factor (chapter H3)">
+$$ \Delta P = 10\log_{10}\frac{\mathcal{Q}(10^{-12})}{\mathcal{Q}(2.4\e{-4})} = 10\log_{10}\frac{7.03}{3.49} = 3.0\un{dB} $$
+<div class="where">$\Delta P$ extra optical power needed without FEC · $\mathcal{Q}(\cdot)$ Q-factor needed for that bit error rate · $2.4\e{-4}$ raw error rate the FEC accepts. No FEC means twice the optical swing for the same noise.</div>
+</div>
+
+<p>The trade is therefore the decode latency against a factor of two in optical power per lane. The figure draws the decode delay and a 3 m fibre to the same time scale.</p>
+
+<figure class="fig narrow">
+<svg class="sch" viewBox="0 0 560 140" role="img" aria-label="Two delays drawn to the same time scale: 3 metres of fibre take 14.7 nanoseconds; one FEC decode takes about 150 nanoseconds, the same as 30.6 metres of fibre.">
+  <text x="20" y="22" class="t">Delay of one hop, to scale</text>
+  <rect class="box-opt" x="60" y="40" width="44" height="22" rx="3"/>
+  <text x="115" y="55" class="s">3 m of fibre inside a rack: 14.7 ns</text>
+  <rect class="box-elec" x="60" y="76" width="450" height="22" rx="3"/>
+  <text x="285" y="91" class="mid s">FEC decode ≈ 150 ns = 30.6 m of fibre</text>
+  <path d="M60 114 H510 M60 114 V120 M210 114 V120 M360 114 V120 M510 114 V120"/>
+  <text x="60" y="134" class="mid s">0</text><text x="210" y="134" class="mid s">50 ns</text><text x="360" y="134" class="mid s">100 ns</text><text x="510" y="134" class="mid s">150 ns</text>
+</svg>
+<div class="key-row"><span><i class="sw c-opt"></i>light in the fibre (time of flight)</span><span><i class="sw c-elec"></i>electronic FEC decode</span></div>
+<figcaption><b>Drawn:</b> delay (ns, 0–150) of one hop as two bars to the same time scale, both with the group index $n_g = 1.468$ of standard single-mode fibre: 3 m of fibre inside a rack (14.7 ns) and one FEC decode (≈ 150 ns, the flight time of 30.6 m of fibre). Inside a rack the FEC decode, not the fibre, is the delay.</figcaption>
+</figure>
+
+<div class="ex" data-title="How far is 150 ns?">
+<p>A Reed–Solomon decode of about 150 ns, in standard single-mode fibre ($n_g = 1.468$; $c = 2.998\e{8}$ m/s):</p>
+$$ \ell_{\mathrm{FEC}} = \frac{c\,t_{\mathrm{FEC}}}{n_g} \;\text{(L2.11)} = \frac{2.998\e{8} \times 150\e{-9}}{1.468} = 30.6\un{m} $$
+<p>A 3 m link inside a rack:</p>
+$$ t = \frac{n_g\,\ell}{c} \;\text{(L2.11)} = \frac{1.468 \times 3}{2.998\e{8}} = 14.7\un{ns} $$
+<p>The FEC takes ten times longer than the flight through the cable (150/14.7 = 10.2). Slow lanes at a raw error rate of 10⁻¹² skip it, at the cost of 3 dB of optical power per lane.</p>
+</div>
+</section>
+
+<section class="sec" id="floor">
+<h2>How low can it go?</h2>
+<p class="lead">Links sit at picojoules per bit; the devices themselves need femtojoules. The gap is overhead, not physics.</p>
+
+<p>The lower limit for a receiver comes from counting charge. Moving a node of capacitance $C$ by $\Delta V$ takes a charge $C\,\Delta V$. Each absorbed photon supplies at most one electron, and each photon carries the energy $h\nu$.</p>
+
+<div class="eq" data-label="Optical energy to swing a receiver capacitance" data-src="Miller, J. Lightwave Technol. 35(3) (2017), 'receiverless' argument" data-cite="1">
+$$ \begin{gathered} E_{\mathrm{opt}} = \frac{C\,\Delta V}{\eta}\cdot\frac{h\nu}{q} \\[6pt] C = 1\un{fF},\;\Delta V = 1\un{V},\;\eta = 1:\quad 6\,240 \text{ electrons},\;\; E_{\mathrm{opt}} = 0.95\un{fJ} \text{ at } 1310\un{nm} \end{gathered} $$
+<div class="where">$C$ total capacitance at the photodiode node · $\Delta V$ logic swing wanted · $\eta$ quantum efficiency · $h\nu$ photon energy, $q$ electron charge: $h\nu/q = 0.947$ V at 1310 nm. With $C \sim 1$ fF the light itself can drive the logic with no amplifier.</div>
+</div>
+
+<p>With a femtofarad of capacitance the result is about a femtojoule, more than three orders of magnitude below the picojoules a whole link spends per bit. The figure shows where the rest is added, layer by layer.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 232" role="img" aria-label="Energy per bit of four levels of integration on a logarithmic axis from 1 femtojoule to 100 picojoules, each with what sets it: device alone 1 to 20 femtojoules; front-end with laser and tuning 0.2 to 2 picojoules; optical I/O and co-packaged links 3 to 7 picojoules; retimed pluggable link 13 to 20 picojoules.">
+  <text x="20" y="22" class="t">Energy per bit, logarithmic scale — and what sets each level</text>
+  <text x="20" y="50" class="s">Device alone (modulator or detector)</text>
+  <text x="20" y="64" class="s m">¼CV², CΔV·hν/q</text>
+  <rect class="box-opt" x="270" y="43" width="109" height="18" rx="3"/><text x="387" y="56" class="s">1–20 fJ</text>
+  <text x="20" y="88" class="s">Front-end with laser and tuning</text>
+  <text x="20" y="102" class="s m">wall-plug efficiency, link loss, heaters</text>
+  <rect class="box-opt" x="463" y="81" width="84" height="18" rx="3"/><text x="555" y="94" class="s">0.2–2 pJ</text>
+  <text x="20" y="126" class="s">Optical I/O and co-packaged links</text>
+  <text x="20" y="140" class="s m">plus SerDes, clocking, control</text>
+  <rect class="box-elec" x="562" y="119" width="31" height="18" rx="3"/><text x="601" y="132" class="s">3–7 pJ</text>
+  <text x="20" y="164" class="s">Retimed pluggable link</text>
+  <text x="20" y="178" class="s m">plus DSP, lossy board channel, housing</text>
+  <rect class="box-elec" x="616" y="157" width="16" height="18" rx="3"/><text x="640" y="170" class="s">13–20 pJ</text>
+  <path d="M270 198 H690 M270 198 V204 M354 198 V204 M438 198 V204 M522 198 V204 M606 198 V204 M690 198 V204"/>
+  <text x="270" y="220" class="mid s">1 fJ</text><text x="354" y="220" class="mid s">10 fJ</text><text x="438" y="220" class="mid s">100 fJ</text><text x="522" y="220" class="mid s">1 pJ</text><text x="606" y="220" class="mid s">10 pJ</text><text x="690" y="220" class="mid s">100 pJ</text>
+</svg>
+<div class="key-row"><span><i class="sw" style="background:color-mix(in srgb, var(--c-opt) 12%, var(--surface));border-color:var(--c-opt)"></i>set by the optical devices and the laser</span><span><i class="sw" style="background:color-mix(in srgb, var(--c-elec) 12%, var(--surface));border-color:var(--c-elec)"></i>set by the link electronics around them</span></div>
+<figcaption><b>Plotted:</b> energy per bit on a log axis from 1 fJ to 100 pJ, one bar per level of integration spanning its range (device alone, front-end with laser and tuning, optical I/O and co-packaged links, retimed pluggable link), each labelled with what sets it. Each layer of overhead around the device moves the link up the scale.</figcaption>
+</figure>
+
+<div class="industry" data-title="the published claims">
+<p><span class="co">Intel</span> showed its OCI chiplet at OFC 2024: 64 × 32 Gb/s per direction on eight fibre pairs with eight wavelengths each, at a stated 5 pJ/bit against about 15 pJ/bit for pluggables. <span class="co">Ayar Labs</span> announced an 8 Tb/s ring-based chiplet fed by a 16-wavelength source in 2025. <span class="co">Avicena</span> runs hundreds of microLED lanes at 4 Gb/s without FEC and reported 200 fJ/bit of transmitter power at ECOC 2025, then 80 fJ/bit in November 2025.</p>
+<p><span class="co">Broadcom</span> quotes 5.5 W per 800 Gb/s for its 2024 co-packaged switch and 3.5 W for the 2025 one, against about 14 W for pluggables, at 100 and 200 Gb/s per lane. <span class="co">NVIDIA</span> claims 3.5× better power efficiency for its ring-based co-packaged switches announced in 2025.</p>
+<p><b>The shared challenge:</b> fast-and-narrow gets cheaper when co-packaging removes the lossy electrical channel; slow-and-wide gets cheaper when laser, tuning and clocking overhead per lane falls. Each camp attacks the term that hurts it, so the crossover keeps moving. All figures are the vendors' own. <span class="asof">As of November 2026.</span></p>
+</div>
+</section>
+
+<section class="sec check" id="check">
+<h2>Check yourself</h2>
+<details><summary>A 1.6 Tb/s module draws 25 W. What is its energy per bit, and what do 512 of them draw?</summary><p>Energy per bit, $E_{\mathrm{bit}} = P/R$ (L2.1): $25/1.6\e{12} = 15.6$ pJ/bit. Switch power, $P_{\mathrm{system}} = \sum_{\text{links}} E_{\mathrm{bit}}\,R = E_{\mathrm{bit}} \times N_{\mathrm{ports}} \times R_{\mathrm{port}}$ (L2.2): $512 \times 25\un{W} = 12.8$ kW — or $15.6\un{pJ/bit} \times 819.2\un{Tb/s}$, the same number.</p></details>
+<details><summary>A ring modulator with 25 fF is driven with 1.2 V. What is the drive energy per bit, and why does it not depend on the bit rate?</summary><p>Capacitive drive, $E_{\mathrm{drv}} = \tfrac14\,C\,V^2$ (L2.5): $\tfrac14 \times 25\e{-15} \times 1.2^2 = \tfrac14 \times 25\e{-15} \times 1.44 = 9$ fJ/bit. Energy is drawn once per 0→1 transition; a faster stream has more transitions per second but the same number per bit.</p></details>
+<details><summary>A lane has 50 mW of static power and electronics that cost 0.5 pJ/bit at 50 Gb/s, rising linearly with rate. Where is the optimum?</summary><p>Linear rise means $\gamma = 1$, so $a = E_{\mathrm{eq}}/R_0^{\gamma}$ (L2.9): $a = 0.5\e{-12}/50\e{9} = 1\e{-23}$. $R_{\mathrm{opt}} = \sqrt{P_{\mathrm{static}}/a}$ (L2.9) $= \sqrt{0.05/1\e{-23}} = 70.7$ Gb/s, $E_{\min} = 2P_{\mathrm{static}}/R_{\mathrm{opt}}$ (L2.9) $= 2 \times 0.05/70.7\e{9} = 1.41$ pJ/bit.</p></details>
+<details><summary>Why does a faster lane need more optical energy per bit, not just more optical power?</summary><p>Receiver noise in a fixed technology grows as $R^{1.5}$ (feedback resistor shrinks as $1/R^2$, bandwidth grows as $R$). Sensitivity follows the rms noise, so $P_{\mathrm{sens}} \propto R^{1.5}$ and $E_{\mathrm{opt}} = P_{\mathrm{sens}}/R \propto \sqrt R$: four times the lane rate, twice the photons per bit.</p></details>
+<details><summary>You need 6.4 Tb/s per direction through 3 mm of chip edge at 127 µm pitch, with half the fibres for each direction. Which of these fibre loads fit: 1 λ × 200 Gb/s, 1 λ × 400 Gb/s, 4 λ × 200 Gb/s, 32 λ × 32 Gb/s, 16 λ × 32 Gb/s?</summary><p>Counting (L2.10): $N_{\mathrm{lanes}} = R_{\mathrm{total}}/R_{\mathrm{lane}}$ and $N_{\mathrm{fibres}} = \lceil N_{\mathrm{lanes}}/n_\lambda \rceil$ per direction. The edge holds $\lfloor 3\un{mm}/p \rfloor = \lfloor 3/0.127 \rfloor = \lfloor 23.6 \rfloor = 23$ fibres, so 11 per direction: each fibre must carry at least $6.4\un{Tb/s}/11 = 582\un{Gb/s}$. With $R_{\mathrm{total}} = 6\,400\un{Gb/s}$:</p>
+$$ \begin{aligned} 1\,\lambda \times 200\un{Gb/s}&: \; N_{\mathrm{fibres}} = \lceil 32/1 \rceil = 32 \;(\text{no}), \qquad 1\,\lambda \times 400\un{Gb/s}: \; \lceil 16/1 \rceil = 16 \;(\text{no}) \\ 4\,\lambda \times 200\un{Gb/s}&: \; \lceil 32/4 \rceil = 8 \;(\text{fits}), \qquad 32\,\lambda \times 32\un{Gb/s}: \; \lceil 200/32 \rceil = 7 \;(\text{fits}) \\ 16\,\lambda \times 32\un{Gb/s}&: \; \lceil 200/16 \rceil = 13 \;(\text{just misses: } 512\un{Gb/s} \text{ per fibre}) \end{aligned} $$</details>
+<details><summary>Two vendors quote 1 pJ/bit and 5 pJ/bit. What do you ask before comparing?</summary><p>The boundary: laser (and its wall-plug efficiency), thermal tuning, host SerDes, clocking, one end or both; the lane rate, reach and error rate; with or without FEC; measured or projected.</p></details>
+</section>
+
+<section class="sec sources" id="sources">
+<h2>Sources</h2>
+<ol class="srclist"><li id="src-1">D. A. B. Miller, “Attojoule optoelectronics for low-energy information processing and communications,” <i>J. Lightwave Technology</i> 35(3), 346–396 (2017), doi:10.1109/JLT.2017.2647779 — device-energy fundamentals, ¼CV², the receiverless argument.</li><li id="src-2"><a data-book="saeckinger">Säckinger, <i>Analysis and Design of Transimpedance Amplifiers for Optical Receivers</i> (2018)</a>, Eqs. (6.14), (6.52) and (6.64), §6.4 — the origin of receiver noise growing as B<sup>1.5</sup> in a fixed technology; see <a data-ch-link="H2"></a>.</li><li id="src-3">Broadcom, “Broadcom delivers industry's first 51.2-Tbps co-packaged optics Ethernet switch platform” (press release, 14 March 2024): 70 % lower power than pluggables. The 5.5 W per 800 Gb/s (Meta measured ≈ 5.4 W, against 14–16 W retimed) is from Broadcom's TH6-Davisson briefing (October 2025) and The Next Platform (17 October 2025); see <a data-ch-link="L1"></a>.</li><li id="src-4">Broadcom, “Broadcom delivers the future of AI infrastructure with end-to-end AI networking solutions at 2025 OCP Global Summit” (press release, 8 October 2025): TH6-Davisson, no power figure. 3.5 W per 800 Gb/s as quoted by Broadcom to The Next Platform (17 October 2025); see <a data-ch-link="L1"></a>.</li><li id="src-5">Intel, “Intel demonstrates first fully integrated optical I/O chiplet” (newsroom, 26 June 2024): 64 × 32 Gb/s, 5 pJ/bit against about 15 pJ/bit.</li><li id="src-6">NVIDIA, “NVIDIA announces Spectrum-X Photonics, co-packaged optics networking switches” (press release, 18 March 2025): 3.5× power-efficiency claim.</li><li id="src-7">Ayar Labs, 8 Tb/s TeraPHY optical I/O chiplet announcement (31 March 2025); TeraPHY product page (microring modulators). NVIDIA technical blog on co-packaged optics (2025): “Micro Ring Modulator” engine. Avicena press releases, 29 September 2025 (ECOC 2025 demonstration, 200 fJ/bit transmitter power, raw BER &lt; 10⁻¹² without FEC) and 17 November 2025 (4 Gb/s per lane, 80 fJ/bit transmitter power, without FEC).</li><li id="src-8">OIF, CEI interoperability demonstration at OFC 2024 (slide deck, “CEI-112G development application space”): CEI-112G-XSR+ power target per SerDes 1.8 pJ/bit.</li><li id="src-9">Linear-pluggable figure derived from Meta's data in Broadcom's TH6-Davisson briefing (S. Amiralizadeh et al., ECOC 2025): Bailly CPO 5.5 W, 35 % below LPO, so LPO ≈ 5.5/0.65 ≈ 8.5 W per 800 Gb/s (10.6 pJ/bit), as in <a data-ch-link="L1"></a>.</li></ol>
+</section>
+
+</main>
+</body>
+</html>

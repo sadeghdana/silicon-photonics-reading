@@ -1,0 +1,965 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>H4 · Modulator drivers</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/chapters.js"></script>
+<script src="../assets/plot.js"></script>
+<script src="../assets/course.js"></script>
+</head>
+<body data-chapter="H4">
+<main>
+
+<div class="bg">
+  <dl>
+    <dt>$V_\pi$ and push-pull</dt><dd>Drive voltage for a π phase difference; less swing costs optical modulation amplitude (OMA). <a data-ch-link="D3"></a></dd>
+    <dt>Loaded electrode</dt><dd>A transmission line of impedance $Z$ (30–50 Ω in silicon), terminated at its far end; a mismatch reflects $\Gamma = (Z_T - Z)/(Z_T + Z)$. <a data-ch-link="D4"></a></dd>
+    <dt>Ring as a load</dt><dd>A lumped capacitor of tens of fF: no line, no termination. <a data-ch-link="D5"></a></dd>
+    <dt>Differential pair</dt><dd>Two transistors sharing a tail current $I_T$; a small input difference steers all of it to one side. The core of current-mode logic (CML).</dd>
+    <dt>PAM4</dt><dd>Four-level pulse-amplitude modulation, two bits per symbol against one for non-return-to-zero (NRZ); the levels must stay equally spaced. <a data-ch-link="G2"></a></dd>
+  </dl>
+</div>
+
+<div class="bigpic">
+<figure class="fig" style="border:0;padding:0;margin:0">
+<svg class="sch" viewBox="0 0 720 330" role="img" aria-label="The driver chain of a travelling-wave Mach–Zehnder transmitter. A predriver feeds one half of a differential output stage: a transistor switching a tail current, with a back-termination resistor to the supply. The output passes a bond inductance onto the modulator's travelling-wave electrode, which runs over the two arms of the interferometer and ends in a termination resistor. Below, three annotations: swing, power and bandwidth.">
+  <!-- driver chip outline -->
+  <rect class="dash mute" x="8" y="12" width="214" height="224" rx="8"/>
+  <text x="16" y="28" class="s m">driver IC</text>
+  <!-- supply rail -->
+  <line x1="130" y1="28" x2="186" y2="28"/>
+  <text x="190" y="32" class="s">V<tspan dy="3" font-size="9">DD</tspan></text>
+  <!-- data in and predriver -->
+  <line class="elec" x1="16" y1="120" x2="46" y2="120"/>
+  <text x="16" y="110" class="s elec">data</text>
+  <use href="#s-amp" class="elec" x="80" y="120"/>
+  <text x="80" y="86" class="mid s">predriver</text>
+  <line class="elec" x1="114" y1="120" x2="138" y2="120"/>
+  <!-- output transistor with back-termination -->
+  <use href="#s-res" transform="translate(162,58) rotate(90)"/>
+    <use href="#s-npn" x="150" y="120"/>
+  <path d="M138 120 H126 M162 88 V96"/>
+  <use href="#s-isrc" transform="translate(162,174) rotate(90)"/>
+  <use href="#s-gnd" x="162" y="204"/>
+  <text x="176" y="62" class="s">R<tspan dy="3" font-size="9">BT</tspan></text>
+  <text x="180" y="178" class="s">I<tspan dy="3" font-size="9">T</tspan></text>
+  <text x="16" y="204" class="s m">one half of a</text>
+  <text x="16" y="220" class="s m">differential pair</text>
+  <use href="#s-dot" x="162" y="92"/>
+  <!-- output, bond, electrode -->
+  <line class="elec" x1="162" y1="92" x2="232" y2="92"/>
+  <use href="#s-ind" class="elec" x="262" y="92"/>
+  <text x="262" y="74" class="mid s">L<tspan dy="3" font-size="9">bond</tspan></text>
+  <rect class="box-elec" x="292" y="85" width="320" height="14" rx="3"/>
+  <text x="452" y="74" class="mid s">travelling-wave electrode: Z ≈ 30–50 Ω, a few mm</text>
+  <line class="elec" x1="612" y1="92" x2="660" y2="92"/>
+  <use href="#s-res" transform="translate(660,128) rotate(90)"/>
+  <use href="#s-gnd" x="660" y="158"/>
+  <text x="674" y="124" class="s">R<tspan dy="3" font-size="9">T</tspan></text>
+  <text x="674" y="140" class="s">= Z</text>
+  <line class="elec" x1="340" y1="114" x2="580" y2="114" marker-end="url(#arr-elec)"/>
+  <text x="460" y="132" class="mid s elec">RF wave travels with the light</text>
+  <!-- MZM -->
+  <path class="opt thick" d="M292 163 H320 L340 150 H580 L600 163 H700" marker-end="url(#arr-opt)"/>
+  <path class="opt thick" d="M320 163 L340 176 H580 L600 163"/>
+  <text x="292" y="186" class="s opt">light</text>
+  <text x="460" y="198" class="mid s">two arms, series push-pull (D3)</text>
+  <!-- three annotations -->
+  <line class="dim" x1="16" y1="246" x2="704" y2="246"/>
+  <text x="20" y="268" class="t">① Swing</text>
+  <text x="20" y="288" class="s">V = I<tspan dy="3" font-size="9">T</tspan><tspan dy="-3"> · (R</tspan><tspan dy="3" font-size="9">BT</tspan><tspan dy="-3"> || Z)</tspan></text>
+  <text x="20" y="306" class="s">back-termination halves it: −6 dB</text>
+  <text x="260" y="268" class="t">② Power</text>
+  <text x="260" y="288" class="s">P = V<tspan dy="3" font-size="9">DD</tspan><tspan dy="-3"> · I</tspan><tspan dy="3" font-size="9">T</tspan><tspan dy="-3">, on every bit</tspan></text>
+  <text x="260" y="306" class="s">pJ/bit, against fJ/bit for a ring</text>
+  <text x="500" y="268" class="t">③ Bandwidth</text>
+  <text x="500" y="288" class="s">L<tspan dy="3" font-size="9">bond</tspan><tspan dy="-3">, pad C and electrode loss</tspan></text>
+  <text x="500" y="306" class="s">set it as much as f<tspan dy="3" font-size="9">T</tspan><tspan dy="-3"> does</tspan></text>
+</svg>
+<div class="key-row"><span><i class="sw c-elec"></i>electrical drive: data, output stage, bond, electrode and the RF wave</span><span><i class="sw c-opt"></i>light in the two arms</span></div>
+<figcaption><b>Drawn:</b> the driver chain of a travelling-wave Mach–Zehnder transmitter: a predriver and one half of a differential output stage (tail current $I_T$, back-termination $R_{BT}$) drive, through the bond inductance $L_{\mathrm{bond}}$, an electrode that runs over the two arms and ends in $R_T$; the numbered notes give swing, power and bandwidth. A modulator driver is a switched current into a resistive network. Extinction, power and bandwidth are set by the current, the resistors that share it, and the parasitics between the two chips.</figcaption>
+</figure>
+<ul class="take">
+  <li><b>Swing is current × resistance</b>A matched back-termination absorbs half the current: −6 dB of swing, bought for zero reflections.</li>
+  <li><b>Two power laws</b>A 50 Ω driver burns $V_{DD}I_T$ whatever the data (pJ/bit); a capacitive load costs $\tfrac14CV^2$ per bit (fJ/bit).</li>
+  <li><b>Speed costs volts</b>Faster transistors break down at lower voltage. Cascodes, stacks, distributed amplifiers and segmented modulators are four ways around it.</li>
+</ul>
+</div>
+
+<section class="sec" id="needs">
+<h2>What the modulator asks for</h2>
+<p class="lead">Each modulator is a different electrical load; the driver is designed backwards from it.</p>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Modulator</th><th>Load seen by the driver</th><th>Swing (typical)</th><th>Driver style</th></tr></thead>
+<tbody>
+<tr><td>Silicon travelling-wave Mach–Zehnder modulator (MZM, <a data-ch-link="D4"></a>)</td><td>line, 30–50 Ω, terminated</td><td>2–3 V<sub>ppd</sub>, below $V_\pi$</td><td>silicon-germanium (SiGe) CML or distributed, linear</td></tr>
+<tr><td>Segmented / lumped MZM</td><td>short capacitors</td><td>one CMOS rail ($V_{DD}$) per segment</td><td>CMOS inverter per segment</td></tr>
+<tr><td>Ring modulator (<a data-ch-link="D5"></a>)</td><td>≈ 30–60 fF, junction + pad</td><td>1.6–2 V<sub>pp</sub></td><td>CMOS inverter, stacked</td></tr>
+<tr><td>Electro-absorption modulator (EAM, <a data-ch-link="D7"></a>)</td><td>short lumped diode</td><td>≈ 2 V<sub>pp</sub></td><td>linear, 50 Ω-class</td></tr>
+<tr><td>Thin-film LiNbO₃ (TFLN) / organic hybrid (<a data-ch-link="D7"></a>)</td><td>line, no junction</td><td>1–1.8 V<sub>ppd</sub> (organic hybrid, NLM 2025)</td><td>low-swing linear, or the digital signal processor (DSP) itself</td></tr>
+</tbody></table></div>
+
+<p>The table quotes swings in two conventions, so the first card fixes the relation between them. The second turns a swing into optical signal: at quadrature the MZM output follows the sine of the drive, so a swing below $V_\pi$ gives only the fraction $s$ of the full OMA.</p>
+
+<div class="grid2">
+<div class="eq" data-label="Differential swing" data-src="Definition; ‘ppd’ = peak-to-peak differential, as in the OIF CEI implementation agreements">
+$$ V_{ppd} = 2\,V_{pp,\mathrm{se}} $$
+<div class="where">$V_{ppd}$ peak-to-peak of $v_+ - v_-$ · $V_{pp,\mathrm{se}}$ of one output</div>
+</div>
+<div class="eq" data-label="What the swing buys (MZM at quadrature)" data-src="Chapter D3, derived from the MZM transfer function">
+$$ s = \sin\!\left(\frac{\pi V_{pp}}{2V_\pi}\right), \qquad \text{penalty} = 10\log_{10}\frac1s $$
+<div class="where">$s$ fraction of full OMA · $V_{pp}$ junction swing, same convention as $V_\pi$ · $V_\pi/2$ costs 1.5 dB</div>
+</div>
+</div>
+
+<p>The sine flattens towards its peak: half of $V_\pi$ already costs only 1.5 dB. Driving at about half of $V_\pi$ or more therefore gives up little OMA, which makes the MZM swing in the table, below $V_\pi$, tolerable.</p>
+</section>
+
+<section class="sec" id="cml">
+<h2>The CML output stage and the 6 dB</h2>
+<p class="lead">A differential pair steers its tail current into one output. Swing = that current × (back-termination || line).</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 300" role="img" aria-label="Transistor-level CML output stage. Two bipolar transistors share a tail current source. Each collector has a back-termination resistor to the supply and drives a transmission line; each line ends in a termination resistor to the supply at the modulator.">
+  <line x1="40" y1="30" x2="680" y2="30"/>
+  <text x="686" y="34" class="s">V<tspan dy="3" font-size="9">DD</tspan></text>
+  <!-- back-termination resistors -->
+  <use href="#s-res" transform="translate(300,64) rotate(90)"/>
+  <use href="#s-res" transform="translate(420,64) rotate(90)"/>
+  <path d="M300 94 V116 M420 94 V116"/>
+  <text x="312" y="68" class="s">R<tspan dy="3" font-size="9">BT</tspan></text>
+  <text x="408" y="68" class="s end">R<tspan dy="3" font-size="9">BT</tspan></text>
+  <!-- transistors -->
+  <use href="#s-npn" x="288" y="140"/>
+  <use href="#s-npn" transform="translate(432,140) scale(-1,1)"/>
+  <path d="M300 164 V180 H420 V164 M360 180 V182"/>
+  <use href="#s-isrc" transform="translate(360,212) rotate(90)"/>
+  <use href="#s-gnd" x="360" y="242"/>
+  <text x="378" y="216" class="s">I<tspan dy="3" font-size="9">T</tspan></text>
+  <text x="310" y="146" class="s">Q1</text><text x="410" y="146" class="s end">Q2</text>
+  <use href="#s-dot" x="360" y="180"/>
+  <!-- inputs -->
+  <line class="elec" x1="226" y1="140" x2="264" y2="140"/>
+  <line class="elec" x1="456" y1="140" x2="494" y2="140"/>
+  <text x="222" y="144" class="s end elec">in+</text>
+  <text x="498" y="144" class="s elec">in−</text>
+  <!-- output lines and far-end terminations -->
+  <use href="#s-dot" x="300" y="100"/><use href="#s-dot" x="420" y="100"/>
+  <path class="elec" d="M300 100 H200 M110 100 H80 V94"/>
+  <path class="elec" d="M420 100 H520 M610 100 H640 V94"/>
+  <rect class="box-elec" x="110" y="93" width="90" height="14" rx="3"/>
+  <rect class="box-elec" x="520" y="93" width="90" height="14" rx="3"/>
+  <use href="#s-res" transform="translate(80,64) rotate(90)"/>
+  <use href="#s-res" transform="translate(640,64) rotate(90)"/>
+  <text x="155" y="86" class="mid s">line Z₀</text>
+  <text x="565" y="86" class="mid s">line Z₀</text>
+  <text x="94" y="60" class="s">R<tspan dy="3" font-size="9">T</tspan><tspan dy="-3"> = Z₀</tspan></text>
+  <text x="626" y="60" class="s end">R<tspan dy="3" font-size="9">T</tspan><tspan dy="-3"> = Z₀</tspan></text>
+  <text x="94" y="126" class="s m">at the modulator</text>
+  <text x="626" y="126" class="s m end">at the modulator</text>
+  <!-- explanation -->
+  <text x="20" y="276" class="s">Q1 on: I<tspan dy="3" font-size="9">T</tspan><tspan dy="-3"> splits between its R</tspan><tspan dy="3" font-size="9">BT</tspan><tspan dy="-3"> and its line. Swing on each line = I</tspan><tspan dy="3" font-size="9">T</tspan><tspan dy="-3"> · (R</tspan><tspan dy="3" font-size="9">BT</tspan><tspan dy="-3"> || Z₀).</tspan></text>
+  <text x="20" y="294" class="s">R<tspan dy="3" font-size="9">BT</tspan><tspan dy="-3"> → ∞ is the open-collector driver: all of I</tspan><tspan dy="3" font-size="9">T</tspan><tspan dy="-3"> reaches the line, and nothing absorbs what comes back.</tspan></text>
+</svg>
+<div class="key-row"><span><i class="sw c-elec"></i>inputs and the two output lines Z₀</span></div>
+<figcaption><b>Drawn:</b> the current-mode output stage at transistor level, drawn symmetric: Q1 and Q2 share a tail current $I_T$; each collector has a back-termination $R_{BT}$ to $V_{DD}$ and drives a line $Z_0$ that ends in $R_T = Z_0$ at the modulator. The supply current is $I_T$ at every instant, whatever the data: quiet on the supply, and never free.</figcaption>
+</figure>
+
+<p>The swing follows from Ohm's law at the collector node. The conducting transistor delivers $I_T$ into two resistances in parallel: its own back-termination $R_{BT}$ and the line, which looks like $Z_0$ because its far end is terminated.</p>
+
+<div class="eq key" data-label="CML output swing" data-src="Razavi (2012) §5.3 (open-drain buffer, Fig. 5.21) and §5.3.2 (doubly terminated, Fig. 5.29), with the tail current fully switched" data-cite="1">
+$$ V_{pp,\mathrm{se}} = I_T\,(R_{BT}\parallel Z_0) = I_T\,\frac{R_{BT}\,Z_0}{R_{BT}+Z_0}, \qquad V_{ppd} = 2\,I_T\,(R_{BT}\parallel Z_0) $$
+<div class="where">$I_T$ tail current · $R_{BT}$ on-chip back-termination · $Z_0$ electrode impedance, far end terminated · $R_{BT}\to\infty$: open collector</div>
+</div>
+
+<p>Two special cases of the swing follow. Setting $R_{BT} = Z_0$ halves the parallel resistance compared with no back-termination, and with it the swing; in return a wave coming back from the modulator sees a matched source, $\Gamma_S = 0$. Keeping $R_{BT}$ at 50 Ω while the line impedance changes gives the second card: a lower $Z_0$ develops less voltage from the same tail current.</p>
+<div class="grid2">
+<div class="eq key" data-label="The price of back-termination" data-src="Razavi (2012) §5.3.2: the tail current doubles for the same swing · Γ: Pozar, Microwave Engineering 4e, §2.3" data-cite="1,2">
+$$ \begin{gathered} \frac{V(R_{BT} = Z_0)}{V(R_{BT} = \infty)} = \frac12 \;\;(-6\un{dB}) \\[4pt] \Gamma_S = \frac{R_{BT} - Z_0}{R_{BT} + Z_0} \end{gathered} $$
+<div class="where">$\Gamma_S$ reflection of a wave returning to the driver · open collector: $+1$</div>
+</div>
+<div class="eq" data-label="A line that is not 50 Ω" data-src="Derived from the swing equation with R_BT = 50 Ω; the inverse of the effective-Vπ factor (Z₀ + 50 Ω)/2Z₀ in chapter D7">
+$$ \frac{V(Z_0)}{V(50\,\Omega)} = \frac{2\,Z_0}{Z_0 + 50\,\Omega} $$
+<div class="where">same tail current, 50 Ω back-termination · $Z_0 = 30$ Ω: 0.75 (−2.5 dB)</div>
+</div>
+</div>
+
+<div class="ex" data-title="2 Vppd into a 50 Ω electrode">
+<p>One volt per side. The tail current needed for each back-termination choice, from $V_{ppd} = 2\,I_T\,(R_{BT}\parallel Z_0)$ (H4.3), with the supply power $P = V_{DD}\,I_T$ (the tail current flows from $V_{DD}$ at every instant), $\Gamma_S = (R_{BT} - Z_0)/(R_{BT} + Z_0)$ (H4.4) and <b>an assumed supply $V_{DD} = 3.3$ V</b>:</p>
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>$R_{BT}$</th><th class="num">$R_{BT}\parallel Z_0$</th><th class="num">$I_T$</th><th class="num">$P = V_{DD}I_T$</th><th class="num">$\Gamma_S$</th></tr></thead>
+<tbody>
+<tr><td>open collector</td><td class="num">50 Ω</td><td class="num">20 mA</td><td class="num">66 mW</td><td class="num">+1</td></tr>
+<tr><td>100 Ω</td><td class="num">33 Ω</td><td class="num">30 mA</td><td class="num">99 mW</td><td class="num">+0.33</td></tr>
+<tr><td>75 Ω</td><td class="num">30 Ω</td><td class="num">33 mA</td><td class="num">110 mW</td><td class="num">+0.20</td></tr>
+<tr><td>50 Ω (matched)</td><td class="num">25 Ω</td><td class="num">40 mA</td><td class="num">132 mW</td><td class="num">0</td></tr>
+</tbody></table></div>
+<p>Razavi <a class="cite" href="#src-1">[1]</a>'s check: 20 mA, doubly terminated 50 Ω, gives 1 V<sub>ppd</sub>. He recommends 75–100 Ω on chip: package parasitics already lower the output impedance, and 100 Ω saves a quarter of the current (75 Ω: a sixth).</p>
+</div>
+
+<div class="ex" data-title="The electrode came out at 30 Ω; the driver is a 50 Ω design">
+<p>Same tail current, 50 Ω back-termination: swing falls to $V(Z_0)/V(50\,\Omega) = 2\,Z_0/(Z_0 + 50\,\Omega)$ (H4.5) $= 2 \times 30/80 = 0.75$, i.e. −2.5 dB, and the driver–line junction reflects $|\Gamma| = |R_{BT} - Z_0|/(R_{BT} + Z_0)$ (H4.4) $= 20/80 = 0.25$ (−0.25 for the launched wave, $\Gamma_S = +0.25$ for echoes coming back). No matching network works from DC to 60 GHz. Either re-load the line to raise $Z$ (<a data-ch-link="D4"></a>), or build the driver for 30 Ω, from $V_{pp,\mathrm{se}} = I_T\,(R_{BT}\parallel Z_0)$ (H4.3), <b>for the same 2 Vppd as the first example, $V_{pp,\mathrm{se}} = 1$ V per side</b> (the matched 50 Ω driver needed 40 mA for it):</p>
+$$ R_{BT} = 30\un{\Omega}:\quad I_T = \frac{V_{pp,\mathrm{se}}}{R_{BT}\parallel Z_0} = \frac{1\un{V}}{15\un{\Omega}} = 67\un{mA} \;\;\text{instead of } 40\un{mA} \;(+67\,\%) $$
+</div>
+
+<div class="trap"><p><b>The open collector is not free swing.</b> A reflection from pad, bond or electrode is reflected again in full by the high-impedance source and lands one round trip later as inter-symbol interference (Razavi Eqs. 5.53–5.57 <a class="cite" href="#src-1">[1]</a>). Above a few GHz drivers terminate on chip (his §10.3).</p></div>
+
+<script>
+/* Lbl(c, x, y, text, o): label a point (x, y) of a plot from its draw(c) callback. The label is kept inside the plot and
+   clear of the curves, the mark lines, the dots, the bars and the texts already there. The offsets o.at ([dx, dy, anchor]
+   in px; a fourth entry true adds a leader) are tried in turn: the first free one is kept, else the least crowded.
+   o.color, o.bold (default true), o.lead (a thin leader line from the point to the label).
+   For a bar chart pass c = { svg, sx: px → px, sy, box, S: Course.svg, g: svg }. */
+window.Lbl = function (c, x, y, s, o) {
+  o = o || {};
+  var svg = c.svg, b = c.box, px = c.sx(x), py = c.sy(y);
+  function rect(r, m, v) { v = v == null ? m : v; return { x: r.x - m, y: r.y - v, w: r.width + 2 * m, h: r.height + 2 * v }; }   /* v: vertical margin */
+  if (!svg.__lbl) {
+    var L = svg.__lbl = { box: [], seg: [] };
+    svg.querySelectorAll('text, circle, rect').forEach(function (e) { if (e.closest('defs, clipPath') || e.classList.contains('band') || e.getAttribute('fill') === 'transparent' || e.hasAttribute('transform')) return; L.box.push(e.tagName === 'circle' ? rect(e.getBBox(), -1.5) : e.tagName === 'text' ? rect(e.getBBox(), 1, -3) : rect(e.getBBox(), 1)); });   /* a text box is shrunk to its glyphs' core */
+    svg.querySelectorAll('line').forEach(function (e, n) { if (e.classList.contains('grid')) return; var a = ['x1', 'y1', 'x2', 'y2'].map(function (k) { return +e.getAttribute(k); }); if (a.every(isFinite)) L.seg.push([[a[0], a[1]], [a[2], a[3]], 'l' + n]); });
+    c.g.querySelectorAll('path').forEach(function (e, id) {
+      if (e.getAttribute('stroke') === 'none') return; var q = null;
+      (e.getAttribute('d').match(/[ML][^ML]*/g) || []).forEach(function (m) { var n = m.slice(1).trim().split(/[ ,]+/).map(Number), a = [n[0], n[1]]; if (m[0] === 'L' && q) L.seg.push([q, a, 'p' + id]); q = a; });
+    });
+  }
+  var R = svg.__lbl;
+  function cross(a, d, r) {          /* does segment a→d meet rectangle r (Liang–Barsky) */
+    var t0 = 0, t1 = 1, dx = d[0] - a[0], dy = d[1] - a[1], p = [-dx, dx, -dy, dy], q = [a[0] - r.x, r.x + r.w - a[0], a[1] - r.y, r.y + r.h - a[1]];
+    for (var i = 0; i < 4; i++) { if (p[i] === 0) { if (q[i] < 0) return false; } else { var t = q[i] / p[i]; if (p[i] < 0) { if (t > t1) return false; if (t > t0) t0 = t; } else { if (t < t0) return false; if (t < t1) t1 = t; } } }
+    return true;
+  }
+  function busy(r) {                 /* how many things the box r would sit on */
+    var n = 0;
+    for (var i = 0; i < R.box.length; i++) { var p = R.box[i]; if (r.x < p.x + p.w && p.x < r.x + r.w && r.y < p.y + p.h && p.y < r.y + r.h) n += 4; }   /* text on text is worst */
+    var hit = {};                     /* a curve or line counts once, however many of its segments the box meets */
+    for (var k = 0; k < R.seg.length; k++) if (!hit[R.seg[k][2]] && cross(R.seg[k][0], R.seg[k][1], r)) { hit[R.seg[k][2]] = 1; n++; }
+    return n;
+  }
+  var t = c.S('text', { class: 'mark-text' }, svg); t.textContent = s;
+  if (o.color) t.style.fill = o.color; if (o.bold !== false) t.style.fontWeight = 600;
+  var at = o.at || [[8, -8, 'start'], [-8, -8, 'end'], [8, 17, 'start'], [-8, 17, 'end'], [8, -22, 'start'], [-8, -22, 'end'], [8, 31, 'start'], [-8, 31, 'end'],
+    [24, -8, 'start'], [-24, -8, 'end'], [30, -34, 'start', true], [-30, -34, 'end', true], [30, 45, 'start', true], [-30, 45, 'end', true]], pick = null;
+  for (var i = 0; i < at.length; i++) {
+    t.setAttribute('text-anchor', at[i][2] || 'start'); t.setAttribute('x', px + at[i][0]); t.setAttribute('y', py + at[i][1]);
+    var r = t.getBBox(), sx = Math.max(0, b.x + 3 - r.x) - Math.max(0, r.x + r.width - (b.x + b.w - 3)), sy = Math.max(0, b.y + 3 - r.y) - Math.max(0, r.y + r.height - (b.y + b.h - 3));
+    var rr = { x: r.x + sx - 3, y: r.y + sy - 2, w: r.width + 6, h: r.height + 6 };   /* a margin, and room for subscripts set later */
+    var cand = [px + at[i][0] + sx, py + at[i][1] + sy, at[i][2] || 'start', rr, at[i][3]];
+    cand.push(busy(rr));
+    if (!pick || cand[5] < pick[5]) pick = cand;    /* the first free place, else the least crowded one */
+    if (!cand[5]) break;
+  }
+  t.setAttribute('x', pick[0]); t.setAttribute('y', pick[1]); t.setAttribute('text-anchor', pick[2]);
+  R.box.push({ x: pick[3].x, y: pick[3].y + 5, w: pick[3].w, h: pick[3].h - 10 });   /* labels stacked 15 px apart do not clash */
+  if (o.lead || pick[4]) {           /* a thin leader from the point to the nearest edge of a label set further away */
+    var q = pick[3], ex = Math.max(q.x, Math.min(q.x + q.w, px)), ey = Math.max(q.y, Math.min(q.y + q.h, py)), d = Math.hypot(ex - px, ey - py);
+    if (d > 9) { var u = 5 / d, l = c.S('line', { x1: px + (ex - px) * u, y1: py + (ey - py) * u, x2: ex, y2: ey, stroke: o.color || 'var(--ink-2)', 'stroke-width': 1 }, svg); l.style.opacity = 0.8; R.seg.push([[px, py], [ex, ey], 'lead' + R.box.length]); }
+  }
+  return t;
+};
+</script>
+
+<div class="demo" id="demo-cml"></div>
+<script>
+Course.demo('#demo-cml', {
+  title: 'CML driver: swing, tail current and where the power goes',
+  plots: 2,
+  controls: [
+    { key: 'V', label: 'Swing on the line', min: 0.5, max: 4, step: 0.1, value: 2, unit: 'Vppd' },
+    { key: 'Z', label: 'Line impedance Z₀ (each side)', min: 20, max: 60, step: 1, value: 50, unit: 'Ω' },
+    { key: 'R', label: 'Back-termination R_BT', min: 20, max: 300, value: 50, log: true, fmt: function (v) { return v.toFixed(0); }, unit: 'Ω' },
+    { key: 'oc', type: 'toggle', label: 'Open collector (no R_BT)', value: false },
+    { key: 'VDD', label: 'Supply V_DD', min: 1.5, max: 5, step: 0.1, value: 3.3, unit: 'V' },
+    { key: 'Rb', label: 'Lane rate', min: 50, max: 400, value: 200, log: true, fmt: function (v) { return v.toFixed(0); }, unit: 'Gb/s' }
+  ],
+  render: function (v, ui) {
+    var Z = v.Z, Vse = v.V / 2;
+    function split(R, oc) {
+      var par = oc ? Z : R * Z / (R + Z), I = Vse / par, P = v.VDD * I;
+      var far = oc ? I * I * Z : Math.pow(I * R / (R + Z), 2) * Z, bt = oc ? 0 : Math.pow(I * Z / (R + Z), 2) * R;
+      return { par: par, I: I, P: P, far: far, bt: bt, rest: Math.max(P - far - bt, 0) };
+    }
+    function grp(lbl, s) {
+      return { label: lbl, value: (1e3 * s.P).toFixed(0) + ' mW', segs: [
+        { from: 0, to: 1e3 * s.far, color: 2, name: 'Modulator termination' },
+        { from: 1e3 * s.far, to: 1e3 * (s.far + s.bt), color: 3, name: 'Back-termination' },
+        { from: 1e3 * (s.far + s.bt), to: 1e3 * (s.far + s.bt + s.rest), color: 1, name: 'Transistors and tail' } ] };
+    }
+    var me = split(v.R, v.oc), op = split(1e12, true), mt = split(Z, false);
+    var top = Math.max(op.P, me.P, mt.P) * 1e3 * 1.3;
+    var bp = ui.bars(0, { title: 'Supply power, split by where it is dissipated', y: { label: 'Power (mW)', min: 0, max: top },
+      legend: [{ name: 'Modulator termination (its share η in %)', color: 2 }, { name: 'Back-termination', color: 3 }, { name: 'Transistors and tail', color: 1 }],
+      groups: [grp('Open\ncollector', op), grp('Your\ndriver', me), grp('Matched\nR_BT = Z₀', mt)] });
+    /* on each bar: the share η reaching the modulator beside the orange part, the energy per bit E_b = P/R_b above the total
+       (the bar chart is 440 wide: 64 px axis margin, three 120 px columns, 34 px bars) */
+    [op, me, mt].forEach(function (s, i) {
+      var cx = 64 + 120 * (i + 0.5), t;
+      t = Course.svg('text', { class: 'mark-text', x: cx + 21, y: bp.sy(500 * s.far) + 4 }, bp.svg); t.textContent = (100 * s.far / s.P).toFixed(0) + ' %'; t.style.fill = 'var(--s2)'; t.style.fontWeight = 600;
+      t = Course.svg('text', { class: 'mark-text', x: cx, y: bp.sy(1e3 * s.P) - 21, 'text-anchor': 'middle' }, bp.svg); t.textContent = (s.P / (v.Rb * 1e9) * 1e12).toFixed(2) + ' pJ/bit';
+    });
+    var Rs = Course.math.logspace(20, 300, 120), lost = 20 * Math.log10(Z / me.par);
+    ui.plot(1, { title: 'Tail current for ' + Vse.toFixed(2) + ' Vpp per side',
+      x: { label: 'Back-termination R_BT (Ω)', log: true, min: 20, max: 300, short: 'R_BT (Ω)' }, y: { label: 'Tail current I_T (mA)', min: 0, max: 1.15e3 * Vse * (20 + Z) / (20 * Z) },
+      series: [{ name: 'I_T', pts: Rs.map(function (R) { return [R, 1e3 * Vse * (R + Z) / (R * Z)]; }), color: 1 }],
+      marks: [{ h: 1e3 * op.I }, { v: Z }]
+        .concat(v.oc ? [] : [{ vdim: [1e3 * op.I, 1e3 * me.I], x: v.R, color: 2, ends: false }, { pt: [v.R, 1e3 * me.I], color: 1 }]),
+      draw: function (c) {
+        Lbl(c, Z, 0, 'R_BT = Z₀', { bold: false, at: [[5, -6, 'start'], [-5, -6, 'end']] });
+        Lbl(c, 20, 1e3 * op.I, 'open collector: ' + (1e3 * op.I).toFixed(1) + ' mA', { bold: false, at: [[352, 14, 'end'], [6, 14, 'start'], [6, -6, 'start'], [352, -6, 'end']] });
+        if (!v.oc) {
+          Lbl(c, v.R, 1e3 * me.I, 'I_T = ' + (1e3 * me.I).toFixed(1) + ' mA', { color: 'var(--s1)' });
+          /* the gap between the dot and the open-collector line is the current spent in R_BT: written just under that line */
+          Lbl(c, v.R, 1e3 * op.I, 'swing lost to R_BT: ' + lost.toFixed(1) + ' dB (I_T × ' + (op.par / me.par).toFixed(2) + ')',
+            { color: 'var(--s2)', at: [[8, 17, 'start'], [-8, 17, 'end'], [8, 31, 'start'], [-8, 31, 'end']] });
+        }
+      } });
+    var G = v.oc ? 1 : (v.R - Z) / (v.R + Z), head = v.VDD - Vse;
+    if (head < 1.0) ui.badge('V_DD too low for this swing', 'bad');
+    else ui.badge(v.oc ? 'Open collector: Γ_S = +1' : (Math.abs(G) < 0.05 ? 'Source matched' : 'Γ_S = ' + (G >= 0 ? '+' : '−') + Math.abs(G).toFixed(2)), v.oc ? 'warn' : (Math.abs(G) < 0.05 ? 'good' : 'warn'));
+    ui.note('Model: output stage only (no predriver, bias or DSP), tail current fully switched, both lines DC-coupled and terminated in Z₀ to V_DD at the modulator. The badge turns red when V_DD leaves less than 1 V of headroom above the swing per side for the transistor and the tail source (an assumed round number). Halving R_BT || Z₀ doubles the current, and the power with it.');
+  }
+});
+</script>
+</section>
+
+<section class="sec" id="power">
+<h2>Power: a current that never stops, or a charge per edge</h2>
+<p class="lead">A terminated driver draws $V_{DD}I_T$ all the time; a capacitive load draws charge only on rising edges.</p>
+
+<p>The supply delivers $I_T$ at every instant, so the power is fixed and the energy per bit is that power divided by the bit rate. Replacing $I_T$ by the swing equation (H4.3), $I_T = V_{ppd}/\big(2\,(R_{BT}\parallel Z_0)\big)$, gives the second form: for a given swing, the energy falls with a larger $R_{BT}\parallel Z_0$ and with a higher bit rate.</p>
+
+<div class="eq key" data-label="Energy per bit, current-mode driver" data-src="Derived from the CML swing equation; chapter L2 uses the same result written with the single-ended swing and R_BT || Z₀ = 25 Ω">
+$$ P = V_{DD}\,I_T, \qquad E_b = \frac{P}{R_b} = \frac{V_{DD}\,V_{ppd}}{2\,(R_{BT}\parallel Z_0)\,R_b} $$
+<div class="where">$P$ output-stage supply power · $V_{DD}$ supply voltage · $E_b$ energy per bit · $R_b$ bit rate</div>
+</div>
+
+<p>Only part of that power reaches the modulator. $I_T$ divides between $R_{BT}$ and the line in inverse proportion to their resistances, and each share dissipates $I^2R$ in its own resistor. The rest of $V_{DD}I_T$ is dropped across the transistors and the tail source.</p>
+<div class="eq" data-label="Where it goes" data-src="Derived: current divider at the output node, one side conducting at a time">
+$$ P_{\mathrm{mod}} = I_T^2\Big(\frac{R_{BT}}{R_{BT}+Z_0}\Big)^2 Z_0, \qquad P_{BT} = I_T^2\Big(\frac{Z_0}{R_{BT}+Z_0}\Big)^2 R_{BT}, \qquad \eta = \frac{P_{\mathrm{mod}}}{V_{DD} I_T} $$
+<div class="where">$P_{\mathrm{mod}}$ in the modulator's termination · $P_{BT}$ in the back-termination · $\eta$ share reaching the modulator</div>
+</div>
+
+<p>A capacitive load has no DC path. The supply provides a charge $C\,\Delta V$ only when the output rises, so the energy depends on how often that happens, $\alpha$, and not on the bit period.</p>
+<div class="eq key" data-label="Energy per bit, capacitive load" data-src="Charge CΔV drawn from the supply V_s on each rising edge; NRZ, rail-to-rail form as in chapter D5, used again in L2 (Miller, Opt. Express 20, A293, 2012)">
+$$ E_b = \frac{\alpha\,C\,\Delta V\,V_s}{\log_2 M} \qquad\xrightarrow{\;\text{NRZ},\ \alpha = 1/4,\ V_s = \Delta V\;}\qquad E_b = \tfrac14\,C\,V^2 $$
+<div class="where">$\alpha$ rising edges per symbol (¼, random binary) · $C$ junction + pad · $\Delta V$ swing · $V_s$ supply · $M$ levels · $V = \Delta V = V_s$ in the rail-to-rail form</div>
+</div>
+<p>Where (H4.8) comes from: count the charge the supply hands over. Only a rising edge takes charge from $V_s$; a falling edge dumps the capacitor's charge to ground, so the supply energy per symbol is the energy of one rising edge times the probability of a rising edge.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ Q = C\,\Delta V $$</div><div class="dw">charge that flows from the supply into $C$ when the output rises by $\Delta V$</div></div>
+<div class="dl"><div class="dm">$$ E_{\uparrow} = Q\,V_s = C\,\Delta V\,V_s $$</div><div class="dw">that charge leaves the supply at the potential $V_s$; with $V_s = \Delta V$ half of it is stored in $C$ and half is lost in the pull-up device</div></div>
+<div class="dl"><div class="dm">$$ E_{\downarrow} = 0 $$</div><div class="dw">on a falling edge the pull-down empties $C$ to ground: the stored $\tfrac12 C\Delta V^2$ is dissipated, but nothing is drawn from the supply</div></div>
+<div class="dl"><div class="dm">$$ \alpha = P(0 \to 1) = \tfrac12 \times \tfrac12 = \tfrac14 $$</div><div class="dw">random binary data: the previous bit is 0 and the present bit is 1, each with probability ½</div></div>
+<div class="dl"><div class="dm">$$ E_{\mathrm{sym}} = \alpha\,C\,\Delta V\,V_s, \qquad E_b = \frac{E_{\mathrm{sym}}}{\log_2 M} = \frac{\alpha\,C\,\Delta V\,V_s}{\log_2 M} $$</div><div class="dw">average supply energy per symbol, shared among the $\log_2 M$ bits a symbol carries</div></div>
+<div class="dl"><div class="dm">$$ M = 2,\ \alpha = \tfrac14,\ V_s = \Delta V = V \;\Rightarrow\; E_b = \tfrac14\,C\,V^2 $$</div><div class="dw">NRZ driven rail to rail: equation (H4.8)</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} E_b &= \frac{\tfrac14\,(6.6 + 13.2)\un{fF} \times V^2}{\log_2 4} \\ &= \frac{\tfrac14 \times 19.8\un{fF} \times (1.6\un{V})^2}{2} = 6.3\un{fJ/bit} \end{aligned} $$</div><div class="dw">check with the two-segment ring of the example below, segments of 6.6 and 13.2 fF driven with 1.6 V: each segment is an NRZ load ($\alpha = \tfrac14$ each), and the two bits form one PAM4 symbol</div></div>
+</div>
+
+<p>The two-segment ring applies this result twice: each segment is its own NRZ load with its own capacitance, and the two together carry the two bits of one PAM4 symbol.</p>
+<div class="eq" data-label="Two-segment ring driven by two NRZ inverters" data-src="Yuan et al., Nat. Commun. 15, 918 (2024), Eq. (4)" data-cite="5">
+$$ E_b = \frac{C_{j,\mathrm{LSB}}V_{pp}^2 + C_{j,\mathrm{MSB}}V_{pp}^2}{2^2\cdot\log_2 N} $$
+<div class="where">$C_{j,\mathrm{LSB}}$, $C_{j,\mathrm{MSB}}$ junction segments of the least and most significant bit (1 : 2) · $N = 4$ levels · each segment an NRZ load</div>
+</div>
+
+<div class="ex" data-title="Ring against travelling-wave MZM at 200 Gb/s">
+<p>Two-segment ring (Yuan 2024) <a class="cite" href="#src-5">[5]</a>: $C_{j,\mathrm{LSB}} \approx 6.6$ fF, $C_{j,\mathrm{MSB}} \approx 13.2$ fF, 1.6 V, $N = 4$, in the two-segment energy (H4.9):</p>
+$$ E_b = \frac{C_{j,\mathrm{LSB}}V_{pp}^2 + C_{j,\mathrm{MSB}}V_{pp}^2}{2^2\cdot\log_2 N} = \frac{19.8\un{fF} \times (1.6\un{V})^2}{4 \times 2} = 6.3\un{fJ/bit} $$
+<p>Matched CML driver of the first example: $E_b = P/R_b$ (H4.6) $= 132\un{mW}/200\un{Gb/s} = 0.66\un{pJ/bit}$, about 100 times more, and only a part of it reaches the modulator. That share is $\eta = P_{\mathrm{mod}}/(V_{DD}I_T)$ (H4.7), with $P_{\mathrm{mod}} = I_T^2\big(R_{BT}/(R_{BT}+Z_0)\big)^2 Z_0$ (H4.7):</p>
+$$ P_{\mathrm{mod}} = (40\un{mA})^2 \times \left(\tfrac{50}{100}\right)^2 \times 50\un{\Omega} = 20\un{mW}, \qquad \eta = \frac{20\un{mW}}{132\un{mW}} = 15\,\% $$
+<p>Open collector: $P_{\mathrm{mod}} = (20\un{mA})^2 \times 50\un{\Omega} = 20$ mW of 66 mW, $\eta = 30\,\%$.</p>
+</div>
+
+<div class="demo" id="demo-cap"></div>
+<script>
+Course.demo('#demo-cap', {
+  title: 'Capacitive drive: energy per bit against a 50 Ω driver',
+  plots: 2,
+  controls: [
+    { key: 'C', label: 'Switched capacitance C', min: 5, max: 200, value: 19.8, log: true, fmt: function (v) { return v.toFixed(1); }, unit: 'fF' },
+    { key: 'dV', label: 'Swing ΔV', min: 0.4, max: 4, step: 0.1, value: 1.6, unit: 'V' },
+    { key: 'Vs', label: 'Supply V_s', min: 0.4, max: 4, step: 0.1, value: 1.6, unit: 'V' },
+    { key: 'fmt', type: 'select', label: 'Format', options: [['dac', 'PAM4, two NRZ segments'], ['nrz', 'NRZ, one segment']], value: 'dac' },
+    { key: 'Rb', label: 'Lane rate', min: 25, max: 400, value: 200, log: true, fmt: function (v) { return v.toFixed(0); }, unit: 'Gb/s' }
+  ],
+  render: function (v, ui) {
+    var bps = v.fmt === 'dac' ? 2 : 1, Vs = Math.max(v.Vs, v.dV);
+    var E = 0.25 * v.C * v.dV * Vs / bps, Pref = 132;          /* fJ/bit; mW of the matched 2 Vppd CML example */
+    var rs = Course.math.logspace(25, 400, 60), Ec = Pref / v.Rb * 1e3, ratio = Ec / E;
+    function fj(x) { return (x < 10 ? x.toFixed(1) : x.toFixed(0)) + ' fJ/bit'; }
+    ui.plot(0, { title: 'Energy per bit against lane rate',
+      x: { label: 'Lane rate (Gb/s)', log: true, min: 25, max: 400, short: 'R_b (Gb/s)' },
+      y: { label: 'Energy per bit (fJ/bit)', log: true, min: Math.min(1, Math.pow(10, Math.floor(Math.log10(E)))), max: 10000 },
+      series: [{ name: 'Capacitive load', pts: rs.map(function (r) { return [r, E]; }), color: 6 },
+               { name: '50 Ω CML, 132 mW', pts: rs.map(function (r) { return [r, Pref / r * 1e3]; }), color: 2 }],
+      marks: [{ vdim: [E, Ec], x: v.Rb, ends: false }, { pt: [v.Rb, E], color: 6 }, { pt: [v.Rb, Ec], color: 2 }],
+      draw: function (c) {
+        Lbl(c, v.Rb, E, fj(E) + ' = ' + parseFloat((E * v.Rb * 1e-3).toPrecision(3)) + ' mW', { color: 'var(--s6)', at: E < Ec ? [[-8, 17, 'end'], [8, 17, 'start'], [-8, -8, 'end'], [8, -8, 'start']] : null });
+        Lbl(c, v.Rb, Ec, fj(Ec) + ' = 132 mW', { color: 'var(--s2)', at: E < Ec ? [[-8, 17, 'end'], [8, -8, 'start'], [-8, -8, 'end'], [-8, -34, 'end'], [8, 17, 'start']] : null });
+        /* the ratio beside the arrow between the two dots, where the gap is wide enough */
+        if (Math.abs(Math.log10(ratio)) > 0.6) Lbl(c, v.Rb, Math.sqrt(E * Ec), (ratio >= 1 ? '× ' + ratio.toFixed(0) : '× ' + ratio.toFixed(2)) + ' for CML', { at: [[8, 4, 'start'], [-8, 4, 'end']] });
+      } });
+    var sw = Course.math.linspace(0.4, 4, 50);
+    ui.plot(1, { title: 'Energy per bit against swing',
+      x: { label: 'Swing ΔV (V)', min: 0, max: 4, short: 'ΔV' }, y: { label: 'Energy per bit (fJ/bit)', min: 0 },
+      series: [{ name: 'Rail-to-rail (V_s = ΔV)', pts: sw.map(function (x) { return [x, 0.25 * v.C * x * x / bps]; }), color: 6 },
+               { name: 'Fixed supply V_s', pts: sw.filter(function (x) { return x <= Vs; }).map(function (x) { return [x, 0.25 * v.C * x * Vs / bps]; }), color: 4, dash: true }],
+      marks: [{ pt: [v.dV, E], color: 6 }],
+      draw: function (c) { Lbl(c, v.dV, E, 'E_b = ' + fj(E), { color: 'var(--s6)', at: [[-8, -8, 'end'], [-8, -22, 'end'], [8, 17, 'start'], [8, -22, 'start']] }); } });
+    ui.badge(v.Vs < v.dV ? 'Supply below swing: set to ΔV' : '', 'warn');
+    ui.readout([['Charge per rising edge Q = C·ΔV', (v.C * v.dV).toFixed(0) + ' fC']]);
+    ui.note('Model: E = α·C·ΔV·V_s / bits per symbol with α = ¼ per segment (random data); the PAM4 option is two NRZ segments of capacitance C/3 and 2C/3 (optical DAC). Defaults reproduce the 6.3 fJ/bit of Yuan et al. 2024; the 50 Ω reference is the matched 2 Vppd, 3.3 V CML example (132 mW). Predriver, serialiser and clock power are excluded from both.');
+  }
+});
+</script>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th></th><th>50 Ω-class (travelling-wave MZM, EAM, TFLN)</th><th>Capacitive (ring, segment)</th></tr></thead>
+<tbody>
+<tr><td>Power</td><td>$V_{DD}I_T$, constant</td><td>$\alpha C\Delta V V_s R_b \propto R_b$</td></tr>
+<tr><td>Energy per bit</td><td>$\propto 1/R_b$; pJ/bit-class</td><td>constant; fJ/bit-class</td></tr>
+<tr><td>Termination</td><td>both ends</td><td>none</td></tr>
+<tr><td>Supply current</td><td>constant: quiet</td><td>spikes on every edge</td></tr>
+</tbody></table></div>
+</section>
+
+<section class="sec" id="breakdown">
+<h2>Breakdown against speed</h2>
+<p class="lead">A short active region is fast and breaks down at a low voltage. More swing needs devices in series.</p>
+
+<p>Speed and breakdown are both set by the length $\ell$ of the high-field region. Carriers cross it at the saturation velocity, so a shorter region gives a higher $f_T$; the same region withstands only the breakdown field times its length. In the product $\ell$ cancels and only material constants remain.</p>
+
+<div class="eq key" data-label="Johnson limit" data-src="Derived after E. O. Johnson, RCA Review 26, 163 (1965): transit time and breakdown across the same length" data-cite="4">
+$$ f_T \approx \frac{v_s}{2\pi\,\ell}, \quad V_{\max} \approx E_c\,\ell \quad\Longrightarrow\quad V_{\max}\,f_T \approx \frac{E_c\,v_s}{2\pi} $$
+<div class="where">$f_T$ transit frequency · $V_{\max}$ breakdown voltage · $\ell$ high-field length · $v_s$ saturation velocity · $E_c$ breakdown field</div>
+</div>
+<p>Where (H4.10) comes from: following Johnson's argument <a class="cite" href="#src-4">[4]</a>, both limits are written for the same high-field region of length $\ell$. The transit frequency is set by the time a carrier needs to cross it, the breakdown voltage by the field it can hold; the product no longer contains $\ell$.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ f_T = \frac{g_m}{2\pi\,C_{\mathrm{in}}}, \qquad \frac{C_{\mathrm{in}}}{g_m} = \frac{\dd Q}{\dd I} = \tau $$</div><div class="dw">$f_T$ is where the current gain $g_m/\omega C_{\mathrm{in}}$ falls to one; in charge-control terms the stored charge per unit output current is the transit time $\tau$</div></div>
+<div class="dl"><div class="dm">$$ \tau = \frac{\ell}{v_s} $$</div><div class="dw">carriers cross the high-field region at the saturation velocity</div></div>
+<div class="dl"><div class="dm">$$ f_T = \frac{1}{2\pi\tau} \approx \frac{v_s}{2\pi\,\ell} $$</div><div class="dw">combine the two rows; the approximation keeps only the transit time and drops the other charging delays, so it is an upper bound</div></div>
+<div class="dl"><div class="dm">$$ V_{\max} \approx E_c\,\ell $$</div><div class="dw">breakdown when the field across the same length reaches the critical field $E_c$ (field taken uniform)</div></div>
+<div class="dl"><div class="dm">$$ V_{\max}\,f_T \approx E_c\,\ell \cdot \frac{v_s}{2\pi\,\ell} = \frac{E_c\,v_s}{2\pi} $$</div><div class="dw">multiply: $\ell$ cancels and only material constants remain, equation (H4.10)</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} V_{\max}\,f_T &\approx \frac{E_c\,v_s}{2\pi} = \frac{3\times10^{7}\un{V/m} \times 10^{5}\un{m/s}}{2\pi} \\ &= 4.8\times10^{11}\un{V/s} = 480\un{V\cdot GHz} \end{aligned} $$</div><div class="dw">check for silicon, $E_c \approx 0.3$ MV/cm, $v_s \approx 10^7$ cm/s (Chrostowski Tables 7.3 and 7.1)</div></div>
+<div class="dl"><div class="dm">$$ V_{\max} \approx \frac{480\un{V\cdot GHz}}{f_T} = \frac{480\un{V\cdot GHz}}{300\un{GHz}} = 1.6\un{V} $$</div><div class="dw">a 300 GHz device holds of the order of 1.6 V</div></div>
+</div>
+<p>A real device agrees: the IHP SG13G2 silicon-germanium heterojunction bipolar transistor (HBT) has $f_T = 350$ GHz and a collector–emitter breakdown voltage $BV_{CEO} = 1.6$ V, a product of 560 V·GHz <a class="cite" href="#src-4">[4]</a>. A single fast device therefore withstands a voltage of the order of 1.6 V. The cascode puts a second device in series so that each sees only part of the output voltage, and the stack repeats the idea $N$ times.</p>
+
+<div class="grid2">
+<div class="eq" data-label="Cascode output stage" data-src="Razavi (2012) §10.5, Eqs. (10.17)–(10.18), 0.18 µm CMOS with 1.8 V devices" data-cite="1">
+$$ V_{X,pp} \approx V_{DD} - (V_{b1} - 1.8\un{V}) \approx 3.6\un{V} - V_{TH} $$
+<div class="where">$V_{X,pp}$ output swing · $V_{b1}$ cascode gate bias · $V_{TH}$ threshold · 1.8 V the limit of one 0.18 µm device ($V_{GS3} \le 1.8$ V sets the first form) · second form: the cascode device M3 also held at 1.8 V when the switching device M1 is off (Fig H4.3), $V_{DD} - (V_{b1} - V_{TH}) = 1.8$ V, so $V_{DD} - V_{b1} = 1.8\un{V} - V_{TH}$ · twice the device limit at the output</div>
+</div>
+<div class="eq" data-label="Stack of N devices" data-src="Derived: generalisation of the cascode, each device held below its own limit by its gate bias">
+$$ V_{\mathrm{swing}} \lesssim N\,V_{\max} $$
+<div class="where">$N$ devices in series, each with its own bias</div>
+</div>
+</div>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 310" role="img" aria-label="Left: a cascode current-mode output stage; a switching transistor at the bottom, a cascode transistor above it with a fixed gate bias, a load resistor to the supply and a tail current source. Right: a stacked CMOS driver for a ring modulator; two PMOS and two NMOS transistors in series between twice the supply and ground. The outer gates receive data in two voltage domains, the inner gates are tied to the supply voltage, and the output drives the ring's capacitance.">
+  <line class="dim" x1="350" y1="14" x2="350" y2="300"/>
+  <text x="20" y="22" class="t">Cascode CML</text>
+  <text x="20" y="40" class="s m">bipolar or CMOS</text>
+  <line x1="60" y1="56" x2="200" y2="56"/>
+  <text x="206" y="60" class="s">V<tspan dy="3" font-size="9">DD</tspan></text>
+  <use href="#s-res" transform="translate(120,86) rotate(90)"/>
+  <text x="134" y="90" class="s">R<tspan dy="3" font-size="9">L</tspan><tspan dy="-3"> || line</tspan></text>
+  <path d="M120 116 V126"/>
+  <use href="#s-dot" x="120" y="122"/>
+  <line class="elec" x1="120" y1="122" x2="190" y2="122" marker-end="url(#arr-elec)"/>
+  <text x="196" y="126" class="s elec">out</text>
+  <use href="#s-nmos" x="108" y="150"/>
+  <use href="#s-nmos" x="108" y="200"/>
+  <path d="M120 174 V176 M120 224 V226"/>
+  <use href="#s-isrc" transform="translate(120,256) rotate(90)"/>
+  <use href="#s-gnd" x="120" y="286"/>
+  <text x="72" y="154" class="s end">V<tspan dy="3" font-size="9">b1</tspan></text>
+  <path d="M76 150 H84"/>
+  <line class="elec" x1="44" y1="200" x2="84" y2="200"/>
+  <text x="40" y="204" class="s end elec">data</text>
+  <text x="134" y="154" class="s">M3</text>
+  <text x="134" y="204" class="s">M1</text>
+  <text x="176" y="166" class="s m">M3 (cascode) shields M1:</text>
+  <text x="176" y="182" class="s m">each device ≤ V<tspan dy="3" font-size="9">max</tspan></text>
+  <text x="176" y="214" class="s m">out swings ≈ 2·V<tspan dy="3" font-size="9">max</tspan></text>
+  <text x="176" y="230" class="s m">V<tspan dy="3" font-size="9">DD</tspan><tspan dy="-3"> ≈ 2·V</tspan><tspan dy="3" font-size="9">max</tspan><tspan dy="-3"> + headroom</tspan></text>
+  <!-- right: stacked CMOS -->
+  <text x="370" y="22" class="t">Stacked CMOS for a ring</text>
+  <text x="370" y="40" class="s m">thin-oxide devices only</text>
+  <line x1="470" y1="56" x2="560" y2="56"/>
+  <text x="566" y="60" class="s">2·V<tspan dy="3" font-size="9">DD</tspan></text>
+  <!-- PMOS pair -->
+  <use href="#s-nmos" transform="translate(508,82) scale(1,-1)"/>
+  <circle class="f-surface" cx="495.5" cy="82" r="3.4"/>
+  <use href="#s-nmos" transform="translate(508,134) scale(1,-1)"/>
+  <circle class="f-surface" cx="495.5" cy="134" r="3.4"/>
+  <path d="M520 56 V58 M520 106 V110 M520 158 V166"/>
+  <!-- NMOS pair -->
+  <use href="#s-nmos" x="508" y="190"/>
+  <use href="#s-nmos" x="508" y="242"/>
+  <path d="M520 214 V218"/>
+  <use href="#s-gnd" x="520" y="266"/>
+  <use href="#s-dot" x="520" y="162"/>
+  <path d="M484 82 H476 M484 134 H476 M484 190 H476 M484 242 H476"/>
+  <text x="472" y="86" class="s end elec">data (V<tspan dy="3" font-size="9">DD</tspan><tspan dy="-3"> … 2V</tspan><tspan dy="3" font-size="9">DD</tspan><tspan dy="-3">)</tspan></text>
+  <text x="472" y="138" class="s end">V<tspan dy="3" font-size="9">DD</tspan></text>
+  <text x="472" y="194" class="s end">V<tspan dy="3" font-size="9">DD</tspan></text>
+  <text x="472" y="246" class="s end elec">data (0 … V<tspan dy="3" font-size="9">DD</tspan><tspan dy="-3">)</tspan></text>
+  <!-- ring load -->
+  <path class="elec" d="M520 162 H620 V172"/>
+  <use href="#s-cap" class="elec" transform="translate(620,202) rotate(90)"/>
+  <use href="#s-gnd" x="620" y="232"/>
+  <text x="636" y="198" class="s">ring</text>
+  <text x="636" y="214" class="s">C ≈ 30–60 fF</text>
+  <text x="560" y="154" class="s elec">out: 0 … 2V<tspan dy="3" font-size="9">DD</tspan></text>
+  <text x="560" y="276" class="s m">no device sees more than V<tspan dy="3" font-size="9">DD</tspan></text>
+</svg>
+<div class="key-row"><span><i class="sw c-elec"></i>data inputs and the driven output</span></div>
+<figcaption><b>Drawn:</b> two high-swing output stages: left, a cascode CML stage (switching device M1 under cascode M3 with fixed gate bias $V_{b1}$, load to $V_{DD}$, tail current); right, a stacked CMOS driver for a ring, two PMOS and two NMOS in series between $2V_{DD}$ and ground, outer gates driven by data in two voltage domains, inner gates at $V_{DD}$, output into the ring's capacitance. Left: Razavi <a class="cite" href="#src-1">[1]</a>'s cascode driver (his Fig. 10.49). Right: a stacked inverter with inner gates at $V_{DD}$; Li et al. (2014) <a class="cite" href="#src-7">[7]</a> used pulsed-cascode stages of this kind for 2 V per terminal from 1 V, 65 nm CMOS.</figcaption>
+</figure>
+
+</section>
+
+<section class="sec" id="distributed">
+<h2>The distributed amplifier</h2>
+<p class="lead">Cut one wide transistor into $n$ small ones along two transmission lines: their capacitance becomes line, not an $RC$ pole.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 284" role="img" aria-label="Distributed amplifier. An input gate line made of inductors with four transistor gates tapped along it, terminated at the far end. Above it an output drain line of inductors collecting the four drain currents, terminated at the near end and delivering the output to the modulator at the far end.">
+  <!-- drain line -->
+  <line x1="60" y1="18" x2="120" y2="18"/>
+  <text x="126" y="22" class="s">V<tspan dy="3" font-size="9">DD</tspan></text>
+  <use href="#s-res" transform="translate(90,48) rotate(90)"/>
+  <text x="104" y="44" class="s">R<tspan dy="3" font-size="9">D</tspan><tspan dy="-3"> = Z</tspan><tspan dy="3" font-size="9">0L</tspan></text>
+  <path class="elec" d="M90 78 H110 M170 78 H230 M290 78 H350 M410 78 H470 M530 78 H590 M650 78 H660"/>
+  <use href="#s-ind" class="elec" x="140" y="78"/><use href="#s-ind" class="elec" x="260" y="78"/>
+  <use href="#s-ind" class="elec" x="380" y="78"/><use href="#s-ind" class="elec" x="500" y="78"/><use href="#s-ind" class="elec" x="620" y="78"/>
+  <line class="elec" x1="660" y1="78" x2="706" y2="78" marker-end="url(#arr-elec)"/>
+  <text x="706" y="100" class="s end elec">to modulator</text>
+  <text x="380" y="56" class="mid s">drain line (output): L sections + drain capacitances</text>
+  <!-- transistors -->
+  <use href="#s-nmos" x="188" y="135"/><use href="#s-nmos" x="308" y="135"/><use href="#s-nmos" x="428" y="135"/><use href="#s-nmos" x="548" y="135"/>
+  <path d="M200 78 V111 M320 78 V111 M440 78 V111 M560 78 V111"/>
+  <use href="#s-gnd" x="200" y="159"/><use href="#s-gnd" x="320" y="159"/><use href="#s-gnd" x="440" y="159"/><use href="#s-gnd" x="560" y="159"/>
+  <use href="#s-dot" x="200" y="78"/><use href="#s-dot" x="320" y="78"/><use href="#s-dot" x="440" y="78"/><use href="#s-dot" x="560" y="78"/>
+  <text x="210" y="140" class="s">1</text><text x="330" y="140" class="s">2</text><text x="450" y="140" class="s">3</text><text x="570" y="140" class="s">n</text>
+  <!-- gate line -->
+  <path d="M164 135 V200 M284 135 V200 M404 135 V200 M524 135 V200"/>
+  <path class="elec" d="M20 200 H74 M134 200 H194 M254 200 H314 M374 200 H434 M494 200 H554 M614 200 H650 V202"/>
+  <use href="#s-ind" class="elec" x="104" y="200"/><use href="#s-ind" class="elec" x="224" y="200"/>
+  <use href="#s-ind" class="elec" x="344" y="200"/><use href="#s-ind" class="elec" x="464" y="200"/><use href="#s-ind" class="elec" x="584" y="200"/>
+  <use href="#s-dot" x="164" y="200"/><use href="#s-dot" x="284" y="200"/><use href="#s-dot" x="404" y="200"/><use href="#s-dot" x="524" y="200"/>
+  <use href="#s-res" transform="translate(650,232) rotate(90)"/>
+  <use href="#s-gnd" x="650" y="262"/>
+  <text x="666" y="236" class="s">R<tspan dy="3" font-size="9">G</tspan></text>
+  <text x="20" y="190" class="s elec">in</text>
+  <text x="344" y="226" class="mid s">gate line (input): L sections + gate capacitances</text>
+  <text x="20" y="262" class="s">Each transistor adds g<tspan dy="3" font-size="9">m</tspan><tspan dy="-3">·Z</tspan><tspan dy="3" font-size="9">0L</tspan><tspan dy="-3">/2 to the wave moving right; equal delays on both lines keep the additions in phase.</tspan></text>
+  <text x="20" y="278" class="s m">Backward waves end in R<tspan dy="3" font-size="9">D</tspan><tspan dy="-3"> and R</tspan><tspan dy="3" font-size="9">G</tspan><tspan dy="-3">.</tspan></text>
+</svg>
+<div class="key-row"><span><i class="sw c-elec"></i>signal: input on the gate line, output on the drain line</span></div>
+<figcaption><b>Drawn:</b> a distributed amplifier: the input gate line (bottom, inductor sections, terminated in $R_G$) feeds the gates of transistors 1 to $n$, whose drain currents add on the output drain line (top, terminated in $R_D$ at the near end) that runs to the modulator. Distributed amplifier, after Razavi Fig. 5.40 <a class="cite" href="#src-1">[1]</a> and Pozar Fig. 12.13 <a class="cite" href="#src-2">[2]</a>: the travelling-wave electrode idea of <a data-ch-link="D4"></a> applied to transistors.</figcaption>
+</figure>
+
+<p>The gate capacitances are absorbed into the gate line: they lower its impedance to the loaded value $Z_{0L}$ instead of forming a pole. Each transistor then adds its contribution to the wave on the drain line, and with equal delays on the two lines the $n$ contributions arrive at the output in phase.</p>
+
+<div class="eq key" data-label="Distributed amplifier, lossless lines" data-src="Razavi (2012) §5.4.2, Eqs. (5.73)–(5.74) and (5.84)" data-cite="1">
+$$ Z_{0L} = \sqrt{\frac{L_0}{C_0 + nC_{GS}/l}}, \qquad |A_v| = \frac{n\,g_m\,Z_{0L}}{2} \;\approx\; \pi f_T\,\frac{l}{v} $$
+<div class="where">$Z_{0L}$ loaded line impedance · $A_v$ voltage gain · $L_0$, $C_0$ per-length line inductance and capacitance · $n$ transistors over length $l$ · $C_{GS}$ gate capacitance · $g_m$ transconductance · $v$ loaded velocity · gains add, not multiply</div>
+</div>
+<p>Where (H4.13) comes from: following Razavi §5.4.2 <a class="cite" href="#src-1">[1]</a>, the gate capacitances are spread along the line and counted as extra capacitance per unit length; each transistor's current then launches a wave on the drain line, and the $n$ waves add in phase.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ C' = C_0 + \frac{n\,C_{GS}}{l} \;\Rightarrow\; Z_{0L} = \sqrt{\frac{L_0}{C_0 + nC_{GS}/l}} $$</div><div class="dw">$n$ gates over the length $l$ add $nC_{GS}/l$ per unit length; lossless line, $Z = \sqrt{L/C}$; the drain line is assumed loaded to the same values</div></div>
+<div class="dl"><div class="dm">$$ \Delta v_{\mathrm{out}} = g_m v_{\mathrm{in}}\,\frac{Z_{0L}}{2} $$</div><div class="dw">a transistor sinks $g_m v_{\mathrm{in}}$ from the drain line; it sees $Z_{0L}$ to the left and to the right, so half goes each way and the forward wave grows by this step</div></div>
+<div class="dl"><div class="dm">$$ |A_v| = \frac{n\,g_m\,Z_{0L}}{2} $$</div><div class="dw">equal velocities on both lines: each transistor sees the input wave together with the output wave of the ones before it, so the $n$ steps add (Razavi Eq. 5.74)</div></div>
+<div class="dl"><div class="dm">$$ g_m = 2\pi f_T\,C_{GS} $$</div><div class="dw">definition of the transit frequency, gate-drain overlap neglected (Razavi Eq. 5.82)</div></div>
+<div class="dl"><div class="dm">$$ C_0 \ll \frac{nC_{GS}}{l}: \quad v = \frac{1}{\sqrt{L_0\,nC_{GS}/l}}, \qquad Z_{0L} = \sqrt{\frac{L_0\,l}{nC_{GS}}} = \frac{l}{v\,n\,C_{GS}} $$</div><div class="dw">the transistors dominate the line capacitance; the loaded velocity is $1/\sqrt{L'C'}$, and $Z_{0L} = 1/(vC')$</div></div>
+<div class="dl"><div class="dm">$$ |A_v| = \frac{n \cdot 2\pi f_T C_{GS}}{2} \cdot \frac{l}{v\,n\,C_{GS}} \approx \pi f_T\,\frac{l}{v} $$</div><div class="dw">substitute: $n$ and $C_{GS}$ cancel, the gain is $\pi f_T$ times the end-to-end delay $l/v$, equation (H4.13) (Razavi Eq. 5.84)</div></div>
+<div class="dl"><div class="dm">$$ \frac{l}{v} = \frac{1}{f_T} \;\Rightarrow\; |A_v| \approx \pi \;(9.9\un{dB}) $$</div><div class="dw">Razavi's check: a line delay of one $1/f_T$ gives a gain of $\pi$</div></div>
+</div>
+
+<p>With lossless lines the gain grows with $n$ without limit. Real lines attenuate: the gate-line loss per section rises as $f^2$ and the drain-line loss is set by $R_{ds}$, so later transistors receive less input and early contributions are attenuated on the way out. The gain then has a maximum at $N_{\mathrm{opt}}$ stages.</p>
+<div class="eq" data-label="With line loss: gain and optimum number of stages" data-src="Pozar, Microwave Engineering 4e, Eqs. (12.79)–(12.80); attenuations from Eqs. (12.71), (12.74) as used in his Example 12.8" data-cite="2">
+$$ G = \frac{g_m^2 Z_d Z_g}{4}\,\frac{\big(e^{-N\alpha_g\ell_g} - e^{-N\alpha_d\ell_d}\big)^2}{\big(e^{-\alpha_g\ell_g} - e^{-\alpha_d\ell_d}\big)^2}, \qquad N_{\mathrm{opt}} = \frac{\ln(\alpha_g\ell_g/\alpha_d\ell_d)}{\alpha_g\ell_g - \alpha_d\ell_d} $$
+<div class="where">$G$ power gain · $Z_g$, $Z_d$ line impedances · $N$ stages · gate-line loss per section $\alpha_g\ell_g = \omega^2R_iC_{gs}^2Z_g/2$ ($\propto f^2$) · drain-line loss $\alpha_d\ell_d = Z_d/2R_{ds}$ · $C_{gs}$ gate–source capacitance per transistor (the $C_{GS}$ of (H4.13)) · $R_i$ gate resistance · $R_{ds}$ output resistance</div>
+</div>
+
+<figure class="fig narrow">
+<div id="plot-da"></div>
+<figcaption><b>Plotted:</b> power gain (dB) against frequency (GHz) of a distributed amplifier with $N$ = 2, 4, 8 and 16 stages; the vertical mark is at 16 GHz. Pozar <a class="cite" href="#src-2">[2]</a>'s Example 12.8 recomputed: $g_m = 30$ mS, $C_{gs} = 0.3$ pF, $R_i = 5$ Ω, $R_{ds} = 250$ Ω, 50 Ω lines. Sixteen stages win at low frequency and lose at 16 GHz: 7.7 dB against 9.1 dB for eight (dots), and there $N_{\mathrm{opt}} = 9.4$.</figcaption>
+</figure>
+<script>
+(function () {
+  var gm = 0.03, Z0 = 50, Ri = 5, Rds = 250, Cgs = 0.3e-12, f = Course.math.linspace(0.2, 18, 120);
+  function G(fg, N) { var w = 2 * Math.PI * fg * 1e9, ag = w * w * Ri * Cgs * Cgs * Z0 / 2, ad = Z0 / (2 * Rds);
+    return 10 * Math.log10(gm * gm * Z0 * Z0 / 4 * Math.pow(Math.exp(-N * ag) - Math.exp(-N * ad), 2) / Math.pow(Math.exp(-ag) - Math.exp(-ad), 2)); }
+  Course.plot('#plot-da', { w: 560, h: 300,
+    x: { label: 'Frequency (GHz)', min: 0, max: 18, short: 'f (GHz)' }, y: { label: 'Power gain (dB)', min: 0, max: 18 },
+    series: [2, 4, 8, 16].map(function (N, i) { return { name: 'N = ' + N, pts: f.map(function (x) { return [x, G(x, N)]; }), color: i + 1 }; }),
+    marks: [{ v: 16, label: 'N_opt = 9.4 at 16 GHz' }, { pt: [16, G(16, 8)], color: 3 }, { pt: [16, G(16, 16)], color: 4 }],
+    draw: function (c) { Lbl(c, 16, G(16, 8), 'N = 8: ' + G(16, 8).toFixed(1) + ' dB', { color: 'var(--s3)', lead: true, at: [[-30, -46, 'end']] }); Lbl(c, 16, G(16, 16), 'N = 16: ' + G(16, 16).toFixed(1) + ' dB', { color: 'var(--s4)', lead: true, at: [[-30, 46, 'end']] }); } });
+})();
+</script>
+
+<p>In practice: a SiGe distributed amplifier on IHP's SG13G3 process reached an average gain of 19 dB over a bandwidth above 170 GHz (Baeyens, EuMW 2022, as listed by Rücker 2022 <a class="cite" href="#src-9">[9]</a>).</p>
+</section>
+
+<section class="sec" id="linear">
+<h2>Linear drivers for PAM4</h2>
+<p class="lead">A limiting driver squares up its input: right for NRZ, fatal for PAM4. A PAM4 driver must be linear and flat in gain and group delay.</p>
+
+<p>PAM4 carries its information in four equally spaced levels, so any compression of the outer levels is an error in the signal itself. Two measures state how faithfully the driver copies its input: harmonic distortion for the amplitude, group delay for the timing.</p>
+
+<div class="grid2">
+<div class="eq" data-label="Linearity" data-src="Definition (total harmonic distortion); level spacing: R_LM of IEEE 802.3 Annex 120D, chapter D3">
+$$ \mathrm{THD} = \frac{\sqrt{V_2^2 + V_3^2 + \cdots}}{V_1} $$
+<div class="where">THD total harmonic distortion · $V_k$ $k$-th harmonic of a sine input · outer-level compression shows as $V_3$ and $R_{LM} \lt 1$ (level-separation mismatch ratio)</div>
+</div>
+<div class="eq" data-label="Group delay" data-src="Definition">
+$$ \tau_g(\omega) = -\frac{\dd\varphi}{\dd\omega} $$
+<div class="where">$\varphi$ phase of the driver response · ripple in $\tau_g$ smears edges into jitter</div>
+</div>
+</div>
+
+<p>A linear transmit path can also correct in advance for the roll-off of the modulator. A two-tap equaliser subtracts a fraction of the previous symbol from the current one: a transition keeps the full swing, a repeated symbol is reduced to $1 - 2|c_1|$. The boost is the ratio of the two.</p>
+
+<div class="eq key" data-label="Two-tap pre-emphasis" data-src="Derived: transmit feed-forward equaliser (FFE) with peak swing normalised to 1">
+$$ y[n] = c_0\,x[n] + c_1\,x[n-1], \qquad |c_0| + |c_1| = 1, \qquad \text{boost} = -20\log_{10}\big(1 - 2|c_1|\big) $$
+<div class="where">$y[n]$ driver output · $x[n]$ symbol (±1 for NRZ) · $c_0$ main tap · $c_1 \lt 0$ post-cursor tap · repeated symbols drop to $1 - 2|c_1|$ · $c_1 = -0.2$: 4.4 dB boost for 40 % less low-frequency swing</div>
+</div>
+<p>Where (H4.17) comes from: evaluate the two-tap filter for the two kinds of symbol pair, a transition and a repeat. The transition sets the peak swing, the repeat the low-frequency level; equivalently, the filter's gain at the Nyquist frequency and at DC.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ y[n] = c_0\,x[n] + c_1\,x[n-1], \qquad c_0 \gt 0,\ c_1 \lt 0,\ x = \pm 1 $$</div><div class="dw">the main tap plus a negative post-cursor tap on the previous symbol</div></div>
+<div class="dl"><div class="dm">$$ x[n-1] = -x[n]: \quad y[n] = (c_0 - c_1)\,x[n] = \big(|c_0| + |c_1|\big)\,x[n] $$</div><div class="dw">a transition: the two taps add, which is the largest output the driver produces</div></div>
+<div class="dl"><div class="dm">$$ |c_0| + |c_1| = 1 $$</div><div class="dw">the output stage fixes the peak swing; normalise it to 1</div></div>
+<div class="dl"><div class="dm">$$ x[n-1] = x[n]: \quad y[n] = (c_0 + c_1)\,x[n] = \big(1 - 2|c_1|\big)\,x[n] $$</div><div class="dw">a repeated symbol: the taps subtract; with $|c_0| = 1 - |c_1|$</div></div>
+<div class="dl"><div class="dm">$$ H(z) = c_0 + c_1 z^{-1}: \quad H(1) = 1 - 2|c_1|, \qquad H(-1) = 1 $$</div><div class="dw">the same two numbers as the gain at DC ($z = 1$, long runs) and at the Nyquist frequency ($z = -1$, alternating symbols)</div></div>
+<div class="dl"><div class="dm">$$ \text{boost} = 20\log_{10}\frac{H(-1)}{H(1)} = -20\log_{10}\big(1 - 2|c_1|\big) $$</div><div class="dw">high-frequency gain over low-frequency gain, in dB: equation (H4.17)</div></div>
+<div class="dl"><div class="dm">$$ c_1 = -0.2: \quad \text{boost} = -20\log_{10}(1 - 0.4) = -20\log_{10}0.6 = 4.4\un{dB} $$</div><div class="dw">check with the card's numbers: repeated symbols at 0.6 of the peak, i.e. 40 % less low-frequency swing</div></div>
+</div>
+
+<figure class="fig narrow">
+<div id="plot-ffe"></div>
+<figcaption><b>Plotted:</b> normalised level against time in unit intervals for one NRZ sequence: the driver output with FFE (dashed), and the signal at the modulator without FFE and with FFE (thick line). NRZ through a modulator with a single pole at 0.2 × the symbol rate. Without FFE (orange) a bit after a long run lands far from an isolated one: inter-symbol interference. With $c_1 = -0.2$ (dashed: driver output) all bits land at nearly the same level and the worst-case eye at the end of the bits (lowest one minus highest zero, written on the plot) opens from 0.90 to 1.08, by 20 %, for the same peak driver swing.</figcaption>
+</figure>
+<script>
+(function () {
+  var bits = [0, 1, 1, 1, 0, 0, 1, 0, 1, 1, 0, 0, 0, 1, 0, 1], N = 40, c1 = -0.2, c0 = 1 - Math.abs(c1);
+  var tau = 1 / (2 * Math.PI * 0.2), dt = 1 / N, a = dt / tau;
+  var drv = [], plain = [], pre = [], ends = [], yp = -1, yq = -1;
+  for (var k = 0; k < bits.length; k++) {
+    var x = bits[k] ? 1 : -1, xp = k ? (bits[k - 1] ? 1 : -1) : -1, y = c0 * x + c1 * xp;
+    for (var i = 0; i < N; i++) {
+      var t = k + i / N; yp += a * (x - yp); yq += a * (y - yq);
+      drv.push([t, y]); plain.push([t, yp]); pre.push([t, yq]);
+    }
+    ends.push([x, yp, yq]);                                   /* level at the end of each bit */
+  }
+  /* worst-case eye at the end of the bits: lowest one minus highest zero, without and with FFE */
+  function eye(j) { var lo = Infinity, hi = -Infinity; ends.forEach(function (e) { if (e[0] > 0) lo = Math.min(lo, e[j]); else hi = Math.max(hi, e[j]); }); return lo - hi; }
+  var e0 = eye(1), e1 = eye(2);
+  Course.plot('#plot-ffe', { w: 560, h: 300,
+    x: { label: 'Time (unit intervals)', min: 0, max: 16, short: 't (UI)' }, y: { label: 'Normalised level', min: -1.3, max: 1.3 },
+    series: [{ name: 'Driver output with FFE', pts: drv, color: 4, dash: true },
+             { name: 'At the modulator, no FFE', pts: plain, color: 2 },
+             { name: 'At the modulator, with FFE', pts: pre, color: 1, width: 2.4 }],
+    marks: [{ text: 'worst-case eye at the bit ends: ' + e0.toFixed(2) + ' without FFE, ' + e1.toFixed(2) + ' with FFE (+' + (100 * (e1 / e0 - 1)).toFixed(0) + ' %)', at: [8, 1.17], anchor: 'middle' }] });
+})();
+</script>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th></th><th>Limiting driver</th><th>Linear driver</th></tr></thead>
+<tbody>
+<tr><td>Formats</td><td>NRZ</td><td>PAM4, PAM6, coherent</td></tr>
+<tr><td>Output</td><td>fixed swing, fast edges</td><td>gain × input</td></tr>
+<tr><td>Key specifications</td><td>rise/fall time, jitter, pulse-width distortion</td><td>THD, gain flatness, group-delay ripple, swing at a given THD</td></tr>
+<tr><td>Equalisation</td><td>pre-emphasis taps</td><td>DSP FFE upstream, peaking in the driver</td></tr>
+</tbody></table></div>
+
+<div class="trap"><p><b>Pre-emphasis does not create swing.</b> The peak is fixed by the output stage; equalisation lowers the low-frequency level. Below $V_\pi$, each dB of boost is OMA given up at low frequency.</p></div>
+</section>
+
+<section class="sec" id="interface">
+<h2>The interface: bond, pad, termination and bias</h2>
+<p class="lead">Pad, bond or bump, pad: at 50 GHz a millimetre of wire is a resonator.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 250" role="img" aria-label="Interface circuit. Driver: a voltage source with source resistance and the driver pad capacitance to ground. A series bond inductance connects to the modulator pad capacitance, which is loaded by either the electrode impedance or the junction capacitance. Right: a bias-T, a series blocking capacitor for the data and an inductor feeding a DC bias voltage.">
+  <rect class="dash mute" x="14" y="40" width="206" height="170" rx="8"/>
+  <rect class="dash mute" x="230" y="40" width="80" height="170" rx="8"/>
+  <rect class="dash mute" x="320" y="40" width="150" height="170" rx="8"/>
+  <text x="22" y="32" class="s m">driver chip</text><text x="236" y="32" class="s m">bond / bump</text><text x="326" y="32" class="s m">modulator chip</text>
+  <use href="#s-vac" class="elec" transform="translate(50,130) rotate(-90)"/>
+  <path d="M50 100 V80 H90 M150 80 H200 M50 160 V190 M180 80 V100 M180 160 V176"/>
+  <use href="#s-res" x="120" y="80"/>
+  <use href="#s-cap" transform="translate(180,130) rotate(90)"/>
+  <use href="#s-gnd" x="50" y="190"/><use href="#s-gnd" x="180" y="176"/>
+  <text x="120" y="66" class="mid s">R<tspan dy="3" font-size="9">S</tspan></text>
+  <text x="194" y="134" class="s">C<tspan dy="3" font-size="9">1</tspan></text>
+  <text x="72" y="134" class="s elec">v<tspan dy="3" font-size="9">s</tspan></text>
+  <use href="#s-dot" x="180" y="80"/>
+  <path class="elec" d="M200 80 H240 M300 80 H360"/>
+  <use href="#s-ind" class="elec" x="270" y="80"/>
+  <text x="270" y="66" class="mid s">L</text>
+  <text x="270" y="110" class="mid s m">≈ 1 nH/mm</text>
+  <text x="270" y="126" class="mid s m">of wire</text>
+  <use href="#s-dot" x="360" y="80"/><use href="#s-dot" x="420" y="80"/>
+  <path d="M360 80 H420 M360 80 V100 M420 80 V100 M360 160 V176 M420 160 V176"/>
+  <use href="#s-cap" transform="translate(360,130) rotate(90)"/>
+  <use href="#s-res" transform="translate(420,130) rotate(90)"/>
+  <use href="#s-gnd" x="360" y="176"/><use href="#s-gnd" x="420" y="176"/>
+  <text x="346" y="134" class="s end">C<tspan dy="3" font-size="9">2</tspan></text>
+  <text x="432" y="122" class="s">Z</text>
+  <text x="432" y="138" class="s">or C<tspan dy="3" font-size="9">j</tspan></text>
+  <text x="140" y="232" class="mid s m">pads, ESD and bumps: tens of fF</text>
+  <text x="395" y="232" class="mid s m">electrode (Z) or ring (C<tspan dy="3" font-size="9">j</tspan><tspan dy="-3">)</tspan></text>
+  <!-- bias-T -->
+  <line class="dim" x1="490" y1="20" x2="490" y2="240"/>
+  <text x="510" y="32" class="t">Bias-T</text>
+  <path class="elec" d="M510 130 H560 M620 130 H700"/>
+  <use href="#s-cap" class="elec" x="590" y="130"/>
+  <use href="#s-dot" x="650" y="130"/>
+  <path d="M650 130 V120 M650 60 V56"/>
+  <use href="#s-ind" transform="translate(650,90) rotate(90)"/>
+  <text x="664" y="52" class="s">V<tspan dy="3" font-size="9">bias</tspan></text>
+  <text x="510" y="120" class="s elec">data</text>
+  <text x="700" y="150" class="s end">to modulator</text>
+  <text x="510" y="182" class="s">C passes the data, L the DC.</text>
+  <text x="510" y="200" class="s">Corner must sit far below</text>
+  <text x="510" y="218" class="s">the longest run of equal bits.</text>
+</svg>
+<div class="key-row"><span><i class="sw c-elec"></i>signal path: driver source, bond and data</span></div>
+<figcaption><b>Drawn:</b> left, the driver–modulator interface as an equivalent circuit: driver source $v_s$ with resistance $R_S$ and pad capacitance $C_1$, bond inductance $L$, modulator pad $C_2$ loaded by the electrode $Z$ or the junction $C_j$; right, a bias-T (series capacitor for the data, inductor for $V_{\mathrm{bias}}$). Left: the model of the demo below (ESD: electrostatic-discharge protection). Right: a bias-T for an AC-coupled driver; in series push-pull the bias can go to the middle node instead (<a data-ch-link="D3"></a>).</figcaption>
+</figure>
+
+<p>Between the two chips the signal passes a pad capacitance, a series inductance and a second pad capacitance. The response is written as two factors: the first is the division between $L$ and the modulator-side impedance $Z_2$, the second the loading of the source resistance by $C_1$ and by everything beyond it. $L$ and $C_2$ resonate at $f_0$, which must stay well above the signal band.</p>
+
+<div class="eq key" data-label="Response of the interface" data-src="Derived: nodal analysis of the circuit above · wire inductance rule of thumb: Bogatin, Signal and Power Integrity — Simplified, 3e, §6 (Eq. 6-7 and the 1 nH/mm tip)" data-cite="3">
+$$ \frac{V_2}{v_s} = \frac{Z_2}{Z_2 + sL}\cdot\frac{1}{1 + sR_SC_1 + \dfrac{R_S}{sL + Z_2}}, \qquad Z_2 = R_L \parallel \frac{1}{sC_2}, \qquad f_0 = \frac{1}{2\pi\sqrt{L\,C_2}} $$
+<div class="where">$s = j\omega$ · $V_2$ at the modulator · $v_s$ driver source voltage · $R_S$ source resistance · $C_1$, $C_2$ pad capacitances · $L$ bond or bump · $R_L$ electrode impedance (∞ for a ring) · $f_0$ bond–pad resonance</div>
+</div>
+<p>Where (H4.18) comes from: nodal analysis of the left circuit of the figure. Call $V_1$ the voltage on the driver pad; $L$ and $Z_2$ form a divider from $V_1$ to $V_2$, and Kirchhoff's current law at the driver pad gives $V_1$ from $v_s$.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ Z_2 = R_L \parallel \frac{1}{sC_2} $$</div><div class="dw">the modulator pad in parallel with the electrode (or nothing but the pad for a ring, $R_L \to \infty$)</div></div>
+<div class="dl"><div class="dm">$$ V_2 = V_1\,\frac{Z_2}{Z_2 + sL} $$</div><div class="dw">the same current flows through $L$ and $Z_2$: a voltage divider</div></div>
+<div class="dl"><div class="dm">$$ \frac{v_s - V_1}{R_S} = sC_1\,V_1 + \frac{V_1}{sL + Z_2} $$</div><div class="dw">current law at the driver pad: what comes through $R_S$ goes into $C_1$ and into the branch $L$ + $Z_2$</div></div>
+<div class="dl"><div class="dm">$$ \frac{V_1}{v_s} = \frac{1}{1 + sR_SC_1 + \dfrac{R_S}{sL + Z_2}} $$</div><div class="dw">multiply by $R_S$ and collect the terms in $V_1$</div></div>
+<div class="dl"><div class="dm">$$ \frac{V_2}{v_s} = \frac{Z_2}{Z_2 + sL}\cdot\frac{1}{1 + sR_SC_1 + \dfrac{R_S}{sL + Z_2}} $$</div><div class="dw">product of the two rows above: equation (H4.18)</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} R_L \to \infty: \quad \frac{Z_2}{Z_2 + sL} &= \frac{1}{1 + s^2LC_2} \\ \Rightarrow\; \omega_0 = \frac{1}{\sqrt{LC_2}}, \quad f_0 &= \frac{1}{2\pi\sqrt{L\,C_2}} \end{aligned} $$</div><div class="dw">with $Z_2 = 1/sC_2$ the divider has a pole pair where $s^2LC_2 = -1$: the series resonance of $L$ and $C_2$</div></div>
+<div class="dl"><div class="dm">$$ s \to 0: \quad \frac{V_2}{v_s} = \frac{1}{1 + R_S/R_L} = \frac{R_L}{R_S + R_L} $$</div><div class="dw">check at DC: $L$ shorts, $C_1$ and $C_2$ open, the plain resistive divider (½ for 50 Ω at both ends)</div></div>
+<div class="dl"><div class="dm">$$ f_0 = \frac{1}{2\pi\sqrt{0.5\un{nH} \times 50\un{fF}}} = \frac{1}{2\pi \times 5\un{ps}} = 32\un{GHz} $$</div><div class="dw">check with the demo's defaults, 0.5 mm of wire and a 50 fF pad: below the 56.7 GHz Nyquist frequency of a 200G lane (113.4 GBd PAM4, half the symbol rate)</div></div>
+</div>
+
+<div class="demo" id="demo-bond"></div>
+<script>
+Course.demo('#demo-bond', {
+  title: 'Bond-wire resonance: response and group delay at the modulator',
+  plots: 2,
+  controls: [
+    { key: 'L', label: 'Bond / bump inductance L', min: 10, max: 2000, value: 500, log: true, fmt: function (v) { return v.toFixed(0); }, unit: 'pH' },
+    { key: 'C1', label: 'Driver pad C₁', min: 5, max: 200, value: 50, log: true, fmt: function (v) { return v.toFixed(0); }, unit: 'fF' },
+    { key: 'C2', label: 'Modulator pad C₂', min: 5, max: 200, value: 50, log: true, fmt: function (v) { return v.toFixed(0); }, unit: 'fF' },
+    { key: 'RS', label: 'Driver source resistance R_S', min: 10, max: 100, step: 1, value: 50, unit: 'Ω' },
+    { key: 'load', type: 'select', label: 'Load', options: [['50', 'Electrode, 50 Ω'], ['cap', 'Ring or segment (C only)']], value: '50' },
+    { key: 'nyq', type: 'select', label: 'Lane (Nyquist)', options: [['26.6', '100G PAM4: 26.6 GHz'], ['56.7', '200G PAM4: 56.7 GHz'], ['113.4', '400G PAM4: 113 GHz']], value: '56.7' }
+  ],
+  render: function (v, ui) {
+    var M = Course.math, L = v.L * 1e-12, C1 = v.C1 * 1e-15, C2 = v.C2 * 1e-15, RS = v.RS, cap = v.load === 'cap', RL = 50;
+    function H(f) {
+      var w = 2 * Math.PI * f, s = [0, w];
+      var Y2 = cap ? [0, w * C2] : [1 / RL, w * C2], Z2 = M.cdiv([1, 0], Y2), sL = [0, w * L];
+      var a = M.cdiv(Z2, M.cadd(Z2, sL));
+      var den = M.cadd(M.cadd([1, 0], [0, w * RS * C1]), M.cdiv([RS, 0], M.cadd(sL, Z2)));
+      return M.cdiv(a, den);
+    }
+    var H0 = cap ? 1 : RL / (RS + RL), fs = M.logspace(1e9, 3e11, 400), mag = [], ph = [], prev = null, off = 0;
+    fs.forEach(function (f) { var h = H(f), p = M.carg(h); if (prev != null) { if (p - prev > Math.PI) off -= 2 * Math.PI; else if (p - prev < -Math.PI) off += 2 * Math.PI; } prev = p;
+      mag.push([f / 1e9, 20 * Math.log10(Math.max(M.cabs(h) / H0, 1e-6))]); ph.push(p + off); });
+    var gd = [], gmin = Infinity, gmax = -Infinity;
+    for (var i = 1; i < fs.length - 1; i++) { var g = -(ph[i + 1] - ph[i - 1]) / (2 * Math.PI * (fs[i + 1] - fs[i - 1])) * 1e12; gd.push([fs[i] / 1e9, g]); }
+    var nyq = +v.nyq, f3 = null, pk = -Infinity, fpk = 1;
+    mag.forEach(function (p) { if (p[1] > pk) { pk = p[1]; fpk = p[0]; } if (f3 == null && p[1] < -3) f3 = p[0]; });
+    gd.forEach(function (p) { if (p[0] <= nyq) { gmin = Math.min(gmin, p[1]); gmax = Math.max(gmax, p[1]); } });
+    var f0 = 1 / (2 * Math.PI * Math.sqrt(L * C2)) / 1e9, mk = [{ h: -3, label: '−3 dB', left: true }, { v: nyq, label: 'Nyquist ' + nyq.toFixed(1) + ' GHz' }];
+    if (f0 >= 1 && f0 <= 300) mk.push({ v: f0, color: 3 });
+    if (f3 != null) mk.push({ pt: [f3, -3], color: 1 });
+    if (pk >= 0.1) mk.push({ pt: [fpk, Math.min(pk, 11.5)], color: 1 });
+    ui.plot(0, { title: 'Voltage at the modulator, relative to DC',
+      x: { label: 'Frequency (GHz)', log: true, min: 1, max: 300, short: 'f (GHz)' }, y: { label: '|V₂ / V₂(0)| (dB)', min: -20, max: 12 },
+      series: [{ name: 'Response', pts: mag, color: 1 }], marks: mk,
+      draw: function (c) {
+        if (f0 >= 1 && f0 <= 300) Lbl(c, f0, -20, 'f₀ = ' + f0.toFixed(0) + ' GHz', { color: 'var(--s3)', at: [[-5, -6, 'end'], [5, -6, 'start'], [-5, -22, 'end'], [5, -22, 'start']] });
+        if (f3 != null) Lbl(c, f3, -3, 'f_3dB = ' + f3.toFixed(0) + ' GHz', { color: 'var(--s1)', at: [[-8, 17, 'end'], [-20, 17, 'end'], [8, 17, 'start'], [8, -8, 'start'], [-8, 31, 'end'], [-34, 31, 'end', true]] });
+        else Lbl(c, 300, -3, 'no −3 dB point below 300 GHz', { at: [[-6, 17, 'end']] });
+        if (pk >= 0.1) Lbl(c, fpk, Math.min(pk, 11.5), 'peak +' + pk.toFixed(1) + ' dB', { color: 'var(--s1)' });
+      } });
+    ui.plot(1, { title: 'Group delay',
+      x: { label: 'Frequency (GHz)', log: true, min: 1, max: 300, short: 'f (GHz)' }, y: { label: 'Group delay (ps)', min: 0, max: 1.2 * Math.max.apply(null, gd.map(function (p) { return p[1]; })) },
+      series: [{ name: 'τ_g', pts: gd, color: 7 }], marks: [{ v: nyq, label: 'Nyquist' }, { vdim: [gmin, gmax], x: nyq, color: 7, ends: false }],
+      draw: function (c) {
+        /* the spread of τ_g up to Nyquist: a band from 1 GHz to Nyquist between the lowest and the highest delay */
+        Course.svg('rect', { class: 'band', x: c.box.x, y: c.sy(gmax), width: c.sx(nyq) - c.box.x, height: Math.max(1, c.sy(gmin) - c.sy(gmax)) }, c.g);
+        Lbl(c, 1, gmax, 'Δτ_g = ' + (gmax - gmin).toFixed(1) + ' ps up to Nyquist', { color: 'var(--s7)', at: [[6, -5, 'start'], [6, 14, 'start']] });   /* just above the band: the curve below Nyquist stays inside it */
+      } });
+    var ok = (f3 == null || f3 > nyq) && pk < 1;
+    ui.badge(ok ? 'Interface clears Nyquist' : (pk >= 1 ? 'Peaking ' + pk.toFixed(1) + ' dB' : 'Bandwidth below Nyquist'), ok ? 'good' : 'warn');
+    ui.note('Model: the lumped circuit above (no line delay, lossless L); 400G is assumed to run at twice the 200G symbol rate. Defaults: 0.5 mm of wire (≈ 0.5 nH by the 1 nH/mm rule) between two 50 fF pads, matched 50 Ω both ends: the bond alone stops a 200G lane. Set L to 20–50 pH (the post-assembly range quoted by Huang et al. 2026) and the interface leaves the band; the capacitive load shows the series resonance a ring makes with its bond.');
+  }
+});
+</script>
+
+<p>The coupling capacitor of the figure makes a high-pass filter. When the bias is fed through a resistor $R_B$, as in the card below, the voltage after the capacitor decays towards the bias level during a long run of equal bits with the time constant $R_BC$, so that time constant must be much longer than the longest run.</p>
+
+<div class="grid2">
+<div class="eq" data-label="AC coupling without baseline wander" data-src="Razavi (2012) §10.5: for a maximum run of 72 bits, R_B C must reach several hundred bit periods" data-cite="1">
+$$ \tau_{\mathrm{AC}} = R_BC \;\gg\; N_{\mathrm{run}}\,T_b $$
+<div class="where">$\tau_{\mathrm{AC}}$ coupling time constant · $R_B$ bias resistor · $C$ coupling capacitor · $N_{\mathrm{run}}$ longest run of equal bits · $T_b$ bit period</div>
+</div>
+<div class="ex" data-title="RF loss eats swing before the bond">
+<p>NLM Photonics' 224 Gb/s test (2025) <a class="cite" href="#src-8">[8]</a>: probes and cables lost 2.88 dB at 56 GHz, so the driver's 1.8 V<sub>ppd</sub> arrived as $V_{\mathrm{out}} = V_{\mathrm{in}}\,10^{-\mathrm{loss_{dB}}/20}$:</p>
+$$ 1.8\un{V} \times 10^{-2.88/20} = 1.29\un{V_{ppd}} $$
+<p>A driver bumped onto the photonic chip has no cables to lose it in.</p>
+</div>
+</div>
+</section>
+
+<section class="sec" id="segmented">
+<h2>Segmented modulators and the optical DAC</h2>
+<p class="lead">Many small CMOS inverters, each into a short lumped segment, replace one high-swing driver. Segments weighted 1 : 2 make PAM4 from two binary drivers.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 266" role="img" aria-label="Segmented Mach–Zehnder modulator used as an optical digital-to-analogue converter. A PAM4 symbol is split into two bits. The least significant bit drives a short segment through one inverter; the most significant bit, delayed by the light's transit time, drives a segment twice as long through another inverter. Both segments sit over one arm of the interferometer. On the right, the four output levels.">
+  <rect class="box-ctrl" x="20" y="22" width="110" height="40" rx="6"/>
+  <text x="75" y="40" class="mid s">PAM4 symbol</text><text x="75" y="55" class="mid s">→ b₁ b₀</text>
+  <path class="ctrl" d="M130 50 H230 V56 M130 34 H330 M370 34 H440 V56"/>
+  <rect class="box-ctrl" x="330" y="22" width="40" height="24" rx="4"/>
+  <text x="350" y="39" class="mid">τ</text>
+  <text x="170" y="68" class="mid s ctrl">b₀ (LSB)</text>
+  <text x="400" y="26" class="mid s ctrl">b₁ (MSB)</text>
+  <use href="#s-amp" class="elec" transform="translate(230,90) rotate(90)"/>
+  <use href="#s-amp" class="elec" transform="translate(440,90) rotate(90)"/>
+  <text x="252" y="94" class="s">inverter</text><text x="462" y="94" class="s">inverter</text>
+  <path class="elec" d="M230 124 V130 M440 124 V130"/>
+  <rect class="m-metal" x="190" y="130" width="80" height="12"/>
+  <rect class="m-metal" x="360" y="130" width="160" height="12"/>
+  <path class="opt thick" d="M40 164 H120 L140 152 H580 L600 164 H630" marker-end="url(#arr-opt)"/>
+  <path class="opt thick" d="M120 164 L140 176 H580 L600 164"/>
+  <text x="40" y="188" class="s opt">light</text>
+  <text x="230" y="200" class="mid s">LSB segment, length ℓ</text>
+  <text x="440" y="200" class="mid s">MSB segment, length 2ℓ</text>
+  <text x="350" y="232" class="mid s">τ = n<tspan dy="3" font-size="9">g</tspan><tspan dy="-3">·Δz / c: each bit arrives with the light it modulates</tspan></text>
+  <text x="350" y="252" class="mid s m">each driver is a rail-to-rail inverter: no DAC, no termination, no linearity spec</text>
+  <!-- levels -->
+  <text x="650" y="22" class="mid s">phase step</text>
+  <line x1="636" y1="112" x2="664" y2="112"/><line x1="636" y1="88" x2="664" y2="88"/>
+  <line x1="636" y1="64" x2="664" y2="64"/><line x1="636" y1="40" x2="664" y2="40"/>
+  <text x="672" y="116" class="s">00 → 0</text><text x="672" y="92" class="s">01 → 1</text>
+  <text x="672" y="68" class="s">10 → 2</text><text x="672" y="44" class="s">11 → 3</text>
+</svg>
+<div class="key-row"><span><i class="sw c-ctrl"></i>bits b₀, b₁ and the delay τ</span><span><i class="sw c-elec"></i>inverter drive</span><span><i class="sw m-metal"></i>electrode segments</span><span><i class="sw c-opt"></i>light</span></div>
+<figcaption><b>Drawn:</b> an optical digital-to-analogue converter (DAC): a PAM4 symbol is split into bits $b_1 b_0$; the LSB drives a segment of length $\ell$ and the MSB, delayed by $\tau$, a segment of length $2\ell$ over the same arm, each through an inverter; right, the four phase steps the bit pairs give. Binary-weighted segments add phase (or, in a ring, resonance shift), so the electronics stay binary.</figcaption>
+</figure>
+
+<p>A segment twice as long gives twice the phase for the same drive voltage. Two segments in the ratio 1 : 2, each switched by one bit, therefore give four equally spaced phase values. The delay $\tau$ makes the second bit reach its segment together with the light that passed the first.</p>
+
+<div class="eq key" data-label="Optical DAC" data-src="Yuan et al., Nat. Commun. 15, 918 (2024): 2 : 1 junction lengths give levels [0, 1, 2, 3] from two NRZ signals · delay: chapter D4" data-cite="5">
+$$ \Delta\phi = \Delta\phi_{\ell}\,\big(b_0 + 2\,b_1\big), \qquad \ell_{\mathrm{MSB}} = 2\,\ell_{\mathrm{LSB}}, \qquad \tau = \frac{n_g\,\Delta z}{c} $$
+<div class="where">$\Delta\phi_\ell$ phase from the LSB segment · $\ell$ segment length · $n_g$ group index · $c$ speed of light · $b_0$, $b_1$ the bits · $\Delta z$ segment spacing · equal phase steps; the MZM sine still compresses outer levels (<a data-ch-link="D3"></a>)</div>
+</div>
+
+
+<div class="trap"><p><b>The heat moves onto the photonic chip.</b> A driver beside a ring shifts it by $(\dd\lambda/\dd T)\,R_{\mathrm{th}}P$, with $P$ the driver power, $R_{\mathrm{th}}$ the thermal resistance from driver to ring and $\dd\lambda/\dd T \approx 70$ pm/K (<a data-ch-link="B4"></a>). Data-dependent power becomes data-dependent wavelength, noise for the loop of <a data-ch-link="D6"></a>.</p></div>
+</section>
+
+<section class="sec" id="codesign">
+<h2>Driver and modulator are one design</h2>
+<p class="lead">Every modulator choice is also a driver choice.</p>
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Modulator decision</th><th>What it does to the driver</th></tr></thead>
+<tbody>
+<tr><td>Longer electrode (lower $V_\pi$)</td><td>less swing, more RF loss (<a data-ch-link="D4"></a>)</td></tr>
+<tr><td>Electrode $Z$ ≠ 50 Ω</td><td>swing × $2Z/(Z + 50)$, or a custom $R_{BT}$ and more current</td></tr>
+<tr><td>Under-terminated far end</td><td>peaking, paid in echoes the driver must absorb</td></tr>
+<tr><td>Series push-pull vs dual drive (<a data-ch-link="D3"></a>)</td><td>one output, half the capacitance — or two outputs, half the voltage</td></tr>
+<tr><td>Ring or segments instead of a line</td><td>CMOS inverters, no termination, fJ/bit, heat beside a resonator</td></tr>
+<tr><td>No DSP in the module (<a data-ch-link="L1"></a>)</td><td>driver THD and group delay enter the link budget directly</td></tr>
+</tbody></table></div>
+
+<div class="industry" data-title="drivers for 200G per lane and beyond">
+<p><span class="co">Marvell</span> Ara, a 3 nm 8 × 200G PAM4 DSP, integrates high-swing laser-modulator drivers: the driver moves into the DSP die (brief, Nov. 2024). Marvell also announced a 200G-per-lane transimpedance-amplifier (TIA) and laser-driver chipset for linear pluggable optics (press release, 10 Dec. 2024).</p>
+<p><span class="co">MACOM</span><span class="co">Semtech</span><span class="co">MaxLinear</span> Named as key proponents of linear pluggable optics, where driver IC and TIA share the equalisation with the switch SerDes (Ramachandra and Rezaie, 2025). Semtech listed a 224G-per-lane family of TIAs and MZM drivers for linear optics among its OFC 2026 launches (March 2026).</p>
+<p><span class="co">NLM Photonics</span> Organic-hybrid MZMs ran 224 Gb/s PAM4 at driver swings of 1.0–1.8 V<sub>ppd</sub>; ≤ 1 V on the die (1.4 V<sub>ppd</sub> at the driver) already gave &gt; 5 dB extinction (2025).</p>
+<p><span class="co">IHP</span><span class="co">GlobalFoundries</span><span class="co">STMicroelectronics</span><span class="co">Infineon</span> SiGe BiCMOS at $f_T$ 250–470 GHz; optical drivers and TIAs are one of its high-volume uses (Rücker, 2022).</p>
+<p><b>The shared challenge:</b> volts at 100+ GHz. A silicon MZM wants more swing than a 3 nm transistor gives; a linear driver must deliver it without compression or group-delay ripple, within a per-lane power budget, beside a chip that drifts with temperature. Ways out: lower-$V_\pi$ modulators (<a data-ch-link="D7"></a>), rings and segments driven from CMOS, drivers merged into the DSP. <span class="asof">Sources 2022–2026, as of 2026</span></p>
+</div>
+
+<figure class="fig">
+<div id="plot-voltsghz"></div>
+<figcaption><b>Plotted:</b> the shared challenge on one chart. The solid curve is the Johnson limit for silicon, $V_{\max} \approx 480\un{V\cdot GHz}/f_T$ (H4.10); the dashed curve is a stack of $N = 2$ devices, $2V_{\max}$ (H4.12). The vertical band is the SiGe BiCMOS range $f_T = 250$–470 GHz of the industry box, where one device holds 1.9–1.0 V; the dot is the IHP SG13G2 HBT, $f_T = 350$ GHz, $BV_{CEO} = 1.6$ V. The horizontal bands are the swing each output must carry, half the differential swing (H4.1): 1.0–1.5 V for a silicon travelling-wave MZM at 2–3 V<sub>ppd</sub>, and 0.5–0.9 V for the organic-hybrid MZM at 1.0–1.8 V<sub>ppd</sub>. Swing is a lower bound on what a device must hold (bias headroom adds to it), so at the fast end of SiGe the silicon MZM needs the stack, while the low-$V_\pi$ modulator fits under a single device.</figcaption>
+</figure>
+<script>
+(function () {
+  var c1 = [], c2 = [];
+  for (var i = 0; i <= 120; i++) { var f = Math.pow(10, 2 + i / 120); c1.push([f, 480 / f]); c2.push([f, 960 / f]); }
+  Course.plot('#plot-voltsghz', { h: 320, title: 'Volts at 100+ GHz: what one fast device holds',
+    x: { label: 'Transit frequency f_T (GHz)', short: 'f_T (GHz)', min: 100, max: 1000, log: true }, y: { label: 'Voltage (V)', min: 0.3, max: 6, log: true },
+    series: [{ name: 'one device, V_max ≈ 480 V·GHz / f_T', pts: c1, color: 1, width: 2.5 },
+             { name: 'stack N = 2', pts: c2, color: 1, dash: true }],
+    marks: [{ band: [250, 470], label: 'SiGe 250–470 GHz' },
+            { hband: [1.0, 1.5], color: 2 }, { hband: [0.5, 0.9], color: 3 },
+            { text: 'Si TW-MZM: 1.0–1.5 V per output', at: [104, 1.17] },
+            { text: 'organic hybrid: 0.5–0.9 V per output', at: [104, 0.64] },
+            { pt: [350, 1.6], color: 2, label: 'SG13G2: 350 GHz, 1.6 V', anchor: 'start', dy: -4 }] });
+})();
+</script>
+
+
+</section>
+
+<section class="sec check" id="check">
+<h2>Check yourself</h2>
+<details><summary>A matched CML driver must put 3 V<sub>ppd</sub> on a 50 Ω electrode. Tail current, power at 3.3 V, energy per bit at 200 Gb/s?</summary><p>$V_{pp,\mathrm{se}} = I_T\,(R_{BT}\parallel Z_0)$ (H4.3), 1.5 V per side across $50\parallel50 = 25$ Ω: $I_T = 1.5\un{V}/25\un{\Omega} = 60$ mA. $P = V_{DD}\,I_T$ (H4.6) $= 3.3\un{V} \times 60\un{mA} = 198$ mW, $E_b = P/R_b$ (H4.6) $= 198\un{mW}/200\un{Gb/s} = 0.99$ pJ/bit. Open collector: $1.5\un{V}/50\un{\Omega} = 30$ mA, 99 mW.</p></details>
+<details><summary>Why did open-collector drivers disappear above a few gigahertz?</summary><p>$\Gamma_S = (R_{BT} - Z_0)/(R_{BT} + Z_0)$ (H4.4) $\to +1$ for an open collector ($R_{BT} \to \infty$): a wave reflected by any mismatch returns to a high impedance and is reflected again in full, reaching the modulator one round trip late as inter-symbol interference. Back-termination absorbs it, for half the swing.</p></details>
+<details><summary>A 30 fF ring is driven rail-to-rail with 2 V NRZ at 112 Gb/s. Energy per bit and driver power?</summary><p>$E_b = \tfrac14\,C\,V^2$ (H4.8) $= \tfrac14 \times 30\un{fF} \times 4\un{V^2} = 30$ fJ/bit. $P = E_b\,R_b = 30\un{fJ} \times 112\e{9} = 3.4$ mW.</p></details>
+<details><summary>A 0.4 mm wire bond lands on a 40 fF pad. Where does it resonate? And a 30 pH micro-bump?</summary><p>$L \approx 0.4$ nH (1 nH/mm): $f_0 = 1/(2\pi\sqrt{L\,C_2})$ (H4.18) $= 1/(2\pi\sqrt{0.4\e{-9} \times 40\e{-15}}) = 40$ GHz, inside a 200G lane. 30 pH: $1/(2\pi\sqrt{30\e{-12} \times 40\e{-15}}) = 145$ GHz.</p></details>
+<details><summary>Why can a distributed amplifier not reach any gain by adding stages?</summary><p>The lossy-line gain $G$ and its optimum $N_{\mathrm{opt}} = \ln(\alpha_g\ell_g/\alpha_d\ell_d)/(\alpha_g\ell_g - \alpha_d\ell_d)$ (H4.14): far stages see little input, early stages' output is attenuated. Gain grows as $N^2$, loss exponentially; Pozar <a class="cite" href="#src-2">[2]</a>'s example peaks at 9.4 stages at 16 GHz.</p></details>
+<details><summary>A driver uses a two-tap FFE with $c_1 = -0.15$. How much boost, and what happens to the swing of a long run of ones?</summary><p>Boost $= -20\log_{10}\big(1 - 2|c_1|\big)$ (H4.17) $= -20\log_{10}(1 - 0.3) = 3.1$ dB. A long run settles at $1 - 2|c_1| = 1 - 2 \times 0.15 = 0.7$ of the peak.</p></details>
+</section>
+
+<section class="sec appendix" id="appendix"><h2>Appendix</h2>
+
+<h3>Driver technologies</h3>
+<p>Where the technologies of Section 4 sit on the trade between speed and volts set by the Johnson limit (H4.10), and which driver each is used for.</p>
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Technology</th><th>What it offers</th><th>Swing per device</th><th>Typical driver role</th></tr></thead>
+<tbody>
+<tr><td>SiGe BiCMOS (IHP, GF 9HP, ST B55)</td><td>$f_T$/$f_{\max}$ 300/360 to 470/650 GHz</td><td>SG13G3: BV<sub>CES</sub> 3.7 V; scaling for $f_T$ lowers breakdown</td><td>CML, linear and distributed drivers</td></tr>
+<tr><td>130 nm CMOS (in IHP's BiCMOS)</td><td>moderate speed</td><td>1.2 V core, 3.3 V I/O</td><td>bias, control</td></tr>
+<tr><td>FinFET CMOS</td><td>the highest density</td><td>lowest core supply; it falls with each node</td><td>inverter and stacked drivers; drivers in the DSP</td></tr>
+<tr><td>InP HBT</td><td>wider band gap (1.35 against 1.12 eV): higher breakdown field</td><td>expected higher at a given $f_T$ (Johnson <a class="cite" href="#src-4">[4]</a> limit)</td><td>high-swing drivers</td></tr>
+</tbody></table></div>
+<p>SiGe values: Rücker (IHP), 2022. Technology choice in depth: <a data-ch-link="H5"></a>.</p>
+
+<h3>Reported segmented and ring drivers</h3>
+<p>Three published transmitters built on the optical DAC (H4.20) and the stacked drivers of Fig H4.3, with what they reached.</p>
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Reported</th><th>Segments and driver</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td>Yuan et al. <a class="cite" href="#src-5">[5]</a> (HP Labs), 2024</td><td>ring, junction segments 1 : 2, two 1.6 V NRZ drives</td><td>200 Gb/s PAM4, 6.3 fJ/bit</td></tr>
+<tr><td>Talkhooncheh et al., ISSCC 2022 <a class="cite" href="#src-6">[6]</a></td><td>MOS-capacitor MZM, 200 + 400 µm segments, flip-chip 28 nm CMOS driver, 1.2 V<sub>ppd</sub> from 0.9 V (JSSC 2023 version)</td><td>100 Gb/s PAM4, transmitter dispersion eye closure quaternary (TDECQ) 1.74 dB, 2.4 pJ/bit (transmitter)</td></tr>
+<tr><td>Li et al., JSSC 2014 <a class="cite" href="#src-7">[7]</a></td><td>ring, 65 nm CMOS, pulsed-cascode outputs, 2 V per terminal from 1 V</td><td>5 Gb/s, 12.7 dB extinction ratio, 4.04 mW</td></tr>
+</tbody></table></div>
+</section>
+
+<section class="sec sources" id="sources">
+<h2>Sources</h2>
+<ol class="srclist"><li id="src-1"><a data-book="razavi">B. Razavi, <i>Design of Integrated Circuits for Optical Communications</i>, 2nd ed. (Wiley, 2012)</a>: §5.3 output buffers (Eqs. 5.53–5.57; 20 mA → 1 V<sub>ppd</sub>; 75–100 Ω termination); §5.4.2 distributed amplifiers (Eqs. 5.73–5.74, 5.84); §10.3–10.5 laser and modulator drivers (cascode Eqs. 10.17–10.18; baseline wander). Numbers checked against this edition.</li><li id="src-2">D. M. Pozar, <i>Microwave Engineering</i>, 4th ed.: §12.4, Eqs. (12.69)–(12.80), Example 12.8 (recomputed); §2.3.</li><li id="src-3">E. Bogatin, <i>Signal and Power Integrity — Simplified</i>, 3rd ed., ch. 6: Eq. (6-7), 1 nH/mm rule.</li><li id="src-4">E. O. Johnson, <i>RCA Review</i> 26, 163 (1965). Silicon field and velocity from Chrostowski and Hochberg, Tables 7.1 and 7.3, not from Johnson's own table · IHP SG13G2 Process Specification, rev. 1.2 (2023), npn13g2.</li><li id="src-5">Y. Yuan et al. (Hewlett Packard Labs), <i>Nat. Commun.</i> 15, 918 (2024): two-segment ring, Eq. (4).</li><li id="src-6">W. Zhang et al., ECOC 2022, We4E.2, reporting A. H. Talkhooncheh et al., ISSCC 2022: segmented MOS-capacitor MZM with 28 nm CMOS driver.</li><li id="src-7">C. Li et al., <i>IEEE J. Solid-State Circuits</i> 49(6), 1419 (2014): 65 nm CMOS high-swing ring drivers.</li><li id="src-8">L. E. Johnson et al. (NLM Photonics, Enosemi), silicon-organic hybrid PICs for 200G/λ and 400G/λ (2025).</li><li id="src-9">Marvell, Ara product brief (rev. 11/2024) · S. Ramachandra, F. Rezaie, “Linear Pluggable Optics — An Overview” (2025) · H. Rücker, “SiGe BiCMOS Technology,” IHP (2022) · Z. Huang et al., arXiv (2026), as in chapter D5 · Marvell press release, “Marvell Introduces 1.6 Tbps LPO Chipset…” (10 Dec. 2024) · OFC press release, “OFC 2026 Opens Next Week in Los Angeles…” (11 Mar. 2026).</li><li id="src-10">Study notes, sprint 3: the 6 dB back-termination invoice and the 30 Ω-versus-50 Ω question.</li></ol>
+</section>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,17 @@
+window.GLOSSARY.push(
+  { t: 'CML', full: 'Current-mode logic (output stage)', d: 'Differential pair that steers a constant tail current I_T into one of two load resistors. Swing per side = I_T·(R_BT ∥ Z₀); the supply current is constant, so supply noise is low.', c: 'H4' },
+  { t: 'Open-collector driver', full: 'Open-collector (open-drain) output stage', d: 'CML stage without on-chip back-termination: full swing I_T·Z₀ for the current, but reflections returning to it are reflected again in full (Γ = +1).', c: 'H4' },
+  { t: 'Back-termination', full: 'On-chip back-termination R_BT', d: 'Resistor at the driver output, in parallel with the line Z₀. R_BT = Z₀ absorbs returning reflections (Γ_S = 0) but takes half the current: −6 dB of swing.', c: 'H4' },
+  { t: 'Tail current', full: 'Tail current I_T', d: 'The bias current a differential pair steers between its outputs. Sets the swing and, with V_DD, the power: P = V_DD·I_T on every bit.', c: 'H4' },
+  { t: 'Vppd', full: 'Volts peak-to-peak differential', d: 'Peak-to-peak of v₊ − v₋. Twice the single-ended swing: 1 Vpp per side = 2 Vppd.', c: 'H4' },
+  { t: 'Distributed amplifier', full: 'Distributed (travelling-wave) amplifier', d: 'Transistors spread along a gate line and a drain line, both terminated; device capacitance becomes line capacitance instead of an RC pole. Lossless gain n·g_m·Z_0L/2; line loss sets an optimum number of stages.', c: 'H4' },
+  { t: 'Johnson limit', full: 'Johnson limit (V_max·f_T)', d: 'V_max·f_T ≈ E_c·v_s/2π: a short high-field region is fast but breaks down at low voltage. Why fast drivers need cascodes, stacks or low-Vπ modulators.', c: 'H4' },
+  { t: 'Cascode driver', full: 'Cascode output stage', d: 'A transistor with a fixed gate (base) bias above the switching transistor shields it from the output voltage, roughly doubling the swing that devices of a given breakdown can deliver.', c: 'H4' },
+  { t: 'Stacked driver', full: 'Stacked (high-swing) CMOS driver', d: 'Several thin-oxide transistors in series between 0 and N·V_DD, inner gates biased so no device sees more than V_DD; used to drive ring modulators with more than the core supply.', c: 'H4' },
+  { t: 'Optical DAC', full: 'Optical digital-to-analogue converter', d: 'Binary-weighted modulator segments (length 1 : 2) driven by two NRZ inverters add phase or resonance shift to make PAM4 levels in the optical domain; the electronics stay binary.', c: 'H4' },
+  { t: 'Linear driver', full: 'Linear modulator driver', d: 'Driver whose output is proportional to its input over the full swing, with flat gain and group delay; required for PAM4, especially without a DSP (LPO). Specified by THD, gain flatness and group-delay ripple.', c: 'H4' },
+  { t: 'Limiting driver', full: 'Limiting modulator driver', d: 'Driver that saturates to a fixed swing with fast edges; suits NRZ, destroys PAM4 level spacing.', c: 'H4' },
+  { t: 'Pre-emphasis', full: 'Transmit pre-emphasis (FFE)', d: 'Feed-forward equaliser in the driver: y[n] = c₀x[n] + c₁x[n−1] with |c₀|+|c₁| = 1. Boost −20·log₁₀(1−2|c₁|), paid for by lower low-frequency swing.', c: 'H4' },
+  { t: 'THD', full: 'Total harmonic distortion', d: '√(V₂² + V₃² + …)/V₁ for a sine input. Compression of the outer PAM4 levels shows up as third-harmonic distortion.', c: 'H4' },
+  { t: 'Bias-T', full: 'Bias tee', d: 'Series capacitor for the data plus shunt inductor for DC: lets an AC-coupled driver share a node with the modulator\'s DC bias. Its corner must lie far below the longest run of equal bits (baseline wander).', c: 'H4' }
+);

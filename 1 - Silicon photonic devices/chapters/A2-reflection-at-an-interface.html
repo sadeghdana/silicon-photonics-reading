@@ -1,0 +1,709 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A2 · Reflection at an interface</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/chapters.js"></script>
+<script src="../assets/plot.js"></script>
+<script src="../assets/course.js"></script>
+</head>
+<body data-chapter="A2">
+<main>
+<div class="bg">
+  <dl>
+    <dt>Refractive index and wavenumber</dt><dd>In a material of index $n$ light travels at $c/n$ and its phase advances by $k = nk_0 = 2\pi n/\lambda_0$ per unit length. Glass is about 1.5, silicon 3.47 and silicon dioxide 1.444 at 1550 nm. <a data-ch-link="A1"></a></dd>
+    <dt>Complex fields</dt><dd>A field is an amplitude and a phase, $E = |E|e^{j\varphi}$, and power goes as $|E|^2$. This chapter writes $j$ and $e^{j(\omega t - kz)}$ for a wave moving in $+z$; a negative real reflection coefficient is a 180° phase flip. <a data-ch-link="A1"></a></dd>
+    <dt>Polarisation, TE and TM</dt><dd>The tangential field is the same on both sides of a boundary, while the normal field is not, so light with E along the surface (TE) and E tilted out of it (TM) reflect differently. <a data-ch-link="A1"></a></dd>
+    <dt id="bg-maxwell-curl">Maxwell's curl equations</dt><dd>In a non-magnetic dielectric of index $n$: $\nabla\times\mathbf E = -\mu_0\,\partial\mathbf H/\partial t$ (Faraday) and $\nabla\times\mathbf H = \varepsilon_0 n^2\,\partial\mathbf E/\partial t$ (Ampère), with $n^2$ the relative permittivity. The boundary conditions (A2.3) and the plane-wave rule (A2.2) come from these.</dd>
+    <dt>Cross products</dt><dd>$\hat x\times\hat y = \hat z$, $\hat y\times\hat z = \hat x$, $\hat z\times\hat x = \hat y$, and reversing the order flips the sign; every sign in (A2.18) to (A2.28) comes from these.</dd>
+  </dl>
+</div>
+
+<div class="bigpic">
+<figure class="fig" style="border:0;padding:0;margin:0">
+<svg class="sch" viewBox="0 0 720 300" role="img" aria-label="Left: light going from air into glass at 45 degrees partly reflects and the rest bends toward the normal; 4 percent reflects at normal incidence, and TM light does not reflect at the Brewster angle of 56.3 degrees. Right: light inside glass hitting the glass-air surface at 60 degrees, beyond the critical angle of 41.8 degrees, is totally reflected; a field decays into the air and TE and TM pick up different phases.">
+  <!-- LEFT: air into glass -->
+  <text x="30" y="24" class="t">Air into glass (low to high index)</text>
+  <text x="30" y="42" class="s">part reflects, the rest bends toward the normal</text>
+  <rect class="m-ox" x="30" y="150" width="300" height="80"/>
+  <line class="dim dash" x1="180" y1="62" x2="180" y2="230"/>
+  <line class="opt" x1="96" y1="66" x2="176" y2="146" marker-end="url(#arr-opt)"/>
+  <line class="opt dash" x1="184" y1="146" x2="258" y2="72" marker-end="url(#arr-opt)"/>
+  <line class="opt" x1="182" y1="154" x2="222" y2="226" marker-end="url(#arr-opt)"/>
+  <text x="40" y="140" class="s">air, n₁ = 1.0</text>
+  <text x="40" y="222" class="s">glass, n₂ = 1.5</text>
+  <text x="150" y="100" class="s">45°</text>
+  <text x="208" y="198" class="s">28.1°</text>
+  <text x="180" y="256" class="mid s">normal incidence: R = 4.0 %, TE and TM alike</text>
+  <text x="180" y="274" class="mid s">TM: R = 0 at Brewster θ<tspan dy="4" font-size="10">B</tspan><tspan dy="-4"> = 56.3°</tspan></text>
+  <!-- RIGHT: glass into air beyond the critical angle -->
+  <text x="390" y="24" class="t">Glass into air (high to low index)</text>
+  <text x="390" y="42" class="s">beyond the critical angle all light reflects</text>
+  <rect class="m-ox" x="390" y="62" width="300" height="88"/>
+  <line class="dim dash" x1="540" y1="62" x2="540" y2="230"/>
+  <line class="opt" x1="418" y1="80" x2="534" y2="147" marker-end="url(#arr-opt)"/>
+  <line class="opt" x1="546" y1="147" x2="662" y2="80" marker-end="url(#arr-opt)"/>
+  <rect class="glow" x="470" y="150" width="140" height="22"/>
+  <text x="400" y="78" class="s">glass, n₁ = 1.5</text>
+  <text x="400" y="222" class="s">air, n₂ = 1.0</text>
+  <text x="500" y="104" class="s end">60°</text>
+  <text x="620" y="168" class="s">field decays into air</text>
+  <text x="540" y="256" class="mid s">θ = 60° &gt; θ<tspan dy="4" font-size="10">c</tspan><tspan dy="-4"> = 41.8°: R = 100 % for TE and TM</tspan></text>
+  <text x="540" y="274" class="mid s">but their phases differ, by up to 45.2° per bounce</text>
+</svg>
+<div class="key-row"><span><i class="sw m-ox"></i>glass</span><span><i class="sw c-opt"></i>light (dashed: reflected)</span></div>
+<figcaption><b>Drawn:</b> two panels: left, a ray in air meeting glass at 45°, partly reflected and partly refracted to 28.1°, with the normal-incidence reflectance and the Brewster angle written below; right, a ray inside glass meeting air at 60°, beyond the 41.8° critical angle, totally reflected, with a field that decays into the air. One boundary, two directions: the Fresnel coefficients give how much reflects and with what phase.</figcaption>
+</figure>
+<ul class="take">
+  <li><b>Matching fields at the surface gives everything</b>Tangential $\mathbf E$ and $\mathbf H$ must be continuous: that gives Snell's law, the Fresnel coefficients $r_{\mathrm{TE}}$ and $r_{\mathrm{TM}}$, and $R = |r|^2$, $T = 1 - R$.</li>
+  <li><b>TM has a zero, TE does not</b>At the Brewster angle $\theta_B = \arctan(n_2/n_1)$ TM light is not reflected at all. At normal incidence both reflect $R = \big((n_1 - n_2)/(n_1 + n_2)\big)^2$: 4.0 % for glass, 30.6 % for silicon.</li>
+  <li><b>Total reflection keeps the power, not the phase</b>Beyond $\theta_c = \arcsin(n_2/n_1)$ all power reflects, but TE and TM pick up different phases, up to 45.2° per bounce in glass, so linear light turns elliptical. Two bounces make a quarter-wave retarder.</li>
+</ul>
+</div>
+
+<section class="sec" id="foundations-maxwell-s-equations-at-a-boundary">
+<h2>Foundations: boundary conditions, Snell's law and power ratios from Maxwell's equations</h2>
+<p>All the formulas in this chapter follow from three facts about light at a flat surface: what a plane wave is, which field components must match across the surface, and that all waves at the surface must share one phase pattern along it. This section derives them from Maxwell's equations, then turns field ratios into power ratios; the Fresnel coefficients themselves are derived in the next section. Taking the curl of Faraday's law and substituting Ampère's law, with $\nabla\cdot\mathbf E=0$, gives the wave equation $\nabla^2\mathbf E=(n^2/c^2)\,\partial^2\mathbf E/\partial t^2$ with $c=1/\sqrt{\mu_0\varepsilon_0}$: a wave moving at $c/n$. That step is worked through later, in the appendix of <a data-ch-link="B7"></a> (equations (B7.A1) to (B7.A5)).</p>
+<p><b>A plane wave.</b> In a uniform material of index $n$, the simplest solution of the wave equation is a plane wave travelling along the unit vector $\hat{\mathbf k}$ with wavenumber $k = nk_0$, where $k_0 = 2\pi/\lambda$:</p>
+<div class="eqp" id="eq-1"><span class="eqno">(A2.1)</span>$$ \mathbf E(\mathbf r,t)=\mathbf E_0\,e^{\,j(\omega t-k\,\hat{\mathbf k}\cdot\mathbf r)} $$</div>
+<p>For such a wave every space derivative $\nabla$ becomes $-jk\,\hat{\mathbf k}$ and every time derivative becomes $j\omega$. Faraday's law, $\nabla\times\mathbf E = -\mu_0\,\partial\mathbf H/\partial t$, then gives the magnetic field directly:</p>
+<div class="eqp" id="eq-2"><span class="eqno">(A2.2)</span>$$ \mathbf H=\frac{n}{Z_0}\,\hat{\mathbf k}\times\mathbf E,\qquad Z_0=\sqrt{\mu_0/\varepsilon_0}\approx377\ \Omega $$</div>
+<p>So $\mathbf E$, $\mathbf H$ and the direction of travel are mutually perpendicular, and $H$ is larger than $E$ by $n/Z_0$. This factor $n$ is why the magnetic-field conditions in equations (A2.23) and (A2.30), derived in the next section, carry the indices.</p>
+<p><b>Boundary conditions.</b> Integrate Faraday's law over a thin loop that straddles the surface (left half of Fig A2.2). Shrinking the loop's height to zero removes the magnetic flux through it, so the line integral of E around it vanishes: the tangential E is the same on both sides. The same argument with Ampère's law, and no surface currents in a dielectric, gives the same for tangential H:</p>
+<div class="eqp" id="eq-3"><span class="eqno">(A2.3)</span>$$ \mathbf E_{1,\parallel}=\mathbf E_{2,\parallel},\qquad \mathbf H_{1,\parallel}=\mathbf H_{2,\parallel} $$</div>
+<p>Integrating Gauss's laws over a thin box gives continuity of the normal D and normal B, which add nothing new for plane waves.</p>
+<figure class="fig">
+<svg class="sch" id="sch-s2-01a" viewBox="0 0 720 320" role="img" aria-label="A flat surface between medium 1 (index n1, above) and medium 2 (index n2, below). Left: a thin dashed loop straddling the surface, where tangential E and H are continuous, and a thin box straddling it, where normal D and B are continuous. Right: incident, reflected and transmitted rays meeting at one point; all share the same wavevector component along the surface, k0 n1 sin theta = k0 n2 sin theta_t.">
+  <text x="20" y="20" class="t">Boundary conditions and phase matching at a flat interface</text>
+  <text x="200" y="52" class="mid s">Boundary conditions</text>
+  <text x="560" y="52" class="mid s">Phase matching</text>
+  <!-- media -->
+  <rect class="m-glass" x="20" y="190" width="680" height="120"/>
+  <line class="thick" x1="20" y1="190" x2="700" y2="190"/>
+  <text x="28" y="180" class="s">medium 1, index n₁</text>
+  <text x="28" y="208" class="s">medium 2, index n₂</text>
+  <!-- thin loop (Faraday / Ampere) -->
+  <rect class="elec dash" style="fill:none" x="160" y="170" width="120" height="40"/>
+  <line class="elec thick" x1="170" y1="170" x2="262" y2="170" marker-end="url(#arr-elec)"/>
+  <line class="elec thick" x1="270" y1="210" x2="178" y2="210" marker-end="url(#arr-elec)"/>
+  <text x="220" y="136" class="mid">thin loop: tangential</text>
+  <text x="220" y="152" class="mid">E and H continuous</text>
+  <!-- thin box (Gauss) -->
+  <rect class="ctrl" style="fill:none" x="320" y="178" width="96" height="24"/>
+  <text x="368" y="236" class="mid">thin box: normal</text>
+  <text x="368" y="252" class="mid">D and B continuous</text>
+  <!-- rays: n1 = 1, n2 = 1.5, theta = 40 deg, theta_t = 25.4 deg (directions only) -->
+  <line class="dim dash" x1="510" y1="70" x2="510" y2="310"/>
+  <line class="opt thick" x1="426.4" y1="90.4" x2="508.3" y2="188.0" marker-end="url(#arr-opt)"/>
+  <line class="opt" x1="510" y1="190" x2="591.9" y2="92.4" marker-end="url(#arr-opt)"/>
+  <line class="opt thick" x1="510" y1="190" x2="560.5" y2="296.4" marker-end="url(#arr-opt)"/>
+  <text x="420" y="84" class="end">incident, θ</text>
+  <text x="598" y="84">reflected, θ</text>
+  <text x="570" y="300">transmitted, θₜ</text>
+  <text x="580" y="160">same kₓ = k₀ n₁ sinθ</text>
+  <text x="580" y="222">= k₀ n₂ sinθₜ</text>
+</svg>
+<div class="key-row"><span><i class="sw m-glass"></i>medium 2 (n₂ &gt; n₁)</span><span><i class="sw line" style="border-top-color:var(--c-elec);border-top-style:dashed"></i>thin loop (Faraday, Ampère)</span><span><i class="sw line" style="border-top-color:var(--c-ctrl)"></i>thin box (Gauss)</span><span><i class="sw line" style="border-top-color:var(--c-opt)"></i>rays</span></div>
+<figcaption><b>Drawn:</b> a flat interface, medium 1 ($n_1$) above and medium 2 ($n_2$) below. Left: the thin loop and thin box used to integrate Maxwell's equations across the surface (equation A2.3). Right: incident, reflected and transmitted rays sharing the same wavevector component along the surface (equation A2.8). Schematic.</figcaption>
+</figure>
+<p><b>Phase matching gives the laws of reflection and refraction (A2.8).</b> The right half of Fig A2.2 shows the three rays; what follows proves that they share one wavevector component $k_x$ along the surface. Put the surface in the plane $z = 0$, with $z$ pointing into medium 2 and $x$ along the surface in the plane of incidence. The three waves travel in the directions (unit vectors, written as $x$ and $z$ parts):</p>
+<div class="eqp" id="eq-4"><span class="eqno">(A2.4)</span>$$ \hat{\mathbf k}_i=(\sin\theta,\;\cos\theta),\qquad \hat{\mathbf k}_r=(\sin\theta_r,\;-\cos\theta_r),\qquad \hat{\mathbf k}_t=(\sin\theta_t,\;\cos\theta_t) $$</div>
+<p>By (A2.1), each wave carries the factor $e^{-jnk_0\,\hat{\mathbf k}\cdot\mathbf r}$. On the surface $z = 0$ only the $x$ part survives, so along the surface the three waves vary as $e^{-jk_{xi}x}$, $e^{-jk_{xr}x}$ and $e^{-jk_{xt}x}$, with:</p>
+<div class="eqp" id="eq-5"><span class="eqno">(A2.5)</span>$$ k_{xi}=n_1k_0\sin\theta,\qquad k_{xr}=n_1k_0\sin\theta_r,\qquad k_{xt}=n_2k_0\sin\theta_t $$</div>
+<p>The tangential-field condition (A2.3) then takes the form below, which must hold for every $x$, with constant amplitudes $a$, $b$ and $c$ that depend on the polarisation but not on $x$:</p>
+<div class="eqp" id="eq-6"><span class="eqno">(A2.6)</span>$$ a\,e^{-jk_{xi}x}+b\,e^{-jk_{xr}x}=c\,e^{-jk_{xt}x} $$</div>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ a+b=c $$</div><div class="dw">set $x=0$ in (A2.6)</div></div>
+<div class="dl"><div class="dm">$$ a+b\,e^{-j(k_{xr}-k_{xi})x}=c\,e^{-j(k_{xt}-k_{xi})x} $$</div><div class="dw">multiply (A2.6) by $e^{+jk_{xi}x}$</div></div>
+</div>
+<p>The left side is a constant plus an oscillation of spatial frequency $k_{xr} - k_{xi}$; the right side is an oscillation of frequency $k_{xt} - k_{xi}$. Two oscillations of different frequencies cannot be equal at every $x$, and an oscillation cannot equal a constant, unless both frequencies are zero. (Equivalently: functions $e^{-jkx}$ with different $k$ are independent, like different notes in a chord.) Therefore:</p>
+<div class="eqp" id="eq-7"><span class="eqno">(A2.7)</span>$$ k_{xi}=k_{xr}=k_{xt} $$</div>
+<p>Writing out (A2.7) with (A2.5):</p>
+<div class="eqp" id="eq-8"><span class="eqno">(A2.8)</span>$$ n_1k_0\sin\theta=n_1k_0\sin\theta_r=n_2k_0\sin\theta_t $$</div>
+<p>The first equality gives $\sin\theta_r = \sin\theta$, the law of reflection, $\theta_r = \theta$. The second, after cancelling $k_0$, is Snell's law, restated as equation (A2.16) in the next section. Neither depends on polarisation or on the material details: they come only from requiring the waves to stay in step along the surface.</p>
+<p><b>Power and the transmitted fraction.</b> Reflection and transmission coefficients are field ratios, $r = E_r/E_i$ and $t = E_t/E_i$. What a detector measures is power, so the next task is to turn field ratios into power ratios.</p>
+<p>The power a light wave carries per unit area, along its direction of travel, is the time-averaged Poynting vector:</p>
+<div class="eqp" id="eq-9"><span class="eqno">(A2.9)</span>$$ \mathbf S=\frac12\,\mathrm{Re}\left(\mathbf E\times\mathbf H^{*}\right) $$</div>
+<p>For a plane wave, (A2.2) gives $\mathbf H = (n/Z_0)\,\hat{\mathbf k}\times\mathbf E$ with $\mathbf E$ perpendicular to $\hat{\mathbf k}$, so $\mathbf E\times\mathbf H^{*} = (n/Z_0)|E|^2\,\hat{\mathbf k}$. The intensity, the power per unit area across the beam, is therefore $I = n|E|^2/(2Z_0)$. It depends on the medium's index, not only on the field.</p>
+<p>Now count power through one strip of the surface, of area $A$. A beam meeting the surface at angle $\theta$ from the normal fills that strip with a cross-section of only $A\cos\theta$, because the tilted beam spreads over a wider footprint. The reflected beam leaves at the same angle, so its cross-section is also $A\cos\theta$; the transmitted beam leaves at $\theta_t$, so its cross-section is $A\cos\theta_t$. Fig A2.3 draws the three beams to scale; compare the widths of the three shaded beams where they cross the strip.</p>
+<figure class="fig">
+<svg class="sch" id="sch-s2-02a" viewBox="0 0 720 410" role="img" aria-label="Three beams crossing the same strip of surface of area A, drawn to scale for air into glass of index 1.5 at 50 degrees. The incident and reflected beams are tilted at 50 degrees, so their cross-section is A cos theta; the transmitted beam is tilted at 30.7 degrees, so its cross-section is A cos theta_t.">
+  <!-- n1 = 1.0, n2 = 1.5, theta = 50 deg -> theta_t = asin(sin50/1.5) = 30.71 deg; strip A = 160 px; beam length 170 px -->
+  <text x="20" y="20" class="t">All three beams cross the same strip of surface, at different angles</text>
+  <text x="20" y="38" class="s">Air into glass at θ = 50°, so θₜ = 30.7°; drawn to scale</text>
+  <rect class="m-glass" x="20" y="210" width="680" height="165"/>
+  <!-- beams -->
+  <path class="opt" style="fill:color-mix(in srgb, var(--c-opt) 18%, transparent)" d="M149.8 100.7 H309.8 L440 210 H280 Z"/>
+  <path class="opt dash" style="fill:color-mix(in srgb, var(--c-opt) 8%, transparent)" d="M280 210 L410.2 100.7 H570.2 L440 210 Z"/>
+  <path class="opt" style="fill:color-mix(in srgb, var(--c-opt) 18%, transparent)" d="M280 210 H440 L526.8 356.2 H366.8 Z"/>
+  <line x1="20" y1="210" x2="700" y2="210"/>
+  <line style="stroke-width:5" x1="280" y1="210" x2="440" y2="210"/>
+  <text x="230" y="92" class="mid">incident: cross-section A cosθ</text>
+  <text x="490" y="92" class="mid">reflected: A cosθ</text>
+  <text x="360" y="230" class="mid">strip of area A</text>
+  <text x="536" y="352">transmitted: A cosθₜ</text>
+  <text x="28" y="200">medium 1 (n₁ = 1.0)</text>
+  <text x="28" y="230">medium 2 (n₂ = 1.5)</text>
+  <text x="20" y="398" class="s">Power through the strip = intensity × cross-section = (n|E|²/2Z₀) × A cos(angle).</text>
+</svg>
+<div class="key-row"><span><i class="sw m-glass"></i>glass, n₂ = 1.5</span><span><i class="sw" style="background:color-mix(in srgb, var(--c-opt) 18%, transparent);border-color:var(--c-opt)"></i>incident and transmitted beams</span><span><i class="sw" style="background:color-mix(in srgb, var(--c-opt) 8%, transparent);border:1px dashed var(--c-opt)"></i>reflected beam</span></div>
+<figcaption><b>Drawn:</b> the incident (A cosθ), reflected (A cosθ) and transmitted (A $\cos\theta_t$) beams that pass through the same strip of surface of area A, with each beam's cross-section marked; air into glass of index 1.5 at 50°, drawn to scale. Why power ratios carry cosines. Used in equations (A2.10) to (A2.14).</figcaption>
+</figure>
+<p>The three powers through the strip are intensity times cross-section:</p>
+<div class="eqp" id="eq-10"><span class="eqno">(A2.10)</span>$$ P_i=\frac{n_1|E_i|^2}{2Z_0}\,A\cos\theta $$</div>
+<div class="eqp" id="eq-11"><span class="eqno">(A2.11)</span>$$ P_r=\frac{n_1|E_r|^2}{2Z_0}\,A\cos\theta $$</div>
+<div class="eqp" id="eq-12"><span class="eqno">(A2.12)</span>$$ P_t=\frac{n_2|E_t|^2}{2Z_0}\,A\cos\theta_t $$</div>
+<p>Dividing by $P_i$, the index, $Z_0$ and the area cancel in the reflected ratio but not in the transmitted one:</p>
+<div class="eqp" id="eq-13"><span class="eqno">(A2.13)</span>$$ R=\frac{P_r}{P_i}=|r|^2 $$</div>
+<div class="eqp" id="eq-14"><span class="eqno">(A2.14)</span>$$ T=\frac{P_t}{P_i}=\frac{n_2\cos\theta_t}{n_1\cos\theta}\,|t|^2 $$</div>
+<p>That $R + T = 1$ follows from these two ratios is checked in the next section, in (A2.32) to (A2.34), once $r$ and $t$ have been derived from the boundary conditions.</p>
+<p><b>Beyond the critical angle.</b> The transmitted wave has $k_x = n_1k_0\sin\theta$ fixed by (A2.8), and its component across the surface must satisfy $k_x^2 + k_z^2 = (n_2k_0)^2$. When $n_1\sin\theta &gt; n_2$ this forces $k_z$ to be imaginary:</p>
+<div class="eqp" id="eq-15"><span class="eqno">(A2.15)</span>$$ k_z=-j\gamma,\qquad \gamma=k_0\sqrt{n_1^2\sin^2\theta-n_2^2} $$</div>
+<p>The field in medium 2 then decays as $e^{-\gamma z}$ instead of travelling: the evanescent wave [<a class="cite" href="#src-6">6</a>]. It carries no power away (equation (A2.14) gives $T = 0$ once only the real part of $\cos\theta_t$ is kept, as for the time-averaged power flow), so all the power reflects, and $\cos\theta_t = k_z/(n_2k_0)$ becomes the imaginary number used in equations (A2.40) and (A2.41), derived in Case 2 below.</p>
+<div class="ex" data-title="Decay into the air: glass of index 1.5 at 45°, 1550 nm">
+<p>$1/\gamma = \lambda/\big(2\pi\sqrt{n_1^2\sin^2\theta - n_2^2}\big)$ (A2.15) $= 1.55\um/\big(2\pi\sqrt{2.25\times 0.5 - 1}\big) = 1.55\um/(2\pi\times 0.354) = 0.70\um$: the light reaches less than a micrometre into the air.</p>
+</div>
+</section>
+
+<section class="sec" id="setup-and-formulas">
+<h2>Setup: deriving the Fresnel reflection coefficients for TE and TM light</h2>
+<p>Light travels in medium 1 (index $n_1$) and hits a flat surface into medium 2 (index $n_2$) at angle $\theta$ from the surface normal. Every curve below is computed from the Fresnel equations for two cases: air (1.0) into glass (1.5), and glass (1.5) into air (1.0). <b>Both materials are assumed lossless.</b> This section applies the Foundations results (A2.2) and (A2.3) to TE and TM light and derives the Fresnel amplitude coefficients $r_{\mathrm{TE}}$ (A2.24) and $r_{\mathrm{TM}}$ (A2.31), then the power, the Brewster angle and the critical angle. The formulas follow the standard textbook treatments of Hecht [<a class="cite" href="#src-1">1</a>] and Born and Wolf [<a class="cite" href="#src-2">2</a>]; equation numbers below are referred to throughout.</p>
+<p>Terms used throughout:</p>
+<ul><li><b>Plane of incidence:</b> the plane that holds the incoming ray and the line perpendicular to the surface.</li><li><b>Transverse electric (TE), also called s:</b> the electric field points perpendicular to the plane of incidence.</li><li><b>Transverse magnetic (TM), also called p:</b> the electric field lies inside the plane of incidence.</li><li><b>Brewster angle:</b> the angle where transverse magnetic reflection drops to zero, $\tan\theta_B = n_2/n_1$.</li><li><b>Critical angle:</b> only when going from high to low index, $\sin\theta_c = n_2/n_1$. Past it, no light is transmitted.</li><li><b>Total internal reflection:</b> reflection past the critical angle, where 100% of the power comes back.</li></ul>
+<p><b>Small $r$ versus capital $R$ (and $t$ versus $T$).</b> These are different quantities, and every figure states which it shows:</p>
+<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Symbol</th><th>Name</th><th>What it is</th><th>Range</th></tr></thead><tbody><tr><td>$r$</td><td>Amplitude reflection coefficient</td><td>Field ratio $E_{r}$/$E_{i}$; carries the phase</td><td>Real between −1 and 1 below the critical angle; complex with $|r| = 1$ above it</td></tr><tr><td>$R$</td><td>Power reflectance</td><td>Fraction of incident power reflected, $R = |r|^2$</td><td>0 to 1</td></tr><tr><td>$t$</td><td>Amplitude transmission coefficient</td><td>Field ratio $E_{t}$/$E_{i}$</td><td>Can exceed 1 (see the worked example after (A2.34), below)</td></tr><tr><td>$T$</td><td>Power transmittance</td><td>Fraction of incident power transmitted, $T = (n_2\cos\theta_t/n_1\cos\theta)\,|t|^2 = 1 - R$</td><td>0 to 1</td></tr></tbody></table></div>
+<figure class="fig">
+<svg class="sch" id="sch-s2-03a" viewBox="0 0 720 395" role="img" aria-label="Two side views of the plane of incidence. Left, TE (s): the electric field points out of the page on the incident, reflected and transmitted rays, drawn as circled dots. Right, TM (p): the electric field lies in the page, across each ray, drawn as double arrows that tilt with each ray.">
+  <!-- schematic; angles drawn as 45 deg incidence into index 1.5 (theta_t = 28.1 deg) -->
+  <text x="20" y="20" class="t">The page is the plane of incidence: TE fields stick out of it, TM fields lie in it</text>
+  <text x="185" y="52" class="mid t">Transverse electric (TE, s)</text>
+  <text x="185" y="68" class="mid s">E points out of the page on every ray</text>
+  <text x="535" y="52" class="mid t">Transverse magnetic (TM, p)</text>
+  <text x="535" y="68" class="mid s">E lies in the page, across each ray</text>
+  <rect class="m-glass" x="20" y="220" width="330" height="120"/>
+  <line x1="20" y1="220" x2="350" y2="220"/>
+  <line class="dim dash" x1="185" y1="84" x2="185" y2="340"/>
+  <line class="opt thick" x1="86" y1="121" x2="183.6" y2="218.6" marker-end="url(#arr-opt)"/>
+  <line class="opt thick" x1="185" y1="220" x2="284" y2="121" marker-end="url(#arr-opt)"/>
+  <line class="opt thick" x1="185" y1="220" x2="241.6" y2="325.8" marker-end="url(#arr-opt)"/>
+  <circle class="elec" style="fill:none" cx="135.5" cy="170.5" r="7.5"/><circle style="fill:var(--c-elec);stroke:none" cx="135.5" cy="170.5" r="3"/>
+  <circle class="elec" style="fill:none" cx="234.5" cy="170.5" r="7.5"/><circle style="fill:var(--c-elec);stroke:none" cx="234.5" cy="170.5" r="3"/>
+  <circle class="elec" style="fill:none" cx="213.3" cy="272.9" r="7.5"/><circle style="fill:var(--c-elec);stroke:none" cx="213.3" cy="272.9" r="3"/>
+  <text x="30" y="212" class="s">medium 1, n₁</text>
+  <text x="30" y="238" class="s">medium 2, n₂</text>
+  <text x="82" y="116" class="end">incident</text>
+  <text x="290" y="116">reflected</text>
+  <text x="250" y="320">transmitted</text>
+  <text x="191" y="96" class="s">normal</text>
+  <rect class="m-glass" x="370" y="220" width="330" height="120"/>
+  <line x1="370" y1="220" x2="700" y2="220"/>
+  <line class="dim dash" x1="535" y1="84" x2="535" y2="340"/>
+  <line class="opt thick" x1="436" y1="121" x2="533.6" y2="218.6" marker-end="url(#arr-opt)"/>
+  <line class="opt thick" x1="535" y1="220" x2="634" y2="121" marker-end="url(#arr-opt)"/>
+  <line class="opt thick" x1="535" y1="220" x2="591.6" y2="325.8" marker-end="url(#arr-opt)"/>
+  <line class="elec thick" x1="473.5" y1="182.5" x2="497.5" y2="158.5" marker-start="url(#arr-elec)" marker-end="url(#arr-elec)"/>
+  <line class="elec thick" x1="572.5" y1="158.5" x2="596.5" y2="182.5" marker-start="url(#arr-elec)" marker-end="url(#arr-elec)"/>
+  <line class="elec thick" x1="548.3" y1="280.9" x2="578.3" y2="264.9" marker-start="url(#arr-elec)" marker-end="url(#arr-elec)"/>
+  <text x="380" y="212" class="s">medium 1, n₁</text>
+  <text x="380" y="238" class="s">medium 2, n₂</text>
+  <text x="432" y="116" class="end">incident</text>
+  <text x="640" y="116">reflected</text>
+  <text x="600" y="320">transmitted</text>
+  <text x="541" y="96" class="s">normal</text>
+  <text x="20" y="364" class="s">TM’s field tilts with each ray. At the Brewster angle the reflected and transmitted rays are 90° apart, so the TM field</text>
+  <text x="20" y="380" class="s">driven in medium 2 points along the reflected direction, and a wave cannot carry a field along its own direction.</text>
+</svg>
+<div class="key-row"><span><i class="sw m-glass"></i>medium 2 (n₂ &gt; n₁)</span><span><i class="sw line" style="border-top-color:var(--c-opt)"></i>ray</span><span><i class="sw c-elec"></i>electric field E: ⊙ out of the page (TE), ↔ in the page across the ray (TM)</span></div>
+<figcaption><b>Drawn:</b> the two polarisations, in side views of the plane of incidence (the page): the electric-field direction on the incident, reflected and transmitted rays for TE light (left, perpendicular to the page) and TM light (right, in the page). Schematic, not to scale.</figcaption>
+</figure>
+<p>Fig A2.4 shows the two polarisations on the three rays. Everything in this chapter follows from that one difference. The TE field is parallel to the surface on every ray, so its boundary condition never changes with angle. The TM field tilts with the ray, so its projection on the surface changes with angle, which is what produces the Brewster zero and the sign flip.</p>
+<p>Snell's law gives the transmitted angle $\theta_t$:</p>
+<div class="eqp" id="eq-16"><span class="eqno">(A2.16)</span>$$ n_1\sin\theta=n_2\sin\theta_t $$</div>
+<p><b>Where the formulas come from.</b> At the surface, the field components parallel to the surface must match on both sides, for the electric field and for the magnetic field (whose size is $H = nE/Z_0$, with $Z_0 \approx 377\ \Omega$) [<a class="cite" href="#src-2">2</a>, <a class="cite" href="#src-3">3</a>]; these are (A2.3) and (A2.2) of the Foundations section, used here without re-deriving them. Call the incident, reflected and transmitted field amplitudes $E_i$, $E_r$ and $E_t$.</p>
+<p><b>The recipe used for every boundary in these notes.</b> Every matching condition, here and in later chapters, comes from the same four moves: write each wave's travel direction $\hat{\mathbf k}$; write the field you know ($\mathbf E$ for TE, $\mathbf H$ for TM) as a vector; get the other field from the plane-wave rule (A2.2), $\mathbf H = (n/Z_0)\,\hat{\mathbf k}\times\mathbf E$, which gives it both its size $n/Z_0$ and its direction; keep only the parts parallel to the surface and set them equal on both sides (A2.3). Fig A2.5 shows the arrows this produces: look at the sign of the labelled $x$ part on each wave, which is the sign each term carries in (A2.22) and (A2.29).</p>
+<figure class="fig">
+<svg class="sch" id="sch-s2-04a" viewBox="0 0 720 392" role="img" aria-label="Two side views of the plane of incidence, air into index 1.5 at 45 degrees. Left, TE: the electric field points out of the page on all three rays, and the magnetic field lies in the page across each ray; its part along the surface is minus cos theta, plus cos theta and minus cos theta t. Right, TM: the magnetic field points out of the page, and the electric field lies in the page; its part along the surface is plus cos theta, minus cos theta and plus cos theta t.">
+  <defs><marker id="arr-s2-04h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 1.2 L10 5 L0 8.8 Z" style="fill:var(--s2);stroke:none"/></marker></defs>
+  <!-- drawn to scale: 45 deg incidence, n1 = 1.0, n2 = 1.5, theta_t = 28.1 deg (equation 1); field directions from (2ii)-(2iv) and (4ii)-(4iv) -->
+  <text x="20" y="20" class="t">Where the cosines and signs come from: field arrows on each wave</text>
+  <text x="20" y="38" class="s">Incident from upper left, reflected to upper right, transmitted below; x along the surface, z into medium 2 (down)</text>
+  <!-- TE panel -->
+  <text x="30" y="64" class="t">TE: E out of the page</text>
+  <text x="30" y="80" class="s">H lies in the plane, perpendicular to each ray</text>
+  <rect class="m-glass" x="20" y="230" width="330" height="152"/>
+  <line x1="20" y1="230" x2="350" y2="230"/>
+  <line class="dim dash" x1="185" y1="96" x2="185" y2="352"/>
+  <line style="stroke-width:2" x1="86.0" y1="131.0" x2="183.6" y2="228.6" marker-end="url(#arr)"/>
+  <line style="stroke-width:2" x1="185" y1="230" x2="284.0" y2="131.0" marker-end="url(#arr)"/>
+  <line style="stroke-width:2" x1="185" y1="230" x2="243.9" y2="340.2" marker-end="url(#arr)"/>
+  <circle style="stroke:var(--c-elec);fill:none" cx="135.5" cy="180.5" r="7.5"/><circle style="fill:var(--c-elec);stroke:none" cx="135.5" cy="180.5" r="2.6"/><line style="stroke:var(--s2);stroke-width:2.5" x1="129.1" y1="186.9" x2="110.0" y2="206.0" marker-end="url(#arr-s2-04h)"/>
+  <circle style="stroke:var(--c-elec);fill:none" cx="234.5" cy="180.5" r="7.5"/><circle style="fill:var(--c-elec);stroke:none" cx="234.5" cy="180.5" r="2.6"/><line style="stroke:var(--s2);stroke-width:2.5" x1="240.9" y1="186.9" x2="260.0" y2="206.0" marker-end="url(#arr-s2-04h)"/>
+  <circle style="stroke:var(--c-elec);fill:none" cx="214.2" cy="284.7" r="7.5"/><circle style="fill:var(--c-elec);stroke:none" cx="214.2" cy="284.7" r="2.6"/><line style="stroke:var(--s2);stroke-width:2.5" x1="206.3" y1="288.9" x2="182.5" y2="301.6" marker-end="url(#arr-s2-04h)"/>
+  <text x="80" y="133" class="end" style="fill:var(--s2)">−cosθ</text>
+  <text x="292" y="133" style="fill:var(--s2)">+cosθ</text>
+  <text x="247" y="296" style="fill:var(--s2)">−cosθ<tspan dy="4" font-size="10">t</tspan></text>
+  <text x="342" y="222" class="end">x →</text>
+  <text x="30" y="222" class="s">medium 1, n₁ = 1.0</text>
+  <text x="30" y="248" class="s">medium 2, n₂ = 1.5</text>
+  <text x="30" y="372" class="s">x part of H for each wave, per unit amplitude</text>
+  <!-- TM panel -->
+  <text x="380" y="64" class="t">TM: H out of the page</text>
+  <text x="380" y="80" class="s">E lies in the plane, perpendicular to each ray</text>
+  <rect class="m-glass" x="370" y="230" width="330" height="152"/>
+  <line x1="370" y1="230" x2="700" y2="230"/>
+  <line class="dim dash" x1="535" y1="96" x2="535" y2="352"/>
+  <line style="stroke-width:2" x1="436.0" y1="131.0" x2="533.6" y2="228.6" marker-end="url(#arr)"/>
+  <line style="stroke-width:2" x1="535" y1="230" x2="634.0" y2="131.0" marker-end="url(#arr)"/>
+  <line style="stroke-width:2" x1="535" y1="230" x2="593.9" y2="340.2" marker-end="url(#arr)"/>
+  <circle style="stroke:var(--s2);fill:none" cx="485.5" cy="180.5" r="7.5"/><circle style="fill:var(--s2);stroke:none" cx="485.5" cy="180.5" r="2.6"/><line style="stroke:var(--c-elec);stroke-width:2.5" x1="491.9" y1="174.1" x2="511.0" y2="155.0" marker-end="url(#arr-elec)"/>
+  <circle style="stroke:var(--s2);fill:none" cx="584.5" cy="180.5" r="7.5"/><circle style="fill:var(--s2);stroke:none" cx="584.5" cy="180.5" r="2.6"/><line style="stroke:var(--c-elec);stroke-width:2.5" x1="578.1" y1="174.1" x2="559.0" y2="155.0" marker-end="url(#arr-elec)"/>
+  <circle style="stroke:var(--s2);fill:none" cx="564.2" cy="284.7" r="7.5"/><circle style="fill:var(--s2);stroke:none" cx="564.2" cy="284.7" r="2.6"/><line style="stroke:var(--c-elec);stroke-width:2.5" x1="572.2" y1="280.4" x2="596.0" y2="267.7" marker-end="url(#arr-elec)"/>
+  <text x="430" y="133" class="end" style="fill:var(--c-elec)">+cosθ</text>
+  <text x="642" y="133" style="fill:var(--c-elec)">−cosθ</text>
+  <text x="597" y="296" style="fill:var(--c-elec)">+cosθ<tspan dy="4" font-size="10">t</tspan></text>
+  <text x="692" y="222" class="end">x →</text>
+  <text x="380" y="222" class="s">medium 1, n₁ = 1.0</text>
+  <text x="380" y="248" class="s">medium 2, n₂ = 1.5</text>
+  <text x="380" y="372" class="s">x part of E for each wave, per unit amplitude</text>
+
+</svg>
+<div class="key-row"><span><i class="sw c-elec"></i>electric field E</span><span><i class="sw" style="background:var(--s2)"></i>magnetic field H</span><span>⊙ points out of the page (+y)</span><span><i class="sw line" style="border-top-color:var(--ink)"></i>ray</span><span><i class="sw m-glass"></i>medium 2 (glass, n₂ = 1.5)</span></div>
+<figcaption><b>Drawn:</b> side views of air into index 1.5 at 45°, drawn to scale, TE (left) and TM (right): electric field E (blue) and magnetic field H (orange) on each of the three waves, with the part of the in-plane field that lies along the surface labelled per unit amplitude (−cosθ, +cosθ, −$\cos\theta_t$ for H in TE; +cosθ, −cosθ, +$\cos\theta_t$ for E in TM). Source of equations (A2.21), (A2.23), (A2.29) and (A2.30).</figcaption>
+</figure>
+<p>Axes: $x$ along the surface in the plane of incidence, $y$ out of the page, $z$ into medium 2. A wave travelling at angle $\alpha$ from the normal has $\hat{\mathbf k} = (\sin\alpha, 0, \cos\alpha)$ going down, or $(\sin\alpha, 0, -\cos\alpha)$ going up, as in (A2.4).</p>
+<p><b>The TE electric field.</b> In TE light the electric field is perpendicular to the plane of incidence, along $y$, for all three waves. Its amplitudes $E_i$, $E_r$ and $E_t$ are the quantities we solve for:</p>
+<div class="eqp" id="eq-17"><span class="eqno">(A2.17)</span>$$ \mathbf E_i=E_i\,\hat y,\qquad \mathbf E_r=E_r\,\hat y,\qquad \mathbf E_t=E_t\,\hat y $$</div>
+<p><b>The magnetic field of each TE wave.</b> Apply (A2.2) to a downward wave at angle $\alpha$:</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ \hat{\mathbf k}\times\hat y=\sin\alpha\,(\hat x\times\hat y)+\cos\alpha\,(\hat z\times\hat y) $$</div><div class="dw">$\hat{\mathbf k} = (\sin\alpha, 0, \cos\alpha)$, going down</div></div>
+<div class="dl"><div class="dm">$$ \hat{\mathbf k}\times\hat y=\sin\alpha\,\hat z-\cos\alpha\,\hat x $$</div><div class="dw">$\hat x\times\hat y=\hat z$ and $\hat z\times\hat y=-\hat x$</div></div>
+</div>
+<p>So the incident wave ($\alpha = \theta$, index $n_1$) has:</p>
+<div class="eqp" id="eq-18"><span class="eqno">(A2.18)</span>$$ \mathbf H_i=\frac{n_1}{Z_0}E_i\left(-\cos\theta\,\hat x+\sin\theta\,\hat z\right) $$</div>
+<p>The reflected wave travels up, $\hat{\mathbf k}_r = (\sin\theta, 0, -\cos\theta)$, so $\hat{\mathbf k}_r\times\hat y = \sin\theta\,\hat z + \cos\theta\,\hat x$: its $x$ part has the opposite sign.</p>
+<div class="eqp" id="eq-19"><span class="eqno">(A2.19)</span>$$ \mathbf H_r=\frac{n_1}{Z_0}E_r\left(+\cos\theta\,\hat x+\sin\theta\,\hat z\right) $$</div>
+<p>The transmitted wave travels down at $\theta_t$ in medium 2:</p>
+<div class="eqp" id="eq-20"><span class="eqno">(A2.20)</span>$$ \mathbf H_t=\frac{n_2}{Z_0}E_t\left(-\cos\theta_t\,\hat x+\sin\theta_t\,\hat z\right) $$</div>
+<p><b>Matching the TE fields along the surface.</b> The tangential parts are $E_y$ and $H_x$. Medium 1 holds the incident plus reflected waves, medium 2 the transmitted wave. Matching $E_y$:</p>
+<div class="eqp" id="eq-21"><span class="eqno">(A2.21)</span>$$ E_i+E_r=E_t $$</div>
+<p>Matching $H_x$, from the $x$ parts of (A2.18) to (A2.20):</p>
+<div class="eqp" id="eq-22"><span class="eqno">(A2.22)</span>$$ -\frac{n_1}{Z_0}\cos\theta\,E_i+\frac{n_1}{Z_0}\cos\theta\,E_r=-\frac{n_2}{Z_0}\cos\theta_t\,E_t $$</div>
+<p>Multiplying by $-Z_0$ gives the form used below. Each term's origin is now visible: $n$ from the size of $\mathbf H$ in (A2.2), $\cos\theta$ from tilting $\mathbf H$ away from the surface, and the minus sign on $E_r$ from the reflected wave travelling the other way:</p>
+<div class="eqp" id="eq-23"><span class="eqno">(A2.23)</span>$$ n_1\cos\theta\,(E_i-E_r)=n_2\cos\theta_t\,E_t $$</div>
+<p><b>Solving for the TE reflection amplitude.</b></p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ n_1\cos\theta\,(E_i-E_r)=n_2\cos\theta_t\,(E_i+E_r) $$</div><div class="dw">put $E_t = E_i + E_r$ from (A2.21) into (A2.23)</div></div>
+<div class="dl"><div class="dm">$$ E_r\,(n_1\cos\theta+n_2\cos\theta_t)=E_i\,(n_1\cos\theta-n_2\cos\theta_t) $$</div><div class="dw">collect $E_r$ on one side</div></div>
+</div>
+<p>So the TE reflection amplitude is:</p>
+<div class="eqp" id="eq-24"><span class="eqno">(A2.24)</span>$$ r_{\mathrm{TE}}=\frac{E_r}{E_i}=\frac{n_1\cos\theta-n_2\cos\theta_t}{n_1\cos\theta+n_2\cos\theta_t} $$</div>
+<p><b>The TM magnetic field.</b> Now the magnetic field is along $y$ for all three waves, with amplitudes $H_i$, $H_r$ and $H_t$:</p>
+<div class="eqp" id="eq-25"><span class="eqno">(A2.25)</span>$$ \mathbf H_i=H_i\,\hat y,\qquad \mathbf H_r=H_r\,\hat y,\qquad \mathbf H_t=H_t\,\hat y $$</div>
+<p><b>The electric field of each TM wave.</b> Inverting (A2.2) for a plane wave gives $\mathbf E = (Z_0/n)\,\mathbf H\times\hat{\mathbf k}$. Define the electric amplitude of each wave as $E = Z_0H/n$, so that $H = nE/Z_0$. For a downward wave at angle $\alpha$:</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ \hat y\times\hat{\mathbf k}=\sin\alpha\,(\hat y\times\hat x)+\cos\alpha\,(\hat y\times\hat z) $$</div><div class="dw">$\hat{\mathbf k} = (\sin\alpha, 0, \cos\alpha)$, going down</div></div>
+<div class="dl"><div class="dm">$$ \hat y\times\hat{\mathbf k}=\cos\alpha\,\hat x-\sin\alpha\,\hat z $$</div><div class="dw">$\hat y\times\hat x=-\hat z$ and $\hat y\times\hat z=\hat x$</div></div>
+</div>
+<p>So the incident wave ($\alpha = \theta$) has:</p>
+<div class="eqp" id="eq-26"><span class="eqno">(A2.26)</span>$$ \mathbf E_i=E_i\left(\cos\theta\,\hat x-\sin\theta\,\hat z\right) $$</div>
+<p>For the upward reflected wave, $\hat y\times\hat{\mathbf k}_r = -\cos\theta\,\hat x - \sin\theta\,\hat z$; this is the "textbook arrow" for the reflected TM field, and it is where its minus sign comes from:</p>
+<div class="eqp" id="eq-27"><span class="eqno">(A2.27)</span>$$ \mathbf E_r=E_r\left(-\cos\theta\,\hat x-\sin\theta\,\hat z\right) $$</div>
+<p>The transmitted wave travels down at $\theta_t$ in medium 2:</p>
+<div class="eqp" id="eq-28"><span class="eqno">(A2.28)</span>$$ \mathbf E_t=E_t\left(\cos\theta_t\,\hat x-\sin\theta_t\,\hat z\right) $$</div>
+<p><b>Matching the TM fields along the surface.</b> The tangential parts are now $E_x$ and $H_y$. Matching $E_x$, from (A2.26) to (A2.28):</p>
+<div class="eqp" id="eq-29"><span class="eqno">(A2.29)</span>$$ \cos\theta\,(E_i-E_r)=\cos\theta_t\,E_t $$</div>
+<p>Matching $H_y$, with $H = nE/Z_0$ for each wave and $Z_0$ cancelling:</p>
+<div class="eqp" id="eq-30"><span class="eqno">(A2.30)</span>$$ n_1\,(E_i+E_r)=n_2\,E_t $$</div>
+<p>So in TM the cosines sit on the electric field (it is the field tilted away from the surface) and the indices on the magnetic field (it carries the $n/Z_0$ size factor): the reverse of TE.</p>
+<p><b>Solving for the TM reflection amplitude.</b></p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ E_t=\frac{n_1}{n_2}\,(E_i+E_r) $$</div><div class="dw">from (A2.30)</div></div>
+<div class="dl"><div class="dm">$$ n_2\cos\theta\,(E_i-E_r)=n_1\cos\theta_t\,(E_i+E_r) $$</div><div class="dw">put $E_t$ into (A2.29) and multiply by $n_2$</div></div>
+</div>
+<p>Collecting $E_r$:</p>
+<div class="eqp" id="eq-31"><span class="eqno">(A2.31)</span>$$ r_{\mathrm{TM}}=\frac{E_r}{E_i}=\frac{n_2\cos\theta-n_1\cos\theta_t}{n_2\cos\theta+n_1\cos\theta_t} $$</div>
+<p>The minus sign on $E_{r}$ in equation (A2.29) is the arrow choice that later shows up as the 0° versus 180° bookkeeping difference at normal incidence [<a class="cite" href="#src-4">4</a>].</p>
+<p><b>Back to power: $R + T = 1$.</b> With $r_{\mathrm{TE}}$ (A2.24) and $r_{\mathrm{TM}}$ (A2.31) now derived, the power ratios (A2.13) and (A2.14) of the Foundations section can be checked for energy conservation, and $t$ can be compared with $T$.</p>
+<p><b>Checking that energy is conserved.</b> With no absorption, $R + T$ must equal 1. Check it for TE light using the boundary conditions (A2.21) and (A2.23) above. The first of them, $E_i + E_r = E_t$, says $t = 1 + r$. With equation (A2.24):</p>
+<div class="eqp" id="eq-32"><span class="eqno">(A2.32)</span>$$ t_{\mathrm{TE}}=1+r_{\mathrm{TE}}=\frac{2n_1\cos\theta}{n_1\cos\theta+n_2\cos\theta_t} $$</div>
+<p>Substituting (A2.24) and (A2.32) into (A2.13) and (A2.14), and writing $D = n_1\cos\theta + n_2\cos\theta_t$, gives the first fraction below; the middle equality uses $(p - q)^2 + 4pq = (p + q)^2$ with $p = n_1\cos\theta$ and $q = n_2\cos\theta_t$:</p>
+<div class="eqp" id="eq-33"><span class="eqno">(A2.33)</span>$$ R+T=\frac{(n_1\cos\theta-n_2\cos\theta_t)^2+4\,n_1\cos\theta\;n_2\cos\theta_t}{D^2}=\frac{(n_1\cos\theta+n_2\cos\theta_t)^2}{D^2}=1 $$</div>
+<p>For TM light, equation (A2.29) gives $t = (\cos\theta/\cos\theta_t)(1 - r)$, which with (A2.31) becomes:</p>
+<div class="eqp" id="eq-34"><span class="eqno">(A2.34)</span>$$ t_{\mathrm{TM}}=\frac{2n_1\cos\theta}{n_2\cos\theta+n_1\cos\theta_t} $$</div>
+<p>The same algebra as in (A2.33), with $p = n_2\cos\theta$ and $q = n_1\cos\theta_t$, again gives $R + T = 1$. This is why this chapter can use $T = 1 - R$.</p>
+<p><b>Worked example: why $T$ is not $|t|^2$.</b> Air to glass of index 1.5 at normal incidence, where $\cos\theta = \cos\theta_t = 1$:</p>
+<ul>
+<li>$r = (n_1 - n_2)/(n_1 + n_2)$ (A2.24) $= (1 - 1.5)/(1 + 1.5) = -0.2$, so $R = |r|^2$ (A2.13) $= 0.04$ (4%).</li>
+<li>$t = 2n_1/(n_1 + n_2)$ (A2.32) $= 2/2.5 = 0.8$, and $|t|^2 = 0.64$. Yet only 4% is reflected, so $T$ must be 0.96.</li>
+<li>Equation (A2.14) supplies the missing factor: $T = (n_2/n_1)\,|t|^2$ (A2.14) $= 1.5\times 0.64 = 0.96$.</li>
+</ul>
+<p>The transmitted field is weaker than the incident one, but the glass has a higher index, so each unit of field carries more power (the intensity $I = n|E|^2/(2Z_0)$ grows with $n$, as used in (A2.10)). Going from glass to air instead, $t = 2n_1/(n_1 + n_2)$ (A2.32) $= 3/2.5 = 1.2$ is larger than one, yet $T = (n_2/n_1)\,|t|^2$ (A2.14) $= (1/1.5)\times 1.44 = 0.96$ again: a field amplitude above one does not mean power was created.</p>
+<p><b>Power, and the two special angles.</b> Reflected power is R = |r|². With no absorption, the transmitted power is T = 1 − R. At normal incidence both polarisations give the same power:</p>
+<div class="eqp" id="eq-35"><span class="eqno">(A2.35)</span>$$ R_{\mathrm{normal}}=\left(\frac{n_1-n_2}{n_1+n_2}\right)^2 $$</div>
+<p>For air and glass of index 1.5 that is $R_{\mathrm{normal}} = \big((n_1 - n_2)/(n_1 + n_2)\big)^2$ (A2.35) $= (0.5/2.5)^2 = 4.0\%$. The TM numerator in equation (A2.31) is zero when $n_2\cos\theta = n_1\cos\theta_t$; combined with equation (A2.16) this happens at the Brewster angle. Going from high to low index, equation (A2.16) has no real $\theta_t$ once $n_1\sin\theta &gt; n_2$, which defines the critical angle [<a class="cite" href="#src-7">7</a>, <a class="cite" href="#src-8">8</a>]:</p>
+<div class="eqp" id="eq-36"><span class="eqno">(A2.36)</span>$$ \tan\theta_B=\frac{n_2}{n_1},\qquad \sin\theta_c=\frac{n_2}{n_1} $$</div>
+<p>The reflection phase is the angle of r: 0° when r is positive, 180° when r is negative, and anything in between once r becomes complex under total internal reflection (equations (A2.40) and (A2.41), derived below).</p>
+<div class="trap"><p><b>Sign convention warning.</b> These are the standard textbook formulas. With them, at normal incidence going from low to high index the transverse magnetic phase reads 0° while the transverse electric phase reads 180°; going from high to low index it is the other way round. Physically both get the same flip; the difference only comes from how the reference arrow for the reflected transverse magnetic field is drawn. Keep that in mind when reading the phase plots near 0°, and when comparing with a simulation tool that may use the other convention [<a class="cite" href="#src-4">4</a>, <a class="cite" href="#src-6">6</a>].</p></div>
+<p>Fig A2.6 plots the signed amplitude $r$ from (A2.24) and (A2.31) for both cases of this chapter; plotting it, rather than its phase, shows what the phase plots below mean. Below the critical angle r is always a real number. Where a curve crosses zero, the phase jumps by 180°; nothing else changes. Only TM crosses zero, at the Brewster angle.</p>
+<figure class="fig">
+<div id="plot-s2-05a"></div>
+<script>
+(function () {
+  /* signed amplitude reflection coefficients, equations (1), (3) and (5): air n = 1.0 and glass n = 1.5.
+     Glass into air stops just below the critical angle asin(1/1.5) = 41.8 deg. Brewster zeros of r_TM: atan(1.5) = 56.3 deg, atan(1/1.5) = 33.7 deg. */
+  var D = Math.PI / 180;
+  function r(n1, n2, a) {
+    var s = n1 * Math.sin(a * D) / n2, c = Math.cos(a * D), ct = Math.sqrt(1 - s * s);
+    return [(n1 * c - n2 * ct) / (n1 * c + n2 * ct), (n2 * c - n1 * ct) / (n2 * c + n1 * ct)];
+  }
+  var tc = Math.asin(1 / 1.5) / D, bAG = Math.atan(1.5) / D, bGA = Math.atan(1 / 1.5) / D;
+  var a1 = Course.math.linspace(0, 90, 361), a2 = Course.math.linspace(0, tc - 0.6, 160).concat(Course.math.linspace(tc - 0.6, tc - 1e-4, 80));
+  function pts(n1, n2, as, k) { return as.map(function (a) { return [a, r(n1, n2, a)[k]]; }); }
+  Course.plot('#plot-s2-05a', { h: 330, title: 'A 180° phase jump is just the reflection amplitude changing sign',
+    x: { label: 'Angle of incidence from the normal (°)', min: 0, max: 90 }, y: { label: 'Amplitude r', min: -1, max: 1 },
+    series: [{ name: 'TE, air into glass', pts: pts(1, 1.5, a1, 0), color: 1 }, { name: 'TM, air into glass', pts: pts(1, 1.5, a1, 1), color: 2 },
+             { name: 'TE, glass into air', pts: pts(1.5, 1, a2, 0), color: 1, dash: true }, { name: 'TM, glass into air', pts: pts(1.5, 1, a2, 1), color: 2, dash: true }],
+    marks: [{ h: 0, solid: true }, { v: tc, label: 'critical ' + tc.toFixed(1) + '°: |r| = 1 beyond' },
+            { pt: [bGA, 0], color: 2, label: 'Brewster ' + bGA.toFixed(1) + '°', anchor: 'start', dx: -44, dy: 30 }, { pt: [bAG, 0], color: 2, label: 'Brewster ' + bAG.toFixed(1) + '°', anchor: 'start' },
+            { text: 'r > 0: 0° phase', at: [3, 0.5] }, { text: 'r < 0: 180° phase', at: [3, -0.45] }] });
+})();
+</script>
+<figcaption><b>Plotted:</b> amplitude reflection coefficient r (small r, the field ratio $E_{r}$/$E_{i}$, which can be negative) against angle of incidence (°), for TE and TM light. Solid: air into glass (n₁ = 1.0, n₂ = 1.5); dashed: glass into air, up to the critical angle of 41.8°; dots: the two Brewster angles. Computed from equations (A2.24) and (A2.31).</figcaption>
+</figure>
+</section>
+
+<section class="sec" id="case-1-low-to-high-index-air-1-0-into-glass-1-5">
+<h2>Case 1, air (1.0) into glass (1.5): reflected power and phase versus angle</h2>
+<p>Going into the denser medium, transverse electric reflection carries a 180° flip at every angle, while transverse magnetic reflection vanishes at the Brewster angle, 56.3°, and flips there. Fig A2.7 plots the reflected power $R$ and transmitted power $T$ from (A2.24), (A2.31), (A2.13) and (A2.14); look at the TM curve touching zero.</p>
+<figure class="fig">
+<div id="plot-s2-06a"></div>
+<script>
+(function () {
+  /* reflected power R = |r|^2 from equations (3) and (5), transmitted power T = 1 - R (no absorption), air n1 = 1.0 into glass n2 = 1.5.
+     Normal incidence: R = ((1 - 1.5)/(1 + 1.5))^2 = 4.0 % (equation 6); Brewster angle atan(1.5) = 56.3 deg (equation 7). */
+  var D = Math.PI / 180, n1 = 1, n2 = 1.5;
+  function R(a) {
+    var s = n1 * Math.sin(a * D) / n2, c = Math.cos(a * D), ct = Math.sqrt(1 - s * s);
+    var te = (n1 * c - n2 * ct) / (n1 * c + n2 * ct), tm = (n2 * c - n1 * ct) / (n2 * c + n1 * ct);
+    return [100 * te * te, 100 * tm * tm];
+  }
+  var as = Course.math.linspace(0, 90, 361), tb = Math.atan(n2 / n1) / D, R0 = R(0)[0];
+  function pts(k, t) { return as.map(function (a) { var v = R(a)[k]; return [a, t ? 100 - v : v]; }); }
+  Course.plot('#plot-s2-06a', { h: 340, title: 'Transverse magnetic reflection drops to zero at the Brewster angle',
+    x: { label: 'Angle of incidence, measured from the surface normal (°)', min: 0, max: 90 }, y: { label: 'Share of incident power (%)', min: 0, max: 100 },
+    series: [{ name: 'TE reflected R', pts: pts(0, false), color: 1 }, { name: 'TM reflected R', pts: pts(1, false), color: 2 },
+             { name: 'TE transmitted T', pts: pts(0, true), color: 1, dash: true, opacity: 0.75 }, { name: 'TM transmitted T', pts: pts(1, true), color: 2, dash: true, opacity: 0.75 }],
+    marks: [{ v: tb, label: 'Brewster angle ' + tb.toFixed(1) + '°', dy: 150 }, { pt: [tb, 0], color: 2 },
+            { pt: [0, R0], label: R0.toFixed(1) + '% reflected at normal incidence', dy: -14, anchor: 'start' }] });
+})();
+</script>
+<figcaption><b>Plotted:</b> share of incident power (%) against angle of incidence (°), air (n₁ = 1.0) into glass (n₂ = 1.5): reflected power R = |r|² (capital R, solid) and transmitted power T = 1 − R (dashed), for TE and TM light. $R_{\mathrm{TM}}$ falls to zero at the Brewster angle, 56.3°. Computed from equations (A2.24), (A2.31) and (A2.13), (A2.14).</figcaption>
+</figure>
+<p>Both polarisations reflect 4.0% at normal incidence. Transverse electric reflection then grows steadily with angle. Transverse magnetic reflection first falls to zero at 56.3°, then rises. Both reach 100% at grazing incidence, and transmitted power is always the mirror image, 1 − R.</p>
+<p>Fig A2.8 shows the phase of the same reflection coefficients $r$, for the same interface; look at where the TM line jumps.</p>
+<figure class="fig">
+<div id="plot-s2-07a"></div>
+<script>
+(function () {
+  /* phase of the amplitude reflection coefficient r, textbook sign convention, air n1 = 1.0 into glass n2 = 1.5.
+     r is real at every angle (no critical angle going into the denser medium): phase 180 deg where r < 0, 0 deg where r > 0.
+     r_TE from equation (3) is negative everywhere; r_TM from equation (5) changes sign at the Brewster angle atan(1.5) = 56.3 deg (equation 7). */
+  var D = Math.PI / 180, n1 = 1, n2 = 1.5;
+  function ph(a) {
+    var s = n1 * Math.sin(a * D) / n2, c = Math.cos(a * D), ct = Math.sqrt(1 - s * s);
+    var te = (n1 * c - n2 * ct) / (n1 * c + n2 * ct), tm = (n2 * c - n1 * ct) / (n2 * c + n1 * ct);
+    return [te < 0 ? 180 : 0, tm < 0 ? 180 : 0];
+  }
+  var tb = Math.atan(n2 / n1) / D, as = Course.math.linspace(0, 90, 361).concat([tb - 1e-6, tb + 1e-6]).sort(function (p, q) { return p - q; });
+  function pts(k) { return as.map(function (a) { return [a, ph(Math.min(a, 89.999))[k]]; }); }
+  Course.plot('#plot-s2-07a', { h: 320, title: 'Transverse electric always flips 180°; transverse magnetic flips only past Brewster',
+    x: { label: 'Angle of incidence, measured from the surface normal (°)', min: 0, max: 90 }, y: { label: 'Phase of r (°)', min: 0, max: 185 },
+    series: [{ name: 'Transverse electric (wide line)', pts: pts(0), color: 1, width: 8, opacity: 0.45 },
+             { name: 'Transverse magnetic (thin line)', pts: pts(1), color: 2 }],
+    marks: [{ text: '180', at: [-0.95, 177.5], anchor: 'end' }, { v: tb, label: 'Brewster angle ' + tb.toFixed(1) + '°', dy: 120 }] });
+})();
+</script>
+<figcaption><b>Plotted:</b> phase of the amplitude reflection coefficient r (°) against angle of incidence (°), air (n₁ = 1.0) into glass (n₂ = 1.5); TE wide line, TM thin line. TE stays at 180° (r negative); TM jumps from 0° to 180° at the Brewster angle, where $r_{\mathrm{TM}}$ changes sign (compare Fig A2.6). Computed from equations (A2.24) and (A2.31).</figcaption>
+</figure>
+<p>Transverse electric stays at 180° across the whole range. Transverse magnetic reads 0° below 56.3° and 180° above it; the jump is sudden because the amplitude passes through zero there. The 0° versus 180° gap near normal incidence is the sign bookkeeping described in the setup, not a physical difference.</p>
+</section>
+
+<section class="sec" id="case-2-high-to-low-index-glass-1-5-into-air-1-0">
+<h2>Case 2, glass (1.5) into air (1.0): critical angle and the phase under total internal reflection</h2>
+<p>Going into the less dense medium, normal-incidence reflection is the same 4.0% but transverse electric gets no flip. Past the critical angle, 41.8°, all the power reflects and the phase climbs smoothly instead of jumping. Fig A2.9 plots the reflected and transmitted power; look at the shaded band past the critical angle.</p>
+<figure class="fig">
+<div id="plot-s2-08a"></div>
+<script>
+(function () {
+  /* reflected power R = |r|^2 from equations (3) and (5), transmitted power T = 1 - R (no absorption), glass n1 = 1.5 into air n2 = 1.0.
+     Normal incidence: R = ((1.5 - 1)/(1.5 + 1))^2 = 4.0 % (equation 6); internal Brewster angle atan(1/1.5) = 33.7 deg (equation 7);
+     critical angle asin(1/1.5) = 41.8 deg; above it |r| = 1, so R = 100 % and T = 0 for both polarisations (total internal reflection). */
+  var D = Math.PI / 180, n1 = 1.5, n2 = 1;
+  function R(a) {
+    var s = n1 * Math.sin(a * D) / n2, c = Math.cos(a * D);
+    if (s >= 1) return [100, 100];
+    var ct = Math.sqrt(1 - s * s);
+    var te = (n1 * c - n2 * ct) / (n1 * c + n2 * ct), tm = (n2 * c - n1 * ct) / (n2 * c + n1 * ct);
+    return [100 * te * te, 100 * tm * tm];
+  }
+  var tb = Math.atan(n2 / n1) / D, tc = Math.asin(n2 / n1) / D, R0 = R(0)[0];
+  var as = Course.math.linspace(0, 90, 721).concat(Course.math.linspace(tc - 3, tc, 200)).sort(function (p, q) { return p - q; });
+  function pts(k, t) { return as.map(function (a) { var v = R(a)[k]; return [a, t ? 100 - v : v]; }); }
+  Course.plot('#plot-s2-08a', { h: 340, title: 'Both polarisations reflect 100% past the critical angle',
+    x: { label: 'Angle of incidence, measured from the surface normal (°)', min: 0, max: 90 }, y: { label: 'Share of incident power (%)', min: 0, max: 100 },
+    series: [{ name: 'TE reflected R', pts: pts(0, false), color: 1 }, { name: 'TM reflected R', pts: pts(1, false), color: 2 },
+             { name: 'TE transmitted T', pts: pts(0, true), color: 1, dash: true, opacity: 0.75 }, { name: 'TM transmitted T', pts: pts(1, true), color: 2, dash: true, opacity: 0.75 }],
+    marks: [{ band: [tc, 90] }, { text: 'Total internal reflection above ' + tc.toFixed(1) + '°', at: [66, 50], anchor: 'middle' },
+            { v: tb }, { text: 'Brewster angle ' + tb.toFixed(1) + '°', at: [tb - 0.8, 50], anchor: 'end' }, { pt: [tb, 0], color: 2 },
+            { v: tc, label: 'Critical angle ' + tc.toFixed(1) + '°', dy: 30 },
+            { pt: [0, R0], label: R0.toFixed(1) + '% reflected at normal incidence', dy: -14, anchor: 'start' }] });
+})();
+</script>
+<figcaption><b>Plotted:</b> share of incident power (%) against angle of incidence (°), glass (n₁ = 1.5) into air (n₂ = 1.0): reflected power R = |r|² (solid) and transmitted power T (dashed), for TE and TM light; shaded: total internal reflection. $R_{\mathrm{TM}}$ is zero at the Brewster angle, 33.7°; above the critical angle, 41.8°, R = 1 for both (total internal reflection). Computed from equations (A2.24), (A2.31) and (A2.13), (A2.14).</figcaption>
+</figure>
+<p>Transverse magnetic reflection drops to zero at the internal Brewster angle, 33.7° (it pairs with 56.3° from case 1; the two add to 90°). Between 33.7° and 41.8° both reflections shoot up to 100%, and beyond 41.8° nothing is transmitted.</p>
+<p><b>Derivation of equations (A2.40) and (A2.41): the phase under total internal reflection.</b> Past the critical angle $r$ is no longer real, so its phase is not just 0° or 180°; this derivation gives that phase for TE (A2.40) and TM (A2.41). Everything needed is restated in this table, so it can be followed without scrolling.</p>
+<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Start from</th><th>Formula</th></tr></thead><tbody><tr><td>Snell's law, equation (A2.16)</td><td>$n_1\sin\theta = n_2\sin\theta_t$</td></tr><tr><td>TE amplitude, equation (A2.24)</td><td>$r_{\mathrm{TE}} = (n_1\cos\theta - n_2\cos\theta_t)/(n_1\cos\theta + n_2\cos\theta_t)$</td></tr><tr><td>TM amplitude, equation (A2.31)</td><td>$r_{\mathrm{TM}} = (n_2\cos\theta - n_1\cos\theta_t)/(n_2\cos\theta + n_1\cos\theta_t)$</td></tr><tr><td>Index ratio</td><td>$n = n_2/n_1 &lt; 1$ (glass into air: $n = 0.667$)</td></tr><tr><td>Condition</td><td>Beyond the critical angle: $\sin\theta &gt; n$</td></tr></tbody></table></div>
+<p><b>$\cos\theta_t$ becomes imaginary.</b> Snell's law gives $\sin\theta_t = \sin\theta/n$, which is larger than 1. Then $\cos\theta_t = \sqrt{1 - \sin^2\theta_t}$ is the square root of a negative number. Writing it with $q$, which is real and positive:</p>
+<div class="eqp" id="eq-37"><span class="eqno">(A2.37)</span>$$ n_2\cos\theta_t=\sqrt{n_2^2-n_1^2\sin^2\theta}=-j\,q,\qquad q=\sqrt{n_1^2\sin^2\theta-n_2^2} $$</div>
+<p>The sign $-j$ is chosen so the transmitted field decays away from the surface instead of growing (equation (A2.15)).</p>
+<p><b>$r_{\mathrm{TE}}$ under total internal reflection.</b> With $a = n_1\cos\theta$ (real, positive), equation (A2.24) becomes:</p>
+<div class="eqp" id="eq-38"><span class="eqno">(A2.38)</span>$$ r_{\mathrm{TE}}=\frac{a-(-jq)}{a+(-jq)}=\frac{a+jq}{a-jq} $$</div>
+<p><b>Numerator and denominator are mirror images.</b> $a + jq$ and $a - jq$ have the same length $\sqrt{a^2 + q^2}$ and opposite angles $\pm\chi$, with $\tan\chi = q/a$. So $|r_{\mathrm{TE}}| = 1$ (all power is reflected) and the phase is the difference of the angles:</p>
+<div class="eqp" id="eq-39"><span class="eqno">(A2.39)</span>$$ r_{\mathrm{TE}}=\frac{\sqrt{a^2+q^2}\;e^{+j\chi}}{\sqrt{a^2+q^2}\;e^{-j\chi}}=e^{\,j2\chi}\;\;\Rightarrow\;\;\varphi_{\mathrm{TE}}=2\chi $$</div>
+<p><b>The TE result.</b></p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ \frac{\varphi_{\mathrm{TE}}}{2}=\chi $$</div><div class="dw">from (A2.39)</div></div>
+<div class="dl"><div class="dm">$$ \tan\chi=\frac{q}{a}=\frac{\sqrt{n_1^2\sin^2\theta-n_2^2}}{n_1\cos\theta} $$</div><div class="dw">$q$ from (A2.37) and $a = n_1\cos\theta$</div></div>
+</div>
+<p>Dividing top and bottom by $n_1$:</p>
+<div class="eqp" id="eq-40"><span class="eqno">(A2.40)</span>$$ \tan\frac{\varphi_{\mathrm{TE}}}{2}=\frac{\sqrt{\sin^2\theta-n^2}}{\cos\theta} $$</div>
+<p><b>The same for TM.</b> In equation (A2.31) the $\cos\theta_t$ term carries $n_1$ instead of $n_2$. With $a' = n_2\cos\theta$ and $q' = (n_1/n_2)\,q$:</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ n_1\cos\theta_t=\frac{n_1}{n_2}\,(n_2\cos\theta_t)=-j\,\frac{n_1}{n_2}\,q=-j\,q' $$</div><div class="dw">from (A2.37)</div></div>
+<div class="dl"><div class="dm">$$ r_{\mathrm{TM}}=\frac{a'+jq'}{a'-jq'}=e^{\,j2\chi'} $$</div><div class="dw">put into (A2.31); same steps as (A2.38) and (A2.39)</div></div>
+<div class="dl"><div class="dm">$$ \tan\frac{\varphi_{\mathrm{TM}}}{2}=\frac{q'}{a'}=\frac{n_1\,q}{n_2^2\cos\theta} $$</div><div class="dw">$\tan\chi' = q'/a'$, as for TE</div></div>
+</div>
+<p>Dividing top and bottom by $n_1^2$:</p>
+<div class="eqp" id="eq-41"><span class="eqno">(A2.41)</span>$$ \tan\frac{\varphi_{\mathrm{TM}}}{2}=\frac{\sqrt{\sin^2\theta-n^2}}{n^2\cos\theta} $$</div>
+<p>The only difference from TE is the extra $1/n^2 = (n_1/n_2)^2 = 2.25$, which comes from $n_1$ and $n_2$ swapping places in the TM formula.</p>
+<p><b>Check with numbers (glass 1.5 into air at 60°).</b> $\sin^2\theta = 0.75$, $n^2 = (n_2/n_1)^2 = (1/1.5)^2 = 0.444$, so $\sqrt{\sin^2\theta - n^2} = 0.553$ and $\cos\theta = 0.5$.</p>
+<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Quantity</th><th>TE, equation (A2.40)</th><th>TM, equation (A2.41)</th></tr></thead><tbody><tr><td>$\tan(\varphi/2)$</td><td>$\sqrt{\sin^2\theta - n^2}/\cos\theta = 0.553/0.5 = 1.106$</td><td>$\sqrt{\sin^2\theta - n^2}/(n^2\cos\theta) = 0.553/(0.444\times 0.5) = 2.488$</td></tr><tr><td>$\varphi/2$</td><td>47.9°</td><td>68.1°</td></tr><tr><td>$\varphi$</td><td>95.7°</td><td>136.2°</td></tr><tr><td>$|r|$ and $R = |r|^2$</td><td>1 and 1</td><td>1 and 1</td></tr></tbody></table></div>
+<p>The TM phase is ahead of the TE phase by 136.2° − 95.7° = 40.5°. This gap is what changes polarisation; the next section derives a direct formula for it.</p>
+<p>Fig A2.10 draws the numerator and denominator of $r$ for this 60° example as arrows in the complex plane; look at the mirror symmetry and the angle between them.</p>
+<figure class="fig">
+<svg class="sch" id="sch-s2-10a" viewBox="0 0 720 410" role="img" aria-label="Two complex planes, real part horizontal and imaginary part vertical, glass of index 1.5 into air at 60 degrees, drawn to scale. Left, TE: numerator a + jq points up at plus 47.9 degrees and denominator a minus jq points down at minus 47.9 degrees; the angle between them is 2 chi = 95.7 degrees. Right, TM: numerator a prime + jq prime at plus 68.1 degrees and denominator a prime minus jq prime at minus 68.1 degrees; the angle between them is 2 chi = 136.2 degrees.">
+  <defs><marker id="arr-s2-10n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 1.2 L10 5 L0 8.8 Z" style="fill:var(--s1);stroke:none"/></marker><marker id="arr-s2-10d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 1.2 L10 5 L0 8.8 Z" style="fill:var(--s2);stroke:none"/></marker></defs>
+  <!-- drawn to scale, 120 px per unit: n1 = 1.5, n2 = 1.0, theta = 60 deg. TE: a = n1 cos(theta) = 0.750, q = sqrt(n1^2 sin^2 - n2^2) = 0.829, chi = 47.9 deg.
+       TM: a' = n2 cos(theta) = 0.500, q' = (n1/n2) q = 1.244, chi' = 68.1 deg. Phase of r = 2 chi: 95.7 deg (TE), 136.2 deg (TM), equations (8ii) to (8b). -->
+  <text x="20" y="20" class="t">Mirror-image arrows: |r| = 1 and the phase is twice the numerator’s angle</text>
+  <text x="20" y="38" class="s">Glass (1.5) into air (1) at 60°, drawn to scale; phase of r = angle from denominator to numerator</text>
+  <!-- TE panel: 2 chi = 95.7 deg -->
+  <text x="30" y="64" class="t">TE: a = n₁cosθ, q = √(n₁²sin²θ − n₂²)</text>
+  <line class="mute" x1="50" y1="240" x2="330" y2="240"/>
+  <line class="mute" x1="80" y1="78" x2="80" y2="402"/>
+  <text x="74" y="88" class="end s m">imaginary</text>
+  <text x="330" y="258" class="end s m">real</text>
+  <path style="fill:none;stroke:var(--ink);stroke-width:1.4" d="M110.2 206.6 A45 45 0 0 1 110.2 273.4"/>
+  <line style="stroke:var(--s1);stroke-width:2.5" x1="80" y1="240" x2="170.0" y2="140.5" marker-end="url(#arr-s2-10n)"/>
+  <line style="stroke:var(--s2);stroke-width:2.5" x1="80" y1="240" x2="170.0" y2="339.5" marker-end="url(#arr-s2-10d)"/>
+  <text x="180.0" y="144.5">numerator a + jq</text>
+  <text x="180.0" y="343.5">denominator a − jq</text>
+  <text x="131" y="234">2χ = 95.7°</text>
+  <!-- TM panel: 2 chi = 136.2 deg -->
+  <text x="390" y="64" class="t">TM: a′ = n₂cosθ, q′ = (n₁/n₂)q</text>
+  <line class="mute" x1="410" y1="240" x2="690" y2="240"/>
+  <line class="mute" x1="440" y1="78" x2="440" y2="402"/>
+  <text x="434" y="88" class="end s m">imaginary</text>
+  <text x="690" y="258" class="end s m">real</text>
+  <path style="fill:none;stroke:var(--ink);stroke-width:1.4" d="M456.8 198.2 A45 45 0 0 1 456.8 281.8"/>
+  <line style="stroke:var(--s1);stroke-width:2.5" x1="440" y1="240" x2="500.0" y2="90.8" marker-end="url(#arr-s2-10n)"/>
+  <line style="stroke:var(--s2);stroke-width:2.5" x1="440" y1="240" x2="500.0" y2="389.2" marker-end="url(#arr-s2-10d)"/>
+  <text x="510.0" y="94.8">numerator a′ + jq′</text>
+  <text x="510.0" y="393.2">denominator a′ − jq′</text>
+  <text x="491" y="234">2χ = 136.2°</text>
+</svg>
+<div class="key-row"><span><i class="sw line" style="border-top-color:var(--s1)"></i>numerator a + jq (angle +χ)</span><span><i class="sw line" style="border-top-color:var(--s2)"></i>denominator a − jq (angle −χ)</span><span><i class="sw line" style="border-top-color:var(--ink)"></i>angle 2χ = phase of r</span></div>
+<figcaption><b>Drawn:</b> the numerator and denominator of the amplitude reflection coefficient r as arrows in the complex plane (real part horizontal, imaginary part vertical), TE (left) and TM (right), glass of index 1.5 into air at 60°, to scale. They are mirror images, so |r| = 1 and the phase of r is the angle 2χ between them: 95.7° (TE) and 136.2° (TM). Illustrates the derivation of equations (A2.40) and (A2.41).</figcaption>
+</figure>
+<p>Both phases start at 0° at the critical angle, where $q = 0$, and approach 180° at grazing incidence, where $\cos\theta \to 0$. The TM phase rises faster because of the extra factor 2.25 [<a class="cite" href="#src-1">1</a>, <a class="cite" href="#src-2">2</a>, <a class="cite" href="#src-7">7</a>].</p>
+<p>Fig A2.11 plots the phase of $r$ over the whole angle range for this interface: from (A2.24) and (A2.31) below the critical angle, and from (A2.40) and (A2.41), derived above, past it.</p>
+<figure class="fig">
+<div id="plot-s2-09a"></div>
+<script>
+(function () {
+  /* phase of the amplitude reflection coefficient r, textbook sign convention, glass n1 = 1.5 into air n2 = 1.0, n = n2/n1 = 0.667.
+     Below the critical angle asin(n) = 41.8 deg, r from equations (3) and (5) is real: phase 180 deg where r < 0, 0 deg where r > 0
+     (r_TM changes sign at the internal Brewster angle atan(n) = 33.7 deg).
+     Above it, |r| = 1 and tan(phi_TE/2) = sqrt(sin^2 - n^2)/cos (8a), tan(phi_TM/2) = sqrt(sin^2 - n^2)/(n^2 cos) (8b).
+     Check at 60 deg: phi_TE = 95.7 deg, phi_TM = 136.2 deg (worked example in the text). */
+  var D = Math.PI / 180, n1 = 1.5, n2 = 1, n = n2 / n1;
+  function ph(a) {
+    var sn = Math.sin(a * D), c = Math.cos(a * D);
+    if (sn > n) { var w = Math.sqrt(sn * sn - n * n); return [2 * Math.atan2(w, c) / D, 2 * Math.atan2(w, n * n * c) / D]; }
+    var ct = Math.sqrt(1 - sn * sn / (n * n));
+    var te = (n1 * c - n2 * ct) / (n1 * c + n2 * ct), tm = (n2 * c - n1 * ct) / (n2 * c + n1 * ct);
+    return [te < 0 ? 180 : 0, tm < 0 ? 180 : 0];
+  }
+  var tb = Math.atan(n) / D, tc = Math.asin(n) / D;
+  var as = Course.math.linspace(0, 90, 721).concat([tb - 1e-6, tb + 1e-6], Course.math.linspace(tc + 1e-6, tc + 2, 100)).sort(function (p, q) { return p - q; });
+  function pts(k) { return as.map(function (a) { return [a, ph(a)[k]]; }); }
+  Course.plot('#plot-s2-09a', { h: 320, title: 'Past the critical angle the phase climbs smoothly, faster for transverse magnetic',
+    x: { label: 'Angle of incidence, measured from the surface normal (°)', min: 0, max: 90 }, y: { label: 'Phase of r (°)', min: 0, max: 185 },
+    series: [{ name: 'Transverse electric (wide line)', pts: pts(0), color: 1, width: 8, opacity: 0.45 },
+             { name: 'Transverse magnetic (thin line)', pts: pts(1), color: 2 }],
+    marks: [{ text: '180', at: [-0.95, 177.5], anchor: 'end' }, { band: [tc, 90] }, { text: 'Total internal reflection above ' + tc.toFixed(1) + '°', at: [68, 25], anchor: 'middle' },
+            { v: tb }, { text: 'Brewster angle ' + tb.toFixed(1) + '°', at: [tb - 0.8, 105], anchor: 'end' },
+            { v: tc, label: 'Critical angle ' + tc.toFixed(1) + '°', dy: 20 }] });
+})();
+</script>
+<figcaption><b>Plotted:</b> phase of the amplitude reflection coefficient r (°) against angle of incidence (°), glass (n₁ = 1.5) into air (n₂ = 1.0); TE wide line, TM thin line; shaded: total internal reflection. Below the critical angle r is real (phase 0° or 180°); above it |r| = 1 and the phase climbs smoothly toward 180°, faster for TM. Computed from equations (A2.24), (A2.31), (A2.40) and (A2.41).</figcaption>
+</figure>
+<p>Below the critical angle, transverse electric sits at 0° and transverse magnetic switches from 180° to 0° at 33.7°. Above it, both phases climb from 0° toward 180° at grazing. Transverse magnetic climbs faster because its formula carries an extra factor of $(n_1/n_2)^2 = 2.25$. The gap between the two curves is what changes polarisation, covered next.</p>
+</section>
+
+<section class="sec" id="how-total-internal-reflection-changes-polarizati">
+<h2>How total internal reflection changes polarisation: the TM–TE phase gap per bounce</h2>
+<p>Under total internal reflection the two polarisations never mix and both keep 100% of their power, but each bounce shifts transverse magnetic ahead of transverse electric by up to 45.2° in index-1.5 glass and 69.0° in index-1.9 glass.</p>
+<p>With $n = n_2/n_1$, shorten $s = \sin\theta$, $c = \cos\theta$ and $g = \sqrt{\sin^2\theta - n^2}$. Then (A2.40) and (A2.41) of Case 2 read $\tan(\varphi_{\mathrm{TE}}/2) = g/c$ and $\tan(\varphi_{\mathrm{TM}}/2) = g/(n^2c)$, and the gap $\Delta = \varphi_{\mathrm{TM}} - \varphi_{\mathrm{TE}}$ follows from the tangent of a difference:</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ \tan\frac{\Delta}{2}=\frac{\tan(\varphi_{\mathrm{TM}}/2)-\tan(\varphi_{\mathrm{TE}}/2)}{1+\tan(\varphi_{\mathrm{TM}}/2)\,\tan(\varphi_{\mathrm{TE}}/2)} $$</div><div class="dw">tangent of a difference, $\tan(A - B) = (\tan A - \tan B)/(1 + \tan A\tan B)$</div></div>
+<div class="dl"><div class="dm">$$ \text{top}=\frac{g}{c}\left(\frac{1}{n^2}-1\right)=\frac{g\,(1-n^2)}{n^2c} $$</div><div class="dw">insert (A2.40) and (A2.41)</div></div>
+<div class="dl"><div class="dm">$$ \text{bottom}=1+\frac{g^2}{n^2c^2}=\frac{n^2(1-s^2)+s^2-n^2}{n^2c^2}=\frac{s^2(1-n^2)}{n^2c^2} $$</div><div class="dw">$g^2 = s^2 - n^2$ and $c^2 = 1 - s^2$</div></div>
+<div class="dl"><div class="dm">$$ \tan\frac{\Delta}{2}=\frac{g\,(1-n^2)}{n^2c}\cdot\frac{n^2c^2}{s^2(1-n^2)}=\frac{c\,g}{s^2} $$</div><div class="dw">divide top by bottom: $n^2$ and $1 - n^2$ cancel</div></div>
+</div>
+<p>Written out, this is the phase gap per bounce:</p>
+<div class="eqp" id="eq-42"><span class="eqno">(A2.42)</span>$$ \tan\frac{\Delta}{2}=\frac{\cos\theta\,\sqrt{\sin^2\theta-n^2}}{\sin^2\theta},\qquad \Delta=\varphi_{\mathrm{TM}}-\varphi_{\mathrm{TE}} $$</div>
+<div class="ex" data-title="Check at 60°: glass of index 1.5 into air">
+<p>The example of Case 2: $\tan(\Delta/2) = \cos\theta\,\sqrt{\sin^2\theta - n^2}/\sin^2\theta$ (A2.42) $= 0.5\times 0.553/0.75 = 0.369$, so $\Delta = 40.5°$, the same as $136.2° - 95.7°$ from the two phases found there.</p>
+</div>
+<p>Setting the derivative of equation (A2.42) to zero gives the angle of largest gap and its value [<a class="cite" href="#src-2">2</a>]. The largest $\Delta$ is where $\tan^2(\Delta/2)$ is largest:</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ \tan^2\frac{\Delta}{2}=\frac{(1-s^2)(s^2-n^2)}{s^4}=-1+\frac{1+n^2}{s^2}-\frac{n^2}{s^4} $$</div><div class="dw">square (A2.42), with $c^2 = 1 - s^2$, and multiply out</div></div>
+<div class="dl"><div class="dm">$$ \frac{\dd}{\dd(s^2)}\tan^2\frac{\Delta}{2}=-\frac{1+n^2}{s^4}+\frac{2n^2}{s^6}=0\;\;\Rightarrow\;\;s^2=\frac{2n^2}{1+n^2} $$</div><div class="dw">derivative with respect to $s^2 = \sin^2\theta$, set to zero: (A2.43)</div></div>
+<div class="dl"><div class="dm">$$ \tan^2\frac{\Delta_{\max}}{2}=-1+\frac{(1+n^2)^2}{2n^2}-\frac{(1+n^2)^2}{4n^2}=\frac{(1-n^2)^2}{4n^2} $$</div><div class="dw">put this $s^2$ back into the first row; the square root is (A2.44)</div></div>
+</div>
+<div class="eqp" id="eq-43"><span class="eqno">(A2.43)</span>$$ \sin^2\theta_{\max}=\frac{2n^2}{1+n^2} $$</div>
+<div class="eqp" id="eq-44"><span class="eqno">(A2.44)</span>$$ \tan\frac{\Delta_{\max}}{2}=\frac{1-n^2}{2n} $$</div>
+<div class="ex" data-title="Largest gap: glass of index 1.5 and 1.9 into air">
+<p>For glass of index 1.5 ($n = 0.667$): $\theta_{\max} = \arcsin\sqrt{2n^2/(1 + n^2)}$ (A2.43) $= \arcsin\sqrt{0.889/1.444} = 51.7$° and $\Delta_{\max} = 2\arctan\big((1 - n^2)/(2n)\big)$ (A2.44) $= 2\arctan(0.556/1.333) = 45.2$°. For index 1.9 ($n = 0.526$), the same two formulas give 41.2° and 69.0°.</p>
+</div>
+<p>Fig A2.12 plots the gap (A2.42) against angle for both glasses; look at the two peaks.</p>
+<figure class="fig">
+<div id="plot-s2-11a"></div>
+<script>
+(function () {
+  /* phase gap per total internal reflection, equation (9a): tan(Delta/2) = cos(theta) sqrt(sin^2 - n^2) / sin^2, n = n2/n1, into air n2 = 1.
+     Peak from (9b) sin^2(theta_max) = 2n^2/(1+n^2) and (9c) tan(Delta_max/2) = (1-n^2)/(2n).
+     Check: index 1.5 -> 45.2 deg at 51.7 deg (critical 41.8 deg); index 1.9 -> 69.0 deg at 41.2 deg (critical 31.8 deg). */
+  var D = Math.PI / 180, M = Course.math;
+  function curve(n1) {
+    var n = 1 / n1, tc = Math.asin(n) / D;
+    var as = [tc].concat(M.linspace(tc + 1e-4, tc + 1, 60), M.linspace(tc + 1, 90, 400));
+    return as.map(function (a) { var s = Math.sin(a * D), c = Math.cos(a * D), w = Math.sqrt(Math.max(0, s * s - n * n));
+      return [a, 2 * Math.atan(c * w / (s * s)) / D]; });
+  }
+  function peak(n1) { var n = 1 / n1; return [Math.asin(Math.sqrt(2 * n * n / (1 + n * n))) / D, 2 * Math.atan((1 - n * n) / (2 * n)) / D]; }
+  var p15 = peak(1.5), p19 = peak(1.9);
+  Course.plot('#plot-s2-11a', { h: 340, title: 'Phase gap per bounce peaks at 45° (index 1.5) and 69° (index 1.9)',
+    x: { label: 'Angle of incidence inside the glass, measured from the surface normal (°)', min: 30, max: 90 }, y: { label: 'Phase gap Δ per bounce (°)', min: 0, max: 90 },
+    series: [{ name: 'Glass, index 1.5', pts: curve(1.5), color: 3 },
+             { name: 'High-index glass, index 1.9', pts: curve(1.9), color: 7 }],
+    marks: [{ h: 45, label: '45°: two bounces make a quarter wave' },
+            { pt: p15, label: p15[1].toFixed(1) + '° peak at ' + p15[0].toFixed(1) + '°', color: 3, anchor: 'end', dy: -4 },
+            { pt: p19, label: p19[1].toFixed(1) + '° peak at ' + p19[0].toFixed(1) + '°', color: 7, anchor: 'start', dy: -4 }] });
+})();
+</script>
+<figcaption><b>Plotted:</b> phase gap Δ = $\varphi_{\mathrm{TM}}$ − $\varphi_{\mathrm{TE}}$ added by one total internal reflection (°) against angle of incidence inside the glass (°), for glass of index 1.5 and 1.9 into air; the horizontal line marks 45°. Maxima: 45.2° at 51.7° (index 1.5) and 69.0° at 41.2° (index 1.9). Computed from equations (A2.42) to (A2.44).</figcaption>
+</figure>
+<p>The gap is zero at the critical angle, $\sin\theta_c = n_2/n_1$ (A2.36) (41.8° for index 1.5, 31.8° for index 1.9), and again at grazing, with its peak in between. Light that is purely transverse electric or purely transverse magnetic comes back unchanged. Light with both parts, such as linear at 45°, turns elliptical, and becomes circular once the total gap reaches 90°.</p>
+<p>In index-1.5 glass, two bounces near 51.7° give about that 90°, which is exactly how a Fresnel rhomb turns linear light into circular light. In a waveguide the gaps from every bounce add up, so the output polarisation depends on both the bounce angle and the number of bounces.</p>
+<p><b>What the polarisation looks like.</b> Light at 45° has equal TE and TM parts. After each bounce the TM part runs ahead by the phase gap, so the tip of the field traces an ellipse.</p>
+<div class="ex" data-title="Axis ratio after two bounces in index-1.5 glass">
+<p>The ratio of the short to the long axis is $\tan(\Delta_{\mathrm{total}}/2)$ while $\Delta_{\mathrm{total}} \le 90°$, and its inverse above, where $\Delta_{\mathrm{total}}$ is the total gap [<a class="cite" href="#src-4">4</a>, <a class="cite" href="#src-5">5</a>]. Two bounces in index-1.5 glass add up to 2 × 45.2° = 90.4°, just past 90°, so the axis ratio is $1/\tan(\Delta_{\mathrm{total}}/2) = 1/\tan 45.2° = 1/1.007 = 0.99$: circular light.</p>
+</div>
+<p>Fig A2.13 draws the field-tip path for 0, 1 and 2 bounces.</p>
+<figure class="fig">
+<svg class="sch" id="sch-s2-12a" viewBox="0 0 720 292" role="img" aria-label="Four small plots of the electric-field tip over one optical cycle, TE horizontal and TM vertical, equal amplitudes. Input: a straight line at 45 degrees. One bounce in index-1.5 glass at 51.7 degrees, gap 45.2 degrees: a thin ellipse along the diagonal, axis ratio 0.42. Two bounces, gap 90.4 degrees: a circle, axis ratio 0.99. One bounce in index-1.9 glass at 41.2 degrees, gap 69 degrees: a fatter ellipse, axis ratio 0.69.">
+  <!-- computed: E_TE = A cos(wt), E_TM = A cos(wt - Delta), A = 62 px. Delta_max from (9c): 45.24 deg (n = 1/1.5), 68.97 deg (n = 1/1.9).
+       Axis ratio (short/long) = tan(Delta/2) for Delta <= 90 deg, 1/tan(Delta/2) above: 0.00, 0.417, 0.992, 0.687. -->
+  <text x="20" y="20" class="t">Linear light at 45° turns elliptical bounce by bounce, and circular after two</text>
+  <text x="20" y="38" class="s">Field tip over one optical cycle: horizontal = TE, vertical = TM, TM shifted by the total phase gap</text>
+  <line class="mute thin" x1="10" y1="160" x2="170" y2="160"/>
+  <line class="mute thin" x1="90" y1="80" x2="90" y2="240"/>
+  <text x="90" y="70" class="mid t">Input: linear at 45°</text>
+  <line style="stroke:var(--s1);stroke-width:2.5" x1="28" y1="222" x2="152" y2="98"/>
+  <text x="90" y="266" class="mid m">0 bounces</text>
+  <text x="90" y="282" class="mid m">gap 0°, axis ratio 0.00</text>
+  <line class="mute thin" x1="190" y1="160" x2="350" y2="160"/>
+  <line class="mute thin" x1="270" y1="80" x2="270" y2="240"/>
+  <text x="270" y="70" class="mid t">1 bounce, glass 1.5</text>
+  <path style="fill:color-mix(in srgb, var(--s1) 12%, transparent);stroke:var(--s1);stroke-width:2.5" d="M332.0 116.3 L331.8 112.7 L331.1 109.4 L329.9 106.4 L328.3 103.9 L326.2 101.8 L323.7 100.2 L320.8 99.0 L317.5 98.3 L313.8 98.0 L309.9 98.2 L305.6 98.9 L301.0 100.0 L296.2 101.7 L291.2 103.7 L286.0 106.2 L280.8 109.1 L275.4 112.3 L270.0 116.0 L264.6 119.9 L259.2 124.2 L254.0 128.8 L248.8 133.6 L243.8 138.6 L239.0 143.7 L234.4 149.0 L230.1 154.3 L226.2 159.7 L222.5 165.1 L219.2 170.5 L216.3 175.8 L213.8 181.0 L211.7 186.0 L210.1 190.8 L208.9 195.3 L208.2 199.7 L208.0 203.7 L208.2 207.3 L208.9 210.6 L210.1 213.6 L211.7 216.1 L213.8 218.2 L216.3 219.8 L219.2 221.0 L222.5 221.7 L226.2 222.0 L230.1 221.8 L234.4 221.1 L239.0 220.0 L243.8 218.3 L248.8 216.3 L254.0 213.8 L259.2 210.9 L264.6 207.7 L270.0 204.0 L275.4 200.1 L280.8 195.8 L286.0 191.2 L291.2 186.4 L296.2 181.4 L301.0 176.3 L305.6 171.0 L309.9 165.7 L313.8 160.3 L317.5 154.9 L320.8 149.5 L323.7 144.2 L326.2 139.0 L328.3 134.0 L329.9 129.2 L331.1 124.7 L331.8 120.3 L332.0 116.3 Z"/>
+  <text x="270" y="266" class="mid m">at 51.7°</text>
+  <text x="270" y="282" class="mid m">gap 45.2°, axis ratio 0.42</text>
+  <line class="mute thin" x1="370" y1="160" x2="530" y2="160"/>
+  <line class="mute thin" x1="450" y1="80" x2="450" y2="240"/>
+  <text x="450" y="70" class="mid t">2 bounces, glass 1.5</text>
+  <path style="fill:color-mix(in srgb, var(--s1) 12%, transparent);stroke:var(--s1);stroke-width:2.5" d="M512.0 160.5 L511.8 155.1 L511.1 149.7 L509.9 144.5 L508.3 139.3 L506.2 134.3 L503.7 129.5 L500.8 124.9 L497.5 120.5 L493.8 116.5 L489.9 112.8 L485.6 109.5 L481.0 106.6 L476.2 104.0 L471.2 101.9 L466.0 100.2 L460.8 99.0 L455.4 98.3 L450.0 98.0 L444.6 98.2 L439.2 98.9 L434.0 100.0 L428.8 101.6 L423.8 103.6 L419.0 106.0 L414.4 108.9 L410.1 112.2 L406.2 115.8 L402.5 119.8 L399.2 124.0 L396.3 128.6 L393.8 133.3 L391.7 138.3 L390.1 143.5 L388.9 148.7 L388.2 154.1 L388.0 159.5 L388.2 164.9 L388.9 170.3 L390.1 175.5 L391.7 180.7 L393.8 185.7 L396.3 190.5 L399.2 195.1 L402.5 199.5 L406.2 203.5 L410.1 207.2 L414.4 210.5 L419.0 213.4 L423.8 216.0 L428.8 218.1 L434.0 219.8 L439.2 221.0 L444.6 221.7 L450.0 222.0 L455.4 221.8 L460.8 221.1 L466.0 220.0 L471.2 218.4 L476.2 216.4 L481.0 214.0 L485.6 211.1 L489.9 207.8 L493.8 204.2 L497.5 200.2 L500.8 196.0 L503.7 191.4 L506.2 186.7 L508.3 181.7 L509.9 176.5 L511.1 171.3 L511.8 165.9 L512.0 160.5 Z"/>
+  <text x="450" y="266" class="mid m">Fresnel rhomb</text>
+  <text x="450" y="282" class="mid m">gap 90.4°, axis ratio 0.99</text>
+  <line class="mute thin" x1="550" y1="160" x2="710" y2="160"/>
+  <line class="mute thin" x1="630" y1="80" x2="630" y2="240"/>
+  <text x="630" y="70" class="mid t">1 bounce, glass 1.9</text>
+  <path style="fill:color-mix(in srgb, var(--s1) 12%, transparent);stroke:var(--s1);stroke-width:2.5" d="M692.0 137.7 L691.8 132.8 L691.1 128.0 L689.9 123.5 L688.3 119.3 L686.2 115.4 L683.7 111.8 L680.8 108.6 L677.5 105.8 L673.8 103.3 L669.9 101.4 L665.6 99.8 L661.0 98.8 L656.2 98.1 L651.2 98.0 L646.0 98.3 L640.8 99.1 L635.4 100.4 L630.0 102.1 L624.6 104.3 L619.2 106.9 L614.0 109.9 L608.8 113.2 L603.8 117.0 L599.0 121.0 L594.4 125.4 L590.1 130.0 L586.2 134.8 L582.5 139.8 L579.2 145.0 L576.3 150.3 L573.8 155.7 L571.7 161.1 L570.1 166.5 L568.9 171.9 L568.2 177.1 L568.0 182.3 L568.2 187.2 L568.9 192.0 L570.1 196.5 L571.7 200.7 L573.8 204.6 L576.3 208.2 L579.2 211.4 L582.5 214.2 L586.2 216.7 L590.1 218.6 L594.4 220.2 L599.0 221.2 L603.8 221.9 L608.8 222.0 L614.0 221.7 L619.2 220.9 L624.6 219.6 L630.0 217.9 L635.4 215.7 L640.8 213.1 L646.0 210.1 L651.2 206.8 L656.2 203.0 L661.0 199.0 L665.6 194.6 L669.9 190.0 L673.8 185.2 L677.5 180.2 L680.8 175.0 L683.7 169.7 L686.2 164.3 L688.3 158.9 L689.9 153.5 L691.1 148.1 L691.8 142.9 L692.0 137.7 Z"/>
+  <text x="630" y="266" class="mid m">at 41.2°</text>
+  <text x="630" y="282" class="mid m">gap 69°, axis ratio 0.69</text>
+</svg>
+<div class="key-row"><span><i class="sw line" style="border-top-color:var(--s1)"></i>path of the electric-field tip, equal TE and TM amplitudes</span><span><i class="sw line" style="border-top-color:var(--ink-3)"></i>axes: TE horizontal, TM vertical</span></div>
+<figcaption><b>Drawn:</b> four panels of the polarisation ellipse traced by the electric field over one optical cycle (TE component horizontal, TM vertical), after 0, 1 and 2 total internal reflections at the 45.2° maximum phase gap of Fig A2.12, starting from equal TE and TM amplitudes: linear, then elliptical, then circular. The fourth panel is one reflection in index-1.9 glass at 41.2° (gap 69°).</figcaption>
+</figure>
+</section>
+
+<section class="sec" id="summary">
+<h2>Summary: reflected power and phase in each situation</h2>
+<p>The table collects, for each situation in this chapter, the reflected power and the reflection phase for TE and TM light, with the equations that give them; phases are read with the sign convention of (A2.24) and (A2.31) described in the setup.</p>
+<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Situation</th><th>Equation</th><th>Transverse electric</th><th>Transverse magnetic</th></tr></thead><tbody><tr><td>Normal incidence, low to high index</td><td>(A2.35), (A2.24), (A2.31)</td><td>4.0% reflected, 180° flip</td><td>Same physically; formula reads 0°</td></tr><tr><td>Low to high index, oblique</td><td>(A2.24), (A2.31), (A2.36)</td><td>Always 180°; reflection grows to 100% at grazing</td><td>0° below Brewster (56.3°), 180° above; zero reflection at Brewster</td></tr><tr><td>Normal incidence, high to low index</td><td>(A2.35), (A2.24), (A2.31)</td><td>4.0% reflected, no flip</td><td>Same physically; formula reads 180°</td></tr><tr><td>High to low index, below critical angle</td><td>(A2.24), (A2.31), (A2.36)</td><td>0°</td><td>180° below Brewster (33.7°), 0° above</td></tr><tr><td>High to low index, above critical angle (41.8°)</td><td>(A2.40), (A2.41), (A2.44)</td><td>100% reflected, phase rises 0° to 180°</td><td>100% reflected, rises faster; gap up to 45.2° per bounce</td></tr><tr><td>Polarisation after reflection</td><td>(A2.42)</td><td>Stays transverse electric</td><td>Stays transverse magnetic; mixed light turns elliptical under total internal reflection</td></tr></tbody></table></div>
+
+<div class="industry" data-title="connectors fight the Fresnel reflection">
+<p><span class="co">IEC</span><span class="co">IEEE 802.3</span><span class="co">Belden</span> A gap between fibre glass ($n \approx 1.45$) and air reflects 3.4 % ($-14.7$ dB) at each surface, so fibre connectors remove the gap (physical contact) or tilt it. An IEEE P802.3bm presentation (2013) lists the IEC return-loss grades for single-mode connectors, from ≥ 35 dB (grade 3) to ≥ 60 dB mated (grade 1). Belden quotes the industry guidance as ≥ 50 dB for ultra-physical-contact (UPC) and ≥ 60 dB for angled (APC) connectors.</p>
+<p><b>The challenge:</b> an angled polish works because the reflected ray leaves at twice the tilt and falls outside what the fibre core can guide. Dust or a small gap brings back a Fresnel surface, and the reflection returns (<a data-ch-link="C3"></a>). <span class="asof">as of 2013 (IEC grades)</span></p>
+</div>
+<div class="industry" data-title="total internal reflection turns light onto the chip">
+<p><span class="co">Corning</span> Fibre arrays and optical interposers for silicon photonics and co-packaged optics often turn light through 90° with a 45° mirror. A glass-molded interposer reported at SPIE Photonics West 2022 (Proc. SPIE 12007, 120070M) makes this turn by total internal reflection, for 800G modules and co-packaged optics. Corning sells fibre array units for such assemblies.</p>
+<p><b>The challenge:</b> a 45° face in glass ($n \approx 1.5$) is just beyond the 41.8° critical angle, so it reflects all the light only while air stays behind it. Adhesive with an index near 1.5 removes the step and the light goes straight through, so the face must stay air-backed or be metallised (<a data-ch-link="B7"></a>). <span class="asof">as of 2022</span></p>
+</div>
+</section>
+
+
+<section class="sec check" id="check">
+<h2>Check yourself</h2>
+
+<details><summary>What fraction of the power reflects at a cleaved silicon facet ($n = 3.47$) into air at normal incidence?</summary><p>$R_{\mathrm{normal}} = \big((n_1 - n_2)/(n_1 + n_2)\big)^2$ (A2.35) $= (2.47/4.47)^2 = 0.553^2 = 0.305$: about 31%, the same in both directions and for both polarisations. Compare 4.0% for glass of index 1.5.</p></details>
+
+<details><summary>For the same facet, light leaving the silicon has a field transmission coefficient above one. Is energy conserved?</summary><p>$t = 2n_1/(n_1 + n_2)$ (A2.32), at normal incidence, $= 2 \times 3.47/4.47 = 1.55$. The power ratio carries the index ratio: $T = (n_2\cos\theta_t/n_1\cos\theta)\,|t|^2$ (A2.14) $= (1/3.47) \times 1.55^2 = 0.695$. With $R = 0.305$ from (A2.35), $R + T = 1$, as (A2.33) requires. The field is larger in air, but each unit of field carries $n$ times less power there.</p></details>
+
+<details><summary>Light inside a silicon core ($n_1 = 3.47$) meets the silicon dioxide cladding ($n_2 = 1.444$). Find the critical angle and the Brewster angle.</summary><p>$\sin\theta_c = n_2/n_1$ (A2.36) $= 1.444/3.47 = 0.416$, so $\theta_c = 24.6°$. $\tan\theta_B = n_2/n_1$ (A2.36) $= 0.416$, so $\theta_B = 22.6°$. Every ray steeper than 24.6° from the normal, which includes the zig-zag rays of a guided mode, is totally reflected.</p></details>
+
+<details><summary>Why is there a Brewster angle for TM light but none for TE light?</summary><p>TE reflection vanishes only if the numerator of $r_{\mathrm{TE}}$ (A2.24) is zero, $n_1\cos\theta = n_2\cos\theta_t$. Squaring and using Snell's law $n_1\sin\theta = n_2\sin\theta_t$ (A2.16) gives $n_1^2 - n_1^2\sin^2\theta = n_2^2 - n_1^2\sin^2\theta$, so $n_1 = n_2$: no interface at all. In $r_{\mathrm{TM}}$ (A2.31) the indices and cosines are crossed, $n_2\cos\theta = n_1\cos\theta_t$, which has the solution $\tan\theta_B = n_2/n_1$ (A2.36).</p></details>
+
+<details><summary>Under total internal reflection from silicon into oxide at 45°, how far does the field reach into the oxide at 1550 nm?</summary><p>$1/\gamma = \lambda/\big(2\pi\sqrt{n_1^2\sin^2\theta - n_2^2}\big)$ (A2.15) $= 1.55\un{\mu m}/\big(2\pi\sqrt{12.04 \times 0.5 - 2.085}\big) = 1.55\un{\mu m}/(2\pi \times 1.984) = 0.124\un{\mu m}$. The field falls to $1/e$ within about 124 nm, 5.6 times shorter than the 0.70 µm for glass into air worked under (A2.15), because silicon's high index makes $\gamma$ large.</p></details>
+
+<details><summary>Glass of index 1.5 into air at 50°: what are the TE and TM reflection phases, and the gap between them?</summary><p>TE: $\tan(\varphi_{\mathrm{TE}}/2) = \sqrt{\sin^2\theta - n^2}/\cos\theta$ (A2.40). TM: $\tan(\varphi_{\mathrm{TM}}/2) = \sqrt{\sin^2\theta - n^2}/(n^2\cos\theta)$ (A2.41), with $n = n_2/n_1$. Numbers: $n = 1/1.5 = 0.667$, $\sqrt{\sin^2 50° - n^2} = \sqrt{0.587 - 0.444} = 0.377$, $\cos 50° = 0.643$. TE: $0.377/0.643 = 0.587$, so $\varphi_{\mathrm{TE}} = 60.8°$. TM: $0.377/(0.444 \times 0.643) = 1.321$, so $\varphi_{\mathrm{TM}} = 105.7°$. The gap is $105.7° - 60.8° = 44.9°$; directly, $\tan(\Delta/2) = \cos\theta\sqrt{\sin^2\theta - n^2}/\sin^2\theta$ (A2.42) $= 0.643 \times 0.377/0.587 = 0.413$ gives the same 44.9°, just below the 45.2° maximum at 51.7°.</p></details>
+
+<details><summary>Linear light at 45° (equal TE and TM parts) makes one total internal reflection in index-1.5 glass at the angle of largest gap. What is the axis ratio of the output ellipse?</summary><p>The largest gap is $\tan(\Delta_{\max}/2) = (1 - n^2)/(2n)$ (A2.44) $= 0.556/1.333 = 0.417$ ($\Delta_{\max} = 45.2°$, at $\sin^2\theta_{\max} = 2n^2/(1 + n^2)$ (A2.43), $\theta_{\max} = 51.7°$). The axis ratio is $\tan(\Delta_{\mathrm{total}}/2) = 0.417$: elliptical. A second bounce makes $\Delta_{\mathrm{total}} = 90.4°$ and the ratio 0.99, circular light, the Fresnel rhomb.</p></details>
+</section>
+
+<section class="sec sources" id="sources">
+<h2>Sources</h2>
+<p>The curves and numbers in this chapter were computed here from the standard Fresnel equations. Sources 1 to 5 are standard textbooks cited from memory, not opened while writing, so confirm edition, chapter and page before relying on them; sources 6 to 8 were read in the books.</p>
+
+<p><b>Related chapters.</b> Looking ahead: the same Fresnel transmission returns later as $T_{F}$ in <a data-ch-link="B5"></a> (equations (B5.20) and (B5.21)), and the multiple-reflection sum behind the air-gap ripple there is the same series as the ring's through-port derivation in <a data-ch-link="B4"></a>.</p>
+<ol class="srclist"><li id="src-1">E. Hecht, <i>Optics</i>, 5th edition, Pearson, 2017. Fresnel equations for TE and TM light, the Brewster angle, total internal reflection and its phase shifts, and the Fresnel rhomb. Used for the setup section, both cases, and the polarisation section.</li><li id="src-2">M. Born and E. Wolf, <i>Principles of Optics</i>, 7th edition, Cambridge University Press, 1999. Rigorous derivation of the Fresnel formulas from the boundary conditions, and the phase change on total reflection, including the phase-gap formula and its maximum. Used for the total internal reflection phase and the phase-gap equations.</li><li id="src-3">J. D. Jackson, <i>Classical Electrodynamics</i>, 3rd edition, Wiley, 1999. Reflection and refraction at a plane interface, the evanescent field under total internal reflection. Background for the boundary conditions.</li><li id="src-4">R. M. A. Azzam and N. M. Bashara, <i>Ellipsometry and Polarized Light</i>, North-Holland, 1977. Sign conventions for the reflected TM field, the source of the 0° versus 180° bookkeeping difference at normal incidence, and the polarisation ellipse.</li><li id="src-5">B. E. A. Saleh and M. C. Teich, <i>Fundamentals of Photonics</i>, 3rd edition, Wiley, 2019. Reflection, polarisation states and ellipse parameters, including the axis ratio tan(Δ/2) for equal TE and TM parts.</li><li id="src-6"><a data-book="pozar">D. M. Pozar, <i>Microwave Engineering</i>, 4th edition, Wiley, 2012</a>, §1.8 “Oblique incidence at a dielectric interface”, pp. 35–40: phase matching gives Snell's laws, Eqs. (1.135)–(1.136), as in (A2.6) to (A2.8); the TE magnetic fields, Eqs. (1.139b)–(1.141b), with the same $-\cos\theta\,\hat x$, $+\cos\theta\,\hat x$ signs as (A2.18) to (A2.20); the reflection coefficients, Eqs. (1.137a) and (1.143a), written with impedances $\eta = Z_0/n$; no Brewster angle for TE (the question above); the critical angle, Eq. (1.145); the evanescent decay $\alpha = \sqrt{k_1^2\sin^2\theta_i - k_2^2}$, Eq. (1.149), as in (A2.15); $|\Gamma| = 1$ and no real power flow normal to the surface, Eqs. (1.150)–(1.151). Pozar draws the reflected TM field with the opposite arrow, so his parallel-polarisation $\Gamma$ is the negative of $r_{\mathrm{TM}}$ (A2.31): the convention warning in the setup. Checked against the book.</li><li id="src-7"><a data-book="coldren">L. A. Coldren, S. W. Corzine and M. L. Mašanović, <i>Diode Lasers and Photonic Integrated Circuits</i>, 2nd edition, Wiley, 2012</a>, §7.2, pp. 396–400: TE and TM reflection coefficients, Eqs. (7.4)–(7.5); beyond the critical angle $r = (k_{ix} + j\gamma)/(k_{ix} - j\gamma)$, $|r| = 1$, Eqs. (7.7)–(7.9), as in (A2.37) to (A2.39); TE phase $\varphi = 2\tan^{-1}(\gamma/k_{ix})$, Eq. (7.11), equivalent to (A2.40), and for TM the factor $\varepsilon_1/\varepsilon_2 = (n_1/n_2)^2$ on $\gamma$, as in (A2.41); phase rising from 0° at the critical angle toward 180°, Fig. 7.3. Checked against the book.</li><li id="src-8"><a data-book="agrawal">G. P. Agrawal, <i>Fiber-Optic Communication Systems</i>, 5th edition, Wiley, 2021</a>, §2.1.1: the critical angle $\sin\phi_c = n_2/n_1$, Eq. (2.1.2), as in (A2.36), and total internal reflection as the guiding mechanism of a fibre; §3.5: normal-incidence Fresnel transmissivity $T_f(0) = 4n/(n + 1)^2$, which is $1 - R_{\mathrm{normal}}$ of (A2.35) with $n_1 = 1$. Checked against the book.</li></ol>
+</section>
+
+</main>
+</body>
+</html>

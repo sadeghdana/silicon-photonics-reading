@@ -1,0 +1,1290 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>J2 · Causality, passivity and macromodels</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/chapters.js"></script>
+<script src="../assets/plot.js"></script>
+<script src="../assets/course.js"></script>
+<script>
+/* Labels on the demo plots: each value is written where it belongs on the curve. LabelSpot tries the candidate
+   positions of a label in order and keeps the first that stays inside the plot box and clear of every curve and of the
+   labels already placed (same geometry as plot.js: margins 64 / 18 / 12 / 46, mark text 12.5 px); if none is clear,
+   the one that touches least. */
+window.LabelSpot = window.LabelSpot || function (P, curves) {
+  var W = P.w || 640, Ht = P.h || 340, l = 64, t = 12, pw = W - l - 18, ph = Ht - t - 46, taken = [], segs = [];
+  function f(v, r, lg) { return lg ? (Math.log10(v) - Math.log10(r[0])) / (Math.log10(r[1]) - Math.log10(r[0])) : (v - r[0]) / (r[1] - r[0]); }
+  function X(v) { return l + pw * f(v, P.x, P.logx); }
+  function Y(v) { return t + ph * (1 - f(v, P.y, P.logy)); }
+  function iY(py) { var u = 1 - (py - t) / ph; return P.logy ? Math.pow(10, Math.log10(P.y[0]) + u * (Math.log10(P.y[1]) - Math.log10(P.y[0]))) : P.y[0] + u * (P.y[1] - P.y[0]); }
+  function wid(s) { var n = 0; s.replace(/[_^{}]/g, '').split('').forEach(function (c) { n += /[ .,:;'|!il()\/]/.test(c) ? 3.8 : /[A-Z%ΓΩΔ=≈−+–×→≥≤µ]/.test(c) ? 8.4 : /[₀-₉⁰-⁹]/.test(c) ? 4.6 : 6.5; }); return n + 4; }
+  curves.forEach(function (pts) {
+    var prev = null;
+    pts.forEach(function (p) {
+      var q = p && isFinite(p[0]) && isFinite(p[1]) && (!P.logx || p[0] > 0) && (!P.logy || p[1] > 0) ? [X(p[0]), Y(p[1])] : null;
+      if (q && prev) segs.push([prev, q]); prev = q;
+    });
+  });
+  function cost(b) {      // 0 = clear; otherwise how badly the box is hit
+    var n = 0;
+    if (b.l < l + 2 || b.r > l + pw - 2 || b.t < t + 1 || b.b > t + ph - 1) n += 1000;
+    taken.forEach(function (o) { if (b.l < o.r + 3 && b.r > o.l - 3 && b.t < o.b + 2 && b.b > o.t - 2) n += 500; });
+    segs.forEach(function (s) {
+      var a = s[0], c = s[1];
+      if (Math.max(a[0], c[0]) < b.l - 2 || Math.min(a[0], c[0]) > b.r + 2 || Math.max(a[1], c[1]) < b.t - 2 || Math.min(a[1], c[1]) > b.b + 2) return;
+      var k = Math.max(1, Math.ceil(Math.hypot(c[0] - a[0], c[1] - a[1]) / 2));
+      for (var j = 0; j <= k; j++) { var x = a[0] + (c[0] - a[0]) * j / k, y = a[1] + (c[1] - a[1]) * j / k; if (x > b.l - 2 && x < b.r + 2 && y > b.t - 2 && y < b.b + 2) n++; }
+    });
+    return n;
+  }
+  function best(list) {   // list of [box, mark]: the first clear one, else the least hit
+    var bi = 0, bc = Infinity;
+    for (var i = 0; i < list.length; i++) { var c = cost(list[i][0]); if (c === 0) { bi = i; bc = 0; break; } if (c < bc) { bc = c; bi = i; } }
+    taken.push(list[bi][0]); list[bi][1].ok = bc === 0; return list[bi][1];
+  }
+  return {
+    X: X, Y: Y,
+    // a point with its label; cands: [anchor, dx, dy] (px, as plot.js), or [anchor, dx, dy, [x, y]] to move the point too
+    pt: function (at, label, color, cands) {
+      cands = cands || [['start', 0, 0], ['end', 0, 0], ['start', 0, 24], ['end', 0, 24], ['start', 0, -12], ['end', 0, -12]];
+      var w = wid(label);
+      return best(cands.map(function (c) {
+        var p = c[3] || at, ax = X(p[0]), ay = Y(p[1]), rt = c[0] === 'start', x0 = ax + (rt ? 8 : -8) + c[1], yb = ay - 7 + c[2];
+        return [{ l: rt ? x0 : x0 - w, r: rt ? x0 + w : x0, t: yb - 11, b: yb + 3 }, { pt: p, label: label, color: color, anchor: c[0], dx: c[1], dy: c[2] }];
+      }));
+    },
+    // a free-standing text; cands: [x, y, anchor] in data units, or [x, y, anchor, dyPx] to shift by pixels
+    text: function (label, cands, color, bold) {
+      var w = wid(label) * (bold ? 1.06 : 1);
+      return best(cands.map(function (c) {
+        var an = c[2] || 'start', x = X(c[0]), y = Y(c[1]) + (c[3] || 0), lb = an === 'start' ? x : an === 'end' ? x - w : x - w / 2;
+        return [{ l: lb, r: lb + w, t: y - 11, b: y + 3 }, { text: label, at: [c[0], iY(y)], anchor: an, color: color, bold: bold }];
+      }));
+    },
+    take: function (b) { taken.push(b); },
+    // is a text of this label at [x, y] (data units, anchor) clear of curves and placed labels?
+    clear: function (label, x, y, an, bold) { var w = wid(label) * (bold ? 1.06 : 1), px = X(x), py = Y(y), lb = an === 'end' ? px - w : an === 'middle' ? px - w / 2 : px; return cost({ l: lb, r: lb + w, t: py - 11, b: py + 3 }) === 0; },
+    iY: iY
+  };
+};
+</script>
+</head>
+<body data-chapter="J2">
+<main>
+<script>
+/* Numerical kernels used by the demos of this chapter (dielectric models, Kramers–Kronig quadrature,
+   FFT, 2×2 singular values, least squares, vector fitting). Complex numbers are [re, im]. */
+/* Numerical kernels for chapter J2. Pure functions, no DOM. Complex numbers are [re, im]. */
+var I2 = (function () {
+  var PI = Math.PI, C0 = 299792458;
+
+  /* ---------- dielectric models: return [eps', eps''] with eps = eps' - j eps'' ---------- */
+  function dsParams(Dk, Df, fref, f1, f2) {
+    var k = (2 / PI) * Dk * Df;
+    return { k: k, einf: Dk - k * Math.log(f2 / fref), de: k * Math.log(f2 / f1), f1: f1, f2: f2 };
+  }
+  function epsDS(f, P) {            /* Djordjevic-Sarkar: einf + k ln((w2 + jw)/(w1 + jw)) */
+    var re = 0.5 * Math.log((P.f2 * P.f2 + f * f) / (P.f1 * P.f1 + f * f));
+    var im = Math.atan2(f, P.f2) - Math.atan2(f, P.f1);
+    return [P.einf + P.k * re, -P.k * im];
+  }
+  function epsDebye(f, P) {         /* einf + de / (1 + j f/fr) */
+    var x = f / P.fr, d = 1 + x * x;
+    return [P.einf + P.de / d, P.de * x / d];
+  }
+  function epsLorentz(f, P) {       /* einf + de f0^2 / (f0^2 - f^2 + j f g) */
+    var a = P.f0 * P.f0 - f * f, b = f * P.g, d = a * a + b * b, n = P.de * P.f0 * P.f0;
+    return [P.einf + n * a / d, n * b / d];
+  }
+
+  /* ---------- Kramers-Kronig, once subtracted at fref ----------
+     eps'(f) - eps'(fref) = (2/pi) PV int_0^inf  w' eps''(w') [ 1/(w'^2 - w^2) - 1/(w'^2 - wref^2) ] dw'
+     Log grid, nodes at half-steps so that neither f nor fref ever sits on a node; the pole is removed
+     analytically:  PV int_a^b w'/(w'^2 - w^2) dw' = (1/2) ln|(b^2 - w^2)/(a^2 - w^2)|.                    */
+  function kkGrid(lo, hi, ppd) {
+    var n = Math.round((hi - lo) * ppd), g = [];
+    for (var i = 0; i < n; i++) g.push(Math.pow(10, lo + (i + 0.5) / ppd));
+    return g;
+  }
+  function kkOne(grid, g2, f, gf) {  /* PV int w' g(w')/(w'^2 - w^2) dw' over the grid span (in Hz; ratios only) */
+    var n = grid.length, du = Math.log(grid[1] / grid[0]), s = 0;
+    for (var i = 0; i < n; i++) {
+      var x = grid[i], w = (i === 0 || i === n - 1) ? 0.5 : 1;
+      s += w * x * x * (g2[i] - gf) / (x * x - f * f);
+    }
+    var a = grid[0], b = grid[n - 1];
+    return s * du + gf * 0.5 * Math.log(Math.abs((b * b - f * f) / (a * a - f * f)));
+  }
+  function kkReal(eps2, fs, fref, grid) {   /* eps2(f) -> eps''; returns eps'(f) - eps'(fref) for each f in fs */
+    var g2 = grid.map(eps2), ref = kkOne(grid, g2, fref, eps2(fref));
+    return fs.map(function (f) { return (2 / PI) * (kkOne(grid, g2, f, eps2(f)) - ref); });
+  }
+
+  /* ---------- FFT (radix 2, in place). inverse = true gives the unscaled inverse ---------- */
+  function fft(re, im, inverse) {
+    var n = re.length, i, j = 0, k, t;
+    for (i = 1; i < n; i++) {
+      var bit = n >> 1;
+      for (; j & bit; bit >>= 1) j ^= bit;
+      j ^= bit;
+      if (i < j) { t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; }
+    }
+    for (var len = 2; len <= n; len <<= 1) {
+      var ang = (inverse ? 2 : -2) * PI / len, wr = Math.cos(ang), wi = Math.sin(ang), half = len >> 1;
+      for (i = 0; i < n; i += len) {
+        var cr = 1, ci = 0;
+        for (k = 0; k < half; k++) {
+          var a = i + k, b = a + half;
+          var xr = re[b] * cr - im[b] * ci, xi = re[b] * ci + im[b] * cr;
+          re[b] = re[a] - xr; im[b] = im[a] - xi; re[a] += xr; im[a] += xi;
+          t = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = t;
+        }
+      }
+    }
+  }
+  /* real impulse response from a one-sided spectrum Hf[k] = [re, im], k = 0..n (n = N/2). Returns Float64Array(N), scaled by 1/N. */
+  function irfft(Hre, Him, N) {
+    var re = new Float64Array(N), im = new Float64Array(N), n = N / 2, k;
+    re[0] = Hre[0];
+    for (k = 1; k < n; k++) { re[k] = Hre[k]; im[k] = Him[k]; re[N - k] = Hre[k]; im[N - k] = -Him[k]; }
+    re[n] = Hre[n];
+    fft(re, im, true);
+    for (k = 0; k < N; k++) re[k] /= N;
+    return re;
+  }
+  /* matched line, TEM, dielectric only: H = exp(-j w sqrt(eps_r) L / c0) */
+  function lineH(f, e, L) {
+    var r = Math.hypot(e[0], e[1]), th = Math.atan2(-e[1], e[0]) / 2, s = Math.sqrt(r);
+    var nr = s * Math.cos(th), ni = s * Math.sin(th);          /* sqrt(eps) = nr + j ni, ni < 0 for loss */
+    var w = 2 * PI * f, ph = -w * nr * L / C0, at = Math.exp(w * ni * L / C0);
+    return [at * Math.cos(ph), at * Math.sin(ph)];
+  }
+
+  /* ---------- 2 x 2 singular values. S = [[s11, s12], [s21, s22]], entries complex ---------- */
+  function svd2(s11, s12, s21, s22) {
+    var T = s11[0] * s11[0] + s11[1] * s11[1] + s12[0] * s12[0] + s12[1] * s12[1] + s21[0] * s21[0] + s21[1] * s21[1] + s22[0] * s22[0] + s22[1] * s22[1];
+    var dr = s11[0] * s22[0] - s11[1] * s22[1] - (s12[0] * s21[0] - s12[1] * s21[1]);
+    var di = s11[0] * s22[1] + s11[1] * s22[0] - (s12[0] * s21[1] + s12[1] * s21[0]);
+    var D2 = dr * dr + di * di, q = Math.sqrt(Math.max(0, T * T - 4 * D2));
+    return [Math.sqrt((T + q) / 2), Math.sqrt(Math.max(0, (T - q) / 2))];
+  }
+
+  /* ---------- least squares by Householder QR; A is an array of rows (modified in place) ---------- */
+  function lstsq(A, b) {
+    var m = A.length, n = A[0].length, i, j, k, sc = [];
+    for (j = 0; j < n; j++) {                                   /* column scaling */
+      var nn = 0; for (i = 0; i < m; i++) nn += A[i][j] * A[i][j];
+      nn = Math.sqrt(nn) || 1; sc.push(nn); for (i = 0; i < m; i++) A[i][j] /= nn;
+    }
+    for (k = 0; k < n; k++) {
+      var nrm = 0; for (i = k; i < m; i++) nrm += A[i][k] * A[i][k];
+      nrm = Math.sqrt(nrm); if (nrm === 0) continue;
+      var alpha = A[k][k] > 0 ? -nrm : nrm, v0 = A[k][k] - alpha, vv = v0 * v0;
+      for (i = k + 1; i < m; i++) vv += A[i][k] * A[i][k];
+      if (vv === 0) continue;
+      for (j = k + 1; j < n; j++) {
+        var dot = v0 * A[k][j]; for (i = k + 1; i < m; i++) dot += A[i][k] * A[i][j];
+        var f = 2 * dot / vv; A[k][j] -= f * v0; for (i = k + 1; i < m; i++) A[i][j] -= f * A[i][k];
+      }
+      var db = v0 * b[k]; for (i = k + 1; i < m; i++) db += A[i][k] * b[i];
+      var fb = 2 * db / vv; b[k] -= fb * v0; for (i = k + 1; i < m; i++) b[i] -= fb * A[i][k];
+      A[k][k] = alpha;
+    }
+    var x = new Array(n), dmax = 0;
+    for (k = 0; k < n; k++) dmax = Math.max(dmax, Math.abs(A[k][k]));
+    for (k = n - 1; k >= 0; k--) {
+      var s = b[k]; for (j = k + 1; j < n; j++) s -= A[k][j] * x[j];
+      x[k] = Math.abs(A[k][k]) > 1e-13 * dmax ? s / A[k][k] : 0;
+    }
+    for (j = 0; j < n; j++) x[j] /= sc[j];
+    return x;
+  }
+
+  /* ---------- vector fitting (Gustavsen & Semlyen 1999), scalar response ----------
+     poles: list of [re, im] with im >= 0; im > 0 stands for the conjugate pair.
+     basis for a real pole: 1/(s-a); for a pair: phiA = 1/(s-a) + 1/(s-a*), phiB = j/(s-a) - j/(s-a*).  */
+  function basis(w, poles) {       /* s = j w; returns list of complex basis values */
+    var out = [];
+    for (var m = 0; m < poles.length; m++) {
+      var a = poles[m], dr = -a[0], d1 = w - a[1], n1 = dr * dr + d1 * d1, p1 = [dr / n1, -d1 / n1];
+      if (a[1] === 0) { out.push(p1); continue; }
+      var d2 = w + a[1], n2 = dr * dr + d2 * d2, p2 = [dr / n2, -d2 / n2];
+      out.push([p1[0] + p2[0], p1[1] + p2[1]]);
+      out.push([-(p1[1] - p2[1]), p1[0] - p2[0]]);
+    }
+    return out;
+  }
+  function order(poles) { var n = 0; poles.forEach(function (a) { n += a[1] === 0 ? 1 : 2; }); return n; }
+  function evalSigma(z, poles, ct) {      /* sigma(z) and P/P' pieces at complex z for the Aberth iteration */
+    var sr = 1, si = 0, dr = 0, di = 0, lr = 0, li = 0, j = 0;
+    function term(ar, ai, cr, ci) {
+      var xr = z[0] - ar, xi = z[1] - ai, n = xr * xr + xi * xi, ir = xr / n, ii = -xi / n;     /* 1/(z-a) */
+      var tr = cr * ir - ci * ii, ti = cr * ii + ci * ir;                                    /* c/(z-a) */
+      sr += tr; si += ti;
+      dr -= tr * ir - ti * ii; di -= tr * ii + ti * ir;                                      /* -c/(z-a)^2 */
+      lr += ir; li += ii;
+    }
+    for (var m = 0; m < poles.length; m++) {
+      var a = poles[m];
+      if (a[1] === 0) { term(a[0], 0, ct[j], 0); j += 1; }
+      else { term(a[0], a[1], ct[j], ct[j + 1]); term(a[0], -a[1], ct[j], -ct[j + 1]); j += 2; }   /* c = cr + j ci on a, conj on a* */
+    }
+    return { s: [sr, si], ds: [dr, di], l: [lr, li] };
+  }
+  function cdiv(a, b) { var d = b[0] * b[0] + b[1] * b[1]; return [(a[0] * b[0] + a[1] * b[1]) / d, (a[1] * b[0] - a[0] * b[1]) / d]; }
+  /* zeros of sigma(s) = 1 + sum ct/(s - a): the eigenvalues of A - b ct^T, found by Aberth-Ehrlich on sigma * prod(s - a) */
+  function sigmaZeros(poles, ct) {
+    var z = [], N, i, it, scale = 0;
+    poles.forEach(function (a) { scale = Math.max(scale, Math.hypot(a[0], a[1])); });
+    poles.forEach(function (a, m) {
+      var e = scale * 1e-3 * (1 + m);
+      if (a[1] === 0) z.push([a[0] * 1.07 - e, e * 0.37]);
+      else { z.push([a[0] * 1.07 - e, a[1] * 1.03 + e]); z.push([a[0] * 0.93 - e, -a[1] * 0.97 - e * 0.7]); }
+    });
+    N = z.length;
+    for (it = 0; it < 400; it++) {
+      var maxStep = 0;
+      for (i = 0; i < N; i++) {
+        var E = evalSigma(z[i], poles, ct);
+        var q = cdiv(E.ds, E.s), den = [q[0] + E.l[0], q[1] + E.l[1]];          /* P'/P */
+        var nw = cdiv([1, 0], den), ar = 0, ai = 0;
+        for (var k = 0; k < N; k++) if (k !== i) { var r = cdiv([1, 0], [z[i][0] - z[k][0], z[i][1] - z[k][1]]); ar += r[0]; ai += r[1]; }
+        var dd = [1 - (nw[0] * ar - nw[1] * ai), -(nw[0] * ai + nw[1] * ar)], st = cdiv(nw, dd);
+        if (!isFinite(st[0]) || !isFinite(st[1])) continue;
+        z[i] = [z[i][0] - st[0], z[i][1] - st[1]];
+        maxStep = Math.max(maxStep, Math.hypot(st[0], st[1]) / (Math.hypot(z[i][0], z[i][1]) + 1e-300));
+      }
+      if (maxStep < 1e-14) break;
+    }
+    /* pair up: one representative (im >= 0) per conjugate pair, real poles with im = 0 */
+    var used = [], out = [];
+    for (i = 0; i < N; i++) used.push(false);
+    var idx = z.map(function (_, q2) { return q2; }).sort(function (p, q2) { return Math.abs(z[q2][1]) - Math.abs(z[p][1]); });
+    idx.forEach(function (p) {
+      if (used[p]) return; used[p] = true;
+      var best = -1, bd = Infinity;
+      for (var k = 0; k < N; k++) if (!used[k]) { var d = Math.hypot(z[k][0] - z[p][0], z[k][1] + z[p][1]); if (d < bd) { bd = d; best = k; } }
+      var mag = Math.hypot(z[p][0], z[p][1]);
+      if (best >= 0 && Math.abs(z[p][1]) > 1e-9 * mag && bd < 1e-6 * mag + 1e-9 * scale) { used[best] = true; out.push([(z[p][0] + z[best][0]) / 2, (Math.abs(z[p][1]) + Math.abs(z[best][1])) / 2]); }
+      else out.push([z[p][0], 0]);
+    });
+    /* an unpaired complex root can only come from two nearly real roots: keep the model order */
+    return out;
+  }
+  function vfResidues(ws, H, poles) {     /* returns { c: real coefficient list, d } */
+    var A = [], b = [], k, n = order(poles);
+    for (k = 0; k < ws.length; k++) {
+      var ph = basis(ws[k], poles), r1 = [], r2 = [];
+      for (var j = 0; j < n; j++) { r1.push(ph[j][0]); r2.push(ph[j][1]); }
+      r1.push(1); r2.push(0); A.push(r1); A.push(r2); b.push(H[k][0]); b.push(H[k][1]);
+    }
+    var x = lstsq(A, b);
+    return { c: x.slice(0, n), d: x[n] };
+  }
+  function vfEval(w, poles, fit) {
+    var ph = basis(w, poles), re = fit.d, im = 0;
+    for (var j = 0; j < ph.length; j++) { re += fit.c[j] * ph[j][0]; im += fit.c[j] * ph[j][1]; }
+    return [re, im];
+  }
+  function vfRelocate(ws, H, poles) {     /* one pole-relocation step; returns { poles, flipped } */
+    var A = [], b = [], k, j, n = order(poles);
+    for (k = 0; k < ws.length; k++) {
+      var ph = basis(ws[k], poles), r1 = [], r2 = [], hr = H[k][0], hi = H[k][1];
+      for (j = 0; j < n; j++) { r1.push(ph[j][0]); r2.push(ph[j][1]); }
+      r1.push(1); r2.push(0);
+      for (j = 0; j < n; j++) { r1.push(-(hr * ph[j][0] - hi * ph[j][1])); r2.push(-(hr * ph[j][1] + hi * ph[j][0])); }
+      A.push(r1); A.push(r2); b.push(hr); b.push(hi);
+    }
+    var x = lstsq(A, b), ct = x.slice(n + 1), z = sigmaZeros(poles, ct), flipped = 0;
+    z.forEach(function (p) { if (p[0] > 0) { p[0] = -p[0]; flipped++; } });
+    /* keep the order exactly n */
+    while (order(z) > n) z.pop();
+    return { poles: z, flipped: flipped, ct: ct };
+  }
+  function startPoles(n, wlo, whi, kind) { /* kind 'pairs': -b/100 +- j b, b linear in [wlo, whi]; 'real': log-spaced */
+    var out = [], i;
+    if (kind === 'real') { for (i = 0; i < n; i++) out.push([-wlo * Math.pow(whi / wlo, n === 1 ? 0.5 : i / (n - 1)), 0]); return out; }
+    var np = Math.floor(n / 2);
+    for (i = 0; i < np; i++) { var be = np === 1 ? (wlo + whi) / 2 : wlo + (whi - wlo) * i / (np - 1); out.push([-be / 100, be]); }
+    if (n % 2) out.push([-(wlo + whi) / 2, 0]);
+    return out;
+  }
+  function vectfit(ws, H, poles, iters) {
+    var hist = [], flips = 0, p = poles.map(function (a) { return a.slice(); });
+    function err(pp) {
+      var fit = vfResidues(ws, H, pp), e2 = 0, h2 = 0;
+      for (var k = 0; k < ws.length; k++) { var y = vfEval(ws[k], pp, fit); e2 += Math.pow(y[0] - H[k][0], 2) + Math.pow(y[1] - H[k][1], 2); h2 += H[k][0] * H[k][0] + H[k][1] * H[k][1]; }
+      return { fit: fit, rms: Math.sqrt(e2 / ws.length), rel: Math.sqrt(e2 / h2) };
+    }
+    var e = err(p); hist.push(e.rms);
+    for (var it = 0; it < iters; it++) { var r = vfRelocate(ws, H, p); p = r.poles; flips += r.flipped; e = err(p); hist.push(e.rms); }
+    return { poles: p, fit: e.fit, rms: e.rms, rel: e.rel, hist: hist, flips: flips };
+  }
+  /* complex residues (one per listed pole) from the real coefficients */
+  function residues(poles, fit) {
+    var out = [], j = 0;
+    poles.forEach(function (a) { if (a[1] === 0) { out.push([fit.c[j], 0]); j += 1; } else { out.push([fit.c[j], fit.c[j + 1]]); j += 2; } });
+    return out;
+  }
+
+  return { C0: C0, dsParams: dsParams, epsDS: epsDS, epsDebye: epsDebye, epsLorentz: epsLorentz, kkGrid: kkGrid, kkReal: kkReal,
+    fft: fft, irfft: irfft, lineH: lineH, svd2: svd2, lstsq: lstsq, basis: basis, order: order, sigmaZeros: sigmaZeros,
+    vfResidues: vfResidues, vfEval: vfEval, vfRelocate: vfRelocate, startPoles: startPoles, vectfit: vectfit, residues: residues };
+})();
+
+</script>
+
+<div class="bg">
+  <dl>
+    <dt>S-parameters and waves</dt><dd>$\mathbf b = \mathbf S\mathbf a$; $|a|^2$ is incident power, $|b|^2$ outgoing power at a port. <a data-ch-link="J1"></a></dd>
+    <dt>Complex permittivity</dt><dd>$\varepsilon_r = \varepsilon' - j\varepsilon''$ with $e^{j\omega t}$; datasheet $D_k = \varepsilon'$, $D_f = \tan\delta = \varepsilon''/\varepsilon'$. <a data-ch-link="J1"></a></dd>
+    <dt>Transfer function, poles</dt><dd>$H(s)$ with $s = \sigma + j\omega$; a pole $a$ contributes $e^{at}$ to the impulse response, so $\mathrm{Re}\,a \lt 0$ decays. <a data-ch-link="F2"></a></dd>
+    <dt>Singular values</dt><dd>$\sigma_{\max}(\mathbf S) = \max_{\mathbf a} \lVert\mathbf S\mathbf a\rVert/\lVert\mathbf a\rVert$: the largest gain any input combination sees.</dd>
+    <dt>Skin effect</dt><dd>$Z_s = (1+j)R_s$: resistance $\propto\sqrt f$ always comes with internal inductance $\propto 1/\sqrt f$. <a data-ch-link="J1"></a></dd>
+  </dl>
+</div>
+
+<div class="bigpic">
+<figure class="fig" style="border:0;padding:0;margin:0">
+<svg class="sch" viewBox="0 0 720 300" role="img" aria-label="Three tests a model must pass. Causal: the impulse response is zero before the stimulus. Passive: the matrix maps the unit ball of inputs inside the unit ball of outputs. Stable: all poles lie in the left half of the s-plane.">
+  <line class="dim" x1="240" y1="12" x2="240" y2="262"/><line class="dim" x1="480" y1="12" x2="480" y2="262"/>
+  <!-- causal -->
+  <text x="20" y="26" class="t">Causal</text>
+  <text x="20" y="44" class="s">h(t) = 0 for t &lt; 0</text>
+  <rect class="box-ctrl" x="20" y="86" width="60" height="94"/>
+  <text x="50" y="104" class="mid s ctrl">forbidden</text>
+  <line x1="20" y1="180" x2="228" y2="180" marker-end="url(#arr)"/>
+  <line class="dim dash" x1="80" y1="76" x2="80" y2="188"/>
+  <text x="80" y="202" class="mid s">t = 0</text>
+  <text x="222" y="200" class="end s">t</text>
+  <path class="elec thick" d="M80 180 H98 C102 100 108 92 116 100 C132 128 160 164 222 175"/>
+  <text x="140" y="96" class="s elec">h(t)</text>
+  <text x="20" y="232" class="s">if not: precursor before the edge,</text>
+  <text x="20" y="248" class="s">wrong delay, ringing in transients</text>
+  <!-- passive -->
+  <text x="260" y="26" class="t">Passive</text>
+  <text x="260" y="44" class="s">σ<tspan dy="4" font-size="9">max</tspan><tspan dy="-4">(S(jω)) ≤ 1 at every ω</tspan></text>
+  <circle cx="300" cy="128" r="34"/>
+  <text x="300" y="182" class="mid s">inputs ‖a‖ = 1</text>
+  <line x1="342" y1="128" x2="374" y2="128" marker-end="url(#arr)"/>
+  <text x="358" y="118" class="mid">S</text>
+  <circle class="dim dash" cx="420" cy="128" r="34"/>
+  <ellipse class="elec thick" cx="420" cy="128" rx="30" ry="11" transform="rotate(-25 420 128)"/>
+  <ellipse class="ctrl dash" cx="420" cy="128" rx="47" ry="9" transform="rotate(-25 420 128)"/>
+  <text x="474" y="90" class="end s ctrl">σ₁ &gt; 1</text>
+  <text x="420" y="182" class="mid s">outputs ‖Sa‖</text>
+  <text x="260" y="232" class="s">if not: a terminated model gains</text>
+  <text x="260" y="248" class="s">energy every round trip and diverges</text>
+  <!-- stable -->
+  <text x="500" y="26" class="t">Stable</text>
+  <text x="500" y="44" class="s">all poles in Re s &lt; 0</text>
+  <rect class="box-ctrl" x="620" y="62" width="70" height="136"/>
+  <line x1="508" y1="130" x2="708" y2="130" marker-end="url(#arr)"/>
+  <line x1="620" y1="204" x2="620" y2="58" marker-end="url(#arr)"/>
+  <text x="628" y="76" class="s">jω</text>
+  <text x="716" y="120" class="end s">Re s</text>
+  <text x="655" y="188" class="mid s ctrl">forbidden</text>
+  <path class="elec" d="M556 92 l8 8 m0 -8 l-8 8 M556 160 l8 8 m0 -8 l-8 8 M586 108 l8 8 m0 -8 l-8 8 M586 144 l8 8 m0 -8 l-8 8 M532 126 l8 8 m0 -8 l-8 8"/>
+  <text x="500" y="232" class="s">if not: the model grows on its own,</text>
+  <text x="500" y="248" class="s">with no input at all</text>
+  <text x="360" y="286" class="mid s">A rational model that passes all three can be simulated with any passive termination.</text>
+</svg>
+<div class="key-row"><span><i class="sw line" style="border-top-color:var(--c-elec)"></i>allowed: a causal response, a passive output set, stable poles</span><span><i class="sw" style="background:color-mix(in srgb, var(--c-ctrl) 12%, var(--surface));border-color:var(--c-ctrl)"></i>what each property forbids</span><span><i class="sw line" style="border-top-color:var(--c-ctrl);border-top-style:dashed"></i>an output set that leaves the unit circle</span></div>
+<figcaption><b>Drawn:</b> the three properties every interconnect model must have, one panel each: causal (impulse response $h(t)$ against time $t$, zero before $t = 0$), passive (unit inputs $a$ mapped by $S$ to outputs $Sa$, largest singular value $\sigma_{\max} \le 1$) and stable (all poles in the left half of the $s$-plane); regions marked "forbidden" are what each rules out, and the note under each panel says what fails if it is broken. Measured or simulated S-parameters can break each; a rational macromodel fitted to them can break them again.</figcaption>
+</figure>
+<ul class="take">
+  <li><b>Loss forces dispersion</b>Causality makes $\varepsilon'$ and $\varepsilon''$ a Hilbert pair: $D_k$ must fall by the fraction $1.47\,D_f$ per decade. Constant $D_k$ with loss is non-causal.</li>
+  <li><b>Passivity is a matrix statement</b>$\sigma_{\max}(\mathbf S) \le 1$ at every frequency, not $|S_{ij}| \le 1$. A sweep samples it; the Hamiltonian eigenvalues prove it.</li>
+  <li><b>Fit, then repair, then quote the cost</b>Vector fitting turns samples into poles and residues: a state-space model for SPICE. Enforcing passivity perturbs the residues and costs accuracy.</li>
+</ul>
+</div>
+
+<section class="sec" id="causality">
+<h2>Causality and the Kramers–Kronig relations</h2>
+<p class="lead">No output before the input. In frequency, that ties the real and imaginary parts of every physical response together.</p>
+
+<div class="eq" data-label="Three equivalent statements of causality" data-src="Triverio et al. (2007) Thm V.1 · Grivet-Talocia &amp; Gustavsen (2016) §2.8–2.9" data-cite="2,1">
+$$ \begin{aligned} h(t) = 0 \ \ \text{for}\ t \lt 0 \quad &\Longleftrightarrow\quad H(s)\ \text{analytic in}\ \mathrm{Re}\,s \gt 0 \\ &\Longleftrightarrow\quad \mathrm{Re}\,H(j\omega)\ \text{and}\ \mathrm{Im}\,H(j\omega)\ \text{obey the dispersion relations} \end{aligned} $$
+<div class="where">$h(t)$ impulse response · $H(s)$ its Laplace transform · $s = \sigma + j\omega$ complex frequency</div>
+</div>
+<p>The third statement can be written out. Because $H$ is analytic in the right half-plane, its value at one frequency is fixed by an integral over all the others. Splitting that integral into real and imaginary parts gives a pair of relations: $V$ determines $U$, and $U$ determines $V$.</p>
+<div class="eq key" data-label="Kramers–Kronig (dispersion) relations" data-src="Grivet-Talocia &amp; Gustavsen (2016) Eqs. (2.54), (2.55a), (2.55b)" data-cite="1">
+$$ \begin{gathered} H(j\omega) = \frac{1}{j\pi}\,\mathrm{PV}\!\!\int_{-\infty}^{\infty}\frac{H(j\omega')}{\omega - \omega'}\,\dd\omega' \\[6pt] U(\omega) = \frac{1}{\pi}\,\mathrm{PV}\!\!\int_{-\infty}^{\infty}\frac{V(\omega')}{\omega - \omega'}\,\dd\omega', \qquad V(\omega) = -\frac{1}{\pi}\,\mathrm{PV}\!\!\int_{-\infty}^{\infty}\frac{U(\omega')}{\omega - \omega'}\,\dd\omega' \end{gathered} $$
+<div class="where">$U = \mathrm{Re}\,H$, $V = \mathrm{Im}\,H$ · PV principal value · needs square-integrable $H$; bounded S-parameters need the <a href="#subtract">subtracted form</a></div>
+</div>
+<p>Where (J2.2) comes from: following Grivet-Talocia &amp; Gustavsen (2016) §2.9.3, a causal $h(t)$ makes $H(s)$ analytic in the right half-plane, so Cauchy's theorem applies on a path that runs up the $j\omega$ axis and steps round the point $j\omega$ on a small semicircle.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ H(s) = \int_0^{\infty} h(t)\,e^{-st}\,\dd t, \qquad \big|e^{-st}\big| = e^{-\sigma t} \le 1 \ \ (\sigma \ge 0) $$</div><div class="dw">causality, (J2.1): the integral starts at $t = 0$, so it converges and $H$ is analytic for $\mathrm{Re}\,s \ge 0$</div></div>
+<div class="dl"><div class="dm">$$ \oint_{\Gamma}\frac{H(s')}{s' - j\omega}\,\dd s' = 0 $$</div><div class="dw">Cauchy's theorem: $\Gamma$ goes up the imaginary axis, round a semicircle $\gamma^+$ of radius $\rho$ on the right of $j\omega$, and closes far out in $\mathrm{Re}\,s \gt 0$; nothing singular is enclosed, and the far sides vanish for square-integrable $H$</div></div>
+<div class="dl"><div class="dm">$$ s' = j\omega' \;\Rightarrow\; \frac{H(s')\,\dd s'}{s' - j\omega} = \frac{H(j\omega')\,\dd\omega'}{\omega' - \omega} $$</div><div class="dw">on the axis $\dd s' = j\,\dd\omega'$ and $s' - j\omega = j(\omega' - \omega)$; the axis pieces with $\rho \to 0$ give the principal value</div></div>
+<div class="dl"><div class="dm">$$ \int_{\gamma^+}\frac{H(s')}{s' - j\omega}\,\dd s' = \int_{-\pi/2}^{\pi/2} H\big(j\omega + \rho e^{j\vartheta}\big)\,j\,\dd\vartheta \;\xrightarrow{\ \rho \to 0\ }\; j\pi\,H(j\omega) $$</div><div class="dw">on the semicircle $s' = j\omega + \rho e^{j\vartheta}$, $\dd s' = j\rho e^{j\vartheta}\dd\vartheta$: half a turn round the pole</div></div>
+<div class="dl"><div class="dm">$$ \mathrm{PV}\!\!\int_{-\infty}^{\infty}\frac{H(j\omega')}{\omega' - \omega}\,\dd\omega' + j\pi\,H(j\omega) = 0 $$</div><div class="dw">the two pieces of the path add to zero</div></div>
+<div class="dl"><div class="dm">$$ H(j\omega) = \frac{1}{j\pi}\,\mathrm{PV}\!\!\int_{-\infty}^{\infty}\frac{H(j\omega')}{\omega - \omega'}\,\dd\omega' $$</div><div class="dw">solve for $H(j\omega)$ and flip the sign of the denominator: first line of (J2.2), Eq. (2.54)</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} U + jV &= \frac{-j}{\pi}\,\mathrm{PV}\!\!\int_{-\infty}^{\infty}\frac{U(\omega') + jV(\omega')}{\omega - \omega'}\,\dd\omega' \\ &= \frac{1}{\pi}\,\mathrm{PV}\!\!\int_{-\infty}^{\infty}\frac{V(\omega')}{\omega - \omega'}\,\dd\omega' \;-\; \frac{j}{\pi}\,\mathrm{PV}\!\!\int_{-\infty}^{\infty}\frac{U(\omega')}{\omega - \omega'}\,\dd\omega' \end{aligned} $$</div><div class="dw">$1/j = -j$ and $H = U + jV$; the real and imaginary parts of the two sides must match: second line of (J2.2), Eqs. (2.55a,b): equation (J2.2)</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} U(0) &= \frac{1}{\pi}\,\mathrm{PV}\!\!\int_{-\infty}^{\infty}\frac{V(\omega')}{0 - \omega'}\,\dd\omega' = \frac{1}{\pi}\int_{-\infty}^{\infty}\frac{\dd\omega'}{1 + \omega'^2} \\ &= \frac{1}{\pi}\cdot\pi = 1 \end{aligned} $$</div><div class="dw">check with $H = 1/(1 + j\omega)$: $U = 1/(1 + \omega^2)$, $V = -\omega/(1 + \omega^2)$, and indeed $U(0) = 1$</div></div>
+</div>
+<p>For a real impulse response $U$ is even and $V$ is odd in $\omega$, so the negative-frequency half of the integral folds onto the positive half. The one-sided form needs only $\omega' \ge 0$. Applied to $H = \varepsilon - \varepsilon_\infty$ with $V = -\varepsilon''$, it becomes the permittivity relation in the second card.</p>
+<div class="grid2">
+<div class="eq" data-label="One-sided form (real impulse response)" data-src="Derived from Grivet-Talocia &amp; Gustavsen (2016) Eq. (2.55a), using U even and V odd" data-cite="1">
+$$ U(\omega) = -\frac{2}{\pi}\,\mathrm{PV}\!\!\int_0^\infty \frac{\omega'\,V(\omega')}{\omega'^2 - \omega^2}\,\dd\omega' $$
+<div class="where">check: $H = 1/(1 + j\omega)$ gives back $U(0) = 1$</div>
+</div>
+<div class="eq" data-label="The same relation for a permittivity" data-src="Derived: the one-sided form (J2.3) with H = ε − ε∞, V = −ε″">
+$$ \varepsilon'(\omega) - \varepsilon_\infty = \frac{2}{\pi}\,\mathrm{PV}\!\!\int_0^\infty \frac{\omega'\,\varepsilon''(\omega')}{\omega'^2 - \omega^2}\,\dd\omega' $$
+<div class="where">$\varepsilon_\infty$ high-frequency limit of $\varepsilon'$ · loss anywhere ($\varepsilon'' \gt 0$) fixes $\varepsilon'$ everywhere</div>
+</div>
+</div>
+<figure class="fig narrow">
+<div id="plot-kkpole"></div>
+<figcaption><b>Plotted:</b> the check case of the derivation, $H = 1/(1 + j\omega)$ (the transform of $h(t) = e^{-t}$ for $t \ge 0$), against normalised frequency $\omega$: its real part $U = 1/(1 + \omega^2)$ and imaginary part $V = -\omega/(1 + \omega^2)$, and, as dots, $U$ rebuilt from $V$ alone with the one-sided relation (J2.3), integrated numerically. The dots land on the curve: $U(0) = 1$, $U(1) = 0.5$, $U(2) = 0.2$. $V$ is most negative, $-0.5$, at $\omega = 1$, where $U$ has fallen to half: the loss peak and the fall of the real part are one fact seen twice.</figcaption>
+</figure>
+<script>
+(function () {
+  var g = function (w) { return -w * w / (1 + w * w); };          // ω′·V(ω′)
+  var kk = function (w) {                                           // (J2.3), principal value removed by subtracting g(ω); ω′ = tan θ
+    var N = 2000, s = 0;
+    for (var k = 0; k < N; k++) { var th = (k + 0.5) / N * Math.PI / 2, x = Math.tan(th), d = Math.PI / 2 / N / Math.pow(Math.cos(th), 2); s += (g(x) - g(w)) / (x * x - w * w) * d; }
+    return -2 / Math.PI * s;
+  };
+  var ws = Course.math.linspace(0, 5, 201), wk = Course.math.linspace(0, 5, 21);
+  Course.plot('#plot-kkpole', { w: 560, h: 300,
+    x: { label: 'Normalised frequency  ω', min: 0, max: 5, short: 'ω' }, y: { label: 'Re H and Im H', min: -0.7, max: 1.2 },
+    series: [{ name: 'U = Re H', pts: ws.map(function (w) { return [w, 1 / (1 + w * w)]; }), color: 1 },
+      { name: 'V = Im H', pts: ws.map(function (w) { return [w, -w / (1 + w * w)]; }), color: 2 },
+      { name: 'U rebuilt from V by (J2.3)', pts: wk.map(function (w) { return [w, kk(w)]; }), color: 3, line: false, points: true, r: 3.5 }],
+    marks: [{ h: 0 , solid: true }, { pt: [0, 1], label: 'U(0) = 1', color: 1, anchor: 'start', dx: 4 }, { pt: [1, 0.5], label: 'U(1) = 0.5', color: 1, anchor: 'start' },
+      { pt: [1, -0.5], label: 'V(1) = −0.5, loss peak', color: 2, anchor: 'start', dy: 24 }, { v: 1, label: 'ω = 1' }] });
+})();
+</script>
+
+
+
+<div class="trap"><p><b>Sign conventions flip the relations.</b> Physics texts use $e^{-i\omega t}$ and $\varepsilon' + i\varepsilon''$. The optical form ($\Delta n$ from $\Delta\alpha$) is in <a data-ch-link="D1"></a>.</p></div>
+</section>
+
+<section class="sec" id="dielectric">
+<h2>Loss forces dispersion: Debye, flat $D_f$, Djordjevic–Sarkar</h2>
+<p class="lead">Polarisation lags the field; the lag is loss. Wherever $\varepsilon''$ is large, $\varepsilon'$ must be changing.</p>
+
+<p>The simplest causal dielectric model has a single relaxation time $\tau$. Its loss peak and the step in $\varepsilon'$ occur together, as the permittivity relation above requires. Where $\varepsilon''$ varies slowly, the same integral reduces to a local rule: the slope of $\varepsilon'$ against $\ln\omega$ is proportional to $\varepsilon''$.</p>
+<div class="grid2">
+<div class="eq" data-label="Debye relaxation (one pole)" data-src="Single-pole (Debye) relaxation · Hall &amp; Heck (2009) §6.3" data-cite="5">
+$$ \varepsilon(\omega) = \varepsilon_\infty + \frac{\Delta\varepsilon}{1 + j\omega\tau} $$
+<div class="where">$\tau$ relaxation time · $\Delta\varepsilon = \varepsilon_s - \varepsilon_\infty$ (static minus high-frequency value) · $\varepsilon''$ peaks at $\omega\tau = 1$ with value $\Delta\varepsilon/2$ while $\varepsilon'$ steps down over the same decade</div>
+</div>
+<div class="eq key" data-label="Local Kramers–Kronig: Dk must fall" data-src="Derived below: leading term of the dispersion integral (J2.4) where ε″ varies slowly">
+$$ \frac{\dd\varepsilon'}{\dd\ln\omega} \approx -\frac{2}{\pi}\,\varepsilon'' \;\Longrightarrow\; \frac{\dd\ln D_k}{\dd\ln\omega} \approx -\frac{2}{\pi}\,D_f $$
+<div class="where">per decade: $\Delta D_k/D_k \approx -1.47\,D_f$ · not valid near a relaxation peak</div>
+</div>
+</div>
+<p>Where (J2.6) comes from: write the permittivity relation (J2.4) on a logarithmic frequency axis, differentiate it, and keep the leading term when $\varepsilon''$ changes slowly with $\ln\omega$.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ \varepsilon'(y) - \varepsilon_\infty = \frac{2}{\pi}\,\mathrm{PV}\!\!\int_{-\infty}^{\infty}\frac{\varepsilon''(x)}{1 - e^{-2(x - y)}}\,\dd x $$</div><div class="dw">(J2.4) with $x = \ln\omega'$, $y = \ln\omega$: $\dd\omega' = \omega'\dd x$, so $\omega'^2/(\omega'^2 - \omega^2) = 1/(1 - e^{-2(x-y)})$</div></div>
+<div class="dl"><div class="dm">$$ \frac{1}{1 - e^{-2u}} = \tfrac12\big(1 + \coth u\big) $$</div><div class="dw">multiply top and bottom by $e^{u}$: $e^{u}/(2\sinh u) = (\cosh u + \sinh u)/(2\sinh u)$</div></div>
+<div class="dl"><div class="dm">$$ \varepsilon'(y) - \varepsilon_\infty = \frac{1}{\pi}\int_{-\infty}^{\infty}\varepsilon''(x)\,\dd x + \frac{1}{\pi}\,\mathrm{PV}\!\!\int_{-\infty}^{\infty}\varepsilon''(y + u)\coth u\,\dd u $$</div><div class="dw">split the kernel and put $x = y + u$ in the second term; the first term does not depend on $\omega$</div></div>
+<div class="dl"><div class="dm">$$ \frac{\dd\varepsilon'}{\dd\ln\omega} = \frac{1}{\pi}\,\mathrm{PV}\!\!\int_{-\infty}^{\infty}\frac{\partial\varepsilon''}{\partial x}(y + u)\,\coth u\,\dd u $$</div><div class="dw">differentiate in $y = \ln\omega$: exact so far</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} \frac{\dd\varepsilon'}{\dd\ln\omega} &\approx \frac{1}{\pi}\left[\int_{0}^{\infty}\frac{\partial\varepsilon''}{\partial x}\,\dd u - \int_{-\infty}^{0}\frac{\partial\varepsilon''}{\partial x}\,\dd u\right] \\ &= \frac{1}{\pi}\Big[\big(\varepsilon''(\infty) - \varepsilon''(\omega)\big) - \big(\varepsilon''(\omega) - \varepsilon''(0)\big)\Big] \end{aligned} $$</div><div class="dw">$\coth u \approx \mathrm{sgn}\,u$ beyond about a factor $e$ in frequency; the error is $\approx (\pi/6)\,\partial^2\varepsilon''/\partial(\ln\omega)^2$, so the rule needs $\varepsilon''$ with little curvature in $\ln\omega$: not near a relaxation peak</div></div>
+<div class="dl"><div class="dm">$$ \frac{\dd\varepsilon'}{\dd\ln\omega} \approx -\frac{2}{\pi}\,\varepsilon''(\omega) $$</div><div class="dw">a dielectric has no loss at DC or at infinite frequency: $\varepsilon''(0) = \varepsilon''(\infty) = 0$</div></div>
+<div class="dl"><div class="dm">$$ \frac{\dd\ln D_k}{\dd\ln\omega} = \frac{1}{\varepsilon'}\,\frac{\dd\varepsilon'}{\dd\ln\omega} \approx -\frac{2}{\pi}\,\frac{\varepsilon''}{\varepsilon'} = -\frac{2}{\pi}\,D_f $$</div><div class="dw">divide by $\varepsilon' = D_k$ and use $D_f = \varepsilon''/\varepsilon'$: equation (J2.6)</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} \frac{\Delta D_k}{D_k}\Big|_{\mathrm{decade}} &\approx -\frac{2}{\pi}\,\ln 10\;D_f = -1.466\,D_f \\ &= -1.466 \times 0.008 = -1.17\ \% \end{aligned} $$</div><div class="dw">one decade is $\Delta\ln\omega = \ln 10 = 2.303$; with the page's $D_f = 0.008$</div></div>
+</div>
+
+<p>A single Debye pole puts its loss in one peak. To model a loss that is flat over many decades, the Djordjevic–Sarkar model spreads Debye poles uniformly in $\ln\tau$ between two corner frequencies. Between the corners $\varepsilon''$ is constant and $\varepsilon'$ falls linearly in $\ln\omega$, so the local rule holds exactly.</p>
+<div class="eq" data-label="Djordjevic–Sarkar (infinite-pole) model" data-src="Hall &amp; Heck (2009) Eqs. (6-29), (6-30a,b) · Djordjevic et al., IEEE Trans. EMC 43(4), 662 (2001)" data-cite="5">
+$$ \varepsilon_r(\omega) = \varepsilon_\infty + \frac{\Delta\varepsilon}{\ln(\omega_2/\omega_1)}\,\ln\frac{\omega_2 + j\omega}{\omega_1 + j\omega} \qquad\xrightarrow{\ \omega_1 \ll \omega \ll \omega_2\ }\qquad \varepsilon' \approx \varepsilon_\infty + k\ln\frac{\omega_2}{\omega}, \quad \varepsilon'' \approx \frac{\pi}{2}\,k $$
+<div class="where">$\omega_1, \omega_2$ lower and upper corner frequencies · $k = \Delta\varepsilon/\ln(\omega_2/\omega_1)$ · Debye poles spread uniformly in $\ln\tau$ · zero loss at DC · in band $\dd\varepsilon'/\dd\ln\omega = -(2/\pi)\varepsilon''$ exactly</div>
+</div>
+
+<div class="ex" data-title="Calibrate it to a datasheet">
+<p>$D_k = 3.8$, $D_f = 0.008$ at 1 GHz; $f_1 = 1$ kHz, $f_2 = 1$ THz. In band, (J2.7) gives $\varepsilon'' \approx \frac{\pi}{2}k$, $k = \Delta\varepsilon/\ln(\omega_2/\omega_1)$ and $\varepsilon' \approx \varepsilon_\infty + k\ln(\omega_2/\omega)$, with $\varepsilon' = D_k$, $\varepsilon'' = D_kD_f$:</p>
+$$ \begin{aligned} k &= \frac{2}{\pi}\varepsilon'' = \frac{2}{\pi}D_kD_f = \frac{2}{\pi} \times 3.8 \times 0.008 = 0.01935 \\[4pt] \Delta\varepsilon &= k\ln\frac{f_2}{f_1} = 0.01935 \times \ln 10^{9} = 0.4011 \\[4pt] \varepsilon_\infty &= D_k - k\ln\frac{f_2}{1\,\mathrm{GHz}} = 3.8 - 0.01935 \times \ln 10^{3} = 3.6663 \end{aligned} $$
+<p>Per decade, $\Delta D_k/D_k \approx -(2/\pi)\ln 10\;D_f = -1.466\,D_f$ (J2.6): $D_k$ falls $1.466 \times 0.008 = 1.17$ % per decade: 3.800 at 1 GHz, 3.755 at 10 GHz, 3.711 at 100 GHz.</p>
+</div>
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th class="num">$D_f$</th><th class="num">$D_k$ drop per decade</th><th>Typical class</th></tr></thead>
+<tbody>
+<tr><td class="num">0.002</td><td class="num">0.29 %</td><td>low-loss laminate</td></tr>
+<tr><td class="num">0.004</td><td class="num">0.59 %</td><td>mid-loss</td></tr>
+<tr><td class="num">0.008</td><td class="num">1.17 %</td><td>mid-grade (J1 default)</td></tr>
+<tr><td class="num">0.020</td><td class="num">2.93 %</td><td>conventional FR-4</td></tr>
+</tbody></table></div>
+
+<div class="demo" id="demo-kk"></div>
+<script>
+(function () {
+  var PI = Math.PI;
+  function dsExact(Dk, Df, fr, f1, f2) {        /* calibrated so that eps(fr) = Dk - j Dk Df exactly */
+    var k = Dk * Df / (Math.atan(fr / f1) - Math.atan(fr / f2));
+    return { k: k, einf: Dk - k * 0.5 * Math.log((f2 * f2 + fr * fr) / (f1 * f1 + fr * fr)), f1: f1, f2: f2 };
+  }
+  window.I2.dsExact = dsExact;
+  window.I2.model = function (kind, Dk, Df, f0) {
+    var fr = 1e9;
+    if (kind === 'flat') return function () { return [Dk, Dk * Df]; };
+    if (kind === 'ds') { var P = dsExact(Dk, Df, fr, 1e3, 1e12); return function (f) { return I2.epsDS(f, P); }; }
+    if (kind === 'debye') { var x = fr / f0, de = Dk * Df * (1 + x * x) / x; var PD = { einf: Dk - de / (1 + x * x), de: de, fr: f0 }; return function (f) { return I2.epsDebye(f, PD); }; }
+    var g = f0, a0 = f0 * f0 - fr * fr, b0 = fr * g, d0 = a0 * a0 + b0 * b0, deL = Dk * Df * d0 / (f0 * f0 * b0);
+    var PL = { einf: Dk - deL * f0 * f0 * a0 / d0, de: deL, f0: f0, g: g };
+    return function (f) { return I2.epsLorentz(f, PL); };
+  };
+  Course.demo('#demo-kk', {
+    title: 'Kramers–Kronig test: rebuild ε′ from ε″ and compare',
+    plots: 2,
+    controls: [
+      { key: 'kind', type: 'select', label: 'Permittivity model', options: [['flat', 'Flat Dk, Df (datasheet)'], ['ds', 'Djordjevic–Sarkar'], ['debye', 'Single Debye pole'], ['lor', 'Lorentz resonance (Q = 1)']], value: 'flat' },
+      { key: 'Dk', label: 'D_k at 1 GHz', min: 2.5, max: 5, step: 0.05, value: 3.8, fmt: function (v) { return v.toFixed(2); } },
+      { key: 'Df', label: 'D_f at 1 GHz', min: 0.001, max: 0.03, value: 0.008, log: true, fmt: function (v) { return v.toFixed(4); } },
+      { key: 'f0', label: 'Debye / Lorentz frequency', min: 1, max: 100, value: 20, log: true, unit: 'GHz', fmt: function (v) { return v.toFixed(v < 10 ? 1 : 0); } }
+    ],
+    render: function (v, ui) {
+      var eps = I2.model(v.kind, v.Dk, v.Df, v.f0 * 1e9), fs = Course.math.logspace(1e6, 1e12, 121), fref = 1e9;
+      var grid = I2.kkGrid(-2, 16, 40), rec = I2.kkReal(function (f) { return eps(f)[1]; }, fs, fref, grid), e0 = eps(fref)[0];
+      var mod = [], kk = [], tan = [], err = 0;
+      fs.forEach(function (f, i) { var e = eps(f); mod.push([f / 1e9, e[0]]); kk.push([f / 1e9, e0 + rec[i]]); tan.push([f / 1e9, Math.max(e[1] / e[0], 1e-6)]); err = Math.max(err, Math.abs(e[0] - e0 - rec[i])); });
+      var slope = (eps(Math.pow(10, 9.05))[0] - eps(Math.pow(10, 8.95))[0]) / 0.1 / e0 * 100, need = -(2 / PI) * Math.LN10 * eps(fref)[1] / e0 * 100;
+      /* on the ε′ plot: the anchor value, the model's slope there, the local rule (J2.6) drawn as its tangent, and the
+         largest gap between the model and the rebuilt curve as a vertical arrow where it occurs */
+      var lo = Infinity, hi = -Infinity, im = 0;
+      mod.forEach(function (p, i) { lo = Math.min(lo, p[1], kk[i][1]); hi = Math.max(hi, p[1], kk[i][1]); if (Math.abs(p[1] - kk[i][1]) > Math.abs(mod[im][1] - kk[im][1])) im = i; });
+      var sp = Math.max(hi - lo, 0.02 * e0); lo -= 0.12 * sp; hi += 0.34 * sp;
+      var tg = [[0.01, e0 * (1 - 2 * need / 100)], [100, e0 * (1 + 2 * need / 100)]];
+      var LS = LabelSpot({ w: 440, h: 310, x: [1e-3, 1e3], logx: true, y: [lo, hi] }, [mod, kk, tg, [[1, lo], [1, hi]]]), m0 = [{ v: 1, label: '1 GHz anchor: ε′ = ' + e0.toFixed(3) }];
+      LS.take({ l: 64 + 179 + 3, r: 64 + 179 + 150, t: 12, b: 28 });
+      function sci(x) { var e = Math.floor(Math.log10(x)), m = x / Math.pow(10, e); return e >= -2 ? x.toFixed(e >= -1 ? 2 : 3) : m.toFixed(1) + ' × 10^' + String(e).replace('-', '−'); }
+      function pc(x) { return (x < -0.005 ? '−' : '') + Math.abs(x).toFixed(2) + ' %/decade'; }
+      var L = 0.003, R = 300, yl = lo + 0.06 * (hi - lo);
+      m0.push(LS.pt([1, e0], 'model slope ' + pc(slope), 1, [['end', 0, 26], ['end', 0, -10], ['start', 0, 26], ['start', 0, -10], ['end', 0, 42], ['start', 0, 42]]));
+      m0.push(LS.text('local rule: ' + pc(need), [[R, tg[1][1], 'end', 18], [R, tg[1][1], 'end', -8], [0.8, tg[0][1], 'end', -8], [0.8, tg[0][1], 'end', 18], [R, yl, 'end'], [0.8, yl, 'end'], [R, hi - 0.2 * (hi - lo), 'end']], 'var(--ink-2)'));
+      var xe = Math.min(500, Math.max(2e-3, mod[im][0])), ya = mod[im][1], yb = kk[im][1];
+      if (err > 2e-4 * v.Dk) {
+        m0.push({ vdim: [ya, yb], x: xe, color: 5 });
+        var el = 'max gap ' + sci(err), ym = (ya + yb) / 2, sd = xe > 1 ? -1 : 1;
+        m0.push(LS.text(el, [[sd < 0 ? xe / 1.3 : xe * 1.3, ym, sd < 0 ? 'end' : 'start'], [sd < 0 ? xe / 1.3 : xe * 1.3, Math.max(ya, yb), sd < 0 ? 'end' : 'start'], [sd < 0 ? xe / 1.3 : xe * 1.3, Math.min(ya, yb), sd < 0 ? 'end' : 'start', 16]], 5, true));
+      } else m0.push(LS.text('max gap ' + sci(err), [[R, yl, 'end'], [L, yl, 'start'], [R, hi - 0.2 * (hi - lo), 'end'], [L, hi - 0.2 * (hi - lo), 'start']]));
+      ui.plot(0, { title: 'Real part ε′ (= D_k)', x: { label: 'Frequency (GHz)', log: true, min: 1e-3, max: 1e3, short: 'f (GHz)' }, y: { label: 'ε′', min: lo, max: hi },
+        series: [{ name: 'model', pts: mod, color: 1 }, { name: 'rebuilt from ε″ by Kramers–Kronig', pts: kk, color: 5, dash: true },
+          { pts: tg, color: 'var(--ink-3)', dash: '2 4', width: 1.4, hover: false }], marks: m0 });
+      ui.plot(1, { title: 'Loss tangent ε″/ε′ (= D_f)', x: { label: 'Frequency (GHz)', log: true, min: 1e-3, max: 1e3, short: 'f (GHz)' }, y: { label: 'tan δ', log: true, min: 1e-4, max: 0.1 },
+        series: [{ name: 'model', pts: tan, color: 1 }], marks: [{ pt: [1, v.Df], color: 1, label: 'D_f = ' + v.Df.toFixed(4) + ' at 1 GHz', dy: 26 }] });
+      var ok = err < 2e-4 * v.Dk;
+      ui.badge(ok ? 'Obeys Kramers–Kronig: causal' : 'Violates Kramers–Kronig: non-causal', ok ? 'good' : 'bad');
+      ui.note('ε″ of the model is fed into the once-subtracted Kramers–Kronig integral (anchor: ε′ at 1 GHz; log grid 0.01 Hz–10 PHz, pole removed analytically). Every model is calibrated to the same D_k and D_f at 1 GHz. The flat model fails by (2/π)·D_k·D_f·ln(f/1 GHz); the three pole-based models pass to quadrature accuracy.');
+    }
+  });
+})();
+</script>
+
+<h3>In time: the flat-$D_f$ precursor</h3>
+<p class="lead">Constant $\varepsilon_r$ makes attenuation exactly $\propto|\omega|$ with no dispersion. That transforms to a symmetric pulse.</p>
+<div class="eq" data-label="Flat-Df line: a Lorentzian impulse response" data-src="Derived: matched line with γℓ linear in |ω|; the Fourier transform of e^(−a|ω|) is a Lorentzian">
+$$ H(j\omega) = e^{-a|\omega|}\,e^{-j\omega b} \;\Longrightarrow\; h(t) = \frac{a/\pi}{a^2 + (t - b)^2}, \qquad a = \frac{\sqrt{D_k}\,D_f\,\ell}{2c_0}, \quad b = \frac{\sqrt{D_k}\,\ell}{c_0} $$
+<div class="where">$\ell$ line length · $c_0$ speed of light · $a$ half-width · $b$ arrival time · symmetric about $b$, so it extends to $t \lt \ell/c_0$</div>
+</div>
+<p>A Lorentzian has tails on both sides, so part of it arrives before the vacuum light time $\ell/c_0$. The metric $\eta$ is the fraction of the pulse energy in that early tail. Because $a$ and the gap $b - \ell/c_0$ both scale with $\ell$, their ratio $X$ depends only on $D_k$ and $D_f$.</p>
+<div class="eq" data-label="Precursor metric and its closed form" data-src="Metric: energy before ℓ/c₀ over total energy · tail integral of the Lorentzian derived here">
+$$ \eta = \frac{\displaystyle\int_{-\infty}^{\ell/c_0} h^2\,\dd t}{\displaystyle\int_{-\infty}^{\infty} h^2\,\dd t} \;\approx\; \frac{2}{3\pi X^3}, \qquad X = \frac{b - \ell/c_0}{a} = \frac{2\,(1 - 1/\sqrt{D_k})}{D_f} $$
+<div class="where">$X$ peak-to-$\ell/c_0$ distance in half-widths: <b>independent of length</b></div>
+</div>
+<div class="ex" data-title="How non-causal is a datasheet model?">
+<p>$D_k = 3.8$, $D_f = 0.008$, any length. The precursor metric (J2.9), with $\sqrt{D_k} = 1.949$:</p>
+$$ X = \frac{2\,(1 - 1/\sqrt{D_k})}{D_f} = \frac{2\,(1 - 1/1.949)}{0.008} = 121.8, \qquad \eta \approx \frac{2}{3\pi X^3} = \frac{2}{3\pi \times 121.8^3} = 1.18\e{-7} = -69.3\ \mathrm{dB} $$
+<p>For 20 cm, from (J2.8): $a = \sqrt{D_k}\,D_f\,\ell/(2c_0) = 5.20$ ps, $b = \sqrt{D_k}\,\ell/c_0 = 1.300$ ns, $\ell/c_0 = 0.667$ ns. Fast Fourier transform (FFT) of the same line on a 400 GHz, 25 MHz grid (the demo below): $\eta = -69.3$ dB, as predicted; Djordjevic–Sarkar on the same grid: $-105$ dB.</p>
+</div>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 244" role="img" aria-label="Impulse response of 20 centimetres of laminate. The causal Djordjevic-Sarkar model starts after the arrival time and has a one-sided tail. The flat loss-tangent model is a symmetric Lorentzian whose left tail reaches into the forbidden region before the vacuum light time.">
+  <rect class="box-ctrl" x="40" y="44" width="265" height="146"/>
+  <text x="172" y="62" class="mid s ctrl">forbidden: nothing arrives before ℓ/c₀</text>
+  <line x1="40" y1="190" x2="700" y2="190" marker-end="url(#arr)"/>
+  <line class="dim dash" x1="120" y1="72" x2="120" y2="196"/>
+  <line class="dim dash" x1="480" y1="40" x2="480" y2="196"/>
+  <text x="120" y="208" class="mid s">t = 0</text>
+  <text x="305" y="208" class="mid s">ℓ/c₀ = 0.67 ns</text>
+  <text x="480" y="208" class="mid s">arrival ℓ√D<tspan dy="3" font-size="9">k</tspan><tspan dy="-3">/c₀ = 1.30 ns</tspan></text>
+  <text x="696" y="208" class="end s">t</text>
+  <path class="ctrl thick dash" d="M44 188.5 C200 188 360 185 430 172 C458 160 470 84 480 78 C490 84 502 160 530 172 C600 185 660 188 696 188.5"/>
+  <path class="elec thick" d="M305 190 H470 C474 160 476 74 484 70 C492 70 500 118 520 148 C556 174 620 185 696 188"/>
+  <path class="ctrl" d="M214 150 L262 184" marker-end="url(#arr-ctrl)"/>
+  <text x="214" y="142" class="mid s ctrl">precursor energy η</text>
+  <text x="516" y="62" class="s elec">Djordjevic–Sarkar: causal, one-sided</text>
+  <text x="516" y="80" class="s ctrl">flat D<tspan dy="3" font-size="9">f</tspan><tspan dy="-3">: symmetric Lorentzian</tspan></text>
+  <text x="40" y="232" class="s">D<tspan dy="3" font-size="9">k</tspan><tspan dy="-3"> = 3.8, D</tspan><tspan dy="3" font-size="9">f</tspan><tspan dy="-3"> = 0.008, ℓ = 20 cm. Same loss at 1 GHz, same grid; only one model obeys Kramers–Kronig. Not to scale vertically.</tspan></text>
+</svg>
+<div class="key-row"><span><i class="sw line" style="border-top-color:var(--c-elec)"></i>Djordjevic–Sarkar model (causal)</span><span><i class="sw line" style="border-top-color:var(--c-ctrl);border-top-style:dashed"></i><bdi>flat-D<sub>f</sub> model (non-causal)</bdi></span><span><i class="sw" style="background:color-mix(in srgb, var(--c-ctrl) 12%, var(--surface));border-color:var(--c-ctrl)"></i>forbidden region t &lt; ℓ/c₀</span></div>
+<figcaption><b>Drawn:</b> causality in time: sketch of the impulse response of a 20 cm line ($D_k = 3.8$, $D_f = 0.008$) against time $t$ for two dielectric models with the same loss at 1 GHz, Djordjevic–Sarkar (solid, causal, one-sided) and flat $D_f$ (dashed, a symmetric Lorentzian with a precursor before $\ell/c_0$); dashed verticals mark $\ell/c_0 = 0.67$ ns and the arrival $\ell\sqrt{D_k}/c_0 = 1.30$ ns; not to scale vertically. The test boundary is the vacuum light time $\ell/c_0$, not $t = 0$; the response is centred far later, at $\ell\,D_k^{1/2}/c_0$.</figcaption>
+</figure>
+</section>
+
+<section class="sec" id="ifft">
+<h2>Frequency to time: four ways to fake a precursor</h2>
+<p class="lead">Data are samples on $0 \dots f_{\max}$ at spacing $\Delta f$, turned into time by an inverse FFT (IFFT). Sampling periodises time and truncation smears it: both put energy at $t \lt 0$.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 236" role="img" aria-label="Left: S-parameter samples spaced delta f up to f max, with the DC sample often missing. Right: the inverse FFT returns one period of length T equals one over delta f; the part of the response tail beyond T over 2 reappears at negative time.">
+  <text x="20" y="24" class="t">Measured: samples in frequency</text>
+  <line x1="24" y1="160" x2="330" y2="160" marker-end="url(#arr)"/>
+  <line class="ctrl dash" x1="40" y1="160" x2="40" y2="70"/>
+  <circle class="ctrl" cx="40" cy="70" r="3.5"/>
+  <path class="elec" d="M70 160 V78 M100 160 V88 M130 160 V98 M160 160 V107 M190 160 V115 M220 160 V122 M250 160 V128 M280 160 V133"/>
+  <path class="elec f-elec" d="M70 78 m-3 0 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M100 88 m-3 0 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M130 98 m-3 0 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M160 107 m-3 0 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M190 115 m-3 0 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M220 122 m-3 0 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M250 128 m-3 0 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M280 133 m-3 0 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0"/>
+  <path class="dim dash" d="M290 137 C300 140 310 143 322 145"/>
+  <path class="dim" d="M190 104 H220 M190 100 V108 M220 100 V108"/>
+  <text x="205" y="96" class="mid s">Δf</text>
+  <text x="40" y="176" class="mid s">0</text>
+  <text x="280" y="176" class="mid s">f<tspan dy="3" font-size="9">max</tspan></text>
+  <text x="48" y="66" class="s ctrl">DC: must be real, often missing</text>
+  <text x="20" y="202" class="s">every Δf  →  time repeats every T = 1/Δf</text>
+  <text x="20" y="220" class="s">stop at f<tspan dy="3" font-size="9">max</tspan><tspan dy="-3">  →  Δt = 1/2f</tspan><tspan dy="3" font-size="9">max</tspan><tspan dy="-3">, edges smeared by a sinc</tspan></text>
+  <line x1="338" y1="110" x2="380" y2="110" marker-end="url(#arr)"/>
+  <text x="359" y="100" class="mid s">IFFT</text>
+  <text x="400" y="24" class="t">Computed: one period in time</text>
+  <rect class="dim dash" x="400" y="48" width="290" height="112"/>
+  <line x1="396" y1="160" x2="704" y2="160" marker-end="url(#arr)"/>
+  <line class="dim dash" x1="545" y1="48" x2="545" y2="166"/>
+  <text x="400" y="176" class="mid s">−T/2</text>
+  <text x="545" y="176" class="mid s">t = 0</text>
+  <text x="690" y="176" class="mid s">+T/2</text>
+  <text x="472" y="66" class="mid s">t &lt; 0: array upper half</text>
+  <path class="elec thick" d="M545 160 H572 C575 120 578 76 584 76 C600 82 630 120 690 138"/>
+  <path class="elec dash" d="M690 138 C696 140 700 142 706 143"/>
+  <path class="ctrl thick" d="M400 138 C420 144 440 152 470 158"/>
+  <text x="404" y="126" class="s ctrl">wrapped tail</text>
+  <text x="400" y="202" class="s">h<tspan dy="3" font-size="9">per</tspan><tspan dy="-3">(t) = Σ</tspan><tspan dy="3" font-size="9">m</tspan><tspan dy="-3"> h(t − mT): the tail beyond T/2</tspan></text>
+  <text x="400" y="220" class="s">re-enters at −T/2 and looks like a precursor</text>
+</svg>
+<div class="key-row"><span><i class="sw c-elec"></i>measured samples and the true response</span><span><i class="sw c-ctrl"></i>what goes wrong: the DC sample, the wrapped tail</span></div>
+<figcaption><b>Drawn:</b> left, the measured frequency samples, spaced $\Delta f$ from 0 to $f_{\max}$; middle arrow, the IFFT; right, the computed time response over one period from $-T/2$ to $+T/2$, with $t \lt 0$ stored in the upper half of the array and a wrapped tail that re-enters at $-T/2$ and looks like a precursor. Sampling in frequency periodises time; truncation convolves time with a symmetric sinc; a bad DC sample adds a flat pedestal.</figcaption>
+</figure>
+
+<p>The frequency grid fixes the time axis. The highest frequency sets the time step and the frequency spacing sets the window $T$. The IFFT does not return $h(t)$ itself but the sum of copies of it shifted by every multiple of $T$.</p>
+<div class="eq" data-label="Grid relations" data-src="Nyquist sampling; Poisson summation formula">
+$$ \Delta t = \frac{1}{2f_{\max}}, \qquad T = \frac{1}{\Delta f}, \qquad N = \frac{2f_{\max}}{\Delta f}, \qquad h_{\mathrm{per}}(t) = \sum_{m=-\infty}^{\infty} h(t - mT) $$
+<div class="where">indices $m \ge N/2$ are $t \lt 0$ · $H(0)$, $H(f_{\max})$ must be real · 400 GHz, 5 MHz → $N = 160\,000$, $\Delta t = 1.25$ ps, $T = 200$ ns</div>
+</div>
+<p>The second half of the window is read as negative time, so anything that lands there looks like a precursor. Its energy is the sum of a true causality violation and three artefacts of the grid, each with its own cause.</p>
+<div class="eq" data-label="What an apparent precursor contains" data-src="Derived term by term: DC error → pedestal, truncation → Gibbs ripple, periodic time → wrap-around">
+$$ E_{\mathrm{meas}}(t \lt 0) = E_{\mathrm{causality}} + \underbrace{\frac{|H(0) - H[0]|^2}{2N}}_{\text{wrong DC sample}} + \underbrace{E_{\mathrm{Gibbs}}}_{\propto\,|H(f_{\max})|^2} + \underbrace{E_{\mathrm{wrap}}}_{\text{tail beyond } T/2} $$
+<div class="where">$H[0]$ value used at DC (real part counts); pedestal energy $|\Delta H(0)|^2/N$, half of it at $t \lt 0$ · Gibbs: convolution with $2f_{\max}\mathrm{sinc}(2f_{\max}t)$, tails $\propto 1/|t|$ · one-pole tail (pole $\omega_p$, delay $\tau$): $E_{\mathrm{wrap}}/E = e^{-2\omega_p(T/2 - \tau)}$</div>
+</div>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Mode</th><th>Cause</th><th>Signature</th><th>Knob</th></tr></thead>
+<tbody>
+<tr><td>(a) DC sample</td><td>$H(0)$ missing, zero, complex</td><td>flat pedestal</td><td>real extrapolated $H(0)$</td></tr>
+<tr><td>(b) Gibbs</td><td>$|H(f_{\max})|$ not small</td><td>falls as $|H(f_{\max})|^2$</td><td>raise $f_{\max}$; taper</td></tr>
+<tr><td>(c) Wrap-around</td><td>$\Delta f$ too coarse</td><td>moves with $\Delta f$</td><td>lower $\Delta f$</td></tr>
+<tr><td>(d) Causality</td><td>the model</td><td>what remains, converged</td><td>fix the model</td></tr>
+</tbody></table></div>
+
+<div class="demo" id="demo-ifft"></div>
+<script>
+(function () {
+  var C0 = 299792458, Dk = 3.8, Df = 0.008;
+  var P = I2.dsExact(Dk, Df, 1e9, 1e3, 1e12);
+  function impulse(model, L, fmax, df, dc, win) {
+    var kmax = Math.round(fmax / df), N = 1024; while (N < 2 * kmax) N *= 2;
+    var n = N / 2, Hre = new Float64Array(n + 1), Him = new Float64Array(n + 1);
+    for (var k = 0; k <= kmax && k <= n; k++) {
+      var f = k * df, e = model === 'ds' ? I2.epsDS(f, P) : [Dk, Dk * Df], h = I2.lineH(f, e, L), w = win ? 0.5 * (1 + Math.cos(Math.PI * k / kmax)) : 1;
+      Hre[k] = h[0] * w; Him[k] = h[1] * w;
+    }
+    if (dc === 'zero') { Hre[0] = 0; Him[0] = 0; }
+    var hk = I2.irfft(Hre, Him, N), dt = 1 / (N * df), tb = L / C0, tot = 0, e0 = 0, eb = 0, pk = 0;
+    for (var m = 0; m < N; m++) { var t = m < n ? m * dt : (m - N) * dt, p = hk[m] * hk[m]; tot += p; if (t < 0) e0 += p; if (t < tb) eb += p; if (p > pk) pk = p; }
+    var hf = I2.lineH(fmax, model === 'ds' ? I2.epsDS(fmax, P) : [Dk, Dk * Df], L);
+    return { h: hk, N: N, dt: dt, eb: eb / tot, e0: e0 / tot, pk: pk, Hmax: Math.hypot(hf[0], hf[1]) };
+  }
+  function envelope(r, t0, t1, nb) {
+    var out = [], n = r.N / 2, i, best = new Float64Array(nb);
+    for (var m = 0; m < r.N; m++) { var t = (m < n ? m : m - r.N) * r.dt * 1e9; if (t < t0 || t >= t1) continue; i = Math.floor((t - t0) / (t1 - t0) * nb); if (r.h[m] * r.h[m] > best[i]) best[i] = r.h[m] * r.h[m]; }
+    for (i = 0; i < nb; i++) out.push([t0 + (i + 0.5) * (t1 - t0) / nb, best[i] > 0 ? Math.max(10 * Math.log10(best[i] / r.pk), -150) : NaN]);
+    return out;
+  }
+  Course.demo('#demo-ifft', {
+    title: 'Impulse response by IFFT: causal model versus flat D_f, and the artefacts',
+    controls: [
+      { key: 'L', label: 'Line length ℓ', min: 5, max: 50, step: 1, value: 20, unit: 'cm' },
+      { key: 'fmax', label: 'Top of the data, f_max', min: 20, max: 800, value: 400, log: true, unit: 'GHz', fmt: function (v) { return v.toFixed(0); } },
+      { key: 'df', type: 'select', label: 'Frequency step Δf', options: [['100', '100 MHz'], ['50', '50 MHz'], ['25', '25 MHz']], value: '50' },
+      { key: 'dc', type: 'select', label: 'DC sample', options: [['true', 'true value (real)'], ['zero', 'missing, set to 0']], value: 'true' },
+      { key: 'win', type: 'toggle', label: 'Hann taper to f_max', value: false }
+    ],
+    render: function (v, ui) {
+      var L = v.L / 100, fmax = v.fmax * 1e9, df = +v.df * 1e6;
+      var a = impulse('ds', L, fmax, df, v.dc, v.win), b = impulse('flat', L, fmax, df, v.dc, v.win);
+      var tl = L / C0 * 1e9, tb = L * Math.sqrt(Dk) / C0 * 1e9, t0 = -0.5, t1 = tb + 1.2;
+      var X = 2 * (1 - 1 / Math.sqrt(Dk)) / Df, pred = 2 / (3 * Math.PI * Math.pow(X, 3));
+      var ea = envelope(a, t0, t1, 700), eb = envelope(b, t0, t1, 700);
+      /* η (energy before ℓ/c₀ over total) is written inside the shaded band t < ℓ/c₀ it measures, next to its curve */
+      var LS = LabelSpot({ x: [t0, t1], y: [-150, 5] }, [ea, eb, [[tl, -150], [tl, 5]]]), xl = t0 + 0.03 * (t1 - t0);
+      LS.take({ l: 64, r: 64 + 558 * (tl - t0) / (t1 - t0) + 60, t: 12, b: 30 });
+      function at(e, t) { for (var i = 0; i < e.length; i++) if (e[i][0] >= t) return e[i][1]; return e[e.length - 1][1]; }
+      function near(y0) { var c = []; for (var y = 0; y >= -145; y -= 4) c.push([xl, y, 'start']); return c.sort(function (p, q) { return Math.abs(p[1] - y0) - Math.abs(q[1] - y0); }); }
+      var ya = at(ea, t0 + 0.2 * (tl - t0)), yb = at(eb, t0 + 0.2 * (tl - t0));
+      var mb = LS.text('flat D_f: η = ' + (10 * Math.log10(b.eb)).toFixed(1).replace('-', '−') + ' dB', near(yb + 14), 8, true);
+      var mp = LS.text('predicted 2/(3πX³) = ' + (10 * Math.log10(pred)).toFixed(1).replace('-', '−') + ' dB', near(mb.at[1] + (mb.at[1] > yb ? 8 : -8)), 8);
+      var ma = LS.text('causal: η = ' + (10 * Math.log10(a.eb)).toFixed(1).replace('-', '−') + ' dB', near(ya + 12), 1, true);
+      ui.plot({ x: { label: 'Time (ns)', min: t0, max: t1, short: 't (ns)' }, y: { label: 'h²(t), peak envelope (dB)', min: -150, max: 5 },
+        series: [{ name: 'Djordjevic–Sarkar (causal)', pts: ea, color: 1 }, { name: 'flat D_f (non-causal)', pts: eb, color: 8 }],
+        marks: [{ band: [t0, tl], label: 't < ℓ/c₀' }, { v: tl, label: 'ℓ/c₀ = ' + tl.toFixed(2) + ' ns' }, mb, mp, ma] });
+      var sep = 10 * Math.log10(b.eb / a.eb);
+      ui.badge(sep > 20 ? 'Separable: flat D_f shows its precursor' : 'Artefact-limited: cannot tell them apart', sep > 20 ? 'good' : 'warn');
+      ui.readout([['Energy before t = 0, flat D_f: E(t < 0)/E', (10 * Math.log10(b.e0)).toFixed(1).replace('-', '−') + ' dB'], ['|H(f_max)| of the causal line', a.Hmax.toExponential(1)], ['FFT size N', String(a.N)]]);
+      ui.note('Matched transverse-electromagnetic (TEM) line, dielectric loss only, D_k = 3.8 and D_f = 0.008 at 1 GHz for both models. η = energy before ℓ/c₀ over total. Lower f_max to 50 GHz: both curves hit the same Gibbs floor and the flat model hides. Set DC to 0: a pedestal swamps both. At 400 GHz and 25 MHz the causal model drops to −105 dB while the flat model stays at −69 dB, the closed-form value.');
+    }
+  });
+})();
+</script>
+
+<div class="trap"><p><b>A raw precursor is an upper bound, not a measurement.</b> Report which knob ($f_{\max}$, $\Delta f$, DC) stopped moving it. Keep the bulk delay for this test: removing it parks the arrival at $t = 0$ so the Gibbs ripple of the main pulse falls into $t \lt 0$ and the precursor can read 1000× too large.</p></div>
+</section>
+
+<section class="sec" id="subtract">
+<h2>Dispersion relations on band-limited data</h2>
+<p class="lead">The classical integral needs data to infinity. Subtracting known points makes the missing tail harmless.</p>
+
+<p>The one-sided relation integrates to infinity, but the data stop at $W$. The part of the integral above $W$ is missing, and for a tail falling as $1/\omega'$ it leaves an error in $U$ that shrinks only as $1/W$.</p>
+<div class="eq" data-label="Truncation error of the classical relation" data-src="Derived for a tail V(ω′) ≈ −c/ω′ at large ω′">
+$$ \Delta U(\omega) \approx -\frac{2}{\pi}\int_W^\infty \frac{V(\omega')}{\omega'}\,\dd\omega' = \frac{2c}{\pi W} $$
+<div class="where">$W$ top of the data · $c$ tail coefficient, $V(\omega') \approx -c/\omega'$ · ten times the bandwidth per extra digit</div>
+</div>
+<p>The remedy uses a point $\omega_1$ where $H$ is already known. Writing the relation for the difference $H(j\omega') - H(j\omega_1)$ divided by $\omega' - \omega_1$ puts that extra factor in the denominator, so the integrand decays faster and the missing tail matters much less.</p>
+<div class="eq" data-label="One subtraction" data-src="Grivet-Talocia &amp; Gustavsen (2016) Eqs. (2.58), (2.59)" data-cite="1">
+$$ H(j\omega) = H(j\omega_1) + \frac{\omega - \omega_1}{j\pi}\,\mathrm{PV}\!\!\int_{-\infty}^{\infty}\frac{H(j\omega') - H(j\omega_1)}{(\omega' - \omega_1)(\omega - \omega')}\,\dd\omega' $$
+<div class="where">$\omega_1$ point where $H$ is known · integrand $\propto \omega'^{-2}$ · the high-frequency constant cancels</div>
+</div>
+
+<figure class="fig narrow">
+<div id="plot-dr"></div>
+<figcaption><b>Plotted:</b> maximum error of the rebuilt $\mathrm{Re}\,H$ against the bandwidth of the data $W/\omega_p$, both on log axes; points: the classical Kramers–Kronig rebuild and the rebuild with one subtraction at DC; dashed line: the reference $2/(\pi W)$. Rebuilding $U$ of $H = 1/(1 + j\omega/\omega_p)$ from $V$ known only up to $W$; error is the maximum over $\omega \le \omega_p$. Classical: $\approx 2/(\pi W)$. One subtraction at DC: $\propto 1/W^3$.</figcaption>
+</figure>
+<script>
+(function () {
+  function kkOne(grid, g2, f, gf) {
+    var n = grid.length, du = Math.log(grid[1] / grid[0]), s = 0;
+    for (var i = 0; i < n; i++) { var x = grid[i], w = (i === 0 || i === n - 1) ? 0.5 : 1, dn = x * x - f * f; if (Math.abs(dn) > 1e-9 * x * x) s += w * x * x * (g2[i] - gf) / dn; }
+    return s * du + gf * 0.5 * Math.log(Math.abs((grid[n - 1] * grid[n - 1] - f * f) / (grid[0] * grid[0] - f * f)));
+  }
+  var V = function (w) { return -w / (1 + w * w); }, U = function (w) { return 1 / (1 + w * w); };
+  var Ws = Course.math.logspace(2, 300, 22), cl = [], sb = [], ref = [];
+  Ws.forEach(function (W) {
+    var ppd = 300, lo = -7, n = Math.round((Math.log10(W) - lo) * ppd), grid = [];
+    for (var i = 0; i < n; i++) grid.push(Math.pow(10, lo + (i + 0.5) / ppd));
+    var g2 = grid.map(V), k0 = kkOne(grid, g2, 1e-6, V(1e-6)), ec = 0, es = 0;
+    for (var j = 0; j <= 80; j++) { var w = Math.pow(10, -2 + 2 * (j + 0.31) / 81), kk = kkOne(grid, g2, w, V(w)); ec = Math.max(ec, Math.abs(-(2 / Math.PI) * kk - U(w))); es = Math.max(es, Math.abs(1 - (2 / Math.PI) * (kk - k0) - U(w))); }
+    cl.push([W, ec]); sb.push([W, es]); ref.push([W, 2 / (Math.PI * W)]);
+  });
+  Course.plot('#plot-dr', { w: 560, h: 300,
+    x: { label: 'Bandwidth of the data, W / ω_p', log: true, min: 2, max: 300, short: 'W/ω_p' }, y: { label: 'Max error of rebuilt Re H', log: true, min: 1e-9, max: 1 },
+    series: [{ name: 'classical', pts: cl, color: 1, points: true }, { name: 'one subtraction (DC)', pts: sb, color: 3, points: true }, { name: '2/(πW)', pts: ref, color: 'var(--ink-3)', dash: true, hover: false }] });
+})();
+</script>
+
+<div class="trap"><p><b>Remove the bulk delay before a dispersion-relation test.</b> $e^{-j\omega\tau}$ is causal, so removing it leaves the verdict unchanged, and what remains is a smooth function the quadrature can integrate. The delay alone is many cycles of phase, $f\tau$ with $\tau = \ell\sqrt{D_k}/c_0$: for <b>50 cm at $D_k = 3.8$</b>, $\tau = 0.5 \times 1.949/(3\e{8}) = 3.25$ ns, so at 50 GHz $f\tau = 50\e{9} \times 3.25\e{-9} = 162$ cycles.</p></div>
+</section>
+
+<section class="sec" id="passivity">
+<h2>Passivity: energy, bounded-real and positive-real</h2>
+<p class="lead">A passive network may return energy, never more than it received. Wave variables turn this into the length of a vector.</p>
+
+<div class="eq" data-label="Passivity (definition)" data-src="Grivet-Talocia &amp; Gustavsen (2016) Def. 2.1, Eqs. (2.42), (2.43)" data-cite="1">
+$$ E(t) = \int_{-\infty}^{t} p(\tau)\,\dd\tau \;\ge\; 0 \quad \forall t,\ \text{for every excitation} $$
+<div class="where">$p$ net power into all ports · power may flow out after it flowed in</div>
+</div>
+<p>Incident and reflected waves $a$ and $b$ make the definition easy to test. The power into a port is $|a|^2 - |b|^2$, and the reflected vector is $\mathbf S\mathbf a$, so the absorbed power is a quadratic form in the incident vector.</p>
+<div class="eq" data-label="Wave variables carry power" data-src="Grivet-Talocia &amp; Gustavsen (2016) §2.7.1, Eq. (2.41)" data-cite="1">
+$$ |a|^2 - |b|^2 = \mathrm{Re}\{V^*I\}, \qquad P_{\mathrm{abs}} = \lVert\mathbf a\rVert^2 - \lVert\mathbf S\mathbf a\rVert^2 = \mathbf a^{\mathsf H}\big(\mathbf I - \mathbf S^{\mathsf H}\mathbf S\big)\,\mathbf a $$
+<div class="where">$a = (V + Z_0I)/2\sqrt{Z_0}$, $b = (V - Z_0I)/2\sqrt{Z_0}$ · $V, I$ port voltage and current · $Z_0$ reference impedance · ${}^{\mathsf H}$ conjugate transpose</div>
+</div>
+<p>Absorbed power must be non-negative for every $\mathbf a$, so $\mathbf I - \mathbf S^{\mathsf H}\mathbf S$ must be positive semidefinite. Equivalently, $\mathbf S$ may not lengthen any vector, and the largest stretch it can apply is its largest singular value $\sigma_{\max}$.</p>
+<div class="eq key" data-label="Bounded-real (scattering) condition" data-src="Grivet-Talocia &amp; Gustavsen (2016) Thm 9.10, Eqs. (9.66), (9.67) · Triverio et al. (2007) Thm IV.4" data-cite="1,2">
+$$ \mathbf I - \mathbf S^{\mathsf H}(j\omega)\,\mathbf S(j\omega) \succeq 0 \quad\Longleftrightarrow\quad \sigma_{\max}\big(\mathbf S(j\omega)\big) \le 1 \qquad \forall\omega $$
+<div class="where">rational model: plus poles in $\mathrm{Re}\,s \lt 0$ and $\mathbf S^*(j\omega) = \mathbf S(-j\omega)$ · tabulated data: plus the dispersion relations (Triverio Thm V.3)</div>
+</div>
+<p>Where (J2.16) comes from: following Grivet-Talocia &amp; Gustavsen (2016) §9.3.1, the absorbed power (J2.15) must be non-negative for every incident vector, and the singular value decomposition turns that matrix condition into one number per frequency.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ P_{\mathrm{abs}} = \mathbf a^{\mathsf H}\big(\mathbf I - \mathbf S^{\mathsf H}\mathbf S\big)\,\mathbf a \;\ge\; 0 \quad \forall\,\mathbf a \;\Longleftrightarrow\; \mathbf I - \mathbf S^{\mathsf H}\mathbf S \succeq 0 $$</div><div class="dw">(J2.15) at one frequency with (J2.14); "non-negative for every vector" is the definition of positive semidefinite</div></div>
+<div class="dl"><div class="dm">$$ \mathbf S = \mathbf U\boldsymbol\Sigma\mathbf W^{\mathsf H}, \qquad \mathbf U^{\mathsf H}\mathbf U = \mathbf W^{\mathsf H}\mathbf W = \mathbf I, \qquad \boldsymbol\Sigma = \mathrm{diag}(\sigma_1, \dots, \sigma_P) $$</div><div class="dw">singular value decomposition at each $\omega$, $\sigma_1 = \sigma_{\max}$</div></div>
+<div class="dl"><div class="dm">$$ \mathbf I - \mathbf S^{\mathsf H}\mathbf S = \mathbf I - \mathbf W\boldsymbol\Sigma\mathbf U^{\mathsf H}\mathbf U\boldsymbol\Sigma\mathbf W^{\mathsf H} = \mathbf W\big(\mathbf I - \boldsymbol\Sigma^2\big)\mathbf W^{\mathsf H} $$</div><div class="dw">substitute; $\mathbf U$ drops out and $\mathbf I = \mathbf W\mathbf W^{\mathsf H}$</div></div>
+<div class="dl"><div class="dm">$$ \mathrm{eig}\big(\mathbf I - \mathbf S^{\mathsf H}\mathbf S\big) = 1 - \sigma_i^2 \ge 0 \;\Longleftrightarrow\; \sigma_{\max}\big(\mathbf S(j\omega)\big) \le 1 $$</div><div class="dw">a unitary change of basis keeps the eigenvalues; all are non-negative exactly when the largest $\sigma_i$ is at most 1; required at every $\omega$: equation (J2.16)</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} \mathbf S^{\mathsf H}\mathbf S &= \begin{bmatrix} 0.72 & 0.72\\ 0.72 & 0.72\end{bmatrix} \;\Rightarrow\; \sigma^2 = 1.44,\ 0, \quad \sigma = 1.2,\ 0 \\ 1 - \sigma^2 &= 1 - 1.44,\ 1 - 0 = -0.44,\ +1 \end{aligned} $$</div><div class="dw">check with $\mathbf S = [0.6\ 0.6;\ 0.6\ 0.6]$ (the figure below): $0.6^2 + 0.6^2 = 0.72$ in every entry; the eigenvalues of $\mathbf S^{\mathsf H}\mathbf S$ are $\sigma^2$: one negative eigenvalue of $\mathbf I - \mathbf S^{\mathsf H}\mathbf S$, so not passive</div></div>
+</div>
+<div class="grid2">
+<div class="eq" data-label="Positive-real (immittance) condition" data-src="Grivet-Talocia &amp; Gustavsen (2016) Def. 2.2 · Triverio et al. (2007) Thm IV.3" data-cite="1,2">
+$$ \mathbf Z(s) + \mathbf Z^{\mathsf H}(s) \succeq 0 \quad\text{for } \mathrm{Re}\,s \gt 0 $$
+<div class="where">$\mathbf Z$ impedance (or admittance) matrix · plus analytic in $\mathrm{Re}\,s \gt 0$, $\mathbf Z^*(s) = \mathbf Z(s^*)$ · one port: $\mathrm{Re}\,Z \ge 0$</div>
+</div>
+<div class="eq" data-label="Reciprocity and the symmetric two-port" data-src="Grivet-Talocia &amp; Gustavsen (2016) §2.6.4 · a symmetric 2 × 2 S of this form is normal, so its singular values are the magnitudes of its eigenvalues" data-cite="1">
+$$ \mathbf S = \mathbf S^{T}; \quad \mathbf S = \begin{bmatrix} s_{11} & s_{21}\\ s_{21} & s_{11}\end{bmatrix} \Rightarrow \sigma = |s_{11} \pm s_{21}| $$
+<div class="where">eigenvectors: even and odd modes $(1, \pm1)/\sqrt2$</div>
+</div>
+</div>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 250" role="img" aria-label="Singular-value picture of passivity. Inputs of unit length form a circle. The matrix with all entries 0.6 maps it onto a line segment of half-length 1.2 along the even-mode direction, which sticks out of the unit circle.">
+  <text x="20" y="24" class="t">Inputs, ‖a‖ = 1</text>
+  <circle cx="110" cy="130" r="60"/>
+  <line class="elec" x1="110" y1="130" x2="152" y2="88" marker-end="url(#arr-elec)"/>
+  <line class="dim" x1="110" y1="130" x2="152" y2="172" marker-end="url(#arr-mute)"/>
+  <text x="162" y="74" class="s elec">v₁ = (1, 1)/√2</text>
+  <text x="162" y="194" class="s">v₂ = (1, −1)/√2</text>
+  <line x1="236" y1="130" x2="284" y2="130" marker-end="url(#arr)"/>
+  <text x="260" y="120" class="mid">S</text>
+  <text x="300" y="24" class="t">Outputs, Sa</text>
+  <circle class="dim dash" cx="370" cy="130" r="60"/>
+  <line class="elec thick" x1="327.6" y1="172.4" x2="412.4" y2="87.6"/>
+  <line class="ctrl thick" x1="412.4" y1="87.6" x2="421" y2="79"/>
+  <line class="ctrl thick" x1="327.6" y1="172.4" x2="319" y2="181"/>
+  <circle class="f-elec nostroke" cx="370" cy="130" r="3.5"/>
+  <text x="428" y="70" class="s ctrl">σ₁ = 1.2</text>
+  <text x="380" y="150" class="s">σ₂ = 0</text>
+  <text x="370" y="214" class="mid s">dashed: the unit circle a passive S must stay inside</text>
+  <text x="500" y="60" class="t">S = [0.6 0.6; 0.6 0.6]</text>
+  <text x="500" y="86" class="s">every |S<tspan dy="3" font-size="9">ij</tspan><tspan dy="-3">| = 0.6 &lt; 1</tspan></text>
+  <text x="500" y="106" class="s">even input v₁: both paths add, ‖Sa‖ = 1.2</text>
+  <text x="500" y="126" class="s">odd input v₂: they cancel, ‖Sa‖ = 0</text>
+  <text x="500" y="146" class="s">eig(I − SᴴS) = {−0.44, +1}</text>
+  <text x="500" y="166" class="s ctrl">44 % more power out than in</text>
+</svg>
+<div class="key-row"><span><i class="sw line" style="border-top-color:var(--c-elec)"></i>even input v₁ and its output</span><span><i class="sw line" style="border-top-color:var(--ink-3)"></i>odd input v₂</span><span><i class="sw line" style="border-top-color:var(--c-ctrl)"></i>the output beyond the unit circle: gain</span><span><i class="sw line" style="border-top:2px dashed var(--ink-3)"></i>unit circle</span></div>
+<figcaption><b>Drawn:</b> left, the unit-length inputs $\|a\| = 1$ with the even direction $v_1$ and odd direction $v_2$; right, the outputs $Sa$ for $S = [0.6\ 0.6;\ 0.6\ 0.6]$: $v_1$ is stretched to $\sigma_1 = 1.2$, $v_2$ shrinks to $\sigma_2 = 0$; dashed: the unit circle a passive $S$ must stay inside. Passivity fails in the <i>sum over paths</i>, not in any single entry. The singular value decomposition (SVD) finds the input combination that adds worst: here the even mode. For a symmetric two-port check $|s_{11} \pm s_{21}| \le 1$, not $|s_{11}|, |s_{21}| \le 1$.</figcaption>
+</figure>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Property</th><th>Time domain</th><th>Rational model</th><th>Tabulated data</th><th>How real data breaks it</th></tr></thead>
+<tbody>
+<tr><td>Stability</td><td>bounded in, bounded out</td><td>poles in $\mathrm{Re}\,s \lt 0$</td><td>—</td><td>right-half-plane pole from a fit</td></tr>
+<tr><td>Causality</td><td>$h = 0$ for $t \lt 0$</td><td>implied by stability</td><td>dispersion relations</td><td>flat $D_f$; $\sqrt f$ loss without $L_{\mathrm{int}}$; over-de-embedding</td></tr>
+<tr><td>Passivity</td><td>$E(t) \ge 0$</td><td>Hamiltonian test</td><td>$\sigma_{\max} \le 1$ + causal</td><td>calibration error, de-embedding, mesh noise, fit overshoot</td></tr>
+<tr><td>Reciprocity</td><td>—</td><td>$\mathbf S = \mathbf S^T$</td><td>$\mathbf S = \mathbf S^T$</td><td>noise; transposed 2-port file</td></tr>
+</tbody></table></div>
+<div class="eq" data-label="What passivity implies" data-src="Triverio et al. (2007) Thm III.3 · Grivet-Talocia &amp; Gustavsen (2016) §2.7.2, §2.7.6" data-cite="2,1">
+$$ \text{passive} \;\Longrightarrow\; \text{causal}, \qquad \text{passive } \mathbf S \;\Longrightarrow\; \text{no poles in } \mathrm{Re}\,s \ge 0 \;\Longrightarrow\; \text{stable} $$
+<div class="where">a passive $\mathbf Z$ or $\mathbf Y$ may keep simple poles on the $j\omega$ axis · neither converse holds</div>
+</div>
+</section>
+
+<section class="sec" id="termination">
+<h2>Why a 0.1 dB violation blows up a transient</h2>
+<p class="lead">A sweep of the model alone cannot show it: nothing is looped. Terminate it and the excess gain recirculates.</p>
+
+<p>A two-port becomes a loop once both ports are terminated. The first step is the reflection seen at port 1 when port 2 carries a load $\Gamma_L$: the direct reflection $S_{11}$ plus the wave that crosses, reflects from the load and returns.</p>
+<div class="eq" data-label="Input reflection of a terminated two-port" data-src="Pozar (2012) Eq. (12.3a)" data-cite="6">
+$$ \Gamma_{\mathrm{in}} = S_{11} + \frac{S_{12}S_{21}\Gamma_L}{1 - S_{22}\Gamma_L} $$
+<div class="where">$\Gamma_L$ load reflection · passive network and load ⇒ $|\Gamma_{\mathrm{in}}| \le 1$</div>
+</div>
+<p>If the model is not passive, $|\Gamma_{\mathrm{in}}|$ can exceed one. With a fully reflecting source, every round trip then multiplies the wave by the same factor $g \gt 1$, and the growth is geometric.</p>
+<div class="eq" data-label="Growth in a lossless loop" data-src="Derived: each round trip multiplies the wave by Γ_in Γ_S">
+$$ |a_n| = g^{\,n}|a_0|, \qquad g = |\Gamma_{\mathrm{in}}\Gamma_S|, \qquad n_{10^6} = \frac{\ln 10^6}{\ln g} $$
+<div class="where">$a_n$ wave after $n$ round trips · $\Gamma_S$ source reflection, reactive source $|\Gamma_S| = 1$ · $n_{10^6}$ round trips to grow $10^6\times$ · round trip $T_{rt} = 2\ell\sqrt{D_k}/c_0$</div>
+</div>
+
+<div class="demo" id="demo-pass"></div>
+<script>
+(function () {
+  var M = Course.math, C0 = 299792458, P = I2.dsExact(3.8, 0.008, 1e9, 1e3, 1e12);
+  function twoport(f, o) {                          /* f in Hz. Causal line: DS dielectric + skin effect (1 + j)√f */
+    var h = I2.lineH(f, I2.epsDS(f, P), o.len * 1e-3), ac = 0.10 / 8.686 * Math.sqrt(f / 1e9) * (o.len / 25.4);
+    var H = M.cmul([Math.exp(-ac) * Math.cos(-ac), Math.exp(-ac) * Math.sin(-ac)], h), G = (o.Zc - 50) / (o.Zc + 50), H2 = M.cmul(H, H);
+    var den = [1 - G * G * H2[0], -G * G * H2[1]], s11 = M.cdiv([G * (1 - H2[0]), -G * H2[1]], den), s21 = M.cdiv([H[0] * (1 - G * G), H[1] * (1 - G * G)], den);
+    var gt = Math.pow(10, o.track / 20), gr = Math.pow(10, o.refl / 20); s21 = [s21[0] * gt, s21[1] * gt]; s11 = [s11[0] * gr, s11[1] * gr];
+    var sv = I2.svd2(s11, s21, s21, s11), q = M.cdiv(M.cmul(s21, s21), [1 + s11[0], s11[1]]);
+    return { s1: sv[0], s2: sv[1], gin: M.cabs([s11[0] - q[0], s11[1] - q[1]]) };
+  }
+  Course.demo('#demo-pass', {
+    title: 'Passivity of a measured line with a calibration error',
+    plots: 2,
+    controls: [
+      { key: 'track', label: 'Transmission tracking error on S21, S12', min: -0.3, max: 0.5, step: 0.01, value: 0.1, unit: 'dB', fmt: function (v) { return (v > 0 ? '+' : '') + v.toFixed(2); } },
+      { key: 'refl', label: 'Reflection tracking error on S11, S22', min: -2, max: 6, step: 0.1, value: 0, unit: 'dB', fmt: function (v) { return (v > 0 ? '+' : '') + v.toFixed(1); } },
+      { key: 'Zc', label: 'Line impedance Z_c', min: 30, max: 70, step: 1, value: 45, unit: 'Ω' },
+      { key: 'len', label: 'Length ℓ', min: 2, max: 200, value: 25.4, log: true, unit: 'mm', fmt: function (v) { return v.toFixed(v < 10 ? 1 : 0); } }
+    ],
+    render: function (v, ui) {
+      var fs = M.logspace(1e7, 1e11, 500), s1 = [], s2 = [], mx = 0, gm = 0, fg = 0, bands = [], lo = null;
+      fs.forEach(function (f, i) {
+        var r = twoport(f, v), x = f / 1e9; s1.push([x, r.s1]); s2.push([x, r.s2]);
+        if (r.s1 > mx) mx = r.s1; if (r.gin > gm) { gm = r.gin; fg = x; }
+        if (r.s1 > 1 + 1e-9) { if (lo == null) lo = x; } else if (lo != null) { bands.push([lo, x]); lo = null; }
+        if (i === fs.length - 1 && lo != null) bands.push([lo, x]);
+      });
+      /* the violation band is shaded and named with its range; the largest σ_max is marked where it occurs */
+      var ytop = Math.max(1.03, mx + 0.012), fx = s1.reduce(function (p, q) { return q[1] > p[1] ? q : p; })[0];
+      var S0 = LabelSpot({ w: 440, h: 310, x: [0.01, 100], logx: true, y: [0.95, ytop] }, [s1, s2, [[0.01, 1], [100, 1]]]);
+      S0.take({ l: 330, r: 422, t: 12 + 252 * (ytop - 1) / (ytop - 0.95) - 18, b: 12 + 252 * (ytop - 1) / (ytop - 0.95) });
+      var marks = bands.map(function (b) { return { band: b }; }); marks.push({ h: 1, label: 'σ = 1' });
+      if (bands.length) {
+        var bl = bands.length > 2 ? 'violations in ' + bands.length + ' bands, ' + Course.fmt(bands[0][0], 2) + '–' + Course.fmt(bands[bands.length - 1][1], 2) + ' GHz' : 'violation band ' + bands.map(function (b) { return Course.fmt(b[0], 2) + '–' + Course.fmt(b[1], 2); }).join(', ') + ' GHz', bc = Math.sqrt(bands[0][0] * bands[bands.length - 1][1]);
+        marks.push(S0.text(bl, [[bc, 0.95 + 0.06 * (ytop - 0.95), 'middle'], [0.012, 0.95 + 0.06 * (ytop - 0.95), 'start'], [80, 0.95 + 0.06 * (ytop - 0.95), 'end'], [0.012, 0.975, 'start'], [80, 0.975, 'end']]));
+        marks.push(S0.pt([fx, mx], 'max σ_max = ' + mx.toFixed(4) + ' (' + (20 * Math.log10(mx)).toFixed(2) + ' dB)', 1, [['start', 0, -4], ['start', 0, 26], ['end', 0, -4], ['end', 0, 26]]));
+      } else marks.push(S0.text('passive: max σ_max = ' + mx.toFixed(4), [[0.012, 1.012, 'start'], [80, 1.012, 'end']]));
+      ui.plot(0, { title: 'Singular values of S(jω)', x: { label: 'Frequency (GHz)', log: true, min: 0.01, max: 100, short: 'f (GHz)' }, y: { label: 'σ', min: 0.95, max: ytop },
+        series: [{ name: 'σ_max', pts: s1, color: 1 }, { name: 'σ_min', pts: s2, color: 3 }], marks: marks });
+      var g0 = 0; fs.forEach(function (f) { g0 = Math.max(g0, twoport(f, { track: 0, refl: 0, Zc: v.Zc, len: v.len }).gin); });
+      var Trt = 2 * v.len * 1e-3 * Math.sqrt(3.8) / C0, nmax = 2000, gr = [], ref = [];
+      for (var n = 0; n <= nmax; n += 10) { gr.push([n * Trt * 1e9, Math.pow(gm, n)]); ref.push([n * Trt * 1e9, Math.pow(g0, n)]); }
+      /* the growth factor g = max |Γ_in| labels the red line; the point where it reaches 10⁶ is marked */
+      var nn = gm > 1 ? Math.log(1e6) / Math.log(gm) : Infinity, tx = nmax * Trt * 1e9;
+      var S1 = LabelSpot({ w: 440, h: 310, x: [0, tx], y: [1e-3, 1e9], logy: true }, [gr, ref, [[0, 1], [tx, 1]]]), m1 = [{ h: 1, label: 'g = 1' }];
+      S1.take({ l: 360, r: 422, t: 12 + 252 * 9 / 12 - 18, b: 12 + 252 * 9 / 12 });
+      if (isFinite(nn) && nn * Trt * 1e9 < tx) m1.push(S1.pt([nn * Trt * 1e9, 1e6], '10⁶ after ' + nn.toFixed(0) + ' round trips, ' + Course.eng(nn * Trt, 's'), 8, [['start', 0, 4], ['start', 0, 24], ['end', 0, -4], ['start', 0, -12]]));
+      m1.push(S1.text('g = max |Γ_in| = ' + gm.toFixed(4) + ' at ' + Course.fmt(fg, 2) + ' GHz', [[tx * 0.04, 1e-2, 'start'], [tx * 0.04, 3e7, 'start'], [tx * 0.96, 1e-2, 'end'], [tx * 0.96, 3e7, 'end']], 8));
+      ui.plot(1, { title: 'Port 2 shorted, lossless source: wave after n round trips', x: { label: 'Time (ns)', min: 0, max: nmax * Trt * 1e9, short: 't (ns)' }, y: { label: 'Amplitude |a_n| / |a_0|', log: true, min: 1e-3, max: 1e9 },
+        series: [{ name: 'with calibration error', pts: gr, color: 8 }, { name: 'true line', pts: ref, color: 1 }], marks: m1 });
+      ui.badge(mx > 1 + 1e-9 ? 'Not passive' : 'Passive', mx > 1 + 1e-9 ? 'bad' : 'good');
+      ui.readout([['Round-trip time T_rt', (Trt * 1e9).toFixed(3) + ' ns']]);
+      ui.note('Physical, passive line (Djordjevic–Sarkar dielectric, D_k 3.8, D_f 0.008; causal skin effect 0.10 dB/inch at 1 GHz) in a 50 Ω system, then a constant calibration error multiplies S21, S12 (and S11, S22). A short line is nearly lossless at low frequency, so any positive tracking error makes it active there. Note how small the violation band is, and how fast the loop still diverges.');
+    }
+  });
+})();
+</script>
+
+<div class="ex" data-title="0.1 dB of tracking error">
+<p><b>Lossless line assumed</b> (the demo adds its small loss). A 25.4 mm line, $+0.1$ dB transmission error: $\sigma_{\max} = 10^{\Delta(\mathrm{dB})/20} = 10^{0.1/20} = 1.0116$ (the demo, with loss: 1.0105, violated below 0.70 GHz). Port 2 shorted, the wave crosses the line twice: $g = |\Gamma_{\mathrm{in}}\Gamma_S|$ (J2.21) $\approx 10^{0.2/20} = 1.0233$. Then the round trips to $10^6$ and the round-trip time, both from (J2.21):</p>
+$$ \begin{aligned} n_{10^6} &= \frac{\ln 10^6}{\ln g} = \frac{13.82}{\ln 1.0233} = 600 \\[4pt] T_{rt} &= \frac{2\ell\sqrt{D_k}}{c_0} = \frac{2 \times 25.4\,\mathrm{mm} \times 1.949}{c_0} = 0.330\,\mathrm{ns} \\[4pt] n_{10^6}\,T_{rt} &= 600 \times 0.330\,\mathrm{ns} = 0.2\,\mu\mathrm{s} \end{aligned} $$
+<p>The demo keeps the small skin loss at 10 MHz and reads $g = 1.021$, 662 round trips.</p>
+</div>
+</section>
+
+<section class="sec" id="hamiltonian">
+<h2>A proof, not a survey: the Hamiltonian test</h2>
+<p class="lead">A sweep proves $\sigma_{\max} \le 1$ only at the samples, and fits make narrow spikes between them. Ask instead where $\sigma = 1$ exactly: an eigenvalue problem.</p>
+
+<div class="ex" data-title="The sampling gap">
+<p>$\sigma_{\max}(\omega) = 0.95 + 0.09\,e^{-[(\omega - 5)/0.25]^2}$ peaks at 1.04 and violates $\sigma_{\max} \le 1$ (J2.16) where $|\omega - 5| \lt 0.25\sqrt{\ln(0.09/0.05)}$, i.e. for $\omega \in [4.808, 5.192]$. Sampled every 0.6 from 3.0, the largest value seen is 0.9975 at 4.8. Every sample passes.</p>
+</div>
+
+<p>To close the gap, use the structure of the model: a rational $\mathbf S(s)$ can be written in state-space form, and a singular value equals one exactly where the determinant in the second card vanishes. That determinant is rational in $s$, so its zeros can be computed instead of searched for.</p>
+<div class="grid2">
+<div class="eq" data-label="A rational model is a state-space model" data-src="Grivet-Talocia &amp; Gustavsen (2016) Eq. (9.65)" data-cite="1">
+$$ \mathbf S(s) = \mathbf C\,(s\mathbf I - \mathbf A)^{-1}\mathbf B + \mathbf D $$
+<div class="where">$\mathbf A, \mathbf B, \mathbf C, \mathbf D$ real · eigenvalues of $\mathbf A$ are the poles · $\mathbf D = \mathbf S(\infty)$</div>
+</div>
+<div class="eq" data-label="Crossings are zeros of a determinant" data-src="Popov function, Grivet-Talocia &amp; Gustavsen (2016) Eq. (9.79)" data-cite="1">
+$$ \det\!\big(\mathbf I - \mathbf S^{T}(-j\omega)\mathbf S(j\omega)\big) = \prod_i \big(1 - \sigma_i^2(\omega)\big) $$
+<div class="where">$\mathbf S^{\mathsf H}(j\omega) = \mathbf S^T(-j\omega)$ for real matrices: rational in $s$</div>
+</div>
+</div>
+<p>The frequencies where it vanishes are found as eigenvalues of one matrix $\mathbf M$ built from $\mathbf A$, $\mathbf B$, $\mathbf C$ and $\mathbf D$. Only the purely imaginary eigenvalues matter: each is a frequency where a singular value equals one.</p>
+<div class="eq key" data-label="Hamiltonian matrix of a scattering model" data-src="Grivet-Talocia &amp; Gustavsen (2016) Eq. (9.84), Thms 9.11, 9.12" data-cite="1">
+$$ \mathbf M = \begin{bmatrix} \mathbf A + \mathbf B\mathbf R^{-1}\mathbf D^{T}\mathbf C & \mathbf B\mathbf R^{-1}\mathbf B^{T} \\[2pt] -\mathbf C^{T}\tilde{\mathbf R}^{-1}\mathbf C & -\mathbf A^{T} - \mathbf C^{T}\mathbf D\mathbf R^{-1}\mathbf B^{T} \end{bmatrix}, \qquad \mathbf R = \mathbf I - \mathbf D^{T}\mathbf D, \quad \tilde{\mathbf R} = \mathbf I - \mathbf D\mathbf D^{T} $$
+<div class="where">$j\omega_0 \in \mathrm{eig}\,\mathbf M$ ⇔ 1 is a singular value of $\mathbf S(j\omega_0)$ · needs $\sigma_{\max}(\mathbf D) \lt 1$</div>
+</div>
+<p>Where (J2.24) comes from: following the proof of Grivet-Talocia &amp; Gustavsen (2016) Thm 9.11, a singular value equal to 1 means a pair of vectors that $\mathbf S$ and $\mathbf S^{\mathsf H}$ map onto each other; writing both maps in state-space form (J2.22) and eliminating the port vectors leaves an eigenvalue problem.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ \mathbf S(j\omega_0)\,\mathbf u = \mathbf v, \qquad \mathbf S^{\mathsf H}(j\omega_0)\,\mathbf v = \mathbf u, \qquad \mathbf u \ne \mathbf 0 $$</div><div class="dw">definition: 1 is a singular value of $\mathbf S(j\omega_0)$, with right and left singular vectors $\mathbf u$, $\mathbf v$</div></div>
+<div class="dl"><div class="dm">$$ j\omega_0\,\mathbf x = \mathbf A\mathbf x + \mathbf B\mathbf u, \qquad \mathbf v = \mathbf C\mathbf x + \mathbf D\mathbf u $$</div><div class="dw">first map in state-space form (J2.22), with $\mathbf x = (j\omega_0\mathbf I - \mathbf A)^{-1}\mathbf B\mathbf u$</div></div>
+<div class="dl"><div class="dm">$$ j\omega_0\,\mathbf z = -\mathbf A^{T}\mathbf z - \mathbf C^{T}\mathbf v, \qquad \mathbf u = \mathbf B^{T}\mathbf z + \mathbf D^{T}\mathbf v $$</div><div class="dw">second map: $\mathbf S^{\mathsf H}(j\omega_0) = \mathbf S^{T}(-j\omega_0) = \mathbf D^T + \mathbf B^T(-j\omega_0\mathbf I - \mathbf A^T)^{-1}\mathbf C^T$ (J2.23), with $\mathbf z = -(j\omega_0\mathbf I + \mathbf A^T)^{-1}\mathbf C^T\mathbf v$</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} \mathbf u &= \mathbf R^{-1}\big(\mathbf D^{T}\mathbf C\,\mathbf x + \mathbf B^{T}\mathbf z\big) \\ \mathbf v &= \tilde{\mathbf R}^{-1}\mathbf C\,\mathbf x + \mathbf D\mathbf R^{-1}\mathbf B^{T}\mathbf z \end{aligned} $$</div><div class="dw">solve the two output equations for $\mathbf u$, $\mathbf v$: $\mathbf R = \mathbf I - \mathbf D^T\mathbf D$ must be invertible, so $\sigma_{\max}(\mathbf D) \lt 1$; for $\mathbf v$ use $\tilde{\mathbf R}^{-1}\mathbf D = \mathbf D\mathbf R^{-1}$</div></div>
+<div class="dl"><div class="dm">$$ j\omega_0\,\mathbf x = \big(\mathbf A + \mathbf B\mathbf R^{-1}\mathbf D^{T}\mathbf C\big)\mathbf x + \mathbf B\mathbf R^{-1}\mathbf B^{T}\mathbf z $$</div><div class="dw">put $\mathbf u$ into the $\mathbf x$ equation: the top block row</div></div>
+<div class="dl"><div class="dm">$$ j\omega_0\,\mathbf z = -\mathbf C^{T}\tilde{\mathbf R}^{-1}\mathbf C\,\mathbf x + \big(-\mathbf A^{T} - \mathbf C^{T}\mathbf D\mathbf R^{-1}\mathbf B^{T}\big)\mathbf z $$</div><div class="dw">put $\mathbf v$ into the $\mathbf z$ equation: the bottom block row</div></div>
+<div class="dl"><div class="dm">$$ \mathbf M\begin{bmatrix}\mathbf x\\ \mathbf z\end{bmatrix} = j\omega_0\begin{bmatrix}\mathbf x\\ \mathbf z\end{bmatrix} $$</div><div class="dw">$[\mathbf x;\mathbf z] \ne \mathbf 0$, since otherwise $\mathbf u = \mathbf 0$; so $j\omega_0$ is an eigenvalue of $\mathbf M$, and the steps run backwards for the converse: equation (J2.24)</div></div>
+</div>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 262" role="img" aria-label="Left: the largest singular value versus frequency crosses one at omega 1 and omega 2; the band between them is shaded. Right: the Hamiltonian eigenvalues in the complex plane; four lie on the imaginary axis at plus and minus j omega 1 and j omega 2, the others come in quadruples symmetric about both axes.">
+  <text x="20" y="24" class="t">σ<tspan dy="4" font-size="10">max</tspan><tspan dy="-4">(jω) crosses 1 …</tspan></text>
+  <rect class="box-ctrl" x="184" y="44" width="44" height="156"/>
+  <line x1="40" y1="200" x2="340" y2="200" marker-end="url(#arr)"/>
+  <line x1="40" y1="204" x2="40" y2="40" marker-end="url(#arr)"/>
+  <line class="dim dash" x1="40" y1="100" x2="336" y2="100"/>
+  <text x="32" y="104" class="end s">1</text>
+  <path class="elec thick" d="M40 150 C100 146 140 140 168 122 C180 112 190 70 206 70 C222 70 230 110 244 122 C272 140 300 150 336 152"/>
+  <text x="184" y="216" class="mid s ctrl">ω₁</text>
+  <text x="228" y="216" class="mid s ctrl">ω₂</text>
+  <text x="336" y="216" class="end s">ω</text>
+  <text x="250" y="80" class="s elec">σ<tspan dy="3" font-size="9">max</tspan></text>
+  <text x="206" y="240" class="mid s ctrl">violation band [ω₁, ω₂]: test one point inside</text>
+  <text x="400" y="24" class="t">… where M has eigenvalues on jω</text>
+  <line x1="400" y1="134" x2="708" y2="134" marker-end="url(#arr)"/>
+  <line x1="560" y1="236" x2="560" y2="40" marker-end="url(#arr)"/>
+  <text x="568" y="50" class="s">jω</text>
+  <text x="704" y="152" class="end s">Re</text>
+  <circle class="f-ctrl nostroke" cx="560" cy="96" r="5"/><circle class="f-ctrl nostroke" cx="560" cy="72" r="5"/>
+  <circle class="f-ctrl nostroke" cx="560" cy="172" r="5"/><circle class="f-ctrl nostroke" cx="560" cy="196" r="5"/>
+  <text x="550" y="100" class="end s ctrl">jω₁</text><text x="550" y="76" class="end s ctrl">jω₂</text>
+  <text x="550" y="176" class="end s ctrl">−jω₁</text><text x="550" y="200" class="end s ctrl">−jω₂</text>
+  <path class="elec" d="M476 82 l8 8 m0 -8 l-8 8 M636 82 l8 8 m0 -8 l-8 8 M476 178 l8 8 m0 -8 l-8 8 M636 178 l8 8 m0 -8 l-8 8 M436 130 l8 8 m0 -8 l-8 8 M676 130 l8 8 m0 -8 l-8 8"/>
+  <text x="708" y="112" class="end s elec">λ, −λ, λ*, −λ*</text>
+  <text x="560" y="254" class="mid s">imaginary eigenvalues = band edges</text>
+</svg>
+<div class="key-row"><span><i class="sw line" style="border-top-color:var(--c-elec)"></i><bdi>σ<sub>max</sub>, and eigenvalues off the axis (×)</bdi></span><span><i class="sw c-ctrl"></i>violation band and the imaginary eigenvalues at its edges (●)</span></div>
+<figcaption><b>Drawn:</b> two linked sketches: left, $\sigma_{\max}$ against $\omega$, crossing the level 1 at $\omega_1$ and $\omega_2$ (the violation band between them); right, the complex plane (Re horizontal, $j\omega$ vertical) with eigenvalues of $\mathbf M$ on the imaginary axis at $\pm j\omega_1$, $\pm j\omega_2$. Purely imaginary eigenvalues of $\mathbf M$ mark exactly where a singular value crosses 1. Between crossings $\sigma_{\max}$ stays on one side: one test point per interval finds every band.</figcaption>
+</figure>
+
+<div class="trap"><p><b>A checker that fails silently is worse than none.</b> A checker with a wrong $(2,1)$ block still builds a Hamiltonian-looking matrix, yet in a test it reported <i>no</i> violation in four of five non-passive systems. Validate against brute-force bisection.</p></div>
+</section>
+
+<section class="sec" id="vf">
+<h2>Rational macromodels by vector fitting</h2>
+<p class="lead">A pole–residue sum is a state-space model a simulator can integrate. Poles sit in denominators, so the fit is nonlinear; vector fitting never searches for them.</p>
+
+<div class="eq key" data-label="Pole–residue macromodel" data-src="Gustavsen &amp; Semlyen (1999) Eq. (2)" data-cite="4">
+$$ f(s) = \sum_{m=1}^{N}\frac{c_m}{s - a_m} + d + s\,e \;=\; \mathbf c\,(s\mathbf I - \mathbf A)^{-1}\mathbf b + d + s\,e, \qquad \mathbf A = \mathrm{diag}(a_m),\ \mathbf b = \mathbf 1 $$
+<div class="where">$N$ model order · $a_m$ poles, $c_m$ residues (real or conjugate pairs) · $d$ constant term · $e$ ($h$ in the paper) is 0 for S-parameters</div>
+</div>
+<p>The unknown poles $a_m$ sit in denominators. Vector fitting replaces them by fixed starting poles $\bar a_m$ and introduces an unknown scaling function $\sigma(s)$ on the same poles. Writing $\sigma f$ as a pole–residue sum on those poles and setting it equal to $\sigma H$ at each sample gives an equation that is linear in all the unknowns.</p>
+<div class="eq" data-label="Scaling function: the linear problem" data-src="Gustavsen &amp; Semlyen (1999) Eqs. (3), (4), (6)" data-cite="4">
+$$ \sigma(s) = 1 + \sum_{m=1}^{N}\frac{\tilde c_m}{s - \bar a_m}, \qquad \sum_m\frac{c_m}{s_k - \bar a_m} + d + s_k e \;-\; H(s_k)\sum_m\frac{\tilde c_m}{s_k - \bar a_m} \;=\; H(s_k) $$
+<div class="where">$\bar a_m$ starting poles · $s_k = j\omega_k$ sample points, $H(s_k)$ data · linear in $c_m, d, e, \tilde c_m$ · the 1 in $\sigma$ removes the trivial solution</div>
+</div>
+<p>The fitted $f$ is the ratio of the two sums. Their common denominator cancels, so the poles of $f$ are the zeros of $\sigma$, and these come from an eigenvalue problem. The new poles replace the starting ones and the step is repeated; a pole that lands in the right half-plane is reflected back.</p>
+<div class="grid2">
+<div class="eq" data-label="New poles are the zeros of the scaling function" data-src="Gustavsen &amp; Semlyen (1999) Eqs. (7), (8), (B.1)" data-cite="4">
+$$ f = \frac{\sigma f}{\sigma} \;\Rightarrow\; \{a_m\}_{\mathrm{new}} = \mathrm{eig}\!\big(\bar{\mathbf A} - \mathbf b\,\tilde{\mathbf c}^{T}\big) $$
+<div class="where">the shared denominator $\prod(s - \bar a_m)$ cancels · iterate, then fit $c_m, d$</div>
+</div>
+<div class="eq" data-label="Starting poles and stability" data-src="Gustavsen &amp; Semlyen (1999) Eq. (9) and §2" data-cite="4">
+$$ \bar a = -\beta/100 \pm j\beta; \qquad \mathrm{Re}\,a \gt 0 \;\Rightarrow\; a \to -a^{*} $$
+<div class="where">$\beta$ spaced linearly over the band · real, log-spaced poles for smooth responses</div>
+</div>
+</div>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 292" role="img" aria-label="Vector fitting flow. Starting poles, linear least squares for the residues of sigma f and sigma, new poles as eigenvalues, flip unstable poles, iterate. Then residues with fixed poles, Hamiltonian passivity test, and either output the passive state-space model or perturb the residues and re-test.">
+  <text x="262" y="20" class="end s">samples H(jω<tspan dy="3" font-size="9">k</tspan><tspan dy="-3">), k = 1 … K</tspan></text>
+  <line x1="271" y1="6" x2="271" y2="34" marker-end="url(#arr)"/>
+  <rect class="box" x="20" y="36" width="150" height="46" rx="6"/>
+  <text x="95" y="55" class="mid s">1 · starting poles ā<tspan dy="3" font-size="9">m</tspan></text>
+  <text x="95" y="72" class="mid s">−β/100 ± jβ</text>
+  <rect class="box" x="196" y="36" width="150" height="46" rx="6"/>
+  <text x="271" y="55" class="mid s">2 · linear least squares</text>
+  <text x="271" y="72" class="mid s">σf ≈ σH → c, d, c̃</text>
+  <rect class="box" x="372" y="36" width="150" height="46" rx="6"/>
+  <text x="447" y="55" class="mid s">3 · new poles</text>
+  <text x="447" y="72" class="mid s">eig(Ā − b c̃ᵀ)</text>
+  <rect class="box" x="548" y="36" width="150" height="46" rx="6"/>
+  <text x="623" y="55" class="mid s">4 · stabilise</text>
+  <text x="623" y="72" class="mid s">Re a &gt; 0 → flip sign</text>
+  <line x1="170" y1="59" x2="194" y2="59" marker-end="url(#arr)"/>
+  <line x1="346" y1="59" x2="370" y2="59" marker-end="url(#arr)"/>
+  <line x1="522" y1="59" x2="546" y2="59" marker-end="url(#arr)"/>
+  <path class="ctrl" d="M600 82 V106 H290 V84" marker-end="url(#arr-ctrl)"/>
+  <text x="445" y="124" class="mid s ctrl">iterate until the poles stop moving (1–3 passes)</text>
+  <path d="M684 82 V138 H115 V154" marker-end="url(#arr)"/>
+  <text x="676" y="130" class="end s">converged</text>
+  <rect class="box" x="20" y="156" width="190" height="46" rx="6"/>
+  <text x="115" y="175" class="mid s">5 · residues, poles fixed</text>
+  <text x="115" y="192" class="mid s">one more least squares → c, d</text>
+  <rect class="box-ctrl" x="265" y="156" width="190" height="46" rx="6"/>
+  <text x="360" y="175" class="mid s">6 · Hamiltonian test</text>
+  <text x="360" y="192" class="mid s">imaginary eig(M)? → bands</text>
+  <rect class="box-elec" x="510" y="156" width="190" height="46" rx="6"/>
+  <text x="605" y="175" class="mid s">7 · passive state space</text>
+  <text x="605" y="192" class="mid s">→ SPICE, recursive convolution</text>
+  <line x1="210" y1="179" x2="263" y2="179" marker-end="url(#arr)"/>
+  <line x1="455" y1="179" x2="508" y2="179" marker-end="url(#arr)"/>
+  <text x="482" y="171" class="mid s">none</text>
+  <rect class="box-ctrl" x="265" y="236" width="190" height="46" rx="6"/>
+  <text x="360" y="255" class="mid s">8 · enforce: perturb residues</text>
+  <text x="360" y="272" class="mid s">σ + Re{uᴴΔS v} ≤ 1, min ‖ΔS‖</text>
+  <line class="ctrl" x1="310" y1="202" x2="310" y2="234" marker-end="url(#arr-ctrl)"/>
+  <line class="ctrl" x1="410" y1="236" x2="410" y2="204" marker-end="url(#arr-ctrl)"/>
+  <text x="302" y="223" class="end s ctrl">violations</text>
+  <text x="418" y="223" class="s ctrl">re-test</text>
+</svg>
+<div class="key-row"><span><i class="sw" style="background:var(--surface-2);border-color:var(--ink-2)"></i>fitting steps</span><span><i class="sw" style="background:color-mix(in srgb, var(--c-ctrl) 12%, var(--surface));border-color:var(--c-ctrl)"></i>passivity test and repair</span><span><i class="sw line" style="border-top-color:var(--c-ctrl)"></i>loops back</span><span><i class="sw" style="background:color-mix(in srgb, var(--c-elec) 12%, var(--surface));border-color:var(--c-elec)"></i>the passive model handed to the simulator</span></div>
+<figcaption><b>Drawn:</b> flow chart of vector fitting followed by passivity enforcement: steps 1–5 fit poles and residues (steps 2–4 loop until the poles stop moving), step 6 is the Hamiltonian test, which branches to 7 (passive state space, "none") or to 8 (enforce, "violations") and back to re-test. Steps 2–4 never search for a pole; step 6 closes the loop on a proof, not on the sampled grid.</figcaption>
+</figure>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 236" role="img" aria-label="Left: s-plane with a lightly damped complex pole pair near the imaginary axis, a heavily damped pair further left and two real poles. Right: the magnitude of the response drawn with frequency running upward; the light pole gives a sharp peak at its imaginary part, the damped pair a broad bump, the real poles only a smooth roll-off.">
+  <text x="20" y="24" class="t">Poles in the s-plane</text>
+  <line x1="20" y1="214" x2="300" y2="214" marker-end="url(#arr)"/>
+  <line x1="280" y1="222" x2="280" y2="36" marker-end="url(#arr)"/>
+  <text x="288" y="46" class="s">jω</text>
+  <text x="306" y="218" class="s">Re</text>
+  <path class="elec" d="M246 66 l8 8 m0 -8 l-8 8 M176 126 l8 8 m0 -8 l-8 8 M116 210 l8 8 m0 -8 l-8 8 M56 210 l8 8 m0 -8 l-8 8"/>
+  <line class="dim dash" x1="256" y1="70" x2="512" y2="70"/>
+  <line class="dim dash" x1="186" y1="130" x2="552" y2="130"/>
+  <text x="168" y="62" class="s">a = −α + jβ, α small</text>
+  <text x="70" y="122" class="s">well-damped pair</text>
+  <text x="34" y="200" class="s">real poles</text>
+  <text x="400" y="24" class="t">|H(jω)|, frequency upward</text>
+  <line x1="400" y1="214" x2="704" y2="214" marker-end="url(#arr)"/>
+  <line x1="400" y1="222" x2="400" y2="36" marker-end="url(#arr)"/>
+  <text x="408" y="46" class="s">ω</text>
+  <text x="704" y="230" class="end s">|H|</text>
+  <path class="elec thick" d="M520 214 C520 188 512 172 516 158 C522 142 556 140 558 130 C560 120 524 116 508 104 C498 96 498 80 520 75 C570 72 640 71 676 70 C640 69 570 68 516 65 C490 60 470 50 460 40"/>
+  <text x="700" y="92" class="end s">sharp peak at ω ≈ β, width ≈ 2α;</text>
+  <text x="700" y="108" class="end s">residue sets height</text>
+  <text x="700" y="156" class="end s">broad bump: damped pair</text>
+  <text x="700" y="196" class="end s">real poles: roll-off only</text>
+</svg>
+<div class="key-row"><span><i class="sw c-elec"></i>poles (×) and the response |H(jω)| they make</span><span><i class="sw line" style="border-top:2px dashed var(--ink-3)"></i>each pole joined to its feature</span></div>
+<figcaption><b>Drawn:</b> reading a fitted model: left, poles in the $s$-plane (crosses; Re horizontal, $j\omega$ vertical) for a lightly damped pair $a = -\alpha + j\beta$, a well-damped pair and real poles; right, the resulting $|H(j\omega)|$ drawn sideways, with $\omega$ upward on the same scale, dashed lines joining each pole to its feature (sharp peak, broad bump, roll-off). Each complex pair is a resonance at $\omega \approx \mathrm{Im}\,a$ with width set by $|\mathrm{Re}\,a|$; real poles shape smooth trends. $n$ resonance peaks need at least $2n$ poles (Gustavsen &amp; Semlyen, closure to the 1999 paper).</figcaption>
+</figure>
+
+<div class="demo" id="demo-vf"></div>
+<script>
+(function () {
+  var C0 = 299792458, P = I2.dsExact(3.8, 0.008, 1e9, 1e3, 1e12);
+  var tp = [[-0.3, 2], [-0.8, 7], [-1.5, 15]], tr = [[1, 0.5], [-2, 1], [3, -1.5]];
+  function Hres(w) { var re = 0.05, im = 0; tp.forEach(function (p, i) { [1, -1].forEach(function (sg) { var xr = -p[0], xi = w - sg * p[1], n = xr * xr + xi * xi, cr = tr[i][0], ci = sg * tr[i][1]; re += (cr * xr + ci * xi) / n; im += (ci * xr - cr * xi) / n; }); }); return [re, im]; }
+  function Hline(fG, dedelay) {
+    var f = fG * 1e9, L = 4 * 0.0254, h = I2.lineH(f, I2.epsDS(f, P), L), a = 0.10 * 4 * Math.sqrt(fG) / 8.686, ph = -a;
+    if (dedelay) ph += 2 * Math.PI * f * L * Math.sqrt(P.einf) / C0;
+    var m = Math.exp(-a), c = Math.cos(ph), s = Math.sin(ph); return [m * (h[0] * c - h[1] * s), m * (h[0] * s + h[1] * c)];
+  }
+  var data = {};
+  (function () {
+    var f1 = [], w1 = [], k; for (k = 0; k < 300; k++) { f1.push(0.05 + 5.95 * k / 299); w1.push(2 * Math.PI * f1[k]); }
+    data.res = { f: f1, w: w1, H: w1.map(Hres) };
+    var f2 = [], w2 = []; for (k = 0; k < 300; k++) { f2.push(0.05 + 49.95 * k / 299); w2.push(2 * Math.PI * f2[k]); }
+    data.line = { f: f2, w: w2, H: f2.map(function (f) { return Hline(f, true); }) };
+    data.raw = { f: f2, w: w2, H: f2.map(function (f) { return Hline(f, false); }) };
+  })();
+  function fit(D, n, it, kind) { return I2.vectfit(D.w, D.H, I2.startPoles(n, D.w[0], D.w[D.w.length - 1], kind), it); }
+  Course.demo('#demo-vf', {
+    title: 'Vector fitting: order, iterations and the delay problem',
+    plots: 2,
+    controls: [
+      { key: 'tgt', type: 'select', label: 'Data to fit', options: [['res', 'Rational: 3 resonant pairs'], ['line', '4-inch line, delay removed'], ['raw', '4-inch line, delay kept']], value: 'res' },
+      { key: 'n', label: 'Model order N (poles)', min: 2, max: 20, step: 2, value: 6 },
+      { key: 'it', label: 'Pole-relocation passes', min: 0, max: 5, step: 1, value: 1 },
+      { key: 'kind', type: 'select', label: 'Starting poles', options: [['pairs', 'complex, linear (VF Eq. 9)'], ['real', 'real, log-spaced']], value: 'pairs' }
+    ],
+    render: function (v, ui) {
+      var D = data[v.tgt], r = fit(D, v.n, v.it, v.kind), dat = [], fp = [], er = [], curve = [];
+      D.f.forEach(function (f, k) {
+        var y = I2.vfEval(D.w[k], r.poles, r.fit), h = D.H[k];
+        dat.push([f, 20 * Math.log10(Math.hypot(h[0], h[1]))]); fp.push([f, 20 * Math.log10(Math.hypot(y[0], y[1]))]);
+        er.push([f, Math.max(20 * Math.log10(Math.hypot(y[0] - h[0], y[1] - h[1]) + 1e-300), -320)]);
+      });
+      for (var n = 2; n <= 20; n += 2) curve.push([n, Math.max(fit(D, n, v.it, v.kind).rel, 1e-16)]);
+      var emin = Math.min.apply(null, er.map(function (p) { return p[1]; })), ymin = Math.max(-320, 20 * Math.floor(emin / 20) - 20), fx = D.f[D.f.length - 1];
+      function sci(x) { var e = Math.floor(Math.log10(x)), m = x / Math.pow(10, e); return e >= -2 ? x.toFixed(3) : m.toFixed(1) + ' × 10^' + String(e).replace('-', '−'); }
+      /* the three highest fitted poles are written at their resonance frequency |Im p|/2π (if inside the plot), below the fit, each on a thin
+         drop line from the curve (leftmost lowest, so no drop line crosses a label) */
+      var top3 = r.poles.slice().sort(function (p, q) { return p[1] - q[1]; }).slice(-3), off = [], pm = [], drops = [];
+      var inside = top3.filter(function (p) { return p[1] > 0 && p[1] / (2 * Math.PI) < fx; });
+      top3.forEach(function (p) { if (!(p[1] > 0 && p[1] / (2 * Math.PI) < fx)) off.push(p[0].toFixed(2).replace('-', '−') + (p[1] ? ' ± j' + p[1].toFixed(2) : '')); });
+      var S0 = LabelSpot({ w: 440, h: 310, x: [0, fx], y: [ymin, 20] }, [dat, fp, er]);
+      inside.forEach(function (p, i) {
+        var x = p[1] / (2 * Math.PI), k = 0; fp.forEach(function (q, j) { if (Math.abs(q[0] - x) < Math.abs(fp[k][0] - x)) k = j; });
+        var yd = fp[k][1], an = x > 0.6 * fx ? 'end' : 'start', c = [];
+        for (var u = 0.2 + 0.11 * (inside.length - 1 - i); u < 0.97; u += 0.04) c.push([x + (an === 'end' ? -1 : 1) * 0.008 * fx, 20 - (20 - ymin) * u, an]);
+        var tm = S0.text('p = ' + p[0].toFixed(2).replace('-', '−') + ' ± j' + p[1].toFixed(2) + ' Grad/s', c);
+        drops.push({ pts: [[x, yd], [x, tm.at[1] - 0.02 * (20 - ymin)]], color: 'var(--ink-3)', dash: '2 3', width: 1, hover: false });
+        pm.push({ pt: [x, yd], color: 2 }, tm);
+      });
+      ui.plot(0, { title: 'Data, fit and error magnitude', x: { label: 'Frequency (GHz)', short: 'f (GHz)', min: 0, max: fx }, y: { label: 'dB', min: ymin, max: 20 },
+        series: [{ name: 'data', pts: dat, color: 1 }, { name: 'fit', pts: fp, color: 2, dash: true }, { name: '|error|', pts: er, color: 8 }].concat(drops), marks: pm });
+      var S1 = LabelSpot({ w: 440, h: 310, x: [0, 21], y: [1e-16, 10], logy: true }, [curve]);
+      ui.plot(1, { title: 'Relative root-mean-square (rms) error versus order', x: { label: 'Model order N', min: 0, max: 21, short: 'N' }, y: { label: 'Relative rms error', log: true, min: 1e-16, max: 10 },
+        series: [{ name: 'error', pts: curve, color: 6, points: true }], marks: [S1.pt([v.n, Math.max(r.rel, 1e-16)], 'this fit: N = ' + v.n + ', error ' + sci(r.rel), 8, [['start', 0, -6], ['end', 0, -6], ['start', 0, 26], ['end', 0, 26], ['start', 0, -22], ['end', 0, -22]])] });
+      ui.badge(r.rel < 1e-6 ? 'Converged' : r.rel < 1e-2 ? 'Usable fit' : 'Poor fit', r.rel < 1e-6 ? 'good' : r.rel < 1e-2 ? 'warn' : 'bad');
+      var rd = [['Unstable poles flipped', String(r.flips)], ['Direct term d', r.fit.d.toFixed(4)]];
+      if (off.length) rd.push(['Highest poles not drawn (Grad/s)', off.join(' · ')]);
+      ui.readout(rd);
+      ui.note('Scalar vector fitting as in Gustavsen &amp; Semlyen (1999): real formulation, Householder least squares, new poles from the zeros of σ, unstable poles flipped. 0 passes = least squares on the fixed starting poles. True poles of the rational target: −0.3 ± j2, −0.8 ± j7, −1.5 ± j15 Grad/s, d = 0.05. Line: causal Djordjevic–Sarkar dielectric and skin effect; “delay removed” multiplies S21 by exp(+jωℓ√(ε<sub>∞</sub>) / c₀).');
+    }
+  });
+})();
+</script>
+
+<div class="grid2">
+<div class="ex" data-title="One pass from bad starting poles">
+<p>Target: the demo's known rational function, pole pairs $-0.3 \pm j2$, $-0.8 \pm j7$, $-1.5 \pm j15$ Grad/s and $d = 0.05$ (600 samples, 0.05–6 GHz). Start at $-0.05 + j\{1, 4, 9\}$ Grad/s, wrong in both parts. After <b>one</b> pass: $-1.500 + j15.000$, $-0.800 + j7.000$, $-0.300 + j2.000$; $d = 0.0500$; rms error $4\e{-15}$ (re-run in this page's code).</p>
+</div>
+<div class="trap"><p><b>A delay is not rational.</b> On the raw line 20 poles still leave 80–95 % relative error. Extract $e^{-s\tau}$ first (Grivet-Talocia &amp; Gustavsen §12.9.1); the skin-effect $\sqrt s$ branch cut and the echo comb also slow convergence.</p></div>
+</div>
+
+<h3>Passivity enforcement, and its price</h3>
+<p class="lead">Fits come out slightly non-passive. Perturb the residues, not the samples, so the model stays rational, stable and causal.</p>
+<p>At each frequency where a singular value $\sigma_k$ exceeds one, a small change $\Delta\mathbf S$ shifts it, to first order, by an amount linear in $\Delta\mathbf S$. Enforcement looks for the smallest change of the residues that brings every violating value back to one.</p>
+<div class="eq" data-label="Linearised local constraint" data-src="Grivet-Talocia &amp; Gustavsen (2016) §10.5.1.3, Eqs. (10.34), (10.35)" data-cite="1">
+$$ \sigma_k + \mathrm{Re}\{\mathbf u_k^{\mathsf H}\,\Delta\mathbf S(j\omega_k)\,\mathbf v_k\} \le 1, \qquad \min \lVert\Delta\mathbf S\rVert $$
+<div class="where">$\sigma_k$, $\mathbf u_k, \mathbf v_k$ singular value and vectors at a violating $\omega_k$ · $\Delta\mathbf S$ linear in the residue changes · iterate with a line search</div>
+</div>
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Enforcement on a fitted resonant 2-port</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td>Violation before enforcement</td><td>σ<sub>max</sub> = 1.020 over 2.983–3.043 Grad/s</td></tr>
+<tr><td>After 7 residue-perturbation passes</td><td>0.999999; model change 2.56 × 10⁻² (−31.8 dB)</td></tr>
+<tr><td>Rank of the sensitivity matrix</td><td>5 → 4 → 2 of 9 (narrow band)</td></tr>
+<tr><td>Enforced on 6 001 points, re-checked on 60 001</td><td>σ<sub>max</sub> = 1.000058: not passive</td></tr>
+</tbody></table></div>
+<div class="trap"><p><b>Clipping singular values is not enforcement.</b> $\mathbf S \to \mathbf U\min(\Sigma, 1)\mathbf V^{\mathsf H}$ is pointwise and can kink $\mathbf S(\omega)$: a causality error in time. Quote passivity <i>and</i> the accuracy it cost.</p></div>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Getting a transient from S-parameters</th><th>IFFT, then convolution</th><th>Rational macromodel</th></tr></thead>
+<tbody>
+<tr><td>Needs</td><td>DC, fine $\Delta f$, small $|H(f_{\max})|$</td><td>a fit over the measured band</td></tr>
+<tr><td>Physics</td><td>none guaranteed; four artefacts</td><td>causal, stable; passive after enforcement</td></tr>
+<tr><td>Cost per step</td><td>grows with response length</td><td>fixed (recursive; appendix, (J2.A2))</td></tr>
+<tr><td>Fails on</td><td>truncated or DC-less data</td><td>long delays, many ports</td></tr>
+</tbody></table></div>
+</section>
+
+<section class="sec" id="checklist">
+<h2>Can I trust this Touchstone file?</h2>
+<p class="lead">Not “is it accurate” but “is it physical”. A validator script runs seven checks in order; the thresholds below are those of one such script.</p>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>#</th><th>Check</th><th>Condition (threshold)</th><th>If broken</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Ingest</td><td>$N \times N$, $f$ increasing, finite</td><td>FAIL</td></tr>
+<tr><td>2</td><td>Reciprocity</td><td>$\max|\mathbf S - \mathbf S^T| / \max|\mathbf S| \le 10^{-3}$</td><td>FAIL</td></tr>
+<tr><td>3</td><td>Passivity</td><td>$\sigma_{\max}(\mathbf S) \le 1 + 10^{-9}$ at every sample (a model lossless at DC sits exactly at $\sigma = 1$)</td><td>FAIL</td></tr>
+<tr><td>4</td><td>Causality</td><td>precursor $\le \max(10^{-3}, 50 \times 7.6\e{-3}\,|H(f_{\max})|^2)$</td><td>FAIL, or <i>inconclusive</i></td></tr>
+<tr><td>5</td><td>Grid</td><td>real DC; $|H(f_{\max})| \le 10^{-2}$; tail past $T/4 \lt 10^{-6}$</td><td>FAIL (DC), else WARN</td></tr>
+<tr><td>6</td><td>Loss split</td><td>$A\sqrt f + Bf$, condition number $\kappa \lt 15$ (<a data-ch-link="J1"></a>)</td><td>WARN</td></tr>
+<tr><td>7</td><td>Rational fit</td><td>residual ≤ 2 %; no new passivity violation</td><td>WARN, with the cost</td></tr>
+</tbody></table></div>
+<p class="lead">FAIL: unphysical model, do not simulate. WARN: the data cannot support one analysis.</p>
+<p>The constant in row 4 is empirical. For a one-pole channel cut off at $f_{\max}$, the Gibbs precursor of (J2.11) came out at $7.6\e{-3}$ times the square of the fraction of $\int|H|^2\,\dd f$ that lies above $f_{\max}$ (study notes, Day 4 <a class="cite" href="#src-8">[8]</a>). The script applies it to $|H(f_{\max})|^2$ and flags a precursor only above 50 times that floor.</p>
+
+<div class="trap"><p><b>The 2-port ordering trap.</b> Touchstone 1.x stores a 2-port as $S_{11}, S_{21}, S_{12}, S_{22}$ (3-ports and up are row order), so read row-wise $S_{12}$ and $S_{21}$ swap: invisible if reciprocal, fatal if not. Version 2.x declares it: <code>[Two-Port Data Order]</code>.</p></div>
+
+<div class="industry" data-title="from field solver to SPICE">
+<p><span class="co">IBIS Open Forum</span><span class="co">scikit-rf</span><span class="co">IdEM</span> Field solvers and network analysers hand over Touchstone files (version 2.1 ratified 26 January 2024). The open-source <code>scikit-rf</code> <code>VectorFitting</code> class fits them, checks passivity with a half-size test matrix, enforces it and writes a SPICE subcircuit.</p>
+<p>The vector-fitting (VF) code and Grivet-Talocia's IdEM made this routine in the 2000s; by 2016 most electronic design automation (EDA) tools used it (Grivet-Talocia &amp; Gustavsen, preface). The same checks apply to the electrode and package S-parameter models of a photonic link (<a data-ch-link="D4"></a>, <a data-ch-link="K3"></a>).</p>
+<p><b>Open problems</b> listed in 2016 (their §14.2): optimal passivity enforcement, many-port systems, transmission-line and delay models. <span class="asof">as of 2026</span></p>
+</div>
+</section>
+
+<section class="sec check" id="check">
+<h2>Check yourself</h2>
+<details><summary>A datasheet gives $D_k = 3.50$ at both 1 GHz and 10 GHz, with $D_f = 0.010$. What should $D_k$ at 10 GHz be?</summary><p>Local Kramers–Kronig, $\dd\ln D_k/\dd\ln\omega \approx -(2/\pi)\,D_f$ (J2.6), over one decade ($\Delta\ln\omega = \ln 10$): $\ln$ ratio per decade $= -(2/\pi)D_f\ln 10 = -(2/\pi)(0.010)(2.303) = -0.0147$, so $D_k(10\,\mathrm{GHz}) = D_k(1\,\mathrm{GHz})\,e^{-0.0147} = 3.50\,e^{-0.0147} = 3.449$. Constant 3.50 with loss is non-causal.</p></details>
+<details><summary>A model has $S_{11} = S_{22} = 0.5$, $S_{21} = S_{12} = 0.6$ (real). Each column has $|S_{11}|^2 + |S_{21}|^2 = 0.61$. Passive?</summary><p>No: symmetric two-port, $\sigma = |s_{11} \pm s_{21}|$ (J2.18) $= |0.5 \pm 0.6| = \{1.1, 0.1\}$, so $\sigma_{\max} = 1.1 \gt 1$ breaks (J2.16). The even mode gains $\sigma_{\max}^2 - 1 = 1.21 - 1 = 21$ % in power. Column sums only test one port at a time.</p></details>
+<details><summary>You IFFT a causal channel with $H(0)$ set to zero and see a −30 dB precursor. Non-causal?</summary><p>Not necessarily. The apparent precursor (J2.11) is $E_{\mathrm{meas}}(t \lt 0) = E_{\mathrm{causality}} + |H(0) - H[0]|^2/2N + E_{\mathrm{Gibbs}} + E_{\mathrm{wrap}}$, and its DC term is a flat pedestal under every time sample. In the demo both models read about −30 dB with DC = 0. Fix DC, then sweep $f_{\max}$ and $\Delta f$.</p></details>
+<details><summary>A sweep shows $\sigma_{\max} \le 1$ at all 2001 points. Why might the transient still diverge?</summary><p>Nothing is known between samples (the enforcement table of section 8: passive on 6 001 points, $\sigma_{\max} = 1.000058$ on 60 001), and once terminated the wave grows as $|a_n| = g^{\,n}|a_0|$ (J2.21) for any $g \gt 1$. Use the Hamiltonian test.</p></details>
+<details><summary>Vector fitting a 30 cm line with 20 poles leaves 90 % error. Why do more poles not help?</summary><p>The bulk delay is not rational. Remove $e^{-j\omega\tau}$ ($\tau \approx \ell\sqrt{\varepsilon_\infty}/c_0$), fit the rest, reattach the delay.</p></details>
+<details><summary>The Hamiltonian matrix has imaginary eigenvalues at $\pm j2.1$ and $\pm j2.6$ Grad/s. What next?</summary><p>The imaginary eigenvalues $j\omega_0$ of $\mathbf M$ (J2.24) are exactly where a singular value crosses 1, so they split the axis into three intervals. Test one point in each of $(0, 2.1)$, $(2.1, 2.6)$, $(2.6, \infty)$; the one with $\sigma_{\max} \gt 1$ is the band. Perturb residues there and re-test until no imaginary eigenvalues remain.</p></details>
+<details><summary>Why is the flat-$D_f$ precursor the same −69 dB for 5 cm and 50 cm?</summary><p>Half-width $a$ and gap $b - \ell/c_0$ both scale with $\ell$ (J2.8), so $X = (b - \ell/c_0)/a = 2(1 - 1/\sqrt{D_k})/D_f$ (J2.9) does not. Only the Gibbs floor changes with length.</p></details>
+</section>
+
+<section class="sec appendix" id="appendix"><h2>Appendix</h2>
+<h3>Many subtractions: the generalised dispersion relations</h3>
+<p>Section 4 subtracted one known point, (J2.13). Subtracting a polynomial through $n$ known points makes the missing tail fade faster still; the bound on what is left sets the threshold of a causality test.</p>
+<div class="eq" data-label="n subtractions (generalised dispersion relations)" data-src="Grivet-Talocia &amp; Gustavsen (2016) Eq. (2.60) · Triverio &amp; Grivet-Talocia (2008) §III" data-cite="1,3" data-num="A1" id="eq-A1">
+$$ H(j\omega) = L_n^H(j\omega) + \frac{\prod_{i=1}^{n}(\omega - \omega_i)}{j\pi}\,\mathrm{PV}\!\!\int_{-\infty}^{\infty}\frac{H(j\omega') - L_n^H(j\omega')}{\prod_{i=1}^{n}(\omega' - \omega_i)\,(\omega - \omega')}\,\dd\omega' $$
+<div class="where">$L_n^H$ Lagrange polynomial through $H(j\omega_i)$ · truncation error is zero at each $\omega_i$; points clustered toward the band edges equalise it; its rigorous bound sets the test threshold</div>
+</div>
+<h3>A second loop: a 1 cm line with a 0.3 dB overshoot</h3>
+<p>The growth law (J2.21) of section 6 again, for a shorter line with a larger overshoot; the numbers were re-run from the study-note script <a class="cite" href="#src-8">[8]</a>.</p>
+<div class="ex" data-title="A 1 cm line with a 0.3 dB overshoot">
+<p>1 cm, 45 Ω line with a 0.3 dB Gaussian overshoot injected at 5 GHz: $\max\sigma_{\max} = 1.0274$, violation 0–9.10 GHz. Shorted: $g = 1.0612$, $T_{rt} = 0.130$ ns. The round trips to $10^6$, (J2.21):</p>
+$$ n_{10^6} = \frac{\ln 10^6}{\ln g} = \frac{13.82}{0.0594} = 233 \text{ round trips}, \qquad n_{10^6}\,T_{rt} = 233 \times 0.130\,\mathrm{ns} = 30\,\mathrm{ns} $$
+<p>After 2000 round trips, $|a_n| = g^{\,n}|a_0|$ (J2.21): $4\e{-2}$ for the physical model, $4\e{51}$ for the corrupted one.</p>
+</div>
+<h3>Running a macromodel in time: recursive convolution</h3>
+<p>Why the last table of section 8 gives a rational model a fixed cost per time step: each pole term $R/(s - p)$ of (J2.25) advances by one exact recursion.</p>
+<div class="eq" data-label="Recursive convolution of one pole" data-src="Grivet-Talocia &amp; Gustavsen (2016) Eq. (11.33)" data-cite="1" data-num="A2" id="eq-A2">
+$$ x(t_k) = e^{p\Delta t}\,x(t_{k-1}) + \int_{t_{k-1}}^{t_k} e^{p(t_k - \tau)}u(\tau)\,\dd\tau, \qquad y = R\,x $$
+<div class="where">term $R/(s - p)$: pole $p$, residue $R$ · $u$ input, $x$ state, $y$ output · $\Delta t$ time step · exact recursion: cost per time step independent of history</div>
+</div>
+</section>
+
+<section class="sec sources" id="sources">
+<h2>Sources</h2>
+<ol class="srclist"><li id="src-1"><a data-book="grivet">S. Grivet-Talocia and B. Gustavsen, <i>Passive Macromodeling</i> (Wiley, 2016)</a>: §§2.6.4, 2.7, 2.9, 9.3, 10.5.1.3, 11.5.1, 12.9.1, 14.2. Equation and theorem numbers checked against the text.</li><li id="src-2"><a data-book="triverio">P. Triverio et al., “Stability, causality, and passivity in electrical interconnect models,” <i>IEEE Trans. Adv. Packag.</i> 30(4) (2007)</a>: Thms III.3, IV.3, IV.4, V.1, V.3.</li><li id="src-3"><a data-book="causality">P. Triverio, S. Grivet-Talocia, “Robust causality characterization via generalized dispersion relations,” <i>IEEE Trans. Adv. Packag.</i> 31(3), 579–593 (2008)</a>: §III.</li><li id="src-4"><a data-book="vf">B. Gustavsen, A. Semlyen, “Rational approximation of frequency domain responses by vector fitting,” <i>IEEE Trans. Power Delivery</i> 14(3), 1052–1061 (1999)</a>: Eqs. (2)–(9), (B.1), closure.</li><li id="src-5"><a data-book="hallheck">S. H. Hall, H. L. Heck, <i>Advanced Signal Integrity for High-Speed Digital Designs</i> (2009)</a>: §6.3.5, Eqs. (6-29), (6-30). A. R. Djordjevic et al., <i>IEEE Trans. EMC</i> 43(4), 662–667 (2001).</li><li id="src-6"><a data-book="pozar">D. M. Pozar, <i>Microwave Engineering</i>, 4th ed. (2012)</a>, Eq. (12.3a).</li><li id="src-7">IBIS Open Forum, <i>Touchstone File Format Specification</i> v2.1 (26 Jan 2024). scikit-rf documentation, <code>skrf.vectorFitting.VectorFitting</code> (2026).</li><li id="src-8">Study notes, <a data-note="day2">Day 2</a>, <a data-note="day3">Day 3</a>, <a data-note="day4">Day 4</a>, <a data-note="day5">Day 5</a>, <a data-note="day6">Day 6</a> (<code>sival.py</code>); the Day 3 and Day 5 numbers were re-run from <code>day3_passivity.py</code> and <code>day5_vector_fitting.py</code>.</li></ol>
+</section>
+
+</main>
+</body>
+</html>

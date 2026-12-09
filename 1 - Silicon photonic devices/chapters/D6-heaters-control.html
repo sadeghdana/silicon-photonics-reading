@@ -1,0 +1,1028 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>D6 · Heaters, tuning and control loops</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/chapters.js"></script>
+<script src="../assets/plot.js"></script>
+<script src="../assets/course.js"></script>
+</head>
+<body data-chapter="D6">
+<main>
+
+<div class="bg">
+  <dl>
+    <dt>Thermo-optic effect</dt><dd>Silicon's index rises with temperature: $\dd n/\dd T = 1.87\e{-4}\un{K^{-1}}$. Large, lossless, slow. <a data-ch-link="D1"></a></dd>
+    <dt>Resonance shift</dt><dd>$\Delta\lambda_{\mathrm{res}}/\lambda = \Delta\neff/\ng$, so a ring moves by $S_T = (\lambda/\ng)\,\dd\neff/\dd T \approx 70\un{pm/K}$ at 1550 nm (<a data-ch-link="B4"></a>: typically 65–85 pm/K).</dd>
+    <dt>Quadrature bias</dt><dd>The half-power point of the Mach–Zehnder modulator (MZM) transfer curve; bias error $\delta$ is measured from it. <a data-ch-link="D3"></a></dd>
+    <dt>Detuning $x$</dt><dd>Laser offset from the ring resonance in half-linewidths; the modulator sits on the blue flank near $x = -1/\sqrt3$. <a data-ch-link="D5"></a></dd>
+    <dt>First-order low-pass</dt><dd>One pole: $H(s) = 1/(1+s\tau)$, step response $1 - e^{-t/\tau}$, bandwidth $f_{3\mathrm{dB}} = 1/(2\pi\tau)$. <a data-ch-link="C2" data-hash="#bg-low-pass"></a></dd>
+  </dl>
+</div>
+
+<div class="bigpic">
+<figure class="fig" style="border:0;padding:0;margin:0">
+<svg class="sch" viewBox="0 0 720 304" role="img" aria-label="Wavelength lock of a ring modulator. A laser line travels along a bus waveguide past a ring that has a heater. A tap after the ring feeds a monitor photodiode, a transimpedance amplifier and an analogue-to-digital converter. A controller compares the monitor value with a reference and sets the heater power through a digital-to-analogue converter and driver. Ambient temperature, self-heating and neighbouring heaters disturb the ring.">
+  <text x="24" y="26" class="t">One slow loop per ring</text>
+  <text x="24" y="44" class="s">kHz bandwidth, running under live data</text>
+  <!-- bus and ring -->
+  <line class="opt thick" x1="24" y1="270" x2="700" y2="270" marker-end="url(#arr-opt)"/>
+  <text x="24" y="292" class="s opt">laser line λ<tspan dy="3" font-size="9">L</tspan></text>
+  <text x="696" y="292" class="s opt end">modulated light out</text>
+  <circle class="opt thick" cx="150" cy="214" r="44"/>
+  <text x="150" y="212" class="mid">ring</text>
+  <text x="150" y="228" class="mid s">70 pm/K</text>
+  <!-- heater -->
+  <path class="heat thick" d="M97.4 194.8 A56 56 0 0 1 202.6 194.8"/>
+  <text x="158" y="144" class="s heat">heater</text>
+  <!-- disturbances -->
+  <text x="24" y="112" class="s heat">ambient ΔT</text>
+  <text x="24" y="128" class="s heat">self-heating</text>
+  <text x="24" y="144" class="s heat">neighbour heaters</text>
+  <line class="heat dash" x1="56" y1="152" x2="94" y2="186" marker-end="url(#arr-heat)"/>
+  <!-- tap, monitor PD, TIA, ADC -->
+  <path class="opt thin" d="M250 262 H296 Q320 262 326 246 L328 232" marker-end="url(#arr-opt)"/>
+  <text x="252" y="252" class="s opt">tap</text>
+  <rect class="box-opt" x="300" y="196" width="56" height="30" rx="5"/>
+  <text x="328" y="216" class="mid">PD</text>
+  <text x="328" y="188" class="mid s">monitor</text>
+  <path d="M356 211 H376"/>
+  <use href="#s-amp" x="410" y="211"/>
+  <text x="404" y="215" class="mid s">TIA</text>
+  <path d="M444 211 H466" marker-end="url(#arr)"/>
+  <rect class="box" x="468" y="196" width="56" height="30" rx="5"/>
+  <text x="496" y="216" class="mid">ADC</text>
+  <path class="ctrl" d="M524 211 H640 V84 H603" marker-end="url(#arr-ctrl)"/>
+  <text x="648" y="146" class="s ctrl">m: average</text>
+  <text x="648" y="162" class="s ctrl">power or</text>
+  <text x="648" y="178" class="s ctrl">OMA</text>
+  <!-- controller -->
+  <rect class="box-ctrl" x="430" y="56" width="170" height="56" rx="6"/>
+  <text x="515" y="80" class="mid t">controller</text>
+  <text x="515" y="100" class="mid s">u ← u − K · (m − ref)</text>
+  <line class="ctrl" x1="515" y1="22" x2="515" y2="52" marker-end="url(#arr-ctrl)"/>
+  <text x="524" y="34" class="s ctrl">ref (set-point)</text>
+  <line class="ctrl" x1="430" y1="84" x2="382" y2="84" marker-end="url(#arr-ctrl)"/>
+  <!-- DAC and heater drive -->
+  <rect class="box-elec" x="286" y="66" width="92" height="36" rx="5"/>
+  <text x="332" y="89" class="mid">DAC + driver</text>
+  <path class="elec" d="M286 84 H150 V152" marker-end="url(#arr-elec)"/>
+  <text x="168" y="76" class="s elec">heater power u</text>
+</svg>
+<div class="key-row"><span><i class="sw c-opt"></i>light</span><span><i class="sw c-elec"></i>heater drive (electrical)</span><span><i class="sw c-heat"></i>heater and heat disturbances</span><span><i class="sw c-ctrl"></i>control signals</span></div>
+<figcaption><b>Drawn:</b> the wavelength lock of a ring modulator as a block diagram, one slow loop per ring (kHz bandwidth) running under live data: light passes the ring and a tap to a monitor photodiode (PD), transimpedance amplifier (TIA) and analogue-to-digital converter (ADC); the controller compares the reading $m$ (average power or optical modulation amplitude, OMA) with the set-point and sets the heater power $u$ through a digital-to-analogue converter (DAC) and driver; ambient temperature, self-heating and neighbour heaters disturb the ring. The Mach–Zehnder bias loop has the same shape with a different error signal.</figcaption>
+</figure>
+<ul class="take">
+  <li><b>Heat costs milliwatts, not volts</b>A π shift takes ≈ 20 mW at any length. Isolation cuts the power and slows the heater by the same factor.</li>
+  <li><b>Range sets the power</b>Fabrication puts a resonance anywhere in its free spectral range (FSR). Taking the nearest laser line cuts the worst case to one channel spacing.</li>
+  <li><b>The loop is slow, and its sign matters</b>An integrator around a thermal low-pass, holding one flank. A fast cooling step beyond 0.58 linewidth makes it drive the wrong way.</li>
+</ul>
+</div>
+
+<section class="sec" id="phase-shifter">
+<h2>The thermo-optic phase shifter</h2>
+<p class="lead">A resistor warms the waveguide and raises its index. The phase depends on $\Delta T \times L$; the power only on how well the heat is held in.</p>
+
+<p>A temperature rise $\Delta T$ changes the effective index by $(\dd\neff/\dd T)\,\Delta T$, and over a heated length $L$ that index change adds up as phase. Setting $\Delta\phi = \pi$ gives the rise needed.</p>
+<div class="eq" data-label="Thermo-optic phase shift" data-src="Chrostowski &amp; Hochberg §6.6 (thermo-optic switch) with dn/dT = 1.87 × 10⁻⁴ K⁻¹ from §3.1.1" data-cite="1">
+$$ \Delta\phi = \frac{2\pi}{\lambda}\,\frac{\dd \neff}{\dd T}\,\Delta T\,L \qquad\Rightarrow\qquad \Delta T_\pi = \frac{\lambda}{2\,L\;\dd \neff/\dd T} $$
+<div class="where">$\Delta\phi$ phase shift · $\lambda$ vacuum wavelength · $\dd\neff/\dd T$ thermo-optic coefficient of the mode ($\approx$ silicon's) · $\Delta T$ waveguide temperature rise · $L$ heated length · $\Delta T_\pi$ rise for $\pi$</div>
+</div>
+<p>The power that holds this rise is the rise divided by the thermal resistance. Both $\Delta T_\pi$ and $R_{\mathrm{th}}$ go as $1/L$, so the length cancels and only the conductance per length $G'$ remains.</p>
+<div class="eq key" data-label="Power for π" data-src="Derived from the equation above with ΔT = P/(G′L). Length independence: Chrostowski &amp; Hochberg §6.5.2 · mW/FSR figure of merit: their Eq. (6.26), written here with the heated length explicit" data-cite="1">
+$$ P_\pi = \frac{\Delta T_\pi}{R_{\mathrm{th}}} = \frac{\lambda\,G'}{2\;\dd \neff/\dd T}, \qquad R_{\mathrm{th}} = \frac{1}{G' L}, \qquad P_{2\pi} = 2P_\pi = \frac{P\,\lambda}{(\dd n/\dd T)\,\Delta T\,L} $$
+<div class="where">$P_\pi$ heater power for $\pi$ · $R_{\mathrm{th}}$ thermal resistance, waveguide to heat sink (K/W) · $G'$ thermal conductance per length (W/m·K) · $P_{2\pi}$ power per FSR ($2\pi$), the "mW/FSR" figure of merit, from a simulated rise $\Delta T$ at power $P$<br>$L$ cancels: a short heater runs hotter, not cheaper.</div>
+</div>
+<p>Where (D6.2) comes from: the heater holds the waveguide warm against a heat flow out through the oxide along the whole heated length, so the power is the rise divided by the thermal resistance; following Chrostowski &amp; Hochberg §6.5.2 and their Eq. (6.26) <a class="cite" href="#src-1">[1]</a>.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ \Delta T = P\,R_{\mathrm{th}}, \qquad R_{\mathrm{th}} = \frac{1}{G' L} $$</div><div class="dw">steady state of the thermal circuit: rise = power × resistance; each metre of heater conducts $G'$ to the sink and the $L$ metres act in parallel</div></div>
+<div class="dl"><div class="dm">$$ P_\pi = \frac{\Delta T_\pi}{R_{\mathrm{th}}} = \Delta T_\pi\,G' L $$</div><div class="dw">the power that holds the rise $\Delta T_\pi$</div></div>
+<div class="dl"><div class="dm">$$ P_\pi = \frac{\lambda}{2\,L\;\dd \neff/\dd T}\,G' L = \frac{\lambda\,G'}{2\;\dd \neff/\dd T} $$</div><div class="dw">insert $\Delta T_\pi$ from (D6.1): the $L$ of the rise and the $L$ of the conductance cancel</div></div>
+<div class="dl"><div class="dm">$$ \frac{1}{R_{\mathrm{th}}} = \frac{P}{\Delta T} $$</div><div class="dw">a simulation or measurement gives a rise $\Delta T$ at a power $P$; their ratio is the conductance</div></div>
+<div class="dl"><div class="dm">$$ P_{2\pi} = 2P_\pi = \frac{2\,\Delta T_\pi\,P}{\Delta T} = \frac{\lambda}{L\;\dd \neff/\dd T}\,\frac{P}{\Delta T} $$</div><div class="dw">one FSR is a $2\pi$ phase, twice the power for $\pi$; $2\Delta T_\pi$ from (D6.1)</div></div>
+<div class="dl"><div class="dm">$$ P_{2\pi} = \frac{P\,\lambda}{(\dd n/\dd T)\,\Delta T\,L} $$</div><div class="dw">with $\dd\neff/\dd T \approx \dd n/\dd T$ of silicon, as the book writes it (the mode is mostly in the silicon): equation (D6.2)</div></div>
+</div>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 362" role="img" aria-label="Three heater cross-sections. Left: a titanium nitride strip in the cladding one to two micrometres above a strip waveguide, heat flowing down through the buried oxide to the silicon substrate. Middle: a rib waveguide doped N with N plus plus contacts on both sides, current flowing across the waveguide so heat is generated inside it. Right: the metal heater again, with trenches through the oxide and the substrate removed underneath, so heat cannot escape downward.">
+  <g transform="translate(20,0)">
+    <text x="110" y="22" class="mid t">(a) Metal above</text>
+    <text x="110" y="40" class="mid s">TiN strip in the cladding</text>
+    <rect class="m-sub" x="0" y="214" width="220" height="30"/>
+    <rect class="m-ox" x="0" y="92" width="220" height="122"/>
+    <rect class="m-metal" x="82" y="112" width="56" height="10"/>
+    <text x="110" y="105" class="mid s">TiN</text>
+    <rect class="m-si" x="98" y="158" width="24" height="16"/>
+    <ellipse class="glow" cx="110" cy="166" rx="22" ry="14"/>
+    <line class="heat" x1="92" y1="126" x2="74" y2="206" marker-end="url(#arr-heat)"/>
+    <line class="heat" x1="128" y1="126" x2="146" y2="206" marker-end="url(#arr-heat)"/>
+    <line class="heat" x1="110" y1="126" x2="110" y2="150" marker-end="url(#arr-heat)"/>
+    <path class="dim" d="M166 122 V158 M162 122 H170 M162 158 H170"/>
+    <text x="174" y="144" class="s">1–2 µm</text>
+    <text x="110" y="264" class="mid s">heat sinks into the substrate</text>
+    <text x="110" y="284" class="mid">P<tspan dy="4" font-size="10">π</tspan><tspan dy="-4"> ≈ 21 mW  ·  τ ≈ 5.6 µs</tspan></text>
+    <line class="mute thin" x1="0" y1="298" x2="220" y2="298"/>
+    <rect class="m-si" x="0" y="306" width="14" height="10"/><text x="21" y="314" class="s">Si waveguide</text>
+    <rect class="m-ox" x="116" y="306" width="14" height="10"/><text x="137" y="314" class="s">SiO₂</text>
+    <rect class="m-sub" x="0" y="324" width="14" height="10"/><text x="21" y="332" class="s">Si substrate</text>
+    <rect class="m-metal" x="0" y="342" width="14" height="10"/><text x="21" y="350" class="s">TiN (titanium nitride) heater</text>
+  </g>
+  <g transform="translate(250,0)">
+    <text x="110" y="22" class="mid t">(b) Doped silicon</text>
+    <text x="110" y="40" class="mid s">N++ / N / N++ resistor in the rib</text>
+    <rect class="m-sub" x="0" y="214" width="220" height="30"/>
+    <rect class="m-ox" x="0" y="92" width="220" height="122"/>
+    <rect class="m-nn" x="36" y="166" width="34" height="8"/>
+    <rect class="m-n" x="70" y="166" width="28" height="8"/>
+    <rect class="m-n" x="98" y="158" width="24" height="16"/>
+    <rect class="m-n" x="122" y="166" width="28" height="8"/>
+    <rect class="m-nn" x="150" y="166" width="34" height="8"/>
+    <rect class="m-metal" x="46" y="104" width="14" height="62"/>
+    <rect class="m-metal" x="160" y="104" width="14" height="62"/>
+    <rect class="m-metal" x="36" y="92" width="34" height="12"/>
+    <rect class="m-metal" x="150" y="92" width="34" height="12"/>
+    <ellipse class="glow" cx="110" cy="166" rx="22" ry="14"/>
+    <line class="elec" x1="68" y1="146" x2="152" y2="146" marker-end="url(#arr-elec)"/>
+    <text x="110" y="138" class="mid s elec">current</text>
+    <line class="heat" x1="100" y1="180" x2="86" y2="206" marker-end="url(#arr-heat)"/>
+    <line class="heat" x1="120" y1="180" x2="134" y2="206" marker-end="url(#arr-heat)"/>
+    <text x="53" y="82" class="mid s elec">+V</text>
+    <text x="167" y="82" class="mid s elec">0 V</text>
+    <text x="110" y="264" class="mid s">heat starts inside the waveguide</text>
+    <text x="110" y="284" class="mid">P<tspan dy="4" font-size="10">π</tspan><tspan dy="-4"> ≈ 23–25 mW  ·  τ ≈ 1.2–2.2 µs</tspan></text>
+    <line class="mute thin" x1="0" y1="298" x2="220" y2="298"/>
+    <rect class="m-ox" x="0" y="306" width="14" height="10"/><text x="21" y="314" class="s">SiO₂</text>
+    <rect class="m-sub" x="116" y="306" width="14" height="10"/><text x="137" y="314" class="s">Si substrate</text>
+    <rect class="m-n" x="0" y="324" width="14" height="10"/><text x="21" y="332" class="s">N</text>
+    <rect class="m-nn" x="116" y="324" width="14" height="10"/><text x="137" y="332" class="s">N++</text>
+    <rect class="m-metal" x="0" y="342" width="14" height="10"/><text x="21" y="350" class="s">metal contacts</text>
+  </g>
+  <g transform="translate(480,0)">
+    <text x="110" y="22" class="mid t">(c) Undercut</text>
+    <text x="110" y="40" class="mid s">trenches + substrate removed</text>
+    <rect class="m-sub" x="0" y="214" width="220" height="30"/>
+    <rect class="m-ox" x="0" y="92" width="220" height="122"/>
+    <rect class="f-surface dim" x="40" y="92" width="14" height="122"/>
+    <rect class="f-surface dim" x="166" y="92" width="14" height="122"/>
+    <rect class="f-surface dim" x="40" y="214" width="140" height="30"/>
+    <rect class="m-metal" x="82" y="112" width="56" height="10"/>
+    <text x="110" y="105" class="mid s">TiN</text>
+    <rect class="m-si" x="98" y="158" width="24" height="16"/>
+    <ellipse class="glow" cx="110" cy="166" rx="22" ry="14"/>
+    <line class="heat" x1="110" y1="126" x2="110" y2="150" marker-end="url(#arr-heat)"/>
+    <text x="110" y="234" class="mid s">air</text>
+    <text x="47" y="82" class="mid s">trench</text>
+    <text x="173" y="82" class="mid s">trench</text>
+    <text x="110" y="264" class="mid s">heat leaves only along the beam</text>
+    <text x="110" y="284" class="mid">P<tspan dy="4" font-size="10">π</tspan><tspan dy="-4"> ≈ 0.5 mW  ·  τ ≈ 144 µs</tspan></text>
+    <line class="mute thin" x1="0" y1="298" x2="220" y2="298"/>
+    <rect class="m-si" x="0" y="306" width="14" height="10"/><text x="21" y="314" class="s">Si waveguide</text>
+    <rect class="m-ox" x="116" y="306" width="14" height="10"/><text x="137" y="314" class="s">SiO₂</text>
+    <rect class="m-sub" x="0" y="324" width="14" height="10"/><text x="21" y="332" class="s">Si substrate</text>
+    <rect class="m-metal" x="0" y="342" width="14" height="10"/><text x="21" y="350" class="s">TiN (titanium nitride) heater</text>
+  </g>
+</svg>
+<div class="key-row"><span><i class="sw c-heat"></i>heat flow</span><span><i class="sw c-elec"></i>heater current</span><span><i class="sw c-opt" style="opacity:.35"></i>optical mode</span><span>materials: key under each panel</span></div>
+<figcaption><b>Drawn:</b> three heater builds in cross-section, each with its $P_\pi$ and time constant $\tau$: (a) a TiN strip in the oxide 1–2 µm above the Si waveguide, (b) an N++/N/N++ resistor in the rib itself, with current flowing across the waveguide, (c) the TiN heater with trenches and the substrate removed below, so heat leaves only along the beam. Height 1–2 µm: Chrostowski &amp; Hochberg §6.5.2. <a class="cite" href="#src-1">[1]</a> Measured: (a) Jacques 2019 <a class="cite" href="#src-3">[3]</a> (abstract; τ extraction not checked); (b) Jacques 2019 <a class="cite" href="#src-3">[3]</a> (22.8 mW, 2.2 µs), Harris 2014 <a class="cite" href="#src-2">[2]</a> (24.8 mW, 1.2 µs); (c) Fang 2011 rise time, as tabulated by Harris <a class="cite" href="#src-2">[2]</a>.</figcaption>
+</figure>
+
+<div class="ex" data-title="The book's metal heater, checked">
+<p>Book simulation: 10 mW in a 100 µm aluminium strip, 1 µm above a strip waveguide on 2 µm of buried oxide (BOX): 36 mW/FSR. The $P_{2\pi}$ form of (D6.2) is the book's Eq. (6.26); solve it for the rise $\Delta T$:</p>
+$$ P_{2\pi} = \frac{P\,\lambda}{(\dd n/\dd T)\,\Delta T\,L} \;\text{(D6.2)} \qquad\Rightarrow\qquad \Delta T = \frac{P\,\lambda}{(\dd n/\dd T)\,P_{2\pi}\,L} $$
+<p>Numbers at 1550 nm, with $P = 10$ mW, $P_{2\pi} = 36$ mW and $L = 100\um$:</p>
+$$ \Delta T = \frac{0.01 \times 1.55\e{-6}}{1.87\e{-4} \times 0.036 \times 10^{-4}} = 23\un{K} $$
+<p>The power for $\pi$ and the conductance per length, from the same card, $R_{\mathrm{th}} = 1/(G'L)$ and $1/R_{\mathrm{th}} = P/\Delta T$ (D6.2):</p>
+$$ P_\pi = \tfrac12 P_{2\pi} = \tfrac12 \times 36 = 18\un{mW}, \qquad G' = \frac{1}{R_{\mathrm{th}}\,L} = \frac{P}{L\,\Delta T} = \frac{0.01}{10^{-4} \times 23} = 4.3\un{W/(m\,K)} $$
+<p>The length check, with the rise for $\pi$ (D6.1):</p>
+$$ \Delta T_\pi = \frac{\lambda}{2\,L\;\dd\neff/\dd T} \;\text{(D6.1)} = \frac{1.55\e{-6}}{2 \times 10^{-4} \times 1.87\e{-4}} = 41\un{K} $$
+<p>That is 41 K at 100 µm and 4.1 K at 1 mm: the same 18 mW, since $P_\pi = \lambda\,G'/(2\;\dd\neff/\dd T)$ (D6.2) has no $L$. A finite-difference solve written for this chapter reproduces the book: 23.0 K in the waveguide, 44 K in the metal (36 mW/FSR); 83 mW/FSR with the heater at the side. A pencil-and-paper estimate of this rise is in the appendix, (D6.A1).</p>
+</div>
+
+</section>
+
+<section class="sec" id="dynamics">
+<h2>Thermal time constant</h2>
+<p class="lead">The heated volume stores heat and leaks it to the substrate: one $R_{\mathrm{th}}$, one $C_{\mathrm{th}}$, one pole.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 250" role="img" aria-label="Thermal equivalent circuit. Heater power is a current source feeding a node whose voltage is the temperature rise of the waveguide. A thermal capacitance and a thermal resistance connect the node to ground, the heat sink. A coupling resistance connects it to a second node, a neighbouring waveguide, with its own capacitance and resistance to ground.">
+  <text x="20" y="24" class="t">Heat flow as a circuit</text>
+  <use href="#s-isrc" class="heat" transform="translate(80,140) rotate(-90)"/>
+  <use href="#s-cap" transform="translate(180,140) rotate(90)"/>
+  <use href="#s-res" transform="translate(260,140) rotate(90)"/>
+  <use href="#s-res" x="360" y="80"/>
+  <use href="#s-cap" transform="translate(430,140) rotate(90)"/>
+  <use href="#s-res" transform="translate(500,140) rotate(90)"/>
+  <path d="M80 110 V80 H330 M180 80 V110 M260 80 V110 M390 80 H500 V110 M430 80 V110"/>
+  <path d="M80 170 V200 H500 V170 M180 170 V200 M260 170 V200 M430 170 V200"/>
+  <use href="#s-gnd" x="300" y="200"/>
+  <use href="#s-dot" x="180" y="80"/><use href="#s-dot" x="260" y="80"/><use href="#s-dot" x="430" y="80"/>
+  <use href="#s-dot" x="180" y="200"/><use href="#s-dot" x="260" y="200"/><use href="#s-dot" x="300" y="200"/><use href="#s-dot" x="430" y="200"/>
+  <text x="58" y="144" class="end heat">P</text>
+  <text x="198" y="144">C<tspan dy="4" font-size="10">th</tspan></text>
+  <text x="276" y="144">R<tspan dy="4" font-size="10">th</tspan></text>
+  <text x="360" y="62" class="mid">R<tspan dy="4" font-size="10">x</tspan></text>
+  <text x="448" y="144">C<tspan dy="4" font-size="10">th</tspan></text>
+  <text x="516" y="144">R<tspan dy="4" font-size="10">th</tspan></text>
+  <text x="130" y="68" class="mid s">ΔT₁: this waveguide</text>
+  <text x="456" y="68" class="mid s">ΔT₂: a neighbour</text>
+  <text x="300" y="236" class="mid s">substrate and package: the heat sink</text>
+  <text x="566" y="96" class="s">power P (W)  ↔  current</text>
+  <text x="566" y="114" class="s">rise ΔT (K)  ↔  voltage</text>
+  <text x="566" y="132" class="s">R<tspan dy="3" font-size="9">th</tspan><tspan dy="-3"> (K/W)  ↔  resistance</tspan></text>
+  <text x="566" y="150" class="s">C<tspan dy="3" font-size="9">th</tspan><tspan dy="-3"> (J/K)  ↔  capacitance</tspan></text>
+  <text x="566" y="174">τ = R<tspan dy="4" font-size="10">th</tspan><tspan dy="-4"> · C</tspan><tspan dy="4" font-size="10">th</tspan></text>
+</svg>
+<div class="key-row"><span><i class="sw c-heat"></i>heat source: the heater power P</span><span><i class="sw line"></i>thermal network</span></div>
+<figcaption><b>Drawn:</b> the thermal equivalent circuit: heater power $P$ is a current source into the node $\Delta T_1$ (this waveguide), which has $C_{\mathrm{th}}$ and $R_{\mathrm{th}}$ to the heat sink and a coupling resistance $R_x$ to a neighbour node $\Delta T_2$ with its own $C_{\mathrm{th}}$ and $R_{\mathrm{th}}$; the key lists the electrical analogues. Temperature is voltage, heat flow is current. The coupling resistance $R_x$ to a neighbour is thermal crosstalk.</figcaption>
+</figure>
+
+<p>In the circuit the heater power charges $C_{\mathrm{th}}$ through $R_{\mathrm{th}}$, so the temperature approaches $P\,R_{\mathrm{th}}$ exponentially. Multiplying $P_\pi = \Delta T_\pi/R_{\mathrm{th}}$ by $\tau = R_{\mathrm{th}}C_{\mathrm{th}}$ cancels $R_{\mathrm{th}}$, which gives the second card.</p>
+<div class="grid2">
+<div class="eq" data-label="Step response of a heater" data-src="First-order thermal circuit above (lumped model); single-pole conversion, 10–90 % rise time = 0.35/f₃dB, as used in Harris et al. 2014, Table I" data-cite="2">
+$$ \Delta T(t) = P\,R_{\mathrm{th}}\left(1 - e^{-t/\tau}\right), \qquad \tau = R_{\mathrm{th}}\,C_{\mathrm{th}} $$
+<div class="where">$C_{\mathrm{th}}$ heat capacity of the heated volume (J/K) · $\tau$ thermal time constant · bandwidth $f_{3\mathrm{dB}} = 1/(2\pi\tau)$ · 10–90 % rise time $2.2\,\tau = 0.35/f_{3\mathrm{dB}}$</div>
+</div>
+<div class="eq key" data-label="What isolation cannot change" data-src="Derived from the two equations above; stated as Pπ = HΔTπ/τ in Harris et al. 2014, introduction · product tabulated in their Table I" data-cite="2">
+$$ P_\pi\,\tau = \Delta T_\pi\,C_{\mathrm{th}} $$
+<div class="where">The energy to warm the heated volume by $\Delta T_\pi$. Undercut raises $R_{\mathrm{th}}$: $P_\pi$ falls, $\tau$ rises, the product stays.</div>
+</div>
+</div>
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Heater</th><th>Around it</th><th class="num">P<sub>π</sub> (mW)</th><th class="num">τ as reported (µs)</th><th class="num">P<sub>π</sub>·τ (mW·µs)</th><th>Source</th></tr></thead>
+<tbody>
+<tr><td>TiN strip above the waveguide</td><td>SiO₂</td><td class="num">21.4</td><td class="num">5.6</td><td class="num">120</td><td>Jacques 2019 <a class="cite" href="#src-3">[3]</a></td></tr>
+<tr><td>N++ doped-silicon heater</td><td>SiO₂</td><td class="num">22.8</td><td class="num">2.2</td><td class="num">50</td><td>Jacques 2019 <a class="cite" href="#src-3">[3]</a></td></tr>
+<tr><td>Doped resistor in the waveguide, 61.6 µm</td><td>SiO₂</td><td class="num">24.8</td><td class="num">2.7 *</td><td class="num">67</td><td>Harris 2014 <a class="cite" href="#src-2">[2]</a></td></tr>
+<tr><td>NiSi (nickel silicide) heater on the slab beside the rib</td><td>air</td><td class="num">20</td><td class="num">2.8</td><td class="num">56</td><td>Van Campenhout 2010 †</td></tr>
+<tr><td>Silicon heater in an adiabatic bend, ≈ 10 µm</td><td>air</td><td class="num">12.7</td><td class="num">2.4</td><td class="num">30</td><td>Watts 2013 †</td></tr>
+<tr><td>TiN on suspended arms, 1 mm</td><td>air, undercut</td><td class="num">0.49</td><td class="num">144</td><td class="num">71</td><td>Fang 2011 †</td></tr>
+<tr><td colspan="6">* 10–90 % rise time $= 0.35/f_{3\mathrm{dB}}$, $f_{3\mathrm{dB}} = 130\un{kHz}$; exponential τ = 1.2 µs. † As tabulated by Harris et al. 2014, Table I <a class="cite" href="#src-2">[2]</a> (rise or fall times); $P_\pi$, $\tau$ match the original abstracts.</td></tr>
+</tbody></table></div>
+<p>Without isolation, a heater in oxide needs $P_\pi \approx 20$ mW at any length and settles in $\tau \approx$ 1–6 µs. Across the rows the power spans a factor of 50, yet the product $P_\pi\tau$ stays between 30 and 120 mW·µs, within a factor of four, as (D6.4) says it must.</p>
+
+<div class="eq" data-label="A voltage drives it quadratically" data-src="Joule heating; heater equation of Huang et al. 2026, text below Eq. (31)" data-cite="5">
+$$ P = \frac{V^2}{R_h} \qquad\Rightarrow\qquad \Delta\phi = \pi\,\frac{V^2}{R_h\,P_\pi} $$
+$$ V_\pi = \sqrt{R_h\,P_\pi} $$
+<div class="where">$V$ heater voltage · $R_h$ heater resistance · $V_\pi$ voltage for $\pi$<br>Phase is linear in power, not voltage: gain in rad/V grows with $V$.</div>
+</div>
+
+<div class="demo" id="demo-heater"></div>
+<script>
+/* plotLabels(ctx, series, list, avoid): write numbers onto a plot (call it from draw(ctx)). Each label goes next to
+   its point, at the first spot where it crosses no curve, no other label and stays inside the plot box.
+   list item: { at: [x, y] or [[x, y], ...] (tried in turn), text ('\n' = new line), color: 1..8 | css,
+                dot: true (draw the point), dirs: 'ne nw se sw e w n s' (order tried) }
+   avoid: [{ v: x }, { h: y }, { seg: [x1, y1, x2, y2] }] lines the labels must not cross besides the curves. */
+window.plotLabels = window.plotLabels || function (ctx, series, list, avoid) {
+  var B = ctx.box, segs = [], used = [];
+  function px(p) { return [ctx.sx(p[0]), ctx.sy(p[1])]; }
+  (series || []).forEach(function (s) {
+    if (!s || !s.pts || s.line === false) return; var q = null;
+    s.pts.forEach(function (p) { var P = p ? px(p) : null; if (!P || !isFinite(P[0]) || !isFinite(P[1])) { q = null; return; } if (q) segs.push([q[0], q[1], P[0], P[1]]); q = P; });
+  });
+  (avoid || []).forEach(function (a) {
+    if (a.v != null) segs.push([ctx.sx(a.v), B.y, ctx.sx(a.v), B.y + B.h]);
+    if (a.h != null) segs.push([B.x, ctx.sy(a.h), B.x + B.w, ctx.sy(a.h)]);
+    if (a.seg) { var p1 = px([a.seg[0], a.seg[1]]), p2 = px([a.seg[2], a.seg[3]]); segs.push([p1[0], p1[1], p2[0], p2[1]]); }
+  });
+  function cross(r, s) {                    // does segment s touch rectangle r (Liang-Barsky)
+    var x0 = s[0], y0 = s[1], dx = s[2] - x0, dy = s[3] - y0, t0 = 0, t1 = 1, P = [-dx, dx, -dy, dy], Q = [x0 - r.l, r.r - x0, y0 - r.t, r.b - y0];
+    for (var i = 0; i < 4; i++) {
+      if (P[i] === 0) { if (Q[i] < 0) return false; continue; }
+      var t = Q[i] / P[i];
+      if (P[i] < 0) { if (t > t1) return false; if (t > t0) t0 = t; } else { if (t < t0) return false; if (t < t1) t1 = t; }
+    }
+    return true;
+  }
+  function cost(r) {
+    var n = 0;
+    if (r.l < B.x + 2 || r.r > B.x + B.w - 2 || r.t < B.y + 1 || r.b > B.y + B.h - 1) n += 1000;
+    segs.forEach(function (s) { if (cross(r, s)) n++; });
+    used.forEach(function (u) { if (r.l < u.r && r.r > u.l && r.t < u.b && r.b > u.t) n += 100; });
+    return n;
+  }
+  (list || []).forEach(function (L) { if (L && L.dot && typeof L.at[0] === 'number') { var A = px(L.at); used.push({ l: A[0] - 6, r: A[0] + 6, t: A[1] - 6, b: A[1] + 6 }); } });
+  function col(c) { return c == null ? null : typeof c === 'string' ? c : 'var(--s' + c + ')'; }
+  (list || []).forEach(function (L) {
+    if (!L) return;
+    var ats = typeof L.at[0] === 'number' ? [L.at] : L.at, lines = String(L.text).split('\n'), lh = 16;
+    var t = ctx.S('text', { class: 'mark-text' }, ctx.svg), w = 0; t.style.fontWeight = 600;   // bold before measuring, so the width is right
+    var spans = lines.map(function (s) { var e = ctx.S('tspan', {}, t); e.textContent = s; return e; });
+    spans.forEach(function (e, i) { var x = 0; try { x = e.getComputedTextLength(); } catch (er) { } w = Math.max(w, x || 6.6 * lines[i].length); });
+    var h = lh * lines.length - 2, best = null, dirs = (L.dirs || 'ne nw se sw e w n s').split(' '), gaps = L.gaps || [6, 12, 20, 32, 48, 70, 95, 125];
+    for (var gi = 0; gi < gaps.length && !(best && best.n === 0); gi++) for (var ai = 0; ai < ats.length && !(best && best.n === 0); ai++) {
+      var A = px(ats[ai]); if (!isFinite(A[0]) || !isFinite(A[1])) continue;
+      for (var di = 0; di < dirs.length; di++) {
+        var d = dirs[di], g = gaps[gi], x, y;
+        x = /e/.test(d) ? A[0] + g : /w/.test(d) ? A[0] - g - w : A[0] - w / 2;
+        y = /^n/.test(d) ? A[1] - g - h : /^s/.test(d) ? A[1] + g : A[1] - h / 2;
+        var r = { l: x - 2, r: x + w + 2, t: y - 1, b: y + h + 1 }, n = cost(r);
+        if (!best || n < best.n) best = { n: n, x: x, y: y, r: r, A: A, g: g };
+        if (n === 0) break;
+      }
+    }
+    if (best && best.n > 0) {    // nothing free near the point: the nearest free spot in the whole box
+      var A0 = best.A, bd = Infinity;
+      for (var yy = B.y + 2; yy + h < B.y + B.h - 2; yy += 5) for (var xx = B.x + 3; xx + w < B.x + B.w - 3; xx += 6) {
+        var rr = { l: xx - 2, r: xx + w + 2, t: yy - 1, b: yy + h + 1 }, ex = Math.max(rr.l - A0[0], 0, A0[0] - rr.r), ey = Math.max(rr.t - A0[1], 0, A0[1] - rr.b), dd = ex * ex + ey * ey;
+        if (dd < bd && cost(rr) === 0) { bd = dd; best = { n: 0, x: xx, y: yy, r: rr, A: A0, g: 99 }; }
+      }
+    }
+    if (!best) { t.remove(); return; }
+    spans.forEach(function (e, i) { e.setAttribute('x', best.x); e.setAttribute('y', best.y + 10 + i * lh); });
+    if (L.color != null) t.style.fill = col(L.color);
+    used.push(best.r);
+    if (best.g >= 32 && L.leader !== false) {     // far from its point: a thin leader line to it
+      var r = best.r, cx = Math.max(r.l, Math.min(r.r, best.A[0])), cy = Math.max(r.t, Math.min(r.b, best.A[1]));
+      ctx.S('line', { x1: best.A[0], y1: best.A[1], x2: cx, y2: cy, stroke: col(L.color) || 'var(--ink-3)', 'stroke-width': 0.9, opacity: 0.7 }, ctx.svg);
+    }
+    if (L.dot) { ctx.S('circle', { cx: best.A[0], cy: best.A[1], r: 4.5, fill: col(L.color) || 'var(--ink)', stroke: 'var(--surface)', 'stroke-width': 2 }, ctx.svg); }
+  });
+};
+
+Course.demo('#demo-heater', {
+  title: 'Heater tuning curve and step response',
+  plots: 2,
+  controls: [
+    { key: 'iso', label: 'Thermal isolation (× R_th)', min: 1, max: 50, value: 1, log: true, fmt: function (v) { return v.toFixed(v < 10 ? 1 : 0); }, unit: '×' },
+    { key: 'Rh', label: 'Heater resistance R_h', min: 100, max: 2000, step: 10, value: 770, unit: 'Ω' },
+    { key: 'V', label: 'Drive voltage V', min: 0, max: 8, step: 0.05, value: 3, unit: 'V' },
+    { key: 'L', label: 'Heated length L', min: 20, max: 1000, value: 100, log: true, fmt: function (v) { return v.toFixed(0); }, unit: 'µm' }
+  ],
+  render: function (v, ui) {
+    var Ppi = 21.4 / v.iso, tau = 5.6 * v.iso, P = v.V * v.V / v.Rh * 1e3, ph = P / Ppi;
+    var dTpi = 1.55e-6 / (2 * v.L * 1e-6 * 1.87e-4), dT = dTpi * ph, Vpi = Math.sqrt(v.Rh * Ppi * 1e-3);
+    var curve = [], i;
+    for (i = 0; i <= 160; i++) { var V = 8 * i / 160, p = V * V / v.Rh * 1e3 / Ppi; curve.push([V, p <= 4 ? p : NaN]); }
+    var s0 = [{ name: 'Δφ/π', pts: curve, color: 2 }], f1 = function (x) { return x.toFixed(x < 100 ? 1 : 0); };
+    var lab0 = [{ at: [Vpi, 1], dot: true, color: 2, dirs: 'se e s sw', text: 'V_π = ' + Vpi.toFixed(2) + ' V, P_π = ' + Ppi.toFixed(Ppi < 10 ? 2 : 1) + ' mW\nΔT_π = ' + f1(dTpi) + ' K at L = ' + v.L.toFixed(0) + ' µm' }];
+    if (ph <= 4) lab0.push({ at: [v.V, ph], dot: true, color: 8, dirs: 'nw w n ne e', text: 'now: P = ' + P.toFixed(P < 10 ? 2 : 1) + ' mW\nΔφ = ' + ph.toFixed(2) + ' π, ΔT = ' + f1(dT) + ' K' });
+    ui.plot(0, {
+      title: ph <= 4 ? 'Phase versus drive voltage' : 'Phase versus drive voltage (now ' + ph.toFixed(1) + ' π, off the plot)',
+      x: { label: 'Heater voltage (V)', min: 0, max: 8 }, y: { label: 'Phase shift Δφ / π', min: 0, max: 4 },
+      series: s0,
+      marks: [{ h: 1, label: 'π', left: true }, { h: 2, label: '2π', left: true }],
+      draw: function (ctx) { plotLabels(ctx, s0, lab0, [{ h: 1 }, { h: 2 }, { seg: [0, 1.08, 0.5, 1.08] }, { seg: [0, 2.08, 0.6, 2.08] }]); }
+    });
+    var step = [], fin = Math.min(ph, 1e3);
+    for (i = 0; i <= 200; i++) { var t = 5 * tau * i / 200; step.push([t, fin * (1 - Math.exp(-t / tau))]); }
+    var fmtT = function (x) { return x < 100 ? x.toFixed(1) : x.toFixed(0); };
+    ui.plot(1, {
+      title: 'Response to switching the voltage on',
+      x: { label: 'Time (µs)', min: 0, max: 5 * tau }, y: { label: 'Phase shift Δφ / π', min: 0, max: Math.max(0.2, 1.25 * fin) },
+      series: [{ name: 'Δφ(t)/π', pts: step, color: 2 }],
+      marks: [{ dim: [0, tau], y: 0.632 * fin, label: 'τ = ' + fmtT(tau) + ' µs', color: 2 },
+              { v: 2.2 * tau, label: '10–90 % rise 2.2τ = ' + fmtT(2.2 * tau) + ' µs' },
+              { h: fin, label: 'final Δφ = ' + ph.toFixed(2) + ' π' }]
+    });
+    ui.badge(dT > 300 ? 'Too hot' : ph >= 2 ? 'More than 2π' : ph >= 1 ? 'More than π' : 'Less than π', dT > 300 ? 'bad' : ph >= 1 ? 'good' : 'warn');
+    ui.readout([
+      ['Thermal bandwidth 1/(2πτ)', (1e3 / (2 * Math.PI * tau)).toFixed(tau > 30 ? 2 : 1) + ' kHz'], ['Power–time product P_π · τ', (Ppi * tau).toFixed(0) + ' mW·µs']
+    ]);
+    ui.note('Model: one thermal pole; P_π = 21.4 mW and τ = 5.6 µs at 1× (the TiN heater of Jacques et al. 2019); isolation multiplies R_th, so P_π falls and τ rises by the same factor (C_th unchanged). λ = 1550 nm, dn/dT = 1.87 × 10⁻⁴ K⁻¹. Length changes the temperature rise, never the power. Slide the isolation up: tens of milliwatts become hundreds of microwatts and microseconds become hundreds of microseconds.');
+  }
+});
+</script>
+
+<div class="ex" data-title="What the product tells you">
+<p>Harris et al. <a class="cite" href="#src-2">[2]</a>: $P_\pi = 24.77\un{mW}$, $f_{3\mathrm{dB}} = 130\un{kHz}$, $L = 61.6\um$.</p>
+$$ \tau = \frac{1}{2\pi f_{3\mathrm{dB}}} \;\text{(D6.3)} = 1.22\un{\mu s}, \qquad \Delta T_\pi = \frac{\lambda}{2\,L\;\dd \neff/\dd T} \;\text{(D6.1)} = \frac{1.55\e{-6}}{2 \times 61.6\e{-6} \times 1.87\e{-4}} = 67\un{K} $$
+$$ C_{\mathrm{th}} = \frac{P_\pi\,\tau}{\Delta T_\pi} \;\text{(D6.4)} = \frac{24.77\un{mW} \times 1.22\un{\mu s}}{67\un{K}} = \frac{30.3\un{nJ}}{67\un{K}} \approx 0.45\un{nJ/K} $$
+<p>The heated volume is $C_{\mathrm{th}}/(\rho c)$, with <b>$\rho c \approx 1.65$ MJ/(m³·K) assumed</b>, between silicon (1.6 MJ/(m³·K)) and silica (1.7 MJ/(m³·K), Corning HPFS 7980 <a class="cite" href="#src-4">[4]</a>: $k/\alpha = 1.30/7.5\e{-7}$):</p>
+$$ \begin{aligned} \frac{C_{\mathrm{th}}}{\rho c} &= \frac{0.45\e{-9}\un{J/K}}{1.65\e{6}\un{J/(m^3\,K)}} \\ &= 2.7\e{-16}\un{m^3} = 270\un{\mu m^3} \end{aligned} $$
+<p>That is a sleeve about 2 µm × 2 µm around the 61.6 µm heater ($2 \times 2 \times 61.6 = 246\un{\mu m^3}$).</p>
+</div>
+
+</section>
+
+<section class="sec" id="ring-tuning">
+<h2>Tuning a ring</h2>
+<p class="lead">In a ring the heater moves a resonance. One FSR is a $2\pi$ round-trip phase, so "mW/FSR" is $2P_\pi$ of the heated section.</p>
+
+<p>Heater power raises the ring temperature by $P_h R_{\mathrm{th}}$, and each kelvin moves the resonance by $S_T$. The product of the two factors is the efficiency $\eta_h$; dividing the FSR by it gives the power for a full FSR.</p>
+<div class="eq" data-label="Heater tuning efficiency of a ring" data-src="Linear heater tuning: Huang et al. 2026, Eq. (31) · mW/FSR: Chrostowski &amp; Hochberg Eq. (6.26) and §13.1.3 · relation to R_th derived from the resonance shift of chapter B4" data-cite="5,1">
+$$ \Delta\lambda_{\mathrm{res}} = \eta_h\,P_h, \qquad \eta_h = S_T\,R_{\mathrm{th}}, \qquad P_{\mathrm{FSR}} = \frac{\mathrm{FSR}}{\eta_h}, \qquad \frac{P_h}{\Delta f} = \frac{\lambda^2}{c\,\eta_h} $$
+<div class="where">$\eta_h$ heater efficiency (nm/mW) · $P_h$ heater power · $S_T = \dd\lambda_{\mathrm{res}}/\dd T$ · $R_{\mathrm{th}}$ ring thermal resistance (K/mW) · $P_{\mathrm{FSR}}$ power for one FSR · $P_h/\Delta f$ the same in µW/GHz · $c$ speed of light</div>
+</div>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Ring heater</th><th class="num">Efficiency as reported</th><th class="num">≈ nm/mW</th><th>Source</th></tr></thead>
+<tbody>
+<tr><td>Doped section of the ring waveguide</td><td class="num">42 µW/GHz</td><td class="num">0.14–0.19</td><td>surveyed in Li 2014 <a class="cite" href="#src-6">[6]</a></td></tr>
+<tr><td>N-doped rib, 60 % of the circumference</td><td class="num">250 pm/mW (51.2 mW/FSR)</td><td class="num">0.25</td><td>Chrostowski <a class="cite" href="#src-1">[1]</a> §13.1.3</td></tr>
+<tr><td>Doped heater, 15 % of the circumference</td><td class="num">150 pm/mW</td><td class="num">0.15</td><td>Chrostowski <a class="cite" href="#src-1">[1]</a> §13.1.2</td></tr>
+<tr><td>Rings for 200 Gb/s and 256 Gb/s per lane</td><td class="num">73 and 160 pm/mW</td><td class="num">0.07–0.16</td><td>Huang 2026 <a class="cite" href="#src-5">[5]</a></td></tr>
+<tr><td>Substrate transfer, or deep-trench isolation</td><td class="num">10–15 µW/GHz</td><td class="num">0.4–0.8</td><td>surveyed in Li 2014 <a class="cite" href="#src-6">[6]</a></td></tr>
+<tr><td>Local substrate removal or undercut</td><td class="num">1.7–2.9 µW/GHz</td><td class="num">2.0–4.7</td><td>surveyed in Li 2014 <a class="cite" href="#src-6">[6]</a></td></tr>
+<tr><td colspan="4">µW/GHz → nm/mW with 1 nm = 175 GHz (1310 nm) to 125 GHz (1550 nm). Book demonstrations: 3.9 mW/FSR (back-side undercut), 0.8 mW/FSR (trenches), 0.49 mW/FSR (under-etched, Fang 2011; Harris <a class="cite" href="#src-2">[2]</a> lists the same 0.49 mW as $P_\pi$, i.e. 0.98 mW/FSR).</td></tr>
+</tbody></table></div>
+
+<div class="ex" data-title="A small ring with a doped heater">
+<p>Radius 10 µm, $\eta_h = 0.25\un{nm/mW}$, $S_T = 70\un{pm/K}$, FSR $= 9.1\un{nm}$ (<a data-ch-link="B4"></a>), linewidth 155 pm (quality factor $Q = 10^4$).</p>
+<p>The relations of (D6.6), each solved for what we want:</p>
+$$ \eta_h = S_T\,R_{\mathrm{th}} \;\Rightarrow\; R_{\mathrm{th}} = \frac{\eta_h}{S_T}, \qquad P_{\mathrm{FSR}} = \frac{\mathrm{FSR}}{\eta_h}, \qquad \Delta\lambda_{\mathrm{res}} = \eta_h\,P_h \;\Rightarrow\; P_h = \frac{\Delta\lambda_{\mathrm{res}}}{\eta_h} \quad \text{(D6.6)} $$
+<p>The numbers, with $\Delta\lambda_{\mathrm{res}}$ = one linewidth (FWHM) in the last:</p>
+$$ R_{\mathrm{th}} = \frac{0.25\un{nm/mW}}{0.070\un{nm/K}} = 3.6\un{K/mW}, \qquad P_{\mathrm{FSR}} = \frac{9.1\un{nm}}{0.25\un{nm/mW}} = 36\un{mW} $$
+$$ P_h(\text{one linewidth}) = \frac{155\un{pm}}{250\un{pm/mW}} = 0.62\un{mW} $$
+<p>A full FSR: $\Delta T = P_{\mathrm{FSR}}\,R_{\mathrm{th}} = 36 \times 3.6 = 130\un{K}$ of heating. In frequency units, with $\eta_h = 0.25\un{nm/mW} = 2.5\e{-7}\un{m/W}$: $P_h/\Delta f = \lambda^2/(c\,\eta_h)$ (D6.6) $= (1.55\e{-6})^2/(3.00\e{8} \times 2.5\e{-7}) = 3.2\e{-14}\un{W/Hz} = 32\un{\mu W/GHz}$ at 1550 nm.</p>
+</div>
+</section>
+
+<section class="sec" id="range">
+<h2>How much range</h2>
+<p class="lead">Wafer-scale variation moves a resonance by nanometres: as made, it lands anywhere in the FSR (<a data-ch-link="K1"></a>). A heater shifts only red, and must also absorb the ring–laser temperature swing.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 392" role="img" aria-label="Two panels on a wavelength axis, each with a row of ring resonances as fabricated above a row of eight laser lines. Fixed assignment: all eight resonances are 2.3 channel spacings too blue and each ring is heated by 2.3 spacings to reach its own line. Cyclic assignment: every ring is heated by 0.7 spacings to the nearest line on its red side; the next resonance orders of rings one and two serve the last two lines, so line one is served by ring three and line eight by ring two.">
+  <text x="20" y="22" class="t">Fixed: ring i takes line i</text>
+  <text x="700" y="22" class="end s heat">every ring heats by 2.3 spacings; worst case, one FSR</text>
+  <text x="20" y="66" class="s">rings as made</text>
+  <text x="20" y="138" class="s opt">laser lines</text>
+  <path class="thick" d="M130 52 V72 M190 52 V72 M250 52 V72 M310 52 V72 M370 52 V72 M430 52 V72 M490 52 V72 M550 52 V72"/>
+  <text x="130" y="44" class="mid s">1</text><text x="190" y="44" class="mid s">2</text><text x="250" y="44" class="mid s">3</text><text x="310" y="44" class="mid s">4</text><text x="370" y="44" class="mid s">5</text><text x="430" y="44" class="mid s">6</text><text x="490" y="44" class="mid s">7</text><text x="550" y="44" class="mid s">8</text>
+  <g><line class="heat" x1="131" y1="77" x2="266" y2="116" marker-end="url(#arr-heat)"/><line class="heat" x1="191" y1="77" x2="326" y2="116" marker-end="url(#arr-heat)"/><line class="heat" x1="251" y1="77" x2="386" y2="116" marker-end="url(#arr-heat)"/><line class="heat" x1="311" y1="77" x2="446" y2="116" marker-end="url(#arr-heat)"/><line class="heat" x1="371" y1="77" x2="506" y2="116" marker-end="url(#arr-heat)"/><line class="heat" x1="431" y1="77" x2="566" y2="116" marker-end="url(#arr-heat)"/><line class="heat" x1="491" y1="77" x2="626" y2="116" marker-end="url(#arr-heat)"/><line class="heat" x1="551" y1="77" x2="686" y2="116" marker-end="url(#arr-heat)"/></g>
+  <path class="opt thick" d="M268 120 V146 M328 120 V146 M388 120 V146 M448 120 V146 M508 120 V146 M568 120 V146 M628 120 V146 M688 120 V146"/>
+  <text x="268" y="163" class="mid s opt">λ₁</text><text x="328" y="163" class="mid s opt">λ₂</text><text x="388" y="163" class="mid s opt">λ₃</text><text x="448" y="163" class="mid s opt">λ₄</text><text x="508" y="163" class="mid s opt">λ₅</text><text x="568" y="163" class="mid s opt">λ₆</text><text x="628" y="163" class="mid s opt">λ₇</text><text x="688" y="163" class="mid s opt">λ₈</text>
+  <text x="20" y="204" class="t">Cyclic: every ring takes the nearest line to its red</text>
+  <text x="700" y="204" class="end s heat">0.7 spacings each</text>
+  <line class="dim" x1="110" y1="224" x2="582" y2="224" marker-start="url(#arr-mute)" marker-end="url(#arr-mute)"/>
+  <text x="596" y="228" class="s">= one FSR</text>
+  <text x="20" y="266" class="s">rings as made</text>
+  <text x="20" y="334" class="s opt">laser lines</text>
+  <path class="thick" d="M106 252 V272 M166 252 V272 M226 252 V272 M286 252 V272 M346 252 V272 M406 252 V272 M466 252 V272 M526 252 V272 M586 252 V272 M646 252 V272"/>
+  <text x="106" y="246" class="mid s">1</text><text x="166" y="246" class="mid s">2</text><text x="226" y="246" class="mid s">3</text><text x="286" y="246" class="mid s">4</text><text x="346" y="246" class="mid s">5</text><text x="406" y="246" class="mid s">6</text><text x="466" y="246" class="mid s">7</text><text x="526" y="246" class="mid s">8</text><text x="586" y="246" class="mid s">1′</text><text x="646" y="246" class="mid s">2′</text>
+  <g><line class="heat" x1="227" y1="277" x2="266" y2="312" marker-end="url(#arr-heat)"/><line class="heat" x1="287" y1="277" x2="326" y2="312" marker-end="url(#arr-heat)"/><line class="heat" x1="347" y1="277" x2="386" y2="312" marker-end="url(#arr-heat)"/><line class="heat" x1="407" y1="277" x2="446" y2="312" marker-end="url(#arr-heat)"/><line class="heat" x1="467" y1="277" x2="506" y2="312" marker-end="url(#arr-heat)"/><line class="heat" x1="527" y1="277" x2="566" y2="312" marker-end="url(#arr-heat)"/><line class="heat" x1="587" y1="277" x2="626" y2="312" marker-end="url(#arr-heat)"/><line class="heat" x1="647" y1="277" x2="686" y2="312" marker-end="url(#arr-heat)"/></g>
+  <path class="opt thick" d="M268 316 V342 M328 316 V342 M388 316 V342 M448 316 V342 M508 316 V342 M568 316 V342 M628 316 V342 M688 316 V342"/>
+  <text x="268" y="359" class="mid s opt">λ₁</text><text x="328" y="359" class="mid s opt">λ₂</text><text x="388" y="359" class="mid s opt">λ₃</text><text x="448" y="359" class="mid s opt">λ₄</text><text x="508" y="359" class="mid s opt">λ₅</text><text x="568" y="359" class="mid s opt">λ₆</text><text x="628" y="359" class="mid s opt">λ₇</text><text x="688" y="359" class="mid s opt">λ₈</text>
+  <text x="252" y="382" class="end s">line is served by ring</text>
+  <text x="268" y="382" class="mid">3</text><text x="328" y="382" class="mid">4</text><text x="388" y="382" class="mid">5</text><text x="448" y="382" class="mid">6</text><text x="508" y="382" class="mid">7</text><text x="568" y="382" class="mid">8</text><text x="628" y="382" class="mid">1</text><text x="688" y="382" class="mid">2</text>
+</svg>
+<div class="key-row"><span><i class="sw line"></i>ring resonance as made</span><span><i class="sw c-opt"></i>laser line</span><span><i class="sw c-heat"></i>heater shift (red-ward)</span><span><i class="sw line" style="border-top-color:var(--ink-3)"></i>one FSR</span></div>
+<figcaption><b>Drawn:</b> two panels on one wavelength axis, top a fixed assignment (ring $i$ takes line $i$) and bottom a cyclic one; in each, the resonances as made (a different offset per panel) sit above the laser grid $\lambda_1 \ldots \lambda_8$, and arrows show the heater shift. Resonances repeat every FSR (1′, 2′: next orders of rings 1, 2), so some ring is always within one spacing of every line; the electronics routes each lane to the ring that took its wavelength.</figcaption>
+</figure>
+
+<p>With a fixed assignment the fabrication offset can be a full FSR. With cyclic assignment each ring takes the nearest line on its red side, so that term falls to one channel spacing plus the ring-to-ring mismatch. The ambient term is the same in both, and dividing the range by $\eta_h$ gives the power.</p>
+<div class="eq key" data-label="Worst-case tuning range per ring" data-src="Derived here (heater shifts red only; global offset uniform over one FSR). Nearest-line assignment: Chrostowski &amp; Hochberg §13.1.1; cyclic locking: Huang et al. 2026, §V" data-cite="1,5">
+$$ \Delta\lambda_{\mathrm{fixed}} = \mathrm{FSR} + S_T\,\Delta T_{\mathrm{amb}}, \qquad\qquad \Delta\lambda_{\mathrm{cyclic}} = \Delta\lambda_{\mathrm{ch}} + 6\,\sigma_{\mathrm{loc}} + S_T\,\Delta T_{\mathrm{amb}} $$
+$$ P_{\max} = \frac{\Delta\lambda}{\eta_h} $$
+<div class="where">$\Delta\lambda_{\mathrm{ch}}$ channel spacing · $\sigma_{\mathrm{loc}}$ ring-to-ring mismatch in one row (standard deviation; ±3σ covered) · $\Delta T_{\mathrm{amb}}$ full swing of ring temperature relative to the laser grid · $P_{\max}$ heater power the driver must deliver<br>Cyclic needs $N\,\Delta\lambda_{\mathrm{ch}} = \mathrm{FSR}$: the next order of ring 1 lands one spacing after ring $N$.</div>
+</div>
+<p>Where (D6.7) comes from: write the red shift each ring needs as a common fabrication offset of the row plus its own mismatch, use the fact that a resonance repeats every FSR, and take the worst case over the offset; a colder ring then needs the ambient term on top.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ s_i = o + \epsilon_i, \qquad 0 \le o \lt \mathrm{FSR}, \qquad |\epsilon_i| \le 3\,\sigma_{\mathrm{loc}} $$</div><div class="dw">red shift ring $i$ needs at the warmest ring temperature: $o$ how far the row as made sits blue of its lines, $\epsilon_i$ its own mismatch (±3σ covered)</div></div>
+<div class="dl"><div class="dm">$$ s_i^{\mathrm{fixed}} = (o + \epsilon_i) \bmod \mathrm{FSR} \;\lt\; \mathrm{FSR} $$</div><div class="dw">fixed: ring $i$ must reach line $i$; it uses whichever resonance order lies just blue of that line, so the shift is below one FSR and reaches it as $o \to \mathrm{FSR}$</div></div>
+<div class="dl"><div class="dm">$$ s_i^{\mathrm{cyclic}} = o + \epsilon_i - k\,\Delta\lambda_{\mathrm{ch}}, \qquad N\,\Delta\lambda_{\mathrm{ch}} = \mathrm{FSR} $$</div><div class="dw">cyclic: the whole row moves $k$ lines along the grid (the same $k$ for every ring); the rings pushed past line $N$ serve lines $1, 2, \dots$ with their next order, which needs the grid to fill the FSR</div></div>
+<div class="dl"><div class="dm">$$ 0 \;\le\; o - 3\,\sigma_{\mathrm{loc}} - k\,\Delta\lambda_{\mathrm{ch}} \;\lt\; \Delta\lambda_{\mathrm{ch}} $$</div><div class="dw">choose $k$ so that the ring with $\epsilon_i = -3\sigma_{\mathrm{loc}}$ needs the smallest shift that is not negative (a heater shifts red only)</div></div>
+<div class="dl"><div class="dm">$$ s_i^{\mathrm{cyclic}} \;\le\; \big(o - 3\,\sigma_{\mathrm{loc}} - k\,\Delta\lambda_{\mathrm{ch}}\big) + 6\,\sigma_{\mathrm{loc}} \;\lt\; \Delta\lambda_{\mathrm{ch}} + 6\,\sigma_{\mathrm{loc}} $$</div><div class="dw">the ring with $\epsilon_i = +3\sigma_{\mathrm{loc}}$ needs $6\sigma_{\mathrm{loc}}$ more</div></div>
+<div class="dl"><div class="dm">$$ s_i \;\to\; s_i + S_T\,\Delta T_{\mathrm{amb}} $$</div><div class="dw">cooling the ring by $\Delta T_{\mathrm{amb}}$ relative to the laser grid moves its resonance blue by $S_T\,\Delta T_{\mathrm{amb}}$, which the heater must add back</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} \Delta\lambda_{\mathrm{fixed}} &= \mathrm{FSR} + S_T\,\Delta T_{\mathrm{amb}} \\ \Delta\lambda_{\mathrm{cyclic}} &= \Delta\lambda_{\mathrm{ch}} + 6\,\sigma_{\mathrm{loc}} + S_T\,\Delta T_{\mathrm{amb}} \end{aligned} $$</div><div class="dw">the worst cases of the two assignments: first line of equation (D6.7)</div></div>
+<div class="dl"><div class="dm">$$ P_{\max} = \frac{\Delta\lambda}{\eta_h} $$</div><div class="dw">invert $\Delta\lambda_{\mathrm{res}} = \eta_h\,P_h$ (D6.6): second line of equation (D6.7)</div></div>
+</div>
+
+<div class="demo" id="demo-budget"></div>
+<script>
+Course.demo('#demo-budget', {
+  title: 'Tuning-range budget — fixed versus cyclic assignment',
+  controls: [
+    { key: 'FSR', label: 'Ring FSR', min: 4, max: 26, step: 0.1, value: 9.1, unit: 'nm' },
+    { key: 'N', label: 'Channels N (spacing = FSR / N)', min: 2, max: 32, step: 1, value: 8, unit: '' },
+    { key: 'sig', label: 'Local mismatch σ', min: 0, max: 400, step: 5, value: 50, unit: 'pm' },
+    { key: 'dT', label: 'Ambient swing ΔT', min: 0, max: 80, step: 1, value: 20, unit: 'K' },
+    { key: 'eta', label: 'Heater efficiency η_h', min: 0.07, max: 3.4, value: 0.25, log: true, fmt: function (v) { return v.toFixed(2); }, unit: 'nm/mW' }
+  ],
+  render: function (v, ui) {
+    var ST = 0.070, ch = v.FSR / v.N, amb = ST * v.dT, loc = 6 * v.sig / 1000;
+    var fx = v.FSR + amb, cy = Math.min(ch + loc, v.FSR) + amb, e = v.eta;
+    var meanF = (v.FSR / 2 + amb / 2) / e, meanC = (Math.min(ch / 2 + loc / 2, v.FSR / 2) + amb / 2) / e;
+    var segs = function (fab, lo) { var a = fab / e, b = a + lo / e, c = b + amb / e; return [{ from: 0, to: a, color: 1, name: 'Fabrication offset' }, { from: a, to: b, color: 5, name: 'Local mismatch' }, { from: b, to: c, color: 2, name: 'Ambient' }]; };
+    var r = ui.bars({
+      y: { label: 'Worst-case heater power per ring (mW)', min: 0 }, barWidth: 70,
+      legend: [{ name: 'Fabrication offset', color: 1 }, { name: 'Local mismatch (±3σ)', color: 5 }, { name: 'Ambient swing', color: 2 }],
+      groups: [{ label: 'Fixed\nring i → line i', value: 'worst ' + (fx / e).toFixed(1) + ' mW for a ' + fx.toFixed(2) + ' nm range', segs: segs(v.FSR, 0) },
+               { label: 'Cyclic\nnearest line, ' + (ch * 1000).toFixed(0) + ' pm apart', value: 'worst ' + (cy / e).toFixed(1) + ' mW for a ' + cy.toFixed(2) + ' nm range', segs: segs(Math.min(ch, v.FSR), Math.min(loc, v.FSR - Math.min(ch, v.FSR))) }]
+    });
+    /* mean power: a dashed tick across each bar, labelled beside it */
+    if (r && r.svg) {
+      var W = r.svg.viewBox.baseVal.width, band = (W - 80) / 2, bw = Math.min(70, band * 0.62);
+      [[meanF, 'mean ' + meanF.toFixed(1) + ' mW'], [meanC, 'mean ' + meanC.toFixed(1) + ' mW', '× ' + v.N + ' rings = ' + (v.N * meanC).toFixed(0) + ' mW']].forEach(function (m, k) {
+        var cx = 64 + band * (k + 0.5), y = r.sy(m[0]), ns = 'http://www.w3.org/2000/svg';
+        var ln = document.createElementNS(ns, 'line'); ln.setAttribute('x1', cx - bw / 2 - 6); ln.setAttribute('x2', cx + bw / 2 + 6); ln.setAttribute('y1', y); ln.setAttribute('y2', y);
+        ln.setAttribute('stroke', 'var(--ink)'); ln.setAttribute('stroke-width', 1.6); ln.setAttribute('stroke-dasharray', '5 3'); r.svg.appendChild(ln);
+        m.slice(1).forEach(function (s, j) {
+          var t = document.createElementNS(ns, 'text'); t.setAttribute('x', cx + bw / 2 + 10); t.setAttribute('y', y + 4 + 15 * j); t.setAttribute('class', 'mark-text');
+          t.style.fontWeight = j ? 400 : 600; t.textContent = s; r.svg.appendChild(t);
+        });
+      });
+      var th = document.createElementNS('http://www.w3.org/2000/svg', 'text'); th.setAttribute('x', 64 + band * 1.5); th.setAttribute('y', r.sy(cy / e) - 24);
+      th.setAttribute('text-anchor', 'middle'); th.setAttribute('class', 'mark-text'); th.textContent = 'hottest ring ' + (cy / ST).toFixed(0) + ' K above ambient'; r.svg.appendChild(th);
+    }
+    var save = 1 - cy / fx;
+    ui.badge(save > 0.5 ? 'Cyclic saves ' + (100 * save).toFixed(0) + ' %' : 'Ambient dominates: saving ' + (100 * save).toFixed(0) + ' %', save > 0.5 ? 'good' : 'warn');
+    ui.note('Model: S_T = 70 pm/K; the heater only shifts red; the global fabrication offset is uniform over one FSR (wafer-scale spread exceeds the FSR); mean power assumes offsets and temperature uniformly distributed. ΔT is the swing of the ring relative to the laser grid: a comb on the same cold plate tracks part of it. Raise ΔT to 60 K and the ambient term swamps the saving: that is the case for placing the cold resonance deliberately and keeping the photonic chip thermally quiet.');
+  }
+});
+</script>
+
+<div class="ex" data-title="Eight channels in a 9.1 nm FSR">
+<p>$\Delta\lambda_{\mathrm{ch}} = \mathrm{FSR}/N$ (D6.7) $= 9.1/8 = 1.14\un{nm}$, $\sigma_{\mathrm{loc}} = 50\un{pm}$, $\Delta T_{\mathrm{amb}} = 20\un{K}$ ($S_T\,\Delta T_{\mathrm{amb}} = 70\un{pm/K} \times 20\un{K} = 1.40$ nm), $\eta_h = 0.25\un{nm/mW}$. With $P_{\max} = \Delta\lambda/\eta_h$ and the two ranges of (D6.7):</p>
+$$ P_{\max}^{\mathrm{fixed}} = \frac{\mathrm{FSR} + S_T\,\Delta T_{\mathrm{amb}}}{\eta_h} = \frac{9.1 + 1.40}{0.25} = 42.0\un{mW} $$
+$$ P_{\max}^{\mathrm{cyclic}} = \frac{\Delta\lambda_{\mathrm{ch}} + 6\,\sigma_{\mathrm{loc}} + S_T\,\Delta T_{\mathrm{amb}}}{\eta_h} = \frac{1.14 + 0.30 + 1.40}{0.25} = 11.4\un{mW} \quad (-73\,\%) $$
+<p>Huang et al. <a class="cite" href="#src-5">[5]</a> quote "more than 60 %" for cyclic or nearest-line locking against a fixed grid.</p>
+</div>
+</section>
+
+<section class="sec" id="crosstalk">
+<h2>Thermal crosstalk</h2>
+<p class="lead">Heat in the substrate spreads under every other device. Close in the oxide screens it; farther out it falls only as $1/d$.</p>
+
+<p>Near the heater the rise decays exponentially over a length set by the oxide thickness $H$; farther away the heat spreads in the silicon substrate as from a point source. Multiplying the far-field rise per unit power by $S_T$ gives the off-diagonal terms of the crosstalk matrix, and the diagonal is each ring's own heater efficiency.</p>
+<div class="eq" data-label="Temperature rise at a neighbour" data-src="Derived: lowest lateral mode of an oxide slab with a heat-sunk bottom and insulating top (near field, confirmed by a finite-difference solve of the Chrostowski geometry: fitted decay length 2.6 µm against 2H/π = 2.55 µm); point source on a conducting half-space (far field). k values: Chrostowski &amp; Hochberg §6.5.2" data-cite="1">
+$$ \Delta T_{\mathrm{near}}(d) \propto e^{-\pi d/2H} $$
+$$ \Delta T_{\mathrm{far}}(d) \approx \frac{P}{2\pi\,k_{\mathrm{Si}}\,d} $$
+$$ \Delta\lambda_i = \sum_j H_{ij}\,P_j, \qquad H_{ii} = \eta_h $$
+$$ H_{i \ne j} = \frac{S_T}{2\pi\,k_{\mathrm{Si}}\,d_{ij}} $$
+<div class="where">$d$ lateral distance from the heater · $H$ total oxide thickness (BOX + cladding; not the matrix $H_{ij}$) · $k_{\mathrm{Si}} = 149\un{W/(m\,K)}$ silicon thermal conductivity · $P$ heater power · $H_{ij}$ crosstalk matrix (nm/mW), heater $j$ on ring $i$<br>Far field: $d$ larger than the heater, smaller than the substrate thickness.</div>
+</div>
+
+<figure class="fig">
+<div id="plot-xtalk"></div>
+<figcaption><b>Plotted:</b> resonance pull on a victim ring (pm, log) against its distance from one heater (µm, log), far-field estimate with $S_T = 70\un{pm/K}$, for heater powers of 20, 10 and 5 mW; the horizontal line is 0.1 linewidth at $Q = 10^4$. At 50 µm pitch a 10 mW neighbour moves you 15 pm, a tenth of a 155 pm linewidth.</figcaption>
+</figure>
+<script>
+(function () {
+  var M = Course.math, ds = M.logspace(10, 400, 80), mk = function (P) { return ds.map(function (d) { return [d, 70 * P * 1e-3 / (2 * Math.PI * 149 * d * 1e-6)]; }); };
+  Course.plot('#plot-xtalk', {
+    w: 640, h: 320,
+    x: { label: 'Distance between heater and victim ring (µm)', log: true, min: 10, max: 400, short: 'd (µm)' },
+    y: { label: 'Resonance pull on the victim (pm)', log: true, min: 0.3, max: 300 },
+    series: [{ name: '20 mW heater', pts: mk(20), color: 8 }, { name: '10 mW', pts: mk(10), color: 2 }, { name: '5 mW', pts: mk(5), color: 4 }],
+    marks: [{ h: 15.5, label: '0.1 linewidth (Q = 10⁴)' }],
+    draw: function (ctx) {
+      var ser = [{ pts: mk(20) }, { pts: mk(10) }, { pts: mk(5) }];
+      plotLabels(ctx, ser, [{ at: [50, 70 * 10e-3 / (2 * Math.PI * 149 * 50e-6)], dot: true, color: 2, dirs: 'sw s se w', text: '50 µm pitch, 10 mW heater:\n15 pm pull, 0.1 linewidth' }], [{ h: 15.5 }]);
+    }
+  });
+})();
+</script>
+
+<div class="ex" data-title="A row of eight rings">
+<p>Eight rings, 50 µm pitch, each heater at 10 mW. Far-field estimate (not a measurement):</p>
+$$ H_{i \ne j} = \frac{S_T}{2\pi\,k_{\mathrm{Si}}\,d_{ij}} \;\text{(D6.8)} = \frac{70\un{pm/K}}{2\pi \times 149 \times 50\um \times |i-j|} = \frac{1.50}{|i-j|}\un{pm/mW} $$
+<p>The pull on ring 4 from the other seven heaters:</p>
+$$ \Delta\lambda_4 = \sum_{j \ne 4} H_{4j}\,P_j \;\text{(D6.8)} = 10\un{mW} \times 1.50\un{pm/mW} \times \left(1 + \tfrac12 + \tfrac13 + 1 + \tfrac12 + \tfrac13 + \tfrac14\right) = 59\un{pm} $$
+<p>That is 0.38 of the 155 pm linewidth.</p>
+<p>The loops absorb static pull; the problem is dynamic. A neighbour stepping 5 mW moves you $H_{ij}\,\Delta P_j$ (D6.8) $= 1.50 \times 5 = 7.5$ pm within $d^2/\alpha = (50\e{-6}\un{m})^2/(0.9\e{-4}\un{m^2/s}) = 28\un{\mu s} \approx 30\un{\mu s}$ (silicon diffusivity $\alpha = 0.9\un{cm^2/s}$): the loops are coupled.</p>
+</div>
+
+<div class="trap"><p><b>An undercut does not remove crosstalk per kelvin, it removes milliwatts.</b> The far-field pull scales with the neighbour's heater power: a 10× more efficient heater puts 10× less heat into the shared substrate. Without special processing, deep trenches between devices were the best barrier measured by Jacques et al. <a class="cite" href="#src-3">[3]</a></p></div>
+</section>
+
+<section class="sec" id="mzm-bias">
+<h2>Mach–Zehnder bias control</h2>
+<p class="lead">The bias heater holds the modulator at quadrature. A small dither on it, detected synchronously (lock-in) at the monitor, reads the local shape of the transfer curve without disturbing the data.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 290" role="img" aria-label="Bias control loop of a Mach-Zehnder modulator. Light passes through a two-arm modulator; the upper arm carries the radio-frequency data electrode, the lower arm a heater. A tap after the combiner feeds a photodiode and transimpedance amplifier. A mixer multiplies the signal with a reference at the dither frequency or twice it; a low-pass filter and an integrator produce the bias, which is added to the dither tone and applied to the heater.">
+  <!-- MZM -->
+  <path class="opt thick" d="M24 70 H90 C106 70 104 44 122 44 H288 C306 44 304 70 320 70 H700" marker-end="url(#arr-opt)"/>
+  <path class="opt thick" d="M90 70 C106 70 104 96 122 96 H288 C306 96 304 70 320 70"/>
+  <line class="elec thick" x1="150" y1="34" x2="260" y2="34"/>
+  <text x="205" y="24" class="mid s elec">data electrode (RF)</text>
+  <line class="heat thick" x1="170" y1="106" x2="240" y2="106"/>
+  <text x="126" y="126" class="s heat">bias heater</text>
+  <text x="24" y="60" class="s opt">laser</text>
+  <text x="696" y="60" class="s opt end">to fibre</text>
+  <!-- tap and photodiode -->
+  <path class="opt thin" d="M380 78 H414 Q432 78 438 92 L448 114" marker-end="url(#arr-opt)"/>
+  <text x="382" y="96" class="s opt">tap</text>
+  <use href="#s-pd" x="470" y="150"/>
+  <path d="M440 150 H424"/>
+  <use href="#s-gnd" x="424" y="150"/>
+  <path d="M500 150 H510"/>
+  <use href="#s-amp" x="544" y="150"/>
+  <text x="538" y="154" class="mid s">TIA</text>
+  <path d="M578 150 H606" marker-end="url(#arr)"/>
+  <!-- lock-in mixer -->
+  <circle cx="620" cy="150" r="12"/>
+  <text x="620" y="155" class="mid">×</text>
+  <text x="620" y="128" class="mid s ctrl">lock-in</text>
+  <path class="ctrl" d="M632 150 H672 V255 H602" marker-end="url(#arr-ctrl)"/>
+  <!-- dither oscillator -->
+  <use href="#s-vac" class="ctrl" x="470" y="200"/>
+  <path class="ctrl" d="M500 200 H620 V164" marker-end="url(#arr-ctrl)"/>
+  <text x="560" y="192" class="mid s ctrl">f or 2f reference</text>
+  <path class="ctrl" d="M440 200 H380 V242" marker-end="url(#arr-ctrl)"/>
+  <text x="470" y="230" class="mid s ctrl">dither, f ≈ kHz</text>
+  <!-- filter, integrator, summer -->
+  <rect class="box-ctrl" x="540" y="240" width="60" height="30" rx="5"/>
+  <text x="570" y="260" class="mid">LPF</text>
+  <path class="ctrl" d="M540 255 H512" marker-end="url(#arr-ctrl)"/>
+  <rect class="box-ctrl" x="450" y="240" width="60" height="30" rx="5"/>
+  <text x="480" y="260" class="mid">K / s</text>
+  <path class="ctrl" d="M450 255 H393" marker-end="url(#arr-ctrl)"/>
+  <circle cx="380" cy="255" r="11"/>
+  <text x="380" y="260" class="mid">+</text>
+  <path class="elec" d="M369 255 H205 V112" marker-end="url(#arr-elec)"/>
+  <text x="216" y="247" class="s elec">bias + dither to the heater</text>
+  <!-- what the harmonics mean -->
+  <text x="24" y="170" class="s">1st harmonic ∝ slope</text>
+  <text x="24" y="188" class="s">2nd harmonic ∝ curvature</text>
+  <text x="24" y="212" class="s">quadrature: null the 2nd</text>
+  <text x="24" y="230" class="s">peak or null: null the 1st</text>
+</svg>
+<div class="key-row"><span><i class="sw c-opt"></i>light</span><span><i class="sw c-elec"></i>electrical drive (RF data, heater bias)</span><span><i class="sw c-heat"></i>bias heater</span><span><i class="sw c-ctrl"></i>lock-in and control path</span></div>
+<figcaption><b>Drawn:</b> the dither and lock-in bias loop of a Mach–Zehnder modulator: one arm carries the RF (radio-frequency) data electrode, the other the bias heater; a tap after the output feeds a photodiode and TIA, a multiplier with an $f$ or $2f$ reference, a low-pass filter and the integrator $K/s$, whose output plus the kHz dither goes back to the heater. Multiplier + low-pass filter (LPF) pick one dither harmonic out of the monitor current; the integrator $K/s$ moves the bias until it is zero.</figcaption>
+</figure>
+
+<p>The bias phase is the error $\delta$ plus the small sinusoidal dither. Expanding the sine of that sum in harmonics of $\omega_d$ gives the second line: the first harmonic is proportional to $\cos\delta$ and the second to $\sin\delta$.</p>
+<div class="eq key" data-label="Harmonics of a bias dither" data-src="Derived from the MZM transfer equation of chapter D3 with the Jacobi–Anger expansion; averaged over symmetric non-return-to-zero (NRZ) data ±θ. Checked numerically">
+$$ \frac{\avg{P_{\mathrm{mon}}}}{P_{\max}} = \tfrac12\Big[1 + \cos\theta\,\sin\!\big(\delta + m\sin\omega_d t\big)\Big] $$
+$$ = \tfrac12 + \tfrac12 J_0(m)\cos\theta\,\sin\delta + \underbrace{J_1(m)\cos\theta\,\cos\delta}_{\text{1st harmonic}}\,\sin\omega_d t + \underbrace{J_2(m)\cos\theta\,\sin\delta}_{\text{2nd harmonic}}\,\cos 2\omega_d t + \dots $$
+<div class="where">$P_{\mathrm{mon}}$ monitor power, averaged over the data · $P_{\max}$ peak of the transfer curve · $\delta$ bias error from quadrature · $\theta = \pi V_{pp}/2V_\pi$ data swing (<a data-ch-link="D3"></a>) · $m$ dither amplitude (rad) · $\omega_d$ dither frequency · $J_n$ Bessel functions: $J_1 \approx m/2$, $J_2 \approx m^2/8$<br>2nd harmonic flips sign through quadrature: the error signal. 1st flips through peak and null: the error signal for null-biased (coherent) modulators.</div>
+</div>
+<p>Where (D6.9) comes from: start from the two data levels of an MZM with a bias error in <a data-ch-link="D3"></a>, average them over the data, then put the dither on the bias and expand the sine with the Jacobi–Anger identity.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ \frac{P_{1,0}}{P_{\max}} = \tfrac12\left[1 + \sin(\varphi \pm \theta)\right] $$</div><div class="dw">the two NRZ levels at a bias $\varphi$ from quadrature, equation (D3.48) with $P_{\max} = IL\,P_{\mathrm{in}}$</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} \frac{\avg{P_{\mathrm{mon}}}}{P_{\max}} &= \tfrac12\Big[1 + \tfrac12\sin(\varphi + \theta) + \tfrac12\sin(\varphi - \theta)\Big] \\ &= \tfrac12\left[1 + \cos\theta\,\sin\varphi\right] \end{aligned} $$</div><div class="dw">equal numbers of ones and zeros; $\sin(a+b) + \sin(a-b) = 2\sin a\cos b$</div></div>
+<div class="dl"><div class="dm">$$ \varphi = \delta + m\sin\omega_d t $$</div><div class="dw">bias error plus dither; the dither is slow compared with the data, so the data average follows it: first line of (D6.9)</div></div>
+<div class="dl"><div class="dm">$$ \sin(\delta + m\sin\omega_d t) = \sin\delta\,\cos(m\sin\omega_d t) + \cos\delta\,\sin(m\sin\omega_d t) $$</div><div class="dw">angle-sum formula: the bias error and the dither separate</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} \cos(m\sin\omega_d t) &= J_0(m) + 2J_2(m)\cos 2\omega_d t + 2J_4(m)\cos 4\omega_d t + \dots \\ \sin(m\sin\omega_d t) &= 2J_1(m)\sin\omega_d t + 2J_3(m)\sin 3\omega_d t + \dots \end{aligned} $$</div><div class="dw">Jacobi–Anger expansion: the cosine holds the even harmonics, the sine the odd ones</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} \frac{\avg{P_{\mathrm{mon}}}}{P_{\max}} = \tfrac12 &+ \tfrac12 J_0(m)\cos\theta\,\sin\delta + J_1(m)\cos\theta\,\cos\delta\,\sin\omega_d t \\ &+ J_2(m)\cos\theta\,\sin\delta\,\cos 2\omega_d t + \dots \end{aligned} $$</div><div class="dw">insert both series and multiply by $\tfrac12\cos\theta$; the 2 of each series cancels the ½: second line of equation (D6.9)</div></div>
+<div class="dl"><div class="dm">$$ J_n(m) \approx \frac{1}{n!}\left(\frac{m}{2}\right)^{n} \;\Rightarrow\; J_1 \approx \frac{m}{2}, \quad J_2 \approx \frac{m^2}{8} $$</div><div class="dw">leading term of the Bessel series for a small dither, $m \ll 1$</div></div>
+</div>
+
+<div class="demo" id="demo-dither"></div>
+<script>
+Course.demo('#demo-dither', {
+  title: 'What the lock-in sees as the bias drifts',
+  plots: 2,
+  controls: [
+    { key: 'd', label: 'Bias error δ from quadrature', min: -180, max: 180, step: 1, value: 20, unit: '°' },
+    { key: 'm', label: 'Dither amplitude m', min: 0.01, max: 0.3, value: 0.05, log: true, fmt: function (v) { return v.toFixed(3); }, unit: 'rad' },
+    { key: 'th', label: 'Data swing θ = πV_pp/2V_π', min: 0, max: 1.4, step: 0.02, value: 0.5, unit: 'rad' }
+  ],
+  render: function (v, ui) {
+    var J = function (n, x) { var s = 0, f = 1, g = 1, k; for (k = 1; k <= n; k++) g *= k; for (k = 0; k < 12; k++) { if (k > 0) { f *= k; g *= (k + n); } s += (k % 2 ? -1 : 1) / (f * g) * Math.pow(x / 2, 2 * k + n); } return s; };
+    var d = v.d * Math.PI / 180, ct = Math.cos(v.th), avg = [], raw = [], h1 = [], h2 = [], i;
+    for (i = 0; i <= 360; i++) { var a = (i - 180) * Math.PI / 180; raw.push([i - 180, 0.5 * (1 + Math.sin(a))]); avg.push([i - 180, 0.5 * (1 + ct * Math.sin(a))]); h1.push([i - 180, Math.cos(a)]); h2.push([i - 180, Math.sin(a)]); }
+    var a1 = J(1, v.m) * ct * Math.cos(d), a2 = J(2, v.m) * ct * Math.sin(d), wr = ((v.d % 360) + 540) % 360 - 180;
+    var omaLost = -10 * Math.log10(Math.max(Math.abs(Math.cos(d)), 1e-3));
+    var s0 = [{ name: 'No data', pts: raw, color: 1, dash: true }, { name: 'Averaged over data', pts: avg, color: 1 }];
+    ui.plot(0, {
+      title: 'Monitor power versus bias',
+      x: { label: 'Bias error δ (degrees)', min: -180, max: 180 }, y: { label: 'Power / P_max', min: 0, max: 1.05 },
+      series: s0, marks: [{ v: 0, label: 'quadrature' }],
+      draw: function (ctx) { plotLabels(ctx, s0, [{ at: [v.d, 0.5 * (1 + ct * Math.sin(d))], dot: true, color: 8, text: 'bias δ = ' + v.d.toFixed(0) + '°\nOMA lost ' + omaLost.toFixed(2) + ' dB' }], [{ v: 0 }]); }
+    });
+    var s1 = [{ name: '1st harmonic ∝ cos δ', pts: h1, color: 3 }, { name: '2nd harmonic ∝ sin δ, its peak ' + (J(2, v.m) / J(1, v.m)).toFixed(4) + ' × the 1st’s', pts: h2, color: 5 }];
+    var ppm = function (x) { return (Math.abs(x) >= 1e-3 ? (100 * x).toFixed(2) + ' %' : (1e6 * x).toFixed(0) + ' ppm').replace('-', '−'); };
+    ui.plot(1, {
+      title: 'Lock-in outputs (each scaled to its maximum)',
+      x: { label: 'Bias error δ (degrees)', min: -180, max: 180 }, y: { label: 'Harmonic amplitude (normalised)', min: -1.15, max: 1.15 },
+      series: s1, marks: [{ v: 0, label: 'quadrature' }],
+      draw: function (ctx) { plotLabels(ctx, s1, [
+        { at: [v.d, Math.cos(d)], dot: true, color: 3, text: '1st: ' + ppm(a1) + ' of P_max' },
+        { at: [v.d, Math.sin(d)], dot: true, color: 5, text: '2nd (error): ' + ppm(a2) }], [{ v: 0 }]); }
+    });
+    ui.badge(Math.abs(wr) < 3 ? 'At quadrature' : Math.abs(wr) < 90 ? 'Pulls back to quadrature' : 'Inverted slope: pulled back through the peak or null', Math.abs(wr) < 3 ? 'good' : Math.abs(wr) < 90 ? 'warn' : 'bad');
+    ui.readout([['Dither ripple on the data levels', '± ' + (100 * J(1, v.m)).toFixed(1) + ' % of P_max']]);
+    ui.note('Model: ideal MZM, P/P_max = ½[1 + sin(δ ± θ)], symmetric NRZ data, sinusoidal phase dither m·sin(ω_d t) on the bias heater; harmonics from the Jacobi–Anger expansion. The data swing only scales both harmonics by cos θ. At full scale the error signal is only m/4 of the first harmonic, so the lock-in integrates for many dither cycles: bias loops run at hertz, which is fine because bias drifts over seconds.');
+  }
+});
+</script>
+
+<div class="ex" data-title="How small the error signal is">
+<p>$m = 0.05\un{rad}$, no data ($\theta = 0$), bias 1° off quadrature:</p>
+$$ \text{1st harmonic} = J_1(m)\cos\theta\,\cos\delta \;\text{(D6.9)} = J_1(0.05) = 2.5\,\% \text{ of } P_{\max} $$
+$$ \text{2nd harmonic} = J_2(m)\cos\theta\,\sin\delta \;\text{(D6.9)} \approx \frac{m^2}{8}\,\sin\delta = J_2(0.05)\,\sin 1^\circ = \frac{0.05^2}{8} \times 0.0175 = 5.5\e{-6}\,P_{\max} $$
+<p>5.5 ppm under a tone 4600× larger: hence a narrow lock-in. The dither costs OMA only as $\cos m$ at its peak: 0.005 dB.</p>
+</div>
+
+<div class="trap"><p><b>Average power alone is not a bias error.</b> $\avg{P} = \tfrac12 P_{\max}[1 + \cos\theta\,\sin\delta]$ is $\tfrac12 P_{\max}$ at quadrature, but $P_{\max}$ moves with laser power and coupling loss. A set-point lock needs a second tap before the modulator; a harmonic null does not.</p></div>
+</section>
+
+<section class="sec" id="ring-lock">
+<h2>Ring wavelength lock: the error signal</h2>
+<p class="lead">The ring loop needs a signal that says which way the resonance moved relative to the laser. On one flank, the monitor power itself does.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 250" role="img" aria-label="Through-port transmission of a ring versus wavelength, a Lorentzian dip. The laser line sits on the short-wavelength (blue) flank. When the ring warms, the dip moves to longer wavelength and the power at the laser line rises above the set-point; the loop responds by reducing heater power. A third, dashed curve shows the ring cooled so far that the laser sits at the same transmission on the other flank; beyond that the loop drives the wrong way.">
+  <path class="dim" d="M60 30 V220 H424"/>
+  <text x="240" y="240" class="mid s">wavelength →</text>
+  <text x="52" y="44" class="end s">T</text>
+  <path class="mute dash" d="M60 81.9 L64 84.0 L68 86.2 L72 88.7 L76 91.3 L80 94.1 L84 97.2 L88 100.5 L92 104.1 L96 108.0 L100 112.2 L104 116.7 L108 121.6 L112 126.8 L116 132.4 L120 138.3 L124 144.5 L128 151.0 L132 157.7 L136 164.5 L140 171.4 L144 178.1 L148 184.4 L152 190.2 L156 195.3 L160 199.4 L164 202.4 L168 204.1 L172 204.3 L176 203.2 L180 200.8 L184 197.1 L188 192.4 L192 186.8 L196 180.6 L200 174.1 L204 167.3 L208 160.4 L212 153.6 L216 147.1 L220 140.7 L224 134.7 L228 129.0 L232 123.6 L236 118.6 L240 114.0 L244 109.7 L248 105.6 L252 101.9 L256 98.5 L260 95.3 L264 92.4 L268 89.7 L272 87.2 L276 84.9 L280 82.7 L284 80.7 L288 78.9 L292 77.2 L296 75.6 L300 74.1 L304 72.7 L308 71.4 L312 70.2 L316 69.1 L320 68.1 L324 67.1 L328 66.1 L332 65.3 L336 64.5 L340 63.7 L344 63.0 L348 62.3 L352 61.7 L356 61.0 L360 60.5 L364 59.9 L368 59.4 L372 58.9 L376 58.5 L380 58.0 L384 57.6 L388 57.2 L392 56.9 L396 56.5 L400 56.2 L404 55.8 L408 55.5 L412 55.2 L416 54.9 L420 54.7 L424 54.4"/>
+  <path class="heat dash" d="M60 58.1 L64 58.5 L68 59.0 L72 59.5 L76 60.0 L80 60.5 L84 61.1 L88 61.7 L92 62.4 L96 63.0 L100 63.8 L104 64.5 L108 65.4 L112 66.2 L116 67.2 L120 68.2 L124 69.2 L128 70.3 L132 71.6 L136 72.9 L140 74.2 L144 75.7 L148 77.3 L152 79.1 L156 80.9 L160 82.9 L164 85.1 L168 87.4 L172 90.0 L176 92.7 L180 95.6 L184 98.8 L188 102.3 L192 106.0 L196 110.1 L200 114.4 L204 119.1 L208 124.2 L212 129.5 L216 135.3 L220 141.3 L224 147.7 L228 154.3 L232 161.1 L236 168.0 L240 174.7 L244 181.3 L248 187.4 L252 192.9 L256 197.5 L260 201.1 L264 203.4 L268 204.4 L272 204.0 L276 202.2 L280 199.1 L284 194.8 L288 189.7 L292 183.8 L296 177.4 L300 170.7 L304 163.8 L308 157.0 L312 150.3 L316 143.8 L320 137.7 L324 131.8 L328 126.3 L332 121.1 L336 116.3 L340 111.8 L344 107.6 L348 103.8 L352 100.2 L356 96.9 L360 93.8 L364 91.0 L368 88.4 L372 86.0 L376 83.8 L380 81.7 L384 79.8 L388 78.0 L392 76.4 L396 74.8 L400 73.4 L404 72.1 L408 70.8 L412 69.7 L416 68.6 L420 67.5 L424 66.6"/>
+  <path d="M60 61.8 L64 62.5 L68 63.2 L72 63.9 L76 64.7 L80 65.5 L84 66.4 L88 67.4 L92 68.4 L96 69.4 L100 70.6 L104 71.8 L108 73.1 L112 74.5 L116 76.1 L120 77.7 L124 79.4 L128 81.3 L132 83.4 L136 85.6 L140 87.9 L144 90.5 L148 93.3 L152 96.3 L156 99.5 L160 103.0 L164 106.8 L168 110.9 L172 115.3 L176 120.1 L180 125.2 L184 130.7 L188 136.5 L192 142.6 L196 149.0 L200 155.7 L204 162.5 L208 169.3 L212 176.1 L216 182.6 L220 188.6 L224 193.9 L228 198.3 L232 201.6 L236 203.7 L240 204.4 L244 203.7 L248 201.6 L252 198.3 L256 193.9 L260 188.6 L264 182.6 L268 176.1 L272 169.3 L276 162.5 L280 155.7 L284 149.0 L288 142.6 L292 136.5 L296 130.7 L300 125.2 L304 120.1 L308 115.3 L312 110.9 L316 106.8 L320 103.0 L324 99.5 L328 96.3 L332 93.3 L336 90.5 L340 87.9 L344 85.6 L348 83.4 L352 81.3 L356 79.4 L360 77.7 L364 76.1 L368 74.5 L372 73.1 L376 71.8 L380 70.6 L384 69.4 L388 68.4 L392 67.4 L396 66.4 L400 65.5 L404 64.7 L408 63.9 L412 63.2 L416 62.5 L420 61.8 L424 61.2"/>
+  <line class="opt thick" x1="205.4" y1="34" x2="205.4" y2="220"/>
+  <text x="199" y="30" class="end s opt">laser</text>
+  <line class="ctrl dash" x1="60" y1="164.8" x2="205" y2="164.8"/>
+  <text x="66" y="180" class="s ctrl">ref</text>
+  <circle cx="205.4" cy="164.8" r="4" class="f-ctrl nostroke"/>
+  <circle cx="205.4" cy="120.8" r="4" class="f-heat nostroke"/>
+  <text x="300" y="200" class="s heat">warmer →</text>
+  <text x="118" y="212" class="s end">← cooler</text>
+  <text x="446" y="44" class="t">Warmer: dip moves red</text>
+  <text x="446" y="64" class="s">Power at the laser rises above ref →</text>
+  <text x="446" y="80" class="s">loop cuts the heater → dip returns.</text>
+  <text x="446" y="112" class="t">Cooler, by up to 0.58 linewidth</text>
+  <text x="446" y="132" class="s">Power is below ref, even past the bottom</text>
+  <text x="446" y="148" class="s">of the dip → loop adds heat → dip returns.</text>
+  <text x="446" y="180" class="t">Cooler than that (dashed grey)</text>
+  <text x="446" y="200" class="s">Power is above ref again → loop cuts the</text>
+  <text x="446" y="216" class="s">heater → it walks away: lock is lost.</text>
+</svg>
+<div class="key-row"><span><i class="sw line"></i>ring, locked</span><span><i class="sw line" style="border-top-color:var(--c-heat);border-top-style:dashed"></i>ring warmed</span><span><i class="sw line" style="border-top-color:var(--ink-3);border-top-style:dashed"></i>ring cooled to the mirror point</span><span><i class="sw c-opt"></i>laser line</span><span><i class="sw line" style="border-top-color:var(--c-ctrl);border-top-style:dashed"></i>set-point ref</span></div>
+<figcaption><b>Drawn:</b> set-point lock on the blue flank, as ring transmission $T$ against wavelength, for the locked ring, the ring warmed, and the ring cooled until the laser sits at the mirror point on the far flank, where the same power means the opposite error.</figcaption>
+</figure>
+
+<p>The 0.58 linewidth in the figure: cooling carries the laser from $x^\ast = -1/\sqrt3$ to the mirror point $x = +1/\sqrt3$, where the power equals the set-point again. With $x$ in half-linewidths, the resonance has then moved</p>
+$$ |\epsilon| = \left(\tfrac{1}{\sqrt3} - x^\ast\right)\frac{\mathrm{FWHM}}{2} = \frac{2}{\sqrt3}\,\frac{\mathrm{FWHM}}{2} = 0.577\,\mathrm{FWHM} = 0.577 \times 155\un{pm} = 89.5\un{pm} $$
+<p>at $Q = 10^4$, which is $|\epsilon|/S_T = 89.5/70 = 1.28\un{K}$ of cooling.</p>
+<p>The error is the difference between the measured transmission and its value at the set-point, and the slope at $x^\ast$ relates it to resonance position. With data on the ring the monitor reads an average of the one and zero levels, weighted by the fraction of ones.</p>
+<div class="grid2">
+<div class="eq" data-label="Slope (set-point) error" data-src="Derived from the Lorentzian of chapter D5 (Huang et al. 2026, Eq. 12); operating-point slope from chapter D5" data-cite="5">
+$$ e = \frac{P_{\mathrm{mon}}}{P_{\mathrm{in}}} - T(x^\ast) $$
+$$ \frac{\partial T}{\partial \lambda_{\mathrm{res}}}\bigg|_{x^\ast} = \frac{3\sqrt3}{8}\,\frac{D}{\mathrm{FWHM}/2} $$
+<div class="where">$e$ error · $P_{\mathrm{mon}}/P_{\mathrm{in}}$ monitor power over bus power · $T(x) = 1 - D/(1+x^2)$ through-port transmission · $x^\ast = -1/\sqrt3$ set-point · $D$ notch depth · FWHM full width at half maximum (linewidth)</div>
+</div>
+<div class="eq" data-label="What data does to the average" data-src="Derived: two-level data on the Lorentzian · separate tracking of the one and zero levels: Sun et al. 2016 (abstract)" data-cite="7">
+$$ \avg{P_{\mathrm{mon}}} = \rho_1\,P_1 + (1-\rho_1)\,P_0 $$
+<div class="where">$P_1$, $P_0$ monitor power for one and zero · $\rho_1$ fraction of ones<br>An average-power lock cannot tell a $\rho_1$ change from a detuning change.</div>
+</div>
+</div>
+<p>For a small swing the modulation amplitude is proportional to the slope of the Lorentzian at the operating point. A residual error $\epsilon$ moves $x$ away from $x^\ast$ and reduces it.</p>
+<div class="eq" data-label="A detuning error is an amplitude error" data-src="Derived from the Lorentzian slope of chapter D5 (small swing); recomputed numerically">
+$$ \frac{\mathrm{OMA}(\epsilon)}{\mathrm{OMA}_{\max}} = \frac{8}{3\sqrt3}\,\frac{2\,|x|}{(1+x^2)^2}, \qquad x = x^\ast - \frac{\epsilon}{\mathrm{FWHM}/2} $$
+<div class="where">$\epsilon$ resonance error left by the loop (+ is red) · OMA optical modulation amplitude; $\mathrm{OMA}_{\max}$ its value at $x^\ast$<br>Cooling hurts more: it pushes the laser towards the flat bottom of the dip.</div>
+</div>
+<p>What (D6.12) gives, with $\epsilon$ in linewidths. For $\epsilon = -0.1$ linewidth (15.5 pm, 0.22 K cooler), $\epsilon/(\mathrm{FWHM}/2) = -0.2$, so $x = x^\ast - \epsilon/(\mathrm{FWHM}/2) = -0.577 + 0.2 = -0.377$:</p>
+$$ \begin{aligned} \frac{\mathrm{OMA}}{\mathrm{OMA}_{\max}} &= \frac{8}{3\sqrt3}\,\frac{2\,|x|}{(1+x^2)^2} \;\text{(D6.12)} \\ &= 1.540 \times \frac{0.754}{1.142^2} = 0.890 = -0.5\un{dB} \end{aligned} $$
+<p>The same way, ±0.05 costs about 0.1 dB of OMA; −0.2 costs 2.9 dB, but +0.2 only 1.0 dB.</p>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Reference</th><th>What is measured</th><th>Locks to</th><th>Weak point</th></tr></thead>
+<tbody>
+<tr><td>Average-power set-point</td><td>Mean monitor current vs a DAC level</td><td>A chosen point on the flank</td><td>Laser power and ones density shift it; needs balanced data or normalisation</td></tr>
+<tr><td>Heater dither + lock-in</td><td>Slope $\partial P/\partial\lambda$ (1st harmonic)</td><td>Zero slope: dip bottom, or drop-port peak</td><td>Bottom is not the best modulation point; adds a tone to the data</td></tr>
+<tr><td>Modulation amplitude (OMA)</td><td>$P_1 - P_0$ at the monitor</td><td>Maximum OMA</td><td>Needs level detection; flat near the optimum, so needs dither or search</td></tr>
+<tr><td>Bit statistics</td><td>One and zero levels tracked separately, using the sent bits</td><td>Maximum eye ("eye-max"): no shift with ones density</td><td>Needs the sent bits in the tuner; works with non-DC-balanced data (Sun et al. 2016 <a class="cite" href="#src-7">[7]</a>, abstract: 3.8 µW/GHz heater, 524 GHz range)</td></tr>
+</tbody></table></div>
+<p>How far a run of extra ones or a small laser drift pulls an average-power lock (about 5 pm) is worked out in the appendix.</p>
+
+
+<div class="trap"><p><b>On a shared bus, a through-port tap sees every wavelength.</b> The photodiode cannot tell which channel changed (Chrostowski &amp; Hochberg §13.1.1 <a class="cite" href="#src-1">[1]</a>). Give each ring its own weak drop port, or use a modulator-then-multiplexer layout where each ring sees one laser.</p></div>
+</section>
+
+<section class="sec" id="loop">
+<h2>Loop dynamics, acquisition and resolution</h2>
+<p class="lead">An integrator (no static error) drives the heater's thermal low-pass. Two numbers set the loop: its gain $K$ and the heater $\tau$.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 200" role="img" aria-label="Control block diagram. The reference minus the monitor signal gives the error, which drives an integrator K i over s. The heater block eta over one plus s tau converts power to resonance shift. A disturbance, S T times the ambient temperature change, adds to the resonance. The sensor block, the slope g of the transmission, converts resonance position to the monitor signal fed back to the comparison point.">
+  <text x="24" y="60" class="s ctrl">ref</text>
+  <path class="ctrl" d="M48 56 H84" marker-end="url(#arr-ctrl)"/>
+  <circle cx="98" cy="56" r="12"/>
+  <text x="98" y="61" class="mid">Σ</text>
+  <text x="110" y="86" class="s">−</text>
+  <path class="ctrl" d="M110 56 H150" marker-end="url(#arr-ctrl)"/>
+  <text x="130" y="46" class="mid s ctrl">e</text>
+  <rect class="box-ctrl" x="152" y="36" width="96" height="40" rx="5"/>
+  <text x="200" y="60" class="mid">K<tspan dy="4" font-size="10">i</tspan><tspan dy="-4"> / s</tspan></text>
+  <text x="200" y="24" class="mid s">integral controller</text>
+  <path class="elec" d="M248 56 H304" marker-end="url(#arr-elec)"/>
+  <text x="276" y="46" class="mid s elec">u</text>
+  <rect class="box" x="306" y="36" width="116" height="40" rx="5"/>
+  <text x="364" y="60" class="mid">η<tspan dy="4" font-size="10">h</tspan><tspan dy="-4"> / (1 + sτ)</tspan></text>
+  <text x="364" y="24" class="mid s">heater: thermal low-pass</text>
+  <path class="heat" d="M422 56 H476" marker-end="url(#arr-heat)"/>
+  <circle cx="490" cy="56" r="12"/>
+  <text x="490" y="61" class="mid">Σ</text>
+  <line class="heat" x1="490" y1="110" x2="490" y2="72" marker-end="url(#arr-heat)"/>
+  <text x="500" y="106" class="s heat">disturbance S<tspan dy="3" font-size="9">T</tspan><tspan dy="-3"> · ΔT(t)</tspan></text>
+  <path class="opt" d="M502 56 H690" marker-end="url(#arr-opt)"/>
+  <text x="600" y="46" class="mid s opt">resonance λ<tspan dy="3" font-size="9">res</tspan></text>
+  <path class="ctrl" d="M640 56 V150 H424" marker-end="url(#arr-ctrl)"/>
+  <rect class="box-opt" x="306" y="130" width="116" height="40" rx="5"/>
+  <text x="364" y="154" class="mid">g = ∂T/∂λ<tspan dy="4" font-size="10">res</tspan></text>
+  <text x="364" y="188" class="mid s">sensor: ring flank + monitor</text>
+  <path class="ctrl" d="M306 150 H98 V70" marker-end="url(#arr-ctrl)"/>
+  <text x="200" y="142" class="mid s ctrl">m</text>
+  <use href="#s-dot" x="640" y="56"/>
+</svg>
+<div class="key-row"><span><i class="sw c-ctrl"></i>error and feedback signals</span><span><i class="sw c-elec"></i>heater command u</span><span><i class="sw c-heat"></i>thermal: heater output and disturbance</span><span><i class="sw c-opt"></i>optical: resonance position</span></div>
+<figcaption><b>Drawn:</b> small-signal block diagram of the ring lock: the error $e$ = ref − $m$ drives the integral controller $K_i/s$, its output $u$ passes the heater's thermal low-pass $\eta_h/(1 + s\tau)$, the disturbance $S_T\,\Delta T(t)$ adds to give the resonance $\lambda_{\mathrm{res}}$, and the sensor gain $g$ (ring flank plus monitor) closes the loop through $m$. Loop gain $K = K_i\,g\,\eta_h$ has units of 1/s.</figcaption>
+</figure>
+
+<p>Going once round the block diagram multiplies the integrator, the heater low-pass and the sensor slope. Setting $1 + L(s) = 0$ gives the quadratic in the second line, and its coefficients give the natural frequency and the damping.</p>
+<div class="eq key" data-label="Loop gain and closed-loop poles" data-src="Derived: integral controller around a first-order plant (standard second-order loop)">
+$$ L(s) = \frac{K}{s\,(1 + s\tau)}, \qquad K = K_i\,g\,\eta_h $$
+$$ s^2 + \frac{s}{\tau} + \frac{K}{\tau} = 0 \;\Rightarrow\; \omega_n = \sqrt{\frac{K}{\tau}}, \quad \zeta = \frac{1}{2\sqrt{K\tau}} $$
+<div class="where">$L(s)$ loop gain · $s$ Laplace variable · $K$ loop gain constant (1/s) · $K_i$ integrator gain (mW/s per unit error) · $g$ monitor slope versus resonance position · $\omega_n$ natural frequency · $\zeta$ damping ratio<br>$K\tau \ll 1$: one dominant pole, bandwidth $K/2\pi$ · $K\tau = \tfrac12$: $\zeta = 0.71$, fastest well-damped · $K\tau \gt 1$: ringing.</div>
+</div>
+<p>Where (D6.13) comes from: multiply the three blocks of the figure once round the loop, set the denominator of the closed loop to zero, and match the quadratic to the standard second-order low-pass, $H(s) = 1/\bigl(1 + s/(\omega_0 Q) + s^2/\omega_0^2\bigr)$ with pole quality factor $Q = 1/(2\zeta)$ (treated fully in <a data-ch-link="F2"></a>).</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ L(s) = \frac{K_i}{s}\cdot\frac{\eta_h}{1 + s\tau}\cdot g = \frac{K}{s\,(1 + s\tau)}, \qquad K = K_i\,g\,\eta_h $$</div><div class="dw">integrator, heater low-pass (power → resonance shift) and monitor slope in series: first line of (D6.13)</div></div>
+<div class="dl"><div class="dm">$$ \frac{\epsilon}{d} = \frac{1}{1 + L(s)}, \qquad 1 + L(s) = 0 $$</div><div class="dw">negative feedback: a disturbance $d$ is divided by $1 + L$, so the closed-loop poles are where $1 + L = 0$</div></div>
+<div class="dl"><div class="dm">$$ s\,(1 + s\tau) + K = 0 \;\Rightarrow\; s^2 + \frac{s}{\tau} + \frac{K}{\tau} = 0 $$</div><div class="dw">multiply by $s(1+s\tau)$, then divide by $\tau$</div></div>
+<div class="dl"><div class="dm">$$ s^2 + 2\zeta\omega_n\,s + \omega_n^2 = 0 $$</div><div class="dw">denominator of that standard form times $\omega_0^2$, $s^2 + (\omega_0/Q)\,s + \omega_0^2$, with $\omega_n = \omega_0$ and $1/Q = 2\zeta$</div></div>
+<div class="dl"><div class="dm">$$ \omega_n^2 = \frac{K}{\tau} \;\Rightarrow\; \omega_n = \sqrt{\frac{K}{\tau}} $$</div><div class="dw">match the constant terms</div></div>
+<div class="dl"><div class="dm">$$ 2\zeta\omega_n = \frac{1}{\tau} \;\Rightarrow\; \zeta = \frac{1}{2\tau\omega_n} = \frac{1}{2\sqrt{K\tau}} $$</div><div class="dw">match the terms in $s$: equation (D6.13)</div></div>
+<div class="dl"><div class="dm">$$ \zeta = \frac{1}{2\sqrt{K\tau}} = \frac{1}{2\sqrt{0.5}} = 0.71 $$</div><div class="dw">check at $K\tau = \tfrac12$, the well-damped point quoted under the card</div></div>
+</div>
+<p>The integrator removes the error after a step, but a steady temperature ramp leaves a constant error inversely proportional to $K$. The heater DAC must also step finely compared with the linewidth; for a voltage DAC the power step is largest at full scale, which is the factor of 2.</p>
+<div class="grid2">
+<div class="eq" data-label="Tracking error" data-src="Derived: final-value theorem on the loop above; reproduced by the time-domain demo">
+$$ \epsilon_{\mathrm{step}}(\infty) = 0, \qquad \epsilon_{\mathrm{ramp}}(\infty) = \frac{S_T\,r}{K} $$
+<div class="where">$\epsilon$ residual resonance error · $r$ temperature ramp rate (K/s)<br>A disturbance faster than $1/K$ passes almost unattenuated.</div>
+</div>
+<div class="eq" data-label="Heater DAC resolution" data-src="Derived: P = V²/R_h, largest step at full scale">
+$$ \Delta\lambda_{\mathrm{LSB}} = \frac{2\,\Delta\lambda_{\mathrm{range}}}{2^{n}} \;\le\; \frac{\mathrm{FWHM}}{k} $$
+<div class="where">$n$ bits of a voltage DAC spanning $\Delta\lambda_{\mathrm{range}}$ · $\Delta\lambda_{\mathrm{LSB}}$ worst-case step (LSB, least significant bit) · $k$ steps per linewidth wanted (tens)<br>A DAC linear in power (pulse-width modulation) drops the 2.</div>
+</div>
+</div>
+
+<div class="demo" id="demo-lock"></div>
+<script>
+function e6LockSim(o) {
+  /* Ring: Lorentzian T(x) = 1 − D/(1+x²), x = laser detuning in half-linewidths (negative = blue flank).
+     Resonance shift (nm) = S_T·ΔT_amb(t) + η·(x_h − u0); heater state x_h follows the command u with time constant τ.
+     Integral controller on the monitor power: du/dt = −K_i·(T − T_ref). */
+  var HW = 0.0775, ST = 0.070, eta = 0.25, D = 0.9, xs = -1 / Math.sqrt(3);
+  var T = function (x) { return 1 - D / (1 + x * x); }, Tref = T(xs);
+  var g = D * 3 * Math.sqrt(3) / 8 / HW, K = 2 * Math.PI * o.fL, Ki = K / (g * eta);
+  var Twin = 1.25 * (2 * o.tr + 10 / K + 12 * o.tau), t0 = 0.08 * Twin;
+  var dt = Math.min(Twin / 3000, 1 / (25 * K)); if (K * o.tau > 0.02) dt = Math.min(dt, o.tau / 4);
+  var n = Math.ceil(Twin / dt); if (n > 4e6) { n = 4e6; } dt = Twin / n;
+  var a = 1 - Math.exp(-dt / o.tau), every = Math.max(1, Math.floor(n / 700));
+  var xh = o.u0, u = o.u0, err = [], pw = [], open = [], peak = 0, crossed = false, rail = false, last = 0, px = xs, tpk = 0, spk = 0;
+  for (var i = 0; i <= n; i++) {
+    var t = i * dt, dTa = o.dT * Math.min(1, Math.max(0, (t - t0) / o.tr));
+    var dlr = ST * dTa + eta * (xh - o.u0), x = xs - dlr / HW;
+    if (x > 0) crossed = true;
+    if (o.closed) { u -= Ki * (T(x) - Tref) * dt; if (u <= 0) { u = 0; rail = true; } else if (u >= o.umax) { u = o.umax; rail = true; } }
+    xh += (u - xh) * a;
+    if (Math.abs(dlr) > peak) { peak = Math.abs(dlr); px = x; tpk = t; spk = dlr; }
+    last = dlr;
+    if (i % every === 0 || i === n) { err.push([t * 1e3, dlr / (2 * HW)]); pw.push([t * 1e3, u]); open.push([t * 1e3, ST * dTa / (2 * HW)]); }
+  }
+  return { err: err, pw: pw, open: open, peak: peak / (2 * HW), tpk: tpk * 1e3, spk: spk / (2 * HW), fin: last / (2 * HW), u: u, crossed: crossed, rail: rail, px: px, K: K, Twin: Twin * 1e3, dip: xs / 2 };
+}
+Course.demo('#demo-lock', {
+  title: 'Closed-loop ring lock in time',
+  plots: 2,
+  controls: [
+    { key: 'dT', label: 'Ambient change ΔT (− is cooling)', min: -10, max: 40, step: 0.25, value: 5, unit: 'K' },
+    { key: 'tr', label: 'Time over which it happens', min: 1e-5, max: 0.1, value: 1e-3, log: true, fmt: function (v) { return v < 1e-3 ? (v * 1e6).toFixed(0) + ' µs' : (v * 1e3).toFixed(v < 0.01 ? 1 : 0) + ' ms'; }, unit: '' },
+    { key: 'fL', label: 'Loop bandwidth K/2π', min: 10, max: 1e5, value: 1000, log: true, fmt: function (v) { return v < 1000 ? v.toFixed(0) + ' Hz' : (v / 1000).toFixed(v < 1e4 ? 1 : 0) + ' kHz'; }, unit: '' },
+    { key: 'tau', label: 'Heater time constant τ', min: 2e-6, max: 5e-4, value: 2e-5, log: true, fmt: function (v) { return (v * 1e6).toFixed(v < 1e-5 ? 1 : 0); }, unit: 'µs' },
+    { key: 'closed', type: 'toggle', label: 'Loop closed', value: true }
+  ],
+  render: function (v, ui) {
+    var r = e6LockSim({ dT: v.dT, tr: v.tr, fL: v.fL, tau: v.tau, u0: 8, umax: 40, closed: v.closed });
+    var lo = Math.min(-0.5, 2 * r.dip - 0.12), hi = 0.5, i;
+    for (i = 0; i < r.err.length; i++) { lo = Math.min(lo, r.err[i][1], r.open[i][1]); hi = Math.max(hi, r.err[i][1], r.open[i][1]); }
+    lo = Math.max(lo * 1.1, -14); hi = Math.min(hi * 1.1, 20);
+    var clip = function (p) { return p.map(function (q) { return [q[0], Math.max(lo, Math.min(hi, q[1]))]; }); };
+    var lost = Math.abs(r.fin) > 0.2, Kt = r.K * v.tau, cl = function (y) { return Math.max(lo, Math.min(hi, y)); };
+    var pm = function (x, d) { return (x.toFixed(d)).replace('-', '−'); };
+    var slope = (100 * Math.abs(2 * r.px / Math.pow(1 + r.px * r.px, 2)) / 0.6495).toFixed(0);
+    var s0 = [{ name: 'No loop', pts: clip(r.open), color: 8, dash: true }].concat(v.closed ? [{ name: 'Closed loop', pts: clip(r.err), color: 1 }] : []);
+    /* the small-signal lag during the ramp, S_T·r/K (D6.14): a level drawn over the ramp interval */
+    var rampPm = 70 * Math.abs(v.dT) / v.tr / r.K, yr = (v.dT < 0 ? -1 : 1) * rampPm / 155, tA = 0.08 * r.Twin, tB = tA + v.tr * 1e3;
+    if (v.closed && v.dT !== 0) s0.push({ pts: [[tA, cl(yr)], [tB, cl(yr)]], color: 'var(--ink-2)', dash: '5 3', width: 1.6, hover: false });
+    var lc = v.closed ? 1 : 8, lab0 = [
+      { at: [r.tpk, cl(r.spk)], dot: true, color: lc, text: 'peak ' + pm(r.spk, 2) + ' linewidth (' + pm(155 * r.spk, 0) + ' pm)\nmodulation slope ' + slope + ' % of max' },
+      { at: [r.Twin, cl(r.fin)], dot: true, color: lc, dirs: 'nw sw w n s', text: 'final ' + pm(155 * r.fin, Math.abs(r.fin) < 0.1 ? 2 : 0) + ' pm' }];
+    if (v.closed && v.dT !== 0) lab0.push({ at: [[(tA + tB) / 2, cl(yr)], [tB, cl(yr)], [tA, cl(yr)]], color: 'var(--ink-2)', dirs: 's n se ne sw nw e w', gaps: [6, 10, 16, 24, 34],
+      text: 'small-signal ramp lag\nS_T·r/K = ' + (rampPm < 1 ? rampPm.toPrecision(2) : rampPm < 100 ? rampPm.toFixed(1) : rampPm.toFixed(0)) + ' pm' + (yr > hi || yr < lo ? ' (off scale)' : '') });
+    ui.plot(0, {
+      title: 'Resonance error',
+      x: { label: 'Time (ms)', min: 0, max: r.Twin }, y: { label: 'Resonance shift (linewidths; + is red)', min: lo, max: hi },
+      series: s0,
+      marks: hi - lo > 5 ? [{ h: r.dip }, { h: 2 * r.dip }, { h: 0 }]       // compressed scale: the three lines nearly merge, so no labels on them
+                         : [{ h: r.dip, label: 'bottom of the dip', left: true }, { h: 2 * r.dip, label: 'error sign flips', left: true }, { h: 0 }],
+      draw: function (ctx) { plotLabels(ctx, s0, lab0, [{ h: r.dip }, { h: 2 * r.dip }, { h: 0 }]); }
+    });
+    var s1 = [{ name: 'u(t)', pts: r.pw, color: 2 }];
+    ui.plot(1, {
+      title: 'Heater power',
+      x: { label: 'Time (ms)', min: 0, max: r.Twin }, y: { label: 'Heater power u (mW)', min: 0, max: Math.max(16, 1.15 * Math.max(r.u, 8)) },
+      series: s1,
+      draw: function (ctx) { plotLabels(ctx, s1, [{ at: [0, 8], dot: true, color: 2, dirs: 'ne se n e', text: 'start 8.00 mW' }, { at: [r.Twin, r.u], dot: true, color: 2, dirs: 'nw sw w n s', text: 'now ' + r.u.toFixed(2) + ' mW' }]); }
+    });
+    if (!v.closed) ui.badge('Open loop', 'warn');
+    else if (r.rail && lost) ui.badge(r.u <= 0 && v.dT > 0 ? 'Out of range: heater at zero' : 'Lock lost: heater at the rail', 'bad');
+    else if (lost) ui.badge('Lock lost', 'bad');
+    else ui.badge(r.crossed ? 'Locked (crossed the dip and recovered)' : 'Locked', r.crossed ? 'warn' : 'good');
+    ui.readout([['Loop damping ζ (D6.13)', (0.5 / Math.sqrt(Kt)).toFixed(2) + ' at K·τ = ' + Kt.toFixed(Kt < 0.1 ? 3 : 2)]]);
+    ui.note('Model: Q = 10⁴ at 1550 nm (155 pm linewidth), notch depth 0.9, S_T = 70 pm/K, η_h = 0.25 nm/mW, laser on the blue flank at x = −0.58, start at 8 mW, heater range 0–40 mW. The disturbance is a linear ramp of ambient temperature; the controller is a continuous integrator acting on monitor power normalised to the bus power. Not modelled: optical self-heating, ADC and DAC quantisation, sampling delay. <b>Try:</b> ΔT = −5 K. At 1 kHz the error passes −0.58 linewidth, its sign flips and the loop walks the heater to zero; at 10 kHz it holds. Then ΔT = +35 K: the heater reaches zero, because a heater cannot cool. Push the bandwidth towards 1/(2πτ) = 8 kHz and beyond, with a 10 µs disturbance, to see ringing.');
+  }
+});
+</script>
+
+<div class="ex" data-title="Sizing the loop">
+<p>$\tau = 20\un{\mu s}$. The damping (D6.13) is $\zeta = 0.71$, well damped, at $K\tau = \tfrac12$; that fixes $K$:</p>
+$$ \begin{aligned} \zeta &= \frac{1}{2\sqrt{K\tau}} \;\text{(D6.13)} = 0.71 \;\text{ at } K\tau = \tfrac12 \\ \Rightarrow\; K &= \frac{1}{2\tau} = \frac{1}{2 \times 20\e{-6}\un{s}} = 25\,000\un{s^{-1}} \quad (K/2\pi = 4\un{kHz}) \end{aligned} $$
+<p>A package warming at 100 K/s leaves</p>
+$$ \epsilon_{\mathrm{ramp}} = \frac{S_T\,r}{K} \;\text{(D6.14)} = \frac{70\un{pm/K} \times 100\un{K/s}}{25\,000\un{s^{-1}}} = 0.28\un{pm} $$
+<p>Resolution: a voltage DAC over one 9.1 nm FSR, steps below 1/50 of a 155 pm linewidth:</p>
+$$ \begin{aligned} \frac{2\,\Delta\lambda_{\mathrm{range}}}{2^{n}} &\le \frac{\mathrm{FWHM}}{k} \;\text{(D6.15)} \\ \frac{2 \times 9100\un{pm}}{2^n} &\le \frac{155\un{pm}}{50} = 3.1\un{pm} \;\Rightarrow\; n = 13 \text{ bits} \end{aligned} $$
+<p>Cyclic assignment (2.8 nm range): 11 bits.</p>
+</div>
+
+<div class="trap"><p><b>Acquire from the right side, and expect a jump.</b> Absorbed light heats the ring (<a data-ch-link="D5"></a>): as the heater brings a cold, blue resonance towards the laser, the ring heats itself and snaps through the line onto the blue-flank state, the only thermally stable one. Close the loop after the jump, with that flank's polarity; Huang et al. <a class="cite" href="#src-5">[5]</a>'s high-power example needs a temporary 16 mW pulse before settling at 6.9 mW.</p></div>
+</section>
+
+<section class="sec" id="power">
+<h2>What it costs, and how to spend less</h2>
+<p class="lead">Heater power is static, paid whether or not bits flow, so its energy per bit falls with lane rate (<a data-ch-link="L2"></a>).</p>
+
+<div class="eq" data-label="Tuning energy per bit" data-src="Definition (static power ÷ bit rate; taken further in L2, Course 4) · worked values: Huang et al. 2026, §IV D" data-cite="5">
+$$ E_{\mathrm{tune}} = \frac{\avg{P_h} + P_{\mathrm{loop}}}{R_b} $$
+<div class="where">$\avg{P_h}$ mean heater power per ring · $P_{\mathrm{loop}}$ monitor, converters and controller · $R_b$ lane bit rate<br>16 mW at 256 Gb/s: 62.5 fJ/bit; 3.4 mW: 13 fJ/bit.</div>
+</div>
+
+<figure class="fig"><div id="plot-ebit"></div>
+<figcaption><b>Plotted:</b> tuning energy per bit, $E_{\mathrm{tune}} = (\avg{P_h} + P_{\mathrm{loop}})/R_b$ (D6.16), against lane rate for the two heater powers of the card (Huang et al. 2026 <a class="cite" href="#src-5">[5]</a>), with $P_{\mathrm{loop}}$ left out as on the card: 16 mW per ring and 3.4 mW with cold-resonance placement. At 256 Gb/s they cost 62.5 and 13 fJ/bit. Both are straight lines of slope −1 on these log axes: doubling the lane rate halves the energy per bit, and cutting the power moves the whole line down.</figcaption>
+</figure>
+<script>
+(function () {
+  function c(P) { var p = []; for (var i = 0; i <= 60; i++) { var R = 25 * Math.pow(16, i / 60); p.push([R, P * 1e-3 / (R * 1e9) * 1e15]); } return p; }
+  Course.plot('#plot-ebit', { h: 320, title: 'Static heater power spread over the bits of one lane',
+    x: { label: 'Lane bit rate R_b (Gb/s)', short: 'R_b (Gb/s)', min: 25, max: 400, log: true }, y: { label: 'E_tune (fJ/bit)', min: 5, max: 1000, log: true },
+    series: [{ name: '⟨P_h⟩ = 16 mW', pts: c(16), color: 8, width: 2.5 }, { name: '⟨P_h⟩ = 3.4 mW (cold-resonance placement)', pts: c(3.4), color: 1, width: 2.5 }],
+    marks: [{ v: 256, label: '256 Gb/s lane' },
+            { pt: [256, 62.5], color: 8, label: '62.5 fJ/bit', anchor: 'end', dy: 20 },
+            { pt: [256, 3.4 / 0.256], color: 1, label: '13 fJ/bit', anchor: 'end', dy: 24 }] });
+})();
+</script>
+
+
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Lever</th><th>What it does</th><th>Price</th></tr></thead>
+<tbody>
+<tr><td>Undercut or trench isolation</td><td>$\eta_h$ up 3–25× (Li 2014 <a class="cite" href="#src-6">[6]</a> survey rows); less heat into the substrate</td><td>$\tau$ up by the same factor; more self-heating per absorbed mW; process steps (<a data-ch-link="K1"></a>)</td></tr>
+<tr><td>Cyclic / nearest-line assignment</td><td>Range from one FSR to one channel spacing</td><td>Lane-order remapping in the electronics; FSR must equal $N$ spacings</td></tr>
+<tr><td>Cold-resonance placement</td><td>Package warming and self-heating do part of the tuning: 16 → 3.4 mW per lane (Huang 2026) <a class="cite" href="#src-5">[5]</a></td><td>Designed for one power and temperature window</td></tr>
+<tr><td>Bias tuning of the junction</td><td>Forward-biased p-i-n ring blue-shifts by carrier injection, fast, no heater (Li 2014 <a class="cite" href="#src-6">[6]</a>: 0.28 nm for 340 µW)</td><td>Small range; added loss, lower $Q$</td></tr>
+<tr><td>Athermal waveguides</td><td>Negative thermo-optic cladding, or a compensating interferometer, cancels $S_T$</td><td>Non-standard materials or narrow band; fabrication offset still needs a tuner</td></tr>
+<tr><td>Lower-index-contrast platforms</td><td>Smaller $S_T$ in silicon nitride</td><td>No pn modulator (<a data-ch-link="D7"></a>)</td></tr>
+</tbody></table></div>
+
+<div class="industry" data-title="one loop per wavelength, at scale">
+<p><span class="co">NVIDIA</span><span class="co">TSMC</span><span class="co">Intel</span><span class="co">Ayar Labs</span> Every ring product is also a thermal-control product: NVIDIA co-packaged switches (ring modulators, 200 Gb/s per lane, on TSMC COUPE engines), Intel's OCI (optical compute interconnect) chiplet (eight wavelengths at 200 GHz spacing), Ayar Labs TeraPHY (16-wavelength external source); sources in <a data-ch-link="D5"></a> and <a data-ch-link="C4"></a>. Sixteen wavelengths means 16 transmit plus 16 receive-filter loops per fibre pair, next to the hottest chip in the system.</p>
+<p><span class="co">Hewlett Packard Labs</span> with Texas A&amp;M (arXiv, 2026) modelled a 256 Gb/s ring budget: 0–8 mW heater range, a cold resonance ≈ 2.5 nm blue so package warming and self-heating supply most of the shift (3.4 mW nominal), and cyclic or nearest-line locking (Huang et al. <a class="cite" href="#src-5">[5]</a>). <span class="co">Broadcom</span> uses Mach–Zehnder modulators in its co-packaged engines (<a data-ch-link="D3"></a>): bias loops, no laser-grid dependence.</p>
+<p><b>The shared challenge:</b> hold every ring within a few picometres of its line through start-up, traffic bursts, neighbour heaters and tens of kelvin of drift, without interrupting data, for tens of fJ/bit rather than hundreds. <span class="asof">as of 2026</span></p>
+</div>
+</section>
+
+<section class="sec check" id="check">
+<h2>Check yourself</h2>
+<details><summary>A heater with $G' = 4.3$ W/(m·K) is made 200 µm long instead of 100 µm. What happens to $\Delta T_\pi$ and $P_\pi$ at 1550 nm?</summary><p>$\Delta T_\pi = \lambda/(2L\;\dd\neff/\dd T)$ (D6.1) $= 1.55\e{-6}/(2 \times 2\e{-4} \times 1.87\e{-4}) = 20.7$ K, half of the 41 K needed at 100 µm. $P_\pi = \Delta T_\pi/R_{\mathrm{th}} = G' L\,\Delta T_\pi$ (D6.2) $= 4.3 \times 2\e{-4} \times 20.7 = 18$ mW: unchanged. Length buys a cooler heater (reliability), not a cheaper one.</p></details>
+<details><summary>An undercut lowers $P_\pi$ from 20 mW to 1 mW. The original $\tau$ was 4 µs. What is the fastest well-damped loop now?</summary><p>$P_\pi\,\tau = \Delta T_\pi\,C_{\mathrm{th}}$ (D6.4) is conserved, so $\tau' = \tau\,P_\pi/P_\pi' = 4 \times 20/1 \approx 80$ µs. The damping $\zeta = 1/(2\sqrt{K\tau})$ (D6.13) is 0.71 at $K\tau = \tfrac12$, the fastest well-damped loop: $K = 1/(2\tau') = 1/(2 \times 80\e{-6}\un{s}) = 6250\un{s^{-1}}$, a loop bandwidth $K/2\pi = 6250/2\pi \approx 1$ kHz instead of $1/(2 \times 4\e{-6}\un{s})/2\pi = 20$ kHz. Fine for ambient drift, marginal for fast load steps of a neighbouring chip.</p></details>
+<details><summary>Ring: 0.25 nm/mW, FSR 9.1 nm, eight channels, ambient swing 20 K, perfect local matching. Worst-case heater power with fixed and with cyclic assignment?</summary><p>Ambient term: $S_T\,\Delta T_{\mathrm{amb}} = 70\un{pm/K} \times 20\un{K} = 1.40$ nm. With $P_{\max} = \Delta\lambda/\eta_h$ (D6.7), fixed: $(\mathrm{FSR} + S_T\,\Delta T_{\mathrm{amb}})/\eta_h = (9.1 + 1.40)/0.25 = 42.0$ mW; cyclic with $\sigma_{\mathrm{loc}} = 0$: $(\mathrm{FSR}/N + S_T\,\Delta T_{\mathrm{amb}})/\eta_h = (9.1/8 + 1.40)/0.25 = (1.14 + 1.40)/0.25 = 10.2$ mW. The ambient term is now larger than the fabrication term.</p></details>
+<details><summary>Why does a quadrature bias loop null the second harmonic of the dither and not the first?</summary><p>From (D6.9), the 1st harmonic is $J_1(m)\cos\theta\,\cos\delta$ and the 2nd is $J_2(m)\cos\theta\,\sin\delta$. The first harmonic measures slope: largest at quadrature, same sign on both sides, so no direction. The second measures curvature: zero at quadrature (the inflection point), changing sign through it. For a peak or null bias the roles swap.</p></details>
+<details><summary>A ring ($Q = 10^4$, 70 pm/K) is locked at $x^\ast = -1/\sqrt3$. How large a sudden cooling can it survive if the loop is too slow to react?</summary><p>Cooling moves the resonance blue, towards the laser; the monitor power stays below the reference, so the loop still adds heat, until the laser reaches the mirror point $x = +1/\sqrt3$ on the far flank. The detuning of (D6.12), $x = x^\ast - \epsilon/(\mathrm{FWHM}/2)$, gives the resonance error there: $|\epsilon| = (1/\sqrt3 - x^\ast)\,\mathrm{FWHM}/2 = 2 \times 0.577 \times 77.5\un{pm} = 89.5$ pm, that is $\Delta T = |\epsilon|/S_T = 89.5/70 = 1.28$ K. Beyond that the power is above the reference again and the integrator cuts the heater instead. Warming has no such limit, only heater range; optical self-heating (<a data-ch-link="D5"></a>) changes these numbers at high power.</p></details>
+<details><summary>A bus of eight rings averages 5 mW of heater power per ring at 50 Gb/s per wavelength. What is the tuning energy per bit, and what does it become at 200 Gb/s?</summary><p>$E_{\mathrm{tune}} = \avg{P_h}/R_b$ (D6.16, loop power left out) $= 5\un{mW}/50\un{Gb/s} = 100$ fJ/bit; at 200 Gb/s the same heaters cost 25 fJ/bit. Static power divides by lane rate, which is one reason fast lanes suit rings.</p></details>
+<details><summary>Two rings 50 µm apart. The neighbour's loop steps its heater by 5 mW. How far are you pulled, and does it matter at $Q = 10^4$?</summary><p>$\Delta T_{\mathrm{far}} = P/(2\pi k_{\mathrm{Si}} d)$ (D6.8) $= 5\e{-3}/(2\pi \times 149 \times 50\e{-6}) = 0.107$ K, so $\Delta\lambda = S_T\,\Delta T = 7.5$ pm, $\Delta\lambda/\mathrm{FWHM} = $ 4.8 % of the 155 pm linewidth. Tolerable once; in a row of sixteen rings re-acquiring together it adds up, so start-up is sequenced.</p></details>
+</section>
+
+<section class="sec appendix" id="appendix"><h2>Appendix</h2>
+
+<h3>A heater estimate without a solver</h3>
+<p>This belongs to Section 1: it estimates, with pencil and paper, the waveguide rise that the book simulates for the metal heater in the worked example "The book's metal heater, checked" (36 mW/FSR above the waveguide, 83 mW/FSR at the side).</p>
+<div class="eq" data-label="Estimate without a solver: line heater over a heat sink" data-src="Derived: method of images for a line source in oxide above an isothermal substrate. Checked here against a finite-difference solve of the geometry in Chrostowski &amp; Hochberg §6.5.2" data-cite="1" data-num="A1" id="eq-A1">
+$$ \Delta T(\text{waveguide}) \approx \frac{P/L}{2\pi\,k_{\mathrm{ox}}}\,\ln\frac{r_2}{r_1} $$
+<div class="where">$P/L$ heater power per length · $k_{\mathrm{ox}} = 1.4\un{W/(m\,K)}$ thermal conductivity of SiO₂ · $r_1$ distance heater → waveguide · $r_2$ distance from the heater's mirror image in the substrate surface → waveguide (centre to centre)</div>
+</div>
+<p>The book's geometry (§6.5.2 <a class="cite" href="#src-1">[1]</a>): 10 mW over $L = 100\um$, so $P/L = 100$ W/m, and the waveguide centre sits 2.11 µm above the substrate surface (2 µm of BOX plus half the 220 nm strip).</p>
+<p><b>Heater above:</b> its centre is 1.36 µm over the waveguide centre (the 1 µm gap, half the strip and half the 0.5 µm metal), so $r_1 = 1.36\um$; its image lies $2.11 + 1.36 = 3.47\um$ below the surface, so $r_2 = 2.11 + 3.47 = 5.58\um$:</p>
+$$ \begin{aligned} \Delta T &\approx \frac{P/L}{2\pi\,k_{\mathrm{ox}}}\,\ln\frac{r_2}{r_1} \;\text{(D6.A1)} \\ &= \frac{100}{2\pi \times 1.4}\,\ln\frac{5.58}{1.36} \\ &= 11.4 \times 1.41 = 16\un{K} \end{aligned} $$
+<p><b>Heater at the side:</b> its centre is 2.75 µm to the side and 0.14 µm above the waveguide centre, 2.25 µm above the substrate surface, so $r_1 = \sqrt{2.75^2 + 0.14^2} = 2.75\um$ and $r_2 = \sqrt{2.75^2 + (2.11 + 2.25)^2} = 5.16\um$:</p>
+$$ \begin{aligned} \Delta T &\approx 11.4 \times \ln\frac{5.16}{2.75} \\ &= 11.4 \times 0.627 = 7.1\un{K} \end{aligned} $$
+<p>Ratio $7.1/16 = 0.44$, against the book's $36/83 = 0.43$ (at a fixed heater power the waveguide rise goes as 1/(mW/FSR)). The absolute value is 30 % low, 16 K against the 23 K of the solve, because the real cladding top is insulating and the image method leaves that out.</p>
+
+<h3>How far data and laser power pull an average-power lock</h3>
+<p>This belongs to Section 7: it puts a size on the weak point of the average-power set-point named under (D6.11) and in the first row of the table of lock references: a change in ones density or laser power moves the ring as if it had drifted.</p>
+<div class="ex" data-title="Pattern dependence of an average-power lock">
+<p>$D = 0.9$, $x^\ast = -0.577$, data swing $\pm 0.3$ half-linewidths: $P_{1,0} = T(x^\ast \mp 0.3)$ with $T(x) = 1 - D/(1+x^2)$ (D6.10), so $P_1 = 0.491$, $P_0 = 0.164$; average $\rho_1 P_1 + (1-\rho_1) P_0$ (D6.11) $= 0.328$ at $\rho_1 = 0.5$. Ones density rises to $\rho_1 = 0.6$; the loop restores 0.328 by moving the ring by $\Delta x$, the root of (D6.11) with both levels moved:</p>
+$$ \rho_1\,T(x^\ast + \Delta x - 0.3) + (1-\rho_1)\,T(x^\ast + \Delta x + 0.3) = 0.328 \;\Rightarrow\; \Delta x = 0.070 \quad \text{(solved numerically)} $$
+<p>From $x = x^\ast - \epsilon/(\mathrm{FWHM}/2)$ (D6.12), with FWHM/2 = 77.5 pm at $Q = 10^4$:</p>
+$$ |\epsilon| = \Delta x\,\frac{\mathrm{FWHM}}{2} = 0.070 \times 77.5\un{pm} = 5.4\un{pm} $$
+<p>A 10 % laser-power rise on an un-normalised set-point, data balanced: $1.1 \times \tfrac12\big[T(x^\ast + \Delta x - 0.3) + T(x^\ast + \Delta x + 0.3)\big] = 0.328$ gives $\Delta x = 0.066$, so $|\epsilon| = 0.066 \times 77.5 = 5.1\un{pm}$.</p>
+</div>
+</section>
+
+<section class="sec sources" id="sources">
+<h2>Sources</h2>
+<ol class="srclist"><li id="src-1"><a data-book="chrostowski">Chrostowski &amp; Hochberg, <i>Silicon Photonics Design</i></a>: §6.5.2 thermal phase shifter (heater types, Eqs. 6.25–6.26, 36 and 83 mW/FSR, the 3.9 / 0.8 / 0.49 mW/FSR demonstrations, conductivities of Si and SiO₂); §6.6 thermo-optic switch; §3.1.1 ($\dd n/\dd T$); §13.1.1 (nearest-wavelength assignment, monitoring on a common bus); §13.1.2–13.1.3 (150 and 250 pm/mW ring heaters). Read in the book text.</li><li id="src-2">N. C. Harris et al., “Efficient, compact and low loss thermo-optic phase shifter in silicon,” <i>Optics Express</i> 22(9), 10487–10493 (2014); arXiv:1410.3616. $P_\pi$, bandwidth and the comparison table (Table I) were read in the preprint.</li><li id="src-3">M. Jacques et al., “Optimization of thermo-optic phase-shifter design and mitigation of thermal crosstalk on the SOI platform,” <i>Optics Express</i> 27(8), 10456–10471 (2019). $P_\pi$, time constants and the deep-trench conclusion from the abstract (PubMed record 31052905); full text not read.</li><li id="src-4">Corning, HPFS 7980 fused silica data sheet: density 2.201 g/cm³, thermal conductivity 1.30 W/(m·K), thermal diffusivity 0.0075 cm²/s (for $\rho c$ of SiO₂).</li><li id="src-5">Z. Huang, Y. Yuan, Y. Peng, M. Fiorentino, R. G. Beausoleil, S. Palermo, “Co-design of silicon microring modulator beyond 200 Gb/s per lane: device physics, operating point, and compact models for scale-up and scale-out optical I/O,” arXiv:2609.36690 (2026). §IV (heater tuning Eq. 31, cold-resonance placement, heater budgets) and §V (cyclic locking) were read.</li><li id="src-6">C. Li et al., “Silicon photonic transceiver circuits with microring resonator bias-based wavelength stabilization in 65 nm CMOS,” <i>IEEE J. Solid-State Circuits</i> 49(6), 1419 (2014). §IV: survey of heater efficiencies, average-power monitor loop, bias-based tuning. Read in the paper.</li><li id="src-7">C. Sun et al., “A 45 nm CMOS-SOI monolithic photonics platform with bit-statistics-based resonant microring thermal tuning,” <i>IEEE J. Solid-State Circuits</i> 51(4), 893–907 (2016). Abstract read (separate one/zero level tracking, "eye-max" locking, non-DC-balanced data, 3.8 µW/GHz heater, 524 GHz range); full paper not read.</li><li id="src-8">K. Padmaraju and K. Bergman, “Resolving the thermal challenges for silicon microring resonator devices,” <i>Nanophotonics</i> 3(4–5), 269–281, doi:10.1515/nanoph-2013-0013 (online 2013). Review of the thermal problem of rings and the proposed fixes; abstract read. Athermal rows of the levers table, from the abstracts: S. S. Djordjevic et al., <i>Optics Express</i> 21(12), 13958 (2013) (TiO₂ cladding with negative thermo-optic coefficient); B. Guha, B. B. C. Kyotoku, M. Lipson, <i>Optics Express</i> 18(4), 3487 (2010) (ring with a Mach–Zehnder interferometer); A. Arbabi and L. L. Goddard, <i>Optics Letters</i> 38(19), 3878 (2013) (Si₃N₄ $\dd n/\dd T = 2.45\e{-5}\un{K^{-1}}$). K. Padmaraju et al., “Integrated thermal stabilization of a microring modulator,” <i>Optics Express</i> 21(12), 14342–14350 (2013), as cited in source 1.</li><li id="src-9">Papers behind the table rows marked †, as cited by Harris et al.: Watts et al., <i>Optics Letters</i> 38, 733 (2013); Fang et al., <i>IEEE Photonics Technology Letters</i> 23, 525 (2011); Van Campenhout et al., <i>Optics Letters</i> 35, 1013 (2010). Abstracts read: $P_\pi$ and $\tau$ match Harris's table; heater materials of Fang (TiN) and the cladding column are Harris's.</li><li id="src-10">Study notes, sprint 2: <a data-note="sprint2">Phase shifter and microring</a> (66 pm/K, 2.3 K per linewidth).</li></ol>
+</section>
+
+</main>
+</body>
+</html>

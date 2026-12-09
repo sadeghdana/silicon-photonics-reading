@@ -1,0 +1,885 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>H5 · EIC technology and EIC–PIC co-design</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/chapters.js"></script>
+<script src="../assets/plot.js"></script>
+<script src="../assets/course.js"></script>
+</head>
+<body data-chapter="H5">
+<main>
+
+<div class="bg">
+  <dl>
+    <dt>Transimpedance limit</dt><dd>A TIA (transimpedance amplifier) obeys $R_T \le A_0 f_A/(2\pi C_T BW^2)$. <a data-ch-link="H1"></a></dd>
+    <dt>Capacitance is noise</dt><dd>Input-referred noise grows with input capacitance $C_T$ and with bandwidth cubed. <a data-ch-link="H2"></a></dd>
+    <dt>Modulator load</dt><dd>Ring: junction $C_j$ behind series $R_s$; travelling-wave MZM (Mach–Zehnder modulator): a 50 Ω line. <a data-ch-link="D5"></a> · <a data-ch-link="D4"></a></dd>
+    <dt id="bg-interconnect-ladder">The interconnect ladder</dt><dd>Each chip-to-chip joint is a series $L$ landing on a shunt $C$; it resonates at $f_0 = 1/(2\pi\sqrt{LC})$ (H4.18) <a data-ch-link="H4"></a>. Typical: wirebond $\approx 1$ nH/mm on 20–50 fF; C4 solder bump 30–100 pH, 20–50 fF; micro-bump / Cu pillar 10–30 pH, 5–15 fF; hybrid bond $\ll 1$ pH, $\lt 1$ fF. Example: a 0.4 mm wire ($L \approx 0.4$ nH) on a 40 fF pad, $f_0 = 1/(2\pi\sqrt{LC})$ $= 1/(2\pi\sqrt{0.4\e{-9} \times 40\e{-15}})$ $= 40$ GHz, inside a 200G lane; a 30 pH micro-bump on the same pad: 145 GHz.</dd>
+    <dt id="bg-retimed-linear">Retimed versus linear</dt><dd>A module DSP (digital signal processor) recovers the clock and equalises each segment alone; without it (linear drive, LPO) the host SerDes equalises the whole link. The section "Who equalises what" below takes this apart.</dd>
+  </dl>
+</div>
+
+<div class="bigpic">
+<figure class="fig" style="border:0;padding:0;margin:0">
+<svg class="sch" viewBox="0 60 720 256" role="img" aria-label="Side view of an electronic chip flip-chipped on a photonic chip. The driver reaches the ring modulator through one bump, the photodiode reaches the TIA through another. Five couplings are marked: the transmit joint, the receive joint, heat from the electronic chip into the ring, coupling from the transmit swing into the receive input, and the shared supply.">
+  <text x="20" y="80" class="t">One EIC on one PIC</text>
+  <!-- supply -->
+  <line class="elec" x1="90" y1="106" x2="390" y2="106"/>
+  <line class="elec" x1="110" y1="106" x2="110" y2="124"/><line class="elec" x1="360" y1="106" x2="360" y2="124"/>
+  <text x="240" y="98" class="mid s elec">⑤ shared supply V<tspan dy="3" font-size="9">DD</tspan></text>
+  <!-- EIC -->
+  <rect class="m-si" x="70" y="124" width="340" height="56"/>
+  <text x="240" y="140" class="mid s">EIC: SiGe BiCMOS or CMOS</text>
+  <text x="240" y="160" class="mid s ctrl">④ TX → RX coupling</text>
+  <line class="ctrl dash" x1="150" y1="168" x2="330" y2="168" marker-end="url(#arr-ctrl)"/>
+  <text x="108" y="172" class="mid s">driver</text>
+  <text x="366" y="172" class="mid s">TIA</text>
+  <rect class="m-metal" x="113" y="180" width="20" height="4"/><rect class="m-metal" x="337" y="180" width="20" height="4"/>
+  <rect class="m-metal" x="190" y="180" width="20" height="4"/><rect class="m-metal" x="260" y="180" width="20" height="4"/>
+  <!-- bumps -->
+  <circle class="m-solder" cx="123" cy="190" r="7"/><circle class="m-solder" cx="347" cy="190" r="7"/>
+  <circle class="m-solder" cx="200" cy="190" r="7"/><circle class="m-solder" cx="270" cy="190" r="7"/>
+  <text x="108" y="194" class="end s">①</text>
+  <text x="362" y="194" class="s">②</text>
+  <!-- PIC -->
+  <rect class="m-ox" x="40" y="197" width="400" height="51"/>
+  <rect class="m-sub" x="40" y="248" width="400" height="34"/>
+  <rect class="m-org" x="20" y="282" width="440" height="20"/>
+  <text x="240" y="296" class="mid s">package substrate</text>
+  <text x="50" y="270" class="s">PIC (silicon-on-insulator)</text>
+  <rect class="m-metal" x="113" y="197" width="20" height="4"/><rect class="m-metal" x="337" y="197" width="20" height="4"/>
+  <rect class="m-metal" x="121" y="201" width="4" height="19"/><rect class="m-metal" x="345" y="201" width="4" height="23"/>
+  <!-- ring and PD -->
+  <ellipse class="opt thick" cx="123" cy="226" rx="24" ry="6"/>
+  <line class="opt thick" x1="44" y1="238" x2="224" y2="238" marker-end="url(#arr-opt)"/>
+  <text x="230" y="242" class="s opt">to fibre</text>
+  <text x="60" y="222" class="s">ring</text>
+  <rect class="m-ge" x="330" y="224" width="34" height="10"/>
+  <line class="opt thick" x1="436" y1="238" x2="368" y2="238" marker-end="url(#arr-opt)"/>
+  <text x="324" y="233" class="end s">Ge PD</text>
+  <text x="436" y="230" class="end s opt">from fibre</text>
+  <!-- heat -->
+  <path class="heat" d="M168 182 Q176 196 160 208 Q150 214 152 216" marker-end="url(#arr-heat)"/>
+  <text x="176" y="214" class="s heat">③ heat</text>
+  <!-- right column -->
+  <line class="dim" x1="466" y1="70" x2="466" y2="306"/>
+  <text x="482" y="92" class="s">① TX joint: L and C of bump and pads</text>
+  <text x="482" y="108" class="s m">resonance caps the modulator bandwidth</text>
+  <text x="482" y="142" class="s">② RX joint, pads and ESD diodes</text>
+  <text x="482" y="158" class="s m">every femtofarad adds receiver noise</text>
+  <text x="482" y="192" class="s heat">③ watts of EIC above the rings</text>
+  <text x="482" y="208" class="s m">70 pm of drift per kelvin</text>
+  <text x="482" y="242" class="s ctrl">④ volts of TX swing near µA of signal</text>
+  <text x="482" y="258" class="s m">femtofarads of coupling are too many</text>
+  <text x="482" y="292" class="s elec">⑤ one supply for driver and TIA</text>
+  <text x="482" y="308" class="s m">ripple appears at the TIA output</text>
+</svg>
+<div class="key-row"><span><i class="sw m-si"></i>silicon die</span><span><i class="sw m-ox"></i>SiO₂</span><span><i class="sw m-sub"></i>Si handle</span><span><i class="sw m-ge"></i>germanium</span><span><i class="sw m-solder"></i>bump</span><span><i class="sw m-metal"></i>pad, via</span><span><i class="sw c-opt"></i>light</span><span><i class="sw c-heat"></i>heat</span><span><i class="sw c-ctrl"></i>crosstalk</span></div>
+<figcaption><b>Drawn:</b> a cross-section of one EIC (driver, TIA) flip-chipped onto one PIC (ring modulator, Ge photodiode) on a package substrate; circled numbers ①–⑤ mark the five couplings listed on the right (the TX and RX joints, heat, TX → RX coupling, shared supply), and fills follow the material key. Electronic (EIC) and photonic (PIC) integrated circuits form one circuit: the joint sets transmit bandwidth and receive noise; heat, crosstalk and supply noise cross it too. ESD electrostatic discharge · BiCMOS bipolar and CMOS transistors on one die.</figcaption>
+</figure>
+<ul class="take">
+  <li><b>Pick the transistor per block</b>SiGe heterojunction bipolar transistors (HBTs) for the analogue edge, FinFET CMOS for the DSP. The joint is the price of both.</li>
+  <li><b>The joint is in both equations</b>Its $L$ resonates with the modulator; its $C$ adds to the receiver's $C_T$.</li>
+  <li><b>Linear drive moves the work</b>Without a module DSP, driver and TIA carry equaliser, gain control and a 2.5 % linearity budget.</li>
+</ul>
+</div>
+
+<section class="sec" id="tech">
+<h2>Which transistor for which block</h2>
+<p class="lead">Three numbers decide: speed ($f_T$), gain per stage ($A_0$) and the voltage one device survives ($BV$).</p>
+
+<p>A transistor is judged first by how fast it is and by how much voltage gain one stage gives. The transit frequency compares the transconductance $g_m$ with the input capacitance $\tilde C_I$ that the previous stage must charge. The stage gain compares the voltage dropped across the load resistor with the voltage needed to steer the device: $V_T$ for an HBT, the overdrive for a FET.</p>
+
+<div class="grid2">
+<div class="eq" data-label="Transit frequency" data-src="Säckinger (2018) §6.4, p. 243: g_m = 2πf_T·C̃_I" data-cite="1">
+$$ f_T = \frac{g_m}{2\pi\,\tilde C_I} $$
+<div class="where">$f_T$ transit frequency, where current gain falls to 1 · $g_m$ transconductance · $\tilde C_I$ transistor input capacitance · $f_{\max}$ (unity power gain) also counts base or gate resistance</div>
+</div>
+<div class="eq" data-label="Gain of one resistively loaded stage" data-src="Säckinger (2018) §6.2, p. 218" data-cite="1">
+$$ \begin{gathered} A_0^{\mathrm{HBT}} = \frac{V_R}{V_T}\;\;\Big(\approx \frac{V_R}{2V_T}\ \text{advanced}\Big) \\[4pt] A_0^{\mathrm{FET}} = \frac{2V_R}{V_{GS}-V_{TH}} \end{gathered} $$
+<div class="where">$A_0$ low-frequency gain of one stage · $V_R$ load-resistor drop, under half the supply · $V_T = kT/q \approx 25$ mV · $V_{GS}-V_{TH}$ overdrive. $V_R = 0.5$ V: HBT 10–20, FET (0.3 V overdrive) 3.3</div>
+</div>
+</div>
+
+<p>The next card turns the transimpedance limit $R_T \le A_0 f_A/(2\pi C_T BW^2)$ (H1.9) round: for a wanted $BW$, $R_T$ and $C_T$ it gives the gain–bandwidth product the amplifier must supply. <b>Assuming $A_0 f_A \approx f_T/2$</b> (one stage loaded by about twice its own input capacitance) converts that into a required $f_T$.</p>
+
+<div class="eq key" data-label="What a TIA asks of the technology" data-src="Säckinger (2018) Eq. (6.14), rearranged; his p. 216 gives A₀f_A ≈ (C̃_I/C_L)·f_T; A₀f_A ≈ f_T/2 is the assumption used in chapter H2" data-cite="1">
+$$ A_0 f_A \;\ge\; 2\pi\,C_T\,BW^2\,R_T \qquad\Longrightarrow\qquad f_T \;\gtrsim\; 4\pi\,C_T\,BW^2\,R_T $$
+<div class="where">$A_0 f_A$ gain–bandwidth product of the voltage amplifier · $BW$ 3 dB bandwidth · $R_T$ transimpedance of the TIA core</div>
+</div>
+<p>Where (H5.3) comes from: following Säckinger (2018) §6.2, p. 216 <a class="cite" href="#src-1">[1]</a>, start from the pole frequency of the shunt-feedback TIA with a single-pole amplifier, (H1.6) of <a data-ch-link="H1"></a>, demand a response without peaking, and solve for the amplifier instead of for $R_T$.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ \omega_0^2 = \frac{A_0+1}{R_F C_T\,T_A}, \qquad T_A = \frac{1}{2\pi f_A} $$</div><div class="dw">pole-pair frequency of the closed loop, (H1.6); $f_A$ is the bandwidth of the voltage amplifier</div></div>
+<div class="dl"><div class="dm">$$ 2\pi\,BW \;\le\; \omega_0 \qquad (Q \le 1/\sqrt2) $$</div><div class="dw">a second-order response without amplitude peaking cannot reach past its pole frequency (Säckinger Appendix H)</div></div>
+<div class="dl"><div class="dm">$$ R_F = \frac{A_0+1}{A_0}\,R_T $$</div><div class="dw">low-frequency transimpedance of the loop, $R_T = A_0R_F/(A_0+1)$, solved for $R_F$</div></div>
+<div class="dl"><div class="dm">$$ (2\pi\,BW)^2 \;\le\; \frac{(A_0+1)\,2\pi f_A}{R_F\,C_T} = \frac{A_0\,2\pi f_A}{R_T\,C_T} $$</div><div class="dw">square the bound, insert $\omega_0^2$ and $T_A$, then replace $R_F$: the factor $A_0+1$ cancels</div></div>
+<div class="dl"><div class="dm">$$ A_0 f_A \;\ge\; 2\pi\,C_T\,BW^2\,R_T $$</div><div class="dw">rearranged for the amplifier: the transimpedance limit (H1.9) read the other way round</div></div>
+<div class="dl"><div class="dm">$$ A_0 f_A \approx \frac{\tilde C_I}{C_L}\,f_T \approx \frac{f_T}{2} $$</div><div class="dw">one transistor stage: $A_0 f_A \approx g_m/(2\pi C_L)$ and $f_T = g_m/(2\pi\tilde C_I)$, (H5.1) (Säckinger p. 216); a load of about twice the transistor's own input capacitance gives $f_T/2$, the assumption of <a data-ch-link="H2"></a></div></div>
+<div class="dl"><div class="dm">$$ f_T \;\gtrsim\; 2\,A_0 f_A \;\ge\; 4\pi\,C_T\,BW^2\,R_T $$</div><div class="dw">combine the last two rows: equation (H5.3)</div></div>
+</div>
+
+<p>The requirement grows with the square of the bandwidth and in proportion to $C_T$ and $R_T$. The driver's constraint is voltage, not speed. A differential output puts only half the swing on each side, and what one side still carries is shared among devices stacked in series, each kept below $BV$.</p>
+
+<div class="eq" data-label="Swing against breakdown" data-src="Derived: a differential output splits the swing over two sides; stacked devices share it. Scaling-versus-breakdown problem: Razavi (2012) §10.3" data-cite="2">
+$$ V_{pp,\mathrm{diff}} = 2\,V_{pp,\mathrm{se}}, \qquad N_{\mathrm{stack}} \;\ge\; \frac{V_{pp,\mathrm{se}} + V_{\mathrm{headroom}}}{BV} $$
+<div class="where">$V_{pp,\mathrm{se}}$, $V_{pp,\mathrm{diff}}$ swing per output and differential · $V_{\mathrm{headroom}}$ bias headroom (0.3 V in the demo) · $BV$ what one device survives ($BV_{CEO}$, open-base breakdown, conservative; or the CMOS supply) · $N_{\mathrm{stack}}$ devices in series. Topologies: <a data-ch-link="H4"></a></div>
+</div>
+
+<p>The table lists published processes against these three numbers. Within one process the faster HBT has the lower breakdown: the high-voltage device gives up $f_T$ for $BV_{CEO}$.</p>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Technology</th><th>Published example</th><th class="num">$f_T$ / $f_{\max}$</th><th class="num">Breakdown</th><th>Builds</th></tr></thead>
+<tbody>
+<tr><td>SiGe BiCMOS, 130 nm</td><td>IHP SG13G2</td><td class="num">350 / 450 GHz</td><td class="num">$BV_{CEO}$ 1.6 V</td><td>Linear TIAs, MZM drivers</td></tr>
+<tr><td>— same, high-voltage HBT</td><td>IHP SG13G2, npn13G2V</td><td class="num">120 / 330 GHz</td><td class="num">$BV_{CEO}$ 2.5 V</td><td>Output stages with swing</td></tr>
+<tr><td>SiGe BiCMOS, 130 nm, next</td><td>IHP SG13G3Cu</td><td class="num">≤ 500 / 650 GHz</td><td class="num">—</td><td>200G-per-lane analogue</td></tr>
+<tr><td>SiGe BiCMOS, 55 nm</td><td>92 GHz TIA, 2015</td><td class="num">330 GHz / —</td><td class="num">—</td><td>Research TIAs</td></tr>
+<tr><td>Photonic BiCMOS (monolithic)</td><td>IHP SG25H7_EPIC</td><td class="num">&gt; 350 / &gt; 500 GHz</td><td class="num">—</td><td>HBTs + Ge photodiode (&gt; 110 GHz) on one die</td></tr>
+<tr><td>RF CMOS on 45 nm SOI (monolithic)</td><td>GlobalFoundries Fotonix</td><td class="num">"300 GHz class"</td><td class="num">core supply</td><td>Driver + TIA beside the waveguides</td></tr>
+<tr><td>FinFET CMOS, 5–3 nm</td><td>Marvell Ara, Broadcom Sian3</td><td class="num">not the metric</td><td class="num">lower core supply</td><td>DSP, SerDes, ADC/DAC</td></tr>
+<tr><td>InP HBT, 0.7 µm</td><td>64 Gb/s TIA, 2015</td><td class="num">400 GHz / —</td><td class="num">—</td><td>High-swing drivers, coherent</td></tr>
+</tbody></table></div>
+<p class="lead">IHP SG13G2 process specification (2023, target values) and MPW page; Säckinger Table 9.2 <a class="cite" href="#src-1">[1]</a>; GlobalFoundries platform page. "—" not published there. SerDes serialiser–deserialiser · ADC/DAC analogue-to-digital / digital-to-analogue converter. <span class="asof">as of 2026</span></p>
+
+<script>
+/* Lbl(c, x, y, text, o): label a point (x, y) of a plot from its draw(c) callback. The label is kept inside the plot and
+   clear of the curves, the mark lines, the dots, the bars and the texts already there. The offsets o.at ([dx, dy, anchor]
+   in px; a fourth entry true adds a leader) are tried in turn: the first free one is kept, else the least crowded.
+   o.color, o.bold (default true), o.lead (a thin leader line from the point to the label).
+   For a bar chart pass c = { svg, sx: px → px, sy, box, S: Course.svg, g: svg }. */
+window.Lbl = function (c, x, y, s, o) {
+  o = o || {};
+  var svg = c.svg, b = c.box, px = c.sx(x), py = c.sy(y);
+  function rect(r, m, v) { v = v == null ? m : v; return { x: r.x - m, y: r.y - v, w: r.width + 2 * m, h: r.height + 2 * v }; }   /* v: vertical margin */
+  if (!svg.__lbl) {
+    var L = svg.__lbl = { box: [], seg: [] };
+    svg.querySelectorAll('text, circle, rect').forEach(function (e) { if (e.closest('defs, clipPath') || e.classList.contains('band') || e.getAttribute('fill') === 'transparent' || e.hasAttribute('transform')) return; L.box.push(e.tagName === 'circle' ? rect(e.getBBox(), -1.5) : e.tagName === 'text' ? rect(e.getBBox(), 1, -3) : rect(e.getBBox(), 1)); });   /* a text box is shrunk to its glyphs' core */
+    svg.querySelectorAll('line').forEach(function (e, n) { if (e.classList.contains('grid')) return; var a = ['x1', 'y1', 'x2', 'y2'].map(function (k) { return +e.getAttribute(k); }); if (a.every(isFinite)) L.seg.push([[a[0], a[1]], [a[2], a[3]], 'l' + n]); });
+    c.g.querySelectorAll('path').forEach(function (e, id) {
+      if (e.getAttribute('stroke') === 'none') return; var q = null;
+      (e.getAttribute('d').match(/[ML][^ML]*/g) || []).forEach(function (m) { var n = m.slice(1).trim().split(/[ ,]+/).map(Number), a = [n[0], n[1]]; if (m[0] === 'L' && q) L.seg.push([q, a, 'p' + id]); q = a; });
+    });
+  }
+  var R = svg.__lbl;
+  function cross(a, d, r) {          /* does segment a→d meet rectangle r (Liang–Barsky) */
+    var t0 = 0, t1 = 1, dx = d[0] - a[0], dy = d[1] - a[1], p = [-dx, dx, -dy, dy], q = [a[0] - r.x, r.x + r.w - a[0], a[1] - r.y, r.y + r.h - a[1]];
+    for (var i = 0; i < 4; i++) { if (p[i] === 0) { if (q[i] < 0) return false; } else { var t = q[i] / p[i]; if (p[i] < 0) { if (t > t1) return false; if (t > t0) t0 = t; } else { if (t < t0) return false; if (t < t1) t1 = t; } } }
+    return true;
+  }
+  function busy(r) {                 /* how many things the box r would sit on */
+    var n = 0;
+    for (var i = 0; i < R.box.length; i++) { var p = R.box[i]; if (r.x < p.x + p.w && p.x < r.x + r.w && r.y < p.y + p.h && p.y < r.y + r.h) n += 4; }   /* text on text is worst */
+    var hit = {};                     /* a curve or line counts once, however many of its segments the box meets */
+    for (var k = 0; k < R.seg.length; k++) if (!hit[R.seg[k][2]] && cross(R.seg[k][0], R.seg[k][1], r)) { hit[R.seg[k][2]] = 1; n++; }
+    return n;
+  }
+  var t = c.S('text', { class: 'mark-text' }, svg); t.textContent = s;
+  if (o.color) t.style.fill = o.color; if (o.bold !== false) t.style.fontWeight = 600;
+  var at = o.at || [[8, -8, 'start'], [-8, -8, 'end'], [8, 17, 'start'], [-8, 17, 'end'], [8, -22, 'start'], [-8, -22, 'end'], [8, 31, 'start'], [-8, 31, 'end'],
+    [24, -8, 'start'], [-24, -8, 'end'], [30, -34, 'start', true], [-30, -34, 'end', true], [30, 45, 'start', true], [-30, 45, 'end', true]], pick = null;
+  for (var i = 0; i < at.length; i++) {
+    t.setAttribute('text-anchor', at[i][2] || 'start'); t.setAttribute('x', px + at[i][0]); t.setAttribute('y', py + at[i][1]);
+    var r = t.getBBox(), sx = Math.max(0, b.x + 3 - r.x) - Math.max(0, r.x + r.width - (b.x + b.w - 3)), sy = Math.max(0, b.y + 3 - r.y) - Math.max(0, r.y + r.height - (b.y + b.h - 3));
+    var rr = { x: r.x + sx - 3, y: r.y + sy - 2, w: r.width + 6, h: r.height + 6 };   /* a margin, and room for subscripts set later */
+    var cand = [px + at[i][0] + sx, py + at[i][1] + sy, at[i][2] || 'start', rr, at[i][3]];
+    cand.push(busy(rr));
+    if (!pick || cand[5] < pick[5]) pick = cand;    /* the first free place, else the least crowded one */
+    if (!cand[5]) break;
+  }
+  t.setAttribute('x', pick[0]); t.setAttribute('y', pick[1]); t.setAttribute('text-anchor', pick[2]);
+  R.box.push({ x: pick[3].x, y: pick[3].y + 5, w: pick[3].w, h: pick[3].h - 10 });   /* labels stacked 15 px apart do not clash */
+  if (o.lead || pick[4]) {           /* a thin leader from the point to the nearest edge of a label set further away */
+    var q = pick[3], ex = Math.max(q.x, Math.min(q.x + q.w, px)), ey = Math.max(q.y, Math.min(q.y + q.h, py)), d = Math.hypot(ex - px, ey - py);
+    if (d > 9) { var u = 5 / d, l = c.S('line', { x1: px + (ex - px) * u, y1: py + (ey - py) * u, x2: ex, y2: ey, stroke: o.color || 'var(--ink-2)', 'stroke-width': 1 }, svg); l.style.opacity = 0.8; R.seg.push([[px, py], [ex, ey], 'lead' + R.box.length]); }
+  }
+  return t;
+};
+</script>
+
+<div class="demo" id="demo-tech"></div>
+<script>
+Course.demo('#demo-tech', {
+  title: 'Technology picker — which processes can build this TIA core?',
+  controls: [
+    { key: 'BW', label: 'TIA bandwidth', min: 15, max: 110, value: 55, log: true, fmt: function (v) { return v.toFixed(0); }, unit: 'GHz' },
+    { key: 'RT', label: 'Core transimpedance R_T', min: 50, max: 2000, value: 200, log: true, fmt: function (v) { return v.toFixed(0); }, unit: 'Ω' },
+    { key: 'CT', label: 'Total input capacitance C_T', min: 20, max: 200, value: 60, log: true, fmt: function (v) { return v.toFixed(0); }, unit: 'fF' },
+    { key: 'k', label: 'Usable A₀f_A as a fraction of f_T', min: 0.3, max: 0.7, step: 0.05, value: 0.5, fmt: function (v) { return v.toFixed(2); } },
+    { key: 'Vse', label: 'Driver swing per output', min: 0.3, max: 3, step: 0.1, value: 1.0, unit: 'V' }
+  ],
+  render: function (v, ui) {
+    var T = [['SG13G2\nSiGe 130', 350, 1.6], ['SG13G2 HV\nSiGe 130', 120, 2.5], ['SG13G3Cu\nSiGe 130', 500, null], ['SiGe 55 nm\n(2015)', 330, null], ['InP HBT\n0.7 µm', 400, null], ['45 nm SOI\nRF CMOS', 300, null]];
+    var need = 2 * Math.PI * v.CT * 1e-15 * Math.pow(v.BW * 1e9, 2) * v.RT / 1e9, ok = [];
+    var groups = T.map(function (t) {
+      var have = v.k * t[1], pass = have >= need; if (pass) ok.push(t[0].split('\n')[0]);
+      return { label: t[0], value: have.toFixed(0), segs: [{ from: 0, to: have, color: pass ? 6 : 8, name: pass ? 'A₀f_A, enough' : 'A₀f_A, too slow' }] };
+    });
+    var top = Math.max(need, 0.7 * 500) * 1.2;
+    var bp = ui.bars({ y: { label: 'A₀f_A available (GHz)', min: 0, max: Math.ceil(top / 50) * 50 }, barWidth: 34, mb: 46, groups: groups, legend: [{ name: 'A₀f_A enough for this TIA', color: 6 }, { name: 'A₀f_A too slow', color: 8 }], marks: [{ h: need }] });
+    /* the requirement on its dashed line, where the bars leave room (the chart is 640 wide: plot box x 64–624, y 22–294) */
+    var pw = 560, ph = 272, c = { svg: bp.svg, g: bp.svg, S: Course.svg, sx: function (x) { return x; }, sy: bp.sy, box: { x: 64, y: 22, w: pw, h: ph } };
+    var top0 = 22 + 16 - bp.sy(need);   /* offset from the line up to the top row of the chart, above every bar */
+    Lbl(c, 64 + pw - 4, need, 'required A₀f_A = ' + need.toFixed(0) + ' GHz, i.e. f_T ≥ ' + (need / v.k).toFixed(0) + ' GHz', { bold: false,
+      at: [[0, -9, 'end'], [8 - pw, -9, 'start'], [0, 18, 'end'], [8 - pw, 18, 'start'], [0, top0, 'end', true]] });
+    Course.svgSup(bp.svg);
+    ui.badge(ok.length ? ok.length + ' of 6 qualify' : 'None qualifies', ok.length > 2 ? 'good' : ok.length ? 'warn' : 'bad');
+    var st = function (bv) { return Math.ceil((v.Vse + 0.3) / bv); };
+    ui.readout([['Driver devices in series for this swing', 'SG13G2: ' + st(1.6) + ' (BV_CEO 1.6 V) · SG13G2 HV: ' + st(2.5) + ' (BV_CEO 2.5 V)']]);
+    ui.note('Model: transimpedance limit, Säckinger Eq. (6.14), with A₀f_A = (fraction) × f_T; nominal f_T from the table above. Driver: devices in series ≥ (swing + 0.3 V headroom) / BV_CEO, shown only where a breakdown voltage is published. A real TIA adds post-amplifier gain (H1) and inductive peaking, so treat a near-miss as "possible with effort".');
+  }
+});
+</script>
+
+<div class="ex" data-title="A 200G-per-lane TIA core">
+<p>$BW = 55\un{GHz}$, $C_T = 60\un{fF}$, $R_T = 200\,\Omega$, into (H5.3):</p>
+$$ \begin{aligned} A_0 f_A &\ge 2\pi\,C_T\,BW^2\,R_T = 2\pi \times 60\e{-15} \times (55\e{9})^2 \times 200 = 228\un{GHz} \\ \Rightarrow\; f_T &\gtrsim 4\pi\,C_T\,BW^2\,R_T = 456\un{GHz} \end{aligned} $$
+<p>SG13G2 (350 GHz) falls short; the 500 GHz generation clears it. Halve $C_T$ and $f_T \gtrsim 228$ GHz suffices: the joint matters as much as the process.</p>
+</div>
+
+<div class="trap"><p><b>A faster FinFET is not a better TIA.</b> Below 1 V a FET stage gains a few, so loop gain costs stages, poles and power. FinFET buys digital density; SiGe wins gain per stage and swing.</p></div>
+</section>
+
+<section class="sec" id="integration">
+<h2>Monolithic, bumped or bonded</h2>
+<p class="lead">Three ways to place transistors beside the waveguides; each is a different series $L$ and shunt $C$.</p>
+
+<p>The figure reduces each joint to a small circuit: a series inductance with shunt capacitance to ground. From wirebond to micro-bump to hybrid bond the inductance falls from nanohenries to tens of picohenries to well under a picohenry, and the capacitance falls with it.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 344" role="img" aria-label="Three assemblies in side view with their electrical equivalents below. Wirebond: chips side by side joined by a wire loop; equivalent: nanohenries in series with pad capacitance on both sides. Flip-chip micro-bump: EIC face down on the PIC; tens of picohenries, about ten femtofarads. Hybrid bond: copper pads fused face to face; practically a wire.">
+  <line class="dim" x1="240" y1="14" x2="240" y2="336"/><line class="dim" x1="480" y1="14" x2="480" y2="336"/>
+  <text x="120" y="24" class="mid t">Wirebond</text>
+  <text x="360" y="24" class="mid t">Flip-chip, micro-bump</text>
+  <text x="600" y="24" class="mid t">Hybrid bond</text>
+  <!-- A wirebond -->
+  <rect class="m-org" x="20" y="110" width="200" height="16"/>
+  <rect class="m-si" x="30" y="86" width="72" height="24"/><text x="66" y="102" class="mid s">EIC</text>
+  <rect class="m-si" x="130" y="86" width="80" height="24"/><text x="170" y="102" class="mid s">PIC</text>
+  <path class="elec thick" d="M94 86 C102 50 132 50 140 86"/>
+  <text x="117" y="46" class="mid s elec">0.5–1.5 mm loop</text>
+  <!-- B flip chip -->
+  <rect class="m-org" x="260" y="122" width="200" height="14"/>
+  <rect class="m-si" x="270" y="96" width="180" height="26"/><text x="420" y="113" class="mid s">PIC</text>
+  <rect class="m-si" x="296" y="62" width="110" height="24"/><text x="351" y="78" class="mid s">EIC</text>
+  <circle class="m-solder" cx="306" cy="91" r="5"/><circle class="m-solder" cx="322" cy="91" r="5"/><circle class="m-solder" cx="338" cy="91" r="5"/><circle class="m-solder" cx="354" cy="91" r="5"/><circle class="m-solder" cx="370" cy="91" r="5"/><circle class="m-solder" cx="386" cy="91" r="5"/>
+  <text x="360" y="50" class="mid s">pitch ≈ 25–50 µm</text>
+  <!-- C hybrid -->
+  <rect class="m-org" x="500" y="122" width="200" height="14"/>
+  <rect class="m-si" x="510" y="96" width="180" height="26"/><text x="660" y="113" class="mid s">PIC</text>
+  <rect class="m-si" x="536" y="70" width="110" height="26"/><text x="591" y="86" class="mid s">EIC</text>
+  <rect class="m-metal" x="542" y="92" width="5" height="8"/><rect class="m-metal" x="556" y="92" width="5" height="8"/><rect class="m-metal" x="570" y="92" width="5" height="8"/><rect class="m-metal" x="584" y="92" width="5" height="8"/><rect class="m-metal" x="598" y="92" width="5" height="8"/><rect class="m-metal" x="612" y="92" width="5" height="8"/><rect class="m-metal" x="626" y="92" width="5" height="8"/>
+  <text x="600" y="50" class="mid s">Cu–Cu, pitch ≤ 10 µm</text>
+  <!-- equivalents -->
+  <text x="120" y="150" class="mid s m">equivalent</text><text x="360" y="150" class="mid s m">equivalent</text><text x="600" y="150" class="mid s m">equivalent</text>
+  <!-- A eq -->
+  <path class="elec" d="M30 180 H90 M150 180 H210"/>
+  <use href="#s-ind" class="elec" x="120" y="180"/>
+  <use href="#s-cap" transform="translate(60,210) rotate(90)"/><use href="#s-cap" transform="translate(180,210) rotate(90)"/>
+  <use href="#s-gnd" x="60" y="240"/><use href="#s-gnd" x="180" y="240"/>
+  <use href="#s-dot" x="60" y="180"/><use href="#s-dot" x="180" y="180"/>
+  <text x="120" y="168" class="mid s">L ≈ 1 nH/mm</text>
+  <text x="78" y="214" class="s">C<tspan dy="3" font-size="9">pad</tspan></text><text x="198" y="214" class="s">C<tspan dy="3" font-size="9">pad</tspan></text>
+  <!-- B eq -->
+  <path class="elec" d="M270 180 H330 M390 180 H450"/>
+  <use href="#s-ind" class="elec" x="360" y="180"/>
+  <use href="#s-cap" transform="translate(300,210) rotate(90)"/><use href="#s-cap" transform="translate(420,210) rotate(90)"/>
+  <use href="#s-gnd" x="300" y="240"/><use href="#s-gnd" x="420" y="240"/>
+  <use href="#s-dot" x="300" y="180"/><use href="#s-dot" x="420" y="180"/>
+  <text x="360" y="168" class="mid s">10–30 pH</text>
+  <text x="318" y="214" class="s">½C</text><text x="438" y="214" class="s">½C</text>
+  <!-- C eq -->
+  <path class="elec" d="M510 180 H690"/>
+  <use href="#s-cap" class="dim" transform="translate(600,210) rotate(90)"/>
+  <use href="#s-gnd" x="600" y="240"/><use href="#s-dot" x="600" y="180"/>
+  <text x="600" y="168" class="mid s">≪ 1 pH: a wire</text>
+  <text x="618" y="214" class="s">&lt; 1 fF</text>
+  <!-- numbers -->
+  <text x="120" y="276" class="mid s">C ≈ 20–50 fF · resonates in band</text>
+  <text x="360" y="276" class="mid s">C ≈ 5–15 fF · resonance &gt; 100 GHz</text>
+  <text x="600" y="276" class="mid s">near-monolithic parasitics</text>
+  <!-- legends, one per panel -->
+  <line class="mute thin" x1="20" y1="290" x2="220" y2="290"/>
+  <rect class="m-si" x="20" y="300" width="14" height="10"/><text x="41" y="308" class="s">silicon die</text>
+  <rect class="m-org" x="150" y="300" width="14" height="10"/><text x="171" y="308" class="s">substrate</text>
+  <line class="elec" x1="20" y1="325" x2="34" y2="325"/><text x="41" y="328" class="s">wire, signal path</text>
+  <line class="mute thin" x1="260" y1="290" x2="460" y2="290"/>
+  <rect class="m-si" x="260" y="300" width="14" height="10"/><text x="281" y="308" class="s">silicon die</text>
+  <rect class="m-org" x="390" y="300" width="14" height="10"/><text x="411" y="308" class="s">substrate</text>
+  <line class="elec" x1="260" y1="325" x2="274" y2="325"/><text x="281" y="328" class="s">wire, signal path</text>
+  <circle class="m-solder" cx="397" cy="325" r="5"/><text x="411" y="328" class="s">solder</text>
+  <line class="mute thin" x1="500" y1="290" x2="700" y2="290"/>
+  <rect class="m-si" x="500" y="300" width="14" height="10"/><text x="521" y="308" class="s">silicon die</text>
+  <rect class="m-org" x="630" y="300" width="14" height="10"/><text x="651" y="308" class="s">substrate</text>
+  <line class="elec" x1="500" y1="325" x2="514" y2="325"/><text x="521" y="328" class="s">wire, signal path</text>
+  <rect class="m-metal" x="630" y="320" width="14" height="10"/><text x="651" y="328" class="s">copper pad</text>
+</svg>
+<figcaption><b>Drawn:</b> the three EIC–PIC joints left to right, wirebond, flip-chip micro-bump and hybrid bond, each as a cross-section above its equivalent circuit with typical $L$ and $C$. Each joint as structure (top) and circuit (bottom); typical values as in the Background box (interconnect ladder), more in <a data-ch-link="K4"></a>, Course 4; true numbers depend on the return path. Monolithic integration removes the joint.</figcaption>
+</figure>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th></th><th>Monolithic</th><th>Bumped EIC (2.5D / 3D)</th><th>Hybrid-bonded EIC (3D)</th></tr></thead>
+<tbody>
+<tr><td>Transistors</td><td>The node the photonics line carries</td><td>Any: SiGe for analogue, FinFET for DSP</td><td>Any</td></tr>
+<tr><td>Joint</td><td>On-chip metal</td><td>Micro-bump / Cu pillar</td><td>Cu–Cu pads, ≤ 10 µm pitch</td></tr>
+<tr><td>Cost</td><td>Ge growth within the transistors' thermal budget</td><td>tens of fF and pH per signal</td><td>No rework; heat on the PIC</td></tr>
+<tr><td>Example</td><td>GlobalFoundries Fotonix; IHP SG25H7_EPIC</td><td>Most pluggable-module engines</td><td>TSMC COUPE (SoIC-X)</td></tr>
+</tbody></table></div>
+<p class="lead">Säckinger (2018) §3.4 <a class="cite" href="#src-1">[1]</a>, pp. 77–79; more examples in <a data-ch-link="K1"></a>, Course 4. <span class="asof">as of 2026</span></p>
+</section>
+
+<section class="sec" id="tx">
+<h2>The transmit joint</h2>
+<p class="lead">Add the joint inductance to the ring-driver circuit of <a data-ch-link="D5"></a> and it becomes third-order.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 24 720 204" role="img" aria-label="Transmit path: a voltage source with output resistance in the EIC, the series inductance of the joint, the pad capacitance to ground, the series resistance of the ring's doped slabs, and the junction capacitance to ground across which the useful voltage appears.">
+  <rect class="dash mute" x="16" y="62" width="150" height="136" rx="8"/>
+  <rect class="dash mute" x="178" y="62" width="88" height="136" rx="8"/>
+  <rect class="dash mute" x="278" y="62" width="200" height="136" rx="8"/>
+  <text x="91" y="216" class="mid s">EIC driver</text><text x="222" y="216" class="mid s">joint</text><text x="378" y="216" class="mid s">PIC: pad + ring (D5)</text>
+  <use href="#s-vac" class="elec" transform="translate(50,150) rotate(-90)"/>
+  <use href="#s-gnd" x="50" y="180"/>
+  <path class="elec" d="M50 120 V100 H90 M150 100 H190 M250 100 H330 M390 100 H440 V100"/>
+  <use href="#s-res" class="elec" x="120" y="100"/>
+  <use href="#s-ind" class="elec" x="220" y="100"/>
+  <use href="#s-cap" transform="translate(300,130) rotate(90)"/><use href="#s-gnd" x="300" y="160"/>
+  <use href="#s-res" class="elec" x="360" y="100"/>
+  <use href="#s-cap" transform="translate(440,130) rotate(90)"/><use href="#s-gnd" x="440" y="160"/>
+  <use href="#s-dot" x="300" y="100"/>
+  <text x="72" y="154" class="s">V<tspan dy="3" font-size="9">s</tspan></text>
+  <text x="120" y="84" class="mid s">R<tspan dy="3" font-size="9">drv</tspan></text>
+  <text x="220" y="84" class="mid s">L</text>
+  <text x="316" y="134" class="s">C<tspan dy="3" font-size="9">A</tspan></text>
+  <text x="360" y="84" class="mid s">R<tspan dy="3" font-size="9">s</tspan></text>
+  <text x="420" y="134" class="end s">C<tspan dy="3" font-size="9">j</tspan></text>
+  <text x="464" y="118" class="mid s elec">+</text>
+  <text x="464" y="135" class="mid s elec">V<tspan dy="3" font-size="9">j</tspan></text>
+  <text x="464" y="154" class="mid s elec">−</text>
+  <!-- right -->
+  <text x="500" y="40" class="t">Ring, D5 defaults</text>
+  <text x="500" y="62" class="s">R<tspan dy="3" font-size="9">drv</tspan><tspan dy="-3"> 50 Ω · C</tspan><tspan dy="3" font-size="9">pad</tspan><tspan dy="-3"> 36 fF</tspan></text>
+  <text x="500" y="80" class="s">R<tspan dy="3" font-size="9">s</tspan><tspan dy="-3"> 16 Ω · C</tspan><tspan dy="3" font-size="9">j</tspan><tspan dy="-3"> 20 fF</tspan></text>
+  <text x="500" y="106" class="s m">joint</text><text x="704" y="106" class="end s m">−3 dB of V<tspan dy="3" font-size="9">j</tspan><tspan dy="-3">/V</tspan><tspan dy="3" font-size="9">s</tspan></text>
+  <line class="dim" x1="500" y1="113" x2="704" y2="113"/>
+  <text x="500" y="130" class="s">on-die (L = 0)</text><text x="704" y="130" class="end s">54 GHz</text>
+  <text x="500" y="148" class="s">micro-bump 20 pH, 10 fF</text><text x="704" y="148" class="end s">52 GHz</text>
+  <text x="500" y="166" class="s">C4 60 pH, 35 fF</text><text x="704" y="166" class="end s">44 GHz</text>
+  <text x="500" y="184" class="s">wire 1 nH, 30 fF</text><text x="704" y="184" class="end s">26 GHz</text>
+  <text x="704" y="202" class="end s m">wire: 6.8 dB of peaking</text>
+</svg>
+<div class="key-row"><span><i class="sw c-elec"></i><bdi>drive path, from V<sub>s</sub> to the junction voltage V<sub>j</sub></bdi></span></div>
+<figcaption><b>Drawn:</b> left, the transmit path as a circuit in three dashed boxes, EIC driver ($V_s$, $R_{\mathrm{drv}}$), joint ($L$) and PIC pad plus ring ($C_A$, $R_s$, $C_j$); right, a table of the −3 dB bandwidth for four joints with the D5 ring values ($R_{\mathrm{drv}} = 50\,\Omega$, $C_{\mathrm{pad}} = 36$ fF, $R_s = 16\,\Omega$, $C_j = 20$ fF). $C_A = C_{\mathrm{pad}} + C_{\mathrm{joint}}$ modulates nothing; only $V_j$ moves the resonance. Right: −3 dB bandwidth of $V_j/V_s$ from the equation below.</figcaption>
+</figure>
+
+<p>Writing the node equations of this circuit gives the ratio of junction voltage to drive voltage. The coefficient $a_1$ is the sum of the RC time constants, and $L$ appears only in $a_2$ and $a_3$, so with $L = 0$ the response falls back to second order. The second card is a shortcut for the same circuit: treat the joint as a series RLC and ask where it resonates and how strongly it is damped.</p>
+
+<div class="grid2">
+<div class="eq key" data-label="Transmit joint: drive to junction" data-src="Derived: nodal analysis of the circuit above; for L = 0 it reduces to the two-node result of chapter D5">
+$$ \frac{V_j}{V_s} = \frac{1}{1 + a_1 s + a_2 s^2 + a_3 s^3} $$
+$$ \begin{aligned} a_1 &= R_s C_j + R_{\mathrm{drv}}(C_A + C_j) \\ a_2 &= L(C_A + C_j) + R_{\mathrm{drv}} R_s C_A C_j \\ a_3 &= L\,R_s\,C_A C_j \end{aligned} $$
+<div class="where">$V_s$ driver open-circuit voltage · $V_j$ junction voltage · $s = j2\pi f$ · $R_{\mathrm{drv}}$ driver output resistance · $L$ joint inductance · $C_A$ pad + joint capacitance · $R_s$, $C_j$ ring slab resistance and junction</div>
+</div>
+<div class="eq" data-label="Joint resonance and its damping" data-src="Series RLC (standard); f_res as in (H4.18), chapter H4">
+$$ f_{\mathrm{res}} = \frac{1}{2\pi\sqrt{L\,C}}, \qquad Q = \frac{1}{R}\sqrt{\frac{L}{C}} $$
+<div class="where">$f_{\mathrm{res}}$ resonance · $Q$ quality factor · $C$ what the joint lands on ($C_A + C_j$) · $R$ loop resistance ($R_{\mathrm{drv}}$) · $Q \gt 0.7$: peaking, ringing</div>
+</div>
+</div>
+<p>Where (H5.5) comes from: the circuit of the figure has one node between the joint and the ring, at the top of $C_A$; call its voltage $V_A$. Divide it down to the junction, write Kirchhoff's current law at that node, and collect powers of $s$.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ V_j = \frac{V_A}{1 + s R_s C_j} \quad\Longleftrightarrow\quad V_A = (1 + s R_s C_j)\,V_j $$</div><div class="dw">$R_s$ and $C_j$ in series form a voltage divider from the node to ground</div></div>
+<div class="dl"><div class="dm">$$ \frac{V_s - V_A}{R_{\mathrm{drv}} + sL} = s C_A V_A + s C_j V_j $$</div><div class="dw">current law at the node: what flows through driver resistance and joint inductance leaves into $C_A$ and, through $R_s$, into $C_j$ (which carries $sC_jV_j$)</div></div>
+<div class="dl"><div class="dm">$$ V_s = V_j\Big[(1 + sR_sC_j) + (R_{\mathrm{drv}} + sL)\big(sC_A(1 + sR_sC_j) + sC_j\big)\Big] $$</div><div class="dw">multiply by $R_{\mathrm{drv}} + sL$, move $V_A$ to the right and insert it from the first row</div></div>
+<div class="dl"><div class="dm">$$ sC_A(1 + sR_sC_j) + sC_j = s(C_A + C_j) + s^2 R_s C_A C_j $$</div><div class="dw">the admittance of the node, expanded</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} \frac{V_s}{V_j} = 1 &+ s\big[R_sC_j + R_{\mathrm{drv}}(C_A + C_j)\big] \\ &+ s^2\big[L(C_A + C_j) + R_{\mathrm{drv}}R_sC_AC_j\big] + s^3\,L\,R_sC_AC_j \end{aligned} $$</div><div class="dw">expand the product with $R_{\mathrm{drv}} + sL$ and sort by powers of $s$: the brackets are $a_1$, $a_2$, $a_3$ of equation (H5.5)</div></div>
+<div class="dl"><div class="dm">$$ L = 0:\quad a_1 = R_sC_j + R_{\mathrm{drv}}(C_{\mathrm{pad}} + C_j), \quad a_2 = R_{\mathrm{drv}}R_sC_{\mathrm{pad}}C_j, \quad a_3 = 0 $$</div><div class="dw">without the joint, with $C_A = C_{\mathrm{pad}}$: these are the $\tau_1$ and $\tau_2^2$ of the two-node result (D5.12) of <a data-ch-link="D5"></a></div></div>
+</div>
+
+<p>A resonance well above the signal band does little harm. One inside the band with $Q \gt 0.7$ peaks the response and makes the edges ring. The example compares a bond wire with a micro-bump on the same ring.</p>
+
+<div class="ex" data-title="A 1 mm bond wire on a ring driver">
+<p>$L = 1\un{nH}$ onto $C = C_A + C_j = (C_{\mathrm{pad}} + C_{\mathrm{joint}}) + C_j = (36 + 30) + 20 = 86\un{fF}$ (D5 ring pad 36 fF and junction 20 fF; <b>assumed: the wire adds 30 fF of its own</b>), $R = R_{\mathrm{drv}} = 50\,\Omega$, into (H5.6):</p>
+$$ f_{\mathrm{res}} = \frac{1}{2\pi\sqrt{L\,C}} = \frac{1}{2\pi\sqrt{1\e{-9}\times 86\e{-15}}} = 17.2\un{GHz}, \qquad Q = \frac{1}{R}\sqrt{\frac{L}{C}} = \frac{1}{50}\sqrt{\frac{1\e{-9}}{86\e{-15}}} = 2.2 $$
+<p>Inside the 26.6 GHz Nyquist band of a 53 GBd lane, $Q \approx 2$: 6.8 dB of peaking in the full response (H5.5), ringing edges. A 20 pH micro-bump on $36 + 10 + 20 = 66$ fF resonates at $1/(2\pi\sqrt{20\e{-12} \times 66\e{-15}}) = 139$ GHz and costs 3 % of bandwidth (52 against 54 GHz).</p>
+</div>
+</section>
+
+<section class="sec" id="rx">
+<h2>The receive joint</h2>
+<p class="lead">On the receive side the joint, the pads and the ESD diodes add directly to $C_T$.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 270" role="img" aria-label="Receive front-end with parasitics: photocurrent source and photodiode capacitance, PIC pad capacitance, joint inductance, EIC pad capacitance, two ESD diodes to the supply and to ground, then the TIA with its feedback resistor drawn below. The supply rail carries a ripple source.">
+  <text x="20" y="22" class="t">Receive front-end, parasitics drawn</text>
+  <!-- supply rail -->
+  <path class="elec" d="M380 50 H600 M660 50 H690"/>
+  <use href="#s-vac" class="ctrl" x="630" y="50"/>
+  <text x="630" y="30" class="mid s">regulator side</text>
+  <text x="630" y="82" class="mid s ctrl">ripple v<tspan dy="3" font-size="9">dd</tspan></text>
+  <text x="430" y="42" class="mid s">V<tspan dy="3" font-size="9">DD</tspan></text>
+  <!-- PD -->
+  <use href="#s-isrc" class="opt" transform="translate(50,180) rotate(-90)"/>
+  <use href="#s-cap" transform="translate(100,180) rotate(90)"/>
+  <path d="M50 150 H210 M50 210 H100"/>
+  <use href="#s-gnd" x="75" y="210"/>
+  <text x="30" y="184" class="end s opt">i<tspan dy="3" font-size="9">p</tspan></text>
+  <text x="118" y="184" class="s">C<tspan dy="3" font-size="9">PD</tspan></text>
+  <!-- joint -->
+  <rect class="dash mute" x="150" y="112" width="186" height="118" rx="8"/>
+  <text x="243" y="248" class="mid s">joint: pads + bump</text>
+  <use href="#s-cap" transform="translate(170,180) rotate(90)"/><use href="#s-gnd" x="170" y="210"/>
+  <use href="#s-ind" x="240" y="150"/>
+  <text x="240" y="134" class="mid s">L</text>
+  <use href="#s-cap" transform="translate(310,180) rotate(90)"/><use href="#s-gnd" x="310" y="210"/>
+  <text x="188" y="184" class="s">C<tspan dy="3" font-size="9">pad</tspan></text>
+  <text x="290" y="184" class="end s">C<tspan dy="3" font-size="9">pad</tspan></text>
+  <!-- ESD -->
+  <path d="M270 150 H506"/>
+  <use href="#s-diode" class="ctrl" transform="translate(380,120) rotate(-90)"/>
+  <use href="#s-diode" class="ctrl" transform="translate(380,180) rotate(-90)"/>
+  <path d="M380 90 V50"/>
+  <use href="#s-gnd" x="380" y="210"/>
+  <text x="394" y="112" class="s ctrl">ESD diodes</text>
+  <text x="394" y="196" class="s ctrl">C<tspan dy="3" font-size="9">ESD</tspan></text>
+  <!-- transistor input capacitance, drawn dashed: it is inside the TIA -->
+  <use href="#s-cap" class="dim" transform="translate(440,180) rotate(90)"/><use href="#s-gnd" x="440" y="210"/>
+  <text x="456" y="184" class="s">C<tspan dy="3" font-size="9">in</tspan></text>
+  <!-- TIA -->
+  <use href="#s-amp" x="540" y="150"/>
+  <text x="534" y="154" class="mid s">−A</text>
+  <path d="M530 50 V133"/>
+  <path d="M490 150 V232 H510 M570 232 H590 V150 M574 150 H650" />
+  <use href="#s-res" x="540" y="232"/>
+  <text x="540" y="256" class="mid s">R<tspan dy="3" font-size="9">F</tspan></text>
+  <line x1="650" y1="150" x2="664" y2="150" marker-end="url(#arr)"/>
+  <text x="670" y="154" class="s">v<tspan dy="3" font-size="9">out</tspan></text>
+  <use href="#s-dot" x="100" y="150"/><use href="#s-dot" x="170" y="150"/><use href="#s-dot" x="310" y="150"/><use href="#s-dot" x="380" y="150"/><use href="#s-dot" x="440" y="150"/><use href="#s-dot" x="490" y="150"/><use href="#s-dot" x="590" y="150"/><use href="#s-dot" x="380" y="50"/><use href="#s-dot" x="530" y="50"/>
+</svg>
+<div class="key-row"><span><i class="sw c-opt"></i><bdi>photocurrent i<sub>p</sub></bdi></span><span><i class="sw c-elec"></i><bdi>supply rail V<sub>DD</sub></bdi></span><span><i class="sw c-ctrl"></i>parasitic paths: ESD diodes, supply ripple</span></div>
+<figcaption><b>Drawn:</b> the receive front end as a circuit, from the photodiode ($i_p$, $C_{\mathrm{PD}}$) through the joint ($L$, two $C_{\mathrm{pad}}$) and the ESD diodes ($C_{\mathrm{ESD}}$) to the TIA ($-A$, $R_F$), with supply ripple $v_{dd}$ entering from the regulator side. Everything from photodiode to gate is capacitance the TIA must charge and noise it pays for (<a data-ch-link="H2"></a>); $C_{\mathrm{in}}$ (dashed) sits inside the input transistor. On-die nodes need no ESD protection; exposed pads do.</figcaption>
+</figure>
+
+<p>At frequencies well below the joint resonance the inductance acts as a short, and all the capacitances of the figure sit in parallel. Their sum is the $C_T$ of the transimpedance limit and of the noise scaling in the background box.</p>
+
+<div class="eq" data-label="The input-capacitance bill" data-src="Members listed in Säckinger (2018) §3.4 and §6.4 (pads, ESD protection, detector, transistor)" data-cite="1">
+$$ C_T = C_{PD} + C_{\mathrm{joint}} + C_{\mathrm{ESD}} + C_{\mathrm{in}} $$
+<div class="where">$C_{PD}$ photodiode · $C_{\mathrm{joint}}$ pads and bump · $C_{\mathrm{ESD}}$ protection diodes · $C_{\mathrm{in}}$ input transistor</div>
+</div>
+<p>Two results follow. The first keeps the inductance and splits $C_T$ into the part before it, $C_1$, and the part after it, $C_2$; it is the receive-side counterpart of the transmit response, with the TIA represented by its input resistance $R_I$. The second ignores the inductance and gives what the extra capacitance costs in sensitivity at fixed bandwidth.</p>
+
+<div class="grid2">
+<div class="eq" data-label="Receive joint: photocurrent to TIA input" data-src="Derived: nodal analysis; the same network as Säckinger's series-inductor TIA, §7.7 (chapter H1)" data-cite="1">
+$$ \frac{v_I}{i_p R_I} = \frac{1}{1 + s R_I C_T + s^2 L C_1 + s^3 R_I L C_1 C_2} $$
+<div class="where">$v_I$ TIA input voltage · $i_p$ photocurrent · $R_I \approx R_F/(A+1)$ TIA input resistance ($R_F$ feedback resistor, $A$ amplifier gain) · $C_1 = C_{PD} + C_{\mathrm{joint}}$ before the inductance · $C_2 = C_{\mathrm{ESD}} + C_{\mathrm{in}}$ after it</div>
+</div>
+<div class="eq key" data-label="Sensitivity penalty of added capacitance" data-src="Derived from chapter H2: noise ∝ C_D with the input transistor re-sized to C̃_I = C_D (Säckinger Eqs. 6.57–6.58), ∝ C_T² for a fixed amplifier dominated by f² noise; thermal-noise-limited, so optical dB = ½ electrical dB" data-cite="1">
+$$ \Delta P_{\mathrm{sens}} = \begin{cases} 5\log_{10}(C_D'/C_D) & \text{re-sized} \\ 10\log_{10}(C_T'/C_T) & \text{fixed amplifier} \end{cases} $$
+<div class="where">$\Delta P_{\mathrm{sens}}$ optical penalty (dB) at fixed bandwidth · $C_D = C_T - C_{\mathrm{in}}$ everything but the input transistor · $'$ after adding capacitance</div>
+</div>
+</div>
+
+<p>The penalty depends on what the designer may still change. If the input transistor is re-sized to match the new $C_D$, the noise power rises in proportion to $C_D$; if the amplifier is fixed, it rises as $C_T^2$. The factors 5 and 10, in place of 10 and 20, convert electrical noise to optical power: the optical penalty in dB is half the electrical one.</p>
+<p>Where (H5.9) comes from: in the thermal-noise limit the sensitivity is proportional to the rms input noise current, (H3.3) of <a data-ch-link="H3"></a>; the noise scalings of <a data-ch-link="H2"></a> (Säckinger Eqs. (6.52), (6.57)–(6.58) <a class="cite" href="#src-1">[1]</a>) then give the two cases at fixed bandwidth.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ \bar P_{\mathrm{sens}} = \frac{\mathcal{Q}\,i_n^{\mathrm{rms}}}{\mathcal{R}} \;\propto\; \sqrt{\overline{i_{n,\mathrm{TIA}}^2}} $$</div><div class="dw">(H3.3): same BER (same $\mathcal{Q}$) and same photodiode ($\mathcal{R}$), so only the noise current changes</div></div>
+<div class="dl"><div class="dm">$$ \Delta P_{\mathrm{sens}} = 10\log_{10}\frac{\bar P_{\mathrm{sens}}'}{\bar P_{\mathrm{sens}}} = 5\log_{10}\frac{\overline{i_{n,\mathrm{TIA}}^2}{}'}{\overline{i_{n,\mathrm{TIA}}^2}} $$</div><div class="dw">optical power goes as the square root of the noise power: half the electrical dB</div></div>
+<div class="dl"><div class="dm">$$ \overline{i_{n,f^2}^2}\Big|_{\mathrm{opt}} \propto \frac{C_D}{f_T} \quad\Longrightarrow\quad \Delta P_{\mathrm{sens}} = 5\log_{10}\frac{C_D'}{C_D} $$</div><div class="dw">re-sized: the input transistor is matched again, $\tilde C_I = C_D'$, (H2.9); same technology, same $f_T$</div></div>
+<div class="dl"><div class="dm">$$ \overline{i_{n,f^2}^2} \propto \frac{(2\pi C_T)^2}{g_m}\,BW_{n2}^3 \;\propto\; C_T^2 $$</div><div class="dw">fixed amplifier: $g_m$ and the bandwidth stay, so in the $f^2$ term of (H2.6) only the capacitance moves; valid while that term dominates</div></div>
+<div class="dl"><div class="dm">$$ \Delta P_{\mathrm{sens}} = 5\log_{10}\frac{C_T'^2}{C_T^2} = 10\log_{10}\frac{C_T'}{C_T} $$</div><div class="dw">insert into the second row: equation (H5.9)</div></div>
+<div class="dl"><div class="dm">$$ \Delta P_{\mathrm{sens}} = 10\log_{10}\frac{C_T'}{C_T} = 10\log_{10}\frac{90\un{fF}}{60\un{fF}} = 1.76\un{dB} $$</div><div class="dw">30 fF added to a 60 fF fixed receiver (10 fF of bump and 20 fF of ESD), as in the worked example below</div></div>
+</div>
+
+<div class="demo" id="demo-joint"></div>
+<script>
+(function () {
+  var J = { mono: [0, 0, 'on-die (monolithic)'], hyb: [0.5e-12, 1e-15, 'hybrid bond'], ub: [20e-12, 10e-15, 'micro-bump / Cu pillar'], c4: [60e-12, 35e-15, 'C4 solder bump'], wb5: [0.5e-9, 30e-15, 'wirebond 0.5 mm'], wb1: [1e-9, 30e-15, 'wirebond 1 mm'] };
+  function mag(a1, a2, a3, f) { var w = 2 * Math.PI * f, re = 1 - a2 * w * w, im = a1 * w - a3 * w * w * w; return 1 / Math.sqrt(re * re + im * im); }
+  function sweep(c) {
+    var pts = [], pk = 0, fpk = 0, f3 = null;
+    for (var i = 0; i <= 600; i++) { var f = 0.25e9 * i + 1e8, m = mag(c[0], c[1], c[2], f), d = 20 * Math.log10(m); pts.push([f / 1e9, d]); if (d > pk) { pk = d; fpk = f; } if (f3 === null && m < Math.SQRT1_2) f3 = f; }
+    return { pts: pts, pk: pk, fpk: fpk, f3: f3 };
+  }
+  Course.demo('#demo-joint', {
+    title: 'Interconnect explorer — one joint, transmit bandwidth and receive noise',
+    plots: 2,
+    controls: [
+      { key: 'j', type: 'select', label: 'Joint', options: [['mono', 'On-die (monolithic)'], ['hyb', 'Hybrid bond'], ['ub', 'Micro-bump / Cu pillar'], ['c4', 'C4 solder bump'], ['wb5', 'Wirebond 0.5 mm'], ['wb1', 'Wirebond 1 mm'], ['cus', 'Custom: sliders']], value: 'wb5' },
+      { key: 'L', label: 'Custom L', min: 0.1, max: 2000, value: 100, log: true, fmt: function (v) { return v < 10 ? v.toFixed(1) : v.toFixed(0); }, unit: 'pH' },
+      { key: 'C', label: 'Custom C', min: 0, max: 80, step: 1, value: 20, unit: 'fF' },
+      { key: 'esd', label: 'ESD capacitance', min: 0, max: 100, step: 1, value: 20, unit: 'fF' },
+      { key: 'Rd', label: 'Driver output resistance', min: 10, max: 100, step: 1, value: 50, unit: 'Ω' },
+      { key: 'RI', label: 'TIA input resistance R_I', min: 20, max: 150, step: 1, value: 50, unit: 'Ω' },
+      { key: 'baud', type: 'select', label: 'Lane', options: [['53.125', '100G PAM4, 53.125 GBd'], ['106.25', '200G PAM4, 106.25 GBd']], value: '53.125' }
+    ],
+    render: function (v, ui) {
+      var p = v.j === 'cus' ? [v.L * 1e-12, v.C * 1e-15, 'custom'] : J[v.j], L = p[0], Cj0 = p[1];
+      var Cpad = 36e-15, Rs = 16, Cj = 20e-15, CA = Cpad + Cj0, Rd = v.Rd;
+      var tx = function (LL, CC) { var A = Cpad + CC; return [Rs * Cj + Rd * (A + Cj), LL * (A + Cj) + Rd * Rs * A * Cj, LL * Rs * A * Cj]; };
+      var CPD = 20e-15, Cin = 40e-15, esd = v.j === 'mono' ? 0 : v.esd * 1e-15, RI = v.RI;
+      var rx = function (LL, CC, E) { var CD = CPD + CC, CI = Cin + E; return [RI * (CD + CI), LL * CD, RI * LL * CD * CI]; };
+      var t0 = sweep(tx(0, 0)), t1 = sweep(tx(L, Cj0)), r0 = sweep(rx(0, 0, 0)), r1 = sweep(rx(L, Cj0, esd));
+      var fN = +v.baud / 2, Cload = CA + Cj, fres = L > 0 ? 1 / (2 * Math.PI * Math.sqrt(L * Cload)) : Infinity;
+      var jn = p[2] + (L > 0 ? ': ' + (L * 1e12 < 10 ? (L * 1e12).toFixed(1) : (L * 1e12).toFixed(0)) + ' pH, ' + (Cj0 * 1e15).toFixed(0) + ' fF' : '');
+      /* on each plot: the −3 dB point of the joint's curve, its peak when it rises above DC, and on the transmit plot the
+         series resonance of L with C_A + C_j */
+      function pts(r, col) { var m = []; if (r.f3 !== null) m.push({ pt: [r.f3 / 1e9, -3], color: col }); if (r.pk > 0.1) m.push({ pt: [r.fpk / 1e9, Math.min(r.pk, 9.5)], color: col }); return m; }
+      function labs(c, r, col) {
+        if (r.f3 !== null) Lbl(c, r.f3 / 1e9, -3, 'f_3dB = ' + (r.f3 / 1e9).toFixed(1) + ' GHz', { color: col,
+          at: [[8, 17, 'start'], [-8, 17, 'end'], [8, -8, 'start'], [-8, -8, 'end'], [8, 31, 'start'], [-8, 31, 'end'], [30, 50, 'start', true], [-30, 50, 'end', true], [40, 75, 'start', true]] });
+        else Lbl(c, 150, -3, 'no −3 dB point below 150 GHz', { color: col, at: [[-4, 17, 'end'], [-4, 31, 'end']] });
+        if (r.pk > 0.1) Lbl(c, r.fpk / 1e9, Math.min(r.pk, 9.5), 'peak +' + r.pk.toFixed(1) + ' dB', { color: col });
+      }
+      ui.plot(0, { title: 'Transmit: V_j / V_s at the ring junction', x: { label: 'Frequency (GHz)', min: 0, max: 150, short: 'f (GHz)' }, y: { label: 'Response (dB)', min: -15, max: 10 },
+        series: [{ name: 'on-die reference', pts: t0.pts, color: 2, dash: true }, { name: jn, pts: t1.pts, color: 1, width: 2.6 }],
+        marks: [{ h: -3, label: '−3 dB', left: true }, { v: fN, label: 'Nyquist ' + fN.toFixed(1) }].concat(fres <= 150e9 ? [{ v: fres / 1e9, color: 4 }] : [], pts(t1, 1)),
+        draw: function (c) {
+          if (fres <= 150e9) Lbl(c, fres / 1e9, -15, 'f_res = ' + (fres / 1e9).toFixed(0) + ' GHz', { color: 'var(--s4)', at: [[5, -6, 'start'], [-5, -6, 'end'], [5, -20, 'start'], [-5, -20, 'end']] });
+          labs(c, t1, 'var(--s1)');
+        } });
+      ui.plot(1, { title: 'Receive: TIA input node, normalised', x: { label: 'Frequency (GHz)', min: 0, max: 150, short: 'f (GHz)' }, y: { label: 'Response (dB)', min: -15, max: 10 },
+        series: [{ name: 'on-die, no ESD', pts: r0.pts, color: 2, dash: true }, { name: jn + (esd ? ' + ESD' : ''), pts: r1.pts, color: 3, width: 2.6 }],
+        marks: [{ h: -3, label: '−3 dB', left: true }, { v: fN, label: 'Nyquist ' + fN.toFixed(1) }].concat(pts(r1, 3)),
+        draw: function (c) { labs(c, r1, 'var(--s3)'); } });
+      var CT0 = CPD + Cin, CT = CT0 + Cj0 + esd;
+      var bad = fres < 1.5 * fN * 1e9 || t1.pk > 3 || r1.pk > 3;
+      ui.badge(bad ? 'Resonance near the band' : t1.pk > 1 || r1.pk > 1 ? 'Some peaking' : 'Joint is benign', bad ? 'bad' : t1.pk > 1 || r1.pk > 1 ? 'warn' : 'good');
+      ui.readout([['Receiver input capacitance C_T', (CT * 1e15).toFixed(0) + ' fF (on-die ' + (CT0 * 1e15).toFixed(0) + ' fF)'], ['Sensitivity penalty, re-sized · fixed amplifier', (5 * Math.log10((CT - Cin) / CPD) + 1e-9).toFixed(2) + ' dB · ' + (10 * Math.log10(CT / CT0) + 1e-9).toFixed(2) + ' dB']]);
+      ui.note('TX model: D5 ring defaults (C_pad 36 fF, R_s 16 Ω, C_j 20 fF) with the joint L in series and its C added to the pad. RX model: C_PD 20 fF + joint C before the inductor, C_in 40 fF + ESD after it, TIA as an input resistance R_I (Säckinger §7.7 network). On-die removes pads and ESD. Penalty: optical dB at fixed bandwidth (H2 scaling); re-sized ∝ C_D = C_T − C_in, fixed 40 fF amplifier ∝ C_T². A wirebond can widen the RX bandwidth — Säckinger\'s series-inductor trick — but only with peaking that a PAM4 eye will not forgive.');
+    }
+  });
+})();
+</script>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Joint</th><th class="num">L</th><th class="num">C</th><th class="num">TX −3 dB (ring)</th><th class="num">$C_T$ (no ESD)</th><th class="num">RX penalty, fixed amplifier</th></tr></thead>
+<tbody>
+<tr><td>On-die</td><td class="num">0</td><td class="num">0</td><td class="num">54 GHz</td><td class="num">60 fF</td><td class="num">0</td></tr>
+<tr><td>Hybrid bond</td><td class="num">≪ 1 pH</td><td class="num">&lt; 1 fF</td><td class="num">54 GHz</td><td class="num">61 fF</td><td class="num">0.07 dB</td></tr>
+<tr><td>Micro-bump / Cu pillar</td><td class="num">10–30 pH</td><td class="num">5–15 fF</td><td class="num">52 GHz</td><td class="num">70 fF</td><td class="num">0.67 dB</td></tr>
+<tr><td>C4 solder bump</td><td class="num">30–100 pH</td><td class="num">20–50 fF</td><td class="num">44 GHz</td><td class="num">95 fF</td><td class="num">2.0 dB</td></tr>
+<tr><td>Wirebond, 1 mm</td><td class="num">≈ 1 nH</td><td class="num">20–50 fF</td><td class="num">26 GHz, peaked</td><td class="num">90 fF</td><td class="num">1.76 dB + ringing</td></tr>
+</tbody></table></div>
+<p class="lead">L, C: typical orders of magnitude (wire ≈ 1 nH/mm, Bogatin's rule of thumb; packaging in K4, Course 4). Bandwidths, penalties: the demo at 20 pH / 10 fF, 60 pH / 35 fF, 1 nH / 30 fF.</p>
+
+<div class="ex" data-title="What the ESD diodes cost">
+<p>Micro-bumped: $C_{PD} = 20$, $C_{\mathrm{joint}} = 10$, $C_{\mathrm{ESD}} = 20$, $C_{\mathrm{in}} = 40\un{fF}$; on-die: no joint, no ESD. $C_T = C_{PD} + C_{\mathrm{joint}} + C_{\mathrm{ESD}} + C_{\mathrm{in}}$ (H5.7) and $\Delta P_{\mathrm{sens}}$ (H5.9), with $C_D = C_T - C_{\mathrm{in}}$:</p>
+$$ \begin{aligned} C_T' &= 20 + 10 + 20 + 40 = 90\un{fF}, &\qquad C_T &= 20 + 40 = 60\un{fF} \\ C_D' &= C_T' - C_{\mathrm{in}} = 90 - 40 = 50\un{fF}, &\qquad C_D &= 60 - 40 = 20\un{fF} \end{aligned} $$
+$$ \begin{aligned} \text{fixed amplifier:}\quad \Delta P_{\mathrm{sens}} &= 10\log_{10}\frac{C_T'}{C_T} = 10\log_{10}\frac{90}{60} = 10\log_{10}1.5 = 1.76\un{dB} \\ \text{re-sized:}\quad \Delta P_{\mathrm{sens}} &= 5\log_{10}\frac{C_D'}{C_D} = 5\log_{10}\frac{50}{20} = 5\log_{10}2.5 = 1.99\un{dB} \end{aligned} $$
+<p>Two thirds of the added capacitance is ESD, not the bump. The squared ratio, $10\log_{10}(90/60)^2 = 3.5$ dB, is the electrical noise power; the optical penalty is half.</p>
+</div>
+</section>
+
+<section class="sec" id="chains">
+<h2>Who equalises what</h2>
+<p class="lead">NRZ (two levels) tolerates limiting stages; PAM4 (four-level pulse-amplitude modulation) needs every stage linear (<a data-ch-link="H1"></a>). The module DSP decides where the equalisers sit.</p>
+
+<p>In the retimed module a DSP on each side recovers the clock and equalises its own segment, so driver and TIA supply only gain and gain control. Remove the receive DSP (LRO) and the TIA gains a CTLE; remove both (LPO) and the driver gains one too, while the host SerDes equalises the whole link.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 312" role="img" aria-label="Three module signal chains, from host transmitter to host receiver. Retimed: DSPs in the module on both sides. Linear receive optics: DSP on the transmit side only. Linear pluggable: no DSP, equalisation split between host SerDes, driver and TIA. Under each block, the equaliser it contains.">
+  <!-- row titles -->
+  <text x="10" y="26" class="t">Retimed module</text>
+  <text x="10" y="122" class="t">LRO: linear receive optics</text>
+  <text x="10" y="218" class="t">LPO: linear pluggable optics</text>
+  <!-- ROW template y0 = 36 -->
+  <g>
+  <rect class="box-elec" x="10" y="36" width="70" height="28" rx="4"/><text x="45" y="54" class="mid s">SerDes TX</text>
+  <rect class="box-ctrl" x="90" y="36" width="70" height="28" rx="4"/><text x="125" y="54" class="mid s">DSP</text>
+  <rect class="box-elec" x="170" y="36" width="70" height="28" rx="4"/><text x="205" y="54" class="mid s">driver</text>
+  <rect class="box-opt" x="250" y="36" width="70" height="28" rx="4"/><text x="285" y="54" class="mid s">modulator</text>
+  <rect class="box-opt" x="390" y="36" width="70" height="28" rx="4"/><text x="425" y="54" class="mid s">PD</text>
+  <rect class="box-elec" x="470" y="36" width="70" height="28" rx="4"/><text x="505" y="54" class="mid s">TIA</text>
+  <rect class="box-ctrl" x="550" y="36" width="70" height="28" rx="4"/><text x="585" y="54" class="mid s">DSP</text>
+  <rect class="box-elec" x="630" y="36" width="80" height="28" rx="4"/><text x="670" y="54" class="mid s">SerDes RX</text>
+  <path class="elec" d="M80 50 H90 M160 50 H170 M240 50 H250 M460 50 H470 M540 50 H550 M620 50 H630"/>
+  <line class="opt thick" x1="320" y1="50" x2="388" y2="50" marker-end="url(#arr-opt)"/><text x="354" y="41" class="mid s opt">fibre</text>
+  <text x="45" y="80" class="mid s m">FFE</text><text x="125" y="80" class="mid s ctrl">CDR, FFE</text><text x="205" y="80" class="mid s m">gain</text>
+  <text x="505" y="80" class="mid s m">AGC</text><text x="585" y="80" class="mid s ctrl">ADC, FFE,</text><text x="585" y="94" class="mid s ctrl">DFE, CDR</text><text x="670" y="80" class="mid s m">CTLE, DFE</text>
+  </g>
+  <!-- ROW LRO y0 = 132 -->
+  <rect class="box-elec" x="10" y="132" width="70" height="28" rx="4"/><text x="45" y="150" class="mid s">SerDes TX</text>
+  <rect class="box-ctrl" x="90" y="132" width="70" height="28" rx="4"/><text x="125" y="150" class="mid s">DSP</text>
+  <rect class="box-elec" x="170" y="132" width="70" height="28" rx="4"/><text x="205" y="150" class="mid s">driver</text>
+  <rect class="box-opt" x="250" y="132" width="70" height="28" rx="4"/><text x="285" y="150" class="mid s">modulator</text>
+  <rect class="box-opt" x="390" y="132" width="70" height="28" rx="4"/><text x="425" y="150" class="mid s">PD</text>
+  <rect class="box-elec" x="470" y="132" width="70" height="28" rx="4"/><text x="505" y="150" class="mid s">TIA</text>
+  <rect class="dash mute" x="550" y="132" width="70" height="28" rx="4"/><text x="585" y="150" class="mid s m">no DSP</text>
+  <rect class="box-elec" x="630" y="132" width="80" height="28" rx="4"/><text x="670" y="150" class="mid s">SerDes RX</text>
+  <path class="elec" d="M80 146 H90 M160 146 H170 M240 146 H250 M460 146 H470 M540 146 H550 M620 146 H630"/>
+  <line class="opt thick" x1="320" y1="146" x2="388" y2="146" marker-end="url(#arr-opt)"/><text x="354" y="137" class="mid s opt">fibre</text>
+  <text x="45" y="176" class="mid s m">FFE</text><text x="125" y="176" class="mid s ctrl">CDR, FFE</text><text x="205" y="176" class="mid s m">gain</text>
+  <text x="505" y="176" class="mid s elec">CTLE, AGC</text><text x="670" y="176" class="mid s ctrl">CTLE, FFE,</text><text x="670" y="190" class="mid s ctrl">DFE, CDR</text>
+  <!-- ROW LPO y0 = 228 -->
+  <rect class="box-elec" x="10" y="228" width="70" height="28" rx="4"/><text x="45" y="246" class="mid s">SerDes TX</text>
+  <rect class="dash mute" x="90" y="228" width="70" height="28" rx="4"/><text x="125" y="246" class="mid s m">no DSP</text>
+  <rect class="box-elec" x="170" y="228" width="70" height="28" rx="4"/><text x="205" y="246" class="mid s">driver</text>
+  <rect class="box-opt" x="250" y="228" width="70" height="28" rx="4"/><text x="285" y="246" class="mid s">modulator</text>
+  <rect class="box-opt" x="390" y="228" width="70" height="28" rx="4"/><text x="425" y="246" class="mid s">PD</text>
+  <rect class="box-elec" x="470" y="228" width="70" height="28" rx="4"/><text x="505" y="246" class="mid s">TIA</text>
+  <rect class="dash mute" x="550" y="228" width="70" height="28" rx="4"/><text x="585" y="246" class="mid s m">no DSP</text>
+  <rect class="box-elec" x="630" y="228" width="80" height="28" rx="4"/><text x="670" y="246" class="mid s">SerDes RX</text>
+  <path class="elec" d="M80 242 H90 M160 242 H170 M240 242 H250 M460 242 H470 M540 242 H550 M620 242 H630"/>
+  <line class="opt thick" x1="320" y1="242" x2="388" y2="242" marker-end="url(#arr-opt)"/><text x="354" y="233" class="mid s opt">fibre</text>
+  <text x="45" y="272" class="mid s ctrl">FFE, + NLC</text><text x="205" y="272" class="mid s elec">CTLE, gain</text>
+  <text x="505" y="272" class="mid s elec">CTLE, AGC</text><text x="670" y="272" class="mid s ctrl">CTLE, FFE,</text><text x="670" y="286" class="mid s ctrl">DFE, CDR</text>
+  <text x="360" y="304" class="mid s m">violet: digital equalisation · blue: analogue equalisation in the EIC · grey: routine function</text>
+</svg>
+<div class="key-row"><span><i class="sw c-elec"></i>analogue block / EIC equaliser</span><span><i class="sw c-ctrl"></i>DSP or SerDes, digital equaliser</span><span><i class="sw c-opt"></i>optical</span></div>
+<figcaption><b>Drawn:</b> three host-transmitter-to-host-receiver chains stacked, retimed module, LRO and LPO, each from SerDes TX through driver, modulator, fibre, photodiode (PD) and TIA to SerDes RX, with the equalisers each block holds written under it; violet: digital equalisation, blue: analogue equalisation in the EIC, grey: routine function. FFE / DFE feed-forward / decision-feedback equaliser · CTLE continuous-time linear equaliser · CDR clock and data recovery · AGC automatic gain control · NLC non-linear compensation (optional in LPO). LRO = OIF (Optical Internetworking Forum) RTLR, retimed transmit, linear receive (module classes in <a data-ch-link="L1"></a>, Course 4).</figcaption>
+</figure>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>LPO requirement (100G-DR-LPO, rev. 1.0)</th><th class="num">Value</th><th>Falls on</th></tr></thead>
+<tbody>
+<tr><td>Host channel loss, die to module connector at 26.56 GHz</td><td class="num">≤ 16 dB (3 dB more than CEI-112G-LINEAR)</td><td>Host SerDes, driver CTLE</td></tr>
+<tr><td>Transmit-path equaliser in the module</td><td class="num">CTLE, recommended DC gain $g_{DC}$ 0–6 dB</td><td>Driver</td></tr>
+<tr><td>Host output amplitude (VMA)</td><td class="num">175–350 mV</td><td>Driver gain</td></tr>
+<tr><td>Receive OMA, sensitivity to maximum</td><td class="num">−5.1 to +4.2 dBm</td><td>TIA noise, linearity, AGC</td></tr>
+<tr><td>Stressed sensitivity, aggressors at 4.2 dBm OMA</td><td class="num">−3.1 dBm</td><td>TIA crosstalk</td></tr>
+<tr><td>End-to-end raw bit error ratio (BER)</td><td class="num">≤ 2.0 × 10⁻⁴</td><td>Everything, at once</td></tr>
+</tbody></table></div>
+<p class="lead">LPO MSA 100G-DR-LPO rev. 1.0 (March 2025), §6.9, §7.1–7.3, Tables 3, 5, 14. MSA multi-source agreement · VMA vertical modulation amplitude · OMA optical modulation amplitude. <span class="asof">as of 2026</span></p>
+</section>
+
+<section class="sec" id="linear">
+<h2>What linear drive demands of driver and TIA</h2>
+<p class="lead">Without a DSP, every gain error, compression and peak reaches the host's decision: three specifications follow.</p>
+
+<p>The first two follow from the ranges the specification allows. The host amplitude may vary by a factor of two, so the driver needs variable gain to deliver a fixed modulator swing. The received OMA varies over a range in optical dB; because photocurrent is proportional to optical power, the TIA sees twice that range in electrical dB.</p>
+
+<div class="grid2">
+<div class="eq" data-label="Driver voltage gain" data-src="Definition; VMA range from LPO MSA Table 3">
+$$ G_{\mathrm{drv}} = 20\log_{10}\frac{V_{pp,\mathrm{out}}}{\mathrm{VMA}_{\mathrm{in}}} $$
+<div class="where">$G_{\mathrm{drv}}$ driver gain · $V_{pp,\mathrm{out}}$ differential modulator drive · $\mathrm{VMA}_{\mathrm{in}}$ 175–350 mV · 2 V out: 21.2 to 15.1 dB, so ≈ 6 dB of gain control</div>
+</div>
+<div class="eq" data-label="Linear dynamic range of the receiver" data-src="Derived: photocurrent ∝ OMA; electrical dB = 2 × optical dB">
+$$ \begin{gathered} DR_{\mathrm{el}} = 2\,\big(\mathrm{OMA}_{\max} - \mathrm{OMA}_{\min}\big)_{\mathrm{dBm}} \\[4pt] i_{pp,\max} = \mathcal{R}\,\mathrm{OMA}_{\max} \end{gathered} $$
+<div class="where">$DR_{\mathrm{el}}$ electrical dynamic range · $i_{pp,\max}$ largest photocurrent swing · $\mathcal{R}$ responsivity · LPO: $2 \times 9.3 = 18.6$ dB electrical</div>
+</div>
+</div>
+<p>The third is linearity. Suppose the TIA compresses only the highest PAM4 level, by a fraction $\delta$ of its distance from the centre. Measured against the new outer levels, the upper inner level no longer sits at the ideal ⅓, and $R_{LM}$ falls below 1.</p>
+
+<div class="eq key" data-label="Compression of the top level, as R_LM" data-src="Derived from the IEEE 802.3 Annex 120D definition (chapter G2) for a top level compressed by δ of its excursion from the centre, other levels unchanged">
+$$ ES_2 = \frac{\tfrac13 + \tfrac{\delta}{2}}{1 - \tfrac{\delta}{2}}, \qquad R_{LM} = 2 - 3\,ES_2 \;\ge\; 0.95 \quad\Longleftrightarrow\quad \delta \;\le\; \frac{0.05}{2.025} = 2.47\,\% $$
+<div class="where">$\delta$ compression of the highest PAM4 level (largest photocurrent) · $ES_2$ upper inner level, ideal ⅓ · $R_{LM}$ level-separation mismatch ratio</div>
+</div>
+<p>Where (H5.12) comes from: put the four ideal levels at $-1, -\tfrac13, +\tfrac13, +1$ about the centre, pull only the top one in by $\delta$, and evaluate the IEEE 802.3 definition (G2.11) of <a data-ch-link="G2"></a>.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ V_0 = -1, \quad V_1 = -\tfrac13, \quad V_2 = +\tfrac13, \quad V_3 = 1 - \delta $$</div><div class="dw">levels in units of the ideal excursion from the centre; only the largest photocurrent is compressed</div></div>
+<div class="dl"><div class="dm">$$ V_{\mathrm{mid}} = \frac{V_0 + V_3}{2} = -\frac{\delta}{2} $$</div><div class="dw">the mid-point of (G2.11) follows the outer levels and moves down</div></div>
+<div class="dl"><div class="dm">$$ ES_2 = \frac{V_2 - V_{\mathrm{mid}}}{V_3 - V_{\mathrm{mid}}} = \frac{\tfrac13 + \tfrac{\delta}{2}}{1 - \tfrac{\delta}{2}}, \qquad ES_1 = \frac{\tfrac13 - \tfrac{\delta}{2}}{1 - \tfrac{\delta}{2}} $$</div><div class="dw">both inner levels measured from the new mid-point against the new outer levels</div></div>
+<div class="dl"><div class="dm">$$ 2 - 3\,ES_2 = \frac{1 - 2.5\,\delta}{1 - \tfrac{\delta}{2}} \;\lt\; 3\,ES_1 = \frac{1 - 1.5\,\delta}{1 - \tfrac{\delta}{2}} $$</div><div class="dw">$ES_2 \gt \tfrac13$ and $ES_1 \lt \tfrac13$, so the minimum in (G2.11) is one of these two, and the first is smaller</div></div>
+<div class="dl"><div class="dm">$$ R_{LM} = 2 - 3\,ES_2 $$</div><div class="dw">the upper eye sets $R_{LM}$</div></div>
+<div class="dl"><div class="dm">$$ \frac{1 - 2.5\,\delta}{1 - \tfrac{\delta}{2}} \ge 0.95 \;\Longleftrightarrow\; 1 - 2.5\,\delta \ge 0.95 - 0.475\,\delta $$</div><div class="dw">the 802.3 limit $R_{LM} \ge 0.95$, multiplied by the positive denominator</div></div>
+<div class="dl"><div class="dm">$$ \delta \;\le\; \frac{0.05}{2.5 - 0.475} = \frac{0.05}{2.025} = 2.47\,\% $$</div><div class="dw">collect the $\delta$ terms: equation (H5.12)</div></div>
+</div>
+
+<figure class="fig narrow">
+<div id="plot-rlm"></div>
+<figcaption><b>Plotted:</b> level-mismatch ratio $R_{LM}$ against top-level compression δ (%), one curve; the horizontal line is the 0.95 limit of the 802.3 transmitter, the dots mark 2.47 % and 5 % (→ 0.897). $R_{LM}$ against top-level compression: the 0.95 limit allows 2.5 %, a TIA linearity specification.</figcaption>
+</figure>
+<script>
+(function () {
+  var d = Course.math.linspace(0, 10, 101);
+  Course.plot('#plot-rlm', {
+    w: 560, h: 290,
+    x: { label: 'Top-level compression δ (%)', min: 0, max: 10, short: 'δ (%)' }, y: { label: 'R_LM', min: 0.75, max: 1.01 },
+    series: [{ name: 'R_LM', pts: d.map(function (x) { var t = x / 100, e = (1 / 3 + t / 2) / (1 - t / 2); return [x, 2 - 3 * e]; }), color: 5 }],
+    marks: [{ h: 0.95, label: 'R_LM = 0.95 (802.3 transmitter limit)' }, { pt: [2.47, 0.95], label: '2.47 %', color: 5 }, { pt: [5, 0.897], label: '5 % → 0.897', color: 5 }]
+  });
+})();
+</script>
+
+<div class="ex" data-title="Linear range of an LPO receiver">
+<p>Maximum receive OMA $+4.2$ dBm $= 2.63$ mW; with $\mathcal{R} = 0.9$ A/W, into (H5.11):</p>
+$$ i_{pp,\max} = \mathcal{R}\,\mathrm{OMA}_{\max} = 0.9 \times 2.63\un{mW} = 2.37\un{mA}, \qquad i_{pp,\min} = \mathcal{R}\,\mathrm{OMA}_{\min} = 0.9 \times 0.309\un{mW} = 0.278\un{mA} $$
+<p>Within 2.5 % compression at 2.4 mA, quiet enough at 0.28 mA. The span between them, $DR_{\mathrm{el}} = 2\,(\mathrm{OMA}_{\max} - \mathrm{OMA}_{\min})_{\mathrm{dBm}}$ (H5.11) $= 2 \times (4.2 + 5.1) = 18.6$ dB, is covered by gain control.</p>
+</div>
+</section>
+
+<section class="sec" id="power">
+<h2>Module power: what removing the DSP buys</h2>
+<p class="lead">Published: ≈ 14 W retimed, ≈ 8.5 W linear per 800G module (sources collected in <a data-ch-link="L1"></a>, Course 4). The difference, about 5.5 W per module, is the DSP.</p>
+
+<p>To see where the difference goes, split the power of one lane into its blocks. The driver term is the one that can be estimated from circuit quantities: the supply voltage times the current needed to develop the swing across 25 Ω, the back-terminated 50 Ω load.</p>
+
+<div class="eq" data-label="Per-lane power and energy per bit" data-src="Definitions; driver term: back-terminated 50 Ω driver, I = Vpp/25 Ω always on (treated again in chapter L2)">
+$$ P_{\mathrm{lane}} = P_{\mathrm{DSP}} + P_{\mathrm{drv}} + P_{\mathrm{TIA}} + P_{\mathrm{rest}}, \qquad P_{\mathrm{drv}} \approx \frac{V_{\mathrm{supply}}\,V_{pp}}{25\,\Omega}, \qquad E_{\mathrm{bit}} = \frac{P_{\mathrm{lane}}}{R} $$
+<div class="where">lane = one transmitter + one receiver · $V_{\mathrm{supply}}$ driver supply · $V_{pp}$ modulator swing on each output (single-ended; it sits across $50\parallel50 = 25\,\Omega$) · $E_{\mathrm{bit}}$ energy per bit · $P_{\mathrm{rest}}$ laser, control, DC–DC losses, monitors · $R$ lane bit rate</div>
+</div>
+
+<div class="demo" id="demo-power"></div>
+<script>
+Course.demo('#demo-power', {
+  title: 'One 100G lane of an 800G module — retimed, LRO, LPO',
+  controls: [
+    { key: 'Vs', label: 'Driver supply', min: 1.5, max: 5, step: 0.1, value: 3.3, unit: 'V' },
+    { key: 'Vpp', label: 'Modulator swing', min: 0.5, max: 3, step: 0.1, value: 1.5, unit: 'V' },
+    { key: 'tia', label: 'TIA power per channel', min: 100, max: 400, step: 5, value: 200, unit: 'mW' },
+    { key: 'tx', label: 'TX share of the DSP (for LRO)', min: 20, max: 80, step: 5, value: 50, unit: '%' }
+  ],
+  render: function (v, ui) {
+    var dsp = 5.5 / 8, rest = 8.5 / 8 - 3.3 * 1.5 / 25 - 0.2;
+    var drv = v.Vs * v.Vpp / 25, tia = v.tia / 1000;
+    var arch = [['Retimed', dsp], ['LRO\n(estimate)', dsp * v.tx / 100], ['LPO', 0]];
+    var groups = arch.map(function (a) {
+      var y = 0, segs = [];
+      [[a[1], 5, 'DSP'], [drv, 2, 'driver'], [tia, 3, 'TIA'], [rest, 4, 'rest (residual)']].forEach(function (b) { if (b[0] > 0) { segs.push({ from: y, to: y + b[0], color: b[1], name: b[2] }); y += b[0]; } });
+      return { label: a[0], value: y.toFixed(2) + ' W', segs: segs };
+    });
+    var tot = function (d) { return d + drv + tia + rest; }, ymax = Math.max(2.5, Math.ceil(tot(dsp) * 1.35 / 0.5) * 0.5);
+    var bp = ui.bars({ y: { label: 'Power per lane (W)', min: 0, max: ymax }, barWidth: 60, mb: 46, groups: groups, legend: [{ name: 'DSP', color: 5 }, { name: 'driver', color: 2 }, { name: 'TIA', color: 3 }, { name: 'laser, control, DC–DC (not broken down)', color: 4 }] });
+    /* written on the chart (640 wide: three 186.7 px columns from x = 64, 60 px bars): above each bar the module total
+       (8 lanes) and its energy per bit, plus the published figure; beside the bars the DSP share and the driver + TIA */
+    function txt(x, y, str, o) { var t = Course.svg('text', { class: 'mark-text', x: x, y: y, 'text-anchor': o.a || 'middle' }, bp.svg); t.textContent = str; if (o.col) t.style.fill = o.col; if (o.b) t.style.fontWeight = 600; return t; }
+    var pub = ['published ≈ 14 W', '', 'published ≈ 8.5 W'];
+    arch.forEach(function (a, i) {
+      var cx = 64 + 560 / 3 * (i + 0.5), P = tot(a[1]), yt = bp.sy(P);
+      txt(cx, yt - 21, 'module ' + (8 * P).toFixed(1) + ' W · ' + (P / 0.1).toFixed(1) + ' pJ/bit', {});
+      if (pub[i]) txt(cx, yt - 35, pub[i], {});
+    });
+    txt(64 + 560 / 6 + 36, bp.sy(dsp / 2) + 4, 'DSP ' + (100 * dsp / tot(dsp)).toFixed(0) + ' % of the lane', { a: 'start', col: 'var(--s5)', b: true });
+    txt(64 + 560 * 5 / 6 - 36, bp.sy((drv + tia) / 2) - 3, 'driver + TIA', { a: 'end', b: true });
+    txt(64 + 560 * 5 / 6 - 36, bp.sy((drv + tia) / 2) + 11, ((drv + tia) * 1000).toFixed(0) + ' mW', { a: 'end', b: true });
+    ui.note('Published: retimed 800G ≈ 14 W (low end of 14–16 W measured on 48 modules), linear ≈ 8.5 W (sources: Meta measurements, collected in chapter L1); the DSP bar is their difference, 5.5 W per module. TIA 160–230 mW per channel: the 56 GBd linear TIAs of chapter H1. Driver: back-terminated 50 Ω, P = V_supply·Vpp/25 Ω (H5.13; also in chapter L2). The yellow block is the residual that makes the LPO bar equal 8.5 W at the default settings, held fixed; its split is not published. The TX/RX split of the DSP for LRO is an assumption.');
+  }
+});
+</script>
+
+<div class="trap"><p><b>The DSP's watts partly move.</b> The host SerDes equalises a longer channel; driver and TIA gain CTLE and gain control. Count the host. At 1.6T, the initial solutions needed more than 30 W; LRO promises below 20 W (IEEE EPS, June 2025).</p></div>
+</section>
+
+<section class="sec" id="coupling">
+<h2>Supply, crosstalk and heat across the joint</h2>
+<p class="lead">The driver swings volts; the TIA resolves microamps a few hundred micrometres away.</p>
+
+<p>Two electrical paths lead into the TIA without passing through the photodiode. Ripple on the supply reaches the output of a single-ended stage reduced by $1 + g_{m1}R_D$; dividing by $R_T$ refers it to the input, where it can be compared with the photocurrent. A capacitance $C_c$ between a driver node and the TIA input injects a current proportional to the rate of change of the driver voltage, so it grows with frequency.</p>
+
+<div class="grid2">
+<div class="eq" data-label="Supply ripple at the output of a single-ended TIA" data-src="Razavi (2012) Eq. (4.152), Fig. 4.32; input-referred form derived by dividing by R_T" data-cite="2">
+$$ \begin{gathered} \frac{v_{\mathrm{out}}}{v_{dd}} = \frac{1}{1 + g_{m1} R_D} \\[4pt] i_{\mathrm{eq}} = \frac{v_{dd}}{(1 + g_{m1}R_D)\,R_T} \end{gathered} $$
+<div class="where">$v_{dd}$ supply ripple · $g_{m1}$, $R_D$ input transistor and its load · $i_{\mathrm{eq}}$ equivalent input current</div>
+</div>
+<div class="eq" data-label="Capacitive crosstalk from the driver" data-src="Derived: i = C_c·dV/dt for a sinusoid at frequency f">
+$$ i_{x,pp} = 2\pi f\,C_c\,V_{pp} $$
+<div class="where">$i_{x,pp}$ injected crosstalk current · $C_c$ driver-to-TIA-input coupling · $V_{pp}$ driver swing · $f$ frequency (Nyquist: worst case)</div>
+</div>
+</div>
+
+<div class="grid2">
+<div class="ex" data-title="10 mV of supply ripple">
+<p>$v_{dd} = 10$ mV, <b>assumed $g_{m1}R_D = 4$ and $R_T = 300\,\Omega$</b>, into (H5.14):</p>
+$$ \begin{aligned} v_{\mathrm{out}} &= \frac{v_{dd}}{1 + g_{m1} R_D} = \frac{10\un{mV}}{5} = 2\un{mV} \\ i_{\mathrm{eq}} &= \frac{v_{dd}}{(1 + g_{m1}R_D)\,R_T} = \frac{2\un{mV}}{300\,\Omega} = 6.7\un{\mu A} \end{aligned} $$
+<p>That is 2.4 % of the 278 µA signal at LPO sensitivity (the LPO receiver example above, $6.7/278$), and twice the 3.3 µA rms input noise of a 39 GHz commercial TIA (the HMC6590 in chapter H1's table): hence differential TIAs and local regulators.</p>
+</div>
+<div class="ex" data-title="1 fF from a 1 V driver">
+<p>$C_c = 1$ fF, $V_{pp} = 1$ V, at the 26.56 GHz Nyquist frequency of a 53.125 GBd lane, into (H5.15):</p>
+$$ \begin{aligned} i_{x,pp} &= 2\pi f\,C_c\,V_{pp} \\ &= 2\pi \times 26.56\e{9} \times 1\e{-15} \times 1 = 167\un{\mu A} \end{aligned} $$
+<p>Signal at LPO sensitivity: $i_{pp,\min} = 278$ µA (the LPO receiver example above). For 1 %, $C_c = i_{x,pp}/(2\pi f\,V_{pp}) \lt 2.78\un{\mu A}/(2\pi \times 26.56\e{9} \times 1\un{V}) = 0.017\un{fF}$: differential lines, distance, shields.</p>
+</div>
+</div>
+
+<p>The third path is thermal: power dissipated in the EIC flows through the layers beneath it and raises the ring temperature by $R_{\mathrm{th}}\,\Delta P$, and the resonance moves by $\dd\lambda/\dd T$ times that rise.</p>
+
+<div class="eq" data-label="EIC heat at the ring" data-src="One-dimensional thermal resistance R = t/(kA) (standard; used again in chapter K4) · 70 pm/K ring sensitivity (typical range 65–85 pm/K, chapter B4)">
+$$ \Delta\lambda_{\mathrm{res}} = \frac{\dd\lambda}{\dd T}\,R_{\mathrm{th}}\,\Delta P, \qquad R_{\mathrm{th}} = \frac{t}{k A} $$
+<div class="where">$\dd\lambda/\dd T \approx 70$ pm/K ring sensitivity · $R_{\mathrm{th}}$ thermal resistance · $\Delta P$ EIC power change above the ring · $t$, $k$, $A$ thickness, conductivity, area of the path. Worst case, <b>assumed: 1 W over 1 mm² of oxide $t = 5\um$ thick ($k = 1.4$ W/(m K)), ring $Q = 5\,000$ at 1550 nm</b>:</div>
+$$ \begin{aligned} R_{\mathrm{th}} &= \frac{t}{k A} = \frac{5\um}{1.4\un{W/(m\,K)} \times 1\un{mm^2}} = 3.6\un{K/W} \\ \Delta\lambda_{\mathrm{res}} &= \frac{\dd\lambda}{\dd T}\,R_{\mathrm{th}}\,\Delta P = 70\un{pm/K} \times 3.6\un{K/W} \times 1\un{W} = 250\un{pm} \\ &\approx \frac{\lambda}{Q} = \frac{1550\un{nm}}{5\,000} = 310\un{pm}\ \text{(linewidth, } Q = 5\,000\text{)} \end{aligned} $$
+</div>
+
+<div class="trap"><p><b>Data-dependent heat is the hard part.</b> The heater loop removes a constant offset (<a data-ch-link="D6"></a>); heat that follows traffic moves the rings on the loop's own time scale. Class-A linear drivers draw nearly constant current; CMOS ring drivers draw $\tfrac14 CV^2$ per bit.</p></div>
+</section>
+
+<section class="sec" id="cosim">
+<h2>Co-simulation: one netlist, one time axis</h2>
+<p class="lead">Transistors as transistors, joints as S-parameters, photonics as Verilog-A compact models — in one simulation.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 250" role="img" aria-label="Co-simulation flow inside one circuit simulator. Top row: driver transistor netlist, joint S-parameters, ring Verilog-A model, waveguide and fibre model. Bottom row returning: germanium photodiode model, joint S-parameters, TIA transistor netlist, eye and BER post-processing. Model parameters come from device solvers and measurement.">
+  <rect class="dash mute" x="14" y="34" width="692" height="172" rx="10"/>
+  <text x="20" y="24" class="t">One circuit simulator, one time axis</text>
+  <!-- top row -->
+  <rect class="box-elec" x="30" y="50" width="130" height="42" rx="5"/><text x="95" y="68" class="mid">Driver</text><text x="95" y="84" class="mid s">transistor netlist</text>
+  <rect class="box-elec" x="200" y="50" width="130" height="42" rx="5"/><text x="265" y="68" class="mid">Joint</text><text x="265" y="84" class="mid s">S-parameters</text>
+  <rect class="box-opt" x="370" y="50" width="130" height="42" rx="5"/><text x="435" y="68" class="mid">Ring</text><text x="435" y="84" class="mid s">Verilog-A, CMT</text>
+  <rect class="box-opt" x="540" y="50" width="150" height="42" rx="5"/><text x="615" y="68" class="mid">Waveguide, fibre</text><text x="615" y="84" class="mid s">Verilog-A: delay, loss</text>
+  <line class="elec" x1="160" y1="71" x2="198" y2="71" marker-end="url(#arr-elec)"/>
+  <line class="elec" x1="330" y1="71" x2="368" y2="71" marker-end="url(#arr-elec)"/>
+  <line class="opt" x1="500" y1="71" x2="538" y2="71" marker-end="url(#arr-opt)"/>
+  <line class="opt" x1="615" y1="92" x2="615" y2="148" marker-end="url(#arr-opt)"/>
+  <text x="200" y="122" class="s m">optical field carried as two real node voltages, Re E and Im E</text>
+  <!-- bottom row -->
+  <rect class="box-opt" x="540" y="150" width="150" height="42" rx="5"/><text x="615" y="168" class="mid">Ge photodiode</text><text x="615" y="184" class="mid s">Verilog-A: R·|E|², C</text>
+  <rect class="box-elec" x="370" y="150" width="130" height="42" rx="5"/><text x="435" y="168" class="mid">Joint</text><text x="435" y="184" class="mid s">S-parameters</text>
+  <rect class="box-elec" x="200" y="150" width="130" height="42" rx="5"/><text x="265" y="168" class="mid">TIA</text><text x="265" y="184" class="mid s">transistor netlist</text>
+  <rect class="box-ctrl" x="30" y="150" width="130" height="42" rx="5"/><text x="95" y="168" class="mid">Eye, BER</text><text x="95" y="184" class="mid s">post-processing</text>
+  <line class="elec" x1="540" y1="171" x2="502" y2="171" marker-end="url(#arr-elec)"/>
+  <line class="elec" x1="370" y1="171" x2="332" y2="171" marker-end="url(#arr-elec)"/>
+  <line class="elec" x1="200" y1="171" x2="162" y2="171" marker-end="url(#arr-elec)"/>
+  <text x="360" y="232" class="mid s">parameters from mode solvers, TCAD and measurement: n<tspan dy="3" font-size="9">eff</tspan><tspan dy="-3">(V), C</tspan><tspan dy="3" font-size="9">j</tspan><tspan dy="-3">(V), Q, κ, responsivity, C</tspan><tspan dy="3" font-size="9">PD</tspan></text>
+</svg>
+<div class="key-row"><span><i class="sw c-elec"></i>electrical model or signal</span><span><i class="sw c-opt"></i>optical model or signal</span><span><i class="sw c-ctrl"></i>analysis</span></div>
+<figcaption><b>Drawn:</b> the co-simulation as one chain of blocks on one circuit-simulator time axis, driver → joint → ring → waveguide/fibre → Ge photodiode → joint → TIA → eye/BER, each block labelled with its model type, and below it where the parameters come from; colours follow the key (electrical, optical, analysis). The electronics-tool approach (Luxtera's Verilog-A in Cadence; Chrostowski &amp; Hochberg §2.6 <a class="cite" href="#src-3">[3]</a>). CMT coupled-mode theory (<a data-ch-link="D5"></a>).</figcaption>
+</figure>
+
+<p>A circuit simulator handles real voltages, so the complex mode amplitude $a$ is split into its real and imaginary parts, each carried on its own node. The drive enters through the detuning $\Delta(t)$, which follows the junction voltage $V_j$ computed in the same simulation.</p>
+
+<div class="eq key" data-label="Ring compact model as two real nodes" data-src="Coupled-mode equation of chapter D5 (Little et al. 1997) in a frame rotating at the laser frequency, split into real and imaginary parts" data-cite="10">
+$$ \frac{\dd x}{\dd t} = -\frac{\gamma}{2}x - \Delta(t)\,y + \sqrt{\gamma_c}\,s_x, \qquad \frac{\dd y}{\dd t} = \Delta(t)\,x - \frac{\gamma}{2}y + \sqrt{\gamma_c}\,s_y $$
+<div class="where">$a = x + jy$ mode amplitude · $s = s_x + js_y$ input field · $\gamma$, $\gamma_c$ total and coupling decay rates · $\Delta(t) = \omega_r(V_j(t)) - \omega_L$ detuning between ring resonance $\omega_r$ and laser $\omega_L$, set by the circuit's $V_j$ · $s_{\mathrm{out}} = s - \sqrt{\gamma_c}\,a$</div>
+</div>
+<p>Where (H5.17) comes from: start from the coupled-mode equation (D5.8) of <a data-ch-link="D5"></a> (Little et al. 1997), whose amplitudes oscillate at optical frequency; factor out the laser carrier so that only the slow envelope is left, and split that complex envelope into two real ones.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ \frac{\dd a_{\mathrm{D5}}}{\dd t} = \Big(j\,\omega_r(t) - \frac{\gamma}{2}\Big)\,a_{\mathrm{D5}} + \sqrt{\gamma_c}\;s_{\mathrm{in}} $$</div><div class="dw">(D5.8), written with $a_{\mathrm{D5}}$ for its mode amplitude, which rotates at about $\omega_L$</div></div>
+<div class="dl"><div class="dm">$$ a_{\mathrm{D5}} = a\,e^{j\omega_L t}, \qquad s_{\mathrm{in}} = s\,e^{j\omega_L t} $$</div><div class="dw">envelopes $a$ and $s$ in the frame rotating at the laser frequency; they change only as fast as the drive</div></div>
+<div class="dl"><div class="dm">$$ \Big(\frac{\dd a}{\dd t} + j\omega_L\,a\Big)e^{j\omega_L t} = \Big(j\,\omega_r - \frac{\gamma}{2}\Big)a\,e^{j\omega_L t} + \sqrt{\gamma_c}\;s\,e^{j\omega_L t} $$</div><div class="dw">product rule on the left; the carrier is common to every term</div></div>
+<div class="dl"><div class="dm">$$ \frac{\dd a}{\dd t} = \Big(j\,\Delta(t) - \frac{\gamma}{2}\Big)a + \sqrt{\gamma_c}\;s, \qquad \Delta = \omega_r - \omega_L $$</div><div class="dw">cancel the carrier: only the detuning from the laser is left, exact (no approximation)</div></div>
+<div class="dl"><div class="dm">$$ \Big(j\Delta - \frac{\gamma}{2}\Big)(x + jy) = \Big(-\frac{\gamma}{2}x - \Delta\,y\Big) + j\Big(\Delta\,x - \frac{\gamma}{2}y\Big) $$</div><div class="dw">$a = x + jy$; $j \cdot jy = -y$ carries the imaginary part into the real equation</div></div>
+<div class="dl"><div class="dm">$$ \frac{\dd x}{\dd t} = -\frac{\gamma}{2}x - \Delta(t)\,y + \sqrt{\gamma_c}\,s_x, \qquad \frac{\dd y}{\dd t} = \Delta(t)\,x - \frac{\gamma}{2}y + \sqrt{\gamma_c}\,s_y $$</div><div class="dw">real and imaginary parts with $s = s_x + js_y$: equation (H5.17)</div></div>
+<div class="dl"><div class="dm">$$ s_{\mathrm{out}} = s - \sqrt{\gamma_c}\,a $$</div><div class="dw">the output relation of (D5.8) is linear, so the same carrier cancels from it</div></div>
+</div>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Block</th><th>Model</th><th>What it must reproduce</th></tr></thead>
+<tbody>
+<tr><td>Joint, package</td><td>S-parameters from EM extraction</td><td>Resonance, coupling</td></tr>
+<tr><td>Modulator</td><td>Verilog-A: $C_j(V)$, $R_s$, $\Delta n_{\mathrm{eff}}(V)$, CMT</td><td>EO bandwidth, $R_{LM}$</td></tr>
+<tr><td>Photodiode</td><td>Verilog-A: $\mathcal{R}|E|^2$, $C_{PD}$, saturation</td><td>Bandwidth, compression</td></tr>
+<tr><td>Heater</td><td>RC thermal network</td><td>Loop speed, cross-heating</td></tr>
+</tbody></table></div>
+<p class="lead">First make it reproduce known answers: the $f^2$ input noise growing as $BW^3$ (<a data-ch-link="H2"></a>), $BW \approx A_0/(2\pi R_F C_T)$, the 2.5 % ↔ 0.95 point.</p>
+
+<div class="industry" data-title="the analogue edge of linear optics">
+<p><span class="co">MACOM</span><span class="co">Semtech</span><span class="co">MaxLinear</span><span class="co">Marvell</span><span class="co">Broadcom</span> MACOM showed a 200G-per-lane LPO driver and TIA (OFC 2024), Marvell a 200G-per-lane LPO TIA and driver chipset (both as reported by Ramachandra and Rezaie <a class="cite" href="#src-7">[7]</a>, 2025), Semtech 224G TIAs and MZM drivers for linear 800G–3.2T optics (March 2026). The DSPs are 3 nm FinFET (Marvell Ara, 2024; Broadcom Sian3, 2025).</p>
+<p><b>The shared challenge:</b> linear to a few per cent over 18 dB, quiet at 55 GHz, with a CTLE that suits any host SerDes — interoperable without a DSP to absorb differences. <span class="asof">as of 2026</span></p>
+</div>
+
+<div class="industry" data-title="putting the EIC on the PIC">
+<p><span class="co">TSMC</span><span class="co">NVIDIA</span><span class="co">GlobalFoundries</span><span class="co">IHP</span> TSMC's COUPE hybrid-bonds the EIC onto the PIC (SoIC-X); NVIDIA's Quantum-X and Spectrum-X Photonics switches use COUPE engines with 200G ring modulators. GlobalFoundries pairs photonics with "300 GHz-class" RF CMOS, offers Cu pads and micro-pillars for co-packaging, and SiGe "under one roof". IHP's SG25H7_EPIC is monolithic photonic BiCMOS.</p>
+<p><b>The shared challenge:</b> test both dies before an irreversible bond, keep EIC heat off the rings, and pick one electronics node for analogue edge and digital control. <span class="asof">as of 2026</span></p>
+</div>
+</section>
+
+<section class="sec check" id="check">
+<h2>Check yourself</h2>
+<details><summary>Why are linear TIAs and MZM drivers mostly SiGe while the DSP is FinFET CMOS?</summary><p>An HBT stage gains $A_0^{\mathrm{HBT}} = V_R/V_T \approx 10$–20 against $A_0^{\mathrm{FET}} = 2V_R/(V_{GS}-V_{TH}) \approx 3$ for a sub-1 V FET stage (H5.2) (Säckinger p. 218 <a class="cite" href="#src-1">[1]</a>): fewer stages and poles, less noise, and more voltage per device (SG13G2: 1.6 V, 2.5 V high-voltage). The DSP is gates: density and energy per operation favour the newest FinFET node.</p></details>
+<details><summary>A 1 nH bond wire lands on 56 fF. Where is the resonance, and does it suit a 53 GBd lane?</summary><p>Resonance, $f_{\mathrm{res}} = 1/(2\pi\sqrt{L\,C})$ (H5.6): $1/(2\pi\sqrt{1\e{-9} \times 56\e{-15}}) = 21.3$ GHz, below the 26.6 GHz Nyquist frequency: peaking and ringing in band. No. A micro-bump moves it above 100 GHz.</p></details>
+<details><summary>30 fF of ESD protection on a 60 fF receiver costs how much sensitivity?</summary><p>Fixed amplifier, $f^2$-dominated (∝ $C_T^2$): $\Delta P_{\mathrm{sens}} = 10\log_{10}(C_T'/C_T)$ (H5.9), $C_T$ 60 → 90 fF, $10\log_{10}1.5 = 1.76$ dB optical. Optimally sized front-end ($C_D = \tilde C_I = 30$ fF), transistor re-sized (noise ∝ $C_D$): $\Delta P_{\mathrm{sens}} = 5\log_{10}(C_D'/C_D)$ (H5.9), $C_D$ 30 → 60 fF, $5\log_{10}2 = 1.5$ dB.</p></details>
+<details><summary>$g_{m1}R_D = 4$, $R_T = 500\,\Omega$, single-ended. What supply ripple equals 2 µA at the input?</summary><p>From $i_{\mathrm{eq}} = v_{dd}/[(1 + g_{m1}R_D)\,R_T]$ (H5.14): $v_{dd} = i_{\mathrm{eq}}\,(1 + g_{m1}R_D)\,R_T = 2\e{-6} \times 5 \times 500 = 5$ mV.</p></details>
+<details><summary>Which top-level compression gives $R_{LM} = 0.90$?</summary><p>$R_{LM} = 2 - 3\,ES_2$ with $ES_2 = (\tfrac13 + \tfrac{\delta}{2})/(1 - \tfrac{\delta}{2})$ (H5.12); $R_{LM} = 0.90$ means $3\,ES_2 = 1.10$: $1 + 1.5\delta = 1.10(1 - \delta/2) \Rightarrow 2.05\,\delta = 0.10 \Rightarrow \delta = 4.9$ % (the plot: 0.897 at 5 %).</p></details>
+<details><summary>What coupling from a 1 V driver injects 10 % of the LPO sensitivity signal at 26.56 GHz?</summary><p>10 % of 278 µA = 27.8 µA pp. From $i_{x,pp} = 2\pi f\,C_c\,V_{pp}$ (H5.15): $C_c = i_{x,pp}/(2\pi f\,V_{pp}) = 27.8\e{-6}/(2\pi \times 26.56\e{9} \times 1) = 0.17$ fF.</p></details>
+<details><summary>Why does an LPO module need a CTLE in its driver when the host already has an FFE?</summary><p>Host channel (up to 16 dB at 26.56 GHz) and module form one unretimed channel; the LPO specification asks the module to co-equalise it with a CTLE matching CEI-112G-LINEAR-PAM4 (§6.9). A transmit FFE alone would spend swing and SNR on pre-distortion.</p></details>
+</section>
+
+<section class="sec sources" id="sources">
+<h2>Sources</h2>
+<ol class="srclist"><li id="src-1"><a data-book="saeckinger">E. Säckinger, <i>Analysis and Design of Transimpedance Amplifiers for Optical Receivers</i> (Wiley, 2018)</a>: §3.4 pp. 77–79; §6.2 Eq. (6.14), pp. 216–218; §6.4 p. 243, Eqs. (6.57)–(6.58); §7.7; Tables 9.1–9.2. Read in this edition.</li><li id="src-2"><a data-book="razavi">B. Razavi, <i>Design of Integrated Circuits for Optical Communications</i>, 2nd ed. (Wiley, 2012)</a>: §1.4; §4.4 Eq. (4.152), Fig. 4.32; §4.5 Figs. 4.37–4.38; §10.3.</li><li id="src-3"><a data-book="chrostowski">Chrostowski &amp; Hochberg, <i>Silicon Photonics Design</i></a>: §2.6 circuit modelling and co-simulation; §9.3 compact models.</li><li id="src-4">IHP: SG13G2 Process Specification rev. 1.2 (2023), §3.1 (IHP-Open-PDK); MPW &amp; Prototyping Service page (read Nov. 2026).</li><li id="src-5">GlobalFoundries silicon-photonics platform page and FAQ (read Nov. 2026).</li><li id="src-6">LPO MSA, 100G-DR-LPO Specification rev. 1.0 (March 2025); LPO MSA FAQ.</li><li id="src-7">S. Ramachandra, F. Rezaie, “Linear Pluggable Optics — An Overview,” IEEE EPS eNews (June 2025). Primary: MACOM release, 21 Mar 2024 (200G-per-lane LPO demo with its TIAs and drivers, OFC 2024); Marvell release, 10 Dec 2024 (200G-per-lane TIA and laser-driver chipset for 1.6T LPO).</li><li id="src-8">Carried over with their sources from chapters L1, L5, G2, K4: module powers, Marvell Ara, Broadcom Sian3, Semtech 224G (16 Mar 2026), TSMC COUPE and NVIDIA.</li><li id="src-9"><a data-note="sprint4">Study notes, sprint 4</a>: input-capacitance members, $R_{LM}$ ↔ 2.5 % compression, the behavioural testbench.</li>
+<li id="src-10">B. E. Little et al., “Microring resonator channel dropping filters,” <i>J. Lightwave Technology</i> 15(6), 998–1005 (1997).</li></ol>
+</section>
+
+</main>
+</body>
+</html>

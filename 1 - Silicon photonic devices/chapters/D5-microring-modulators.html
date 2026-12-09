@@ -1,0 +1,954 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>D5 · Microring modulators</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/chapters.js"></script>
+<script src="../assets/plot.js"></script>
+<script src="../assets/course.js"></script>
+</head>
+<body data-chapter="D5">
+<main>
+
+<div class="bg">
+  <dl>
+    <dt>Lorentzian resonance</dt><dd>Near one resonance a ring's transmission is a Lorentzian dip set by two decay rates, $\gamma_i = \omega_0/Q_i$ (loss) and $\gamma_c = \omega_0/Q_c$ (coupling). <a data-ch-link="B4"></a></dd>
+    <dt>Loaded Q</dt><dd>$Q_L = \lambda/\mathrm{FWHM} = \omega_0\tau_p$ (FWHM: full width at half maximum, $\tau_p$: photon lifetime), with $1/Q_L = 1/Q_i + 1/Q_c$. Full linewidth in hertz: $f_0/Q_L$. <a data-ch-link="B4"></a></dd>
+    <dt>pn phase shifter</dt><dd>Reverse bias widens the depletion region and removes carriers from the mode: $\neff$ rises, loss falls. Efficiency $\Vpi L$, capacitance $c_j$, series resistance $r_s$. <a data-ch-link="D2"></a></dd>
+    <dt>OMA and ER</dt><dd>Optical modulation amplitude $\mathrm{OMA} = P_1 - P_0$ (one level minus zero level); extinction ratio $\mathrm{ER} = P_1/P_0$. <a data-ch-link="B8" data-hash="#bg-oma"></a></dd>
+    <dt>PAM4</dt><dd>Four-level pulse-amplitude modulation: $R_b = f_{\mathrm{baud}}\log_2 4$, two bits per symbol on four equally spaced optical power levels. <a data-ch-link="C2" data-hash="#bg-symbols-bandwidth"></a></dd>
+  </dl>
+</div>
+
+<div class="bigpic">
+<figure class="fig" style="border:0;padding:0;margin:0">
+<svg class="sch" viewBox="0 -8 720 284" role="img" aria-label="Left: top view of a microring modulator. A bus waveguide passes below a ring. A pn junction, p-doped inside and n-doped outside, covers most of the ring; a heater covers the arc next to the bus; a weak drop tap at the top feeds a monitor photodiode. Right: the ring's Lorentzian transmission dip shifts in wavelength when the junction bias changes, so a laser parked on the flank of the dip sees two different transmissions.">
+  <!-- junction sectors -->
+  <path class="m-p" d="M154.4 192.4 A74 74 0 0 1 189.7 80.5 L195.2 95.5 A58 58 0 0 0 167.5 183.3 Z"/><path class="m-n" d="M131.4 208.5 A102 102 0 0 1 180.1 54.2 L185.6 69.2 A86 86 0 0 0 144.6 199.3 Z"/>
+  <path class="m-p" d="M240.3 80.5 A74 74 0 0 1 275.6 192.4 L262.5 183.3 A58 58 0 0 0 234.8 95.5 Z"/><path class="m-n" d="M249.9 54.2 A102 102 0 0 1 298.6 208.5 L285.4 199.3 A86 86 0 0 0 244.4 69.2 Z"/>
+  <!-- ring, bus, drop tap -->
+  <circle class="opt thick" cx="215" cy="150" r="80"/>
+  <line class="opt thick" x1="20" y1="240" x2="410" y2="240" marker-end="url(#arr-opt)"/>
+  <path class="opt" d="M168 26 C196 26 196 60 215 60 C234 60 234 26 262 26 H296"/>
+  <use href="#s-pd" class="opt" x="326" y="26"/>
+  <text x="326" y="50" class="mid s">monitor PD</text>
+  <!-- heater -->
+  <path class="heat thick" d="M252.9 204.1 A66 66 0 0 1 177.1 204.1"/>
+  <text x="215" y="197" class="mid s heat">heater</text>
+  <!-- centre text -->
+  <text x="215" y="132" class="mid s">pn junction on</text>
+  <text x="215" y="148" class="mid s">60–80 % of the</text>
+  <text x="215" y="164" class="mid s">circumference</text>
+  <!-- drive -->
+  <line class="elec" x1="24" y1="150" x2="108" y2="150" marker-end="url(#arr-elec)"/>
+  <text x="24" y="140" class="s elec">drive V(t)</text>
+  <!-- ports -->
+  <text x="20" y="262" class="opt t">CW laser, λ<tspan dy="4" font-size="10">L</tspan></text>
+  <text x="410" y="262" class="opt t end">modulated</text>
+  <!-- right: Lorentzian -->
+  <text x="450" y="24" class="t">The dip slides past the laser</text>
+  <line x1="450" y1="60" x2="450" y2="232"/><line x1="450" y1="232" x2="704" y2="232" marker-end="url(#arr)"/>
+  <text x="443" y="64" class="end s">1</text><text x="443" y="244" class="end s">0</text>
+  <text x="700" y="250" class="end s">wavelength</text>
+  <path d="M450.0 68.3 L452.1 68.5 L454.1 68.8 L456.1 69.0 L458.2 69.3 L460.2 69.6 L462.3 69.9 L464.4 70.2 L466.4 70.5 L468.4 70.9 L470.5 71.2 L472.6 71.6 L474.6 72.0 L476.6 72.4 L478.7 72.9 L480.8 73.3 L482.8 73.8 L484.9 74.3 L486.9 74.9 L488.9 75.4 L491.0 76.1 L493.1 76.7 L495.1 77.4 L497.1 78.1 L499.2 78.9 L501.2 79.7 L503.3 80.5 L505.4 81.4 L507.4 82.4 L509.4 83.5 L511.5 84.6 L513.5 85.7 L515.6 87.0 L517.6 88.4 L519.7 89.8 L521.8 91.4 L523.8 93.1 L525.9 94.9 L527.9 96.8 L530.0 98.9 L532.0 101.1 L534.0 103.6 L536.1 106.2 L538.1 109.0 L540.2 112.1 L542.2 115.4 L544.3 119.0 L546.4 122.9 L548.4 127.1 L550.5 131.7 L552.5 136.5 L554.5 141.8 L556.6 147.4 L558.6 153.5 L560.7 159.9 L562.8 166.6 L564.8 173.6 L566.9 180.9 L568.9 188.3 L571.0 195.8 L573.0 203.0 L575.0 210.0 L577.1 216.3 L579.1 221.9 L581.2 226.4 L583.2 229.7 L585.3 231.6 L587.4 232.0 L589.4 230.8 L591.5 228.2 L593.5 224.3 L595.5 219.2 L597.6 213.2 L599.6 206.6 L601.7 199.4 L603.8 192.1 L605.8 184.6 L607.9 177.3 L609.9 170.1 L612.0 163.2 L614.0 156.6 L616.0 150.4 L618.1 144.6 L620.1 139.1 L622.2 134.1 L624.2 129.3 L626.3 125.0 L628.4 120.9 L630.4 117.2 L632.5 113.7 L634.5 110.6 L636.5 107.6 L638.6 104.9 L640.6 102.3 L642.7 100.0 L644.8 97.8 L646.8 95.8 L648.9 93.9 L650.9 92.2 L653.0 90.6 L655.0 89.1 L657.0 87.7 L659.1 86.4 L661.1 85.1 L663.2 84.0 L665.2 82.9 L667.3 81.9 L669.4 81.0 L671.4 80.1 L673.5 79.3 L675.5 78.5 L677.5 77.7 L679.6 77.0 L681.6 76.4 L683.7 75.7 L685.8 75.2 L687.8 74.6 L689.9 74.1 L691.9 73.6 L694.0 73.1 L696.0 72.6"/>
+  <path class="dash" d="M450.0 72.6 L452.1 73.1 L454.1 73.6 L456.1 74.1 L458.2 74.6 L460.2 75.2 L462.3 75.7 L464.4 76.4 L466.4 77.0 L468.4 77.7 L470.5 78.5 L472.6 79.3 L474.6 80.1 L476.6 81.0 L478.7 81.9 L480.8 82.9 L482.8 84.0 L484.9 85.1 L486.9 86.4 L488.9 87.7 L491.0 89.1 L493.1 90.6 L495.1 92.2 L497.1 93.9 L499.2 95.8 L501.2 97.8 L503.3 100.0 L505.4 102.3 L507.4 104.9 L509.4 107.6 L511.5 110.6 L513.5 113.7 L515.6 117.2 L517.6 120.9 L519.7 125.0 L521.8 129.3 L523.8 134.1 L525.9 139.1 L527.9 144.6 L530.0 150.4 L532.0 156.6 L534.0 163.2 L536.1 170.1 L538.1 177.3 L540.2 184.6 L542.2 192.1 L544.3 199.4 L546.4 206.6 L548.4 213.2 L550.5 219.2 L552.5 224.3 L554.5 228.2 L556.6 230.8 L558.6 232.0 L560.7 231.6 L562.8 229.7 L564.8 226.4 L566.9 221.9 L568.9 216.3 L571.0 210.0 L573.0 203.0 L575.0 195.8 L577.1 188.3 L579.1 180.9 L581.2 173.6 L583.2 166.6 L585.3 159.9 L587.4 153.5 L589.4 147.4 L591.5 141.8 L593.5 136.5 L595.5 131.7 L597.6 127.1 L599.6 122.9 L601.7 119.0 L603.8 115.4 L605.8 112.1 L607.9 109.0 L609.9 106.2 L612.0 103.6 L614.0 101.1 L616.0 98.9 L618.1 96.8 L620.1 94.9 L622.2 93.1 L624.2 91.4 L626.3 89.8 L628.4 88.4 L630.4 87.0 L632.5 85.7 L634.5 84.6 L636.5 83.5 L638.6 82.4 L640.6 81.4 L642.7 80.5 L644.8 79.7 L646.8 78.9 L648.9 78.1 L650.9 77.4 L653.0 76.7 L655.0 76.1 L657.0 75.4 L659.1 74.9 L661.1 74.3 L663.2 73.8 L665.2 73.3 L667.3 72.9 L669.4 72.4 L671.4 72.0 L673.5 71.6 L675.5 71.2 L677.5 70.9 L679.6 70.5 L681.6 70.2 L683.7 69.9 L685.8 69.6 L687.8 69.3 L689.9 69.0 L691.9 68.8 L694.0 68.5 L696.0 68.3"/>
+  <line class="opt" x1="550" y1="46" x2="550" y2="232"/>
+  <text x="550" y="42" class="mid s opt">laser</text>
+  <line class="dim" x1="450" y1="130.6" x2="550" y2="130.6"/><line class="dim" x1="450" y1="218.0" x2="550" y2="218.0"/>
+  <circle cx="550" cy="130.6" r="4.5" class="f-opt nostroke"/><circle cx="550" cy="218.0" r="4.5" class="f-opt nostroke"/>
+  <text x="443" y="134.6" class="end s">P<tspan dy="3" font-size="9">1</tspan></text>
+  <text x="443" y="222.0" class="end s">P<tspan dy="3" font-size="9">0</tspan></text>
+  <line class="ctrl" x1="468" y1="139.6" x2="468" y2="209.0" marker-end="url(#arr-ctrl)" marker-start="url(#arr-ctrl)"/>
+  <text x="476" y="178.3" class="s ctrl">OMA</text>
+  <text x="656" y="170" class="mid s">solid: bias on</text>
+  <text x="656" y="186" class="mid s">dashed: bias off</text>
+  <text x="656" y="202" class="mid s">10–40 pm/V</text>
+</svg>
+<div class="key-row"><span><i class="sw m-p"></i>P (inside the ring)</span><span><i class="sw m-n"></i>N (outside)</span><span><i class="sw c-opt"></i>light: bus, ring, drop tap and laser line</span><span><i class="sw c-heat"></i>heater</span><span><i class="sw c-elec"></i>drive</span><span><i class="sw c-ctrl"></i>OMA</span><span><i class="sw line" style="border-top-color:var(--ink)"></i>transmission, bias on</span><span><i class="sw line" style="border-top:2px dashed var(--ink)"></i>transmission, bias off</span></div>
+<figcaption><b>Drawn:</b> left, top view of the ring on its bus waveguide (red: light), with the pn junction (p inside, n outside) around most of the ring, the heater (orange) on the arc next to the bus, the drive $V(t)$ (blue) and a drop tap to a monitor photodiode; right, bus transmission against wavelength, solid with bias on and dashed with bias off, where the laser line (red) reads the powers $P_1$ and $P_0$ whose difference is the OMA. A microring modulator is a <a data-ch-link="B4"></a> ring with a <a data-ch-link="D2"></a> junction in it. Voltage moves the resonance by picometres; the steep flank of the dip turns picometres into optical power.</figcaption>
+</figure>
+<ul class="take">
+  <li><b>Resonance buys efficiency</b>Light passes the junction $\sim\mathcal{F}/\pi$ times ($\mathcal{F}$: finesse), so 60 µm of junction does the work of millimetres: femtofarads, not picofarads.</li>
+  <li><b>Park on the flank</b>OMA is zero at the bottom of the dip and largest about 0.6 half-linewidths to the side.</li>
+  <li><b>Q is the trade</b>Slope $\propto Q_L$, bandwidth $\propto 1/Q_L$; one linewidth is only about 2 K wide, so every ring ships with a heater and a lock.</li>
+</ul>
+</div>
+
+<section class="sec" id="device">
+<h2>The device</h2>
+<p class="lead">A rib-waveguide ring of typically 4–12 µm radius with a pn junction along most of its circumference. The rest holds the bus coupler, a heater, and a weak tap to the monitor photodiode of the wavelength lock (<a data-ch-link="D6"></a>).</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 262" role="img" aria-label="Cross-section through the doped arc of a ring modulator. A silicon rib on a thin slab sits in oxide. The left half of the rib and slab is p-doped and ends in a heavily doped P++ contact with a metal via; the right half is n-doped and ends in an N++ contact. The depletion region is at the centre of the rib where the optical mode is. A metal heater lies in the oxide above the waveguide.">
+  <rect class="m-sub" x="40" y="222" width="640" height="30"/>
+  <rect class="m-ox" x="40" y="34" width="640" height="188"/>
+  <rect class="m-pp" x="90" y="168" width="90" height="18"/>
+  <rect class="m-p" x="180" y="168" width="124" height="18"/>
+  <rect class="m-p" x="304" y="136" width="56" height="50"/>
+  <rect class="m-n" x="360" y="136" width="56" height="50"/>
+  <rect class="m-n" x="416" y="168" width="124" height="18"/>
+  <rect class="m-nn" x="540" y="168" width="90" height="18"/>
+  <ellipse class="glow" cx="360" cy="160" rx="64" ry="27"/>
+  <line class="dash" x1="352" y1="130" x2="352" y2="192"/><line class="dash" x1="368" y1="130" x2="368" y2="192"/>
+  <!-- vias and pads -->
+  <rect class="m-metal" x="120" y="84" width="30" height="84"/><rect class="m-metal" x="96" y="62" width="78" height="22"/>
+  <rect class="m-metal" x="570" y="84" width="30" height="84"/><rect class="m-metal" x="546" y="62" width="78" height="22"/>
+  <text x="135" y="54" class="mid elec">anode</text><text x="585" y="54" class="mid elec">cathode</text>
+  <!-- heater -->
+  <rect class="m-metal" x="318" y="62" width="84" height="10"/>
+  <text x="360" y="54" class="mid s heat">heater</text>
+  <line class="heat" x1="360" y1="76" x2="360" y2="122" marker-end="url(#arr-heat)"/>
+  <!-- labels -->
+  <text x="135" y="206" class="mid s">P++</text><text x="255" y="206" class="mid s">P slab</text>
+  <text x="360" y="212" class="mid s">depletion width W(V)</text>
+  <text x="465" y="206" class="mid s">N slab</text><text x="585" y="206" class="mid s">N++</text>
+  <text x="234" y="118" class="mid s">rib, about 500 × 220 nm</text>
+  <line class="dim" x1="280" y1="123" x2="306" y2="137" marker-end="url(#arr-mute)"/>
+  <text x="496" y="124" class="mid s">optical mode</text>
+  <line class="dim" x1="462" y1="128" x2="424" y2="148" marker-end="url(#arr-mute)"/>
+  <text x="56" y="242" class="s">Si handle</text>
+</svg>
+<div class="key-row"><span><i class="sw c-opt" style="opacity:.45"></i>optical mode</span><span><i class="sw c-elec"></i>electrical contacts</span><span><i class="sw c-heat"></i>heater and its heat</span><span><i class="sw m-p"></i>P</span><span><i class="sw m-pp"></i>P++</span><span><i class="sw m-n"></i>N</span><span><i class="sw m-nn"></i>N++</span><span><i class="sw m-ox"></i>SiO₂</span><span><i class="sw m-metal"></i>metal</span><span><i class="sw m-sub"></i>Si handle</span></div>
+<figcaption><b>Drawn:</b> cross-section of the doped arc: a silicon rib (about 500 × 220 nm) on a thin slab in oxide, P slab and P++ contact on the left, N slab and N++ contact on the right, the depletion width $W(V)$ at the centre where the optical mode sits, and the heater in the oxide above. The doped arc in cross-section: the phase shifter of <a data-ch-link="D2"></a>, bent into a circle. The heater really sits over the arc without contacts.</figcaption>
+</figure>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Design knob</th><th>Sets</th><th>Pays with</th></tr></thead>
+<tbody>
+<tr><td>Radius $R$</td><td>free spectral range FSR $= \lambda^2/(\ng 2\pi R)$, capacitance, footprint</td><td>bend loss below about 4 µm (rib on a 90 nm slab, Chrostowski &amp; Hochberg §3.3 <a class="cite" href="#src-1">[1]</a>)</td></tr>
+<tr><td>Doping and junction shape</td><td>efficiency (pm/V), $c_j$, intrinsic $Q_i$</td><td>loss; series resistance</td></tr>
+<tr><td>Bus gap</td><td>$Q_c$, hence $Q_L$ and the coupling regime</td><td>nanometre-level gap tolerance</td></tr>
+<tr><td>Fill factor $\Gamma_{\mathrm{fill}}$</td><td>fraction of the ring that modulates</td><td>room left for coupler, heater and taps</td></tr>
+</tbody></table></div>
+</section>
+
+<section class="sec" id="chain">
+<h2>From volts to picometres</h2>
+<p class="lead">Four conversions in series. The first three are the phase shifter of <a data-ch-link="D2"></a>; the fourth is the resonance-shift rule of <a data-ch-link="B4"></a>.</p>
+
+
+<p>The first three conversions multiply into one number: how far the resonance moves per volt. Take the resonance-shift rule $\Delta\lambda/\lambda = \Delta\neff/\ng$, count only the fraction $\Gamma_{\mathrm{fill}}$ of the ring that carries a junction, and write $\dd\neff/\dd V$ through $\Vpi L$.</p>
+
+<div class="eq key" data-label="Tuning efficiency" data-src="Derived from the resonance shift Δλ/λ = Δn_eff/n_g (Chrostowski &amp; Hochberg §4.4; Huang et al. 2026, Eq. 13) and the definition of VπL; fill factor: Chrostowski &amp; Hochberg §6.3.3" data-cite="1,2">
+$$ \eta \equiv \frac{\dd\lambda_{\mathrm{res}}}{\dd V} = \Gamma_{\mathrm{fill}}\,\frac{\lambda}{\ng}\,\frac{\dd\neff}{\dd V} = \Gamma_{\mathrm{fill}}\,\frac{\lambda^2}{2\,\ng\,\Vpi L} $$
+<div class="where">$\eta$ tuning efficiency (pm/V) · $\lambda_{\mathrm{res}}$ resonance wavelength · $\Gamma_{\mathrm{fill}}$ fraction of the circumference with a junction · $\dd\neff/\dd V$ of the phase shifter · $\Vpi L$ its voltage–length product ($\dd\neff/\dd V = \lambda/2\Vpi L$) · $\ng$ group index</div>
+</div>
+<p>Where (D5.1) comes from: the resonance is the wavelength at which the round-trip phase is a whole number of $2\pi$ (<a data-ch-link="B4"></a>, (B4.17)). Hold that number fixed while the junction changes $\neff$ on part of the ring, and let $\lambda$ move to compensate; the wavelength dependence of $\neff$ turns $\neff$ into $\ng$, as in Chrostowski &amp; Hochberg Eq. (4.52) <a class="cite" href="#src-1">[1]</a>.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ m\,\lambda_{\mathrm{res}} = \neff(\lambda_{\mathrm{res}})\,L $$</div><div class="dw">resonance: round-trip phase $\varphi = 2\pi\neff L/\lambda = 2\pi m$ (B4.17), $L = 2\pi R$ the circumference, $m$ an integer</div></div>
+<div class="dl"><div class="dm">$$ m\,\dd\lambda_{\mathrm{res}} = L\left(\delta\neff + \frac{\dd\neff}{\dd\lambda}\,\dd\lambda_{\mathrm{res}}\right) $$</div><div class="dw">differentiate at fixed $m$: $\neff$ changes by the junction's $\delta\neff$ and because $\lambda_{\mathrm{res}}$ itself moves</div></div>
+<div class="dl"><div class="dm">$$ \frac{\neff L}{\lambda}\,\dd\lambda_{\mathrm{res}} - L\,\frac{\dd\neff}{\dd\lambda}\,\dd\lambda_{\mathrm{res}} = L\,\delta\neff \;\Rightarrow\; \frac{\dd\lambda_{\mathrm{res}}}{\lambda} = \frac{\delta\neff}{\ng} $$</div><div class="dw">replace $m = \neff L/\lambda$ and collect; $\ng = \neff - \lambda\,\dd\neff/\dd\lambda$ as in (B4.8)</div></div>
+<div class="dl"><div class="dm">$$ \delta\neff \;\to\; \Gamma_{\mathrm{fill}}\,\delta\neff $$</div><div class="dw">only the length $\Gamma_{\mathrm{fill}} L$ carries a junction; the round-trip phase sees the index change averaged over $L$</div></div>
+<div class="dl"><div class="dm">$$ \eta = \frac{\dd\lambda_{\mathrm{res}}}{\dd V} = \Gamma_{\mathrm{fill}}\,\frac{\lambda}{\ng}\,\frac{\dd\neff}{\dd V} $$</div><div class="dw">divide the shift by the voltage step that causes it</div></div>
+<div class="dl"><div class="dm">$$ \frac{\dd\neff}{\dd V} = \frac{\lambda}{2\,\Vpi L} $$</div><div class="dw">the small-signal $\Vpi L$ at the bias point, (D2.4) in <a data-ch-link="D2"></a></div></div>
+<div class="dl"><div class="dm">$$ \eta = \Gamma_{\mathrm{fill}}\,\frac{\lambda^2}{2\,\ng\,\Vpi L} $$</div><div class="dw">substitute: equation (D5.1)</div></div>
+</div>
+<p>What matters for the fourth conversion is the shift compared with the width of the dip. Divide the peak-to-peak shift $\eta V_{pp}$ by the linewidth $\lambda/Q_L$.</p>
+
+<div class="eq" data-label="Swing measured in linewidths" data-src="Huang et al. 2026, Eq. (19)" data-cite="2">
+$$ \frac{\Delta\lambda_{pp}}{\mathrm{FWHM}} = \frac{\eta\,V_{pp}\,Q_L}{\lambda} $$
+<div class="where">$\Delta\lambda_{pp} = \eta V_{pp}$ peak-to-peak resonance shift · $V_{pp}$ voltage swing on the junction · $\mathrm{FWHM} = \lambda/Q_L$ linewidth</div>
+</div>
+<figure class="fig narrow">
+<div id="plot-swing"></div>
+<figcaption><b>Plotted:</b> swing in linewidths $\eta V_{pp} Q_L/\lambda$ (D5.2) against loaded $Q_L$, both log, for $V_{pp} = 2$ V at 1550 nm, with $\eta$ from (D5.1) for the design junction ($\Vpi L = 2.65$ V·cm, $\ng = 4.2$): 10.8 pm/V in a fully filled ring and 8.6 pm/V at $\Gamma_{\mathrm{fill}} = 0.8$. The design point, $Q_L = 10^4$, gives 0.14 of a linewidth; a full linewidth would need $Q_L \approx 7.2\times10^{4}$ (9.0 × 10⁴ at $\Gamma_{\mathrm{fill}} = 0.8$).</figcaption>
+</figure>
+<script>
+(function () {
+  var lam = 1.55e6 /* pm */, Vpp = 2, eta = Math.pow(1.55e-6, 2) / (2 * 4.2 * 2.65e-2) * 1e12, Qs = Course.math.logspace(1e3, 2e5, 80);
+  var line = function (e) { return Qs.map(function (Q) { return [Q, e * Vpp * Q / lam]; }); };
+  Course.plot('#plot-swing', {
+    w: 560, h: 330,
+    x: { label: 'Loaded Q_L', log: true, min: 1e3, max: 2e5, short: 'Q_L' }, y: { label: 'Peak-to-peak shift ÷ linewidth', log: true, min: 0.01, max: 3 },
+    series: [{ name: 'Γ_fill = 1: η = 10.8 pm/V', pts: line(eta), color: 1, width: 2.4 }, { name: 'Γ_fill = 0.8: η = 8.6 pm/V', pts: line(0.8 * eta), color: 2, dash: true }],
+    marks: [{ h: 1, label: 'shift = one linewidth', left: true },
+            { pt: [1e4, eta * Vpp * 1e4 / lam], label: 'design point: 0.14 at Q_L = 10^4', color: 1, anchor: 'start', dx: 10, dy: 26 },
+            { pt: [lam / (eta * Vpp), 1], label: '7.2 × 10^4', color: 1, anchor: 'end', dx: -8, dy: -10 },
+            { pt: [lam / (0.8 * eta * Vpp), 1], label: '9.0 × 10^4', color: 2, anchor: 'start', dx: 4, dy: 28 }]
+  });
+})();
+</script>
+
+
+<div class="ex" data-title="The design point">
+<p>The conservative design junction of <a data-ch-link="D2"></a>, $\Vpi L = 2.65\un{V{\cdot}cm}$ at 2 V bias, in a fully filled ring ($\Gamma_{\mathrm{fill}} = 1$) with $\lambda = 1550\un{nm}$, $\ng = 4.2$ and $Q_L = 10^4$ (linewidth $\lambda/Q_L = 155\un{pm}$), driven with $V_{pp} = 2\un{V}$:</p>
+$$ \begin{gathered} \eta = \Gamma_{\mathrm{fill}}\,\frac{\lambda^2}{2\,\ng\,\Vpi L} \;\text{(D5.1)} = \frac{(1.55\e{-6})^2}{2 \times 4.2 \times 2.65\e{-2}} = 10.8\un{pm/V} \\[4pt] \frac{\Delta\lambda_{pp}}{\mathrm{FWHM}} = \frac{\eta\,V_{pp}\,Q_L}{\lambda} \;\text{(D5.2)} = \frac{10.8\un{pm/V} \times 2\un{V}}{155\un{pm}} = 0.14 \quad (Q_L = 10^4) \end{gathered} $$
+<p>Two volts move the resonance by one seventh of a linewidth. For a ring of radius $R = 10\um$ the free spectral range is $\mathrm{FSR} = \lambda^2/(\ng\,2\pi R) = (1.55\um)^2/(4.2 \times 2\pi \times 10\um) = 9.1\un{nm}$, so the finesse is $\mathcal{F} = \mathrm{FSR}/\mathrm{FWHM} = 9.1\un{nm}/155\un{pm} \approx 59$. With $\Gamma_{\mathrm{fill}} = 0.8$ the efficiency, proportional to $\Gamma_{\mathrm{fill}}$ in (D5.1), drops to 8.6 pm/V. Heavily doped O-band rings reach about 27–33 pm/V (Huang et al. 2026, Table I <a class="cite" href="#src-2">[2]</a>).</p>
+</div>
+</section>
+
+<section class="sec" id="static">
+<h2>Static modulation: a Lorentzian and a laser line</h2>
+<p class="lead">Fix the laser, slide the dip. The two bias states give two transmissions; their difference is the OMA.</p>
+
+<p>Close to one resonance the dip is a Lorentzian. With the laser's distance from the resonance counted in half-linewidths, $x$, one shape remains, and its only other parameter is the depth $D$.</p>
+
+<div class="eq" data-label="Through-port transmission near one resonance" data-src="Huang et al. 2026, Eqs. (5) and (12) · same Lorentzian as the coupled-mode form in chapter B4" data-cite="2">
+$$ T(x) = 1 - \frac{D}{1 + x^2}, \qquad x = \frac{2\,(\lambda_L - \lambda_{\mathrm{res}})}{\mathrm{FWHM}}, \qquad D = \frac{4\rho}{(1+\rho)^2}, \quad \rho = \frac{\gamma_c}{\gamma_i} = \frac{Q_i}{Q_c} $$
+<div class="where">$x$ laser detuning in half-linewidths ($x \lt 0$: laser on the blue side) · $\lambda_L$ laser wavelength · $D$ depth of the dip · $\rho$ coupling ratio: $\rho \lt 1$ under-, $\rho = 1$ critically, $\rho \gt 1$ over-coupled</div>
+</div>
+<p>The drive voltage moves $\lambda_{\mathrm{res}}$, so it moves $x$ between two values, and the figures of merit are the transmissions at those two points. For a small swing the OMA is the slope $\dd T/\dd x$ times the step in $x$, so the best place for the laser is where the slope is largest.</p>
+
+<div class="grid2">
+<div class="eq" data-label="Figures of merit" data-src="Definitions; background box (B8); used again in G1">
+$$ \begin{gathered} \mathrm{OMA} = P_{\mathrm{in}}\,[T(x_1) - T(x_0)] \\[4pt] \mathrm{ER} = \frac{T(x_1)}{T(x_0)}, \qquad \mathrm{IL} = \frac{1}{T(x_1)} \end{gathered} $$
+<div class="where">$P_{\mathrm{in}}$ bus input power · $x_1$, $x_0$ detuning in the "1" and "0" bias states, $x_1 - x_0 = 2\Delta\lambda_{pp}/\mathrm{FWHM}$ · IL insertion loss of the "1" level</div>
+</div>
+<div class="eq key" data-label="Best small-signal operating point" data-src="Derived: maximise dT/dx of the Lorentzian">
+$$ \frac{\dd T}{\dd x} = \frac{2Dx}{(1+x^2)^2} \le \frac{3\sqrt3}{8}D \;\text{ at }\; |x| = \frac{1}{\sqrt3} $$
+<div class="where">so $\mathrm{OMA}_{\max} \approx \dfrac{3\sqrt3}{4}\,D\,\dfrac{\eta V_{pp} Q_L}{\lambda}\,P_{\mathrm{in}}$ for a swing well below one linewidth</div>
+</div>
+</div>
+<p>Where (D5.5) comes from: differentiate the Lorentzian (D5.3) once to get the slope, and set the derivative of the slope to zero to find where it peaks. For a small swing the OMA is that slope times the step $x_1 - x_0$ from (D5.4).</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ T = 1 - D\,(1+x^2)^{-1} \;\Rightarrow\; \frac{\dd T}{\dd x} = \frac{2Dx}{(1+x^2)^2} $$</div><div class="dw">chain rule on (D5.3)</div></div>
+<div class="dl"><div class="dm">$$ \frac{\dd}{\dd x}\,\frac{x}{(1+x^2)^2} = \frac{(1+x^2) - 4x^2}{(1+x^2)^3} = \frac{1 - 3x^2}{(1+x^2)^3} $$</div><div class="dw">quotient rule on the slope, without the constant $2D$</div></div>
+<div class="dl"><div class="dm">$$ 1 - 3x^2 = 0 \;\Rightarrow\; |x| = \frac{1}{\sqrt3} $$</div><div class="dw">the slope is extreme where its derivative vanishes, one point on each flank</div></div>
+<div class="dl"><div class="dm">$$ \left.\frac{\dd T}{\dd x}\right|_{\max} = \frac{2D/\sqrt3}{(4/3)^2} = \frac{9D}{8\sqrt3} = \frac{3\sqrt3}{8}\,D $$</div><div class="dw">put $x^2 = 1/3$ back: equation (D5.5)</div></div>
+<div class="dl"><div class="dm">$$ x_1 - x_0 = \frac{2\,\Delta\lambda_{pp}}{\mathrm{FWHM}} = \frac{2\,\eta V_{pp}\,Q_L}{\lambda} $$</div><div class="dw">the step in $x$ (D5.4), with $\Delta\lambda_{pp} = \eta V_{pp}$ and $\mathrm{FWHM} = \lambda/Q_L$ (D5.2)</div></div>
+<div class="dl"><div class="dm">$$ \mathrm{OMA}_{\max} \approx P_{\mathrm{in}}\,\frac{3\sqrt3}{8}D\,(x_1 - x_0) = \frac{3\sqrt3}{4}\,D\,\frac{\eta V_{pp}\,Q_L}{\lambda}\,P_{\mathrm{in}} $$</div><div class="dw">first-order Taylor step of $T$; holds while $x_1 - x_0 \ll 1$, i.e. a swing well below one linewidth</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} \frac{\mathrm{OMA}_{\max}}{P_{\mathrm{in}}} &= \frac{3\sqrt3}{4}\,D\,\frac{\eta V_{pp}\,Q_L}{\lambda} \\ &= 1.30 \times 1 \times 0.139 = 0.181 \end{aligned} $$</div><div class="dw">check at the design point: critical coupling, $D = 1$; $\eta V_{pp} = 10.8\un{pm/V} \times 2\un{V} = 21.6\un{pm}$ and $\lambda/Q_L = 155\un{pm}$, so $\eta V_{pp} Q_L/\lambda = 0.139$</div></div>
+</div>
+
+<div class="demo" id="demo-static"></div>
+<script>
+Course.demo('#demo-static', {
+  title: 'Lorentzian and laser line — find the operating point',
+  plots: 2,
+  controls: [
+    { key: 'band', type: 'select', label: 'Band', options: [['1550', 'C-band, 1550 nm'], ['1310', 'O-band, 1310 nm']], value: '1550' },
+    { key: 'Q', label: 'Loaded Q', min: 2000, max: 20000, value: 10000, log: true, fmt: function (v) { return String(Math.round(v / 100) * 100); } },
+    { key: 'rho', label: 'Coupling ratio ρ = Q_i/Q_c', min: 0.25, max: 4, value: 1, log: true, fmt: function (v) { return v.toFixed(2); } },
+    { key: 'eta', label: 'Tuning efficiency η', min: 5, max: 40, step: 0.1, value: 10.8, unit: 'pm/V' },
+    { key: 'V', label: 'Swing V_pp', min: 0.2, max: 4, step: 0.1, value: 2, unit: 'V' },
+    { key: 'det', label: 'Laser − resonance', min: -300, max: 300, step: 1, value: -46, unit: 'pm' },
+    { key: 'pam', type: 'toggle', label: 'PAM4 (four equally spaced voltages)', value: false }
+  ],
+  render: function (v, ui) {
+    var lam = +v.band * 1e3, Q = Math.round(v.Q / 100) * 100, FW = lam / Q, HW = FW / 2;      /* pm */
+    var D = 4 * v.rho / Math.pow(1 + v.rho, 2), sh = v.eta * v.V;
+    function T(dl, s) { var x = (dl - s) / HW; return 1 - D / (1 + x * x); }
+    var f = v.pam ? [-0.5, -1 / 6, 1 / 6, 0.5] : [-0.5, 0.5], lev = f.map(function (k) { return T(v.det, k * sh); });
+    var hi = [], lo = [], mid = [], om = [], pk = 0, i, dl;
+    for (i = 0; i <= 800; i++) {
+      dl = -400 + i;
+      hi.push([dl, T(dl, 0.5 * sh)]); lo.push([dl, T(dl, -0.5 * sh)]);
+      if (v.pam) { mid.push([dl, T(dl, sh / 6)]); }
+      var o = Math.abs(T(dl, 0.5 * sh) - T(dl, -0.5 * sh)); om.push([dl, o]); if (o > pk) pk = o;
+    }
+    if (v.pam) { mid.push([NaN, NaN]); for (i = 0; i <= 800; i++) mid.push([-400 + i, T(-400 + i, -sh / 6)]); }
+    var Tb = lev[lev.length - 1], Ta = lev[0], P1 = Math.max(Ta, Tb), P0 = Math.min(Ta, Tb), OMA = P1 - P0;
+    var ser = [{ name: 'Bias high (resonance red-shifted)', pts: hi, color: 1 }, { name: 'Bias low', pts: lo, color: 2 }];
+    if (v.pam) ser.push({ name: 'Inner PAM4 levels', pts: mid, color: 1, opacity: 0.4, width: 1.2, hover: false });
+    var x = v.det / HW, ER = 10 * Math.log10(P1 / Math.max(P0, 1e-6)), IL = -10 * Math.log10(Math.max(P1, 1e-6)), Wd = 225;   /* Wd: width of a 100 px label in pm */
+    /* spectra: the band above T = 1 holds the shift (arrow between the two minima) and the laser label; the linewidth is an arrow at half depth
+       on the bias-high dip, its numbers beside the dip on the side away from the laser, below the flank */
+    var lzT = 'laser, x = ' + x.toFixed(2).replace('-', '−'), marks = [{ text: lzT, at: [Math.max(-275, Math.min(275, v.det)), 1.235], anchor: 'middle' }], yh = 1 - D / 2;   /* the laser line stops at T = 1.02, under the shift arrow; its label is the top row */
+    lev.forEach(function (t) { marks.push({ pt: [v.det, t], color: 3 }); });
+    marks.push({ dim: [-sh / 2, sh / 2], y: 1.06, label: 'shift η·V_pp = ' + sh.toFixed(1) + ' pm = ' + (sh / FW).toFixed(2) + ' FWHM', ends: sh > 4 });
+    marks.push({ dim: [Math.max(sh / 2 - HW, -398), Math.min(sh / 2 + HW, 398)], y: yh, color: 1, ends: sh / 2 + HW < 398 });
+    var xr = sh / 2 + HW + 15, xl = -sh / 2 - HW - 15, side = v.det <= 0 ? (xr + Wd < 398 ? 1 : xl - Wd > -398 ? -1 : 0) : (xl - Wd > -398 ? -1 : xr + Wd < 398 ? 1 : 0);
+    [['FWHM = ' + FW.toFixed(0) + ' pm', 1], ['dip depth D = ' + D.toFixed(2), 0]].forEach(function (q, j) {
+      /* no room beside the dip (very low Q): centred under its bottom if there is room there, else centred inside it */
+      var yt = side ? yh - 0.07 - 0.075 * j : (1 - D > 0.25 ? 1 - D - 0.1 - 0.075 * j : yh - 0.07 - 0.075 * j);
+      marks.push({ text: q[0], at: [side === 1 ? xr : side === -1 ? xl : 0, yt], anchor: side === 1 ? 'start' : side === -1 ? 'end' : 'middle', color: q[1] || null });
+    });
+    ui.plot(0, {
+      title: 'Spectra in the bias states',
+      x: { label: 'Wavelength − resonance at mid-bias (pm)', short: 'Δλ (pm)', min: -400, max: 400 }, y: { label: 'Transmission P / P_in', min: 0, max: 1.3, tickMax: 1 },
+      series: ser.concat([{ pts: [[-sh / 2, 1 - D], [-sh / 2, 1.06], [NaN, NaN], [sh / 2, 1 - D], [sh / 2, 1.06]], color: 'var(--ink-3)', dash: '2 3', width: 1, hover: false },
+        { pts: [[v.det, 0], [v.det, 1.02]], color: 'var(--ink-2)', dash: '4 4', width: 1.2, hover: false }]), marks: marks
+    });
+    /* OMA plot: y runs to 1.45 × the peak; the numbers of the dot sit centred in that free band */
+    var ym = Math.max(0.05, 1.45 * pk), yl = function (k) { return ym * (1 - (15 + 16 * k) / 252); };
+    var lines = [['you are here (dot): OMA = ' + OMA.toFixed(3) + ' P_in (' + (10 * Math.log10(Math.max(OMA, 1e-6))).toFixed(1).replace('-', '−') + ' dB)', 2], ['ER = ' + ER.toFixed(1) + ' dB, IL of the "1" level = ' + IL.toFixed(1) + ' dB', 0]];
+    if (v.pam) {
+      var mono = (lev[1] - lev[0]) * (lev[2] - lev[1]) > 0 && (lev[2] - lev[1]) * (lev[3] - lev[2]) > 0, rlm = '— (levels fold over the dip)';
+      if (mono) { var vm = (lev[0] + lev[3]) / 2, e1 = (lev[1] - vm) / (lev[0] - vm), e2 = (lev[2] - vm) / (lev[3] - vm); rlm = Math.min(3 * e1, 3 * e2, 2 - 3 * e1, 2 - 3 * e2).toFixed(2); }
+      lines.push(['level linearity R_LM = ' + rlm, 0]);
+    }
+    ui.plot(1, {
+      title: 'OMA versus where the laser is parked',
+      x: { label: 'Laser − resonance (pm)', short: 'Δλ (pm)', min: -400, max: 400 }, y: { label: 'OMA / P_in', min: 0, max: ym, tickMax: pk * 1.05 },
+      series: [{ name: 'OMA', pts: om, color: 3 }],
+      marks: [{ pt: [v.det, OMA], color: 2 }].concat(lines.map(function (q, k) { return { text: q[0], at: [0, yl(k)], anchor: 'middle', color: q[1] || null }; }))
+    });
+    ui.badge(Math.abs(x) < 0.2 ? 'In the dip: almost no OMA' : OMA > 0.95 * pk ? 'Near maximum OMA' : 'Off the optimum', Math.abs(x) < 0.2 ? 'bad' : OMA > 0.95 * pk ? 'good' : 'warn');
+    ui.note('Model: one Lorentzian, T = 1 − D/(1+x²); shift linear in voltage (±η·V_pp/2 about mid-bias); Q and D independent of voltage; quasi-static; no self-heating. Negative detuning is the blue side.');
+  }
+});
+</script>
+
+<div class="ex" data-title="Where to park, and what it costs">
+<p>$Q_L = 10^4$, critical coupling ($D = 1$), $\eta = 10.8\un{pm/V}$, $V_{pp} = 2\un{V}$: with $\Delta\lambda_{pp} = \eta V_{pp}$ (D5.2), the states are $x_1 - x_0 = 2\Delta\lambda_{pp}/\mathrm{FWHM}$ (D5.4) $= 2 \times 21.6/155 = 0.28$ apart. Scanning the laser gives the largest OMA 46 pm from the dip, $|x| = 2\,|\lambda_L - \lambda_{\mathrm{res}}|/\mathrm{FWHM}$ (D5.3) $= 0.59$:</p>
+$$ \begin{gathered} x_{1,0} = 0.5885 \pm 0.1394 = 0.728,\; 0.449 \\[4pt] T(x) = 1 - \frac{D}{1 + x^2} \;\text{(D5.3)}: \quad T_1 = 1 - \frac{1}{1 + 0.728^2} = 0.346, \quad T_0 = 1 - \frac{1}{1 + 0.449^2} = 0.168 \\[4pt] \Rightarrow\; \mathrm{OMA} = P_{\mathrm{in}}\,[T(x_1) - T(x_0)] \;\text{(D5.4)} = 0.178\,P_{\mathrm{in}}\;(-7.5\un{dB}) \\[4pt] \mathrm{ER} = \frac{T(x_1)}{T(x_0)} = 3.1\un{dB}, \quad \mathrm{IL} = \frac{1}{T(x_1)} = 4.6\un{dB} \end{gathered} $$
+<p>The small-signal rule, $\mathrm{OMA}_{\max} \approx \tfrac{3\sqrt3}{4}\,D\,\tfrac{\eta V_{pp} Q_L}{\lambda}\,P_{\mathrm{in}}$ (D5.5), predicts $1.30 \times 0.139 = 0.181$.</p>
+</div>
+
+<p>Moving the laser in to $x = 0.3$ trades OMA for ER; with the same (D5.3) and (D5.4) and the step of the example above:</p>
+$$ \begin{gathered} x_{1,0} = 0.300 \pm 0.1394 = 0.4394,\; 0.1606 \\[4pt] T_1 = 1 - \frac{1}{1 + 0.4394^2} = 0.162 \\[4pt] T_0 = 1 - \frac{1}{1 + 0.1606^2} = 0.0251 \\[4pt] \mathrm{OMA} = (0.162 - 0.0251)\,P_{\mathrm{in}} = 0.137\,P_{\mathrm{in}} \\[4pt] \mathrm{ER} = \frac{0.162}{0.0251} = 8.1\un{dB}, \quad \mathrm{IL} = \frac{1}{0.162} = 7.9\un{dB} \end{gathered} $$
+<p>ER rises, but OMA falls and IL grows: receivers are paid in OMA, not ER.</p>
+
+
+<p>The whole chain for the design point, from volts to optical power, with the numbers worked out so far:</p>
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 244" role="img" aria-label="Conversion chain in four panels. One: voltage widens the depletion region between P and N. Two: carriers leave the optical mode, so the effective index rises. Three: the higher index moves the ring resonance to longer wavelength. Four: the shifted Lorentzian changes the transmission seen by a fixed laser line.">
+  <!-- panel 1 -->
+  <text x="95" y="22" class="mid t">ΔV → ΔW</text>
+  <rect class="m-p" x="30" y="48" width="48" height="50"/><rect class="m-i" x="78" y="48" width="34" height="50"/><rect class="m-n" x="112" y="48" width="48" height="50"/>
+  <line class="elec" x1="84" y1="40" x2="62" y2="40" marker-end="url(#arr-elec)"/><line class="elec" x1="106" y1="40" x2="128" y2="40" marker-end="url(#arr-elec)"/>
+  <text x="95" y="120" class="mid s">reverse bias widens</text>
+  <text x="95" y="136" class="mid s">the depleted strip</text>
+  <text x="95" y="164" class="mid s">W: 69 → 123 nm</text>
+  <text x="95" y="180" class="mid s m">0 → 2 V, 5×10¹⁷ cm⁻³</text>
+  <!-- panel 2 -->
+  <text x="275" y="22" class="mid t">ΔW → Δn<tspan dy="4" font-size="10">eff</tspan></text>
+  <rect class="m-p" x="216" y="80" width="44" height="18"/><rect class="m-p" x="260" y="48" width="9" height="50"/><rect class="m-i" x="269" y="48" width="12" height="50"/><rect class="m-n" x="281" y="48" width="9" height="50"/><rect class="m-n" x="290" y="80" width="44" height="18"/>
+  <ellipse class="glow" cx="275" cy="72" rx="34" ry="22"/>
+  <text x="275" y="120" class="mid s">carriers leave the</text>
+  <text x="275" y="136" class="mid s">mode: index rises</text>
+  <text x="275" y="164" class="mid s">dn<tspan dy="3" font-size="9">eff</tspan><tspan dy="-3">/dV ≈ 2.9×10⁻⁵ /V</tspan></text>
+  <text x="275" y="180" class="mid s m">VπL = 2.65 V·cm</text>
+  <!-- panel 3 -->
+  <text x="455" y="22" class="mid t">Δn<tspan dy="4" font-size="10">eff</tspan><tspan dy="-4"> → Δλ</tspan><tspan dy="4" font-size="10">res</tspan></text>
+  <circle class="opt thick" cx="455" cy="66" r="22"/><line class="opt thick" x1="412" y1="96" x2="498" y2="96"/>
+  <text x="455" y="120" class="mid s">Δλ = λ·Δn<tspan dy="3" font-size="9">eff</tspan><tspan dy="-3"> / n</tspan><tspan dy="3" font-size="9">g</tspan></text>
+  <text x="455" y="136" class="mid s">resonance moves red</text>
+  <text x="455" y="164" class="mid s">10.8 pm/V</text>
+  <text x="455" y="180" class="mid s m">1550 nm, n<tspan dy="3" font-size="9">g</tspan><tspan dy="-3"> = 4.2</tspan></text>
+  <!-- panel 4 -->
+  <text x="635" y="22" class="mid t">Δλ<tspan dy="4" font-size="10">res</tspan><tspan dy="-4"> → ΔP</tspan></text>
+  <path d="M575.0 42.9 L576.5 43.0 L578.0 43.1 L579.5 43.3 L581.0 43.4 L582.5 43.6 L584.0 43.8 L585.5 44.0 L587.0 44.2 L588.5 44.4 L590.0 44.7 L591.5 44.9 L593.0 45.2 L594.5 45.5 L596.0 45.8 L597.5 46.2 L599.0 46.6 L600.5 47.0 L602.0 47.5 L603.5 48.0 L605.0 48.6 L606.5 49.2 L608.0 49.9 L609.5 50.7 L611.0 51.5 L612.5 52.5 L614.0 53.6 L615.5 54.8 L617.0 56.1 L618.5 57.6 L620.0 59.3 L621.5 61.3 L623.0 63.4 L624.5 65.8 L626.0 68.5 L627.5 71.5 L629.0 74.8 L630.5 78.4 L632.0 82.2 L633.5 86.1 L635.0 89.9 L636.5 93.5 L638.0 96.5 L639.5 98.7 L641.0 99.9 L642.5 99.9 L644.0 98.7 L645.5 96.5 L647.0 93.5 L648.5 89.9 L650.0 86.1 L651.5 82.2 L653.0 78.4 L654.5 74.8 L656.0 71.5 L657.5 68.5 L659.0 65.8 L660.5 63.4 L662.0 61.3 L663.5 59.3 L665.0 57.6 L666.5 56.1 L668.0 54.8 L669.5 53.6 L671.0 52.5 L672.5 51.5 L674.0 50.7 L675.5 49.9 L677.0 49.2 L678.5 48.6 L680.0 48.0 L681.5 47.5 L683.0 47.0 L684.5 46.6 L686.0 46.2 L687.5 45.8 L689.0 45.5 L690.5 45.2 L692.0 44.9 L693.5 44.7 L695.0 44.4"/><path class="dash" d="M575.0 44.4 L576.5 44.7 L578.0 44.9 L579.5 45.2 L581.0 45.5 L582.5 45.8 L584.0 46.2 L585.5 46.6 L587.0 47.0 L588.5 47.5 L590.0 48.0 L591.5 48.6 L593.0 49.2 L594.5 49.9 L596.0 50.7 L597.5 51.5 L599.0 52.5 L600.5 53.6 L602.0 54.8 L603.5 56.1 L605.0 57.6 L606.5 59.3 L608.0 61.3 L609.5 63.4 L611.0 65.8 L612.5 68.5 L614.0 71.5 L615.5 74.8 L617.0 78.4 L618.5 82.2 L620.0 86.1 L621.5 89.9 L623.0 93.5 L624.5 96.5 L626.0 98.7 L627.5 99.9 L629.0 99.9 L630.5 98.7 L632.0 96.5 L633.5 93.5 L635.0 89.9 L636.5 86.1 L638.0 82.2 L639.5 78.4 L641.0 74.8 L642.5 71.5 L644.0 68.5 L645.5 65.8 L647.0 63.4 L648.5 61.3 L650.0 59.3 L651.5 57.6 L653.0 56.1 L654.5 54.8 L656.0 53.6 L657.5 52.5 L659.0 51.5 L660.5 50.7 L662.0 49.9 L663.5 49.2 L665.0 48.6 L666.5 48.0 L668.0 47.5 L669.5 47.0 L671.0 46.6 L672.5 46.2 L674.0 45.8 L675.5 45.5 L677.0 45.2 L678.5 44.9 L680.0 44.7 L681.5 44.4 L683.0 44.2 L684.5 44.0 L686.0 43.8 L687.5 43.6 L689.0 43.4 L690.5 43.3 L692.0 43.1 L693.5 43.0 L695.0 42.9"/>
+  <line class="opt" x1="621" y1="40" x2="621" y2="100"/>
+  <text x="635" y="120" class="mid s">the flank converts</text>
+  <text x="635" y="136" class="mid s">shift into power</text>
+  <text x="635" y="164" class="mid s">OMA = 0.18·P<tspan dy="3" font-size="9">in</tspan></text>
+  <text x="635" y="180" class="mid s m">2 V swing, Q = 10⁴</text>
+  <!-- arrows between panels -->
+  <line x1="170" y1="72" x2="200" y2="72" marker-end="url(#arr)"/>
+  <line x1="350" y1="72" x2="380" y2="72" marker-end="url(#arr)"/>
+  <line x1="530" y1="72" x2="560" y2="72" marker-end="url(#arr)"/>
+  <!-- legends, one per panel (panels 3 and 4 use none of these swatches) -->
+  <line class="mute thin" x1="25" y1="196" x2="165" y2="196"/><line class="mute thin" x1="205" y1="196" x2="345" y2="196"/>
+  <rect class="m-p" x="34" y="205" width="14" height="10"/><text x="55" y="213" class="s">P</text>
+  <rect class="m-n" x="100" y="205" width="14" height="10"/><text x="121" y="213" class="s">N</text>
+  <rect class="m-i" x="34" y="223" width="14" height="10"/><text x="55" y="231" class="s">depleted</text>
+  <rect class="m-p" x="212" y="205" width="14" height="10"/><text x="233" y="213" class="s">P</text>
+  <rect class="m-n" x="280" y="205" width="14" height="10"/><text x="301" y="213" class="s">N</text>
+  <rect class="m-i" x="212" y="223" width="14" height="10"/><text x="233" y="231" class="s">depleted</text>
+  <ellipse class="glow" cx="287" cy="228" rx="8" ry="5"/><text x="301" y="231" class="s">optical mode</text>
+</svg>
+<div class="key-row"><span><i class="sw c-elec"></i>depletion edges moving apart</span><span><i class="sw c-opt"></i>light: ring, bus and laser line</span><span><i class="sw line" style="border-top-color:var(--ink)"></i>transmission, bias on</span><span><i class="sw line" style="border-top:2px dashed var(--ink)"></i>transmission, bias off</span></div>
+<figcaption><b>Drawn:</b> the conversion chain in four panels, left to right: bias widens the depletion ($\Delta V \to \Delta W$), the index rises ($\Delta W \to \Delta\neff$), the resonance moves ($\Delta\neff \to \Delta\lambda_{\mathrm{res}}$), and the flank turns that shift into power ($\Delta\lambda_{\mathrm{res}} \to \Delta P$), each with its number for the design point. Only the last step is new. Numbers: the design point of this chapter (the lateral junction of <a data-ch-link="D2"></a> at 2 V bias, a 10 µm ring with $Q_L = 10^4$), from (D5.1), (D5.2) and the two worked examples above.</figcaption>
+</figure>
+
+<div class="trap"><p><b>The bottom of the dip is a dead modulator.</b> At $x = 0$ the slope is zero and the response is even in voltage: the output carries twice the drive frequency and no data. Park on the flank, about 0.6 half-linewidths out, and hold it there against temperature for life.</p></div>
+</section>
+
+<section class="sec" id="regime">
+<h2>Which Q, and which coupling regime</h2>
+<p class="lead">$Q_L$ multiplies the slope and divides the bandwidth: their product is fixed by the junction alone. The designer chooses only the split, through the coupling-to-loss ratio $\rho$.</p>
+
+<div class="eq key" data-label="Gain–bandwidth limit of a ring" data-src="Huang et al. 2026, Eq. (20)" data-cite="2">
+$$ \underbrace{\frac{\eta\,Q_L}{\lambda}}_{\text{linewidths per volt}} \times \underbrace{\frac{f_0}{Q_L}}_{\text{linewidth in Hz}} = \frac{\eta\,c}{\lambda^2} $$
+<div class="where">$f_0 = c/\lambda$ optical carrier frequency, $c$ speed of light · the right-hand side has units of Hz/V and contains no $Q$: 1.35 GHz/V for 10.8 pm/V at 1550 nm, 5.8 GHz/V for 33 pm/V at 1310 nm</div>
+</div>
+<p>The product is fixed, but the dip depth $D$ also scales the slope, and both $D$ and $Q_L$ depend on the gap. Hold the intrinsic $Q_i$ fixed and write each quantity through $\rho$.</p>
+
+<div class="eq" data-label="Coupling ratio at a fixed junction loss" data-src="Derived from 1/Q_L = 1/Q_i + 1/Q_c and the dip depth D(ρ)">
+$$ Q_L = \frac{Q_i}{1+\rho}, \qquad \underbrace{D\,Q_L}_{\text{static slope}} = \frac{4\rho}{(1+\rho)^3}\,Q_i, \qquad \underbrace{\frac{f_0}{Q_L}}_{\text{linewidth}} = (1+\rho)\frac{f_0}{Q_i}, \qquad \text{product} \propto D = \frac{4\rho}{(1+\rho)^2} $$
+<div class="where">$Q_i$ is set by doping and bend loss; the gap sets $\rho$ · slope is largest at $\rho = \tfrac12$, the slope × linewidth product at $\rho = 1$</div>
+</div>
+
+<figure class="fig">
+<div id="plot-regime"></div>
+<script>
+(function () {
+  var M = Course.math, rs = M.logspace(0.2, 5, 160);
+  Course.plot('#plot-regime', {
+    title: 'Fixed junction loss Q_i: what the gap buys', h: 320,
+    x: { label: 'Coupling ratio ρ = Q_i / Q_c', log: true, min: 0.2, max: 5, short: 'ρ' }, y: { label: 'Relative to critical coupling', min: 0, max: 3 },
+    series: [
+      { name: 'Static slope D·Q_L', pts: rs.map(function (r) { return [r, 8 * r / Math.pow(1 + r, 3)]; }), color: 3 },
+      { name: 'Linewidth f₀/Q_L', pts: rs.map(function (r) { return [r, (1 + r) / 2]; }), color: 1 },
+      { name: 'Slope × linewidth (= D)', pts: rs.map(function (r) { return [r, 4 * r / Math.pow(1 + r, 2)]; }), color: 5, dash: true }
+    ],
+    marks: [{ v: 1, label: 'critical' }, { text: 'under-coupled', at: [0.22, 2.55] }, { text: 'over-coupled', at: [1.2, 2.55] }]
+  });
+})();
+</script>
+<figcaption><b>Plotted:</b> three quantities against the coupling ratio $\rho = Q_i/Q_c$ (log axis) at fixed junction loss $Q_i$, each relative to its value at critical coupling: the static slope $D\cdot Q_L$, the linewidth $f_0/Q_L$, and their product $D$ (dashed); the vertical mark is critical coupling $\rho = 1$, under-coupled to its left, over-coupled to its right. Under-coupling gives the steepest static slope, over-coupling the widest line. The product peaks at critical coupling and is flat around it: $D = 0.99$ at $\rho = 1.2$.</figcaption>
+</figure>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Regime</th><th>Dip</th><th>For the modulator</th><th>Verdict</th></tr></thead>
+<tbody>
+<tr><td>Under-coupled, $\rho \lt 1$</td><td>shallow, narrow</td><td>highest $Q_L$: most OMA per volt; least bandwidth, peaking and chirp</td><td>slow, low-voltage links</td></tr>
+<tr><td>Critical, $\rho = 1$</td><td>to zero</td><td>best slope × bandwidth; depth sensitive to gap error and bias-dependent loss</td><td>the textbook target</td></tr>
+<tr><td>Slightly over-coupled, $\rho \approx 1$–1.5</td><td>still ≥ 14 dB</td><td>wider line, more peaking; reverse bias lowers loss and pushes $\rho$ up</td><td>where several ≥ 50 GBd designs land</td></tr>
+<tr><td>Strongly over-coupled, $\rho \gg 1$</td><td>shallow, wide</td><td>bandwidth and peaking; little OMA per volt, most chirp</td><td>only with very efficient junctions</td></tr>
+</tbody></table></div>
+
+<div class="ex" data-title="Sizing the gap for a 128 GBd ring">
+<p>A heavily doped O-band junction gives $Q_i \approx 5500$. The target $Q_L = 2500$ (full linewidth in hertz $f_0/Q_L$, Background, with $f_0 = c/1310\un{nm} = 229\un{THz}$: $229\un{THz}/2500 = 92\un{GHz}$) needs</p>
+$$ \begin{gathered} Q_L = \frac{Q_i}{1+\rho} \;\text{(D5.7)} \;\Rightarrow\; \rho = \frac{Q_i}{Q_L} - 1 = 1.2, \qquad \rho = \frac{Q_i}{Q_c} \;\text{(D5.3)} \;\Rightarrow\; Q_c = \frac{Q_i}{\rho} = 4580 \\[4pt] D = \frac{4\rho}{(1+\rho)^2} \;\text{(D5.3)} = \frac{4 \times 1.2}{2.2^2} = 0.992 \;\Rightarrow\; \text{notch} = -10\log_{10}T(0) = -10\log_{10}(1-D) = 20.8\un{dB} \end{gathered} $$
+<p>Slightly over-coupled, with a notch still deeper than 20 dB (the 256 Gb/s ring of Huang et al. 2026) <a class="cite" href="#src-2">[2]</a>. A drop port would also lower $Q_L$, but raising the junction doping is the better way to add loss because it also raises pm/V (Chrostowski &amp; Hochberg §6.3.3 <a class="cite" href="#src-1">[1]</a>).</p>
+</div>
+</section>
+
+<section class="sec" id="dynamics">
+<h2>Small-signal dynamics</h2>
+<p class="lead">The cavity is one complex mode amplitude with a decay rate. Wiggle its resonance frequency, linearise, and the electro-optic (EO) response falls out as two poles and one zero.</p>
+
+<p>The energy stored in the ring decays at the total rate $\gamma$, through loss and through the coupler, and the bus feeds the mode through the same coupling $\gamma_c$. The output wave is the input wave minus what the ring couples back into the bus.</p>
+
+<div class="eq" data-label="Coupled-mode equation of the ring" data-src="Huang et al. 2026, Eq. (1) · Little et al., J. Lightwave Technol. 15, 998 (1997)" data-cite="2,4">
+$$ \frac{\dd a}{\dd t} = \Big( j\,\omega_r(t) - \frac{\gamma}{2} \Big)\,a + \sqrt{\gamma_c}\;s_{\mathrm{in}}, \qquad s_{\mathrm{out}} = s_{\mathrm{in}} - \sqrt{\gamma_c}\;a, \qquad \gamma = \gamma_i + \gamma_c = \frac{\omega_0}{Q_L} = \frac{1}{\tau_p} $$
+<div class="where">$a$ mode amplitude, $|a|^2$ stored energy · $s_{\mathrm{in}}$, $s_{\mathrm{out}}$ bus waves, $|s|^2$ power · $\omega_r(t)$ resonance frequency, moved by the junction voltage · $\gamma$ total energy decay rate · $\tau_p$ photon lifetime</div>
+</div>
+<p>The junction voltage enters only through $\omega_r(t)$. For a small shift $\delta\omega_r$ about the resting resonance, the change of output power is proportional to the shift, and its dependence on modulation frequency is the transfer function below.</p>
+
+<div class="eq key" data-label="Electro-optic response of the cavity" data-src="Derived here: linearise the coupled-mode equation about its steady state for ω_r = ω_r0 + δω_r(t), keep first order, Laplace-transform. Checked against time-domain integration of the full equation (agreement to 4 digits). A complex pole pair and one zero for the cavity, as in Karimelahi &amp; Sheikholeslami, Opt. Express 24, 7585 (2016), whose model adds the electrical pole" data-cite="3">
+$$ H(s) \equiv \frac{\delta P_{\mathrm{out}}}{P_{\mathrm{in}}\,\delta\omega_r} = \frac{2\,\gamma_c\,\Delta_0}{\Delta_0^2 + \gamma^2/4}\;\cdot\;\frac{s + \gamma_i}{s^2 + \gamma\,s + \Delta_0^2 + \gamma^2/4} $$
+<div class="where">$\delta P_{\mathrm{out}}$ change of output power caused by a small resonance shift $\delta\omega_r$ · $\Delta_0 = \omega_{r0} - \omega_L = x\,\gamma/2$ static detuning of the resting resonance $\omega_{r0}$ from the laser $\omega_L$ · $s = j2\pi f$ · poles at $-\gamma/2 \pm j\Delta_0$ · zero at $-\gamma_i$ · $H(0) = \dd T/\dd\Delta$ of the Lorentzian</div>
+</div>
+<p>Where (D5.9) comes from: the route named in the card's source. Write the coupled-mode equation (D5.8) in a frame rotating with the laser, find its steady state, add a small resonance shift $\delta\omega_r(t)$, keep first-order terms and Laplace-transform. The output power is $|s_{\mathrm{out}}|^2$, so its change needs both $\delta a$ and its conjugate.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ \frac{\dd A}{\dd t} = \Big( j\Delta - \frac{\gamma}{2} \Big) A + \sqrt{\gamma_c}\,S, \qquad \Delta = \omega_r - \omega_L = \Delta_0 + \delta\omega_r(t) $$</div><div class="dw">(D5.8) with $a = A\,e^{j\omega_L t}$, $s_{\mathrm{in}} = S\,e^{j\omega_L t}$; $S$ real, $P_{\mathrm{in}} = S^2$</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} A_0 &= \frac{\sqrt{\gamma_c}\,S}{p}, \qquad p \equiv \frac{\gamma}{2} - j\Delta_0 \\ s_{\mathrm{out},0} &= S - \sqrt{\gamma_c}\,A_0 = S\,\frac{p - \gamma_c}{p} \end{aligned} $$</div><div class="dw">steady state at $\delta\omega_r = 0$: set $\dd A/\dd t = 0$</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} \frac{\dd\,\delta a}{\dd t} &= -p\,\delta a + j A_0\,\delta\omega_r \;\Rightarrow\; \delta a(s) = \frac{j A_0\,\delta\omega_r(s)}{s + p} \\ \delta a^*(s) &= \frac{-j A_0^*\,\delta\omega_r(s)}{s + p^*} \end{aligned} $$</div><div class="dw">$A = A_0 + \delta a$, drop the product $\delta\omega_r\,\delta a$, Laplace-transform; the conjugate equation gives the second line ($\delta\omega_r$ is real)</div></div>
+<div class="dl"><div class="dm">$$ P_{\mathrm{out}} = \big|S - \sqrt{\gamma_c}\,A\big|^2 \;\Rightarrow\; \delta P_{\mathrm{out}} = -\sqrt{\gamma_c}\,\big( s_{\mathrm{out},0}^*\,\delta a + s_{\mathrm{out},0}\,\delta a^* \big) $$</div><div class="dw">first-order change of $|s_{\mathrm{out}}|^2$</div></div>
+<div class="dl"><div class="dm">$$ \delta P_{\mathrm{out}} = \frac{-j\,\gamma_c\,P_{\mathrm{in}}\,\delta\omega_r}{|p|^2} \left[ \frac{p^* - \gamma_c}{s + p} - \frac{p - \gamma_c}{s + p^*} \right] $$</div><div class="dw">insert $A_0$, $s_{\mathrm{out},0}$, $\delta a$, $\delta a^*$; $p\,p^* = |p|^2$</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} (p^* - \gamma_c)(s + p^*) - (p - \gamma_c)(s + p) &= (p^* - p)\,(s + p + p^* - \gamma_c) \\ &= 2j\Delta_0\,(s + \gamma_i) \end{aligned} $$</div><div class="dw">common denominator $(s+p)(s+p^*)$; $p^* - p = 2j\Delta_0$, $p + p^* = \gamma$, $\gamma - \gamma_c = \gamma_i$</div></div>
+<div class="dl"><div class="dm">$$ |p|^2 = \Delta_0^2 + \frac{\gamma^2}{4}, \qquad (s+p)(s+p^*) = s^2 + \gamma\,s + \Delta_0^2 + \frac{\gamma^2}{4} $$</div><div class="dw">expand the two pole factors</div></div>
+<div class="dl"><div class="dm">$$ H(s) = \frac{\delta P_{\mathrm{out}}}{P_{\mathrm{in}}\,\delta\omega_r} = \frac{2\,\gamma_c\,\Delta_0}{\Delta_0^2 + \gamma^2/4}\;\cdot\;\frac{s + \gamma_i}{s^2 + \gamma\,s + \Delta_0^2 + \gamma^2/4} $$</div><div class="dw">$-j \cdot 2j = 2$: equation (D5.9)</div></div>
+<div class="dl"><div class="dm">$$ T = 1 - \frac{\gamma_c\gamma_i}{\Delta_0^2 + \gamma^2/4} \;\Rightarrow\; \frac{\dd T}{\dd\Delta_0} = \frac{2\,\gamma_c\gamma_i\,\Delta_0}{(\Delta_0^2 + \gamma^2/4)^2} = H(0) $$</div><div class="dw">check at $s = 0$: $|s_{\mathrm{out},0}/S|^2$ is the Lorentzian (D5.3) with $x = 2\Delta_0/\gamma$ and $D = 4\gamma_c\gamma_i/\gamma^2$, and its slope is $H(0)$</div></div>
+</div>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 280" role="img" aria-label="Complex s-plane of the ring's electro-optic response. Two poles at minus gamma over two, plus and minus j times the detuning. One zero on the negative real axis at minus gamma i. More detuning moves the poles away from the real axis; over-coupling moves the zero toward the origin.">
+  <line x1="60" y1="150" x2="440" y2="150" marker-end="url(#arr)"/><line x1="400" y1="268" x2="400" y2="22" marker-end="url(#arr)"/>
+  <text x="448" y="154">Re s</text><text x="410" y="28">Im s</text>
+  <!-- poles -->
+  <path class="thick" d="M223 61 l14 14 m0 -14 l-14 14 M223 225 l14 14 m0 -14 l-14 14"/>
+  <line class="dim dash" x1="230" y1="84" x2="230" y2="216"/>
+  <line class="dim" x1="400" y1="150" x2="240" y2="73"/>
+  <text x="212" y="72" class="end">pole  −γ/2 + jΔ₀</text>
+  <text x="212" y="236" class="end">pole  −γ/2 − jΔ₀</text>
+  <text x="220" y="170" class="end s">−γ/2</text>
+  <text x="330" y="96">ω<tspan dy="4" font-size="10">n</tspan><tspan dy="-4"> = |pole|</tspan></text>
+  <line class="dim dash" x1="244" y1="68" x2="400" y2="68"/>
+  <text x="408" y="72" class="s">+jΔ₀</text>
+  <!-- zero -->
+  <circle cx="310" cy="150" r="7"/>
+  <text x="298" y="174" class="end">zero −γ<tspan dy="4" font-size="10">i</tspan></text>
+  <!-- motion arrows -->
+  <line class="ctrl" x1="230" y1="50" x2="230" y2="22" marker-end="url(#arr-ctrl)"/>
+  <text x="220" y="34" class="end s ctrl">more detuning</text>
+  <line class="ctrl" x1="322" y1="166" x2="366" y2="166" marker-end="url(#arr-ctrl)"/>
+  <text x="318" y="186" class="s ctrl">over-coupling</text>
+  <!-- notes -->
+  <text x="486" y="62" class="t">Reading it</text>
+  <text x="486" y="88" class="s">Pole height = detuning Δ₀:</text>
+  <text x="486" y="104" class="s">the cavity rings at Δ₀/2π.</text>
+  <text x="486" y="132" class="s">Pole distance from the Im axis</text>
+  <text x="486" y="148" class="s">= γ/2: the field decay rate.</text>
+  <text x="486" y="176" class="s">Zero = intrinsic loss rate γ<tspan dy="3" font-size="9">i</tspan><tspan dy="-3">.</tspan></text>
+  <text x="486" y="192" class="s">Over-coupling (less loss at the</text>
+  <text x="486" y="208" class="s">same γ) pulls it in: more lift.</text>
+</svg>
+<div class="key-row"><span><i class="sw c-ctrl"></i>where a design change moves the poles or the zero</span></div>
+<figcaption><b>Drawn:</b> the complex $s$-plane of the ring's electro-optic response (Re $s$ across, Im $s$ up): the crosses are the two poles at $-\gamma/2 \pm j\Delta_0$, the circle is the zero at $-\gamma_i$, and the purple arrows show where more detuning moves the poles and over-coupling moves the zero. Detuning turns a damped cavity into a resonant one. The beat between the laser and the light stored at the cavity's own frequency is the optical peaking.</figcaption>
+</figure>
+<div class="grid2">
+<p>The denominator of $H(s)$ is that of a second-order system. Reading its damping term and its constant term gives a natural frequency and a damping ratio that depend only on $\gamma$ and the detuning $x$.</p>
+
+<div class="eq" data-label="Natural frequency and damping" data-src="Derived from the denominator of H(s)">
+$$ \omega_n = \frac{\gamma}{2}\sqrt{1 + x^2}, \qquad \zeta = \frac{1}{\sqrt{1+x^2}} $$
+<div class="where">$\omega_n$ natural frequency · $\zeta$ damping ratio: under-damped as soon as $|x| \gt 0$</div>
+</div>
+<div class="eq" data-label="The rule of thumb" data-src="Chrostowski &amp; Hochberg Eqs. (6.16)–(6.18)" data-cite="1">
+$$ \frac{1}{f_c^2} = \frac{1}{f_{\tau_p}^2} + \frac{1}{f_{RC}^2}, \qquad f_{\tau_p} = \frac{1}{2\pi\tau_p} = \frac{f_0}{Q_L} $$
+<div class="where">$f_c$ 3 dB cut-off · $f_{RC}$ electrical (resistor–capacitor, RC) pole of the junction and driver · a detuning-blind estimate</div>
+</div>
+</div>
+
+<div class="demo" id="demo-eo"></div>
+<script>
+Course.demo('#demo-eo', {
+  title: 'Electro-optic response from linearised coupled-mode theory',
+  plots: 2,
+  controls: [
+    { key: 'band', type: 'select', label: 'Band', options: [['1550', 'C-band, 1550 nm'], ['1310', 'O-band, 1310 nm']], value: '1550' },
+    { key: 'Q', label: 'Loaded Q', min: 2000, max: 20000, value: 5000, log: true, fmt: function (v) { return String(Math.round(v / 100) * 100); } },
+    { key: 'rho', label: 'Coupling ratio ρ = Q_i/Q_c', min: 0.25, max: 4, value: 1, log: true, fmt: function (v) { return v.toFixed(2); } },
+    { key: 'x', label: 'Laser detuning |x|', min: 0.05, max: 2, step: 0.01, value: 1 },
+    { key: 'frc', label: 'Electrical pole f_RC', min: 10, max: 300, value: 84, log: true, fmt: function (v) { return v.toFixed(0); }, unit: 'GHz' }
+  ],
+  render: function (v, ui) {
+    var M = Course.math, f0 = M.c / (+v.band * 1e-9), Q = Math.round(v.Q / 100) * 100, fl = f0 / Q / 1e9;       /* linewidth, GHz */
+    var g = fl, gi = g / (1 + v.rho);                                                  /* rates in GHz (÷2π) */
+    function H(f, x) { var d = x * g / 2, wn2 = d * d + g * g / 4; return Math.sqrt(f * f + gi * gi) / Math.sqrt(Math.pow(wn2 - f * f, 2) + g * g * f * f) * wn2 / gi; }
+    function rc(f) { return 1 / Math.sqrt(1 + Math.pow(f / v.frc, 2)); }
+    function f3(x, withRC, n) { n = n || 600; var last = 0.1, pk = 1, fp = 0, f, m; for (var i = 0; i <= n; i++) { f = 0.5 * Math.pow(2000, i / n); m = H(f, x) * (withRC ? rc(f) : 1); if (m > pk) { pk = m; fp = f; } if (m >= Math.SQRT1_2) last = f; } return { f: last, pk: 20 * Math.log10(pk), fp: fp }; }
+    var fs = M.logspace(1, 300, 260), o = [], t = [], sp = [];
+    fs.forEach(function (f) { o.push([f, 20 * Math.log10(H(f, v.x))]); t.push([f, 20 * Math.log10(H(f, v.x) * rc(f))]); sp.push([f, -10 * Math.log10(1 + Math.pow(f / fl, 2))]); });
+    var a = f3(v.x, false, 8000), b = f3(v.x, true, 8000), top = Math.max(12, Math.ceil(Math.max(a.pk, b.pk) + 8));
+    /* label placement in pixels inside the 358 × 252 plot box: a text goes to the first candidate spot that is inside the box
+       and clear of every curve, line, dot and earlier label; vertical lines are avoided if possible */
+    function tw(s) { return s.replace(/[_{}^]/g, '').length * 5.6; }
+    function dense(list) { var out = []; list.forEach(function (s) { for (var k = 1; k < s.length; k++) { var p = s[k - 1], q = s[k]; if (![p[0], p[1], q[0], q[1]].every(isFinite)) continue; var n = Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / 2); for (var j = 0; j <= n; j++) out.push([p[0] + (q[0] - p[0]) * j / n, p[1] + (q[1] - p[1]) * j / n]); } }); return out; }
+    function placer(pts, vls, hls) {
+      var boxes = [];
+      function box(c) { var w = tw(c.t), x0 = c.a === 'start' ? c.x : c.a === 'end' ? c.x - w : c.x - w / 2; return [x0, c.y - 10, x0 + w, c.y + 3]; }
+      function ok(b, vOK) {
+        if (b[0] < 3 || b[2] > 355 || b[1] < 2 || b[3] > 250) return false;
+        if (pts.some(function (p) { return p[0] >= b[0] - 2 && p[0] <= b[2] + 2 && p[1] >= b[1] - 2 && p[1] <= b[3] + 2; })) return false;
+        if (hls.some(function (y) { return y >= b[1] - 1 && y <= b[3] + 1; })) return false;
+        if (!vOK && vls.some(function (x) { return x >= b[0] - 2 && x <= b[2] + 2; })) return false;
+        return !boxes.some(function (c) { return !(b[2] < c[0] - 3 || c[2] < b[0] - 3 || b[3] < c[1] - 2 || c[3] < b[1] - 2); });
+      }
+      return { add: function (b) { boxes.push(b); }, put: function (cands) {
+        for (var pass = 0; pass < 2; pass++) for (var k = 0; k < cands.length; k++) { var b = box(cands[k]); if (ok(b, pass === 1)) { boxes.push(b); return cands[k]; } }
+        return null; } };
+    }
+    /* left: the zero γ_i/2π and the natural frequency ω_n/2π are dashed verticals, labelled in the band above the curves (row 1 = 16 px from the top);
+       the −3 dB crossings are dots on the −3 dB line, listed bottom-left where the curves are still flat or above;
+       the peaking is labelled at its own dot if the two verticals leave room, else in that list */
+    var LG = Math.log10(300), X0 = function (f) { return 358 * Math.log10(f) / LG; }, Y0 = function (d) { return 252 * (top - d) / (top + 20); };
+    var fx0 = function (px) { return Math.pow(10, px / 358 * LG); }, fy0 = function (py) { return top - py * (top + 20) / 252; };
+    var wn = g / 2 * Math.sqrt(1 + v.x * v.x), lines = [[gi, 'zero γ_i/2π = ' + gi.toFixed(1) + ' GHz', 6], [wn, 'ω_n/2π = ' + wn.toFixed(1) + ' GHz', 4]].sort(function (p, q) { return p[0] - q[0]; });
+    /* the list of −3 dB points sits bottom-left, in rows 14 px apart counted from the bottom of the box */
+    var row = function (k) { return fy0(244 - 14 * k); };
+    var mk0 = [{ h: -3, label: '−3 dB', left: true }, { text: '−3 dB points (dots):', at: [1.1, row(3)] },
+      { text: 'cavity only ' + a.f.toFixed(1) + ' GHz', at: [1.1, row(2)], color: 1 }, { text: 'with RC pole ' + b.f.toFixed(1) + ' GHz', at: [1.1, row(1)], color: 2 },
+      { text: 'single pole ' + fl.toFixed(1) + ' GHz = f₀/Q_L', at: [1.1, row(0)], color: 7 }];
+    var vser = lines.map(function (q) { return { pts: [[q[0], top], [q[0], X0(q[0]) < 160 ? fy0(176) : -20]], color: 'var(--s' + q[2] + ')', dash: '4 4', width: 1.2, hover: false }; });
+    var pl0 = placer(dense([o, t, sp].map(function (s) { return s.map(function (p) { return [X0(p[0]), Y0(p[1])]; }); })), lines.map(function (q) { return X0(q[0]); }), [Y0(-3)]);
+    pl0.add([3, 176, 175, 250]);
+    lines.forEach(function (q) {   /* each vertical's label in the band above the curves, beside its own line; rows 16, 32, 48 px from the top */
+      var px = X0(q[0]), cs = [];
+      [16, 32, 48].forEach(function (y) { cs.push({ x: px + 5, y: y, a: 'start', t: q[1] }, { x: px - 5, y: y, a: 'end', t: q[1] }); });
+      var c = pl0.put(cs) || cs[1];
+      mk0.push({ text: c.t, at: [fx0(c.x), fy0(c.y)], anchor: c.a, color: q[2] });
+    });
+    [[a.f, 1], [b.f, 2], [fl, 7]].forEach(function (q) { if (q[0] <= 300) mk0.push({ pt: [q[0], -3], color: q[1] }); });
+    if (b.pk > 0.05) {
+      var pkT = 'peaking ' + b.pk.toFixed(1) + ' dB at ' + b.fp.toFixed(0) + ' GHz', px = X0(b.fp), py = Y0(b.pk);
+      var pc = pl0.put([{ x: px + 8, y: py - 7, a: 'start', t: pkT }, { x: px - 8, y: py - 7, a: 'end', t: pkT }, { x: px + 8, y: py - 19, a: 'start', t: pkT }, { x: px - 8, y: py - 19, a: 'end', t: pkT }]);
+      mk0.push({ pt: [b.fp, b.pk], color: 2 });
+      mk0.push(pc ? { text: pkT, at: [fx0(pc.x), fy0(pc.y)], anchor: pc.a, color: 2 } : { text: pkT + ' (top orange dot)', at: [1.1, row(4)], color: 2 });
+    }
+    ui.plot(0, {
+      title: 'Response, normalised to its own low-frequency value',
+      x: { label: 'Modulation frequency (GHz)', log: true, min: 1, max: 300, short: 'f (GHz)' }, y: { label: 'EO response (dBe)', min: -20, max: top },
+      series: [{ name: 'Cavity only', pts: o, color: 1 }, { name: 'Cavity × RC pole', pts: t, color: 2 }, { name: 'Single pole at f₀/Q_L', pts: sp, color: 7, dash: true, width: 1.4 }].concat(vser),
+      marks: mk0
+    });
+    var xs = M.linspace(0.05, 2, 80), c1 = [], c2 = [];
+    xs.forEach(function (x) { c1.push([x, f3(x, false).f]); c2.push([x, f3(x, true).f]); });
+    var ym = 1.3 * Math.max.apply(null, c1.map(function (q) { return q[1]; }));   /* the band above the curves holds the best-slope and lifetime labels */
+    /* right: the linewidth f₀/Q_L (grey dashed) and the rule of thumb f_c (D5.11, orange dashed) are horizontal lines, each labelled beside it
+       (f₀/Q_L above its line, f_c below its own: f_c is always the lower one); the best-slope detuning 1/√3 is a vertical line;
+       the low-frequency gain of your detuning is written at the blue dot */
+    var X1 = function (x) { return 179 * x; }, Y1 = function (y) { return 252 * (1 - y / ym); }, fx1 = function (px) { return px / 179; }, fy1 = function (py) { return ym * (1 - py / 252); };
+    var fc = 1 / Math.sqrt(1 / (fl * fl) + 1 / (v.frc * v.frc)), xb = 1 / Math.sqrt(3), slope = 2 * v.x / Math.pow(1 + v.x * v.x, 2) / 0.6495;
+    var pl1 = placer(dense([c1, c2].map(function (s) { return s.map(function (p) { return [X1(p[0]), Y1(p[1])]; }); })), [X1(xb)], [Y1(fl), Y1(fc)]);
+    var bT = 'best slope |x| = 0.58', vx = X1(xb), tpT = 'photon lifetime τ_p = 1/(2π f₀/Q_L) = ' + (1e3 / (2 * Math.PI * fl)).toFixed(1) + ' ps';
+    pl1.add([vx + 5, 2, vx + 5 + tw(bT), 16]); pl1.add([353 - tw(tpT), 20, 353, 34]);
+    [[v.x, a.f], [v.x, b.f]].forEach(function (p) { pl1.add([X1(p[0]) - 4, Y1(p[1]) - 4, X1(p[0]) + 4, Y1(p[1]) + 4]); });
+    /* the photon lifetime belongs to the linewidth; it sits top right, row 2, above the highest curve (y runs to 1.3 × its maximum) */
+    var mk1 = [{ h: fl }, { h: fc, color: 2 }, { v: xb, label: bT }, { pt: [v.x, a.f], color: 1 }, { pt: [v.x, b.f], color: 2 }, { text: tpT, at: [1.97, fy1(31)], anchor: 'end' }];
+    function lab(cs, t, pre, color) {   /* cs: spots beside the line or dot; if none is free, a free row in the top corners, the text prefixed with what it belongs to */
+      var cn = []; [48, 64, 80].forEach(function (y) { cn.push({ x: 353, y: y, a: 'end', t: pre + t }, { x: 6, y: y, a: 'start', t: pre + t }); });
+      var c = pl1.put(cs) || pl1.put(cn) || cn[cn.length - 1];
+      mk1.push({ text: c.t, at: [fx1(c.x), fy1(c.y)], anchor: c.a, color: color });
+    }
+    var gT = 'low-frequency gain ' + (20 * Math.log10(slope)).toFixed(1).replace('-', '−') + ' dBe', bx = X1(v.x), by = Y1(a.f), gc = [];
+    [-11, -25, -39, 21, 35].forEach(function (dy) { gc.push({ x: bx - 7, y: by + dy, a: 'end', t: gT }, { x: bx + 7, y: by + dy, a: 'start', t: gT }); });
+    lab(gc, gT, 'blue dot: ', 1);
+    var flT = 'f₀/Q_L = ' + fl.toFixed(1) + ' GHz', fcT = 'rule of thumb (D5.11) f_c = ' + fc.toFixed(1) + ' GHz';
+    lab([{ x: vx + 6, y: Y1(fl) - 5, a: 'start', t: flT }, { x: 353, y: Y1(fl) - 5, a: 'end', t: flT }, { x: 6, y: Y1(fl) - 5, a: 'start', t: flT }], flT, 'grey dashed: ', null);
+    lab([{ x: 353, y: Y1(fc) + 14, a: 'end', t: fcT }, { x: vx + 6, y: Y1(fc) + 14, a: 'start', t: fcT }, { x: 6, y: Y1(fc) + 14, a: 'start', t: fcT }], fcT, 'orange dashed: ', 2);
+    ui.plot(1, {
+      title: '3 dB bandwidth versus detuning',
+      x: { label: 'Laser detuning |x| (half-linewidths)', short: '|x|', min: 0, max: 2 }, y: { label: '3 dB bandwidth (GHz)', min: 0, max: ym },
+      series: [{ name: 'Cavity only', pts: c1, color: 1 }, { name: 'Cavity × RC pole', pts: c2, color: 2 }],
+      marks: mk1
+    });
+    ui.badge(b.pk > 3 ? 'Strong peaking: overshoot in the eye' : b.pk > 0.3 ? 'Peaking extends the bandwidth' : 'No peaking', b.pk > 3 ? 'warn' : 'good');
+    ui.note('Model: H(s) of the equation card (small signal, pure resonance-frequency modulation) times one real pole at f_RC. |x| in half-linewidths; dBe = 20·log₁₀ of the detected amplitude. The loss modulation that accompanies carrier depletion is ignored: with the Soref–Bennett ratio Δα/Δn at 1550 nm it makes the low-frequency response of the red and blue flanks differ by about 0.4–2 dB at the default settings (a linearised estimate, not a measurement), more when over-coupled. Large-signal eyes need the full non-linear equation.');
+  }
+});
+</script>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>$Q_L = 5000$ at 1550 nm ($f_0/Q_L = 38.7$ GHz), cavity only</th><th class="num">$|x| = 0.3$</th><th class="num">$1/\sqrt3 \approx 0.58$</th><th class="num">$1$</th><th class="num">$1.5$</th></tr></thead>
+<tbody>
+<tr><td>3 dB bandwidth, critical ($\rho = 1$)</td><td class="num">22.9 GHz</td><td class="num">32.6 GHz</td><td class="num">56.3 GHz</td><td class="num">94.9 GHz</td></tr>
+<tr><td>Peaking, critical</td><td class="num">0 dB</td><td class="num">0.1 dB</td><td class="num">2.1 dB</td><td class="num">5.5 dB</td></tr>
+<tr><td>3 dB bandwidth, over-coupled ($\rho = 2$)</td><td class="num">37.9 GHz</td><td class="num">50.9 GHz</td><td class="num">82.6 GHz</td><td class="num">137 GHz</td></tr>
+<tr><td>Low-frequency gain relative to $|x| = 1/\sqrt3$ (dBe)</td><td class="num">−2.2 dB</td><td class="num">0 dB</td><td class="num">−2.3 dB</td><td class="num">−7.2 dB</td></tr>
+</tbody></table></div>
+
+<div class="trap"><p><b>$f_0/Q$ is a scale, not the bandwidth.</b> Close to the dip a critically coupled ring has only $f_0/2Q_L$ (the field decays at $\gamma/2$); at the maximum-slope point, $0.84\,f_0/Q_L$. Further out it passes $f_0/Q_L$ with peaking, paid for in low-frequency gain: detuning is a gain-for-bandwidth knob still free after fabrication.</p></div>
+</section>
+
+<section class="sec" id="driver">
+<h2>The electrical side: a femtofarad load</h2>
+<p class="lead">The ring is much shorter than the radio-frequency (RF) wavelength, so the driver sees a lumped capacitor, not a transmission line (<a data-ch-link="D4"></a>): no termination, no static current.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 226" role="img" aria-label="Equivalent circuit of a ring modulator and its driver. A voltage source with output resistance R drv drives a node loaded by the pad capacitance C pad to ground. From that node the series resistance R s of the doped slabs leads to the junction capacitance C j. Only the voltage across C j moves the resonance.">
+  <use href="#s-vac" class="elec" transform="translate(60,128) rotate(-90)"/>
+  <path class="elec" d="M60 98 V70 H104 M164 70 H250 M310 70 H352 V86 M214 70 V86"/>
+  <use href="#s-res" class="elec" x="134" y="70"/>
+  <use href="#s-dot" class="elec" x="214" y="70"/>
+  <use href="#s-cap" class="elec" transform="translate(214,116) rotate(90)"/>
+  <use href="#s-gnd" x="214" y="146"/>
+  <use href="#s-res" class="elec" x="280" y="70"/>
+  <use href="#s-cap" class="elec" transform="translate(352,116) rotate(90)"/>
+  <use href="#s-gnd" x="352" y="146"/>
+  <use href="#s-gnd" x="60" y="158"/>
+  <text x="134" y="52" class="mid s">R<tspan dy="3" font-size="9">drv</tspan></text>
+  <text x="280" y="52" class="mid s">R<tspan dy="3" font-size="9">s</tspan></text>
+  <text x="196" y="120" class="end s">C<tspan dy="3" font-size="9">pad</tspan></text>
+  <text x="370" y="112" class="s">C<tspan dy="3" font-size="9">j</tspan><tspan dy="-3">(V)</tspan></text>
+  <text x="370" y="128" class="s elec">V<tspan dy="3" font-size="9">j</tspan></text>
+  <text x="26" y="184" class="s">driver</text>
+  <rect class="dash mute" x="244" y="34" width="176" height="150" rx="10"/>
+  <text x="332" y="202" class="mid s">inside the ring: slab resistance + junction</text>
+  <text x="140" y="202" class="mid s">pad, via, bump</text>
+  <!-- right: values -->
+  <text x="452" y="46" class="t">Typical values</text>
+  <text x="452" y="70" class="s">C<tspan dy="3" font-size="9">j</tspan><tspan dy="-3">    6–20 fF  (≈ 0.2–0.5 fF/µm of junction)</tspan></text>
+  <text x="452" y="90" class="s">C<tspan dy="3" font-size="9">pad</tspan><tspan dy="-3">  24–36 fF  (often larger than C</tspan><tspan dy="3" font-size="9">j</tspan><tspan dy="-3">)</tspan></text>
+  <text x="452" y="110" class="s">R<tspan dy="3" font-size="9">s</tspan><tspan dy="-3">    15–400 Ω  (doping and slab width)</tspan></text>
+  <text x="452" y="130" class="s">V<tspan dy="3" font-size="9">pp</tspan><tspan dy="-3">   1.6–2 V  (stacked or boosted CMOS)</tspan></text>
+  <text x="452" y="160" class="s">Only V<tspan dy="3" font-size="9">j</tspan><tspan dy="-3"> moves the resonance. C</tspan><tspan dy="3" font-size="9">pad</tspan><tspan dy="-3"> costs</tspan></text>
+  <text x="452" y="176" class="s">energy and bandwidth and modulates nothing.</text>
+</svg>
+<div class="key-row"><span><i class="sw line" style="border-top-color:var(--c-elec)"></i>signal path from the driver to the junction</span><span><i class="sw line" style="border-top-color:var(--ink)"></i>ground</span></div>
+<figcaption><b>Drawn:</b> the circuit the driver sees: the driver with output resistance $R_{\mathrm{drv}}$, the pad capacitance $C_{\mathrm{pad}}$ to ground, then the slab resistance $R_s$ in series with the junction capacitance $C_j(V)$, whose voltage $V_j$ is the one that moves the resonance; the table beside it gives typical values. Value ranges: the devices compared in Huang et al. 2026, Table I <a class="cite" href="#src-2">[2]</a>.</figcaption>
+</figure>
+
+<div class="grid2">
+<p>The source voltage has to pass the driver resistance, the pad capacitance and the series resistance before it reaches the junction. Two capacitors make a second-order low-pass, and its linear term $\tau_1$ gives the estimate of $f_{RC}$.</p>
+
+<div class="eq" data-label="Voltage that reaches the junction" data-src="Derived: nodal analysis of the circuit above">
+$$ \begin{gathered} \frac{V_j}{V_s} = \frac{1}{1 + s\,\tau_1 + s^2\tau_2^2} \\[4pt] \tau_1 = R_{\mathrm{drv}}(C_{\mathrm{pad}} + C_j) + R_s C_j \\[2pt] \tau_2^2 = R_{\mathrm{drv}} R_s C_{\mathrm{pad}} C_j \end{gathered} $$
+<div class="where">$V_s$ open-circuit driver voltage · $R_{\mathrm{drv}}$ driver output resistance · $R_s$ series resistance of the doped slabs · $C_j$ junction, $C_{\mathrm{pad}}$ pad and via capacitance · $f_{RC} \approx 1/2\pi\tau_1$</div>
+</div>
+<div class="eq" data-label="Switching energy" data-src="Miller, Opt. Express 20, A293 (2012) · taken further in L2 (Course 4)">
+$$ E_{\mathrm{bit}} = \tfrac14\,C\,V_{pp}^2 \quad\text{(NRZ, random data)} $$
+<div class="where">NRZ non-return-to-zero (two-level) data · $C = C_j + C_{\mathrm{pad}}$ · the supply delivers $CV_{pp}^2$ on each 0→1 transition, one bit in four · independent of bit rate</div>
+</div>
+</div>
+
+<div class="demo" id="demo-drive"></div>
+<script>
+Course.demo('#demo-drive', {
+  title: 'Drive energy and electrical bandwidth',
+  plots: 2,
+  controls: [
+    { key: 'Cj', label: 'Junction C_j', min: 4, max: 60, step: 1, value: 20, unit: 'fF' },
+    { key: 'Cp', label: 'Pad and via C_pad', min: 0, max: 100, step: 1, value: 36, unit: 'fF' },
+    { key: 'Rs', label: 'Series resistance R_s', min: 5, max: 400, value: 16, log: true, fmt: function (v) { return v.toFixed(0); }, unit: 'Ω' },
+    { key: 'Rd', label: 'Driver output resistance R_drv', min: 5, max: 100, step: 1, value: 50, unit: 'Ω' },
+    { key: 'V', label: 'Swing V_pp', min: 0.4, max: 4, step: 0.1, value: 1.8, unit: 'V' }
+  ],
+  render: function (v, ui) {
+    var M = Course.math, Cj = v.Cj * 1e-15, Cp = v.Cp * 1e-15, a1 = v.Rd * (Cp + Cj) + v.Rs * Cj, a2 = v.Rd * v.Rs * Cp * Cj;
+    function mag(f) { var w = 2e9 * Math.PI * f; return 1 / Math.sqrt(Math.pow(1 - a2 * w * w, 2) + Math.pow(a1 * w, 2)); }
+    var fs = M.logspace(1, 500, 240), pts = fs.map(function (f) { return [f, 20 * Math.log10(mag(f))]; }), f3 = 500;
+    for (var i = 0; i <= 2000; i++) { var f = Math.pow(1000, i / 2000); if (mag(f) < Math.SQRT1_2) { f3 = f; break; } }
+    /* left: the 3 dB point is a dot labelled below-left (the curve is still above −3 dB there); the two estimates sit in the band above 0 dB,
+       which the curve never enters (this two-node RC circuit is overdamped: no peaking) */
+    ui.plot(0, {
+      title: 'Junction voltage V_j / V_s',
+      x: { label: 'Frequency (GHz)', log: true, min: 1, max: 500, short: 'f (GHz)' }, y: { label: 'Response (dB)', min: -15, max: 3.6, tickMax: 0 },
+      series: [{ name: 'V_j / V_s', pts: pts, color: 2 }],
+      marks: [{ h: -3, label: '−3 dB', left: true }, { pt: [f3, -3], color: 2, label: 'electrical 3 dB: ' + f3.toFixed(0) + ' GHz', anchor: 'end', dy: 27 },
+        { text: 'estimate 1/(2πτ₁) = ' + (1e-9 / (2 * Math.PI * a1)).toFixed(0) + ' GHz', at: [1.1, 2.5] },
+        { text: 'intrinsic 1/(2π R_s C_j) = ' + (1e-9 / (2 * Math.PI * v.Rs * Cj)).toFixed(0) + ' GHz', at: [1.1, 1.1] }]
+    });
+    /* right: both energies and the charge per edge sit top-left, above both rising curves (at most 240 fJ there) */
+    var Vs = M.linspace(0.4, 4, 60), ej = 0.25 * v.Cj * v.V * v.V, et = 0.25 * (v.Cj + v.Cp) * v.V * v.V;
+    ui.plot(1, {
+      title: 'Switching energy per bit (NRZ)',
+      x: { label: 'Swing V_pp (V)', short: 'V_pp', min: 0, max: 4 }, y: { label: 'Energy (fJ/bit)', log: true, min: 0.5, max: 1000 },
+      series: [{ name: 'Junction only', pts: Vs.map(function (V) { return [V, 0.25 * v.Cj * V * V]; }), color: 6 }, { name: 'Junction + pad', pts: Vs.map(function (V) { return [V, 0.25 * (v.Cj + v.Cp) * V * V]; }), color: 2 }],
+      marks: [{ pt: [v.V, et], color: 2 }, { pt: [v.V, ej], color: 6 },
+        { text: 'junction + pad (dot): ' + et.toFixed(1) + ' fJ/bit', at: [0.1, 820], color: 2 }, { text: 'junction only (dot): ' + ej.toFixed(1) + ' fJ/bit', at: [0.1, 520], color: 6 },
+        { text: 'charge per 0→1 edge: ' + ((v.Cj + v.Cp) * v.V).toFixed(0) + ' fC', at: [0.1, 330] }]
+    });
+    ui.note('Model: the two-node circuit above, voltage-independent capacitances; ¼CV² assumes a rail-to-rail driver and random NRZ data (a linear driver adds static current). Defaults: the values calculated for a 6 µm ring in Huang et al. 2026, Table I (C_j ≈ 20 fF, C_pad ≈ 36 fF, R_s ≈ 16 Ω), here with a 50 Ω source; a co-packaged driver has a lower output resistance.');
+  }
+});
+</script>
+
+<div class="ex" data-title="Ring against travelling-wave Mach–Zehnder, same junction">
+<p>The design junction of <a data-ch-link="D2"></a>: $c_j = 0.19\un{pF/mm}$. Ring, $R = 10\um$: $C_j = c_j\,2\pi R = 0.19 \times 0.0628 = 12\un{fF}$. A 4.4 mm Mach–Zehnder arm: $c_j L = 0.84\un{pF}$, 70 times more, which is why it needs a travelling-wave electrode. With $E_{\mathrm{bit}} = \tfrac14\,C\,V_{pp}^2$ (D5.13):</p>
+$$ E_{\mathrm{ring}} = \tfrac14 \times 12\un{fF} \times (2\un{V})^2 = 12\un{fJ/bit} $$
+$$ \text{6 µm ring of the demo above (20 fF junction + 36 fF pad) at 1.8 V:}\;\; \tfrac14 \times 56\un{fF} \times 1.8^2 = 45\un{fJ/bit} $$
+<p>A 50 Ω travelling-wave driver spends of order a picojoule per bit (<a data-ch-link="L2"></a>). The ring's saving is real, and part of it goes back into the heater.</p>
+</div>
+</section>
+
+<section class="sec" id="pam4-chirp">
+<h2>PAM4 linearity and chirp</h2>
+<p class="lead">The Lorentzian flank is curved and the output phase moves with the power. Both matter more as the swing grows towards a linewidth.</p>
+
+<div class="grid2">
+<div class="eq" data-label="PAM4 level linearity" data-src="IEEE 802.3 Annex 120D level separation mismatch ratio (as in chapter D3); optical transmitters are graded by TDECQ, which includes the same effect">
+$$ \begin{gathered} R_{LM} = \min(3E_{S1}, 3E_{S2}, 2 - 3E_{S1}, 2 - 3E_{S2}) \\[4pt] E_{S1} = \frac{P_1 - P_{\mathrm{mid}}}{P_0 - P_{\mathrm{mid}}}, \quad E_{S2} = \frac{P_2 - P_{\mathrm{mid}}}{P_3 - P_{\mathrm{mid}}} \end{gathered} $$
+<div class="where">$P_0 \ldots P_3$ the four levels (here only) · $P_{\mathrm{mid}} = (P_0 + P_3)/2$ · $R_{LM} = 1$ for equal spacing</div>
+</div>
+<p>The resonance shift that changes the output power also changes the phase of the output field. The chirp parameter compares the two rates of change.</p>
+
+<div class="eq" data-label="Chirp parameter of a ring (quasi-static)" data-src="Derived from the phase and magnitude of the coupled-mode transmission t = 1 − γ_c/(γ/2 − jΔ), checked numerically · definition of α: Koyama &amp; Iga, J. Lightwave Technol. 6, 87 (1988)" data-cite="7">
+$$ \alpha \equiv 2P\,\frac{\dd\phi/\dd t}{\dd P/\dd t} = \frac{\Delta_0^2 - \tfrac14(\gamma_i^2 - \gamma_c^2)}{\gamma_i\,\Delta_0} \;\xrightarrow{\rho = 1}\; x $$
+<div class="where">$\alpha$ chirp parameter ($\alpha_{\text{chirp}}$ in <a data-ch-link="D3"></a>; not the waveguide loss $\alpha$ used elsewhere in this chapter) · $P$ output power · $\phi$ phase of the output field (time dependence $e^{j\omega t}$) · at critical coupling $\alpha$ equals the detuning in half-linewidths and changes sign with the flank</div>
+</div>
+</div>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Effect</th><th>Ring</th><th>Fix</th></tr></thead>
+<tbody>
+<tr><td>Unequal PAM4 eyes</td><td>equal voltage steps give unequal power steps</td><td>pre-distorted levels, or two junction segments weighted 1:2 driven by two binary streams</td></tr>
+<tr><td>Chirp</td><td>$\alpha \approx -0.6$ on the blue flank at $\rho = 1$, $-1.7$ at $\rho = 2$; a push-pull Mach–Zehnder has none</td><td>matters over dispersive fibre; pick the flank whose sign helps</td></tr>
+<tr><td>Asymmetric edges</td><td>rising and falling edges see different detuning, so different ringing</td><td>non-linear (edge-dependent) pre-emphasis in the driver</td></tr>
+</tbody></table></div>
+<p>Try it: turn on the PAM4 toggle in the first demo and move the laser. $R_{LM}$ collapses as the lowest level approaches the dip.</p>
+</section>
+
+<section class="sec" id="thermal">
+<h2>Self-heating and power handling</h2>
+<p class="lead">Light absorbed in the ring heats it, heat red-shifts the resonance, and the shift changes the absorption. The loop is stable on one flank and regenerative on the other.</p>
+
+<p>Heat moves a silicon ring's resonance by about 70 pm/K (<a data-ch-link="B4"></a>), so the 155 pm linewidth of a $Q_L = 10^4$ ring at 1550 nm is crossed in $\Delta T = \mathrm{FWHM}/(\dd\lambda_{\mathrm{res}}/\dd T) = 155\un{pm}/(70\un{pm/K}) \approx 2.2\un{K}$.</p>
+
+<p>The laser's distance from the cold resonance has two parts: its detuning from the hot resonance, and the thermal shift of the resonance itself. That shift follows the absorbed power, which is Lorentzian in $x$.</p>
+
+<div class="eq" data-label="Self-consistent hot resonance" data-src="Huang et al. 2026, Eqs. (26)–(27): thermal shift proportional to absorbed power, Lorentzian absorption · bistability: Carmon, Yang &amp; Vahala, Opt. Express 12, 4742 (2004)" data-cite="2,6">
+$$ \lambda_L - \lambda_{\mathrm{cold}} = \underbrace{x\,\frac{\mathrm{FWHM}}{2}}_{\text{laser to hot resonance}} + \underbrace{\frac{\Delta\lambda_{\mathrm{th}}}{1+x^2}}_{\text{hot to cold resonance}}, \qquad \Delta\lambda_{\mathrm{th}} = S_{\mathrm{th}}\,A\,P_{\mathrm{in}} $$
+<div class="where">$\lambda_{\mathrm{cold}}$ resonance without light · $x$ detuning from the <i>hot</i> resonance · $\Delta\lambda_{\mathrm{th}}$ self-heating shift with the laser on resonance · $S_{\mathrm{th}}$ shift per absorbed power (pm/mW) · $A$ fraction of the bus power absorbed on resonance</div>
+</div>
+<p>For a small $\Delta\lambda_{\mathrm{th}}$ each laser wavelength gives exactly one $x$. When the thermal term changes faster with $x$ than the first term, the relation folds back and one laser wavelength has more than one solution.</p>
+
+<div class="eq key" data-label="Thermal bistability threshold" data-src="Derived: the map λ_L(x) above stops being monotonic when max of 2x/(1+x²)² · Δλ_th exceeds FWHM/2. Reproduces the 1.8 mW and 2.6 mW thresholds calculated in Huang et al. 2026" data-cite="2">
+$$ \Delta\lambda_{\mathrm{th}} \gt \frac{4}{3\sqrt3}\,\mathrm{FWHM} \approx 0.77\,\mathrm{FWHM} \qquad\Longleftrightarrow\qquad P_{\mathrm{in}} \gt P_{\mathrm{bi}} = \frac{0.77\,\lambda}{Q_L\,S_{\mathrm{th}}\,A} $$
+<div class="where">$P_{\mathrm{bi}}$ bus power above which one laser wavelength has two stable ring temperatures · scales as $1/Q_L$: fast, low-Q rings handle more power</div>
+</div>
+<p>Where (D5.17) comes from: read (D5.16) as a map from $x$ to the laser wavelength. One laser wavelength has one solution as long as that map only rises; bistability starts when its slope can turn negative, and the steepest the thermal term gets is the Lorentzian slope maximum already found for (D5.5).</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ \lambda_L(x) = \lambda_{\mathrm{cold}} + x\,\frac{\mathrm{FWHM}}{2} + \frac{\Delta\lambda_{\mathrm{th}}}{1+x^2} $$</div><div class="dw">(D5.16), solved for the laser wavelength</div></div>
+<div class="dl"><div class="dm">$$ \frac{\dd\lambda_L}{\dd x} = \frac{\mathrm{FWHM}}{2} - \Delta\lambda_{\mathrm{th}}\,\frac{2x}{(1+x^2)^2} $$</div><div class="dw">differentiate; the thermal term pulls the slope down on the $x \gt 0$ (red) flank</div></div>
+<div class="dl"><div class="dm">$$ \max_x \frac{2x}{(1+x^2)^2} = \frac{3\sqrt3}{8} \quad \text{at } x = \frac{1}{\sqrt3} $$</div><div class="dw">the same maximum as in the derivation of (D5.5), with $D = 1$</div></div>
+<div class="dl"><div class="dm">$$ \Delta\lambda_{\mathrm{th}}\,\frac{3\sqrt3}{8} \gt \frac{\mathrm{FWHM}}{2} \;\Rightarrow\; \Delta\lambda_{\mathrm{th}} \gt \frac{4}{3\sqrt3}\,\mathrm{FWHM} = 0.770\,\mathrm{FWHM} $$</div><div class="dw">the slope goes negative somewhere, so $\lambda_L(x)$ folds back and one $\lambda_L$ has three $x$ (two stable, one unstable)</div></div>
+<div class="dl"><div class="dm">$$ S_{\mathrm{th}}\,A\,P_{\mathrm{in}} \gt 0.77\,\frac{\lambda}{Q_L} \;\Rightarrow\; P_{\mathrm{in}} \gt P_{\mathrm{bi}} = \frac{0.77\,\lambda}{Q_L\,S_{\mathrm{th}}\,A} $$</div><div class="dw">insert $\Delta\lambda_{\mathrm{th}} = S_{\mathrm{th}} A P_{\mathrm{in}}$ (D5.16) and $\mathrm{FWHM} = \lambda/Q_L$: equation (D5.17)</div></div>
+</div>
+
+<div class="demo" id="demo-thermal"></div>
+<script>
+Course.demo('#demo-thermal', {
+  title: 'Self-heating: the triangular lineshape and its hysteresis',
+  controls: [
+    { key: 'P', label: 'Bus power P_in', min: 0.05, max: 20, value: 4, log: true, fmt: function (v) { return v.toFixed(v < 1 ? 2 : 1); }, unit: 'mW' },
+    { key: 'Q', label: 'Loaded Q', min: 2000, max: 20000, value: 3700, log: true, fmt: function (v) { return String(Math.round(v / 100) * 100); } },
+    { key: 'S', label: 'Thermal shift S_th', min: 20, max: 400, step: 5, value: 160, unit: 'pm/mW' },
+    { key: 'A', label: 'Absorbed fraction A', min: 0.3, max: 1, step: 0.01, value: 0.97 },
+    { key: 'band', type: 'select', label: 'Band', options: [['1310', 'O-band, 1310 nm'], ['1550', 'C-band, 1550 nm']], value: '1310' }
+  ],
+  render: function (v, ui) {
+    var lam = +v.band * 1e3, Q = Math.round(v.Q / 100) * 100, FW = lam / Q, HW = FW / 2, sm = v.S * v.A * v.P, N = 6000, X = 6 + sm / HW;
+    function L(x) { return x * HW + sm / (1 + x * x); }
+    function T(x) { return 1 - v.A / (1 + x * x); }
+    var xa = null, xb = null, i, x, prev = L(-X), up = [], dn = [], un = [], cold = [];
+    for (i = 1; i <= N; i++) { x = -X + 2 * X * i / N; var l = L(x); if (xa === null && l < prev) xa = x - 2 * X / N; if (xa !== null && xb === null && l > prev) xb = x - 2 * X / N; prev = l; }
+    var bist = xa !== null && xb !== null;
+    for (i = 0; i <= N; i++) {
+      x = -X + 2 * X * i / N;
+      cold.push([x * HW, T(x)]);
+      if (!bist) { up.push([L(x), T(x)]); continue; }
+      if (x <= xa) up.push([L(x), T(x)]); else if (x < xb) un.push([L(x), T(x)]);
+      if (x >= xb) dn.push([L(x), T(x)]);
+    }
+    if (bist) {
+      var lu = L(xa), ld = L(xb), j, tail = [], head = [];
+      for (j = 0; j < dn.length; j++) if (dn[j][0] >= lu) tail.push(dn[j]);
+      up = up.concat(tail.length ? [[lu, tail[0][1]]] : [], tail);
+      for (j = 0; j < up.length; j++) if (up[j][0] <= ld) head.push(up[j]);
+      dn = head.concat(head.length ? [[ld, head[head.length - 1][1]]] : [], dn);
+    }
+    var x0 = -2.5 * FW, x1 = sm + 2.5 * FW, ser = [{ name: 'Cold ring (weak probe)', pts: cold, color: 1, dash: true, width: 1.4 }, { name: bist ? 'Laser swept to longer λ' : 'With self-heating', pts: up, color: 'var(--c-heat)' }];
+    if (bist) { ser.push({ name: 'Laser swept to shorter λ', pts: dn, color: 3 }); ser.push({ name: 'Unstable branch', pts: un, color: 'var(--c-heat)', dash: true, width: 1, opacity: 0.6, hover: false }); }
+    /* the band below T = 0 holds two dimension arrows: the self-heating shift (cold minimum to hot minimum) and, lower, the hysteresis (between the two
+       jumps); the linewidth is an arrow at half depth on the cold dip, labelled beside it, below the flank */
+    var span = x1 - x0, pw = 558, cw = function (n) { return n * 6.4 * span / pw; }, yh = 1 - v.A / 2;
+    var clampC = function (c, n) { var h = cw(n) / 2; return Math.max(x0 + h + 0.01 * span, Math.min(x1 - h - 0.01 * span, c)); };
+    var fwT = 'FWHM = ' + FW.toFixed(0) + ' pm', left = HW + 0.04 * span + cw(fwT.length) < 2.5 * FW;
+    var shT = 'self-heating shift Δλ_th = ' + sm.toFixed(0) + ' pm = ' + (sm / FW).toFixed(2) + ' FWHM';
+    var mk = [{ dim: [-HW, HW], y: yh, color: 1 }, { text: fwT, at: [left ? -HW - 0.02 * span : HW + 0.02 * span, yh - 0.05], anchor: left ? 'end' : 'start', color: 1 },
+      { dim: [0, sm], y: -0.1, ends: sm > 0.01 * span }, { text: shT, at: [clampC(sm / 2, shT.length - 3), -0.19], anchor: 'middle', bold: true }];
+    ser.push({ pts: [[0, 1 - v.A], [0, -0.1], [NaN, NaN], [sm, 1 - v.A], [sm, -0.1]], color: 'var(--ink-3)', dash: '2 3', width: 1, hover: false });
+    /* the bistability threshold is a dot on the row of the shift arrow, at the shift 0.77 FWHM (D5.17); its label sits under that row */
+    var pth = 4 / (3 * Math.sqrt(3)) * FW / (v.S * v.A), thT = 'dot: threshold shift 0.77 FWHM, reached at P_bi = ' + pth.toFixed(2) + ' mW';
+    mk.push({ pt: [0.77 * FW, -0.1], color: 'var(--c-heat)' }, { text: thT, at: [clampC(0.77 * FW, thT.length - 2), -0.28], anchor: 'middle', color: 'var(--c-heat)' });
+    if (bist) { var hy = L(xa) - L(xb), hyT = 'hysteresis width ' + hy.toFixed(0) + ' pm'; mk.push({ dim: [L(xb), L(xa)], y: -0.44, color: 3 }, { text: hyT, at: [clampC((L(xa) + L(xb)) / 2, hyT.length), -0.385], anchor: 'middle', color: 3, bold: true }); }
+    else mk.push({ text: 'no hysteresis: below the bistability threshold', at: [clampC(sm / 2, 46), -0.385], anchor: 'middle', color: 3 });
+    ui.plot({
+      x: { label: 'Laser wavelength − cold resonance (pm)', short: 'Δλ (pm)', min: x0, max: x1 }, y: { label: 'Transmission', min: -0.5, max: 1.05, fmt: function (y) { return y < -1e-9 ? '' : y.toFixed(1); } },
+      series: ser, marks: mk
+    });
+    ui.badge(bist ? 'Bistable: the sweep direction matters' : 'Single-valued', bist ? 'warn' : 'good');
+    ui.note('Model: thermal steady state, shift proportional to absorbed power, Lorentzian absorption with peak fraction A equal to the dip depth; two-photon absorption and free-carrier shifts ignored. S_th = 160 pm per absorbed mW is the value assumed for a small O-band ring in Huang et al. 2026. The blue flank (left of the minimum) is always stable; the jump is on the red flank.');
+  }
+});
+</script>
+
+<div class="ex" data-title="How many milliwatts before the ring goes bistable?">
+<p>O-band ring, $Q_L = 3700$: $\mathrm{FWHM} = \lambda/Q_L$ (D5.2) $= 1310\un{nm}/3700 = 354\un{pm}$. With $S_{\mathrm{th}} = 160\un{pm/mW}$ and $A = 0.97$:</p>
+$$ \begin{gathered} P_{\mathrm{bi}} = \frac{0.77\,\lambda}{Q_L\,S_{\mathrm{th}}\,A} \;\text{(D5.17)} = \frac{0.770 \times 354\un{pm}}{160\un{pm/mW} \times 0.97} = \frac{273\un{pm}}{155\un{pm/mW}} = 1.76\un{mW} \\[4pt] Q_L = 2500 \;(\mathrm{FWHM} = 1310\un{nm}/2500 = 524\un{pm}):\quad P_{\mathrm{bi}} = \frac{0.770 \times 524\un{pm}}{155\un{pm/mW}} = 2.6\un{mW} \end{gathered} $$
+<p>Both match the thresholds calculated by Huang et al. 2026 <a class="cite" href="#src-2">[2]</a>, whose operating example uses 11.3 mW on the bus: transmitters run in the folded regime. The lock must acquire on the blue flank, where more heat pushes the resonance away from the laser.</p>
+</div>
+</section>
+
+<section class="sec" id="wdm">
+<h2>N rings on one bus</h2>
+<p class="lead">Each ring modulates only the laser line it is tuned to and passes the others. A row of rings is modulator bank and wavelength-division multiplexer (WDM) in one waveguide.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 286" role="img" aria-label="Wavelength-division multiplexed ring transmitter. A multi-wavelength source feeds one bus waveguide. Rings one to N sit along the bus, each with its own data driver and heater, each tuned next to one laser line. Below, the bus transmission spectrum shows N narrow dips, one next to each laser line, all inside one free spectral range.">
+  <line class="opt thick" x1="30" y1="124" x2="690" y2="124" marker-end="url(#arr-opt)"/>
+  <circle class="opt thick" cx="150" cy="86" r="30"/><circle class="opt thick" cx="270" cy="86" r="30"/><circle class="opt thick" cx="390" cy="86" r="30"/><circle class="opt thick" cx="570" cy="86" r="30"/>
+  <text x="150" y="91" class="mid">λ₁</text><text x="270" y="91" class="mid">λ₂</text><text x="390" y="91" class="mid">λ₃</text><text x="570" y="91" class="mid">λ<tspan dy="4" font-size="10">N</tspan></text>
+  <text x="480" y="91" class="mid t">· · ·</text>
+  <path class="heat thick" d="M114.3 73.0 A38 38 0 0 1 137.0 50.3 M234.3 73.0 A38 38 0 0 1 257.0 50.3 M354.3 73.0 A38 38 0 0 1 377.0 50.3 M534.3 73.0 A38 38 0 0 1 557.0 50.3"/>
+  <text x="108" y="54" class="end s heat">heater</text>
+  <line class="elec" x1="150" y1="24" x2="150" y2="50" marker-end="url(#arr-elec)"/><line class="elec" x1="270" y1="24" x2="270" y2="50" marker-end="url(#arr-elec)"/><line class="elec" x1="390" y1="24" x2="390" y2="50" marker-end="url(#arr-elec)"/><line class="elec" x1="570" y1="24" x2="570" y2="50" marker-end="url(#arr-elec)"/>
+  <text x="150" y="16" class="mid s elec">data 1</text><text x="270" y="16" class="mid s elec">data 2</text><text x="390" y="16" class="mid s elec">data 3</text><text x="570" y="16" class="mid s elec">data N</text>
+  <text x="30" y="146" class="s opt">comb or laser array: λ₁ … λ<tspan dy="3" font-size="9">N</tspan></text>
+  <text x="690" y="146" class="end s opt">N channels, one fibre</text>
+  <!-- spectrum -->
+  <text x="660" y="174" class="end s">Bus transmission (N = 8 drawn)</text>
+  <g transform="translate(0,188)">
+    <path d="M60.0 0.4 L60.8 0.4 L61.5 0.4 L62.2 0.5 L63.0 0.5 L63.8 0.5 L64.5 0.5 L65.2 0.5 L66.0 0.6 L66.8 0.6 L67.5 0.6 L68.2 0.6 L69.0 0.7 L69.8 0.7 L70.5 0.7 L71.2 0.8 L72.0 0.8 L72.8 0.9 L73.5 0.9 L74.2 1.0 L75.0 1.0 L75.8 1.1 L76.5 1.2 L77.2 1.2 L78.0 1.3 L78.8 1.4 L79.5 1.5 L80.2 1.7 L81.0 1.8 L81.8 2.0 L82.5 2.2 L83.2 2.4 L84.0 2.6 L84.8 2.9 L85.5 3.2 L86.2 3.6 L87.0 4.1 L87.8 4.7 L88.5 5.4 L89.2 6.2 L90.0 7.3 L90.8 8.6 L91.5 10.3 L92.2 12.6 L93.0 15.4 L93.8 19.2 L94.5 23.9 L95.2 29.6 L96.0 35.7 L96.8 40.7 L97.5 42.7 L98.2 40.7 L99.0 35.7 L99.8 29.6 L100.5 23.9 L101.2 19.2 L102.0 15.5 L102.8 12.6 L103.5 10.4 L104.2 8.7 L105.0 7.3 L105.8 6.3 L106.5 5.4 L107.2 4.7 L108.0 4.1 L108.8 3.7 L109.5 3.3 L110.2 3.0 L111.0 2.7 L111.8 2.4 L112.5 2.2 L113.2 2.1 L114.0 1.9 L114.8 1.8 L115.5 1.6 L116.2 1.5 L117.0 1.4 L117.8 1.4 L118.5 1.3 L119.2 1.2 L120.0 1.2 L120.8 1.1 L121.5 1.1 L122.2 1.0 L123.0 1.0 L123.8 1.0 L124.5 0.9 L125.2 0.9 L126.0 0.9 L126.8 0.8 L127.5 0.8 L128.2 0.8 L129.0 0.8 L129.8 0.8 L130.5 0.8 L131.2 0.8 L132.0 0.8 L132.8 0.8 L133.5 0.8 L134.2 0.8 L135.0 0.8 L135.8 0.8 L136.5 0.8 L137.2 0.8 L138.0 0.8 L138.8 0.8 L139.5 0.8 L140.2 0.8 L141.0 0.8 L141.8 0.8 L142.5 0.8 L143.2 0.9 L144.0 0.9 L144.8 0.9 L145.5 0.9 L146.2 1.0 L147.0 1.0 L147.8 1.0 L148.5 1.1 L149.2 1.1 L150.0 1.2 L150.8 1.3 L151.5 1.3 L152.2 1.4 L153.0 1.5 L153.8 1.6 L154.5 1.7 L155.2 1.8 L156.0 1.9 L156.8 2.1 L157.5 2.3 L158.2 2.5 L159.0 2.7 L159.8 3.0 L160.5 3.3 L161.2 3.7 L162.0 4.2 L162.8 4.8 L163.5 5.5 L164.2 6.3 L165.0 7.4 L165.8 8.7 L166.5 10.4 L167.2 12.6 L168.0 15.5 L168.8 19.2 L169.5 23.9 L170.2 29.6 L171.0 35.7 L171.8 40.7 L172.5 42.7 L173.2 40.7 L174.0 35.7 L174.8 29.6 L175.5 23.9 L176.2 19.2 L177.0 15.5 L177.8 12.6 L178.5 10.4 L179.2 8.7 L180.0 7.4 L180.8 6.3 L181.5 5.5 L182.2 4.8 L183.0 4.2 L183.8 3.7 L184.5 3.3 L185.2 3.0 L186.0 2.7 L186.8 2.5 L187.5 2.3 L188.2 2.1 L189.0 2.0 L189.8 1.8 L190.5 1.7 L191.2 1.6 L192.0 1.5 L192.8 1.4 L193.5 1.3 L194.2 1.3 L195.0 1.2 L195.8 1.2 L196.5 1.1 L197.2 1.1 L198.0 1.0 L198.8 1.0 L199.5 1.0 L200.2 0.9 L201.0 0.9 L201.8 0.9 L202.5 0.9 L203.2 0.9 L204.0 0.8 L204.8 0.8 L205.5 0.8 L206.2 0.8 L207.0 0.8 L207.8 0.8 L208.5 0.8 L209.2 0.8 L210.0 0.8 L210.8 0.8 L211.5 0.8 L212.2 0.8 L213.0 0.8 L213.8 0.8 L214.5 0.8 L215.2 0.8 L216.0 0.8 L216.8 0.9 L217.5 0.9 L218.2 0.9 L219.0 0.9 L219.8 0.9 L220.5 1.0 L221.2 1.0 L222.0 1.0 L222.8 1.1 L223.5 1.1 L224.2 1.2 L225.0 1.2 L225.8 1.3 L226.5 1.3 L227.2 1.4 L228.0 1.5 L228.8 1.6 L229.5 1.7 L230.2 1.8 L231.0 2.0 L231.8 2.1 L232.5 2.3 L233.2 2.5 L234.0 2.7 L234.8 3.0 L235.5 3.4 L236.2 3.7 L237.0 4.2 L237.8 4.8 L238.5 5.5 L239.2 6.3 L240.0 7.4 L240.8 8.7 L241.5 10.4 L242.2 12.6 L243.0 15.5 L243.8 19.2 L244.5 23.9 L245.2 29.6 L246.0 35.7 L246.8 40.7 L247.5 42.7 L248.2 40.7 L249.0 35.7 L249.8 29.6 L250.5 23.9 L251.2 19.2 L252.0 15.5 L252.8 12.7 L253.5 10.4 L254.2 8.7 L255.0 7.4 L255.8 6.3 L256.5 5.5 L257.2 4.8 L258.0 4.2 L258.8 3.8 L259.5 3.4 L260.2 3.0 L261.0 2.8 L261.8 2.5 L262.5 2.3 L263.2 2.1 L264.0 2.0 L264.8 1.8 L265.5 1.7 L266.2 1.6 L267.0 1.5 L267.8 1.4 L268.5 1.4 L269.2 1.3 L270.0 1.2 L270.8 1.2 L271.5 1.1 L272.2 1.1 L273.0 1.0 L273.8 1.0 L274.5 1.0 L275.2 1.0 L276.0 0.9 L276.8 0.9 L277.5 0.9 L278.2 0.9 L279.0 0.9 L279.8 0.8 L280.5 0.8 L281.2 0.8 L282.0 0.8 L282.8 0.8 L283.5 0.8 L284.2 0.8 L285.0 0.8 L285.8 0.8 L286.5 0.8 L287.2 0.8 L288.0 0.8 L288.8 0.8 L289.5 0.8 L290.2 0.8 L291.0 0.9 L291.8 0.9 L292.5 0.9 L293.2 0.9 L294.0 0.9 L294.8 1.0 L295.5 1.0 L296.2 1.0 L297.0 1.0 L297.8 1.1 L298.5 1.1 L299.2 1.2 L300.0 1.2 L300.8 1.3 L301.5 1.4 L302.2 1.4 L303.0 1.5 L303.8 1.6 L304.5 1.7 L305.2 1.8 L306.0 2.0 L306.8 2.1 L307.5 2.3 L308.2 2.5 L309.0 2.8 L309.8 3.0 L310.5 3.4 L311.2 3.8 L312.0 4.2 L312.8 4.8 L313.5 5.5 L314.2 6.3 L315.0 7.4 L315.8 8.7 L316.5 10.4 L317.2 12.7 L318.0 15.5 L318.8 19.2 L319.5 24.0 L320.2 29.6 L321.0 35.7 L321.8 40.7 L322.5 42.7 L323.2 40.7 L324.0 35.7 L324.8 29.6 L325.5 24.0 L326.2 19.2 L327.0 15.5 L327.8 12.7 L328.5 10.4 L329.2 8.7 L330.0 7.4 L330.8 6.3 L331.5 5.5 L332.2 4.8 L333.0 4.2 L333.8 3.8 L334.5 3.4 L335.2 3.0 L336.0 2.8 L336.8 2.5 L337.5 2.3 L338.2 2.1 L339.0 2.0 L339.8 1.8 L340.5 1.7 L341.2 1.6 L342.0 1.5 L342.8 1.4 L343.5 1.4 L344.2 1.3 L345.0 1.2 L345.8 1.2 L346.5 1.1 L347.2 1.1 L348.0 1.0 L348.8 1.0 L349.5 1.0 L350.2 1.0 L351.0 0.9 L351.8 0.9 L352.5 0.9 L353.2 0.9 L354.0 0.9 L354.8 0.8 L355.5 0.8 L356.2 0.8 L357.0 0.8 L357.8 0.8 L358.5 0.8 L359.2 0.8 L360.0 0.8 L360.8 0.8 L361.5 0.8 L362.2 0.8 L363.0 0.8 L363.8 0.8 L364.5 0.8 L365.2 0.8 L366.0 0.9 L366.8 0.9 L367.5 0.9 L368.2 0.9 L369.0 0.9 L369.8 1.0 L370.5 1.0 L371.2 1.0 L372.0 1.0 L372.8 1.1 L373.5 1.1 L374.2 1.2 L375.0 1.2 L375.8 1.3 L376.5 1.4 L377.2 1.4 L378.0 1.5 L378.8 1.6 L379.5 1.7 L380.2 1.8 L381.0 2.0 L381.8 2.1 L382.5 2.3 L383.2 2.5 L384.0 2.8 L384.8 3.0 L385.5 3.4 L386.2 3.8 L387.0 4.2 L387.8 4.8 L388.5 5.5 L389.2 6.3 L390.0 7.4 L390.8 8.7 L391.5 10.4 L392.2 12.7 L393.0 15.5 L393.8 19.2 L394.5 24.0 L395.2 29.6 L396.0 35.7 L396.8 40.7 L397.5 42.7 L398.2 40.7 L399.0 35.7 L399.8 29.6 L400.5 24.0 L401.2 19.2 L402.0 15.5 L402.8 12.7 L403.5 10.4 L404.2 8.7 L405.0 7.4 L405.8 6.3 L406.5 5.5 L407.2 4.8 L408.0 4.2 L408.8 3.8 L409.5 3.4 L410.2 3.0 L411.0 2.8 L411.8 2.5 L412.5 2.3 L413.2 2.1 L414.0 2.0 L414.8 1.8 L415.5 1.7 L416.2 1.6 L417.0 1.5 L417.8 1.4 L418.5 1.4 L419.2 1.3 L420.0 1.2 L420.8 1.2 L421.5 1.1 L422.2 1.1 L423.0 1.0 L423.8 1.0 L424.5 1.0 L425.2 1.0 L426.0 0.9 L426.8 0.9 L427.5 0.9 L428.2 0.9 L429.0 0.9 L429.8 0.8 L430.5 0.8 L431.2 0.8 L432.0 0.8 L432.8 0.8 L433.5 0.8 L434.2 0.8 L435.0 0.8 L435.8 0.8 L436.5 0.8 L437.2 0.8 L438.0 0.8 L438.8 0.8 L439.5 0.8 L440.2 0.8 L441.0 0.9 L441.8 0.9 L442.5 0.9 L443.2 0.9 L444.0 0.9 L444.8 1.0 L445.5 1.0 L446.2 1.0 L447.0 1.0 L447.8 1.1 L448.5 1.1 L449.2 1.2 L450.0 1.2 L450.8 1.3 L451.5 1.4 L452.2 1.4 L453.0 1.5 L453.8 1.6 L454.5 1.7 L455.2 1.8 L456.0 2.0 L456.8 2.1 L457.5 2.3 L458.2 2.5 L459.0 2.8 L459.8 3.0 L460.5 3.4 L461.2 3.8 L462.0 4.2 L462.8 4.8 L463.5 5.5 L464.2 6.3 L465.0 7.4 L465.8 8.7 L466.5 10.4 L467.2 12.7 L468.0 15.5 L468.8 19.2 L469.5 23.9 L470.2 29.6 L471.0 35.7 L471.8 40.7 L472.5 42.7 L473.2 40.7 L474.0 35.7 L474.8 29.6 L475.5 23.9 L476.2 19.2 L477.0 15.5 L477.8 12.6 L478.5 10.4 L479.2 8.7 L480.0 7.4 L480.8 6.3 L481.5 5.5 L482.2 4.8 L483.0 4.2 L483.8 3.7 L484.5 3.4 L485.2 3.0 L486.0 2.7 L486.8 2.5 L487.5 2.3 L488.2 2.1 L489.0 2.0 L489.8 1.8 L490.5 1.7 L491.2 1.6 L492.0 1.5 L492.8 1.4 L493.5 1.3 L494.2 1.3 L495.0 1.2 L495.8 1.2 L496.5 1.1 L497.2 1.1 L498.0 1.0 L498.8 1.0 L499.5 1.0 L500.2 0.9 L501.0 0.9 L501.8 0.9 L502.5 0.9 L503.2 0.9 L504.0 0.8 L504.8 0.8 L505.5 0.8 L506.2 0.8 L507.0 0.8 L507.8 0.8 L508.5 0.8 L509.2 0.8 L510.0 0.8 L510.8 0.8 L511.5 0.8 L512.2 0.8 L513.0 0.8 L513.8 0.8 L514.5 0.8 L515.2 0.8 L516.0 0.8 L516.8 0.9 L517.5 0.9 L518.2 0.9 L519.0 0.9 L519.8 0.9 L520.5 1.0 L521.2 1.0 L522.0 1.0 L522.8 1.1 L523.5 1.1 L524.2 1.2 L525.0 1.2 L525.8 1.3 L526.5 1.3 L527.2 1.4 L528.0 1.5 L528.8 1.6 L529.5 1.7 L530.2 1.8 L531.0 2.0 L531.8 2.1 L532.5 2.3 L533.2 2.5 L534.0 2.7 L534.8 3.0 L535.5 3.3 L536.2 3.7 L537.0 4.2 L537.8 4.8 L538.5 5.5 L539.2 6.3 L540.0 7.4 L540.8 8.7 L541.5 10.4 L542.2 12.6 L543.0 15.5 L543.8 19.2 L544.5 23.9 L545.2 29.6 L546.0 35.7 L546.8 40.7 L547.5 42.7 L548.2 40.7 L549.0 35.7 L549.8 29.6 L550.5 23.9 L551.2 19.2 L552.0 15.5 L552.8 12.6 L553.5 10.4 L554.2 8.7 L555.0 7.4 L555.8 6.3 L556.5 5.5 L557.2 4.8 L558.0 4.2 L558.8 3.7 L559.5 3.3 L560.2 3.0 L561.0 2.7 L561.8 2.5 L562.5 2.3 L563.2 2.1 L564.0 1.9 L564.8 1.8 L565.5 1.7 L566.2 1.6 L567.0 1.5 L567.8 1.4 L568.5 1.3 L569.2 1.3 L570.0 1.2 L570.8 1.1 L571.5 1.1 L572.2 1.0 L573.0 1.0 L573.8 1.0 L574.5 0.9 L575.2 0.9 L576.0 0.9 L576.8 0.9 L577.5 0.8 L578.2 0.8 L579.0 0.8 L579.8 0.8 L580.5 0.8 L581.2 0.8 L582.0 0.8 L582.8 0.8 L583.5 0.8 L584.2 0.8 L585.0 0.8 L585.8 0.8 L586.5 0.8 L587.2 0.8 L588.0 0.8 L588.8 0.8 L589.5 0.8 L590.2 0.8 L591.0 0.8 L591.8 0.8 L592.5 0.8 L593.2 0.8 L594.0 0.9 L594.8 0.9 L595.5 0.9 L596.2 1.0 L597.0 1.0 L597.8 1.0 L598.5 1.1 L599.2 1.1 L600.0 1.2 L600.8 1.2 L601.5 1.3 L602.2 1.4 L603.0 1.4 L603.8 1.5 L604.5 1.6 L605.2 1.8 L606.0 1.9 L606.8 2.1 L607.5 2.2 L608.2 2.4 L609.0 2.7 L609.8 3.0 L610.5 3.3 L611.2 3.7 L612.0 4.1 L612.8 4.7 L613.5 5.4 L614.2 6.3 L615.0 7.3 L615.8 8.7 L616.5 10.4 L617.2 12.6 L618.0 15.5 L618.8 19.2 L619.5 23.9 L620.2 29.6 L621.0 35.7 L621.8 40.7 L622.5 42.7 L623.2 40.7 L624.0 35.7 L624.8 29.6 L625.5 23.9 L626.2 19.2 L627.0 15.4 L627.8 12.6 L628.5 10.3 L629.2 8.6 L630.0 7.3 L630.8 6.2 L631.5 5.4 L632.2 4.7 L633.0 4.1 L633.8 3.6 L634.5 3.2 L635.2 2.9 L636.0 2.6 L636.8 2.4 L637.5 2.2 L638.2 2.0 L639.0 1.8 L639.8 1.7 L640.5 1.5 L641.2 1.4 L642.0 1.3 L642.8 1.2 L643.5 1.2 L644.2 1.1 L645.0 1.0 L645.8 1.0 L646.5 0.9 L647.2 0.9 L648.0 0.8 L648.8 0.8 L649.5 0.7 L650.2 0.7 L651.0 0.7 L651.8 0.6 L652.5 0.6 L653.2 0.6 L654.0 0.6 L654.8 0.5 L655.5 0.5 L656.2 0.5 L657.0 0.5 L657.8 0.5 L658.5 0.4 L659.2 0.4 L660.0 0.4"/>
+    <line class="opt" x1="91.5" y1="-6" x2="91.5" y2="44"/><line class="opt" x1="166.5" y1="-6" x2="166.5" y2="44"/><line class="opt" x1="241.5" y1="-6" x2="241.5" y2="44"/><line class="opt" x1="316.5" y1="-6" x2="316.5" y2="44"/><line class="opt" x1="391.5" y1="-6" x2="391.5" y2="44"/><line class="opt" x1="466.5" y1="-6" x2="466.5" y2="44"/><line class="opt" x1="541.5" y1="-6" x2="541.5" y2="44"/><line class="opt" x1="616.5" y1="-6" x2="616.5" y2="44"/>
+  </g>
+  <line class="dim" x1="60" y1="240" x2="660" y2="240"/>
+  <line x1="60" y1="256" x2="660" y2="256" marker-start="url(#arr)" marker-end="url(#arr)"/>
+  <text x="360" y="274" class="mid s">one FSR of every ring ≥ N × channel spacing</text>
+  <line class="ctrl" x1="93.5" y1="178" x2="164.5" y2="178" marker-start="url(#arr-ctrl)" marker-end="url(#arr-ctrl)"/>
+  <text x="129.0" y="168" class="mid s ctrl">spacing Δf<tspan dy="3" font-size="9">ch</tspan></text>
+</svg>
+<div class="key-row"><span><i class="sw c-opt"></i>light: bus, rings and laser lines</span><span><i class="sw c-elec"></i>data drive</span><span><i class="sw c-heat"></i>heater</span><span><i class="sw c-ctrl"></i>channel spacing</span><span><i class="sw line" style="border-top-color:var(--ink)"></i>bus transmission</span></div>
+<figcaption><b>Drawn:</b> top, a WDM ring transmitter: a comb or laser array ($\lambda_1 \ldots \lambda_N$) feeds one bus past rings 1 to N, each with its own data drive (blue) and heater (orange); bottom, the bus transmission against wavelength for $N = 8$, with the laser lines (red) at spacing $\Delta f_{ch}$ next to the ring dips, all inside one free spectral range. Laser lines (colour) sit just on the blue side of their own ring's dip. The next resonance of ring 1 must fall outside the channel plan, which fixes the radius.</figcaption>
+</figure>
+
+<div class="grid2">
+<div class="eq" data-label="Channel count" data-src="FSR from chapter B4 (Chrostowski &amp; Hochberg §4.4)" data-cite="1">
+$$ N\,\Delta f_{\mathrm{ch}} \le \Delta f_{\mathrm{FSR}} = \frac{c}{\ng\,2\pi R} $$
+<div class="where">$N$ channels · $\Delta f_{\mathrm{ch}}$ channel spacing · $\Delta f_{\mathrm{FSR}}$ free spectral range in hertz · $R$ ring radius</div>
+</div>
+<div class="eq" data-label="What a neighbouring ring does to your channel" data-src="Derived: Lorentzian tail of the neighbour evaluated one channel away">
+$$ 1 - T_{\mathrm{nb}} = \frac{D}{1 + x_s^2}, \qquad x_s = \frac{2\,\Delta f_{\mathrm{ch}}}{f_0/Q_L} $$
+<div class="where">$T_{\mathrm{nb}}$ transmission of the neighbour's ring at your wavelength · $x_s$ channel spacing in half-linewidths · its modulation adds crosstalk $\propto 2x_s D/(1+x_s^2)^2$ per unit of its swing</div>
+</div>
+</div>
+
+<div class="ex" data-title="Eight channels at 200 GHz in the O-band">
+<p>$N \Delta f_{\mathrm{ch}} = 1.6\un{THz}$. With $\ng = 4.0$ (Huang et al. 2026) <a class="cite" href="#src-2">[2]</a>: from $N\,\Delta f_{\mathrm{ch}} \le c/(\ng\,2\pi R)$ (D5.18), $R \le c/(2\pi \ng N\Delta f_{\mathrm{ch}}) = c/(2\pi \times 4.0 \times 1.6\un{THz}) = 7.46\um$ (an undoped strip ring, $\ng \approx 4.4$ as in <a data-ch-link="B6"></a>, would need $R \le 6.8\um$). For $Q_L = 5000$ the linewidth is $f_0/Q_L = 229\un{THz}/5000 = 45.8\un{GHz}$, so $x_s = 2\,\Delta f_{\mathrm{ch}}/(f_0/Q_L)$ (D5.19) $= 400/45.8 = 8.7$ and each nearest neighbour takes</p>
+$$ \begin{gathered} 1 - T_{\mathrm{nb}} = \frac{D}{1 + x_s^2} \;\text{(D5.19)} = \frac{1}{1 + 8.7^2}\;(D = 1) = 1.3\,\% \;(0.06\un{dB}) \text{ of your light} \\[4pt] \text{crosstalk slope ratio} = \frac{2x_s/(1+x_s^2)^2}{3\sqrt3/8} \;\text{(D5.19 over D5.5)} = 0.0045 \;(-23.5\un{dB}) \end{gathered} $$
+<p>At 100 GHz spacing the same ring takes 5 % and the crosstalk is 9 dB worse: channel spacing and $Q_L$ (that is, baud rate) are chosen together. Sixteen channels at 200 GHz would need $R \le c/(2\pi \ng N\Delta f_{\mathrm{ch}}) = 3.7\um$ (D5.18) in one FSR.</p>
+</div>
+</section>
+
+<section class="sec" id="mzm-mrm">
+<h2>Ring or Mach–Zehnder: defend both sides</h2>
+<p class="lead">Same junction, two ways to turn phase into amplitude: interfere two arms (<a data-ch-link="D3"></a>, <a data-ch-link="D4"></a>) or recirculate through one.</p>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th></th><th>Travelling-wave Mach–Zehnder</th><th>Microring</th></tr></thead>
+<tbody>
+<tr><td>Footprint</td><td>phase shifter of millimetres (4.4 mm in the design of <a data-ch-link="D3"></a> and <a data-ch-link="D4"></a>)</td><td>10–25 µm across</td></tr>
+<tr><td>Load seen by the driver</td><td>≈ 0.8 pF spread along a 50 Ω line, terminated</td><td>10–60 fF lumped, unterminated</td></tr>
+<tr><td>Drive energy</td><td>of order pJ/bit with its driver (3.6–3.9 pJ/bit, Breyne et al. 2020)</td><td>10–50 fJ/bit ($\tfrac14 CV^2$)</td></tr>
+<tr><td>Speed limit</td><td>RF loss and velocity mismatch of the electrode</td><td>photon lifetime, detuning and $RC$</td></tr>
+<tr><td>Optical bandwidth</td><td>wide: no resonance to align (Chrostowski &amp; Hochberg §1.4.2 <a class="cite" href="#src-1">[1]</a>)</td><td>one linewidth (0.1–0.5 nm) per FSR</td></tr>
+<tr><td>Temperature</td><td>bias point drifts slowly; one slow loop</td><td>≈ 2 K per linewidth: heater, monitor and lock per ring</td></tr>
+<tr><td>Linearity</td><td>$\sin^2$, symmetric about quadrature</td><td>Lorentzian flank, asymmetric; changes with detuning</td></tr>
+<tr><td>Chirp</td><td>≈ 0 in push-pull</td><td>$|\alpha| \sim 0.5$–2, sign set by the flank</td></tr>
+<tr><td>Optical power</td><td>no resonant build-up</td><td>build-up $\sim\mathcal{F}/\pi$; thermally bistable above a few mW</td></tr>
+<tr><td>WDM</td><td>one modulator per wavelength plus a multiplexer</td><td>modulator and multiplexer in one; one ring per channel</td></tr>
+</tbody></table></div>
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 250" role="img" aria-label="Ratio of ring to Mach–Zehnder on a logarithmic axis from one thousandth to one: length on the chip 1/440 to 1/176, load on the driver 1/80 to 1/13, drive energy per bit 1/390 to 1/72.">
+  <text x="360" y="22" class="mid t">What the ring saves: ring ÷ Mach–Zehnder (table above)</text>
+  <text x="240" y="67" class="end">length on the chip</text>
+  <text x="240" y="82" class="end s m">10–25 µm ring vs 4.4 mm</text>
+  <rect class="box" x="299.9" y="60" width="55.7" height="18"/>
+  <text x="363.6" y="73" class="s">1/440 to 1/176</text>
+  <text x="240" y="113" class="end">load on the driver</text>
+  <text x="240" y="128" class="end s m">10–60 fF vs 0.8 pF</text>
+  <rect class="box" x="403.6" y="106" width="108.9" height="18"/>
+  <text x="520.5" y="119" class="s">1/80 to 1/13</text>
+  <text x="240" y="159" class="end">drive energy per bit</text>
+  <text x="240" y="174" class="end s m">10–50 fJ vs 3.6–3.9 pJ</text>
+  <rect class="box" x="307.3" y="152" width="102.7" height="18"/>
+  <text x="418.0" y="165" class="s">1/390 to 1/72</text>
+  <line x1="250" y1="196" x2="670" y2="196"/>
+  <line x1="250" y1="44" x2="250" y2="196"/>
+  <line x1="250.0" y1="196" x2="250.0" y2="201"/>
+  <text x="250.0" y="214" class="mid s">1/1000</text>
+  <line x1="390.0" y1="196" x2="390.0" y2="201"/>
+  <text x="390.0" y="214" class="mid s">1/100</text>
+  <line x1="530.0" y1="196" x2="530.0" y2="201"/>
+  <text x="530.0" y="214" class="mid s">1/10</text>
+  <line x1="670.0" y1="196" x2="670.0" y2="201"/>
+  <text x="670.0" y="214" class="end s">1 (no saving)</text>
+  <text x="460" y="238" class="mid s">ring value ÷ Mach–Zehnder value, logarithmic scale</text>
+</svg>
+<div class="key-row"><span><i class="sw"></i>range of the ratio, from the ranges in the table</span></div>
+<figcaption><b>Drawn:</b> the three numeric rows of the table above as ratios, ring value divided by Mach–Zehnder value, on a logarithmic axis: length on the chip 10–25 µm against 4.4 mm (1/440 to 1/176), load on the driver 10–60 fF against 0.8 pF (1/80 to 1/13), drive energy 10–50 fJ/bit against 3.6–3.9 pJ/bit with its driver (1/390 to 1/72). The ring saves one to two and a half decades on each; what it pays (heater, monitor and lock per ring, about 2 K per linewidth) has no ratio and stays in the table.</figcaption>
+</figure>
+
+
+<div class="grid2">
+<div class="ex" data-title="The case for the ring">
+<p>Thirteen to eighty times less capacitance: a complementary metal–oxide–semiconductor (CMOS) driver at femtojoules per bit, no termination. Tens of micrometres per channel with the multiplexer built in: the density co-packaged optics needs at the edge of a switch or accelerator.</p>
+</div>
+<div class="ex" data-title="The case for the Mach–Zehnder">
+<p>Any wavelength, any temperature, one slow bias loop; tolerant of fabrication spread, chirp-free, high optical power. The ring's heater, lock, per-ring calibration and tighter laser-wavelength accuracy come out of the energy it saved.</p>
+</div>
+</div>
+
+<div class="industry" data-title="who builds ring transmitters">
+<p><span class="co">NVIDIA</span><span class="co">TSMC</span> NVIDIA's co-packaged switches (announced at GTC 2025) use micro-ring modulators at 200 Gb/s PAM4 per lane, on optical engines built in TSMC's COUPE process. <span class="co">Intel</span> showed its optical compute interconnect (OCI) chiplet at the Optical Fiber Communication Conference (OFC) 2024: 64 lanes of 32 Gb/s per direction, eight wavelengths at 200 GHz spacing on each of eight fibre pairs, with ring modulators, ring drop filters and on-chip lasers.</p>
+<p><span class="co">Ayar Labs</span>, whose TeraPHY chiplets are built on microrings, announced an 8 Tb/s version fed by a 16-wavelength external source in 2025. <span class="co">Ranovus</span> launched its Odin engines in 2020 with 100 Gb/s micro-ring modulators, and showed an Odin 800G direct-drive engine co-packaged with an <span class="co">AMD</span> Versal device at OFC 2023.</p>
+<p><span class="co">Hewlett Packard Labs</span> reported 5 × 200 Gb/s with two-segment rings (2024). An 8 × 256 Gb/s transmitter (128 GBd, $Q_L \approx 2500$, 33 pm/V, 67 GHz) was shown at OFC 2025 (Xue et al.), and a wafer-scale ring carrying 400 Gb/s on one wavelength with PAM6 was reported in 2025 (Hu et al.).</p>
+<p><b>The shared challenge:</b> go from 32–56 GBd to beyond 100 GBd, where $Q_L$ must fall to a few thousand and pm/V must rise to keep the OMA, while every ring of an 8- or 16-wavelength bus stays locked through self-heating, heater crosstalk and tens of kelvin of ambient drift (<a data-ch-link="D6"></a>). <span class="asof">as of 2026</span></p>
+</div>
+</section>
+
+<section class="sec check" id="check">
+<h2>Check yourself</h2>
+<details><summary>A junction has $\Vpi L = 0.69$ V·cm at 1310 nm in a ring with $\ng = 4.0$ and full fill. What tuning efficiency do you expect?</summary><p>Tuning efficiency (D5.1) with $\Gamma_{\mathrm{fill}} = 1$: $\eta = \Gamma_{\mathrm{fill}}\,\lambda^2/(2\ng \Vpi L) = (1.31\e{-6})^2/(2 \times 4.0 \times 0.69\e{-2}) = 31\un{pm/V}$. The device with these parameters is listed at 33 pm/V (Huang et al. 2026, Table I <a class="cite" href="#src-2">[2]</a>).</p></details>
+<details><summary>Why is the OMA zero when the laser sits exactly at the bottom of the dip, even though the extinction there is largest?</summary><p>$T(x)$ is even about $x = 0$, so shifting the resonance by $+\delta$ or $-\delta$ gives the same transmission: $\dd T/\dd x = 0$. The "large extinction" is between on-resonance and far off-resonance, which a swing of a fraction of a linewidth cannot reach.</p></details>
+<details><summary>A critically coupled ring has $Q_L = 5000$ at 1550 nm and an 84 GHz electrical pole. The rule of thumb gives 35 GHz. What does coupled-mode theory give at the maximum-slope point, and at $|x| = 1$?</summary><p>Rule of thumb (D5.11): $f_{\tau_p} = f_0/Q_L = 38.7$ GHz, so $f_c = 1/\sqrt{1/f_{\tau_p}^2 + 1/f_{RC}^2} = 1/\sqrt{1/38.7^2 + 1/84^2} = 35.1$ GHz. Linearised coupled-mode theory, $H(s)$ (D5.9), with the same RC pole: 30 GHz at $|x| = 0.58$; 49 GHz with 1.8 dB of peaking at $|x| = 1$, but 2.3 dB less low-frequency gain. The rule of thumb is blind to detuning.</p></details>
+<details><summary>At a fixed $Q_L$, two rings have the same dip depth: one with $\rho = 0.5$, one with $\rho = 2$. Their static curves are identical. How do they differ as modulators?</summary><p>The zero of $H(s)$ (D5.9) is at $-\gamma_i$, and with $\gamma = \gamma_i + \gamma_c$ (D5.8) and $\rho = \gamma_c/\gamma_i$ (D5.3), $\gamma_i = \gamma/(1+\rho)$: at $2\gamma/3$ for the under-coupled ring and $\gamma/3$ for the over-coupled one. The over-coupled ring peaks more, is faster (50.9 against 25.3 GHz at $|x| = 1/\sqrt3$, $Q_L = 5000$, 1550 nm) and chirps more (chirp parameter $\alpha$ (D5.15): $|\alpha| = 1.7$ against ≈ 0): a power spectrum cannot tell them apart, an electro-optic response can.</p></details>
+<details><summary>Which flank does the wavelength lock use, and why?</summary><p>The blue flank ($\lambda_L \lt \lambda_{\mathrm{res}}$). More absorption heats the ring and red-shifts it <i>away</i> from the laser, which reduces absorption: negative feedback. On the red flank heating pulls the resonance towards the laser and the ring runs through the dip and jumps.</p></details>
+<details><summary>A ring has $C_j = 20$ fF and $C_{\mathrm{pad}} = 36$ fF and is driven with 1.8 V<sub>pp</sub> NRZ. Drive energy per bit? Why does it not depend on bit rate?</summary><p>Switching energy (D5.13), $E_{\mathrm{bit}} = \tfrac14\,C\,V_{pp}^2$ with $C = C_j + C_{\mathrm{pad}}$: $\tfrac14 \times 56\un{fF} \times 1.8^2 = 45\un{fJ/bit}$ (16 fJ of it in the junction). The supply delivers $CV^2$ per 0→1 transition; random data has one in every four bits. More bits per second means more transitions per second but the same energy per bit.</p></details>
+</section>
+
+<section class="sec sources" id="sources">
+<h2>Sources</h2>
+<ol class="srclist"><li id="src-1"><a data-book="chrostowski">Chrostowski &amp; Hochberg, <i>Silicon Photonics Design</i></a>, §6.3: layouts and fill factor, tuneability (their example: 0.016 nm/V at $Q \approx 10\,000$), bandwidth Eqs. (6.16)–(6.21), design method §6.3.3. Read in the book text.</li><li id="src-2">Z. Huang, Y. Yuan, Y. Peng, M. Fiorentino, R. G. Beausoleil, S. Palermo, “Co-design of silicon microring modulator beyond 200 Gb/s per lane,” arXiv:2609.36690 (2026). Eqs. (1), (3)–(5), (12), (13), (19), (20), (26), (27) and Table I were read; device values and self-heating numbers come from it.</li><li id="src-3">S. Karimelahi and A. Sheikholeslami, “Ring modulator small-signal response analysis based on pole-zero representation,” <i>Optics Express</i> 24, 7585–7599 (2016). Includes loss modulation.</li><li id="src-4">B. E. Little et al., “Microring resonator channel dropping filters,” <i>J. Lightwave Technology</i> 15(6), 998–1005 (1997).</li><li id="src-5">W. Bogaerts et al., “Silicon microring resonators,” <i>Laser &amp; Photonics Reviews</i> 6(1), 47–73 (2012).</li><li id="src-6">T. Carmon, L. Yang, K. J. Vahala, “Dynamical thermal behavior and thermal self-stability of microcavities,” <i>Optics Express</i> 12, 4742–4750 (2004).</li><li id="src-7">F. Koyama and K. Iga, “Frequency chirping in external modulators,” <i>J. Lightwave Technology</i> 6(1), 87–93 (1988).</li><li id="src-8">C. Li et al., “Silicon photonic transceiver circuits with microring resonator bias-based wavelength stabilization in 65 nm CMOS,” <i>IEEE J. Solid-State Circuits</i> 49(6), 1419 (2014): non-linear pre-emphasis.</li><li id="src-9">Y. Yuan et al., “A 5 × 200 Gbps microring modulator silicon chip empowered by two-segment Z-shape junctions,” <i>Nature Communications</i> 15, 918 (2024). J. Xue et al., “An 8×256 Gbps silicon photonic DWDM transmitter with thermally stable microring modulators,” OFC 2025, paper Th1E.3 (values as analysed in source 2). L. Breyne et al., “50 GBd PAM4 transmitter with a 55nm SiGe BiCMOS driver and silicon photonic segmented MZM,” <i>Optics Express</i> 28(16), 23950 (2020). F. Hu et al., “400-Gbps/λ ultrafast silicon microring modulator for scalable optical compute interconnects,” arXiv:2509.01555 (2025).</li><li id="src-10">Company material: NVIDIA developer blog on co-packaged optics (2025); Intel newsroom (OFC 2024) and Hot Chips 2024 slides on the OCI chiplet; Ayar Labs press release, 31 March 2025; Ranovus Odin press releases, 2020 and 2023.</li></ol>
+</section>
+
+</main>
+</body>
+</html>

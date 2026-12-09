@@ -1,0 +1,759 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>J1 · Transmission lines, S-parameters and loss</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/chapters.js"></script>
+<script src="../assets/plot.js"></script>
+<script src="../assets/course.js"></script>
+<script>
+/* Labels on the demo plots: each value is written where it belongs on the curve. LabelSpot tries the candidate
+   positions of a label in order and keeps the first that stays inside the plot box and clear of every curve and of the
+   labels already placed (same geometry as plot.js: margins 64 / 18 / 12 / 46, mark text 12.5 px); if none is clear,
+   the one that touches least. */
+window.LabelSpot = window.LabelSpot || function (P, curves) {
+  var W = P.w || 640, Ht = P.h || 340, l = 64, t = 12, pw = W - l - 18, ph = Ht - t - 46, taken = [], segs = [];
+  function f(v, r, lg) { return lg ? (Math.log10(v) - Math.log10(r[0])) / (Math.log10(r[1]) - Math.log10(r[0])) : (v - r[0]) / (r[1] - r[0]); }
+  function X(v) { return l + pw * f(v, P.x, P.logx); }
+  function Y(v) { return t + ph * (1 - f(v, P.y, P.logy)); }
+  function iY(py) { var u = 1 - (py - t) / ph; return P.logy ? Math.pow(10, Math.log10(P.y[0]) + u * (Math.log10(P.y[1]) - Math.log10(P.y[0]))) : P.y[0] + u * (P.y[1] - P.y[0]); }
+  function wid(s) { var n = 0; s.replace(/[_^{}]/g, '').split('').forEach(function (c) { n += /[ .,:;'|!il()\/]/.test(c) ? 3.8 : /[A-Z%ΓΩΔ=≈−+–×→≥≤µ]/.test(c) ? 8.4 : /[₀-₉⁰-⁹]/.test(c) ? 4.6 : 6.5; }); return n + 4; }
+  curves.forEach(function (pts) {
+    var prev = null;
+    pts.forEach(function (p) {
+      var q = p && isFinite(p[0]) && isFinite(p[1]) && (!P.logx || p[0] > 0) && (!P.logy || p[1] > 0) ? [X(p[0]), Y(p[1])] : null;
+      if (q && prev) segs.push([prev, q]); prev = q;
+    });
+  });
+  function cost(b) {      // 0 = clear; otherwise how badly the box is hit
+    var n = 0;
+    if (b.l < l + 2 || b.r > l + pw - 2 || b.t < t + 1 || b.b > t + ph - 1) n += 1000;
+    taken.forEach(function (o) { if (b.l < o.r + 3 && b.r > o.l - 3 && b.t < o.b + 2 && b.b > o.t - 2) n += 500; });
+    segs.forEach(function (s) {
+      var a = s[0], c = s[1];
+      if (Math.max(a[0], c[0]) < b.l - 2 || Math.min(a[0], c[0]) > b.r + 2 || Math.max(a[1], c[1]) < b.t - 2 || Math.min(a[1], c[1]) > b.b + 2) return;
+      var k = Math.max(1, Math.ceil(Math.hypot(c[0] - a[0], c[1] - a[1]) / 2));
+      for (var j = 0; j <= k; j++) { var x = a[0] + (c[0] - a[0]) * j / k, y = a[1] + (c[1] - a[1]) * j / k; if (x > b.l - 2 && x < b.r + 2 && y > b.t - 2 && y < b.b + 2) n++; }
+    });
+    return n;
+  }
+  function best(list) {   // list of [box, mark]: the first clear one, else the least hit
+    var bi = 0, bc = Infinity;
+    for (var i = 0; i < list.length; i++) { var c = cost(list[i][0]); if (c === 0) { bi = i; bc = 0; break; } if (c < bc) { bc = c; bi = i; } }
+    taken.push(list[bi][0]); list[bi][1].ok = bc === 0; return list[bi][1];
+  }
+  return {
+    X: X, Y: Y,
+    // a point with its label; cands: [anchor, dx, dy] (px, as plot.js), or [anchor, dx, dy, [x, y]] to move the point too
+    pt: function (at, label, color, cands) {
+      cands = cands || [['start', 0, 0], ['end', 0, 0], ['start', 0, 24], ['end', 0, 24], ['start', 0, -12], ['end', 0, -12]];
+      var w = wid(label);
+      return best(cands.map(function (c) {
+        var p = c[3] || at, ax = X(p[0]), ay = Y(p[1]), rt = c[0] === 'start', x0 = ax + (rt ? 8 : -8) + c[1], yb = ay - 7 + c[2];
+        return [{ l: rt ? x0 : x0 - w, r: rt ? x0 + w : x0, t: yb - 11, b: yb + 3 }, { pt: p, label: label, color: color, anchor: c[0], dx: c[1], dy: c[2] }];
+      }));
+    },
+    // a free-standing text; cands: [x, y, anchor] in data units, or [x, y, anchor, dyPx] to shift by pixels
+    text: function (label, cands, color, bold) {
+      var w = wid(label) * (bold ? 1.06 : 1);
+      return best(cands.map(function (c) {
+        var an = c[2] || 'start', x = X(c[0]), y = Y(c[1]) + (c[3] || 0), lb = an === 'start' ? x : an === 'end' ? x - w : x - w / 2;
+        return [{ l: lb, r: lb + w, t: y - 11, b: y + 3 }, { text: label, at: [c[0], iY(y)], anchor: an, color: color, bold: bold }];
+      }));
+    },
+    take: function (b) { taken.push(b); },
+    // is a text of this label at [x, y] (data units, anchor) clear of curves and placed labels?
+    clear: function (label, x, y, an, bold) { var w = wid(label) * (bold ? 1.06 : 1), px = X(x), py = Y(y), lb = an === 'end' ? px - w : an === 'middle' ? px - w / 2 : px; return cost({ l: lb, r: lb + w, t: py - 11, b: py + 3 }) === 0; },
+    iY: iY
+  };
+};
+</script>
+</head>
+<body data-chapter="J1">
+<main>
+
+<div class="bg">
+  <dl>
+    <dt>Phasors</dt><dd>A sinusoid $\mathrm{Re}\{V e^{j\omega t}\}$ is the complex number $V$; $\omega = 2\pi f$. <a data-ch-link="F2"></a></dd>
+    <dt>Decibels for voltage</dt><dd>Voltage ratio: $20\log_{10}$; power ratio: $10\log_{10}$. 1 neper (Np) = 8.686 dB. <a data-ch-link="F1"></a></dd>
+    <dt>Per-unit-length</dt><dd>Resistance, inductance, conductance, capacitance <i>per metre</i> of line: $R, L, G, C$.</dd>
+    <dt>Transfer function</dt><dd>Output phasor / input phasor versus frequency. <a data-ch-link="F2"></a></dd>
+  </dl>
+</div>
+
+<div class="bigpic">
+<figure class="fig" style="border:0;padding:0;margin:0">
+<svg class="sch" viewBox="0 0 720 292" role="img" aria-label="A transmission line between a source and a load, carrying a forward and a reflected wave. One short slice of the line is expanded into its equivalent circuit: series resistance and inductance, shunt conductance and capacitance.">
+  <!-- source, line, load -->
+  <use href="#s-vac" class="elec" transform="translate(50,95) rotate(90)"/>
+  <use href="#s-res" x="80" y="70"/>
+  <path d="M50 65 V70 M50 125 V120 H110"/>
+  <line class="thick" x1="110" y1="70" x2="610" y2="70"/>
+  <line class="thick" x1="110" y1="120" x2="610" y2="120"/>
+  <path d="M610 70 H640 V78 M640 112 V120 H610"/>
+  <rect class="box" x="622" y="78" width="36" height="34" rx="4"/>
+  <text x="640" y="100" class="mid">Z<tspan dy="4" font-size="10">L</tspan></text>
+  <text x="80" y="54" class="mid">R<tspan dy="4" font-size="10">S</tspan></text>
+  <text x="360" y="54" class="mid t">line: Z<tspan dy="4" font-size="10">0</tspan><tspan dy="-4"> , γ , length ℓ</tspan></text>
+  <!-- waves -->
+  <line class="elec" x1="130" y1="87" x2="220" y2="87" marker-end="url(#arr-elec)"/>
+  <text x="228" y="91" class="s elec">forward  V<tspan dy="-5" font-size="9">+</tspan><tspan dy="5"> e</tspan><tspan dy="-5" font-size="9">−γz</tspan></text>
+  <line class="elec dash" x1="590" y1="105" x2="500" y2="105" marker-end="url(#arr-elec)"/>
+  <text x="492" y="109" class="s elec end">reflected  V<tspan dy="-5" font-size="9">−</tspan><tspan dy="5"> e</tspan><tspan dy="-5" font-size="9">+γz</tspan></text>
+  <!-- slice -->
+  <rect class="dash mute" x="342" y="62" width="36" height="66" rx="4"/>
+  <text x="360" y="143" class="mid s">dz</text>
+  <line class="dim" x1="342" y1="128" x2="204" y2="184"/>
+  <line class="dim" x1="378" y1="128" x2="516" y2="184"/>
+  <!-- unit cell -->
+  <path d="M200 206 H230 M290 206 H310 M370 206 H520 M200 276 H520 M420 206 V211 M420 271 V276 M470 206 V211 M470 271 V276"/>
+  <use href="#s-res" x="260" y="206"/>
+  <use href="#s-ind" x="340" y="206"/>
+  <use href="#s-res" transform="translate(420,241) rotate(90)"/>
+  <use href="#s-cap" transform="translate(470,241) rotate(90)"/>
+  <use href="#s-dot" x="420" y="206"/><use href="#s-dot" x="470" y="206"/><use href="#s-dot" x="420" y="276"/><use href="#s-dot" x="470" y="276"/>
+  <text x="260" y="192" class="mid">R·dz</text>
+  <text x="340" y="192" class="mid">L·dz</text>
+  <text x="404" y="245" class="end">G·dz</text>
+  <text x="490" y="245">C·dz</text>
+  <!-- left legend -->
+  <text x="20" y="196" class="t">Per metre of line</text>
+  <text x="20" y="216" class="s">R  Ω/m   conductor loss</text>
+  <text x="20" y="233" class="s">L  H/m   magnetic energy</text>
+  <text x="20" y="250" class="s">G  S/m   dielectric loss</text>
+  <text x="20" y="267" class="s">C  F/m   electric energy</text>
+  <!-- right legend -->
+  <text x="542" y="196" class="t">Two numbers result</text>
+  <text x="542" y="216" class="s">Z₀  ratio V/I of one wave</text>
+  <text x="542" y="233" class="s">γ = α + jβ</text>
+  <text x="542" y="250" class="s">α  loss per metre</text>
+  <text x="542" y="267" class="s">β  phase per metre</text>
+</svg>
+<div class="key-row"><span><i class="sw line" style="border-top-color:var(--c-elec)"></i>source and forward wave</span><span><i class="sw line" style="border-top-color:var(--c-elec);border-top-style:dashed"></i>reflected wave</span><span><i class="sw line" style="border-top:2px dashed var(--ink-3)"></i>one length dz, enlarged below as an RLGC cell</span></div>
+<figcaption><b>Drawn:</b> a source ($R_S$) driving a line of length $\ell$ into a load $Z_L$, with its forward and reflected waves; below, one length $dz$ as an RLGC cell ($R\,dz$, $L\,dz$ in series, $G\,dz$, $C\,dz$ in shunt), and right, the per-metre quantities and the two numbers they give. A uniform pair of conductors is a ladder of infinitesimal resistance–inductance–conductance–capacitance (RLGC) cells. It carries two opposite waves, described by the characteristic impedance $Z_0$ and the propagation constant $\gamma$.</figcaption>
+</figure>
+<ul class="take">
+  <li><b>Two numbers per line</b>$Z_0$: volts per ampere of one wave. $\gamma = \alpha + j\beta$: its decay and delay.</li>
+  <li><b>Mismatch reflects</b>$\Gamma = (Z_L - Z_0)/(Z_L + Z_0)$; seen as ripple in $S_{21}$, $S_{11}$ with period $v_p/2\ell$.</li>
+  <li><b>Loss has two fingerprints</b>Conductor loss $\propto \sqrt f$, dielectric loss $\propto f$. One trace cannot reliably separate them.</li>
+</ul>
+</div>
+
+<section class="sec" id="when">
+<h2>When a wire becomes a transmission line</h2>
+<p class="lead">If the signal changes while it crosses the interconnect, the voltage is not the same along the wire: it is a transmission line.</p>
+
+<p>The test compares the time the signal needs to cross the interconnect with the time over which the signal changes. The crossing time follows from the phase velocity, which the dielectric around the conductors reduces below $c$.</p>
+<div class="eq" data-label="Velocity, wavelength and delay" data-src="Pozar (2012) §2.1 and §3.8" data-cite="1">
+$$ v_p = \frac{c}{\sqrt{\varepsilon_{\mathrm{eff}}}}, \qquad \lambda = \frac{v_p}{f}, \qquad T_D = \frac{\ell}{v_p} $$
+<div class="where">$v_p$ phase velocity · $c$ speed of light · $\varepsilon_{\mathrm{eff}}$ effective relative permittivity · $\lambda$ wavelength · $f$ frequency · $\ell$ length · $T_D$ one-way delay</div>
+</div>
+<p>The interconnect is electrically long when the one-way delay $T_D$ is a noticeable fraction of the rise time $t_r$.</p>
+<div class="eq" data-label="Rule of thumb: electrically long" data-src="Bogatin (2018) ch. 8: reflections matter once T_D exceeds 20 % of the rise time" data-cite="3">
+$$ T_D \;\gt\; 0.2\,t_r \qquad\text{or, roughly,}\qquad \ell \;\gtrsim\; \frac{\lambda}{10}\ \text{ at the highest frequency of interest} $$
+<div class="where">$t_r$ 10–90 % rise time · not an exact equivalence: with $f_{\max} \approx 0.35/t_r$ the first form is $\ell \gt 0.07\,\lambda \approx \lambda/14$; $\lambda/10$ is the usual microwave round number (Pozar §5.1 <a class="cite" href="#src-1">[1]</a>, lumped elements)</div>
+</div>
+
+<div class="ex" data-title="What counts as a line at 50 GHz?">
+<p>With $\varepsilon_{\mathrm{eff}} = 4$: $v_p = c/\sqrt{\varepsilon_{\mathrm{eff}}}$ (J1.1) $= 3\e{8}/\sqrt4 = 1.5\e{8}\un{m/s}$, $\lambda = v_p/f$ (J1.1) $= 1.5\e{8}/50\e{9} = 3\un{mm}$ at 50 GHz, so the threshold $\ell \gtrsim \lambda/10$ (J1.2) is $0.3\un{mm}$. Lengths are representative orders of magnitude, not design values.</p>
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Structure</th><th class="num">Length</th><th class="num">ℓ / λ at 50 GHz</th><th>Treat as</th></tr></thead>
+<tbody>
+<tr><td>Flip-chip bump</td><td class="num">≈ 0.05 mm</td><td class="num">0.02</td><td>lumped L and C (<a data-ch-link="J4"></a>)</td></tr>
+<tr><td>Wirebond, kept short for RF</td><td class="num">≈ 0.5–1 mm</td><td class="num">0.2–0.3</td><td>borderline: lumped L that already resonates</td></tr>
+<tr><td>Modulator electrode</td><td class="num">≈ 3 mm</td><td class="num">1</td><td>transmission line (<a data-ch-link="D4"></a>)</td></tr>
+<tr><td>Package trace</td><td class="num">≈ 20 mm</td><td class="num">7</td><td>transmission line</td></tr>
+<tr><td>Board trace</td><td class="num">≈ 200 mm</td><td class="num">67</td><td>transmission line, loss-dominated</td></tr>
+</tbody></table></div>
+</div>
+</section>
+
+<section class="sec" id="telegrapher">
+<h2>The telegrapher's equations</h2>
+<p class="lead">Apply Kirchhoff's laws to one RLGC cell and let its length go to zero.</p>
+
+<p>Along one cell the voltage falls by the drop across the series resistance and inductance, and the current falls by what leaks through the shunt conductance and capacitance.</p>
+<div class="eq" data-label="Telegrapher's equations" data-src="Pozar (2012) Eqs. (2.2a), (2.2b)" data-cite="1">
+$$ \frac{\partial v}{\partial z} = -R\,i - L\,\frac{\partial i}{\partial t}, \qquad\qquad \frac{\partial i}{\partial z} = -G\,v - C\,\frac{\partial v}{\partial t} $$
+<div class="where">$v(z,t)$, $i(z,t)$ voltage and current along the line · $z$ position</div>
+</div>
+<p class="lead">For sinusoids the solution is two waves, one in each direction.</p>
+<div class="eq" data-label="Travelling-wave solution" data-src="Pozar (2012) §2.1" data-cite="1">
+$$ V(z) = V^+ e^{-\gamma z} + V^- e^{+\gamma z}, \qquad I(z) = \frac{V^+}{Z_0}\,e^{-\gamma z} - \frac{V^-}{Z_0}\,e^{+\gamma z} $$
+<div class="where">$V^+$, $V^-$ amplitudes of the forward and reflected wave · $\gamma$ propagation constant · $Z_0$ characteristic impedance</div>
+</div>
+<p>Putting a single wave $e^{-\gamma z}$ back into the telegrapher's equations, with the time derivative replaced by $j\omega$, fixes the two constants. $\gamma$ is the square root of the product of the series impedance $R + j\omega L$ and the shunt admittance $G + j\omega C$ per metre, and $Z_0$ is the square root of their ratio.</p>
+<div class="eq key" data-label="Propagation constant and characteristic impedance" data-src="Pozar (2012) Eqs. (2.5), (2.7)" data-cite="1">
+$$ \gamma = \alpha + j\beta = \sqrt{(R + j\omega L)(G + j\omega C)}, \qquad\qquad Z_0 = \sqrt{\frac{R + j\omega L}{G + j\omega C}} $$
+<div class="where">$\alpha$ attenuation constant, Np/m · $\beta$ phase constant, rad/m · $Z_0$ in Ω · $\omega = 2\pi f$</div>
+</div>
+<p>Where (J1.5) comes from: following Pozar §2.1 <a class="cite" href="#src-1">[1]</a>, write the telegrapher's equations (J1.3) for phasors, eliminate the current to get a wave equation whose constant is $\gamma^2$, then put the voltage wave of (J1.4) back into the first equation and read off the ratio of voltage to current.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ \frac{\mathrm{d}V}{\mathrm{d}z} = -(R + j\omega L)\,I, \qquad \frac{\mathrm{d}I}{\mathrm{d}z} = -(G + j\omega C)\,V $$</div><div class="dw">(J1.3) for sinusoids: $\partial/\partial t \to j\omega$ (Pozar Eqs. 2.3a, 2.3b)</div></div>
+<div class="dl"><div class="dm">$$ \frac{\mathrm{d}^2V}{\mathrm{d}z^2} = -(R + j\omega L)\,\frac{\mathrm{d}I}{\mathrm{d}z} = (R + j\omega L)(G + j\omega C)\,V $$</div><div class="dw">differentiate the first equation once more and substitute the second</div></div>
+<div class="dl"><div class="dm">$$ \frac{\mathrm{d}^2V}{\mathrm{d}z^2} - \gamma^2 V = 0, \qquad \gamma^2 = (R + j\omega L)(G + j\omega C) $$</div><div class="dw">a wave equation, solved by $e^{\mp\gamma z}$; take the root with $\alpha \ge 0$ so the forward wave decays</div></div>
+<div class="dl"><div class="dm">$$ \gamma = \alpha + j\beta = \sqrt{(R + j\omega L)(G + j\omega C)} $$</div><div class="dw">first half of equation (J1.5)</div></div>
+<div class="dl"><div class="dm">$$ I = -\frac{1}{R + j\omega L}\,\frac{\mathrm{d}V}{\mathrm{d}z} = \frac{\gamma}{R + j\omega L}\left(V^+ e^{-\gamma z} - V^- e^{+\gamma z}\right) $$</div><div class="dw">put $V(z)$ of (J1.4) into the first phasor equation</div></div>
+<div class="dl"><div class="dm">$$ Z_0 = \frac{R + j\omega L}{\gamma} = \frac{R + j\omega L}{\sqrt{(R + j\omega L)(G + j\omega C)}} $$</div><div class="dw">compare with $I(z)$ in (J1.4), where the forward wave carries $V^+/Z_0$</div></div>
+<div class="dl"><div class="dm">$$ Z_0 = \sqrt{\frac{R + j\omega L}{G + j\omega C}} $$</div><div class="dw">cancel one factor $\sqrt{R + j\omega L}$: second half of equation (J1.5)</div></div>
+<div class="dl"><div class="dm">$$ R = G = 0:\quad \gamma = j\omega\sqrt{LC}, \qquad Z_0 = \sqrt{L/C} $$</div><div class="dw">check: the lossless limit is (J1.6), with $\alpha = 0$ and $\beta = \omega\sqrt{LC}$</div></div>
+</div>
+
+<p>Two limits cover most practical cases. With $R = G = 0$ the impedance is real and independent of frequency, and every frequency travels at the same velocity. With small loss, $\alpha$ splits into a conductor term and a dielectric term that add.</p>
+<div class="grid2">
+<div class="eq" data-label="Lossless line" data-src="Pozar (2012) §2.1, Eq. (2.16)" data-cite="1">
+$$ Z_0 = \sqrt{\frac{L}{C}}, \qquad \beta = \omega\sqrt{LC}, \qquad v_p = \frac{1}{\sqrt{LC}} $$
+</div>
+<div class="eq" data-label="Low-loss line" data-src="Pozar (2012) Eq. (2.85a)" data-cite="1">
+$$ \alpha \simeq \frac12\left(\frac{R}{Z_0} + G\,Z_0\right) $$
+<div class="where">first term: conductor loss · second: dielectric loss</div>
+</div>
+</div>
+<figure class="fig narrow">
+<div id="plot-z0f"></div>
+<figcaption><b>Plotted:</b> magnitude of the characteristic impedance $|Z_0|$ from (J1.5) against frequency (log–log), for $L = 333$ nH/m and $C = 133$ pF/m (the 50 Ω, $\varepsilon_{\mathrm{eff}} = 4$ line of the worked example below), $G = 0$ and a series resistance held at $R = 45$ Ω/m (the conductor loss $A = 0.10$ dB/inch of the loss model, read at 1 GHz through $R = 2Z_0\alpha_c$); an illustrative model, not a measured line. Dashed: the low-frequency asymptote $\sqrt{R/\omega C}$ and the lossless value $\sqrt{L/C} = 50$ Ω (J1.6). The two meet at $\omega L = R$, $f = R/2\pi L = 21.6$ MHz, where $|Z_0| = 59.5$ Ω; at 1 GHz it is 50.006 Ω. Above that corner the line is lossless for impedance purposes; below it, it behaves as a distributed RC.</figcaption>
+</figure>
+<script>
+(function () {
+  var L = 50 / 1.5e8, C = 1 / (50 * 1.5e8), R = 45.33, fs = Course.math.logspace(0.01, 10000, 160);
+  var z = function (f) { var w = 2 * Math.PI * f * 1e6, a = Math.hypot(R, w * L); return Math.sqrt(a / (w * C)); };
+  Course.plot('#plot-z0f', { w: 560, h: 300,
+    x: { label: 'Frequency (MHz)', log: true, min: 0.01, max: 10000, short: 'f (MHz)' }, y: { label: '|Z₀| (Ω)', log: true, min: 20, max: 5000 },
+    series: [{ name: '|Z₀| from (J1.5), R = 45 Ω/m', pts: fs.map(function (f) { return [f, z(f)]; }), color: 1 },
+      { name: 'RC asymptote √(R/ωC)', pts: fs.filter(function (f) { return f < 400; }).map(function (f) { return [f, Math.sqrt(R / (2 * Math.PI * f * 1e6 * C))]; }), color: 'var(--ink-3)', dash: true, hover: false }],
+    marks: [{ h: 50, label: 'lossless √(L/C) = 50 Ω', left: false }, { v: 21.6, label: 'ωL = R: 21.6 MHz' },
+      { pt: [21.6, 59.5], label: '59.5 Ω', color: 1, anchor: 'start', dy: -4 }, { pt: [0.01, 2326], label: '2.33 kΩ at 10 kHz', color: 1, anchor: 'start', dy: 4, dx: 4 },
+      { pt: [1000, 50.006], label: '1 GHz: 50.006 Ω', color: 1, anchor: 'start', dy: 28, dx: -30 },
+      { text: 'distributed RC (R > ωL)', at: [0.03, 110] }, { text: 'LC line (ωL > R)', at: [1000, 160], anchor: 'middle' }] });
+})();
+</script>
+
+
+
+<div class="ex" data-title="L and C of a 50 Ω line">
+<p>$Z_0 = 50\ \Omega$, $\varepsilon_{\mathrm{eff}} = 4$ so $v_p = c/\sqrt{\varepsilon_{\mathrm{eff}}}$ (J1.1) $= 1.5\e{8}\un{m/s}$. From $Z_0 = \sqrt{L/C}$ and $v_p = 1/\sqrt{LC}$ (J1.6):</p>
+<p>Dividing the two gives $L$, multiplying them gives $C$:</p>
+$$ \begin{aligned} L &= \frac{Z_0}{v_p} = \frac{50}{1.5\e{8}} = 333\un{nH/m} = 0.33\un{nH/mm} \\[4pt] C &= \frac{1}{Z_0 v_p} = \frac{1}{50\times 1.5\e{8}} = 133\un{pF/m} = 0.13\un{pF/mm} \end{aligned} $$
+<p>The delay per length follows from $T_D = \ell/v_p$ (J1.1): $T_D/\ell = 1/v_p = 1/(1.5\e{8}\un{m/s}) = 6.7\un{ps/mm}$.</p>
+</div>
+</section>
+
+<section class="sec" id="reflections">
+<h2>Reflections</h2>
+<p class="lead">A wave reaching $Z_L \ne Z_0$ cannot satisfy both $V = Z_0 I$ and $V = Z_L I$. The difference is sent back.</p>
+
+<p>At the junction the total voltage and the total current must be continuous. Writing the line side as an incident plus a reflected wave and the load side as $V = Z_L I$ gives the reflected fraction $\Gamma$.</p>
+<div class="eq key" data-label="Reflection coefficient and return loss" data-src="Pozar (2012) Eqs. (2.35), (2.38)" data-cite="1">
+$$ \Gamma = \frac{Z_L - Z_0}{Z_L + Z_0}, \qquad\qquad RL = -20\log_{10}|\Gamma| \ \ \mathrm{dB} $$
+<div class="where">$\Gamma$ reflected / incident voltage at the load $Z_L$ · $RL$ return loss (larger is better)</div>
+</div>
+<p>Where (J1.8) comes from: following Pozar §2.3 <a class="cite" href="#src-1">[1]</a>, put the load at $z = 0$, write the line voltage and current there as the sum of the two waves of (J1.4), and require their ratio to equal $Z_L$. Return loss is then the reflected power, $|\Gamma|^2$, in decibels.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ V(0) = V^+ + V^-, \qquad I(0) = \frac{V^+ - V^-}{Z_0} $$</div><div class="dw">(J1.4) at $z = 0$: the reflected wave enters the current with a minus sign</div></div>
+<div class="dl"><div class="dm">$$ Z_L = \frac{V(0)}{I(0)} = Z_0\,\frac{V^+ + V^-}{V^+ - V^-} $$</div><div class="dw">the load fixes the ratio of the total voltage to the total current</div></div>
+<div class="dl"><div class="dm">$$ Z_L\,(V^+ - V^-) = Z_0\,(V^+ + V^-) \;\Rightarrow\; V^-\,(Z_L + Z_0) = V^+\,(Z_L - Z_0) $$</div><div class="dw">clear the fraction and collect the $V^-$ terms</div></div>
+<div class="dl"><div class="dm">$$ \Gamma = \frac{V^-}{V^+} = \frac{Z_L - Z_0}{Z_L + Z_0} $$</div><div class="dw">reflected over incident voltage: first half of equation (J1.8)</div></div>
+<div class="dl"><div class="dm">$$ RL = -10\log_{10}|\Gamma|^2 = -20\log_{10}|\Gamma|\ \ \mathrm{dB} $$</div><div class="dw">both waves see the same $Z_0$, so the reflected fraction of power is $|\Gamma|^2$: second half of equation (J1.8)</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} \Gamma &= \frac{Z_L - Z_0}{Z_L + Z_0} = \frac{35 - 50}{35 + 50} = -0.176 \\[4pt] RL &= -20\log_{10}0.176 = 15.1\ \mathrm{dB} \end{aligned} $$</div><div class="dw">check with a junction-loaded modulator electrode, $Z_L = 35\ \Omega$ on a 50 Ω line: the figure below</div></div>
+</div>
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 200" role="img" aria-label="A wave on a 50 ohm line meets a 35 ohm section. Part of it is transmitted and part is reflected with a negative sign.">
+  <rect class="m-metal" x="40" y="70" width="320" height="10"/><rect class="m-metal" x="40" y="126" width="320" height="10"/>
+  <rect class="m-metal" x="360" y="82" width="320" height="10"/><rect class="m-metal" x="360" y="114" width="320" height="10"/>
+  <line class="dash mute" x1="360" y1="30" x2="360" y2="170"/>
+  <text x="200" y="107" class="mid t">Z₀ = 50 Ω</text>
+  <text x="520" y="107" class="mid t">Z<tspan dy="4" font-size="10">L</tspan><tspan dy="-4"> = 35 Ω</tspan></text>
+  <line class="elec thick" x1="90" y1="46" x2="330" y2="46" marker-end="url(#arr-elec)"/>
+  <text x="90" y="36" class="elec">incident: 1</text>
+  <line class="elec thick" x1="390" y1="46" x2="630" y2="46" marker-end="url(#arr-elec)"/>
+  <text x="630" y="36" class="elec end">transmitted: 1 + Γ = 0.82</text>
+  <line class="elec dash" x1="330" y1="160" x2="90" y2="160" marker-end="url(#arr-elec)"/>
+  <text x="90" y="182" class="elec">reflected: Γ = −0.18  (return loss 15 dB)</text>
+  <text x="696" y="182" class="s end">lower impedance → negative reflection</text>
+</svg>
+<div class="key-row"><span><i class="sw m-metal"></i>conductors of the two lines</span><span><i class="sw line" style="border-top-color:var(--c-elec)"></i>incident and transmitted voltage wave</span><span><i class="sw line" style="border-top-color:var(--c-elec);border-top-style:dashed"></i>reflected voltage wave</span><span><i class="sw line" style="border-top:2px dashed var(--ink-3)"></i>the junction</span></div>
+<figcaption><b>Drawn:</b> a 50 Ω line meeting a 35 Ω line, with the incident (1), transmitted (0.82) and reflected (−0.18) voltage waves as arrows. Voltage amplitudes at a 50 Ω → 35 Ω step (a 50 Ω driver into a junction-loaded modulator electrode). Power is conserved: $1 - \Gamma^2 = 0.97$ goes on.</figcaption>
+</figure>
+<p>Away from the load the forward and reflected waves have each picked up a different phase, so their sum, and with it the ratio $V/I$, depends on the distance from the load. Carrying the reflection back through a length $\ell$ of lossless line gives the input impedance.</p>
+<div class="eq" data-label="Impedance seen through a length of line" data-src="Pozar (2012) Eq. (2.44)" data-cite="1">
+$$ Z_{\mathrm{in}} = Z_0\,\frac{Z_L + jZ_0\tan\beta\ell}{Z_0 + jZ_L\tan\beta\ell} \qquad\xrightarrow{\ \ell = \lambda/4\ }\qquad Z_{\mathrm{in}} = \frac{Z_0^2}{Z_L} $$
+<div class="where">$Z_{\mathrm{in}}$ input impedance of a lossless line of length $\ell$ ending in $Z_L$ · repeats every $\lambda/2$, inverts every $\lambda/4$, so a mismatch looks different at every frequency</div>
+</div>
+
+<p>The table evaluates $\Gamma$ for several loads on a 50 Ω line. The sign follows the load: negative below $Z_0$, positive above it. Loads of 25 Ω and 100 Ω, a factor of two either side of $Z_0$, reflect the same power.</p>
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Load on a 50 Ω line</th><th class="num">Γ</th><th class="num">Return loss</th><th class="num">Power reflected</th></tr></thead>
+<tbody>
+<tr><td>45 Ω (10 % low)</td><td class="num">−0.053</td><td class="num">25.6 dB</td><td class="num">0.3 %</td></tr>
+<tr><td>35 Ω (loaded electrode)</td><td class="num">−0.176</td><td class="num">15.1 dB</td><td class="num">3.1 %</td></tr>
+<tr><td>25 Ω</td><td class="num">−0.333</td><td class="num">9.5 dB</td><td class="num">11 %</td></tr>
+<tr><td>100 Ω</td><td class="num">+0.333</td><td class="num">9.5 dB</td><td class="num">11 %</td></tr>
+<tr><td>Open / short</td><td class="num">+1 / −1</td><td class="num">0 dB</td><td class="num">100 %</td></tr>
+</tbody></table></div>
+
+<h3>In time: the bounce diagram</h3>
+<p class="lead">A step divides between source resistance and $Z_0$, then bounces between the ends, scaled by $\Gamma_L$ and $\Gamma_S$ on each visit.</p>
+
+<div class="grid2">
+<figure class="fig">
+<svg class="sch" viewBox="0 0 360 300" role="img" aria-label="Lattice diagram: time runs downward, the wave zigzags between source end and load end, multiplied by the load and source reflection coefficients at each bounce.">
+  <line x1="70" y1="36" x2="70" y2="280" marker-end="url(#arr)"/>
+  <line x1="290" y1="36" x2="290" y2="280" marker-end="url(#arr)"/>
+  <text x="70" y="24" class="mid t">source end</text><text x="290" y="24" class="mid t">load end</text>
+  <text x="58" y="284" class="s end">time ↓</text>
+  <line class="elec" x1="70" y1="44" x2="290" y2="98" marker-end="url(#arr-elec)"/>
+  <line class="elec" x1="290" y1="98" x2="70" y2="152" marker-end="url(#arr-elec)"/>
+  <line class="elec" x1="70" y1="152" x2="290" y2="206" marker-end="url(#arr-elec)"/>
+  <line class="elec" x1="290" y1="206" x2="70" y2="260" marker-end="url(#arr-elec)"/>
+  <text x="180" y="57" class="mid elec">V₀</text>
+  <text x="180" y="111" class="mid elec">Γ<tspan dy="3" font-size="9">L</tspan><tspan dy="-3"> V₀</tspan></text>
+  <text x="180" y="165" class="mid elec">Γ<tspan dy="3" font-size="9">S</tspan><tspan dy="-3"> Γ</tspan><tspan dy="3" font-size="9">L</tspan><tspan dy="-3"> V₀</tspan></text>
+  <text x="180" y="219" class="mid elec">Γ<tspan dy="3" font-size="9">S</tspan><tspan dy="-3"> Γ</tspan><tspan dy="3" font-size="9">L</tspan><tspan dy="-9" font-size="9">2</tspan><tspan dy="6"> V₀</tspan></text>
+  <text x="302" y="102">T<tspan dy="3" font-size="9">D</tspan></text>
+  <text x="58" y="156" class="end">2T<tspan dy="3" font-size="9">D</tspan></text>
+  <text x="302" y="210">3T<tspan dy="3" font-size="9">D</tspan></text>
+  <text x="58" y="264" class="end">4T<tspan dy="3" font-size="9">D</tspan></text>
+</svg>
+<figcaption><b>Drawn:</b> a lattice (bounce) diagram: source end left, load end right, time running down in steps of $T_D$; each diagonal is one wave crossing the line, labelled with its amplitude ($V_0$, $\Gamma_L V_0$, $\Gamma_S\Gamma_L V_0$, …). The voltage at an end is the running sum of every wave that has arrived at or left it.</figcaption>
+</figure>
+<div>
+<p>The first wave is set by a voltage divider, because the source initially sees only $Z_0$. Each end then has its own reflection coefficient, of the same form as $\Gamma$ above. After many bounces the line no longer matters, and the final value is the dc divider between $R_S$ and $R_L$.</p>
+<div class="eq" data-label="Launch and final value" data-src="Hall &amp; Heck (2009) §3.5; Pozar (2012) §2.8" data-cite="2,1">
+$$ V_0 = V_S\,\frac{Z_0}{Z_0 + R_S}, \qquad V(\infty) = V_S\,\frac{R_L}{R_L + R_S} $$
+$$ \Gamma_S = \frac{R_S - Z_0}{R_S + Z_0}, \qquad \Gamma_L = \frac{R_L - Z_0}{R_L + Z_0} $$
+<div class="where">$V_S$ source step · $R_S$ source resistance · $R_L$ load resistance</div>
+</div>
+<div class="trap"><p><b>Terminating one end stops the ringing, not the reflection.</b> With $R_S = Z_0$ the reflection from an open load is absorbed at the source, but it has already doubled the launched $V_S/2$ to $V_S$ at the load.</p></div>
+</div>
+</div>
+
+<p>The demo sums these bounces for an edge with a finite rise time. The default has a low source resistance and a high load resistance, so $\Gamma_S$ is negative and $\Gamma_L$ is positive: the load voltage overshoots and then rings around the final value.</p>
+<div class="demo" id="demo-bounce"></div>
+<script>
+Course.demo('#demo-bounce', {
+  title: 'Step response of a line with mismatched ends',
+  controls: [
+    { key: 'Rs', label: 'Source resistance R_S', min: 5, max: 200, value: 15, log: true, fmt: function (v) { return v.toFixed(0); }, unit: 'Ω' },
+    { key: 'RL', label: 'Load resistance R_L', min: 5, max: 5000, value: 2000, log: true, fmt: function (v) { return v.toFixed(0); }, unit: 'Ω' },
+    { key: 'Z0', label: 'Line impedance Z₀', min: 25, max: 100, step: 1, value: 50, unit: 'Ω' },
+    { key: 'tr', label: 'Rise time / delay,  t_r / T_D', min: 0.05, max: 12, value: 0.5, log: true, fmt: function (v) { return v.toFixed(2); } }
+  ],
+  render: function (v, ui) {
+    var V0 = v.Z0 / (v.Z0 + v.Rs), gs = (v.Rs - v.Z0) / (v.Rs + v.Z0), gl = (v.RL - v.Z0) / (v.RL + v.Z0);
+    var ramp = function (t) { return t <= 0 ? 0 : t >= v.tr ? 1 : t / v.tr; };
+    var near = [], far = [], vmax = 0, tmax = 0, lo = 0, hi = 0, x0 = -2, tEnd = 14;
+    for (var i = 0; i <= 1600; i++) {
+      var t = x0 + (tEnd - x0) * i / 1600, n = V0 * ramp(t), f = 0;
+      for (var k = 0; k < 60; k++) {
+        var a = V0 * Math.pow(gl * gs, k);
+        f += a * (1 + gl) * ramp(t - (2 * k + 1));
+        n += a * gl * (1 + gs) * ramp(t - (2 * k + 2));
+      }
+      near.push([t, n]); far.push([t, f]); if (f > vmax + 1e-9) vmax = f; if (f > vmax - 1e-9) tmax = t;
+      lo = Math.min(lo, n, f); hi = Math.max(hi, n, f);
+    }
+    var fin = v.RL / (v.RL + v.Rs), os = (vmax / fin - 1) * 100;
+    /* the numbers sit on the curves: V₀ on the source-end plateau before the first reflection returns (t = 2T_D),
+       the load-end peak where it occurs, the final value on its dashed line */
+    var yr = [lo - 0.04 * (hi - lo), hi + 0.18 * (hi - lo)], LS = LabelSpot({ x: [x0, tEnd], y: yr }, [near, far, [[x0, fin], [tEnd, fin]]]), mk = [{ h: fin }];
+    if (os >= 1) mk.push(LS.pt([tmax, vmax], 'peak ' + vmax.toFixed(2) + ' V: overshoot ' + os.toFixed(0) + ' %', 1, [['start', 0, 0], ['end', 0, 0], ['start', 0, 24], ['end', 0, 24], ['start', 0, -10], ['end', 0, -10], ['start', 0, 40], ['end', 0, 40]]));
+    if (v.tr < 1.9) mk.push(LS.pt([2, V0], 'V₀ = ' + V0.toFixed(2) + ' V', 2, [['end', -4, 24], ['start', 0, 24], ['end', 0, 0, [v.tr, V0]], ['end', 0, 24, [v.tr, V0]], ['start', 0, 0], ['end', -4, 0]]));
+    var fl = 'V(∞) = ' + fin.toFixed(2) + ' V', cf = [];
+    [tEnd - 0.2, x0 + 0.15, 10, 7, 4].forEach(function (x) { var a = x > 12 ? 'end' : x < 0 ? 'start' : 'middle'; cf.push([x, fin, a, -6], [x, fin, a, 16]); });
+    mk.push(LS.text(fl, cf));
+    ui.plot({
+      x: { label: 'Time in units of the one-way delay,  t / T_D', min: x0, max: tEnd, short: 't/T_D' }, y: { label: 'Voltage for a 1 V source step (V)', min: yr[0], max: yr[1] },
+      series: [{ name: 'Load end', pts: far, color: 1 }, { name: 'Source end', pts: near, color: 2 }],
+      marks: mk
+    });
+    ui.badge(v.tr > 5 ? 'T_D < 20 % of t_r: behaves lumped' : os > 10 ? 'Rings' : 'Clean', v.tr > 5 ? 'good' : os > 10 ? 'warn' : 'good');
+    ui.readout([['Source reflection coefficient Γ_S', gs.toFixed(3).replace('-', '−')], ['Load reflection coefficient Γ_L', gl.toFixed(3).replace('-', '−')], ['Round-trip factor Γ_S·Γ_L', (gs * gl).toFixed(3).replace('-', '−')]]);
+    ui.note('Lossless line, resistive terminations, linear-ramp edge. Slow the edge until t_r / T_D passes 5 (T_D below 20 % of the rise time) and the ringing merges into the edge: the line has become a lumped element.');
+  }
+});
+</script>
+</section>
+
+<section class="sec" id="sparams">
+<h2>S-parameters</h2>
+<p class="lead">At tens of GHz you cannot probe voltage and current inside a structure, only launch a wave into each port and measure what leaves every port. That table of ratios is the scattering (S) matrix.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 236" role="img" aria-label="Left: a two-port with incident waves a1, a2 and outgoing waves b1, b2. Right: a differential pair drawn as two parallel conductors, a four-port with ports 1 and 3 on the left and 2 and 4 on the right, driven with plus v and minus v.">
+  <!-- two-port -->
+  <text x="200" y="20" class="mid t">Two-port</text>
+  <rect class="box-elec" x="140" y="58" width="120" height="96" rx="8"/>
+  <text x="200" y="102" class="mid t">[ S ]</text><text x="200" y="122" class="mid s">device under test</text>
+  <line class="elec" x1="40" y1="88" x2="132" y2="88" marker-end="url(#arr-elec)"/><text x="44" y="78" class="elec">a₁ in</text>
+  <line class="elec dash" x1="132" y1="126" x2="40" y2="126" marker-end="url(#arr-elec)"/><text x="44" y="146" class="elec">b₁ out</text>
+  <line class="elec" x1="360" y1="126" x2="268" y2="126" marker-end="url(#arr-elec)"/><text x="356" y="146" class="elec end">a₂ in</text>
+  <line class="elec dash" x1="268" y1="88" x2="360" y2="88" marker-end="url(#arr-elec)"/><text x="356" y="78" class="elec end">b₂ out</text>
+  <text x="140" y="48" class="s">port 1</text><text x="260" y="48" class="s end">port 2</text>
+  <text x="40" y="190" class="s">S₁₁ = b₁/a₁ : reflection at port 1 (port 2 matched)</text>
+  <text x="40" y="210" class="s">S₂₁ = b₂/a₁ : transmission from port 1 to port 2</text>
+  <line class="dim" x1="398" y1="34" x2="398" y2="220"/>
+  <!-- four-port: two conductors over a common reference -->
+  <text x="570" y="20" class="mid t">Differential pair = four-port</text>
+  <rect class="box-elec" x="500" y="58" width="140" height="96" rx="8"/>
+  <line class="thick" x1="452" y1="86" x2="688" y2="86"/>
+  <line class="thick" x1="452" y1="126" x2="688" y2="126"/>
+  <text x="570" y="110" class="mid s">two coupled lines</text>
+  <text x="570" y="146" class="mid s m">4 × 4 [ S ]</text>
+  <text x="444" y="90" class="end">1</text><text x="444" y="130" class="end">3</text>
+  <text x="696" y="90">2</text><text x="696" y="130">4</text>
+  <text x="474" y="76" class="mid s elec">+v in</text><text x="474" y="146" class="mid s elec">−v in</text>
+  <text x="666" y="76" class="mid s elec">+ out</text><text x="666" y="146" class="mid s elec">− out</text>
+  <text x="420" y="190" class="s">differential in (1, 3) → differential out (2, 4):</text>
+  <text x="420" y="210" class="s">S<tspan dy="3" font-size="9">dd21</tspan><tspan dy="-3"> = ½ (S₂₁ + S₄₃ − S₂₃ − S₄₁)</tspan></text>
+</svg>
+<div class="key-row"><span><i class="sw" style="background:color-mix(in srgb, var(--c-elec) 12%, var(--surface));border-color:var(--c-elec)"></i>the device: its S-matrix</span><span><i class="sw line" style="border-top-color:var(--c-elec)"></i>incident wave a</span><span><i class="sw line" style="border-top-color:var(--c-elec);border-top-style:dashed"></i>outgoing wave b</span><span><i class="sw line" style="border-top-color:var(--ink)"></i>the two coupled lines</span></div>
+<figcaption><b>Drawn:</b> left, a two-port and its four wave amplitudes $a_1, b_1, a_2, b_2$; right, a differential pair as a four-port (ports 1–4), whose single-ended S-parameters recombine into mixed-mode terms such as $S_{dd21}$.</figcaption>
+</figure>
+
+<p>Each port has an incident wave $a$ and an outgoing wave $b$, built from the port voltage and current with respect to a reference impedance $Z_0$. Each $S_{ij}$ is defined with port $j$ driven alone and every other port terminated in $Z_0$, so that no other wave is incident.</p>
+<div class="eq key" data-label="Scattering matrix" data-src="Pozar (2012) Eqs. (4.40), (4.41); waves normalised to a real reference impedance Z₀" data-cite="1">
+$$ \mathbf{b} = \mathbf{S}\,\mathbf{a}, \qquad S_{ij} = \left.\frac{b_i}{a_j}\right|_{a_k = 0,\ k\ne j}, \qquad a = \frac{V + Z_0 I}{2\sqrt{Z_0}}, \quad b = \frac{V - Z_0 I}{2\sqrt{Z_0}} $$
+<div class="where">$a$ incident, $b$ outgoing wave ($|a|^2$ ∝ power: $\tfrac12|a|^2$ with peak phasors) · $V$, $I$ port voltage, current · $Z_0$ reference impedance (50 Ω) · insertion loss $-20\log|S_{21}|$ · return loss $-20\log|S_{11}|$ · reciprocal: $\mathbf S = \mathbf S^T$</div>
+</div>
+
+<p>The simplest device is a uniform line whose impedance $Z_c$ differs from the reference. The wave is partly reflected at each end, and the part caught between the two ends keeps bouncing. Summing that series of bounces gives the denominators below.</p>
+<div class="eq" data-label="A mismatched line measured in a Z₀ system" data-src="Derived by summing the multiple reflections between the two ends">
+$$ S_{21} = \frac{(1-\Gamma^2)\,e^{-\gamma\ell}}{1 - \Gamma^2 e^{-2\gamma\ell}}, \qquad S_{11} = \frac{\Gamma\,(1 - e^{-2\gamma\ell})}{1 - \Gamma^2 e^{-2\gamma\ell}}, \qquad \Gamma = \frac{Z_c - Z_0}{Z_c + Z_0} $$
+<div class="where">$Z_c$ line impedance · $\ell$ length · matched ($\Gamma = 0$): $S_{21} = e^{-\gamma\ell}$, pure loss and delay · mismatched: ripple, $S_{11}$ nulls where $\ell = n\lambda/2$</div>
+</div>
+<p>The denominator returns to the same value each time the round-trip phase $2\beta\ell$ advances by $2\pi$, which sets the ripple period.</p>
+<div class="grid2">
+<div class="eq" data-label="Ripple period" data-src="Derived from e^{-2jβℓ} = 1">
+$$ \Delta f = \frac{v_p}{2\,\ell} $$
+<div class="where">$\Delta f$ measured ripple spacing → distance $\ell$ between the two reflections</div>
+</div>
+<div class="eq" data-label="Cascading: ABCD of a line" data-src="Pozar (2012) Table 4.1 gives the lossless form; here jβ → γ, Z₀ → Z_c" data-cite="1">
+$$ \begin{bmatrix} A & B\\ C & D\end{bmatrix} = \begin{bmatrix} \cosh\gamma\ell & Z_c\sinh\gamma\ell\\ \sinh\gamma\ell/Z_c & \cosh\gamma\ell\end{bmatrix} $$
+<div class="where">$A, B, C, D$ relate $(V_1, I_1)$ to $(V_2, I_2)$ · ABCD (chain) matrices of cascaded blocks multiply; S-matrices do not</div>
+</div>
+</div>
+<p>For a differential pair the four single-ended transmission terms are combined into one. The two through paths add and the two cross paths subtract, because the two inputs are driven with opposite signs and the output is taken as a difference.</p>
+<div class="eq" data-label="Mixed-mode: differential insertion loss" data-src="Hall &amp; Heck (2009) Eq. (9-62b), ports 1, 3 on one side and 2, 4 on the other" data-cite="2">
+$$ S_{dd21} = \tfrac12\left(S_{21} + S_{43} - S_{23} - S_{41}\right) $$
+<div class="where">$S_{dd21}$ differential out (ports 2, 4) per differential in (ports 1, 3)</div>
+</div>
+
+<p>Compare the mismatched trace with the matched one: the mismatch adds ripple to the smooth loss curve, and the arrow above the curves marks the spacing of the ripple, the period (J1.13). The matched loss is labelled at two frequencies: 53.125 GHz (dashed vertical line), the Nyquist frequency of 200 Gb/s per lane with four-level pulse-amplitude modulation (PAM4), half its 106.25 GBd symbol rate; and 26.56 GHz, the same for 100 Gb/s per lane.</p>
+<div class="demo" id="demo-sline"></div>
+<script>
+Course.demo('#demo-sline', {
+  title: 'S-parameters of a lossy, mismatched line in a 50 Ω system',
+  plots: 2,
+  controls: [
+    { key: 'Zc', label: 'Line impedance Z_c', min: 20, max: 100, step: 1, value: 40, unit: 'Ω' },
+    { key: 'len', label: 'Length ℓ', min: 1, max: 100, value: 20, log: true, fmt: function (v) { return v.toFixed(v < 10 ? 1 : 0); }, unit: 'mm' },
+    { key: 'eps', label: 'Effective permittivity ε_eff', min: 1.5, max: 12, step: 0.1, value: 4 },
+    { key: 'A', label: 'Conductor loss at 1 GHz', min: 0, max: 0.02, step: 0.0005, value: 0.004, fmt: function (v) { return v.toFixed(4); }, unit: 'dB/mm' },
+    { key: 'B', label: 'Dielectric loss per GHz', min: 0, max: 0.006, step: 0.0002, value: 0.0014, fmt: function (v) { return v.toFixed(4); }, unit: 'dB/mm' }
+  ],
+  render: function (v, ui) {
+    var M = Course.math, G = (v.Zc - 50) / (v.Zc + 50), s21 = [], s21m = [], s11 = [];
+    var loss = function (f) { return (v.A * Math.sqrt(f) + v.B * f) * v.len; };
+    for (var i = 0; i <= 900; i++) {
+      var f = 0.02 + 60 * i / 900, al = loss(f) / 8.686, bl = 2 * Math.PI * f * 1e9 * Math.sqrt(v.eps) / M.c * v.len * 1e-3;
+      var e1 = M.cexpz([-al, -bl]), e2 = M.cexpz([-2 * al, -2 * bl]);
+      var den = M.csub([1, 0], [G * G * e2[0], G * G * e2[1]]);
+      var t = M.cdiv([(1 - G * G) * e1[0], (1 - G * G) * e1[1]], den), r = M.cdiv([G * (1 - e2[0]), -G * e2[1]], den);
+      s21.push([f, 20 * Math.log10(M.cabs(t))]); s21m.push([f, -loss(f)]); s11.push([f, 20 * Math.log10(Math.max(M.cabs(r), 1e-4))]);
+    }
+    var vp = M.c / Math.sqrt(v.eps), df = vp / (2 * v.len * 1e-3) / 1e9, lmin = Math.min(-loss(60) - 4, -3), top = 0.14 * -lmin + 0.2;
+    /* insertion loss: the ripple period as a dimension arrow above the curves (over k periods when one is too short to
+       draw), the matched loss marked on the dashed curve at 26.56 and 53.125 GHz */
+    var S0 = LabelSpot({ w: 440, h: 310, x: [0, 60], y: [lmin, top] }, [s21, s21m, [[53.125, lmin], [53.125, top]]]), m0 = [{ v: 53.125, label: '53.125 GHz' }];
+    S0.take({ l: 64 + 358 * 53.125 / 60 - 70, r: 64 + 358 * 53.125 / 60 - 3, t: 12, b: 28 });
+    var yd = top - 30 / 252 * (top - lmin), dl;
+    if (df <= 58) {
+      var k = Math.max(1, Math.ceil(18 / (df * 358 / 60))), f1 = Math.max(0, Math.min(Math.floor(24 / df) * df, Math.floor((60 - k * df) / df) * df));
+      dl = k === 1 ? 'Δf = v_p/2ℓ = ' + df.toFixed(2) + ' GHz' : k + ' periods: Δf = v_p/2ℓ = ' + df.toFixed(2) + ' GHz';
+      m0.push({ dim: [f1, f1 + k * df], y: yd }, S0.text(dl, [[Math.max(8, Math.min(46, f1 + k * df / 2)), yd, 'middle', -9]], 'var(--ink)', true));
+    } else m0.push(S0.text('ripple period Δf = v_p/2ℓ = ' + df.toFixed(0) + ' GHz, beyond the plot', [[2, yd, 'start', -6]], 'var(--ink)', true));
+    var ld = 100 * v.B * 53.125 / (v.A * Math.sqrt(53.125) + v.B * 53.125 || 1);
+    m0.push(S0.pt([53.125, -loss(53.125)], '−' + loss(53.125).toFixed(2) + ' dB, ' + ld.toFixed(0) + ' % dielectric', 2, [['end', 0, -6], ['end', 0, 26], ['end', 0, 42], ['end', 0, 58], ['end', 0, 74], ['end', 0, -20]]),
+      S0.pt([26.5625, -loss(26.5625)], '−' + loss(26.5625).toFixed(2) + ' dB at 26.56 GHz', 2, [['start', 0, -6], ['end', 0, -6], ['start', 0, 28], ['end', 0, 28], ['start', 0, 44]]));
+    ui.plot(0, { title: 'Insertion loss', x: { label: 'Frequency (GHz)', min: 0, max: 60, short: 'f (GHz)' }, y: { label: '|S21| (dB)', min: lmin, max: top, tickMax: 0 },
+      series: [{ name: 'Mismatched line', pts: s21, color: 1 }, { name: 'Same line, matched', pts: s21m, color: 2, dash: true }], marks: m0 });
+    /* return loss: Γ and the lossless peak on the dashed line the peaks touch */
+    var pk = 20 * Math.log10(2 * Math.abs(G) / (1 + G * G)), S1 = LabelSpot({ w: 440, h: 310, x: [0, 60], y: [-50, 6] }, [s11, [[0, pk], [60, pk]]]), m1 = [];
+    if (Math.abs(G) > 1e-3) m1.push({ h: pk }, S1.text('Γ = ' + G.toFixed(3).replace('-', '−') + ', lossless peak 2|Γ|/(1+Γ²) = ' + pk.toFixed(1).replace('-', '−') + ' dB', [[1, pk, 'start', -6], [59, pk, 'end', -6], [1, pk, 'start', 16]]));
+    else m1.push(S1.text('Γ = 0: matched, nothing reflected', [[30, -25, 'middle']]));
+    ui.plot(1, { title: 'Return loss', x: { label: 'Frequency (GHz)', min: 0, max: 60, short: 'f (GHz)' }, y: { label: '|S11| (dB)', min: -50, max: 6, tickMax: 0 },
+      series: [{ name: '|S11|', pts: s11, color: 1 }], marks: m1 });
+    ui.readout([['One-way delay T_D = ℓ/v_p', (v.len * 1e-3 / vp * 1e12).toFixed(0) + ' ps']]);
+    ui.note('Model: real, frequency-independent Z_c; attenuation A√f + B·f with f in GHz; phase β = ω√(ε_eff) / c with no dispersion. The default loss is ≈ 0.10√f + 0.036 f dB/inch (0.004 and 0.0014 dB/mm × 25.4), a mid-grade laminate (its dielectric part comes from a relative permittivity of 3.8 and a loss tangent of 0.008, worked out in the dielectric-loss section). Attenuation without the matching phase dispersion is exactly the shortcut that <a href="' + Course.chUrl(Course.chapter('J2')) + '">chapter J2</a> shows to be non-causal.');
+  }
+});
+</script>
+</section>
+
+<section class="sec" id="geometries">
+<h2>Four geometries</h2>
+<p class="lead">One theory covers every line in the link. What changes is where the field lives, and therefore $Z_0$, $\varepsilon_{\mathrm{eff}}$ and the loss.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 360" role="img" aria-label="Cross-sections of microstrip, stripline, coplanar waveguide and coplanar strip, with electric field lines from the signal conductor to the return conductor.">
+  <text x="89" y="20" class="mid t">Microstrip</text><text x="89" y="37" class="mid s">board / package surface</text>
+  <text x="269" y="20" class="mid t">Stripline</text><text x="269" y="37" class="mid s">inner layer</text>
+  <text x="449" y="20" class="mid t">Coplanar waveguide</text><text x="449" y="37" class="mid s">CPW: probe pads, on-chip</text>
+  <text x="629" y="20" class="mid t">Coplanar strip</text><text x="629" y="37" class="mid s">CPS: modulator electrode</text>
+  <!-- microstrip -->
+  <rect class="m-org" x="24" y="120" width="130" height="50"/><rect class="m-metal" x="24" y="170" width="130" height="8"/><rect class="m-metal" x="69" y="112" width="40" height="8"/>
+  <line class="elec thin" x1="77" y1="121" x2="77" y2="166" marker-end="url(#arr-elec)"/>
+  <line class="elec thin" x1="89" y1="121" x2="89" y2="166" marker-end="url(#arr-elec)"/>
+  <line class="elec thin" x1="101" y1="121" x2="101" y2="166" marker-end="url(#arr-elec)"/>
+  <path class="elec thin" d="M71 112 C56 86 34 94 34 128 V166" marker-end="url(#arr-elec)"/>
+  <path class="elec thin" d="M107 112 C122 86 144 94 144 128 V166" marker-end="url(#arr-elec)"/>
+  <text x="89" y="104" class="mid s">W</text>
+  <text x="24" y="82" class="s m">air</text>
+  <text x="50" y="160" class="s">ε<tspan dy="3" font-size="9">r</tspan></text>
+  <line class="dim" x1="164" y1="123" x2="164" y2="167" marker-start="url(#arr-mute)" marker-end="url(#arr-mute)"/><text x="170" y="149" class="s">d</text>
+  <!-- stripline -->
+  <rect class="m-org" x="204" y="78" width="130" height="92"/><rect class="m-metal" x="204" y="70" width="130" height="8"/><rect class="m-metal" x="204" y="170" width="130" height="8"/><rect class="m-metal" x="249" y="120" width="40" height="8"/>
+  <line class="elec thin" x1="257" y1="119" x2="257" y2="83" marker-end="url(#arr-elec)"/>
+  <line class="elec thin" x1="269" y1="119" x2="269" y2="83" marker-end="url(#arr-elec)"/>
+  <line class="elec thin" x1="281" y1="119" x2="281" y2="83" marker-end="url(#arr-elec)"/>
+  <line class="elec thin" x1="257" y1="129" x2="257" y2="165" marker-end="url(#arr-elec)"/>
+  <line class="elec thin" x1="269" y1="129" x2="269" y2="165" marker-end="url(#arr-elec)"/>
+  <line class="elec thin" x1="281" y1="129" x2="281" y2="165" marker-end="url(#arr-elec)"/>
+  <text x="214" y="160" class="s">ε<tspan dy="3" font-size="9">r</tspan></text>
+  <line class="dim" x1="344" y1="81" x2="344" y2="167" marker-start="url(#arr-mute)" marker-end="url(#arr-mute)"/><text x="350" y="128" class="s">b</text>
+  <!-- CPW -->
+  <rect class="m-org" x="384" y="128" width="130" height="50"/>
+  <rect class="m-metal" x="384" y="120" width="32" height="8"/><rect class="m-metal" x="434" y="120" width="30" height="8"/><rect class="m-metal" x="482" y="120" width="32" height="8"/>
+  <path class="elec thin" d="M436 120 C434 96 416 96 414 117" marker-end="url(#arr-elec)"/>
+  <path class="elec thin" d="M462 120 C464 96 482 96 484 117" marker-end="url(#arr-elec)"/>
+  <path class="elec thin" d="M436 128 C434 152 416 152 414 131" marker-end="url(#arr-elec)"/>
+  <path class="elec thin" d="M462 128 C464 152 482 152 484 131" marker-end="url(#arr-elec)"/>
+  <text x="398" y="168" class="mid s">G</text><text x="449" y="168" class="mid s">S</text><text x="500" y="168" class="mid s">G</text>
+  <!-- CPS -->
+  <rect class="m-si" x="564" y="128" width="130" height="50"/>
+  <rect class="m-metal" x="584" y="120" width="36" height="8"/><rect class="m-metal" x="638" y="120" width="36" height="8"/>
+  <path class="elec thin" d="M618 120 C620 98 638 98 640 117" marker-end="url(#arr-elec)"/>
+  <path class="elec thin" d="M602 120 C606 68 652 68 656 117" marker-end="url(#arr-elec)"/>
+  <path class="elec thin" d="M618 128 C620 152 638 152 640 131" marker-end="url(#arr-elec)"/>
+  <text x="602" y="168" class="mid s">S</text><text x="656" y="168" class="mid s">G</text>
+  <!-- notes -->
+  <text x="89" y="212" class="mid s">field in air + dielectric</text><text x="89" y="230" class="mid s">→ ε<tspan dy="3" font-size="9">eff</tspan><tspan dy="-3"> &lt; ε</tspan><tspan dy="3" font-size="9">r</tspan></text>
+  <text x="269" y="212" class="mid s">field all in dielectric</text><text x="269" y="230" class="mid s">→ ε<tspan dy="3" font-size="9">eff</tspan><tspan dy="-3"> = ε</tspan><tspan dy="3" font-size="9">r</tspan><tspan dy="-3"> (pure TEM wave)</tspan></text>
+  <text x="449" y="212" class="mid s">return on the same layer;</text><text x="449" y="230" class="mid s">fits a G–S–G probe</text>
+  <text x="629" y="212" class="mid s">two strips on silicon;</text><text x="629" y="230" class="mid s">the pn junction loads it</text>
+  <!-- legends, one per panel -->
+  <line class="mute thin" x1="14" y1="244" x2="164" y2="244"/><line class="mute thin" x1="194" y1="244" x2="344" y2="244"/><line class="mute thin" x1="374" y1="244" x2="524" y2="244"/><line class="mute thin" x1="554" y1="244" x2="704" y2="244"/>
+  <rect class="m-metal" x="14" y="254" width="14" height="10"/><text x="35" y="262" class="s">metal</text><line class="elec thin" x1="14" y1="277" x2="28" y2="277"/><text x="35" y="280" class="s">electric field</text><rect class="m-org" x="14" y="290" width="14" height="10"/><text x="35" y="298" class="s">dielectric</text><text x="35" y="314" class="s">(laminate, oxide)</text>
+  <rect class="m-metal" x="194" y="254" width="14" height="10"/><text x="215" y="262" class="s">metal</text><line class="elec thin" x1="194" y1="277" x2="208" y2="277"/><text x="215" y="280" class="s">electric field</text><rect class="m-org" x="194" y="290" width="14" height="10"/><text x="215" y="298" class="s">dielectric</text><text x="215" y="314" class="s">(laminate, oxide)</text><text x="194" y="332" class="s">TEM = transverse</text><text x="194" y="348" class="s">electromagnetic</text>
+  <rect class="m-metal" x="374" y="254" width="14" height="10"/><text x="395" y="262" class="s">metal</text><line class="elec thin" x1="374" y1="277" x2="388" y2="277"/><text x="395" y="280" class="s">electric field</text><rect class="m-org" x="374" y="290" width="14" height="10"/><text x="395" y="298" class="s">dielectric</text><text x="395" y="314" class="s">(laminate, oxide)</text><text x="374" y="332" class="s">S signal</text><text x="374" y="348" class="s">G ground (return)</text>
+  <rect class="m-metal" x="554" y="254" width="14" height="10"/><text x="575" y="262" class="s">metal</text><line class="elec thin" x1="554" y1="277" x2="568" y2="277"/><text x="575" y="280" class="s">electric field</text><rect class="m-si" x="554" y="290" width="14" height="10"/><text x="575" y="298" class="s">silicon</text><text x="554" y="316" class="s">S signal</text><text x="554" y="332" class="s">G ground (return)</text>
+</svg>
+<figcaption><b>Drawn:</b> cross-sections of microstrip, stripline, coplanar waveguide (CPW) and coplanar strip (CPS), with signal (S) and return (G) conductors, the dielectric ($\varepsilon_r$), the electric field between them and the dimensions $W$, $d$, $b$. Only the stripline sits in a single medium, which matters for crosstalk (<a data-ch-link="J3"></a>).</figcaption>
+</figure>
+
+<p>Microstrip has part of its field in air, so its effective permittivity lies between the average $(\varepsilon_r + 1)/2$ and $\varepsilon_r$. It moves towards $\varepsilon_r$ as the strip widens and more of the field stays under it.</p>
+<div class="eq" data-label="Microstrip: effective permittivity and impedance" data-src="Pozar (2012) Eqs. (3.195), (3.196)" data-cite="1">
+$$ \begin{aligned} \varepsilon_e &= \frac{\varepsilon_r + 1}{2} + \frac{\varepsilon_r - 1}{2}\,\frac{1}{\sqrt{1 + 12\,d/W}} \\[14pt] Z_0 &= \frac{120\pi}{\sqrt{\varepsilon_e}\left[\,W/d + 1.393 + 0.667\ln\!\left(W/d + 1.444\right)\right]} \qquad (W/d \ge 1) \end{aligned} $$
+<div class="where">$W$ strip width · $d$ dielectric thickness · $\varepsilon_r$ substrate permittivity · $\varepsilon_e$ effective permittivity · curve fits to quasi-static solutions · for $W/d \le 1$: $Z_0 = (60/\sqrt{\varepsilon_e})\ln(8d/W + W/4d)$</div>
+</div>
+
+<figure class="fig narrow">
+<div id="plot-microstrip"></div>
+<figcaption><b>Plotted:</b> microstrip characteristic impedance (Ω) against strip width over dielectric thickness $W/d$ (log axis), for laminate ($\varepsilon_r = 3.8$) and silicon ($\varepsilon_r = 11.9$), from the formulas above; the horizontal line marks 50 Ω, and the dots where each curve crosses it are labelled. A wider strip is a bigger capacitor, so $Z_0$ falls: 50 Ω needs $W = 2.15\,d$ on laminate, $W = 0.79\,d$ on silicon.</figcaption>
+</figure>
+<script>
+(function () {
+  var ms = function (u, er) { var ee = (er + 1) / 2 + (er - 1) / 2 / Math.sqrt(1 + 12 / u); return u <= 1 ? 60 / Math.sqrt(ee) * Math.log(8 / u + u / 4) : 120 * Math.PI / (Math.sqrt(ee) * (u + 1.393 + 0.667 * Math.log(u + 1.444))); };
+  var us = Course.math.logspace(0.2, 6, 120);
+  Course.plot('#plot-microstrip', { w: 560, h: 300,
+    x: { label: 'Strip width / dielectric thickness,  W / d', log: true, min: 0.2, max: 6, short: 'W/d' }, y: { label: 'Characteristic impedance (Ω)', min: 0, max: 140 },
+    series: [{ name: 'Laminate, ε_r = 3.8', pts: us.map(function (u) { return [u, ms(u, 3.8)]; }), color: 1 }, { name: 'Silicon, ε_r = 11.9', pts: us.map(function (u) { return [u, ms(u, 11.9)]; }), color: 2 }],
+    marks: [{ h: 50, label: '50 Ω', left: true }, { pt: [2.15, 50], label: 'laminate: W/d = 2.15', color: 1, anchor: 'start', dy: -6 }, { pt: [0.79, 50], label: 'silicon: W/d = 0.79', color: 2, anchor: 'end', dy: 26 }] });
+})();
+</script>
+</section>
+
+<section class="sec" id="conductor">
+<h2>Conductor loss: the skin effect</h2>
+<p class="lead">At high frequency the current is pushed to the conductor surface. The current-carrying cross-section shrinks as $1/\sqrt f$, so resistance rises as $\sqrt f$.</p>
+
+<p>The skin depth is the distance over which the field decays inside the metal. The surface resistance is that of a sheet one skin depth thick, and the surface impedance has an inductive part of the same size.</p>
+<div class="eq key" data-label="Skin depth and surface impedance" data-src="Pozar (2012) Eq. (1.60); surface impedance derived below from the plane wave in a good conductor; Hall &amp; Heck (2009) §5.1–5.2" data-cite="1,4,2">
+$$ \delta = \sqrt{\frac{2}{\omega\mu\sigma}} = \frac{1}{\sqrt{\pi f\mu\sigma}}, \qquad Z_s = (1+j)\,R_s, \qquad R_s = \frac{1}{\sigma\delta} = \sqrt{\frac{\omega\mu}{2\sigma}}, \qquad L_{\mathrm{int}} = \frac{R_s}{\omega} $$
+<div class="where">$\delta$ skin depth · $\mu$ permeability ($\mu_0 = 4\pi\e{-7}$ H/m) · $\sigma$ conductivity (Cu: $5.8\e{7}$ S/m) · $Z_s$ surface impedance · $R_s$ surface resistance, Ω per square · $L_{\mathrm{int}}$ internal inductance per square · $(1+j)$: equal real and imaginary parts at every frequency</div>
+</div>
+<p>Where (J1.17) comes from: following Pozar §1.4 (Eqs. 1.59–1.61) and §1.6 (Eq. 1.98) <a class="cite" href="#src-1">[1]</a>, solve Maxwell's equations for a plane wave entering a good conductor, where the conduction current dwarfs the displacement current. The decay length of that wave is $\delta$, and its ratio of $E$ to $H$ at the surface is $Z_s$.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ \nabla\times\mathbf H = (\sigma + j\omega\varepsilon)\,\mathbf E \simeq \sigma\,\mathbf E, \qquad \nabla\times\mathbf E = -j\omega\mu\,\mathbf H $$</div><div class="dw">good conductor: $\sigma \gg \omega\varepsilon$ (Cu: $\sigma/\omega\varepsilon_0 \approx 10^{8}$ at 10 GHz)</div></div>
+<div class="dl"><div class="dm">$$ \frac{\mathrm{d}^2E_x}{\mathrm{d}z^2} = j\omega\mu\sigma\,E_x \equiv \gamma^2 E_x $$</div><div class="dw">take the curl of the second equation and use the first, for $E_x(z)$ going into the metal along $z$</div></div>
+<div class="dl"><div class="dm">$$ \gamma = \sqrt{j\omega\mu\sigma} = (1+j)\sqrt{\frac{\omega\mu\sigma}{2}} = \frac{1+j}{\delta} $$</div><div class="dw">$\sqrt j = (1+j)/\sqrt2$: equal attenuation and phase constants, $\alpha = \beta = 1/\delta$</div></div>
+<div class="dl"><div class="dm">$$ \delta = \frac{1}{\alpha} = \sqrt{\frac{2}{\omega\mu\sigma}} = \frac{1}{\sqrt{\pi f\mu\sigma}} $$</div><div class="dw">the field falls as $e^{-z/\delta}$; with $\omega = 2\pi f$: first part of equation (J1.17)</div></div>
+<div class="dl"><div class="dm">$$ Z_s = \frac{E_x}{H_y}\bigg|_{z=0} = \frac{j\omega\mu}{\gamma} = \frac{j\omega\mu\,\delta}{1+j} = (1+j)\,\frac{\omega\mu\delta}{2} $$</div><div class="dw">$-j\omega\mu H_y = \mathrm{d}E_x/\mathrm{d}z = -\gamma E_x$; and $j/(1+j) = (1+j)/2$</div></div>
+<div class="dl"><div class="dm">$$ \frac{\omega\mu\delta}{2} = \frac{\omega\mu}{2}\sqrt{\frac{2}{\omega\mu\sigma}} = \sqrt{\frac{\omega\mu}{2\sigma}} = \frac{1}{\sigma\delta} $$</div><div class="dw">insert $\delta$ from the row above</div></div>
+<div class="dl"><div class="dm">$$ Z_s = (1+j)\,R_s, \qquad R_s = \frac{1}{\sigma\delta} = \sqrt{\frac{\omega\mu}{2\sigma}}, \qquad \omega L_{\mathrm{int}} = \mathrm{Im}\,Z_s = R_s $$</div><div class="dw">the imaginary part is an inductive reactance, so $L_{\mathrm{int}} = R_s/\omega$: rest of equation (J1.17)</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} \delta &= \frac{1}{\sqrt{\pi f\mu\sigma}} = \frac{1}{\sqrt{\pi \times 10^{9} \times 4\pi\e{-7} \times 5.8\e{7}}} = 2.09\un{\mu m} \\ R_s &= \frac{1}{\sigma\delta} = \frac{1}{5.8\e{7} \times 2.09\e{-6}} = 8.25\,\mathrm{m}\Omega\mathrm{/sq} \end{aligned} $$</div><div class="dw">check: copper at 1 GHz, the first value in the figure below</div></div>
+</div>
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 250" role="img" aria-label="Conductor cross-sections: at low frequency current fills the whole conductor; at high frequency it flows only in a thin skin; on a rough surface the skin follows the roughness.">
+  <text x="130" y="22" class="mid t">Low frequency</text>
+  <rect class="m-metal" x="40" y="40" width="180" height="70"/>
+  <text x="130" y="132" class="mid s">current everywhere: R<tspan dy="3" font-size="9">dc</tspan><tspan dy="-3"> = 1 / (σ·area)</tspan></text>
+  <text x="360" y="22" class="mid t">High frequency</text>
+  <rect class="m-metal" x="270" y="40" width="180" height="70"/><rect class="f-surface nostroke" x="282" y="52" width="156" height="46"/>
+  <text x="360" y="80" class="mid s">no current inside</text>
+  <line class="dim" x1="460" y1="40" x2="460" y2="52" marker-start="url(#arr-mute)" marker-end="url(#arr-mute)"/><text x="468" y="50" class="s">δ</text>
+  <text x="360" y="132" class="mid s">R = 1 / (σ·perimeter·δ), rises as √f</text>
+  <text x="590" y="22" class="mid t">Rough copper</text>
+  <path class="m-metal" d="M500 110 V70 l10 -14 l10 14 l10 -14 l10 14 l10 -14 l10 14 l10 -14 l10 14 l10 -14 l10 14 l10 -14 l10 14 l10 -14 l10 14 l10 -14 l10 14 l10 -14 l10 14 V110 Z"/>
+  <path class="elec" d="M500 66 l10 -14 l10 14 l10 -14 l10 14 l10 -14 l10 14 l10 -14 l10 14 l10 -14 l10 14 l10 -14 l10 14 l10 -14 l10 14 l10 -14 l10 14 l10 -14 l10 14"/>
+  <text x="590" y="132" class="mid s">δ &lt; roughness Δ: longer path</text>
+  <!-- legends, one per panel -->
+  <line class="mute thin" x1="40" y1="146" x2="220" y2="146"/><line class="mute thin" x1="270" y1="146" x2="450" y2="146"/><line class="mute thin" x1="500" y1="146" x2="680" y2="146"/>
+  <rect class="m-metal" x="40" y="156" width="14" height="10"/><text x="61" y="164" class="s">current-carrying metal</text>
+  <rect class="m-metal" x="270" y="156" width="14" height="10"/><text x="291" y="164" class="s">current-carrying metal</text>
+  <rect class="m-metal" x="500" y="156" width="14" height="10"/><text x="521" y="164" class="s">current-carrying metal</text><line class="elec" x1="500" y1="179" x2="514" y2="179"/><text x="521" y="182" class="s">current path on a rough surface</text>
+  <text x="40" y="214" class="s">Skin depth in copper:  2.09 µm at 1 GHz  ·  0.66 µm at 10 GHz  ·  0.29 µm at 53 GHz  ·  0.21 µm at 100 GHz</text>
+  <text x="40" y="234" class="s">On-chip metal is 1–3 µm thick: δ is thinner than the metal above 4.4 GHz (1 µm) or 0.49 GHz (3 µm).</text>
+</svg>
+<figcaption><b>Drawn:</b> cross-sections of a conductor with its current shaded: at low frequency (current everywhere), at high frequency (current within a skin depth δ of the surface), and on rough copper (current following the rough surface); skin depths in copper are listed below. Why $R(f)$ rises. The field decay that confines the current also rotates its phase: the origin of internal inductance.</figcaption>
+</figure>
+<p>Putting this resistance into the conductor term of the low-loss attenuation gives $\alpha_c$; because $R_s \propto \sqrt f$ (copper: 8.25 mΩ/sq at 1 GHz, 26 mΩ/sq at 10 GHz, 60 mΩ/sq at 53 GHz), so is $\alpha_c$. Roughness enters as a factor on $R_s$ that rises from 1, when $\delta$ is much larger than $\Delta$, towards 2 when it is much smaller.</p>
+<div class="grid2">
+<div class="eq" data-label="Conductor attenuation" data-src="Pozar (2012) Eqs. (2.85a), (3.199)" data-cite="1">
+$$ \alpha_c = \frac{R(f)}{2Z_0}, \quad \text{microstrip: } \alpha_c \approx \frac{R_s}{Z_0 W}\ \mathrm{Np/m} $$
+<div class="where">$R(f)$ series resistance per metre · $W$ strip width</div>
+</div>
+<div class="eq" data-label="Roughness: Hammerstad factor" data-src="Hall &amp; Heck (2009) Eq. (5-48)" data-cite="2">
+$$ K_H = 1 + \frac{2}{\pi}\arctan\!\left[1.4\left(\frac{\Delta}{\delta}\right)^{2}\right] \;\le\; 2 $$
+<div class="where">$\Delta$ root-mean-square (rms) roughness · $K_H$ multiplies $R_s$</div>
+</div>
+</div>
+<div class="trap"><p><b>Hammerstad saturates at 2×.</b> Measured rough copper at tens of GHz exceeds that; the Huray "snowball" model (Hall &amp; Heck §5.3.3) is not capped at 2. And $R \propto \sqrt f$ without its partner $L_{\mathrm{int}} \propto 1/\sqrt f$ is non-causal (<a data-ch-link="J2"></a>).</p></div>
+</section>
+
+<section class="sec" id="dielectric">
+<h2>Dielectric loss</h2>
+<p class="lead">The polarisation of the insulator lags the field by the loss angle $\delta$. That costs a fixed fraction of the energy per cycle, so attenuation is proportional to $f$.</p>
+
+<p>The lag is written as a complex permittivity whose imaginary part is the loss. The ratio of the imaginary to the real part is the loss tangent, and the attenuation is that ratio multiplied by a factor proportional to $f$.</p>
+<div class="eq" data-label="Loss tangent and dielectric attenuation" data-src="Pozar (2012) Eq. (3.30); notation D_k, D_f as on laminate datasheets" data-cite="1,4">
+$$ \varepsilon_r = \varepsilon_r' - j\varepsilon_r'', \qquad \tan\delta = \frac{\varepsilon_r''}{\varepsilon_r'}, \qquad \alpha_d = \frac{\pi f\sqrt{\varepsilon_{\mathrm{eff}}}}{c}\,\tan\delta \ \ \mathrm{Np/m} $$
+<div class="where">$\varepsilon_r'$ = datasheet $D_k$ (dielectric constant) · $\tan\delta$ = datasheet $D_f$ (dissipation factor) · $\alpha_d$ dielectric attenuation · mixed air/dielectric line: multiply by the filling factor (Pozar Eq. 3.198 <a class="cite" href="#src-1">[1]</a>)</div>
+</div>
+
+<div class="ex" data-title="A mid-grade laminate at 10 GHz">
+<p>$D_k = 3.8$, $D_f = 0.008$, stripline ($\varepsilon_{\mathrm{eff}} = D_k$, $\tan\delta = D_f$), with $\alpha_d = \dfrac{\pi f\sqrt{\varepsilon_{\mathrm{eff}}}}{c}\tan\delta$ (J1.20) and 1 Np = 8.686 dB:</p>
+$$ \alpha_d = \frac{\pi \times 10^{10} \times \sqrt{3.8}}{3\e{8}} \times 0.008 = 1.63\un{Np/m} = 14.2\un{dB/m} = 0.36\un{dB/inch} $$
+<p>Divided by 10 GHz this is 0.036 dB/inch per GHz (0.0014 dB/mm per GHz): the dielectric loss of the S-parameter demo above, and the dielectric coefficient $B$ of the loss model in the next section.</p>
+</div>
+</section>
+
+<section class="sec" id="separation">
+<h2>Total loss, and why one trace cannot split it</h2>
+<p class="lead">The two mechanisms add and cross exactly once. Above the crossover, better copper no longer helps.</p>
+
+<div class="eq key" data-label="Loss model and crossover" data-src="Sum of the conductor term (J1.18) and the dielectric term (J1.20); Hall &amp; Heck (2009) ch. 5–6" data-cite="4,2">
+$$ \alpha(f) = A\sqrt{f} + B\,f, \qquad\qquad f_{\times} = \left(\frac{A}{B}\right)^{2} $$
+<div class="where">$A$ conductor coefficient · $B$ dielectric coefficient · $f_\times$ crossover frequency · $A = 0.10$, $B = 0.036$ (dB/inch, $f$ in GHz): $f_\times = 7.7$ GHz and 2.64 dB/inch at 53.125 GHz, 72 % of it dielectric</div>
+</div>
+<p>Setting $A\sqrt f = B f$ gives the crossover. Below $f_\times$ the conductor term is the larger one; above it the dielectric term is, and its share keeps growing with frequency.</p>
+<p class="lead">Fitting $A$ and $B$ is a least-squares problem with two nearly parallel basis functions. Its condition number $\kappa$ depends only on the <i>ratio</i> $f_{\max}/f_{\min}$ and never falls below a floor.</p>
+<p>The angle $\theta$ between the two basis functions measures how alike $\sqrt f$ and $f$ look over the sweep. When they are nearly parallel, $\cos\theta$ is close to 1 and $\kappa$ is large.</p>
+<div class="eq" data-label="Conditioning of the √f + f fit" data-src="Derived (least-squares fit with a column-normalised design matrix; checked numerically by the demo below)" data-cite="4">
+$$ \kappa = \sqrt{\frac{1 + \cos\theta}{1 - \cos\theta}}, \quad \cos\theta = \frac{\langle\sqrt f,\,f\rangle}{\lVert\sqrt f\rVert\,\lVert f\rVert} \qquad\Longrightarrow\qquad \kappa_\infty = \begin{cases} 5 + 2\sqrt6 = 9.90 & \text{linear sweep}\\[2pt] 3 + 2\sqrt2 = 5.83 & \text{log sweep}\end{cases} $$
+<div class="where">$\kappa$ amplifies measurement noise into parameter error · $\theta$ angle between the two columns of the design matrix</div>
+</div>
+
+<div class="demo" id="demo-losssep"></div>
+<script>
+Course.demo('#demo-losssep', {
+  title: 'Fit A√f + B·f to a noisy loss measurement',
+  controls: [
+    { key: 'lo', label: 'Sweep start f_min', min: 0.1, max: 20, value: 1, log: true, fmt: function (v) { return v.toFixed(v < 1 ? 2 : 1); }, unit: 'GHz' },
+    { key: 'r', label: 'Band ratio f_max / f_min', min: 1.5, max: 100, value: 5, log: true, fmt: function (v) { return v.toFixed(1); } },
+    { key: 'sig', label: 'Measurement noise (rms)', min: 0, max: 0.5, step: 0.01, value: 0.2, unit: 'dB' },
+    { key: 'seed', label: 'Noise realisation', min: 1, max: 30, step: 1, value: 1 },
+    { key: 'log', type: 'toggle', label: 'Log-spaced frequency points', value: false }
+  ],
+  render: function (v, ui) {
+    var M = Course.math, A = 0.1, B = 0.036, N = 200, hi = v.lo * v.r, rnd = M.rng(1000 + v.seed);
+    var s11 = 0, s12 = 0, s22 = 0, t1 = 0, t2 = 0, meas = [], fs = [];
+    for (var i = 0; i < N; i++) {
+      var f = v.log ? v.lo * Math.pow(v.r, i / (N - 1)) : v.lo + (hi - v.lo) * i / (N - 1), a = Math.sqrt(f);
+      var y = A * a + B * f + v.sig * M.gauss(rnd);
+      s11 += a * a; s12 += a * f; s22 += f * f; t1 += a * y; t2 += f * y; meas.push([f, y]); fs.push(f);
+    }
+    var det = s11 * s22 - s12 * s12, Ah = (s22 * t1 - s12 * t2) / det, Bh = (s11 * t2 - s12 * t1) / det;
+    var c = s12 / Math.sqrt(s11 * s22), kap = Math.sqrt((1 + c) / (1 - c));
+    var sA = v.sig * Math.sqrt(s22 / det) / A, sB = v.sig * Math.sqrt(s11 / det) / B;
+    var fc = fs.map(function (f) { return [f, Ah * Math.sqrt(f)]; }), fd = fs.map(function (f) { return [f, Bh * f]; }),
+      tc = fs.map(function (f) { return [f, A * Math.sqrt(f)]; }), td = fs.map(function (f) { return [f, B * f]; }), ymin = Math.min(-0.3, -2 * v.sig), ymax = -1e9;
+    [meas, fc, fd, tc, td].forEach(function (c) { c.forEach(function (p) { ymax = Math.max(ymax, p[1]); }); });
+    ymax += 0.22 * (ymax - ymin);
+    /* the sweep band carries κ; each fitted part is labelled at its end, in the free margin right of the sweep */
+    var xm = hi * 1.6, LS = LabelSpot({ x: [0, xm], y: [ymin, ymax] }, [meas, fc, fd, tc, td]), cand = [['start', 0, 4], ['start', 0, 18], ['start', 0, -10], ['start', 0, 32], ['start', 0, -24], ['start', 0, 46]];
+    LS.take({ l: 64, r: 622, t: 12, b: 30 });
+    var mA = LS.pt([hi, Ah * Math.sqrt(hi)], 'fitted A = ' + Ah.toFixed(3).replace('-', '−') + ' (true 0.100)', 2, cand);
+    var mB = LS.pt([hi, Bh * hi], 'fitted B = ' + Bh.toFixed(4).replace('-', '−') + ' (true 0.036)', 3, cand);
+    ui.plot({
+      x: { label: 'Frequency (GHz)', min: 0, max: xm, short: 'f (GHz)' }, y: { label: 'Attenuation (dB/inch)', min: ymin, max: ymax },
+      series: [
+        { name: 'Measured', pts: meas, color: 'var(--ink-3)', width: 1 },
+        { name: 'Fitted conductor part', pts: fc, color: 2 },
+        { name: 'Fitted dielectric part', pts: fd, color: 3 },
+        { name: 'True conductor part', pts: tc, color: 2, dash: true },
+        { name: 'True dielectric part', pts: td, color: 3, dash: true }
+      ],
+      marks: [{ band: [v.lo, hi], label: 'sweep ' + v.lo.toFixed(1) + '–' + hi.toFixed(1) + ' GHz: condition number κ = ' + kap.toFixed(2) }, mA, mB]
+    });
+    ui.badge(Math.max(sA, sB) > 0.5 ? 'Split not trustworthy' : Math.max(sA, sB) > 0.15 ? 'Marginal' : 'Usable', Math.max(sA, sB) > 0.5 ? 'bad' : Math.max(sA, sB) > 0.15 ? 'warn' : 'good');
+    ui.readout([['Expected error of A (1σ)', (100 * sA).toFixed(0) + ' %'], ['Expected error of B (1σ)', (100 * sB).toFixed(0) + ' %']]);
+    ui.note('200 points, Gaussian noise added to dB/inch values, ordinary least squares; the expected errors are the standard deviations from σ²(XᵀX)⁻¹. Step through noise realisations: the fit is unbiased, but over a narrow band the two fitted parts swing wildly while their sum still hugs the data. At the 1–5 GHz default the expected errors are 49 % on A and 73 % on B.');
+  }
+});
+</script>
+
+<div class="trap"><p><b>Do not separate loss mechanisms by curve-fitting one insertion-loss trace.</b> Separate them by experiment: two line lengths (removes the launch), a smooth-foil coupon (isolates roughness), an independent $D_k/D_f$ measurement, and a log-spaced sweep (conditioning 9.9 → 5.8 for free). In a silicon modulator electrode the dominant loss is often neither term but the doped slab feeding the junction, which grows as $f^2$ (<a data-ch-link="D4"></a>).</p></div>
+</section>
+
+<section class="sec" id="onchip">
+<h2>What changes on a chip and in a package</h2>
+<p class="lead">Same equations, different numbers: thin, narrow conductors raise the resistance and stretch the low-loss formulas.</p>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Line</th><th>Conductor</th><th>Dielectric</th><th>Dominant loss</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td>Board trace (stripline)</td><td>Cu, 15–35 µm, rough</td><td>laminate, $D_f$ ≈ 0.002–0.02 (Bogatin Fig. 9-10 <a class="cite" href="#src-3">[3]</a>)</td><td>dielectric above a few GHz; roughness</td><td>$A\sqrt f + Bf$ works well</td></tr>
+<tr><td>Package / interposer trace</td><td>Cu, 2–15 µm</td><td>build-up film, glass, or SiO₂</td><td>conductor (narrow lines)</td><td>short: bump and via mismatch matters as much as loss</td></tr>
+<tr><td>On-chip line (coplanar waveguide, microstrip)</td><td>Al or Cu, 1–3 µm</td><td>SiO₂ over silicon</td><td>conductor; substrate if the field reaches lossy Si</td><td>thickness ≈ δ: $R$ between dc and $\sqrt f$</td></tr>
+<tr><td>Modulator electrode (coplanar strip)</td><td>Al or Cu, 1–2 µm</td><td>SiO₂, high-resistivity Si</td><td>junction series resistance ($\propto f^2$) plus conductor</td><td>periodically loaded: junction capacitance lowers $Z_0$, often below 50 Ω</td></tr>
+</tbody></table></div>
+<p class="lead">Ranges are typical values, not specifications.</p>
+
+<div class="industry" data-title="the loss budget at 200 Gb/s per lane">
+<p><span class="co">IEEE 802.3dj</span><span class="co">OIF CEI-224G</span> 200 Gb/s per lane with four-level pulse-amplitude modulation (PAM4) puts the Nyquist frequency at 53.125 GHz. The P802.3dj (draft) backplane objective allows up to 40 dB of die-to-die insertion loss at that frequency. <span class="co">Panasonic</span> (MEGTRON), <span class="co">Isola</span> and <span class="co">Rogers</span> sell lower-loss laminates and smoother copper; <span class="co">Samtec</span>, <span class="co">Molex</span> and <span class="co">TE Connectivity</span> sell twin-axial cables that carry the signal over the board instead of through it.</p>
+<p><b>The shared challenge:</b> the dielectric term grows linearly with frequency and the board is tens of centimetres long. Beyond a point the only fix is a shorter electrical path: the argument for moving the optics next to the chip (<a data-ch-link="L1"></a>). <span class="asof">as of 2026</span></p>
+</div>
+</section>
+
+<section class="sec check" id="check">
+<h2>Check yourself</h2>
+<details><summary>A 3 mm modulator electrode has an RF index of 3.8. Is it a transmission line for a 56 GBd signal?</summary><p>$v_p = c/n_{\mathrm{RF}}$ (J1.1, with $\sqrt{\varepsilon_{\mathrm{eff}}} = n_{\mathrm{RF}}$) $= c/3.8 = 7.9\e{7}$ m/s, so $T_D = \ell/v_p$ (J1.1) $= 3\e{-3}/7.9\e{7} = 38$ ps. A symbol lasts $T = 1/(\text{symbol rate})$ = 17.9 ps and the edges are shorter than a symbol: the delay is more than two symbols, far above the 20 % threshold $T_D \gt 0.2\,t_r$ (J1.2), so it is a transmission line and must be terminated. At 28 GHz, $\lambda = v_p/f$ (J1.1) $= 2.8$ mm, about one electrode length.</p></details>
+<details><summary>A measured $|S_{21}|$ shows ripple with 2.5 GHz period on a structure with $\varepsilon_{\mathrm{eff}} = 4$. How far apart are the two reflections?</summary><p>Ripple period $\Delta f = v_p/2\ell$ (J1.13), with $v_p = c/\sqrt{\varepsilon_{\mathrm{eff}}}$ (J1.1) $= 1.5\e{8}$ m/s $\Rightarrow \ell = v_p/(2\Delta f) = 1.5\e{8}/(2 \times 2.5\e{9}) = 30$ mm.</p></details>
+<details><summary>A 50 Ω driver feeds a 35 Ω electrode that is terminated in 35 Ω. What fraction of the voltage wave enters the electrode, and what return loss does the driver see?</summary><p>$\Gamma = (Z_L - Z_0)/(Z_L + Z_0)$ (J1.8) $= (35-50)/(35+50) = -0.176$. Transmitted voltage: $1 + \Gamma = 0.82$ of the incident wave; return loss $RL = -20\log_{10}|\Gamma|$ (J1.8) $= -20\log 0.176 = 15.1$ dB. The far end is matched, so there is no second reflection and no ripple.</p></details>
+<details><summary>Loss on a trace is 1.0 dB/inch at 10 GHz, of which 0.6 dB is dielectric. Estimate the loss at 40 GHz.</summary><p>With $\alpha(f) = A\sqrt{f} + B\,f$ (J1.21), the conductor term scales as $\sqrt{f}$ and the dielectric term as $f$, here by $\sqrt{40/10}$ and $40/10$. Conductor: $(1.0 - 0.6) \times \sqrt{4} = 0.4 \times 2 = 0.8$. Dielectric: $0.6 \times 4 = 2.4$. Total ≈ 3.2 dB/inch; the dielectric share has grown from 60 % to 75 %.</p></details>
+<details><summary>Why is a 1–2 GHz sweep useless for separating conductor from dielectric loss when the noise is 0.2 dB?</summary><p>Over one octave $\sqrt f$ and $f$ have almost the same shape. The condition number is $\kappa = \sqrt{(1+\cos\theta)/(1-\cos\theta)}$ (J1.22); for 200 points spread evenly over 1–2 GHz, $\cos\theta = \langle\sqrt f, f\rangle/(\lVert\sqrt f\rVert\,\lVert f\rVert) = 0.9956$, so $\kappa = \sqrt{1.9956/0.0044} = 21$. With 0.2 dB noise the expected errors are about 124 % on $A$ and 276 % on $B$, the standard deviations $\sigma\sqrt{[(\mathbf X^T\mathbf X)^{-1}]_{ii}}$ ($\mathbf X$ the design matrix with the columns $\sqrt f$ and $f$, $\sigma = 0.2$ dB the noise), divided by the true $A = 0.10$ and $B = 0.036$ dB/inch, as the demo above shows them. The fit is unbiased but its spread exceeds the parameters.</p></details>
+<details><summary>Copper is 1 µm thick on a chip. Above what frequency does the skin-effect $\sqrt f$ law start to apply?</summary><p>When $\delta$ becomes smaller than the thickness. $\delta = 1/\sqrt{\pi f\mu\sigma}$ (J1.17). For copper the shortcut is $\delta = 2.09\,\mu\mathrm{m}/\sqrt{f_{\mathrm{GHz}}}$, where 2.09 µm is $\delta$ at 1 GHz (the check row under (J1.17)) and $\delta \propto 1/\sqrt f$. Setting $\delta = 1\,\mu$m: $f = (2.09/1)^2\un{GHz} = 4.4$ GHz. Below that, $R \approx R_{\mathrm{dc}}$.</p></details>
+</section>
+
+<section class="sec sources" id="sources">
+<h2>Sources</h2>
+<ol class="srclist"><li id="src-1"><a data-book="pozar">D. M. Pozar, <i>Microwave Engineering</i>, 4th ed. (Wiley, 2012)</a>: §1.4 skin depth (Eq. 1.60); §1.6 surface resistance (Eq. 1.98); ch. 2 transmission-line theory (Eqs. 2.2, 2.5, 2.7, 2.16, 2.35, 2.38, 2.44, 2.85a); §2.8 transients; §3.1 dielectric attenuation (Eq. 3.30); §3.7–3.8 stripline and microstrip (Eqs. 3.195, 3.196, 3.198, 3.199); §4.3–4.4 scattering and ABCD matrices (Eqs. 4.40, 4.41, Table 4.1). All equation numbers were checked against this edition.</li><li id="src-2"><a data-book="hallheck">S. H. Hall and H. L. Heck, <i>Advanced Signal Integrity for High-Speed Digital Designs</i> (Wiley, 2009)</a>: §3.5 reflections and lattice diagrams; ch. 5 non-ideal conductors (Hammerstad, Eq. 5-48; Huray model §5.3.3); ch. 6 dielectrics; §9.2.7 multimode S-parameters (Eq. 9-62b).</li><li id="src-3"><a data-book="bogatin">E. Bogatin, <i>Signal and Power Integrity — Simplified</i>, 3rd ed. (Prentice Hall, 2018)</a>, ch. 8: the 20 %-of-rise-time rule; ch. 9, Fig. 9-10: dissipation factors of common laminates (0.0018–0.02).</li><li id="src-4">Study notes, <a data-note="day1">Day 1</a> (loss asymptotics, the conditioning result and its Monte-Carlo check) and <a data-note="day2">Day 2</a> (surface impedance, $D_k$/$D_f$ notation).</li><li id="src-5">IEEE P802.3dj adopted objectives and task force public contributions, 2023–2024 (ieee802.org/3/dj) for the 40 dB at 53.125 GHz backplane loss.</li></ol>
+</section>
+
+</main>
+</body>
+</html>

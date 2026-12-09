@@ -1,0 +1,768 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C5 · Multi-wavelength sources: combs and quantum-dot lasers</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/chapters.js"></script>
+<script src="../assets/plot.js"></script>
+<script src="../assets/course.js"></script>
+</head>
+<body data-chapter="C5">
+<main>
+
+<div class="bg">
+  <dl>
+    <dt>Free spectral range (FSR)</dt><dd>Resonance spacing of a cavity: $c/(\ng L)$ for a ring of round-trip length $L$. <a data-ch-link="B4"></a></dd>
+    <dt>Linewidth and RIN</dt><dd>$\Delta\nu$: spectral width of one laser line (phase noise). Relative intensity noise (RIN): power fluctuation, in dB/Hz. <a data-ch-link="C3"></a></dd>
+    <dt>Q ceiling</dt><dd>RIN grows with the signal, so it caps the eye quality factor $\mathcal{Q} = (I_1 - I_0)/(\sigma_1 + \sigma_0)$ at any power: $r_I = \sqrt{\mathrm{RIN}\cdot\mathrm{BW}_n}$ (C3.7) and the top PAM4 eye reaches at most $\frac{1}{r_I}\cdot\frac{ER-1}{5\,ER+1}$ (C3.8). Example: −145 dB/Hz in 50 GHz gives $r_I = \sqrt{10^{-14.5}\times5\e{10}} = 1.26\,\%$, and with $ER = 5\un{dB} = 3.16$, $\mathcal{Q}_{\max} = 2.16/(0.0126\times16.8) = 10.2$. $\mathrm{BER} = \tfrac12\mathrm{erfc}(\mathcal{Q}/\sqrt2)$: $2.4\e{-4}$, the forward-error-correction (FEC) limit, at $\mathcal{Q} = 3.49$. <a data-ch-link="C3" data-hash="#bg-q-ber"></a></dd>
+    <dt>WDM grid</dt><dd>Wavelength-division multiplexing (WDM): one data channel per wavelength in one fibre; the grid lists the allowed wavelengths. Here: the CW-WDM MSA (continuous-wave WDM multi-source agreement, 2021): 8, 16 or 32 lines, 100–800 GHz apart, around 1300.05 nm (230.6 THz). Spacing converts as $|\Delta\lambda| = (\lambda^2/c)\,|\Delta f|$: 100 GHz at 1310 nm is $(1.31\e{-6})^2\times10^{11}/3\e{8} = 0.57\un{nm}$. <a data-ch-link="B6" data-hash="#bg-wdm-grids"></a></dd>
+    <dt>External laser source</dt><dd>The laser sits outside the hot package and feeds the silicon chip through a fibre. <a data-ch-link="C4"></a></dd>
+  </dl>
+</div>
+
+<div class="bigpic">
+<figure class="fig" style="border:0;padding:0;margin:0">
+<svg class="sch" viewBox="0 0 720 310" role="img" aria-label="A comb spectrum: evenly spaced lines under a bell-shaped envelope. A dashed level marks the per-line power target; the eight lines above it each feed one ring modulator on a shared bus waveguide drawn below.">
+  <!-- frequency axis -->
+  <line x1="60" y1="200" x2="676" y2="200" marker-end="url(#arr)"/>
+  <text x="696" y="218" class="end s">optical frequency</text>
+  <!-- envelope and lines -->
+  <polyline class="dash mute" fill="none" points="70,194 100,189 140,177 180,158 220,130 260,99 300,70 340,52 380,52 420,70 460,99 500,130 540,158 580,177 620,189 650,194"/>
+  <line class="mute" x1="100" y1="200" x2="100" y2="189"/><line class="mute" x1="140" y1="200" x2="140" y2="177"/><line class="mute" x1="180" y1="200" x2="180" y2="158"/><line class="opt thick" x1="220" y1="200" x2="220" y2="130"/><line class="opt thick" x1="260" y1="200" x2="260" y2="99"/><line class="opt thick" x1="300" y1="200" x2="300" y2="70"/><line class="opt thick" x1="340" y1="200" x2="340" y2="52"/><line class="opt thick" x1="380" y1="200" x2="380" y2="52"/><line class="opt thick" x1="420" y1="200" x2="420" y2="70"/><line class="opt thick" x1="460" y1="200" x2="460" y2="99"/><line class="opt thick" x1="500" y1="200" x2="500" y2="130"/><line class="mute" x1="540" y1="200" x2="540" y2="158"/><line class="mute" x1="580" y1="200" x2="580" y2="177"/><line class="mute" x1="620" y1="200" x2="620" y2="189"/>
+  <!-- per-line target -->
+  <line class="ctrl dash" x1="64" y1="140" x2="206" y2="140"/>
+  <text x="64" y="132" class="ctrl">P<tspan dy="4" font-size="10">min</tspan><tspan dy="-4"> per line</tspan></text>
+  <!-- spacing dimension -->
+  <line x1="343" y1="34" x2="377" y2="34" marker-start="url(#arr)" marker-end="url(#arr)"/>
+  <text x="392" y="30" class="t">Δf</text>
+  <text x="416" y="30">line spacing = FSR of the source cavity</text>
+  <!-- power per line -->
+  <text x="128" y="62">P<tspan dy="4" font-size="10">k</tspan><tspan dy="-4">  power in one line</tspan></text>
+  <line class="dim" x1="262" y1="62" x2="292" y2="72" marker-end="url(#arr-mute)"/>
+  <!-- envelope label -->
+  <text x="532" y="94" class="s">envelope follows</text>
+  <text x="532" y="110" class="s">the gain spectrum</text>
+  <text x="590" y="150" class="mid s">too weak to use</text>
+  <!-- rings on a bus -->
+  <line class="dim dash" x1="220" y1="204" x2="220" y2="248"/><circle class="opt" cx="220" cy="263" r="13"/><line class="dim dash" x1="260" y1="204" x2="260" y2="248"/><circle class="opt" cx="260" cy="263" r="13"/><line class="dim dash" x1="300" y1="204" x2="300" y2="248"/><circle class="opt" cx="300" cy="263" r="13"/><line class="dim dash" x1="340" y1="204" x2="340" y2="248"/><circle class="opt" cx="340" cy="263" r="13"/><line class="dim dash" x1="380" y1="204" x2="380" y2="248"/><circle class="opt" cx="380" cy="263" r="13"/><line class="dim dash" x1="420" y1="204" x2="420" y2="248"/><circle class="opt" cx="420" cy="263" r="13"/><line class="dim dash" x1="460" y1="204" x2="460" y2="248"/><circle class="opt" cx="460" cy="263" r="13"/><line class="dim dash" x1="500" y1="204" x2="500" y2="248"/><circle class="opt" cx="500" cy="263" r="13"/>
+  <line class="opt thick" x1="60" y1="280" x2="676" y2="280" marker-end="url(#arr-opt)"/>
+  <text x="24" y="238" class="s">one ring modulator per line,</text>
+  <text x="24" y="254" class="s">all on one bus waveguide</text>
+  <text x="528" y="238" class="s">ring FSR ≥ N · Δf, so each</text>
+  <text x="528" y="254" class="s">ring meets exactly one line</text>
+  <text x="24" y="300" class="opt s">comb in</text>
+  <text x="696" y="300" class="opt s end">N data channels out</text>
+</svg>
+<div class="key-row"><span><i class="sw c-opt"></i>usable comb lines, rings and bus</span><span><i class="sw line"></i>grey: lines too weak to use; dashed: gain envelope</span><span><i class="sw c-ctrl"></i>dashed: per-line power target P<sub>min</sub></span></div>
+<figcaption><b>Drawn:</b> sketch of a comb spectrum, power per line $P_k$ against optical frequency: lines spaced $\Delta f$ under the gain envelope (dashed curve), the dashed level $P_{\min}$ is the per-line target, highlighted lines clear it and grey ones are too weak; below, each usable line feeds one ring modulator on a shared bus waveguide. One source, many evenly spaced lines. Each line above the power target drives one ring modulator; the ring's own FSR must span all of them.</figcaption>
+</figure>
+<ul class="take">
+  <li><b>Spacing is a length</b>$\Delta f = c/(2\ng L)$ for a laser cavity, $c/(\ng L)$ for a ring: fixed by geometry.</li>
+  <li><b>Lines share the power</b>Line count = spectral width ÷ spacing; the total power is divided among them.</li>
+  <li><b>Each line is noisier than the sum</b>Power hops between lines. A ring picks out one line and sees that hopping as RIN.</li>
+</ul>
+</div>
+
+<section class="sec" id="need">
+<h2>Why one source for many wavelengths</h2>
+<p class="lead">A bus of $N$ ring modulators needs $N$ continuous-wave (CW) lines on an even grid. They come from $N$ single-wavelength lasers and a multiplexer, or from one comb.</p>
+
+<div class="eq" data-label="Capacity of a wavelength-parallel link" data-src="Definition (counting channels)">
+$$ C = N_{\mathrm{fibre}} \times N_\lambda \times R_{\mathrm{lane}} $$
+<div class="where">$C$ capacity in one direction · $N_{\mathrm{fibre}}$ fibres · $N_\lambda$ wavelengths per fibre · $R_{\mathrm{lane}}$ bit rate on each wavelength</div>
+</div>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 164" role="img" aria-label="Two ways to feed a ring bus. Left: four distributed-feedback lasers, each at its own wavelength, combined by a multiplexer onto one waveguide with four rings. Right: one comb laser whose single output already carries all the lines, feeding a bus of N rings.">
+  <line class="dim" x1="360" y1="14" x2="360" y2="156"/>
+  <text x="180" y="28" class="mid t">Laser array + multiplexer</text>
+  <text x="540" y="28" class="mid t">Comb laser</text>
+  <!-- left: four DFBs -->
+  <rect class="m-iiiv" x="30" y="46" width="64" height="20"/><text x="62" y="60" class="mid s">DFB λ₁</text>
+  <rect class="m-iiiv" x="30" y="74" width="64" height="20"/><text x="62" y="88" class="mid s">DFB λ₂</text>
+  <rect class="m-iiiv" x="30" y="102" width="64" height="20"/><text x="62" y="116" class="mid s">DFB λ₃</text>
+  <rect class="m-iiiv" x="30" y="130" width="64" height="20"/><text x="62" y="144" class="mid s">DFB λ₄</text>
+  <line class="opt" x1="94" y1="56" x2="150" y2="56"/><line class="opt" x1="94" y1="84" x2="150" y2="84"/><line class="opt" x1="94" y1="112" x2="150" y2="112"/><line class="opt" x1="94" y1="140" x2="150" y2="140"/>
+  <polygon class="box" points="150,44 192,76 192,120 150,152"/>
+  <text x="171" y="102" class="mid s">mux</text>
+  <line class="opt thick" x1="192" y1="98" x2="338" y2="98" marker-end="url(#arr-opt)"/>
+  <circle class="opt" cx="222" cy="84" r="11"/><circle class="opt" cx="250" cy="84" r="11"/><circle class="opt" cx="278" cy="84" r="11"/><circle class="opt" cx="306" cy="84" r="11"/>
+  <text x="264" y="122" class="mid s">one ring per laser</text>
+  <!-- right: comb -->
+  <line class="opt" x1="412" y1="76" x2="412" y2="68"/><line class="opt" x1="422" y1="76" x2="422" y2="62"/><line class="opt" x1="432" y1="76" x2="432" y2="56"/><line class="opt" x1="442" y1="76" x2="442" y2="54"/><line class="opt" x1="452" y1="76" x2="452" y2="56"/><line class="opt" x1="462" y1="76" x2="462" y2="62"/><line class="opt" x1="472" y1="76" x2="472" y2="68"/>
+  <text x="442" y="128" class="mid s">all lines, one output</text>
+  <rect class="m-iiiv" x="398" y="85" width="88" height="26"/><text x="442" y="102" class="mid s">comb laser</text>
+  <line class="opt thick" x1="486" y1="98" x2="702" y2="98" marker-end="url(#arr-opt)"/>
+  <circle class="opt" cx="528" cy="84" r="11"/><circle class="opt" cx="556" cy="84" r="11"/><circle class="opt" cx="584" cy="84" r="11"/><circle class="opt" cx="612" cy="84" r="11"/><circle class="opt" cx="640" cy="84" r="11"/><circle class="opt" cx="668" cy="84" r="11"/>
+  <text x="598" y="122" class="mid s">N rings on one bus</text>
+</svg>
+<div class="key-row"><span><i class="sw m-iiiv"></i>III-V gain chip</span><span><i class="sw c-opt"></i>light: waveguides, comb lines and ring modulators</span></div>
+<figcaption><b>Drawn:</b> two ways to feed the same ring bus: left, four DFB lasers at $\lambda_1$–$\lambda_4$ combined by a multiplexer (mux) onto one waveguide with one ring per laser; right, one comb laser whose single output carries all lines to $N$ rings. DFB = distributed-feedback laser, one wavelength each (<a data-ch-link="C4"></a>). The array pays with $N$ of everything; the comb pays in per-line power and noise.</figcaption>
+</figure>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th></th><th>Laser array + multiplexer</th><th>Comb laser</th></tr></thead>
+<tbody>
+<tr><td>Lasers and controls</td><td>$N$ lasers, $N$ drive currents, $N$ wavelength controls</td><td>One gain chip, one drive current</td></tr>
+<tr><td>Spacing set by</td><td>$N$ separately written gratings</td><td>One cavity length, the same for all lines</td></tr>
+<tr><td>Power per line</td><td>One whole laser</td><td>Total ÷ $N$, shaped by the envelope</td></tr>
+<tr><td>Noise per line</td><td>That of a single-mode laser</td><td>Raised by mode partition</td></tr>
+</tbody></table></div>
+
+</section>
+
+<section class="sec" id="spacing">
+<h2>Line spacing is cavity length</h2>
+<p class="lead">Comb lines are the longitudinal modes of one cavity, so their spacing is that cavity's FSR. An electro-optic comb is the exception: its spacing is the drive frequency.</p>
+
+<p>A cavity supports only the frequencies whose round trip is a whole number of wavelengths, so its lines form an evenly spaced ladder with the FSR as the step. The spacing is inversely proportional to the cavity length, so choosing a grid spacing fixes $L$.</p>
+
+<div class="eq key" data-label="Comb lines and their spacing" data-src="Linear cavity: Coldren, Corzine &amp; Mašanović Eqs. (2.32) and (5.87) · ring: B4, Chrostowski &amp; Hochberg §4.4" data-cite="1,13">
+$$ f_k = f_0 + k\,\Delta f, \qquad \Delta f = \frac{c}{2\,\ng\,L}\;\;\text{(linear cavity)}, \qquad \Delta f = \frac{c}{\ng\,L}\;\;\text{(ring)}, \qquad |\Delta\lambda| = \frac{\lambda^2}{c}\,\Delta f $$
+<div class="where">$f_k$ frequency of line $k$ (an integer) · $c$ speed of light · $f_0$ centre line · $\Delta f$ line spacing · $L$ cavity length (ring: circumference) · $\ng$ group index · $\lambda$ wavelength · $\Delta\lambda$ spacing in wavelength · the 2: light crosses a linear cavity twice per round trip</div>
+</div>
+<p>Where (C5.2) comes from: a mode of the cavity is a frequency whose round-trip phase is a whole multiple of $2\pi$; the next line needs exactly $2\pi$ more, and how fast the phase grows with frequency is set by the group index. This follows Coldren <a class="cite" href="#src-1">[1]</a> §2.5, Eqs. (2.29)–(2.32), worked in frequency instead of wavelength.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ \phi(f) = 2\beta L = \frac{4\pi L}{c}\,f\,\bar n(f) = 2\pi m $$</div><div class="dw">linear cavity: the light crosses the length $L$ twice per round trip; $\beta = 2\pi f\bar n/c$ with $\bar n$ the effective index; $m$ an integer (Coldren Eq. (2.29))</div></div>
+<div class="dl"><div class="dm">$$ \frac{\dd\phi}{\dd f} = \frac{4\pi L}{c}\left(\bar n + f\,\frac{\dd\bar n}{\dd f}\right) = \frac{4\pi L}{c}\,\ng $$</div><div class="dw">differentiate the product; the bracket is the group index $\ng = \bar n + \omega\,\partial\bar n/\partial\omega$, not $\bar n$, because the index itself changes with frequency</div></div>
+<div class="dl"><div class="dm">$$ \Delta\phi = 2\pi \;\Rightarrow\; \Delta f = \frac{2\pi}{\dd\phi/\dd f} = \frac{c}{2\,\ng\,L} $$</div><div class="dw">mode $m+1$ needs $2\pi$ more phase: linear-cavity spacing of (C5.2), Coldren Eq. (2.32) in frequency</div></div>
+<div class="dl"><div class="dm">$$ \phi = \beta L = 2\pi m \;\Rightarrow\; \Delta f = \frac{c}{\ng\,L} $$</div><div class="dw">ring: the light goes round once, so $2L \to L$ with $L$ the circumference; the same resonance condition as <a data-ch-link="B4"></a> (B4.34) and its FSR (B4.9)</div></div>
+<div class="dl"><div class="dm">$$ f_k = f_0 + k\,\Delta f $$</div><div class="dw">every step adds the same $\Delta f$ while $\ng$ is the same across the comb (group-velocity dispersion neglected); $k$ counts lines from the centre line $f_0$</div></div>
+<div class="dl"><div class="dm">$$ f = \frac{c}{\lambda} \;\Rightarrow\; |\Delta\lambda| = \frac{c}{f^2}\,\Delta f = \frac{\lambda^2}{c}\,\Delta f $$</div><div class="dw">small step: $|\dd\lambda/\dd f| = c/f^2$: equation (C5.2)</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} \Delta f &= \frac{c}{2\,\ng\,L} = \frac{3.00\e{8}}{2 \times 3.7 \times 405\e{-6}} = 100\un{GHz} \\ |\Delta\lambda| &= \frac{\lambda^2}{c}\,\Delta f = \frac{(1.30\e{-6})^2}{3.00\e{8}} \times 10^{11} = 0.56\un{nm} \end{aligned} $$</div><div class="dw">check with the 405 µm quantum-dot cavity of Pan et al. <a class="cite" href="#src-8">[8]</a> at 1300 nm</div></div>
+</div>
+
+<div class="ex" data-title="How long is a 100 GHz comb?">
+<p>Quantum-dot laser on GaAs (gallium arsenide), $\ng \approx 3.7$ (Habruseva et al. <a class="cite" href="#src-11">[11]</a>; Pan et al. <a class="cite" href="#src-8">[8]</a>), linear cavity; silicon nitride ring, $\ng \approx 2.1$ (typical). Line spacing (C5.2) solved for the length, $\Delta f = c/(2\ng L)$ (linear cavity) and $\Delta f = c/(\ng L)$ (ring):</p>
+$$ \begin{aligned} L_{\mathrm{laser}} &= \frac{c}{2\,\ng\,\Delta f} = \frac{3.00\e{8}}{2 \times 3.7 \times 10^{11}} = 405\um \\ L_{\mathrm{ring}} &= \frac{c}{\ng\,\Delta f} = \frac{3.00\e{8}}{2.1 \times 10^{11}} = 1.43\un{mm} \;\Rightarrow\; R = \frac{L_{\mathrm{ring}}}{2\pi} = 227\um \end{aligned} $$
+<p>Cross-check: the 200 GHz ring of Ji et al. <a class="cite" href="#src-7">[7]</a> has $R = 115\um$. Narrower spacing, longer cavity: by the same $L = c/(2\ng\Delta f)$, 25 GHz is a 1.62 mm laser chip. A silicon ring modulator ($\ng \approx 4.0$, $R \approx 5\um$) has an FSR in the THz range: far too wide to be the comb itself.</p>
+</div>
+
+<script>
+/* PL(plot, items): writes value labels onto a drawn plot. Each item { at: [x, y], text, color, bold, dot, cand } gets a dot at
+   its point and a label beside it, at the first of several positions where the label stays inside the plot box and
+   touches no curve, no line and no other text (cand: preferred positions [dx, dy, anchor], tried first). A label set far from its dot gets a thin leader line. */
+window.PL = window.PL || function (P, items) {
+  if (!P || !P.svg) return;
+  var svg = P.svg, S = Course.svg, cr = svg.querySelector('clipPath rect'); if (!cr) return;
+  var B = { l: +cr.getAttribute('x'), t: +cr.getAttribute('y') }; B.r = B.l + +cr.getAttribute('width'); B.b = B.t + +cr.getAttribute('height');
+  var pts = [], taken = [];
+  svg.querySelectorAll('path, line').forEach(function (g) {
+    if (g.closest('defs') || g.classList.contains('grid') || g.classList.contains('frame') || g.getAttribute('visibility') === 'hidden') return;
+    if (g.getAttribute('stroke') === 'none' && g.tagName === 'path' && !g.getAttribute('fill')) return;
+    var len = 0, op = parseFloat(g.getAttribute('opacity')), w = op < 0.5 ? 0.1 : 1; try { len = g.getTotalLength(); } catch (e) { return; }
+    for (var d = 0; d <= len; d += 2) { var p = g.getPointAtLength(d); if (p.x >= B.l - 2 && p.x <= B.r + 2 && p.y >= B.t - 2 && p.y <= B.b + 2) pts.push([p.x, p.y, w]); }
+  });
+  svg.querySelectorAll('circle').forEach(function (c) { if (c.getAttribute('visibility') === 'hidden') return; var x = +c.getAttribute('cx'), y = +c.getAttribute('cy'); for (var a = 0; a < 6.3; a += 0.8) pts.push([x + 5 * Math.cos(a), y + 5 * Math.sin(a), 1]); });
+  svg.querySelectorAll('text').forEach(function (t) { if (t.closest('[transform]')) return; try { var b = t.getBBox(); if (b.width > 0) taken.push(b); } catch (e) { } });
+  var C0 = [[9, -8, 'start'], [9, 17, 'start'], [-9, -8, 'end'], [-9, 17, 'end'], [0, -13, 'middle'], [0, 24, 'middle'],
+    [16, -24, 'start'], [-16, -24, 'end'], [16, 33, 'start'], [-16, 33, 'end'], [0, -30, 'middle'], [0, 40, 'middle'],
+    [26, 5, 'start'], [-26, 5, 'end'], [0, -46, 'middle'], [0, 56, 'middle'], [40, -36, 'start'], [-40, -36, 'end'], [40, 45, 'start'], [-40, 45, 'end'], [0, -64, 'middle'], [0, 74, 'middle'], [60, -56, 'start'], [-60, -56, 'end'], [60, 65, 'start'], [-60, 65, 'end']];
+  function col(c) { return c == null ? null : typeof c === 'string' ? c : 'var(--s' + (((c - 1) % 8) + 1) + ')'; }
+  (items || []).forEach(function (it) {
+    var px = P.sx(it.at[0]), py = P.sy(it.at[1]); if (!isFinite(px) || !isFinite(py)) return;
+    var c = col(it.color);
+    if (it.dot !== false) { S('circle', { cx: px, cy: py, r: 4.5, fill: c || 'var(--ink)', stroke: 'var(--surface)', 'stroke-width': 2 }, svg); for (var a = 0; a < 6.3; a += 0.8) pts.push([px + 5 * Math.cos(a), py + 5 * Math.sin(a), 1]); }
+    if (!it.text) return;
+    var g = S('g', null, svg), t = S('text', { class: 'mark-text', x: px, y: py }, g); t.textContent = it.text;
+    if (c) t.style.fill = c; if (it.bold !== false) t.style.fontWeight = 600;
+    Course.svgSup(g);
+    var best = null, bestN = Infinity;
+    (it.cand || []).concat(C0).some(function (k) {
+      t.setAttribute('x', px + k[0]); t.setAttribute('y', py + k[1] + 4); t.setAttribute('text-anchor', k[2]);
+      var b = t.getBBox(), n = 0;
+      if (b.x < B.l + 2 || b.x + b.width > B.r - 2 || b.y < B.t + 1 || b.y + b.height > B.b - 1) return false;
+      taken.forEach(function (q) { if (b.x < q.x + q.width + 2 && q.x < b.x + b.width + 2 && b.y < q.y + q.height && q.y < b.y + b.height) n += 50; });
+      pts.forEach(function (p) { if (p[0] > b.x - 1 && p[0] < b.x + b.width + 1 && p[1] > b.y + 1 && p[1] < b.y + b.height - 1) n += p[2]; });
+      if (it.dot !== false && Math.abs(k[0]) + Math.abs(k[1]) > 30) {   // a leader would be drawn: it must not cross another label
+        var lx = Math.max(b.x, Math.min(px, b.x + b.width)), ly = Math.max(b.y + 2, Math.min(py, b.y + b.height - 2));
+        taken.forEach(function (q) { for (var u = 0.1; u < 0.95; u += 0.05) { var X = px + u * (lx - px), Y = py + u * (ly - py); if (X > q.x && X < q.x + q.width && Y > q.y && Y < q.y + q.height) { n += 30; break; } } });
+      }
+      if (n < bestN) { bestN = n; best = k; }
+      return n <= 0.3;
+    });
+    if (!best) best = C0[0];
+    t.setAttribute('x', px + best[0]); t.setAttribute('y', py + best[1] + 4); t.setAttribute('text-anchor', best[2]);
+    if (Course.rootBars) Course.rootBars(g);   // a root bar (√x) follows its text to the chosen place
+    var bb = t.getBBox(); taken.push(bb);
+    if (it.dot !== false && Math.abs(best[0]) + Math.abs(best[1]) > 30) {   // far from its dot: a thin leader to the label
+      var lx = Math.max(bb.x, Math.min(px, bb.x + bb.width)), ly = Math.max(bb.y + 2, Math.min(py, bb.y + bb.height - 2));
+      var dx = lx - px, dy = ly - py, L = Math.hypot(dx, dy) || 1;
+      S('line', { x1: px + 6 * dx / L, y1: py + 6 * dy / L, x2: lx - 2 * dx / L, y2: ly - 2 * dy / L, stroke: c || 'var(--ink-3)', 'stroke-width': 0.9, opacity: 0.7 }, svg);
+      for (var u = 0.1; u < 0.95; u += 0.04) pts.push([px + u * dx, py + u * dy, 1]);
+    }
+  });
+};
+</script>
+<div class="demo" id="demo-comb"></div>
+<script>
+Course.demo('#demo-comb', {
+  title: 'Comb builder: cavity length, spectral width and total power',
+  controls: [
+    { key: 'cav', type: 'select', label: 'Cavity', options: [['fp', 'Laser cavity, ng = 3.7'], ['ring', 'Si₃N₄ ring, ng = 2.1']], value: 'fp' },
+    { key: 'L', label: 'Cavity length L', min: 150, max: 5000, value: 810, log: true, fmt: function (v) { return v.toFixed(0); }, unit: 'µm' },
+    { key: 'bw', label: '3-dB spectral width', min: 1, max: 20, step: 0.5, value: 6, unit: 'nm' },
+    { key: 'pt', label: 'Total comb power', min: 5, max: 500, value: 100, log: true, fmt: function (v) { return v.toFixed(0); }, unit: 'mW' },
+    { key: 'pm', label: 'Target power per line', min: 0.1, max: 10, value: 2, log: true, fmt: function (v) { return v.toFixed(2); }, unit: 'mW' }
+  ],
+  render: function (v, ui) {
+    var M = Course.math, lam = 1310e-9, ng = v.cav === 'fp' ? 3.7 : 2.1, m = v.cav === 'fp' ? 2 : 1;
+    var df = M.c / (m * ng * v.L * 1e-6), B = v.bw * 1e-9 * M.c / (lam * lam), sig = B / 2.3548;
+    var K = Math.min(1500, Math.ceil(3.4 * sig / df)), w = [], sum = 0, k;
+    for (k = -K; k <= K; k++) { var x = k * df / sig, g = Math.exp(-0.5 * x * x); w.push(g); sum += g; }
+    var P = w.map(function (g) { return v.pt * g / sum; }), peak = v.pt / sum;
+    var ymin = -25, ymax = 5 * Math.ceil((M.dB(peak) + 10) / 5), use = [], weak = [], env = [], nUse = 0, n3 = 0, pUse = 0, fa = Infinity, fb = -Infinity;
+    for (k = -K; k <= K; k++) {
+      var p = P[k + K], f = k * df / 1e9, d = Math.max(M.dB(p), ymin);
+      if (p >= v.pm) { nUse++; pUse += p; fa = Math.min(fa, f); fb = Math.max(fb, f); use.push([f, ymin], [f, d], [NaN, NaN]); } else weak.push([f, ymin], [f, d], [NaN, NaN]);
+      if (w[k + K] >= 0.5) n3++;
+    }
+    for (var i = 0; i <= 200; i++) { var fe = (-3.4 + 6.8 * i / 200) * sig; env.push([fe / 1e9, Math.max(M.dB(peak * Math.exp(-0.5 * fe * fe / (sig * sig))), ymin)]); }
+    var xr = Math.max(1.7 * B, 3 * df) / 1e9;
+    /* above the envelope: an arrow across the usable lines with their count and share of the power; the strongest line labelled */
+    var yu = M.dB(peak) + 1.8, wide = fb - fa > 0.25 * xr, mk = [{ h: M.dB(v.pm), label: 'target ' + M.dB(v.pm).toFixed(1) + ' dBm', left: true }];
+    if (nUse > 1) mk.push({ dim: [fa, fb], y: yu, color: 1, label: wide ? nUse + ' lines above target: ' + (100 * pUse / v.pt).toFixed(0) + ' % of the power' : '' });
+    var P = ui.plot({
+      x: { label: 'Frequency offset from the comb centre (GHz)', min: -xr, max: xr, short: 'Δf (GHz)' }, y: { label: 'Power per line (dBm)', min: ymin, max: ymax },
+      series: [{ name: 'Envelope', pts: env, color: 'var(--ink-3)', dash: true, hover: false }, { name: 'Below target', pts: weak, color: 'var(--ink-3)', width: 1.2, hover: false }, { name: 'Usable lines', pts: use, color: 1, width: 2.2, hover: false }],
+      marks: mk
+    });
+    var lab = [{ at: [0, M.dB(peak)], color: 1 }, { at: [0, yu], dot: false, color: 1, text: 'strongest line (dot) ' + peak.toFixed(2) + ' mW (' + M.dB(peak).toFixed(1) + ' dBm)', cand: [[0, -28, 'middle'], [0, -44, 'middle']] }];
+    if (nUse >= 1 && !(nUse > 1 && wide)) lab.push({ at: [0, yu], dot: false, color: 1, text: nUse + ' line' + (nUse > 1 ? 's' : '') + ' above target: ' + (100 * pUse / v.pt).toFixed(0) + ' % of the power', cand: [[0, -10, 'middle']] });
+    PL(P, lab);
+    ui.badge(nUse === 0 ? 'No line reaches the target' : nUse + ' usable line' + (nUse > 1 ? 's' : ''), nUse === 0 ? 'bad' : nUse < 8 ? 'warn' : 'good');
+    ui.readout([
+      ['Line spacing Δf (in wavelength)', (df / 1e9).toFixed(1) + ' GHz (' + (lam * lam * df / M.c * 1e9).toFixed(3) + ' nm)'],
+      ['Round-trip time 1/Δf', (1e12 / df).toFixed(1) + ' ps'], ['Lines within 3 dB of the strongest', String(n3)]
+    ]);
+    ui.note('Model: lines at k·Δf under a Gaussian envelope of the chosen 3-dB width, centred at 1310 nm, with the line powers summing to the total. Real quantum-dot combs are flatter on top and Kerr soliton combs follow a sech² envelope; the bookkeeping is the same. Shorten the cavity: fewer, stronger lines. Widen the spectrum at fixed total power: more lines, each weaker.');
+  }
+});
+</script>
+</section>
+
+<section class="sec" id="power">
+<h2>How many lines, and how much power in each</h2>
+<p class="lead">The envelope sets how many lines exist; the total power is shared among them.</p>
+
+<p>The first relation counts the lines that fit under the envelope. The second shares the total power among them: the factor $\Delta f/(\sigma_f\sqrt{2\pi})$ is the share of the centre line, and the exponential lowers it towards the edges.</p>
+
+<div class="eq key" data-label="Line count and power per line" data-src="Derived: Gaussian envelope normalised so that the line powers sum to the total (valid when many lines fit under the envelope)">
+$$ N_{3\,\mathrm{dB}} \approx \frac{B_{3\,\mathrm{dB}}}{\Delta f}, \qquad P_k = P_{\mathrm{tot}}\;\frac{\Delta f}{\sigma_f\sqrt{2\pi}}\;\exp\!\left[-\frac{(f_k - f_0)^2}{2\sigma_f^2}\right], \qquad \sigma_f = \frac{B_{3\,\mathrm{dB}}}{2.355} $$
+<div class="where">$N_{3\,\mathrm{dB}}$ lines within 3 dB of the strongest · $B_{3\,\mathrm{dB}}$ full 3-dB width of the envelope, in Hz · $P_k$ power in line $k$ · $P_{\mathrm{tot}}$ total comb power · $\sigma_f$ envelope standard deviation<br>Flat-top limit: $P_k = P_{\mathrm{tot}}/N$. Electrical power per usable line is $P_{\mathrm{elec}}/N_{\mathrm{usable}}$, so the wall-plug efficiency that matters is $N_{\mathrm{usable}}P_{\min}/P_{\mathrm{elec}}$.</div>
+</div>
+<p>Where (C5.3) comes from: the line powers follow a Gaussian whose height is fixed by requiring that all lines together carry $P_{\mathrm{tot}}$; with one line per $\Delta f$ the sum over lines becomes an integral over frequency divided by $\Delta f$.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ P_k = A\,\exp\!\left[-\frac{(f_k - f_0)^2}{2\sigma_f^2}\right] $$</div><div class="dw">Gaussian envelope; $A$ is the centre-line power, still unknown</div></div>
+<div class="dl"><div class="dm">$$ \exp\!\left[-\frac{(B_{3\,\mathrm{dB}}/2)^2}{2\sigma_f^2}\right] = \frac{1}{2} \;\Rightarrow\; B_{3\,\mathrm{dB}} = 2\sqrt{2\ln 2}\;\sigma_f = 2.355\,\sigma_f $$</div><div class="dw">the envelope is down by half (3 dB) at $\pm B_{3\,\mathrm{dB}}/2$: the $\sigma_f$ of (C5.3)</div></div>
+<div class="dl"><div class="dm">$$ N_{3\,\mathrm{dB}} \approx \frac{B_{3\,\mathrm{dB}}}{\Delta f} $$</div><div class="dw">lines sit every $\Delta f$ (C5.2), so this many fit inside the 3-dB width (to within one line)</div></div>
+<div class="dl"><div class="dm">$$ P_{\mathrm{tot}} = \sum_k P_k \approx \frac{1}{\Delta f}\int_{-\infty}^{\infty} A\,e^{-(f - f_0)^2/2\sigma_f^2}\,\dd f = \frac{A\,\sigma_f\sqrt{2\pi}}{\Delta f} $$</div><div class="dw">one line per $\Delta f$ of frequency turns the sum into an integral; valid when $\sigma_f \gg \Delta f$, many lines under the envelope</div></div>
+<div class="dl"><div class="dm">$$ A = P_{\mathrm{tot}}\,\frac{\Delta f}{\sigma_f\sqrt{2\pi}} $$</div><div class="dw">solve for the height: the share of the centre line</div></div>
+<div class="dl"><div class="dm">$$ P_k = P_{\mathrm{tot}}\;\frac{\Delta f}{\sigma_f\sqrt{2\pi}}\;\exp\!\left[-\frac{(f_k - f_0)^2}{2\sigma_f^2}\right] $$</div><div class="dw">put $A$ back into the envelope: equation (C5.3)</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} \sigma_f &= \frac{B_{3\,\mathrm{dB}}}{2.355} = \frac{1049\un{GHz}}{2.355} = 445\un{GHz} \\ P_0 &= P_{\mathrm{tot}}\,\frac{\Delta f}{\sigma_f\sqrt{2\pi}} = 100\un{mW} \times \frac{50.0}{445 \times 2.507} = 4.5\un{mW} \end{aligned} $$</div><div class="dw">check with the comb builder's starting values: $L = 810\um$ gives $\Delta f = 50.0\un{GHz}$; 6 nm at 1310 nm is $B_{3\,\mathrm{dB}} = 1049\un{GHz}$; $P_{\mathrm{tot}} = 100\un{mW}$; $N_{3\,\mathrm{dB}} \approx 21$, and the flat-top $P_{\mathrm{tot}}/N = 4.8\un{mW}$ is close</div></div>
+</div>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Innolume part (chip on carrier)</th><th class="num">Spacing</th><th class="num">Channels</th><th class="num">Total power</th><th class="num">Per channel</th><th class="num">RIN per line</th></tr></thead>
+<tbody>
+<tr><td>COMB1300-25-CoC</td><td class="num">25 GHz</td><td class="num">37</td><td class="num">260 mW</td><td class="num">7 mW</td><td class="num">−135 dB/Hz</td></tr>
+<tr><td>COMB1310-50-CoC</td><td class="num">50 GHz</td><td class="num">22</td><td class="num">120 mW</td><td class="num">5 mW</td><td class="num">−130 dB/Hz</td></tr>
+<tr><td>COMB1310-80-CoC</td><td class="num">80 GHz</td><td class="num">10</td><td class="num">60 mW</td><td class="num">5 mW</td><td class="num">−130 dB/Hz</td></tr>
+<tr><td>COMB1310-100-CoC</td><td class="num">100 GHz</td><td class="num">18</td><td class="num">60 mW</td><td class="num">3.5 mW</td><td class="num">−130 dB/Hz</td></tr>
+</tbody></table></div>
+<p class="lead">Typical values, O-band quantum-dot combs, from Innolume's product page; RIN averaged over 0–10 GHz. <span class="asof">as of November 2026</span></p>
+
+<figure class="fig"><div id="plot-share"></div>
+<figcaption><b>Plotted:</b> the flat-top limit of (C5.3), $P_k = P_{\mathrm{tot}}/N$, for the three total powers in the table (60, 120 and 260 mW), with the four Innolume parts at their quoted channel count and power per channel. The 25 GHz part sits on its curve (260/37 = 7.0 mW); the others lie within 17 % of theirs (120/22 = 5.5, 60/10 = 6.0 and 60/18 = 3.3 mW against the quoted 5, 5 and 3.5 mW). More lines from the same total means less power in each.</figcaption>
+</figure>
+<script>
+(function () {
+  function c(P) { var p = []; for (var N = 1; N <= 40.01; N += 0.25) if (P / N <= 12) p.push([N, P / N]); return p; }
+  Course.plot('#plot-share', { h: 300, title: 'Sharing the total power among the lines (flat-top limit)',
+    x: { label: 'Number of lines N', short: 'N', min: 0, max: 40 }, y: { label: 'Power per line P_k (mW)', min: 0, max: 12 },
+    series: [{ name: 'P_tot = 60 mW', pts: c(60), color: 3, width: 2.2 },
+             { name: 'P_tot = 120 mW', pts: c(120), color: 2, width: 2.2 },
+             { name: 'P_tot = 260 mW', pts: c(260), color: 1, width: 2.2 }],
+    marks: [{ pt: [37, 7], color: 1 }, { text: '25 GHz: 37 × 7 mW', at: [39.6, 9.0], anchor: 'end', color: 1 },
+            { pt: [22, 5], color: 2, label: '50 GHz: 22 × 5 mW', anchor: 'start', dx: 2, dy: -12 },
+            { pt: [10, 5], color: 3, label: '80 GHz: 10 × 5 mW', anchor: 'end', dy: 18 },
+            { pt: [18, 3.5], color: 3, label: '100 GHz: 18 × 3.5 mW', anchor: 'end', dy: 24 }] });
+})();
+</script>
+
+
+
+<div class="ex" data-title="Reading a comb datasheet">
+<p>COMB1300-25, flat-top limit $P_k = P_{\mathrm{tot}}/N$ (C5.3), so $P_{\mathrm{tot}} = N P_k$: $37 \times 7\un{mW} = 259\un{mW}$, the quoted total, so the listed channels carry nearly all the power. Span $N\,\Delta f$, in wavelength $|\Delta\lambda| = (\lambda^2/c)\,\Delta f$ (C5.2): $37 \times 25 = 925\un{GHz} = 5.2\un{nm}$. Cavity for 25 GHz at $\ng \approx 3.7$, from $\Delta f = c/(2\ng L)$ (C5.2), and the time light needs for one round trip of that cavity, $T = 2\ng L/c = 1/\Delta f$ (the same equation, inverted):</p>
+$$ L = \frac{c}{2\,\ng\,\Delta f} = \frac{3.00\e{8}}{2 \times 3.7 \times 25\e{9}} = 1.62\un{mm}, \qquad \text{round-trip time } T = \frac{1}{\Delta f} = 40\un{ps} $$
+<p>A 200 GHz ring bus can use only every eighth line: seven-eighths of the power is wasted. Match the comb spacing to the grid.</p>
+</div>
+
+</section>
+
+<section class="sec" id="qd">
+<h2>Quantum dots: the gain medium behind most comb lasers</h2>
+<p class="lead">A quantum dot confines carriers in all three directions, so its states are discrete like an atom's. Millions of slightly different dots then add up to a wide, robust gain spectrum.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 18 720 280" role="img" aria-label="Left: density of states versus energy for bulk material (square-root curve), a quantum well (staircase) and a quantum dot (isolated lines, smeared by a dashed bell curve for the spread in dot size). Right: cross-section of a ridge laser with layers of indium arsenide dots in a gallium arsenide core between p and n claddings.">
+  <!-- DOS panels: axes rho(E) up, E right -->
+  <text x="100" y="40" class="mid t">Bulk (3-D)</text>
+  <text x="225" y="40" class="mid t">Well (2-D)</text>
+  <text x="350" y="40" class="mid t">Dot (0-D)</text>
+  <line x1="48" y1="152" x2="48" y2="66" marker-end="url(#arr)"/><line x1="48" y1="150" x2="150" y2="150" marker-end="url(#arr)"/>
+  <text x="56" y="66" class="s">ρ</text><text x="146" y="166" class="s">E</text>
+  <polyline class="elec thick" fill="none" points="66.0,150.0 68.0,138.9 70.0,134.3 72.0,130.8 74.0,127.9 76.0,125.3 78.0,122.9 80.0,120.7 82.0,118.7 84.0,116.8 86.0,115.0 88.0,113.3 90.0,111.7 92.0,110.1 94.0,108.6 96.0,107.1 98.0,105.7 100.0,104.4 102.0,103.0 104.0,101.8 106.0,100.5 108.0,99.3 110.0,98.1 112.0,96.9 114.0,95.8 116.0,94.7 118.0,93.6 120.0,92.5 122.0,91.4 124.0,90.4 126.0,89.4 128.0,88.4 130.0,87.4 132.0,86.4 134.0,85.5 136.0,84.5 138.0,83.6 140.0,82.7 142.0,81.8 144.0,80.9 146.0,80.0"/>
+  <text x="100" y="186" class="mid s">ρ ∝ √E</text>
+  <line x1="173" y1="152" x2="173" y2="66" marker-end="url(#arr)"/><line x1="173" y1="150" x2="275" y2="150" marker-end="url(#arr)"/>
+  <text x="181" y="66" class="s">ρ</text><text x="271" y="166" class="s">E</text>
+  <path class="elec thick" fill="none" d="M191 150 V118 H228 V90 H264"/>
+  <text x="225" y="186" class="mid s">one step per sub-band</text>
+  <line x1="298" y1="152" x2="298" y2="66" marker-end="url(#arr)"/><line x1="298" y1="150" x2="400" y2="150" marker-end="url(#arr)"/>
+  <text x="306" y="66" class="s">ρ</text><text x="396" y="166" class="s">E</text>
+  <path class="ctrl dash" fill="none" d="M310 150 C323 150 323 96 330 96 C337 96 337 150 350 150"/>
+  <path class="ctrl dash" fill="none" d="M354 150 C367 150 367 96 374 96 C381 96 381 150 394 150"/>
+  <line class="elec thick" x1="330" y1="150" x2="330" y2="76"/><line class="elec thick" x1="374" y1="150" x2="374" y2="76"/>
+  <text x="350" y="186" class="mid s">discrete levels,</text>
+  <text x="350" y="200" class="mid s ctrl">spread by dot size</text>
+  <text x="48" y="226" class="s">Fewer states to fill near the band edge: gain at lower current,</text>
+  <text x="48" y="241" class="s">and less change with temperature.</text>
+  <!-- cross-section -->
+  <text x="515" y="40" class="mid t">Ridge laser, cross-section</text>
+  <rect class="m-metal" x="430" y="214" width="170" height="7"/>
+  <rect class="m-iiiv" x="430" y="182" width="170" height="32"/>
+  <rect class="m-n" x="430" y="150" width="170" height="32"/>
+  <rect class="m-i" x="430" y="120" width="170" height="30"/>
+  <rect class="m-p" x="490" y="80" width="50" height="40"/>
+  <rect class="m-metal" x="490" y="72" width="50" height="8"/>
+  <ellipse class="glow" cx="515" cy="135" rx="46" ry="19"/>
+  <ellipse class="f-ink nostroke" cx="438" cy="127" rx="3.2" ry="1.6"/><ellipse class="f-ink nostroke" cx="450" cy="127" rx="3.2" ry="1.6"/><ellipse class="f-ink nostroke" cx="462" cy="127" rx="3.2" ry="1.6"/><ellipse class="f-ink nostroke" cx="474" cy="127" rx="3.2" ry="1.6"/><ellipse class="f-ink nostroke" cx="486" cy="127" rx="3.2" ry="1.6"/><ellipse class="f-ink nostroke" cx="498" cy="127" rx="3.2" ry="1.6"/><ellipse class="f-ink nostroke" cx="510" cy="127" rx="3.2" ry="1.6"/><ellipse class="f-ink nostroke" cx="522" cy="127" rx="3.2" ry="1.6"/><ellipse class="f-ink nostroke" cx="534" cy="127" rx="3.2" ry="1.6"/><ellipse class="f-ink nostroke" cx="546" cy="127" rx="3.2" ry="1.6"/><ellipse class="f-ink nostroke" cx="558" cy="127" rx="3.2" ry="1.6"/><ellipse class="f-ink nostroke" cx="570" cy="127" rx="3.2" ry="1.6"/><ellipse class="f-ink nostroke" cx="582" cy="127" rx="3.2" ry="1.6"/><ellipse class="f-ink nostroke" cx="594" cy="127" rx="3.2" ry="1.6"/><ellipse class="f-ink nostroke" cx="444" cy="135" rx="3.2" ry="1.6"/><ellipse class="f-ink nostroke" cx="456" cy="135" rx="3.2" ry="1.6"/><ellipse class="f-ink nostroke" cx="468" cy="135" rx="3.2" ry="1.6"/><ellipse class="f-ink nostroke" cx="480" cy="135" rx="3.2" ry="1.6"/><ellipse class="f-ink nostroke" cx="492" cy="135" rx="3.2" ry="1.6"/><ellipse class="f-ink nostroke" cx="504" cy="135" rx="3.2" ry="1.6"/><ellipse class="f-ink nostroke" cx="516" cy="135" rx="3.2" ry="1.6"/><ellipse class="f-ink nostroke" cx="528" cy="135" rx="3.2" ry="1.6"/><ellipse class="f-ink nostroke" cx="540" cy="135" rx="3.2" ry="1.6"/><ellipse class="f-ink nostroke" cx="552" cy="135" rx="3.2" ry="1.6"/><ellipse class="f-ink nostroke" cx="564" cy="135" rx="3.2" ry="1.6"/><ellipse class="f-ink nostroke" cx="576" cy="135" rx="3.2" ry="1.6"/><ellipse class="f-ink nostroke" cx="588" cy="135" rx="3.2" ry="1.6"/><ellipse class="f-ink nostroke" cx="438" cy="143" rx="3.2" ry="1.6"/><ellipse class="f-ink nostroke" cx="450" cy="143" rx="3.2" ry="1.6"/><ellipse class="f-ink nostroke" cx="462" cy="143" rx="3.2" ry="1.6"/><ellipse class="f-ink nostroke" cx="474" cy="143" rx="3.2" ry="1.6"/><ellipse class="f-ink nostroke" cx="486" cy="143" rx="3.2" ry="1.6"/><ellipse class="f-ink nostroke" cx="498" cy="143" rx="3.2" ry="1.6"/><ellipse class="f-ink nostroke" cx="510" cy="143" rx="3.2" ry="1.6"/><ellipse class="f-ink nostroke" cx="522" cy="143" rx="3.2" ry="1.6"/><ellipse class="f-ink nostroke" cx="534" cy="143" rx="3.2" ry="1.6"/><ellipse class="f-ink nostroke" cx="546" cy="143" rx="3.2" ry="1.6"/><ellipse class="f-ink nostroke" cx="558" cy="143" rx="3.2" ry="1.6"/><ellipse class="f-ink nostroke" cx="570" cy="143" rx="3.2" ry="1.6"/><ellipse class="f-ink nostroke" cx="582" cy="143" rx="3.2" ry="1.6"/><ellipse class="f-ink nostroke" cx="594" cy="143" rx="3.2" ry="1.6"/>
+  <line class="dim" x1="606" y1="72" x2="544" y2="76"/><text x="612" y="76" class="s">p contact</text>
+  <line class="dim" x1="606" y1="100" x2="544" y2="100"/><text x="612" y="104" class="s">p-cladding ridge</text>
+  <text x="612" y="132" class="s">core with InAs</text>
+  <text x="612" y="146" class="s">dot layers</text>
+  <text x="612" y="170" class="s">n-cladding</text>
+  <text x="612" y="202" class="s">GaAs substrate</text>
+  <text x="612" y="224" class="s">back contact</text>
+  <!-- legend for the cross-section panel only -->
+  <line class="mute thin" x1="430" y1="236" x2="706" y2="236"/>
+  <rect class="m-p" x="430" y="244" width="14" height="10"/><text x="451" y="252" class="s">p-AlGaAs</text>
+  <rect class="m-n" x="580" y="244" width="14" height="10"/><text x="601" y="252" class="s">n-AlGaAs</text>
+  <rect class="m-i" x="430" y="262" width="14" height="10"/><text x="451" y="270" class="s">undoped GaAs core</text>
+  <rect class="m-iiiv" x="580" y="262" width="14" height="10"/><text x="601" y="270" class="s">GaAs substrate</text>
+  <rect class="m-metal" x="430" y="280" width="14" height="10"/><text x="451" y="288" class="s">metal</text>
+</svg>
+<div class="key-row"><span><i class="sw c-elec"></i>density of states ρ(E)</span><span><i class="sw c-ctrl"></i>dashed: spread of dot levels over dot sizes</span><span><i class="sw line"></i>small dots: InAs quantum dots; shaded glow: optical mode</span></div>
+<figcaption><b>Drawn:</b> left, density of states $\rho$ against energy $E$ for bulk (3-D, $\rho \propto \sqrt{E}$), a quantum well (2-D, one step per sub-band) and a quantum dot (0-D, discrete levels), the dashed bell being the spread of level energies over dots of different size; right, cross-section of a quantum-dot ridge laser, layers in the key. Nanometre-scale InAs (indium arsenide) dots lie in a few sheets inside the GaAs (gallium arsenide) waveguide core; light travels into the page.</figcaption>
+</figure>
+
+
+<p>The linewidth-enhancement factor compares how strongly a change in carrier density shifts the refractive index with how strongly it changes the gain. It multiplies the linewidth from spontaneous emission alone by $1 + \alpha_H^2$.</p>
+
+<div class="eq" data-label="Linewidth-enhancement factor and linewidth" data-src="Coldren, Corzine &amp; Mašanović Eqs. (5.74), (5.159) and the typical numbers in (5.160)" data-cite="1">
+$$ \alpha_H = -\frac{4\pi}{\lambda}\,\frac{\dd n/\dd N}{\dd g/\dd N}, \qquad\qquad \Delta\nu = \Delta\nu_{\mathrm{ST}}\,(1 + \alpha_H^2) $$
+<div class="where">$\alpha_H$ linewidth-enhancement factor · $\Delta\nu$ laser linewidth · $n$ refractive index · $g$ gain · $N$ carrier density · $\lambda$ wavelength · $\Delta\nu_{\mathrm{ST}}$ (modified) Schawlow–Townes linewidth from spontaneous emission alone, $\propto 1/P$ · a gain line that is symmetric in energy changes the index little at its peak, so $\alpha_H$ is small</div>
+</div>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Property of dots</th><th>What it gives the laser</th><th>Why a comb source cares</th></tr></thead>
+<tbody>
+<tr><td>Discrete states</td><td>Low threshold; threshold nearly flat with temperature when p-doped (<a data-ch-link="C4"></a>)</td><td>Uncooled operation next to hot electronics</td></tr>
+<tr><td>Size spread (inhomogeneous broadening)</td><td>Wide gain; each line draws on its own group of dots</td><td>Many lines lase together instead of one winning</td></tr>
+<tr><td>Small $\alpha_H$</td><td>Narrower linewidth; less sensitive to reflections</td><td>Each line can enter a ring without an isolator-grade margin</td></tr>
+<tr><td>Carriers trapped in dots</td><td>Carriers rarely reach a crystal defect</td><td>Lasers can be grown on, or bonded to, silicon</td></tr>
+</tbody></table></div>
+
+<div class="ex" data-title="What a small alpha factor buys in linewidth">
+<p>The linewidth, equation (C5.4), with the Schawlow–Townes part falling as $1/P$:</p>
+$$ \Delta\nu = \Delta\nu_{\mathrm{ST}}\,(1 + \alpha_H^2) \;\text{(C5.4)}, \qquad \Delta\nu_{\mathrm{ST}} \propto \frac{1}{P} $$
+<p>Start from a typical in-plane laser: $\Delta\nu = 38\un{MHz}$ at 1 mW with $\alpha_H = 5$. That is the linewidth card (C3.12) of <a data-ch-link="C3"></a> at its reference values (Coldren <a class="cite" href="#src-1">[1]</a> Eq. (5.160) with $n_g = 4.2$, $\Gamma g_{th} = 50\un{cm^{-1}}$, $\eta_0 = 0.4$, $n_{sp} = 1.5$, $h\nu = 1.5$ eV; Coldren's own Table 5.1 laser gives 27.8 MHz). Remove the factor $1 + \alpha_H^2 = 26$, then put in $\alpha_H = 1$ for the same cavity and power, and finally 10 mW:</p>
+$$ \begin{aligned} \Delta\nu_{\mathrm{ST}} &= \frac{38\un{MHz}}{26} = 1.46\un{MHz} \\ \Delta\nu\,(\alpha_H = 1) &= 1.46\un{MHz} \times (1 + 1^2) = 2.9\un{MHz}\ \text{(13 times narrower)}; \quad \text{at 10 mW: } 0.29\un{MHz} \end{aligned} $$
+</div>
+</section>
+
+<section class="sec" id="kerr">
+<h2>Kerr microcombs</h2>
+<p class="lead">A single pump laser drives a low-loss ring so hard that the glass itself mixes the light into new lines, one ring FSR apart.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 284" role="img" aria-label="Kerr microcomb: a continuous-wave pump laser feeds a bus waveguide coupled to a silicon nitride ring in which one pulse circulates. The input spectrum is one line; the output spectrum is the leftover pump plus new lines one ring FSR apart. Below: four-wave mixing turns two pump photons into one photon on each side.">
+  <rect class="m-iiiv" x="24" y="150" width="96" height="26"/><text x="72" y="167" class="mid s">CW pump laser</text>
+  <line class="opt thick" x1="120" y1="163" x2="702" y2="163" marker-end="url(#arr-opt)"/>
+  <circle class="opt thick" cx="300" cy="96" r="60"/>
+  <ellipse class="glow" cx="300" cy="36" rx="16" ry="8"/>
+  <path class="opt thin" fill="none" d="M257 112 A46 46 0 0 0 343 112" marker-end="url(#arr-opt)"/>
+  <text x="300" y="96" class="mid t">Si₃N₄ ring</text>
+  <text x="372" y="84" class="s">ring FSR =</text>
+  <text x="372" y="100" class="s">c / (n<tspan dy="3" font-size="9">g</tspan><tspan dy="-3"> · 2πR)</tspan></text>
+  <text x="330" y="28" class="s">one pulse circulating</text>
+  <!-- input spectrum -->
+  <line class="dim" x1="140" y1="140" x2="220" y2="140"/>
+  <line class="opt thick" x1="180" y1="140" x2="180" y2="92"/>
+  <text x="180" y="82" class="mid s">one line in</text>
+  <!-- output spectrum -->
+  <line class="dim" x1="470" y1="140" x2="696" y2="140"/>
+  <line class="opt" x1="478" y1="140" x2="478" y2="138"/><line class="opt" x1="493" y1="140" x2="493" y2="136"/><line class="opt" x1="508" y1="140" x2="508" y2="133"/><line class="opt" x1="523" y1="140" x2="523" y2="127"/><line class="opt" x1="538" y1="140" x2="538" y2="119"/><line class="opt" x1="553" y1="140" x2="553" y2="108"/><line class="opt" x1="568" y1="140" x2="568" y2="98"/><line class="opt" x1="598" y1="140" x2="598" y2="98"/><line class="opt" x1="613" y1="140" x2="613" y2="108"/><line class="opt" x1="628" y1="140" x2="628" y2="119"/><line class="opt" x1="643" y1="140" x2="643" y2="127"/><line class="opt" x1="658" y1="140" x2="658" y2="133"/><line class="opt" x1="673" y1="140" x2="673" y2="136"/><line class="opt" x1="688" y1="140" x2="688" y2="138"/>
+  <line class="opt thick" x1="583" y1="140" x2="583" y2="58"/>
+  <text x="592" y="66" class="s">pump left over</text>
+  <text x="583" y="40" class="mid s">new lines, one ring FSR apart</text>
+  <!-- four-wave mixing -->
+  <text x="40" y="198" class="s">two pump photons → one on each side</text>
+  <line x1="40" y1="254" x2="300" y2="254" marker-end="url(#arr)"/>
+  <line class="opt thick" x1="170" y1="254" x2="170" y2="212"/>
+  <line class="opt" x1="120" y1="254" x2="120" y2="234"/><line class="opt" x1="220" y1="254" x2="220" y2="234"/>
+  <path class="ctrl" fill="none" d="M164 214 Q138 210 123 228" marker-end="url(#arr-ctrl)"/>
+  <path class="ctrl" fill="none" d="M176 214 Q202 210 217 228" marker-end="url(#arr-ctrl)"/>
+  <text x="120" y="272" class="mid s">f<tspan dy="3" font-size="9">p</tspan><tspan dy="-3"> − Δf</tspan></text>
+  <text x="170" y="272" class="mid s">f<tspan dy="3" font-size="9">p</tspan></text>
+  <text x="220" y="272" class="mid s">f<tspan dy="3" font-size="9">p</tspan><tspan dy="-3"> + Δf</tspan></text>
+  <!-- states -->
+  <text x="350" y="200" class="t">Share of the pump that becomes comb lines</text>
+  <text x="350" y="220" class="s">anomalous dispersion, bright soliton: about 1 % typical</text>
+  <text x="350" y="237" class="s">normal dispersion, dark pulse: about 30 %</text>
+  <text x="350" y="254" class="s">two coupled rings, bright soliton: above 50 %</text>
+  <text x="350" y="271" class="s">the rest of the pump leaves on the bus, unused</text>
+</svg>
+<div class="key-row"><span><i class="sw m-iiiv"></i>III-V pump laser</span><span><i class="sw c-opt"></i>light in silicon nitride waveguides, spectral lines; glow: the circulating pulse</span><span><i class="sw c-ctrl"></i>four-wave mixing: two pump photons to one on each side</span></div>
+<figcaption><b>Drawn:</b> Kerr comb generation; top, a CW pump laser feeding a silicon nitride (Si₃N₄) ring through a bus waveguide, with the spectrum going in (one line) and out (leftover pump plus new lines one ring FSR apart); middle, four-wave mixing turning two pump photons at $f_p$ into one at $f_p-\Delta f$ and one at $f_p+\Delta f$; bottom, the share of pump power that becomes comb lines for three ring designs. The ring needs very low loss ($Q$ of millions) and the right dispersion; silicon nitride (Si₃N₄) offers both, with no two-photon absorption at these wavelengths. Efficiencies: Helgason et al. (2023) <a class="cite" href="#src-6">[6]</a>, Xue et al. (2017).</figcaption>
+</figure>
+
+<p>Two pump photons become one photon above the pump and one below it. Energy conservation gives the first relation, and the ring resonances place the new lines a whole number of FSRs from the pump.</p>
+
+<div class="eq" data-label="Four-wave mixing and its threshold" data-src="Energy conservation · threshold expression as used by Ji et al., Optica 4, 619 (2017), Eq. (1); same form written out in Wang et al., Nat. Commun. 10, 978 (2019), Supplementary Eq. (S1), with the effective index for n" data-cite="7">
+$$ 2\,f_p = f_s + f_i, \qquad f_{s,i} = f_p \pm m\,\Delta f_{\mathrm{FSR}}, \qquad\qquad P_{\mathrm{th}} \approx 1.54\,\frac{\pi}{2}\,\frac{Q_c}{2Q_L}\,\frac{n^2\,V}{n_2\,\lambda\,Q_L^2} $$
+<div class="where">$f_p$ pump · $f_s$, $f_i$ the two new lines (signal, idler) · $m$ integer · $\Delta f_{\mathrm{FSR}}$ ring FSR · $P_{\mathrm{th}}$ pump power in the bus at which new lines appear · $n$ refractive index · $n_2$ Kerr coefficient ($n = n_0 + n_2 I$, $I$ intensity; $2.4\e{-19}\un{m^2/W}$ for Si₃N₄) · $\lambda$ wavelength · $V$ mode volume · $Q_c$, $Q_L$ coupling and loaded Q · threshold falls as $1/Q_L^2$</div>
+</div>
+<div class="eq" data-label="Conversion efficiency and power per line" data-src="Definition as in Helgason et al., Nat. Photon. 17, 992 (2023); per-line power derived for N equal lines" data-cite="6">
+$$ \eta = \frac{\sum_{k \neq \mathrm{pump}} P_k}{P_{\mathrm{pump}}}, \qquad\qquad \avg{P_k} = \frac{\eta\,P_{\mathrm{pump}}}{N} $$
+<div class="where">$\eta$ conversion efficiency: power in the new lines over pump power $P_{\mathrm{pump}}$ in the bus · $N$ lines used · the wall-plug efficiency of the pump laser multiplies on top</div>
+</div>
+
+<div class="ex" data-title="Power per line from a Kerr comb">
+<p>100 mW of pump on the chip, 16 lines wanted. Power per line $\avg{P_k} = \eta\,P_{\mathrm{pump}}/N$ (C5.6):</p>
+$$ \begin{aligned} \eta = 30\,\%:\quad \avg{P_k} &= \frac{\eta\,P_{\mathrm{pump}}}{N} = \frac{0.30 \times 100}{16} = 1.9\un{mW}\ (+2.7\un{dBm}) \\ \eta = 1\,\%:\quad \avg{P_k} &= \frac{\eta\,P_{\mathrm{pump}}}{N} = \frac{0.01 \times 100}{16} = 0.06\un{mW}\ (-12\un{dBm}) \end{aligned} $$
+<p>$\eta$ decides whether a Kerr comb needs an amplifier after it. Reported threshold in a high-Q silicon nitride ring: 0.33 mW at a loaded $Q$ of $3.5\e{7}$ (Ji et al. <a class="cite" href="#src-7">[7]</a>).</p>
+</div>
+
+<h3>Electro-optic and gain-switched combs</h3>
+<p class="lead">A strong radio-frequency (RF) sine wave on a phase modulator puts sidebands at exact multiples of the drive frequency. Gain switching drives the laser current instead.</p>
+<div class="eq" data-label="Phase-modulation comb" data-src="Derived: Jacobi–Anger expansion of a sinusoidally phase-modulated carrier">
+$$ E(t) = E_0\,e^{j\omega_0 t}\,e^{j\beta\sin\Omega t} = E_0\sum_{n=-\infty}^{\infty} J_n(\beta)\,e^{j(\omega_0 + n\Omega)t}, \qquad P_n = P_0\,J_n^2(\beta), \qquad \beta = \pi\,\frac{V}{\Vpi} $$
+<div class="where">$E_0$, $\omega_0$, $P_0$ field, angular frequency and power of the input line · $P_n$ power in sideband $n$ · $\Omega = 2\pi f_{\mathrm{RF}}$ drive frequency = line spacing, exact and tunable · $\beta$ modulation index · $J_n$ Bessel function · $V$ drive amplitude · $\Vpi$ half-wave voltage, the drive that shifts the phase by $\pi$ (treated in <a data-ch-link="D3"></a>) · lines with $|n| \le \beta$ (about $2\beta + 1$) carry ≈ 96 % of the power, so many lines need many volts</div>
+</div>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Comb type</th><th>Spacing set by</th><th>Lines limited by</th><th>Main cost</th></tr></thead>
+<tbody>
+<tr><td>Quantum-dot (or quantum-dash) laser</td><td>Laser cavity length</td><td>Gain bandwidth</td><td>Per-line RIN from mode partition</td></tr>
+<tr><td>Kerr microcomb</td><td>Ring circumference</td><td>Dispersion and pump power</td><td>Conversion efficiency; pump must stay locked to the ring</td></tr>
+<tr><td>Electro-optic</td><td>RF drive frequency</td><td>Drive voltage ($\approx 2\beta + 1$ lines)</td><td>RF power at a drive frequency equal to the spacing (≥ 100 GHz for the CW-WDM grids)</td></tr>
+<tr><td>Gain-switched laser</td><td>RF drive frequency</td><td>Laser modulation bandwidth</td><td>RF drive at the spacing frequency</td></tr>
+<tr><td>DFB array (not a comb)</td><td>$N$ gratings</td><td>Chip area, yield</td><td>$N$ lasers to bias, control and keep alive</td></tr>
+</tbody></table></div>
+</section>
+
+<section class="sec" id="mpn">
+<h2>Per-line noise: mode partition</h2>
+<p class="lead">All lines draw on one carrier reservoir: power hops among them while the total stays steady. One filtered line is therefore far noisier than the whole comb.</p>
+
+<div class="eq key" data-label="Mode-partition noise" data-src="Agrawal (2021) §3.3.3 and §5.4.2, Eq. (5.4.2) · Coldren, Corzine &amp; Mašanović §5.5, “RIN in multimode lasers”" data-cite="2,1">
+$$ P_{\mathrm{tot}}(t) = \sum_k P_k(t), \qquad \delta P_{\mathrm{tot}} = \sum_k \delta P_k \approx 0 \;\;\text{while}\;\; \delta P_k \neq 0 \qquad\Longrightarrow\qquad \mathrm{RIN}_k \gg \mathrm{RIN}_{\mathrm{tot}} $$
+<div class="where">$\delta P_k$ fluctuation of line $k$, anticorrelated between lines, so it cancels in the sum · a ring, a demultiplexer or any filter removes that cancellation · the excess sits at low frequencies (0–1 GHz in Agrawal <a class="cite" href="#src-2">[2]</a>'s single-mode example)</div>
+</div>
+<p>Where (C5.8) comes from: write the variance of the total as the variances of the lines plus their cross terms, then use Agrawal <a class="cite" href="#src-2">[2]</a>'s mode-partition model (§5.4.2): equal lines, one cross-correlation coefficient $\gamma_{cc}$ for every pair (his Eq. (5.4.2)), total power held constant. RIN here is the relative variance $\avg{\delta P^2}/\avg{P}^2$ in a band; the same algebra holds frequency by frequency for the spectra.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ \begin{aligned} \delta P_{\mathrm{tot}} &= \sum_k \delta P_k \\ \avg{\delta P_{\mathrm{tot}}^2} &= \sum_k \avg{\delta P_k^2} + \sum_{j \neq k} \avg{\delta P_j\,\delta P_k} \end{aligned} $$</div><div class="dw">fluctuations of the lines add; square and average: own variances plus cross terms</div></div>
+<div class="dl"><div class="dm">$$ \gamma_{cc} = \frac{\avg{P_j P_k}}{\avg{P_j}\avg{P_k}} = 1 + \frac{\avg{\delta P_j\,\delta P_k}}{\avg{P_j}\avg{P_k}} $$</div><div class="dw">Agrawal Eq. (5.4.2), with $P = \avg{P} + \delta P$; $\gamma_{cc} &lt; 1$ means anticorrelated lines</div></div>
+<div class="dl"><div class="dm">$$ \mathrm{RIN}_{\mathrm{tot}} = \frac{\avg{\delta P_{\mathrm{tot}}^2}}{P_{\mathrm{tot}}^2} = \frac{N\,\mathrm{RIN}_k + N(N-1)\,(\gamma_{cc} - 1)}{N^2} $$</div><div class="dw">$N$ equal lines, $\avg{P_k} = P_{\mathrm{tot}}/N$ and $\mathrm{RIN}_k = \avg{\delta P_k^2}/\avg{P_k}^2$: divide the first row by $P_{\mathrm{tot}}^2 = N^2\avg{P_k}^2$</div></div>
+<div class="dl"><div class="dm">$$ \mathrm{RIN}_k = N\,\mathrm{RIN}_{\mathrm{tot}} + (N-1)\,(1 - \gamma_{cc}) $$</div><div class="dw">solve for one line: even uncorrelated lines ($\gamma_{cc} = 1$) give $N\,\mathrm{RIN}_{\mathrm{tot}}$, and anticorrelation adds a term the total never sees</div></div>
+<div class="dl"><div class="dm">$$ \delta P_{\mathrm{tot}} \approx 0 \;\Rightarrow\; 1 - \gamma_{cc} \approx \frac{\mathrm{RIN}_k}{N-1} $$</div><div class="dw">one carrier reservoir clamped at threshold (Coldren <a class="cite" href="#src-1">[1]</a> Eqs. (2.33)–(2.34)) holds the total steady, so the cross terms cancel the variances</div></div>
+<div class="dl"><div class="dm">$$ \sum_k \delta P_k \approx 0 \;\;\text{while}\;\; \delta P_k \neq 0 \qquad\Longrightarrow\qquad \mathrm{RIN}_k \gg \mathrm{RIN}_{\mathrm{tot}} $$</div><div class="dw">the line's RIN is set by the partition term, not by the total: equation (C5.8)</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} \mathrm{RIN}_{\mathrm{tot}} &\le \frac{\mathrm{RIN}_k}{N} \\ &= -130\un{dB/Hz} - 10\log_{10} 22 = -143.4\un{dB/Hz} \end{aligned} $$</div><div class="dw">check, COMB1310-50 (22 lines, −130 dB/Hz per line): the whole comb is at least 13 dB quieter than one filtered line, more when the lines are anticorrelated</div></div>
+</div>
+
+<figure class="fig">
+<div id="plot-mpn"></div>
+<figcaption><b>Plotted:</b> power against time (arbitrary units), normalised to the average total power, for four comb lines (thin coloured curves) and their sum (thick dark curve). Illustration (random walk, not a laser model), four lines of equal average power: each wanders by tens of per cent of its own power, their sum hardly moves.</figcaption>
+</figure>
+<script>
+(function () {
+  var M = Course.math, r = M.rng(11), n = 4, T = 260, e = [], k, t;
+  for (k = 0; k < n; k++) { var a = [], x = 0; for (t = 0; t < T; t++) { x = 0.92 * x + 0.08 * M.gauss(r); a.push(x); } e.push(a); }
+  var ser = [], tot = [];
+  for (k = 0; k < n; k++) ser.push([]);
+  for (t = 0; t < T; t++) {
+    var mean = 0; for (k = 0; k < n; k++) mean += e[k][t] / n;
+    var s = 0; for (k = 0; k < n; k++) { var p = 0.25 + 0.3 * (e[k][t] - mean); ser[k].push([t, p]); s += p; }
+    tot.push([t, s + 0.003 * M.gauss(r)]);
+  }
+  Course.plot('#plot-mpn', { w: 640, h: 300,
+    x: { label: 'Time (arbitrary units)', min: 0, max: T - 1 }, y: { label: 'Power / average total power', min: 0, max: 1.15 },
+    series: [{ name: 'Sum of all lines', pts: tot, color: 'var(--ink)', width: 2.4, hover: false }, { name: 'Line 1', pts: ser[0], color: 1, width: 1.3, hover: false }, { name: 'Line 2', pts: ser[1], color: 2, width: 1.3, hover: false },
+      { name: 'Line 3', pts: ser[2], color: 3, width: 1.3, hover: false }, { name: 'Line 4', pts: ser[3], color: 5, width: 1.3, hover: false }] });
+})();
+</script>
+
+<p>A ring selects one line, so the receiver sees $\mathrm{RIN}_k$ and not the RIN of the total. This noise is proportional to the signal, so more received power does not help, and the eye quality factor has a ceiling set by $r_I$ and the extinction ratio.</p>
+
+<div class="eq" data-label="Per-line RIN caps the eye" data-src="C3 (C3.7, C3.8), here with the RIN of one line; from the Q-factor definition with σ_k = r_I·I_k (worked again in G3)">
+$$ r_I = \sqrt{\mathrm{RIN}_k\,BW_n}, \qquad \mathcal{Q}_{\max}^{\mathrm{NRZ}} = \frac{1}{r_I}\,\frac{ER - 1}{ER + 1}, \qquad \mathcal{Q}_{\max}^{\mathrm{PAM4,\,top}} = \frac{1}{r_I}\,\frac{ER - 1}{5\,ER + 1} $$
+<div class="where">$r_I$ rms relative power fluctuation · $BW_n$ receiver noise bandwidth · $ER$ extinction ratio (linear) · NRZ (non-return-to-zero) two-level, PAM4 (four-level pulse-amplitude modulation) signalling (taken further in <a data-ch-link="G2"></a>) · $\mathcal{Q}$ maps to bit-error ratio (BER) through $\tfrac12\mathrm{erfc}(\mathcal{Q}/\sqrt2)$</div>
+</div>
+
+<p>At the same $r_I$ the PAM4 ceiling is the lower one: its denominator is $5\,ER + 1$ where NRZ has $ER + 1$.</p>
+
+<div class="demo" id="demo-rin"></div>
+<script>
+Course.demo('#demo-rin', {
+  title: 'Per-line RIN → error floor, NRZ versus PAM4',
+  controls: [
+    { key: 'rin', label: 'RIN of one line', min: -150, max: -115, step: 0.5, value: -130, unit: 'dB/Hz' },
+    { key: 'B', label: 'Noise bandwidth BW_n', min: 5, max: 60, value: 19, log: true, fmt: function (v) { return v.toFixed(0); }, unit: 'GHz' },
+    { key: 'er', label: 'Extinction ratio ER', min: 3, max: 12, step: 0.5, value: 5, unit: 'dB' }
+  ],
+  render: function (v, ui) {
+    var M = Course.math, B = v.B * 1e9, ER = Math.pow(10, v.er / 10);
+    var fl = function (rdb) {
+      var r = Math.sqrt(Math.pow(10, rdb / 10) * B), qn = (ER - 1) / (r * (ER + 1)), qt = (ER - 1) / (r * (5 * ER + 1)), qm = (ER - 1) / (r * (3 * ER + 3)), qb = (ER - 1) / (r * (ER + 5));
+      return { r: r, qn: qn, qt: qt, nrz: M.Q(qn), pam: 0.25 * (M.Q(qt) + M.Q(qm) + M.Q(qb)) };
+    };
+    var xs = M.linspace(-150, -115, 141), now = fl(v.rin), lim = 2.4e-4;
+    var cap = function (key, target) { var lo = -190, hi = -90; for (var i = 0; i < 60; i++) { var mid = (lo + hi) / 2; if (fl(mid)[key] > target) hi = mid; else lo = mid; } return lo; };
+    var e = function (x) { if (x < 1e-30) return '< 10⁻³⁰'; var p = x.toExponential(1).split('e'); return p[0] + ' × 10' + String(+p[1]).replace(/[-0-9]/g, function (c) { return '⁻⁰¹²³⁴⁵⁶⁷⁸⁹'.charAt('-0123456789'.indexOf(c)); }); };
+    var P = ui.plot({
+      x: { label: 'RIN of the line (dB/Hz)', min: -150, max: -115, short: 'RIN (dB/Hz)' }, y: { label: 'BER floor (at any received power)', log: true, min: 1e-30, max: 1 },
+      series: [{ name: 'PAM4', pts: xs.map(function (x) { return [x, Math.max(fl(x).pam, 1e-30)]; }), color: 2, width: 2.6 }, { name: 'NRZ', pts: xs.map(function (x) { return [x, Math.max(fl(x).nrz, 1e-30)]; }), color: 1, width: 2.6 }],
+      marks: [{ h: lim, label: 'KP4 FEC limit 2.4 × 10⁻⁴', left: true }, { v: v.rin }]
+    });
+    /* the floors of this line (Q ceilings in brackets), and the worst RIN where each curve meets the FEC limit */
+    var mn = function (x) { return x.toFixed(1).replace('-', '−'); }, cp = cap('pam', lim), cn = cap('nrz', lim), lab = [];
+    [['PAM4', now.pam, now.qt.toFixed(2), 2], ['NRZ', now.nrz, now.qn.toFixed(1), 1]].forEach(function (c) {
+      var t = c[0] + ' floor ' + e(c[1]) + ' (Q = ' + c[2] + ')';
+      lab.push(c[1] > 1e-30 ? { at: [v.rin, c[1]], color: c[3], text: t, cand: v.rin > -125 ? [[-9, -8, 'end'], [-9, 17, 'end']] : [[-9, -26, 'end'], [-9, -8, 'end']] } : { at: [v.rin, 1e-30], color: c[3], dot: false, text: t, cand: [[c[3] === 2 ? 6 : -6, -10, c[3] === 2 ? 'start' : 'end'], [c[3] === 2 ? 6 : -6, -26, c[3] === 2 ? 'start' : 'end']] });
+    });
+    lab.push({ at: [v.rin, 1e-21], dot: false, color: 'var(--ink-2)', bold: false, text: 'this line', cand: [[-6, 4, 'end'], [6, 4, 'start']] });
+    if (cp > -150 && cp < -115) lab.push({ at: [cp, lim], color: 2, text: 'PAM4 limit ' + mn(cp) + ' dB/Hz', cand: [[-9, -10, 'end'], [-9, 16, 'end']] });
+    if (cn > -150 && cn < -115) lab.push({ at: [cn, lim], color: 1, text: 'NRZ limit ' + mn(cn) + ' dB/Hz', cand: [[9, 16, 'start'], [-9, 16, 'end']] });
+    PL(P, lab);
+    ui.badge(now.pam < lim ? 'PAM4 and NRZ both close' : now.nrz < lim ? 'NRZ closes, PAM4 cannot' : 'Neither closes', now.pam < lim ? 'good' : now.nrz < lim ? 'warn' : 'bad');
+    ui.readout([['rms fluctuation √(RIN·BW_n)', (100 * now.r).toFixed(2) + ' %']]);
+    ui.note('Model: RIN is the only noise (the floor reached at high received power), flat across BW_n, Gaussian, equally spaced levels, optimum thresholds; same formulas as the RIN-floor demo in C3 (G3 reuses them). NRZ and PAM4 are compared at the same noise bandwidth, that is the same symbol rate. KP4 is the Reed–Solomon forward error correction (FEC) used with PAM4; its input limit is a BER of 2.4 × 10⁻⁴. Receiver noise adds to this floor.');
+  }
+});
+</script>
+
+<div class="trap"><p><b>"RIN −150 dB/Hz" on a comb datasheet may be the total.</b> A ring link sees the RIN of one line after a filter, over the receiver's bandwidth. Filtering one line out raised RIN by 20 dB or more in earlier comb lasers (only about 5 dB in a 2025 quantum-dot comb, Pan et al. <a class="cite" href="#src-8">[8]</a>), which is why comb-driven links favour many moderate-rate two-level lanes over a few fast four-level ones (<a data-ch-link="L2"></a>).</p></div>
+</section>
+
+<section class="sec" id="budget">
+<h2>Linewidth versus spacing versus FSR</h2>
+<p class="lead">Laser linewidth ≪ ring linewidth ≪ channel spacing, and spacing × channel count must fit inside the ring's FSR.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 246" role="img" aria-label="A logarithmic frequency axis from 100 kilohertz to 10 terahertz with four bars: laser linewidth up to 20 megahertz, ring linewidth of 23 to 77 gigahertz, channel spacing of 100 to 800 gigahertz, and ring free spectral range of 1.6 to 6.4 terahertz.">
+  <line x1="60" y1="200" x2="676" y2="200" marker-end="url(#arr)"/>
+  <line x1="60" y1="196" x2="60" y2="204"/><line x1="135" y1="196" x2="135" y2="204"/><line x1="210" y1="196" x2="210" y2="204"/><line x1="285" y1="196" x2="285" y2="204"/><line x1="360" y1="196" x2="360" y2="204"/><line x1="435" y1="196" x2="435" y2="204"/><line x1="510" y1="196" x2="510" y2="204"/><line x1="585" y1="196" x2="585" y2="204"/><line x1="660" y1="196" x2="660" y2="204"/>
+  <text x="60" y="220" class="mid s">100 kHz</text><text x="135" y="220" class="mid s">1 MHz</text><text x="210" y="220" class="mid s">10 MHz</text><text x="285" y="220" class="mid s">100 MHz</text><text x="360" y="220" class="mid s">1 GHz</text><text x="435" y="220" class="mid s">10 GHz</text><text x="510" y="220" class="mid s">100 GHz</text><text x="585" y="220" class="mid s">1 THz</text><text x="660" y="220" class="mid s">10 THz</text>
+  <text x="360" y="240" class="mid m">frequency, logarithmic scale</text>
+  <!-- laser linewidth -->
+  <rect class="box-ctrl" x="60" y="30" width="172" height="16" rx="3"/>
+  <text x="244" y="43">laser linewidth Δν  (CW-WDM example: ≤ 20 MHz)</text>
+  <!-- ring linewidth -->
+  <rect class="box-opt" x="462" y="70" width="40" height="16" rx="3"/>
+  <text x="452" y="83" class="end">ring linewidth f₀/Q  (Q = 3 000–10 000)</text>
+  <text x="512" y="83" class="s">≫ Δν: little added noise</text>
+  <!-- channel spacing -->
+  <rect class="box-opt" x="510" y="110" width="68" height="16" rx="3"/>
+  <text x="500" y="123" class="end">channel spacing Δf  (100–800 GHz)</text>
+  <text x="588" y="123" class="s">≫ f₀/Q: low crosstalk</text>
+  <!-- ring FSR -->
+  <rect class="box-opt" x="600" y="150" width="46" height="16" rx="3"/>
+  <text x="590" y="163" class="end">ring FSR  (1.6–6.4 THz for 16 channels)</text>
+  <text x="656" y="163" class="s">≥ N · Δf</text>
+</svg>
+<div class="key-row"><span><i class="sw c-ctrl"></i>a property of the laser</span><span><i class="sw c-opt"></i>a property of the rings and the grid</span></div>
+<figcaption><b>Drawn:</b> the frequency ladder of a comb-driven ring link at 1300 nm, as four ranges (bars) on one logarithmic frequency axis from 100 kHz to 10 THz; top to bottom: laser linewidth $\Delta\nu$, ring linewidth $f_0/Q$, channel spacing $\Delta f$ and ring FSR. Each rung must clear the one below by a wide margin; the equations that follow are these ratios.</figcaption>
+</figure>
+
+<p>Each ring must meet one comb line and no other, so all $N$ channels have to fit inside one ring FSR. Writing that FSR in terms of the radius turns the channel count into an upper limit on $R$.</p>
+
+<div class="eq key" data-label="How many wavelengths one bus supports" data-src="Derived from the ring FSR (B4): each ring must meet exactly one line; the smallest of three limits wins">
+$$ N \le \frac{\Delta f_{\mathrm{FSR,ring}}}{\Delta f} = \frac{c}{2\pi R\,\ng\,\Delta f} \qquad\Longleftrightarrow\qquad R \le \frac{c}{2\pi\,\ng\,N\,\Delta f} $$
+$$ N_\lambda = \min\!\left(\,N_{\mathrm{usable}},\;\; \left\lfloor \frac{\Delta f_{\mathrm{FSR,ring}}}{\Delta f} \right\rfloor,\;\; N_{\mathrm{grid}}\right) $$
+<div class="where">$N$ channels on one bus · $\Delta f$ channel spacing · $\Delta f_{\mathrm{FSR,ring}}$ FSR of a ring modulator · $R$, $\ng$ its radius and group index · $N_\lambda$ wavelengths one source feeds · $N_{\mathrm{usable}}$ comb lines above the power target (Section 3) · $N_{\mathrm{grid}}$ channels in the chosen grid (8, 16 or 32)</div>
+</div>
+<p>The first result is the tail of one ring's Lorentzian at the neighbouring channel. The second is the slope of that Lorentzian turning the frequency noise of the laser into intensity noise. A narrower ring linewidth $f_0/Q$ lowers the leak but raises the added noise.</p>
+
+<div class="grid2">
+<div class="eq" data-label="Leakage into the neighbouring channel" data-src="Derived from the Lorentzian line of B4 with full width f₀/Q">
+$$ X = \frac{1}{1 + \left(\dfrac{2\,\Delta f}{f_0/Q}\right)^{2}} $$
+<div class="where">$X$ fraction of a neighbour's power a ring interacts with · $f_0$ optical frequency · $Q$ loaded quality factor · $f_0/Q$ ring linewidth · two neighbours: $2X$</div>
+</div>
+<div class="eq key" data-label="Phase noise turned into intensity noise" data-src="Derived: quasi-static slope of a filter, white frequency noise S_ν = Δν/π (Lorentzian laser line)">
+$$ \begin{aligned} \mathrm{RIN}_{\mathrm{add}} &= \left(\frac{1}{T}\frac{\dd T}{\dd f}\right)^{\!2}\frac{\Delta\nu}{\pi} \\[4pt] &= \frac{4\,\Delta\nu}{\pi\,(f_0/Q)^2} \quad \text{at half height} \end{aligned} $$
+<div class="where">$T(f)$ ring transmission · $\Delta\nu$ laser linewidth · second line: ring biased half-way up its Lorentzian · valid for noise frequencies well inside the ring linewidth</div>
+</div>
+</div>
+<p>Where (C5.12) comes from: the laser frequency wanders slowly across the ring's Lorentzian, and the slope of the Lorentzian turns each frequency excursion into a power change; the spectrum of the frequency wander follows from the laser linewidth.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ T(f) = \frac{1}{1 + x^2}, \qquad x = \frac{2\,(f - f_0)}{f_0/Q} $$</div><div class="dw">Lorentzian of full width $f_0/Q$ from <a data-ch-link="B4"></a>, the same line as (C5.11)</div></div>
+<div class="dl"><div class="dm">$$ \frac{\delta T}{T} = \frac{1}{T}\frac{\dd T}{\dd f}\;\delta f(t) $$</div><div class="dw">quasi-static first-order Taylor step: valid for noise frequencies well inside the ring linewidth, where the ring follows the laser instantly</div></div>
+<div class="dl"><div class="dm">$$ \mathrm{RIN}_{\mathrm{add}} = \left(\frac{1}{T}\frac{\dd T}{\dd f}\right)^{\!2} S_\nu $$</div><div class="dw">square and take spectra: RIN is the spectrum of $\delta T/T$; $S_\nu$ is the one-sided spectrum of $\delta f$, in Hz²/Hz</div></div>
+<div class="dl"><div class="dm">$$ S_\nu = \frac{\Delta\nu}{\pi} $$</div><div class="dw">white frequency noise gives a Lorentzian laser line of full width $\Delta\nu = \pi S_\nu$; with it the first line of (C5.12)</div></div>
+<div class="dl"><div class="dm">$$ \frac{1}{T}\frac{\dd T}{\dd f} = \frac{\dd \ln T}{\dd x}\,\frac{\dd x}{\dd f} = -\frac{2x}{1 + x^2}\cdot\frac{2}{f_0/Q} $$</div><div class="dw">chain rule through $x$</div></div>
+<div class="dl"><div class="dm">$$ x = 1:\quad T = \tfrac12, \qquad \left|\frac{1}{T}\frac{\dd T}{\dd f}\right| = \frac{2}{f_0/Q} $$</div><div class="dw">ring biased half-way up its Lorentzian, where the relative slope is largest</div></div>
+<div class="dl"><div class="dm">$$ \mathrm{RIN}_{\mathrm{add}} = \frac{4}{(f_0/Q)^2}\,\frac{\Delta\nu}{\pi} = \frac{4\,\Delta\nu}{\pi\,(f_0/Q)^2} $$</div><div class="dw">square the slope and multiply by $S_\nu$: equation (C5.12)</div></div>
+<div class="dl"><div class="dm">$$ \mathrm{RIN}_{\mathrm{add}} = \frac{4 \times 20\e{6}}{\pi \times (38.4\e{9})^2} = 1.7\e{-14}\un{Hz^{-1}} = -137.6\un{dB/Hz} $$</div><div class="dw">check with the worked example below: $Q = 6000$, $f_0/Q = 38.4\un{GHz}$, and the 20 MHz CW-WDM linewidth</div></div>
+</div>
+<p>The comb spacing is itself set by a cavity length and a group index. An error in either changes $\Delta f$, and the frequency error of a line grows in proportion to its number $k$. In a passively mode-locked laser the linewidth also grows away from the narrowest line, with the square of the distance.</p>
+
+<div class="eq" data-label="Spacing error accumulates along the comb" data-src="Derived from f_k = f₀ + kΔf · mode-locked-laser linewidth law: Habruseva et al., Opt. Lett. 34, 3307 (2009), Eq. (4)" data-cite="11">
+$$ \delta f_k = k\;\delta(\Delta f), \qquad \frac{\delta(\Delta f)}{\Delta f} = -\frac{\delta L}{L} - \frac{\delta \ng}{\ng}, \qquad\qquad \Delta\nu_k = \Delta\nu_{0} + \Delta\nu_{\mathrm{RF}}\,(k - k_0)^2 $$
+<div class="where">$\delta f_k$ frequency error of line $k$ counted from the comb centre · $\delta L$, $\delta\ng$ errors in cavity length and group index · $\Delta\nu_k$ optical linewidth of line $k$ in a passively mode-locked laser · $\Delta\nu_{\mathrm{RF}}$ linewidth of the beat note at $\Delta f$ (timing jitter) · $k_0$ the narrowest line, of linewidth $\Delta\nu_0$</div>
+</div>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>CW-WDM MSA grid (O-band)</th><th class="num">Channels</th><th class="num">Spacing</th><th class="num">Channel bandwidth</th><th class="num">Maximum total power per fibre, Type 1</th></tr></thead>
+<tbody>
+<tr><td>9 nm span, 1295.56–1304.58 nm</td><td class="num">8</td><td class="num">200 GHz</td><td class="num">100 GHz</td><td class="num">20 dBm</td></tr>
+<tr><td></td><td class="num">16</td><td class="num">100 GHz</td><td class="num">50 GHz</td><td class="num">20 dBm</td></tr>
+<tr><td>18 nm span, 1291.10–1309.14 nm</td><td class="num">8</td><td class="num">400 GHz</td><td class="num">200 GHz</td><td class="num">20 dBm</td></tr>
+<tr><td></td><td class="num">16</td><td class="num">200 GHz</td><td class="num">100 GHz</td><td class="num">20 dBm</td></tr>
+<tr><td></td><td class="num">32</td><td class="num">100 GHz</td><td class="num">50 GHz</td><td class="num">20 dBm</td></tr>
+<tr><td>36 nm span, 1282.26–1318.35 nm</td><td class="num">8</td><td class="num">800 GHz</td><td class="num">400 GHz</td><td class="num">14 dBm</td></tr>
+<tr><td></td><td class="num">16</td><td class="num">400 GHz</td><td class="num">200 GHz</td><td class="num">14 dBm</td></tr>
+<tr><td></td><td class="num">32</td><td class="num">200 GHz</td><td class="num">100 GHz</td><td class="num">14 dBm</td></tr>
+</tbody></table></div>
+<p class="lead">CW-WDM MSA Rev 1.0 (June 2021), Tables 2-5 to 2-7; each grid has one further optional wavelength, and Type 2 and Type 3 power classes are 6 dB lower and higher. Linewidth and RIN are application-specific: the informative example gives ≤ 20 MHz and −135 dB/Hz per wavelength. <span class="asof">as of 2026 still Rev 1.0</span></p>
+
+<div class="demo" id="demo-plan"></div>
+<script>
+Course.demo('#demo-plan', {
+  title: 'Wavelength-count planner: ring radius, spacing, Q and laser linewidth',
+  controls: [
+    { key: 'R', label: 'Ring radius R', min: 3, max: 15, step: 0.1, value: 7.4, unit: 'µm' },
+    { key: 'df', type: 'select', label: 'Channel spacing Δf', options: [['100', '100 GHz'], ['200', '200 GHz'], ['400', '400 GHz'], ['800', '800 GHz']], value: '200' },
+    { key: 'Q', label: 'Loaded Q of each ring', min: 2000, max: 20000, value: 6000, log: true, fmt: function (v) { return (Math.round(v / 100) * 100).toFixed(0); } },
+    { key: 'rate', label: 'Bit rate per wavelength', min: 10, max: 200, step: 2, value: 50, unit: 'Gb/s' },
+    { key: 'lw', label: 'Laser linewidth Δν', min: 0.05, max: 50, value: 1, log: true, fmt: function (v) { return v.toFixed(v < 1 ? 2 : 1); }, unit: 'MHz' }
+  ],
+  render: function (v, ui) {
+    var M = Course.math, lam = 1300.05e-9, f0 = M.c / lam, ng = 4.0, df = +v.df * 1e9;
+    var FSR = M.c / (ng * 2 * Math.PI * v.R * 1e-6), N = Math.floor(FSR / df + 1e-9), dr = f0 / v.Q;
+    var X = 1 / (1 + Math.pow(2 * df / dr, 2)), rin = 4 * v.lw * 1e6 / (Math.PI * dr * dr);
+    var lor = [], rep = [], lines = [], j, i, x0 = -0.6 * df, x1 = FSR + 0.9 * df, ymin = -40;
+    var L = function (f, fc) { return Math.max(10 * Math.log10(1 / (1 + Math.pow(2 * (f - fc) / dr, 2))), ymin); };
+    for (j = 0; j < N; j++) {
+      for (i = 0; i <= 120; i++) { var f = j * df + (-1.5 + 3 * i / 120) * df; if (f >= x0 && f <= x1) lor.push([f / 1e9, L(f, j * df)]); }
+      lor.push([NaN, NaN]); lines.push([j * df / 1e9, ymin], [j * df / 1e9, 0], [NaN, NaN]);
+    }
+    for (i = 0; i <= 120; i++) { var g = FSR + (-1.5 + 3 * i / 120) * df; if (g >= x0 && g <= x1) rep.push([g / 1e9, L(g, FSR)]); }
+    /* above the resonances: the FSR as an arrow from ring 1 to its next order, and one channel spacing */
+    var xdb = 10 * Math.log10(X), Fg = FSR / 1e9, dg = df / 1e9, gd = { color: 'var(--ink-3)', dash: '3 3', width: 1, hover: false };
+    var P = ui.plot({
+      x: { label: 'Frequency above channel 1 (GHz)', min: x0 / 1e9, max: x1 / 1e9, short: 'f (GHz)' }, y: { label: 'Ring response (dB)', min: ymin, max: 17, tickMax: 0 },
+      series: [{ name: 'Comb lines', pts: lines, color: 2, width: 1.4, hover: false }, { name: 'Ring responses', pts: lor, color: 1, width: 2.2, hover: false }, { name: 'Ring 1, next order (one FSR up)', pts: rep, color: 1, dash: true, hover: false },
+        Object.assign({ pts: [[0, 0.5], [0, 11]] }, gd), Object.assign({ pts: [[Fg, 0.5], [Fg, 11]] }, gd)],
+      marks: (N >= 2 ? [{ h: xdb }, { dim: [0, dg], y: 3.5, color: 2 }] : []).concat([{ dim: [0, Fg], y: 10, label: 'FSR = ' + (FSR / 1e12).toFixed(2) + ' THz (' + (lam * lam * FSR / M.c * 1e9).toFixed(1) + ' nm): N = ⌊FSR/Δf⌋ = ' + N }])
+    });
+    if (N >= 2) PL(P, [{ at: [dg, 3.5], dot: false, color: 2, text: 'Δf = ' + v.df + ' GHz = ' + (df / dr).toFixed(1) + ' ring linewidths f₀/Q (' + (dr / 1e9).toFixed(1) + ' GHz)', cand: [[6, 0, 'start'], [0, -10, 'start']] }]);
+    ui.badge(N < 1 ? 'Spacing wider than the ring FSR' : xdb > -15 ? N + ' channels, but they overlap' : xdb > -20 ? N + ' channels, marginal crosstalk' : N + ' channels fit', N < 1 || xdb > -15 ? 'bad' : xdb > -20 ? 'warn' : 'good');
+    ui.readout([
+      ['Leak into one / both neighbours (dashed line)', xdb.toFixed(1).replace('-', '−') + ' / ' + (xdb + 3.01).toFixed(1).replace('-', '−') + ' dB'],
+      ['Capacity per fibre', (N * v.rate >= 1000 ? (N * v.rate / 1000).toFixed(2) + ' Tb/s' : (N * v.rate).toFixed(0) + ' Gb/s')],
+      ['RIN added by laser linewidth', (10 * Math.log10(rin)).toFixed(1).replace('-', '−') + ' dB/Hz']
+    ]);
+    ui.note('Model: 1300 nm, ring group index 4.0 (doped rib ring modulator, the value D5 will use), every ring a Lorentzian of full width f₀/Q centred on its comb line. The dashed curve is ring 1 repeating one FSR higher: channels fit only below it. The horizontal line is the leak into a neighbouring channel. Added RIN is for a ring biased half-way up its resonance, white frequency noise, noise frequencies well inside the ring linewidth. Not modelled: the modulation bandwidth each ring needs for the chosen bit rate (see D5), bend loss at small radius, and thermal tuning range.');
+  }
+});
+</script>
+
+<div class="ex" data-title="Eight wavelengths at 200 GHz">
+<p>O-band, $\ng = 4.0$ (doped rib ring modulator, the value <a data-ch-link="D5"></a> will use; an undoped strip ring has $\ng \approx 4.4$, <a data-ch-link="B6"></a>, which makes every radius below 9 % smaller), $f_0 = 230.6\un{THz}$, loaded $Q = 6000$, laser linewidth 1 MHz.</p>
+$$ \begin{gathered} R \le \frac{c}{2\pi\,\ng\,N\,\Delta f}\ \text{(C5.10)} = \frac{3.00\e{8}}{2\pi \times 4.0 \times 8 \times 200\e{9}} = 7.46\um, \qquad \frac{f_0}{Q} = \frac{230.6\un{THz}}{6000} = 38.4\un{GHz} \\[6pt] X = \frac{1}{1 + \left(\dfrac{2\,\Delta f}{f_0/Q}\right)^{2}}\ \text{(C5.11)} = \frac{1}{1 + (400/38.4)^2} = 9.1\e{-3}\;(-20.4\un{dB}) \\[6pt] \mathrm{RIN}_{\mathrm{add}} = \frac{4\,\Delta\nu}{\pi\,(f_0/Q)^2}\ \text{(C5.12)} = \frac{4 \times 10^{6}}{\pi\,(38.4\e{9})^2} = 8.6\e{-16}\un{Hz^{-1}}\;(-151\un{dB/Hz}) \end{gathered} $$
+<p>16 × 200 GHz needs $R \le 3.7\um$ (C5.10). 16 × 100 GHz keeps $R = 7.4\um$ but the leak $X$ (C5.11) rises to −14.5 dB. A 20 MHz line would add −138 dB/Hz (C5.12): by itself already close to the −135 dB/Hz of the CW-WDM example.</p>
+</div>
+
+<div class="ex" data-title="How accurate must the spacing be?">
+<p>16 lines at 200 GHz, channel bandwidth 100 GHz (±50 GHz); the outer lines sit $k = \pm 8$ spacings from the centre. The laser cavity for 200 GHz at $\ng = 3.7$ is $L = c/(2\ng\Delta f)$ (C5.2) $= 3.00\e{8}/(2 \times 3.7 \times 200\e{9}) = 203\um$. From $\delta f_k = k\;\delta(\Delta f)$ and $\delta(\Delta f)/\Delta f = -\delta L/L$ at fixed $\ng$ (C5.13):</p>
+$$ |\delta(\Delta f)| \le \frac{|\delta f_k|}{|k|} = \frac{50\un{GHz}}{8} = 6.25\un{GHz} = 3.1\,\%\ \text{of } \Delta f \quad\Rightarrow\quad |\delta L| \le \frac{|\delta(\Delta f)|}{\Delta f}\,L = 0.031 \times 203\um = 6.3\um $$
+<p>Ring heaters absorb a common offset; an error that grows along the comb uses up tuning range on the outer rings.</p>
+</div>
+
+
+<div class="industry" data-title="who makes the light, and how">
+<p>Three kinds of source are in products or samples: quantum-dot comb lasers (Innolume, Quintessent), combs driven by one pump laser (Xscape Photonics on silicon, Enlightra on silicon nitride), and gain-switched sources or laser arrays (Pilot Photonics, Ayar Labs). The first table says what each reports; the second, the challenges they name.</p>
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Company</th><th>Source type</th><th>Reported</th></tr></thead>
+<tbody>
+<tr><td style="white-space:nowrap"><span class="co">Innolume</span></td><td>Quantum-dot comb laser; a saturable-absorber section locks the mode phases, output pulse-free</td><td>O-band catalogue parts, 25–100 GHz (table above), −130 to −135 dB/Hz per line</td></tr>
+<tr><td style="white-space:nowrap"><span class="co">Quintessent</span></td><td>Quantum-dot (GaAs) comb laser for silicon photonics</td><td>Quantum-dot lasers heterogeneously integrated in <span class="co">Tower Semiconductor</span>'s PH18DB process (2023); 6-inch GaAs epitaxy from <span class="co">IQE</span> (2025); first product sampling August 2026: eight wavelengths from one laser with one bias control</td></tr>
+<tr><td style="white-space:nowrap"><span class="co">Xscape Photonics</span></td><td>Silicon photonic comb chip driven by a single DFB pump laser</td><td>FalconX (March 2026): pluggable external laser module, up to eight O-band wavelengths at 200 GHz, more than 1 W total in one fibre</td></tr>
+<tr><td style="white-space:nowrap"><span class="co">Enlightra</span></td><td>Silicon nitride ring comb (Kerr) pumped by one laser</td><td>8- and 16-channel comb lasers built to customer specifications, reported on leaving stealth (December 2025); O-band comb with a <span class="co">Lumentum</span> high-power pump demonstrated at the European Conference on Optical Communication (ECOC), September 2026</td></tr>
+<tr><td style="white-space:nowrap"><span class="co">Pilot Photonics</span></td><td>Gain-switched, injection-locked InP (indium phosphide) comb sources (its core technology)</td><td>16-channel 200 GHz O-band laser array chip aligned to the CW-WDM MSA (March 2025)</td></tr>
+<tr><td style="white-space:nowrap"><span class="co">Ayar Labs</span></td><td>Laser array (<a data-ch-link="C4"></a>)</td><td>SuperNova: up to 16 wavelengths on each of 16 fibres, 256 channels, CW-WDM MSA compliant</td></tr>
+</tbody></table></div>
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>What they work on</th><th>Why it is hard</th><th>Who says so</th></tr></thead>
+<tbody>
+<tr><td>Power per line at the modulator</td><td>A remote source loses roughly 8–10 dB on the way in (<a data-ch-link="C4"></a>); a Kerr comb starts with only $\eta P_{\mathrm{pump}}/N$</td><td>Enlightra (high-power pump from Lumentum); Xscape (&gt; 1 W per module)</td></tr>
+<tr><td>Per-line RIN</td><td>Mode partition (Section 6) caps the lane rate and the format</td><td>Innolume quotes RIN per individual line, not the total</td></tr>
+<tr><td>One source, one point of failure</td><td>When a comb dies, every wavelength dies; hyperscalers ask for ten times fewer failures than today's lasers (Xscape)</td><td>Xscape (FalconX built-in redundancy); Quintessent (Series A for reliability and qualification)</td></tr>
+<tr><td>Spacing that stays on the ring grid</td><td>$\delta f_k = k\,\delta(\Delta f)$ grows towards the outer lines (Section 7)</td><td>Pilot Photonics, Ayar Labs (CW-WDM MSA alignment)</td></tr>
+<tr><td>Supply of laser material</td><td>InP lasers are mostly made on 4-inch wafers and are in short supply; GaAs quantum dots use 6-inch wafers</td><td>Quintessent with IQE</td></tr>
+</tbody></table></div>
+<p>Challenges as stated by the companies themselves. <span class="asof">Company facts as of November 2026</span></p>
+</div>
+</section>
+
+<section class="sec check" id="check">
+<h2>Check yourself</h2>
+<details><summary>A quantum-dot laser chip is 1.01 mm long with $\ng = 3.7$. What is its line spacing in GHz and in nm at 1310 nm?</summary><p>Line spacing, linear cavity (C5.2): $\Delta f = c/(2\ng L) = 3.00\e{8}/(2 \times 3.7 \times 1.01\e{-3}) = 40\un{GHz}$. In wavelength (C5.2): $\Delta\lambda = \lambda^2\Delta f/c = (1.31\e{-6})^2 \times 40\e{9}/3.00\e{8} = 0.23\un{nm}$.</p></details>
+<details><summary>A comb has 120 mW in a Gaussian envelope 1.1 THz wide (3 dB) with 50 GHz spacing. Estimate the strongest line.</summary><p>Envelope width (C5.3): $\sigma_f = B_{3\,\mathrm{dB}}/2.355 = 1100/2.355 = 467\un{GHz}$. Centre line, $P_k$ of (C5.3) at $f_k = f_0$: $P_0 = P_{\mathrm{tot}}\,\Delta f/(\sigma_f\sqrt{2\pi}) = 120 \times 50/(467 \times 2.507) = 5.1\un{mW}$. Line count (C5.3), $N_{3\,\mathrm{dB}} \approx B_{3\,\mathrm{dB}}/\Delta f$: about $1100/50 = 22$ lines lie within 3 dB.</p></details>
+<details><summary>A filtered comb line has RIN of −130 dB/Hz. Can it carry PAM4 into a receiver with 19 GHz noise bandwidth at ER = 5 dB?</summary><p>RMS fluctuation (C5.9): $r_I = \sqrt{\mathrm{RIN}_k\,BW_n} = \sqrt{10^{-13} \times 1.9\e{10}} = 4.4\,\%$. Linear extinction ratio $ER = 10^{ER_{\mathrm{dB}}/10} = 3.16$. PAM4 top-eye ceiling (C5.9), $\mathcal{Q}_{\max}^{\mathrm{top}} = \frac{1}{r_I}\frac{ER - 1}{5\,ER + 1} = (2.16)/(0.0436 \times 16.8) = 2.95$. Only the top of the three eyes is capped, and with Gray coding each eye's error probability counts one quarter in the PAM4 BER, so the floor is $\mathrm{BER} \approx \tfrac14\cdot\tfrac12\mathrm{erfc}(\mathcal{Q}_{\max}^{\mathrm{top}}/\sqrt2) = \tfrac14 \times 1.6\e{-3} = 4\e{-4}$, above the KP4 limit of $2.4\e{-4}$. No. NRZ ceiling (C5.9), $\mathcal{Q}_{\max} = \frac{1}{r_I}\frac{ER - 1}{ER + 1} = 2.16/(0.0436 \times 4.16) = 11.9$: no floor that matters.</p></details>
+<details><summary>You want 32 wavelengths at 100 GHz on one bus. What ring radius, and what is the neighbour leak at Q = 10 000?</summary><p>From $N \le \Delta f_{\mathrm{FSR,ring}}/\Delta f$ (C5.10): $\mathrm{FSR} \ge N\,\Delta f = 3.2\un{THz}$, so $R \le c/(2\pi\,\ng\,N\,\Delta f)$ (C5.10) $= c/(2\pi \times 4.0 \times 3.2\e{12}) = 3.7\um$. Ring linewidth $f_0/Q = 230.6\un{THz}/10^4 = 23\un{GHz}$; leak (C5.11), $X = 1/(1 + (2\Delta f/(f_0/Q))^2) = 1/(1 + (200/23)^2) = 1.3\,\%$, −18.8 dB. The higher Q helps crosstalk but leaves only 23 GHz of optical bandwidth for the data (<a data-ch-link="D5"></a>).</p></details>
+<details><summary>Why does the total output of a comb laser look quiet when each line is noisy?</summary><p>All lines share one carrier population: a photon gained by one line is a photon another did not get, so the fluctuations are anticorrelated and cancel in the sum. A ring or demultiplexer selects one line and removes the cancellation.</p></details>
+<details><summary>A Kerr comb is pumped with 200 mW on chip and converts 30 %. How much pump per line is needed for 1 mW in each of 32 lines, and does this comb reach it?</summary><p>Needed comb power $N \times 1\un{mW} = 32\un{mW}$; available, from (C5.6), $\eta\,P_{\mathrm{pump}} = 0.30 \times 200 = 60\un{mW}$, or $\avg{P_k} = \eta\,P_{\mathrm{pump}}/N =$ 1.9 mW per line if spread evenly: yes. At 1 % the same $\avg{P_k} = \eta\,P_{\mathrm{pump}}/N$ would give 0.06 mW per line and need an amplifier.</p></details>
+<details><summary>Why can the comb not be made by the ring modulators' own resonances?</summary><p>A modulator ring ($R \approx 5\um$) has an FSR of a few THz, set to be <i>wider</i> than the whole grid so that it meets one line only. The comb needs a cavity whose FSR <i>is</i> the channel spacing: hundreds of micrometres to millimetres long.</p></details>
+</section>
+
+<section class="sec appendix" id="appendix"><h2>Appendix</h2>
+
+<h3>The same comb in time</h3>
+<p>This part belongs to Section 3: the comb lines seen as a field in time, and why lines locked in phase make pulses that a silicon waveguide may not tolerate.</p>
+<div class="eq" data-label="Mode-locked pulse train" data-src="Coldren, Corzine &amp; Mašanović §5.4.2, Eqs. (5.89), (5.91a), (5.91b) and the peak-power relation that follows" data-cite="1" data-num="A1" id="eq-A1">
+$$ E(t) = E_0\,e^{j\omega_0 t}\sum_{m=-N/2}^{N/2} e^{jm\,\Delta\omega\,t}, \qquad T = \frac{1}{\Delta f} = \frac{2\,\ng\,L}{c}, \qquad t_p \approx \frac{1}{N\,\Delta f}, \qquad P_{\mathrm{peak}} = N\,\avg{P} $$
+<div class="where">$E_0$ field of one line · $\omega_0$ centre angular frequency · $N$ equal-amplitude lines locked in phase · $\Delta\omega = 2\pi\Delta f$ · $T$ pulse period · $t_p$ pulse width (one over the comb span) · $\avg{P}$ average power · phase locking moves energy in time, not in frequency</div>
+</div>
+
+<p>With the lines in phase the fields add fully once per period $T$. The pulse width is one over the full comb span $N\,\Delta f$. The average power is unchanged, so packing it into a pulse $N$ times shorter than the period raises the peak by the factor $N$.</p>
+
+<div class="trap"><p><b>A comb is not necessarily a pulse train.</b> Lines in phase give a peak power $N$ times the average, enough to trigger two-photon absorption in a silicon waveguide (<a data-ch-link="B1"></a>). Some quantum-dot comb lasers for WDM (Innolume's, for example) are designed for nearly constant output power with fixed, non-aligned phases: same spectrum, no peaks.</p></div>
+
+<h3>Quantum-dot states in formulas</h3>
+<p>This part belongs to Section 4: the formulas behind the left panels of Fig C5.4, and behind the spread of dot levels called inhomogeneous broadening.</p>
+<div class="eq" data-label="Density of states in three, two and zero dimensions" data-src="Coldren, Corzine &amp; Mašanović Table 4.3" data-cite="1" data-num="A2" id="eq-A2">
+$$ \rho_{3\mathrm{D}}(E) = \frac{\sqrt{E}}{2\pi^2}\left(\frac{2m}{\hbar^2}\right)^{\!3/2}\!, \qquad \rho_{2\mathrm{D}}(E) = \frac{m}{\pi\hbar^2 d_z}, \qquad \rho_{0\mathrm{D}}(E) = 2\,\delta(E - E_0) $$
+<div class="where">$E$ energy above the band (or sub-band) edge · $m$ effective mass · $\hbar$ reduced Planck constant · $d_z$ well thickness · $E_0$ dot level · spin included · 3-D and 2-D per unit volume; 0-D per dot and per level, to be multiplied by the dot density</div>
+</div>
+<p>The level $E_0$ of a dot is fixed by its size in all three directions. A smaller dot has its levels further above the band edge, so a spread in size becomes a spread in level energy.</p>
+
+<div class="eq" data-label="Dot levels and their spread" data-src="Coldren, Corzine &amp; Mašanović Eq. (4.40) and §4.3.2 (inhomogeneous broadening)" data-cite="1" data-num="A3" id="eq-A3">
+$$ E = E_{c0} + \frac{\hbar^2\pi^2}{2m^*}\left[\frac{n_x^2}{d_x^2} + \frac{n_y^2}{d_y^2} + \frac{n_z^2}{d_z^2}\right] $$
+<div class="where">$E_{c0}$ band edge · $m^*$ effective mass · $d_{x,y,z}$ dot size · $n_{x,y,z}$ quantum numbers · dot sizes vary, so the levels spread into a Gaussian: inhomogeneous broadening</div>
+</div>
+</section>
+
+<section class="sec sources" id="sources">
+<h2>Sources</h2>
+<ol class="srclist"><li id="src-1"><a data-book="coldren">Coldren, Corzine &amp; Mašanović, <i>Diode Lasers and Photonic Integrated Circuits</i>, 2nd ed. (2012)</a>: Eq. (2.32) mode spacing; Table 4.3 density of states; Eq. (4.40) and §4.3.2 quantum-dot levels and inhomogeneous broadening; §5.4.2 mode locking, Eqs. (5.87)–(5.91b); Eq. (5.74) linewidth-enhancement factor; Eqs. (5.159)–(5.160) linewidth; Eq. (5.204) critical feedback level, larger for smaller $\alpha_H$; §5.5 “RIN in multimode lasers”. Equation numbers were read in this edition.</li><li id="src-2"><a data-book="agrawal">Agrawal, <i>Fiber-Optic Communication Systems</i>, 5th ed. (2021)</a>: §3.3.3 and §5.4.2 mode-partition noise, Eqs. (5.4.1)–(5.4.3).</li><li id="src-3">CW-WDM MSA, <i>Technical Specifications</i> Rev 1.0 (4 June 2021), cw-wdm.org: Tables 2-1 to 2-7 (grids, channel bandwidths, power classes), §3.6 (linewidth definition), informative Table 7-1 (20 MHz, −135 dB/Hz).</li><li id="src-4">Innolume GmbH, comb-laser product page (innolume.com, read November 2026): part numbers, spacing, channel count, power and per-mode RIN.</li><li id="src-5">A. Rizzo et al., “Massively scalable Kerr comb-driven silicon photonic link,” <i>Nature Photonics</i> 17, 781–790 (2023): 32 channels, 512 Gb/s from one Kerr comb.</li><li id="src-6">Ó. B. Helgason et al., “Surpassing the nonlinear conversion efficiency of soliton microcombs,” <i>Nature Photonics</i> 17, 992–999 (2023); X. Xue et al., “Microresonator Kerr frequency combs with high conversion efficiency,” <i>Laser &amp; Photonics Reviews</i> 11, 1600276 (2017).</li><li id="src-7">X. Ji et al., “Ultra-low-loss on-chip resonators with sub-milliwatt parametric oscillation threshold,” <i>Optica</i> 4, 619–624 (2017); T. J. Kippenberg, A. L. Gaeta, M. Lipson, M. L. Gorodetsky, “Dissipative Kerr solitons in optical microresonators,” <i>Science</i> 361, eaan8083 (2018); C. Wang, M. Zhang, R. Zhu, H. Hu, M. Lončar, “Monolithic photonic circuits for Kerr frequency comb generation, filtering and modulation,” <i>Nature Communications</i> 10, 978 (2019), Supplementary Eq. (S1).</li><li id="src-8">S. Pan et al., “Highly reliable, ultra-wideband, isolator-free quantum-dot mode-locked frequency combs for optical interconnects beyond 3.2Tb/s,” arXiv:2506.02402 (2025): RIN of filtered tones about 5 dB above the whole spectrum, against at least 20 dB in earlier comb lasers; 100 GHz from a 405 µm cavity at index 3.7.</li><li id="src-9">J. C. Norman, D. Jung, Y. Wan, J. E. Bowers, “Perspective: The future of quantum dot photonic integrated circuits,” <i>APL Photonics</i> 3, 030901 (2018); D. Jung et al., “Impact of threading dislocation density on the lifetime of InAs quantum dot lasers on Si,” <i>Applied Physics Letters</i> 112, 153507 (2018).</li><li id="src-10">S. Liu et al., “High-channel-count 20 GHz passively mode-locked quantum dot laser directly grown on Si with 4.1 Tbit/s transmission capacity,” <i>Optica</i> 6, 128 (2019); J. Duan et al., “1.3-μm reflection insensitive InAs/GaAs quantum dot lasers directly grown on silicon,” <i>IEEE Photonics Technology Letters</i> 31, 345–348 (2019).</li><li id="src-11">T. Habruseva et al., “Optical linewidth of a passively mode-locked semiconductor laser,” <i>Optics Letters</i> 34, 3307–3309 (2009), Eq. (4) (angular linewidths, coefficient 1); 4.3 mm cavity, 9.4 GHz, index 3.7; Y. Arakawa, H. Sakaki, “Multidimensional quantum well laser and temperature dependence of its threshold current,” <i>Applied Physics Letters</i> 40, 939–941 (1982).</li><li id="src-12">Company announcements: Xscape Photonics (FalconX, 11 March 2026); Enlightra (17–18 December 2025; 19 September 2026, collaboration with Lumentum); Pilot Photonics (31 March 2025); Tower Semiconductor with Quintessent (2 March 2023); Quintessent (23 January 2025 with IQE; 24 August 2026); Xscape FalconX product page (read November 2026); Innolume comb-laser product page (read November 2026); Ayar Labs SuperNova product page (read November 2026).</li>
+<li id="src-13">L. Chrostowski and M. Hochberg, <i>Silicon Photonics Design</i>, Cambridge University Press, 2015. Fibre array attachment and grating coupler testing.</li></ol>
+</section>
+
+</main>
+</body>
+</html>

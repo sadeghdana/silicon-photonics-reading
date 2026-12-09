@@ -1,0 +1,17 @@
+window.GLOSSARY.push(
+  { t: 'Directional coupler', full: 'Directional coupler (DC)', d: 'Two waveguides run side by side a few hundred nm apart; power moves across as κ² = sin²(πL/2L_x). Compact and any ratio, but sensitive to gap and wavelength.', c: 'B2' },
+  { t: 'Supermode', full: 'Even and odd supermodes of a coupled pair', d: 'The eigenmodes of two coupled waveguides: even (same sign in both cores, higher index n₁) and odd (sign change in the gap, lower index n₂). Their beat moves power between the guides.', c: 'B2' },
+  { t: 'Cross-over length', full: 'Cross-over (coupling) length L_x', d: 'Length for complete transfer between identical guides: L_x = λ/(2Δn), Δn = n₁ − n₂. 15.1 µm (rib) and 35.7 µm (strip) at a 200 nm gap, 1550 nm.', c: 'B2' },
+  { t: 'Coupled-mode theory', full: 'Coupled-mode theory (CMT)', d: 'Describes two guides as modes exchanging amplitude through a coupling coefficient per length; gives sin² power exchange and the reduced transfer of mismatched guides, 1/(1 + (δ/C)²).', c: 'B2' },
+  { t: 'z_bend', full: 'Bend contribution to coupling', d: 'Extra effective coupler length added by the S-bends that bring the guides together; 2.3–2.8 µm measured for rib couplers with a 200 nm gap.', c: 'B2' },
+  { t: 'MMI', full: 'Multimode interference coupler', d: 'A wide waveguide section in which the many lateral modes re-phase at fixed lengths and form images of the input. Fixed ratios (1 × 2, 2 × 2), broadband and tolerant of width errors.', c: 'B2' },
+  { t: 'Self-imaging', full: 'Self-imaging in a multimode waveguide', d: 'Because β_m is nearly quadratic in mode number, all modes come back into phase periodically and reproduce the input field, singly, mirrored or as N copies.', c: 'B2' },
+  { t: 'L_π (MMI)', full: 'Beat length of the two lowest MMI modes', d: 'L_π = π/(β₀ − β₁) = 4n_rW_e²/(3λ). Image lengths: 3L_π/8 (1 × 2, centred input), L_π/2 (paired 2 × 2), 3L_π/2 (general 2 × 2).', c: 'B2' },
+  { t: 'Y-branch', full: 'Y-junction splitter/combiner', d: 'Symmetric 50 : 50 splitter. As a combiner it passes only the in-phase part of its two inputs; the odd part radiates, so one input alone loses half its power.', c: 'B2' },
+  { t: 'Adiabatic coupler', full: 'Adiabatic 3-dB coupler', d: 'Slowly tapered pair of waveguides in which the input follows a single supermode, giving a split nearly independent of wavelength and dimensions at the cost of length.', c: 'B2' },
+  { t: 'MZI', full: 'Mach–Zehnder interferometer', d: 'Splitter, two arms, combiner. Output ∝ ½(1 + cos Δφ) with Δφ = 2πn_effΔL/λ + φ_h; FSR = λ²/(n_gΔL). Balanced: switch or modulator. Unbalanced: filter.', c: 'B2' },
+  { t: 'Bar / cross port', full: 'Bar and cross outputs of a 2 × 2 device', d: 'Bar: the output in line with the input guide. Cross: the other guide. A 3-dB-coupler MZI sends light to cross at Δφ = 0 and to bar at Δφ = π.', c: 'B2' },
+  { t: 'ER ceiling', full: 'Extinction-ratio ceiling of an interferometer', d: 'ER = ((1 + √γ)/(1 − √γ))², γ = arm power ratio at the output. 49 : 51 split → 40 dB; 1 dB arm-loss difference → 25 dB. No phase setting recovers it.', c: 'B2' },
+  { t: 'Tap coupler', full: 'Monitor tap', d: 'Weak directional coupler (a few per cent) feeding a monitor photodiode for power monitoring or bias control.', c: 'B2' },
+  { t: 'Waveguide crossing', full: 'Waveguide crossing', d: 'Intersection of two waveguides in one layer, usually with the mode broadened at the crossing point to keep loss and crosstalk low.', c: 'B2' }
+);

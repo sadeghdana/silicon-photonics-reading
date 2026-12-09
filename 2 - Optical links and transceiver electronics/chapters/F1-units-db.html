@@ -1,0 +1,670 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>F1 · Units, decibels and orders of magnitude</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/chapters.js"></script>
+<script src="../assets/plot.js"></script>
+<script src="../assets/course.js"></script>
+</head>
+<body data-chapter="F1">
+<main>
+
+<div class="bg">
+  <dl>
+    <dt>Logarithm</dt><dd>$\log_{10}(1000) = 3$. Logs turn multiplication into addition: $\log(ab) = \log a + \log b$.</dd>
+    <dt>Power</dt><dd>Energy per second, in watts (W). Optical power is the energy carried by the light per second.</dd>
+    <dt>Frequency and wavelength</dt><dd>A wave repeats $f$ times per second (Hz) and once every $\lambda$ metres in space.</dd>
+  </dl>
+</div>
+
+<div class="bigpic">
+<figure class="fig" style="border:0;padding:0;margin:0">
+<svg class="sch" viewBox="0 0 720 300" role="img" aria-label="Optical power falling step by step along a link, from a +13 dBm laser to −4 dBm at the photodiode, with the receiver sensitivity at −8 dBm and 4 dB of margin. Left axis in dBm, right axis in milliwatts.">
+  <!-- grid -->
+  
+    <line class="dim" x1="70" y1="50" x2="660" y2="50"/><line class="dim" x1="70" y1="90" x2="660" y2="90"/><line class="dim" x1="70" y1="130" x2="660" y2="130"/>
+    <line class="dim" x1="70" y1="170" x2="660" y2="170"/><line class="dim" x1="70" y1="210" x2="660" y2="210"/><line class="dim" x1="70" y1="250" x2="660" y2="250"/>
+  
+  <line x1="70" y1="44" x2="70" y2="256"/><line x1="660" y1="44" x2="660" y2="256"/>
+  <text x="62" y="54" class="s end">+15</text><text x="62" y="94" class="s end">+10</text><text x="62" y="134" class="s end">+5</text>
+  <text x="62" y="174" class="s end">0</text><text x="62" y="214" class="s end">−5</text><text x="62" y="254" class="s end">−10</text>
+  <text x="62" y="32" class="end">dBm</text>
+  <text x="668" y="70" class="s">20 mW</text><text x="668" y="94" class="s">10 mW</text><text x="668" y="174" class="s">1 mW</text><text x="668" y="254" class="s">0.1 mW</text>
+  <text x="668" y="32">mW</text>
+  <!-- guides from each drop to its label -->
+  
+    <line class="dim dash" x1="170" y1="82" x2="170" y2="258"/><line class="dim dash" x1="250" y1="138" x2="250" y2="258"/><line class="dim dash" x1="330" y1="154" x2="330" y2="258"/>
+    <line class="dim dash" x1="410" y1="178" x2="410" y2="258"/><line class="dim dash" x1="490" y1="202" x2="490" y2="258"/>
+  
+  <!-- staircase -->
+  <path class="opt thick" d="M90 66 H170 V82 H250 V138 H330 V154 H410 V178 H490 V202 H600"/>
+  <rect class="f-surface nostroke" x="114" y="46" width="32" height="14"/><rect class="f-surface nostroke" x="194" y="62" width="32" height="14"/><rect class="f-surface nostroke" x="276" y="118" width="28" height="14"/><rect class="f-surface nostroke" x="356" y="134" width="28" height="14"/><rect class="f-surface nostroke" x="436" y="158" width="28" height="14"/><rect class="f-surface nostroke" x="498" y="182" width="150" height="14"/>
+  <text x="130" y="58" class="mid opt">+13</text><text x="210" y="74" class="mid opt">+11</text><text x="290" y="130" class="mid opt">+4</text>
+  <text x="370" y="146" class="mid opt">+2</text><text x="450" y="170" class="mid opt">−1</text><text x="500" y="194" class="opt">−4 dBm at the photodiode</text>
+  <text x="96" y="82" class="s">laser</text>
+  <!-- loss labels -->
+  <text x="170" y="272" class="mid s">chip coupling</text><text x="170" y="288" class="mid">−2 dB</text>
+  <text x="250" y="272" class="mid s">modulator</text><text x="250" y="288" class="mid">−7 dB</text>
+  <text x="330" y="272" class="mid s">to fibre</text><text x="330" y="288" class="mid">−2 dB</text>
+  <text x="410" y="272" class="mid s">fibre link</text><text x="410" y="288" class="mid">−3 dB</text>
+  <text x="490" y="272" class="mid s">demux, PD</text><text x="490" y="288" class="mid">−3 dB</text>
+  <!-- sensitivity + margin -->
+  <line class="ctrl dash" x1="90" y1="234" x2="640" y2="234"/>
+  <rect class="f-surface nostroke" x="495" y="238" width="158" height="13"/>
+  <text x="498" y="248" class="s ctrl">receiver sensitivity −8 dBm</text>
+  <line class="ctrl" x1="586" y1="206" x2="586" y2="230" marker-start="url(#arr-ctrl)" marker-end="url(#arr-ctrl)"/>
+  <text x="578" y="223" class="s ctrl end">margin 4 dB</text>
+</svg>
+<div class="key-row"><span><i class="sw line" style="border-top-color:var(--c-opt)"></i>optical power along the link</span><span><i class="sw line" style="border-top-color:var(--c-ctrl);border-top-style:dashed"></i>receiver sensitivity and margin</span></div>
+<figcaption><b>Plotted:</b> optical power along a link, dBm on the left axis and mW on the right, from a +13 dBm laser through each loss (labelled in dB) to −4 dBm at the photodiode, against the receiver sensitivity (−8 dBm), with the 4 dB margin between them. A link is a chain of multiplications, and in dB a chain is a sum: $13 - 2 - 7 - 2 - 3 - 3 = -4$ dBm. PD: photodiode. Illustrative numbers; real budgets are in <a data-ch-link="G1"></a>.</figcaption>
+</figure>
+<ul class="take">
+  <li><b>dB adds, ratios multiply</b>3 dB is a factor 2, 10 dB a factor 10. dBm is power relative to 1 mW.</li>
+  <li><b>Optical dB ≠ electrical dB</b>A photodiode turns optical power into current. 1 dB of light is 2 dB of electrical power.</li>
+  <li><b>Three conversions to memorise</b>0.8 nm ≈ 100 GHz at 1550 nm · 1 pJ/bit = 1 mW per Gb/s · dB/cm ÷ 4.343 = cm⁻¹.</li>
+</ul>
+</div>
+
+<section class="sec" id="decibels">
+<h2>Decibels and dBm</h2>
+<p class="lead">A decibel is ten times the base-10 logarithm of a power ratio. For amplitudes (voltage, current, field) the factor is twenty, because power goes as amplitude squared.</p>
+
+<p>Each block in a link multiplies the power by its own ratio, and those ratios span many orders of magnitude. Taking the logarithm turns them into small numbers that add. The factor twenty is the same definition applied to an amplitude: $P \propto V^2$, so $10\log_{10}(V_2/V_1)^2 = 20\log_{10}(V_2/V_1)$.</p>
+
+<div class="eq key" data-label="Decibel: power ratio and amplitude ratio" data-src="Standard definition; the 10 log / 20 log convention is in Säckinger (2018) §3.1 and §4.3" data-cite="2">
+$$ G_{\mathrm{dB}} = 10\log_{10}\frac{P_2}{P_1} = 20\log_{10}\frac{V_2}{V_1} \qquad\Longleftrightarrow\qquad \frac{P_2}{P_1} = 10^{\,G_{\mathrm{dB}}/10} $$
+<div class="where">$P$ power (W) · $V$ amplitude: voltage, current or field, measured across the same impedance · $G_{\mathrm{dB}}$ negative means loss</div>
+</div>
+<p>A ratio needs a reference. Fixing $P_1$ at 1 mW turns the same formula into an absolute power scale, the dBm.</p>
+
+<div class="eq" data-label="dBm: absolute power on a log scale" data-src="Agrawal (2021) Eq. (1.4.1)" data-cite="1">
+$$ P_{\mathrm{dBm}} = 10\log_{10}\!\left(\frac{P}{1\un{mW}}\right) \qquad\Longleftrightarrow\qquad P = 1\un{mW}\times 10^{\,P_{\mathrm{dBm}}/10} $$
+<div class="where">dBm is a power (0 dBm = 1 mW). dB is a ratio. dBm ± dB = dBm; dBm − dBm = dB.</div>
+</div>
+<p>For orientation: −10 dBm is 100 µW, a typical received power.</p>
+<p>The output of a chain is the input power multiplied by the power ratio of every block. Taking $10\log_{10}$ of that product gives a sum: the input in dBm plus each gain in dB.</p>
+
+<div class="eq" data-label="A chain of blocks" data-src="Derived: log of a product">
+$$ P_{\mathrm{out}}\,[\mathrm{dBm}] = P_{\mathrm{in}}\,[\mathrm{dBm}] + \sum_i G_i\,[\mathrm{dB}] $$
+<div class="where">$G_i$ gain of block $i$ in dB (a loss is negative)</div>
+</div>
+
+<p>The table lists the few values worth memorising. Any other number of dB can be built from them by adding, as the worked example below does with $13 = 10 + 3$ and $-9 = -10 + 1$. The amplitude ratio is the square root of the power ratio, so 6 dB doubles an amplitude but quadruples a power.</p>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th class="num">dB</th><th class="num">power ratio</th><th class="num">amplitude ratio</th><th>say it as</th></tr></thead>
+<tbody>
+<tr><td class="num">0.1</td><td class="num">1.023</td><td class="num">1.012</td><td>±2.3 %</td></tr>
+<tr><td class="num">1</td><td class="num">1.26</td><td class="num">1.12</td><td>+26 % or −21 %</td></tr>
+<tr><td class="num">3</td><td class="num">2.00</td><td class="num">1.41</td><td>double / half</td></tr>
+<tr><td class="num">6</td><td class="num">3.98</td><td class="num">2.00</td><td>4× power, 2× amplitude</td></tr>
+<tr><td class="num">10</td><td class="num">10</td><td class="num">3.16</td><td>one order of magnitude</td></tr>
+<tr><td class="num">20</td><td class="num">100</td><td class="num">10</td><td>1 % remains</td></tr>
+<tr><td class="num">30</td><td class="num">1000</td><td class="num">31.6</td><td>0.1 % remains</td></tr>
+</tbody></table></div>
+
+<div class="ex" data-title="mental dB arithmetic">
+<p>A +13 dBm laser goes through 9 dB of loss. Output, $P_{\mathrm{out}}\,[\mathrm{dBm}] = P_{\mathrm{in}}\,[\mathrm{dBm}] + \sum_i G_i\,[\mathrm{dB}]$ (F1.3): $13 - 9 = +4$ dBm.</p>
+<p>In milliwatts without a calculator, $P = 1\un{mW}\times 10^{\,P_{\mathrm{dBm}}/10}$ (F1.2) and $P_2/P_1 = 10^{\,G_{\mathrm{dB}}/10}$ (F1.1), built from the table: $+13 = 10 + 3 \Rightarrow 10 \times 2 = 20$ mW. $-9 = -10 + 1 \Rightarrow \div 10 \times 1.26$. So $20 \times 0.126 = 2.5$ mW $= +4$ dBm. ✓</p>
+</div>
+
+<div class="demo" id="demo-chain"></div>
+<script>
+/* plotLabels(ctx, series, list, avoid): write numbers onto a plot (call it from draw(ctx)). Each label goes next to
+   its point, at the first spot where it crosses no curve, no other label and stays inside the plot box.
+   list item: { at: [x, y] or [[x, y], ...] (tried in turn), text ('\n' = new line), color: 1..8 | css,
+                dot: true (draw the point), dirs: 'ne nw se sw e w n s' (order tried) }
+   avoid: [{ v: x }, { h: y }, { seg: [x1, y1, x2, y2] }] lines the labels must not cross besides the curves. */
+window.plotLabels = window.plotLabels || function (ctx, series, list, avoid) {
+  var B = ctx.box, segs = [], used = [];
+  function px(p) { return [ctx.sx(p[0]), ctx.sy(p[1])]; }
+  (series || []).forEach(function (s) {
+    if (!s || !s.pts || s.line === false) return; var q = null;
+    s.pts.forEach(function (p) { var P = p ? px(p) : null; if (!P || !isFinite(P[0]) || !isFinite(P[1])) { q = null; return; } if (q) segs.push([q[0], q[1], P[0], P[1]]); q = P; });
+  });
+  (avoid || []).forEach(function (a) {
+    if (a.v != null) segs.push([ctx.sx(a.v), B.y, ctx.sx(a.v), B.y + B.h]);
+    if (a.h != null) segs.push([B.x, ctx.sy(a.h), B.x + B.w, ctx.sy(a.h)]);
+    if (a.seg) { var p1 = px([a.seg[0], a.seg[1]]), p2 = px([a.seg[2], a.seg[3]]); segs.push([p1[0], p1[1], p2[0], p2[1]]); }
+  });
+  function cross(r, s) {                    // does segment s touch rectangle r (Liang-Barsky)
+    var x0 = s[0], y0 = s[1], dx = s[2] - x0, dy = s[3] - y0, t0 = 0, t1 = 1, P = [-dx, dx, -dy, dy], Q = [x0 - r.l, r.r - x0, y0 - r.t, r.b - y0];
+    for (var i = 0; i < 4; i++) {
+      if (P[i] === 0) { if (Q[i] < 0) return false; continue; }
+      var t = Q[i] / P[i];
+      if (P[i] < 0) { if (t > t1) return false; if (t > t0) t0 = t; } else { if (t < t0) return false; if (t < t1) t1 = t; }
+    }
+    return true;
+  }
+  function cost(r) {
+    var n = 0;
+    if (r.l < B.x + 2 || r.r > B.x + B.w - 2 || r.t < B.y + 1 || r.b > B.y + B.h - 1) n += 1000;
+    segs.forEach(function (s) { if (cross(r, s)) n++; });
+    used.forEach(function (u) { if (r.l < u.r && r.r > u.l && r.t < u.b && r.b > u.t) n += 100; });
+    return n;
+  }
+  (list || []).forEach(function (L) { if (L && L.dot && typeof L.at[0] === 'number') { var A = px(L.at); used.push({ l: A[0] - 6, r: A[0] + 6, t: A[1] - 6, b: A[1] + 6 }); } });
+  function col(c) { return c == null ? null : typeof c === 'string' ? c : 'var(--s' + c + ')'; }
+  (list || []).forEach(function (L) {
+    if (!L) return;
+    var ats = typeof L.at[0] === 'number' ? [L.at] : L.at, lines = String(L.text).split('\n'), lh = 16;
+    var t = ctx.S('text', { class: 'mark-text' }, ctx.svg), w = 0; t.style.fontWeight = 600;   // bold before measuring, so the width is right
+    var spans = lines.map(function (s) { var e = ctx.S('tspan', {}, t); e.textContent = s; return e; });
+    spans.forEach(function (e, i) { var x = 0; try { x = e.getComputedTextLength(); } catch (er) { } w = Math.max(w, x || 6.6 * lines[i].length); });
+    var h = lh * lines.length - 2, best = null, dirs = (L.dirs || 'ne nw se sw e w n s').split(' '), gaps = L.gaps || [6, 12, 20, 32, 48, 70, 95, 125];
+    for (var gi = 0; gi < gaps.length && !(best && best.n === 0); gi++) for (var ai = 0; ai < ats.length && !(best && best.n === 0); ai++) {
+      var A = px(ats[ai]); if (!isFinite(A[0]) || !isFinite(A[1])) continue;
+      for (var di = 0; di < dirs.length; di++) {
+        var d = dirs[di], g = gaps[gi], x, y;
+        x = /e/.test(d) ? A[0] + g : /w/.test(d) ? A[0] - g - w : A[0] - w / 2;
+        y = /^n/.test(d) ? A[1] - g - h : /^s/.test(d) ? A[1] + g : A[1] - h / 2;
+        var r = { l: x - 2, r: x + w + 2, t: y - 1, b: y + h + 1 }, n = cost(r);
+        if (!best || n < best.n) best = { n: n, x: x, y: y, r: r, A: A, g: g };
+        if (n === 0) break;
+      }
+    }
+    if (best && best.n > 0) {    // nothing free near the point: the nearest free spot in the whole box
+      var A0 = best.A, bd = Infinity;
+      for (var yy = B.y + 2; yy + h < B.y + B.h - 2; yy += 5) for (var xx = B.x + 3; xx + w < B.x + B.w - 3; xx += 6) {
+        var rr = { l: xx - 2, r: xx + w + 2, t: yy - 1, b: yy + h + 1 }, ex = Math.max(rr.l - A0[0], 0, A0[0] - rr.r), ey = Math.max(rr.t - A0[1], 0, A0[1] - rr.b), dd = ex * ex + ey * ey;
+        if (dd < bd && cost(rr) === 0) { bd = dd; best = { n: 0, x: xx, y: yy, r: rr, A: A0, g: 99 }; }
+      }
+    }
+    if (!best) { t.remove(); return; }
+    spans.forEach(function (e, i) { e.setAttribute('x', best.x); e.setAttribute('y', best.y + 10 + i * lh); });
+    if (L.color != null) t.style.fill = col(L.color);
+    used.push(best.r);
+    if (best.g >= 32 && L.leader !== false) {     // far from its point: a thin leader line to it
+      var r = best.r, cx = Math.max(r.l, Math.min(r.r, best.A[0])), cy = Math.max(r.t, Math.min(r.b, best.A[1]));
+      ctx.S('line', { x1: best.A[0], y1: best.A[1], x2: cx, y2: cy, stroke: col(L.color) || 'var(--ink-3)', 'stroke-width': 0.9, opacity: 0.7 }, ctx.svg);
+    }
+    if (L.dot) { ctx.S('circle', { cx: best.A[0], cy: best.A[1], r: 4.5, fill: col(L.color) || 'var(--ink)', stroke: 'var(--surface)', 'stroke-width': 2 }, ctx.svg); }
+  });
+};
+
+Course.demo('#demo-chain', {
+  title: 'dB chain — stack gains and losses',
+  controls: [
+    { key: 'p', label: 'Input power', min: -10, max: 20, step: 0.5, value: 13, unit: 'dBm' },
+    { key: 'a', label: 'Stage 1 (coupling)', min: -15, max: 0, step: 0.5, value: -2, unit: 'dB' },
+    { key: 'b', label: 'Stage 2 (modulator)', min: -15, max: 0, step: 0.5, value: -7, unit: 'dB' },
+    { key: 'c', label: 'Stage 3 (fibre path, demux)', min: -15, max: 0, step: 0.5, value: -8, unit: 'dB' },
+    { key: 'd', label: 'Stage 4 (amplifier)', min: -15, max: 20, step: 0.5, value: 0, unit: 'dB' }
+  ],
+  render: function (v, ui) {
+    var M = Course.math, floor = -30, lv = v.p, groups = [];
+    var sg = function (x) { return (x >= 0 ? '+' : '−') + Math.abs(x).toFixed(1); };
+    groups.push({ label: 'Input\n(CW laser)', value: sg(v.p) + ' dBm', segs: [{ from: floor, to: v.p, color: 1, name: 'level', tip: sg(v.p) + ' dBm' }], end: v.p });
+    [['Stage 1', v.a], ['Stage 2', v.b], ['Stage 3', v.c], ['Stage 4', v.d]].forEach(function (s) {
+      var nx = lv + s[1];
+      groups.push({ label: s[0], value: sg(s[1]) + ' dB', segs: [{ from: lv, to: nx, color: s[1] < 0 ? 8 : 3, name: s[1] < 0 ? 'loss' : 'gain', tip: sg(s[1]) + ' dB' }], end: nx });
+      lv = nx;
+    });
+    var tot = v.a + v.b + v.c + v.d;
+    groups.push({ label: 'Output\nsum ' + sg(tot) + ' dB\n= × ' + Course.fmt(Math.pow(10, tot / 10), 3), value: sg(lv) + ' dBm', segs: [{ from: floor, to: lv, color: 1, name: 'level', tip: sg(lv) + ' dBm' }] });
+    /* the axis reads in dBm and, in brackets, in watts: every 10 dB is a factor of ten */
+    var r = ui.bars({ y: { label: 'Power level, dBm (watts)', min: floor, max: 30, fmt: function (t) { return (t > 0 ? '+' : '') + String(t).replace('-', '−') + ' (' + Course.eng(M.fromdBm(t), 'W') + ')'; } },
+                      groups: groups, connect: true, mb: 62, ml: 112, barWidth: 56 });
+    /* the level in watts, written inside the input and output bars (above the value when the bar is too short) */
+    if (r && r.svg) {
+      var W = r.svg.viewBox.baseVal.width, band = (W - 112 - 16) / 6;
+      [[0, v.p], [5, lv]].forEach(function (b) {
+        var tall = r.sy(floor) - r.sy(b[1]) > 26, t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        t.setAttribute('x', 112 + band * (b[0] + 0.5)); t.setAttribute('y', tall ? r.sy(b[1]) + 17 : r.sy(b[1]) - 22); t.setAttribute('text-anchor', 'middle');
+        t.style.fontSize = '12.5px'; t.style.fontWeight = 600; t.style.fill = tall ? '#fff' : 'var(--ink)';
+        t.textContent = Course.eng(M.fromdBm(b[1]), 'W'); r.svg.appendChild(t);
+      });
+    }
+    ui.note('Each bar floats between the level before and after the stage. The linear ratio is the <i>product</i> of the stage ratios; the dB total is their <i>sum</i>.');
+  }
+});
+</script>
+</section>
+
+<section class="sec" id="optical-electrical">
+<h2>Optical dB versus electrical dB</h2>
+<p class="lead">A photodiode produces a <i>current</i> proportional to optical <i>power</i>, and electrical power goes as current squared. So every optical dB becomes two electrical dB.</p>
+
+<p>The figure follows one event, the removal of half the light, through the photodiode. Read the three rows on the right from top to bottom.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 224" role="img" aria-label="Light falls on a reverse-biased photodiode; the photocurrent flows through a load resistor. Halving the optical power halves the current and quarters the electrical power: 3 dB optical equals 6 dB electrical.">
+  <!-- light -->
+  <text x="30" y="82" class="opt">optical power P</text>
+  <line class="opt thick" x1="30" y1="96" x2="150" y2="96" marker-end="url(#arr-opt)"/>
+  <!-- photodiode, cathode up to the bias rail -->
+  <line x1="182" y1="36" x2="218" y2="36"/><line x1="200" y1="36" x2="200" y2="66"/>
+  <text x="228" y="40" class="s">+V bias (reverse)</text>
+  <use href="#s-pd" transform="translate(200,96) rotate(-90)"/>
+  <text x="222" y="100" class="s">photodiode</text>
+  <!-- photocurrent into the load -->
+  <path class="elec" d="M200 126 V164 H262" marker-end="url(#arr-elec)"/>
+  <line class="elec" x1="262" y1="164" x2="270" y2="164"/>
+  <use href="#s-res" x="300" y="164"/>
+  <line x1="330" y1="164" x2="362" y2="164"/><use href="#s-gnd" x="362" y="164"/>
+  <text x="188" y="146" class="elec end">photocurrent I = ℛ·P</text>
+  <text x="188" y="162" class="s m end">ℛ: responsivity (A/W)</text>
+  <text x="300" y="146" class="mid">load R<tspan dy="4" font-size="10">L</tspan></text>
+  <text x="212" y="194" class="elec">electrical power I²·R<tspan dy="4" font-size="10">L</tspan></text>
+  <text x="212" y="211" class="elec">proportional to P²</text>
+  <!-- table -->
+  <text x="430" y="36" class="t">Take away half the light</text>
+  <line class="dim" x1="430" y1="48" x2="700" y2="48"/>
+  <text x="430" y="72" class="opt">optical power</text><text x="554" y="72">P → P/2</text><text x="700" y="72" class="end opt">−3 dB</text>
+  <text x="430" y="98" class="elec">photocurrent</text><text x="554" y="98">I → I/2</text><text x="700" y="98" class="end s">(amplitude ×½)</text>
+  <text x="430" y="124" class="elec">electrical power</text><text x="554" y="124">I²R<tspan dy="4" font-size="10">L</tspan><tspan dy="-4"> → I²R</tspan><tspan dy="4" font-size="10">L</tspan><tspan dy="-4">/4</tspan></text><text x="700" y="124" class="end elec">−6 dB</text>
+  <line class="dim" x1="430" y1="138" x2="700" y2="138"/>
+  <text x="430" y="162" class="s">Same event, two numbers. Always say which dB:</text>
+  <text x="430" y="182" class="s opt">dB(o) optical, 10·log P</text>
+  <text x="430" y="200" class="s elec">dB(e) electrical, 20·log I</text>
+</svg>
+<div class="key-row"><span><i class="sw c-opt"></i>optical</span><span><i class="sw c-elec"></i>electrical</span></div>
+<figcaption><b>Drawn:</b> a reverse-biased photodiode with responsivity $\mathcal{R}$ driving a load $R_L$, and below it one event, half the light taken away, followed through optical power (−3 dB), photocurrent (×½) and electrical power (−6 dB). Seen from the electrical side the photodiode is square-law: current follows optical power, electrical power follows its square.</figcaption>
+</figure>
+
+<p>The photocurrent is an amplitude in the electrical circuit, so its ratio takes the twenty-log rule, but that ratio is equal to the optical power ratio, which takes the ten-log rule. The factor of two is the difference between the two rules.</p>
+
+<div class="eq key" data-label="Optical-to-electrical dB conversion" data-src="Säckinger (2018) §3.1 (3 dB optical is 6 dB of current), §4.3 (optical vs electrical dBs), a footnote in ch. 2, and his Problem 3.1" data-cite="2">
+$$ \begin{aligned} I &= \mathcal{R}\,P_{\mathrm{opt}} \;\Rightarrow\; P_{\mathrm{elec}} \propto I^2 \propto P_{\mathrm{opt}}^2 \\[4pt] \Delta_{\mathrm{dB(e)}} &= 20\log_{10}\frac{I_2}{I_1} = 2 \times 10\log_{10}\frac{P_2}{P_1} = 2\,\Delta_{\mathrm{dB(o)}} \end{aligned} $$
+<div class="where">$\mathcal{R}$ responsivity (A/W) · $I$ photocurrent · $P_{\mathrm{opt}}$ optical power · $P_{\mathrm{elec}}$ electrical power in the load · subscripts 1, 2 before and after · dB(o) optical, dB(e) electrical decibels</div>
+</div>
+
+<p>The conversion applies to changes: a change of some number of dB(o) in the light appears as twice that many dB(e) after the photodiode. In the demo the two lines start together at zero added loss and separate, falling by one and by two dB for each dB of added loss.</p>
+
+<div class="demo" id="demo-oe"></div>
+<script>
+Course.demo('#demo-oe', {
+  title: 'One loss, two decibel scales',
+  controls: [
+    { key: 'loss', label: 'Added optical loss', min: 0, max: 20, step: 0.5, value: 3, unit: 'dB(o)' },
+    { key: 'p0', label: 'Optical power before the loss', min: -15, max: 5, step: 0.5, value: 0, unit: 'dBm' },
+    { key: 'R', label: 'Responsivity', min: 0.4, max: 1.2, step: 0.05, value: 1, unit: 'A/W' }
+  ],
+  render: function (v, ui) {
+    var M = Course.math, xs = M.linspace(0, 20, 41);
+    var P = M.fromdBm(v.p0 - v.loss), I = v.R * P, Pe = I * I * 50;
+    var s0 = [{ name: 'Optical power, 10·log P', pts: xs.map(function (x) { return [x, -x]; }), color: 8 },
+               { name: 'Electrical power after the photodiode, 10·log I²R', pts: xs.map(function (x) { return [x, -2 * x]; }), color: 1 }];
+    ui.plot({
+      x: { label: 'Added optical loss (dB optical)', min: 0, max: 20, short: 'loss dB(o)' }, y: { label: 'Change (dB)', min: -42, max: 2 },
+      series: s0, marks: [{ v: v.loss }],
+      draw: function (ctx) { plotLabels(ctx, s0, [
+        { at: [v.loss, -v.loss], dot: true, color: 8, dirs: 'ne n e', text: 'optical −' + v.loss.toFixed(1) + ' dB(o): P = ' + Course.eng(P, 'W') },
+        { at: [v.loss, -2 * v.loss], dot: true, color: 1, dirs: 'sw w se s', text: 'electrical −' + (2 * v.loss).toFixed(1) + ' dB(e): I = ' + Course.eng(I, 'A') + '\n' + Course.eng(Pe, 'W') + ' in 50 Ω (' + M.dBm(Pe).toFixed(1).replace('-', '−') + ' dBm)' }], [{ v: v.loss }]); }
+    });
+    ui.note('The photocurrent ratio equals the optical power ratio. Written with the 20·log rule it is twice as many dB. Assumes a linear photodiode and a 50 Ω load.');
+  }
+});
+</script>
+
+<div class="ex" data-title="40 km more fibre (Säckinger, Problem 3.1)">
+<p>Standard single-mode fibre loses about 0.2 dB/km at 1.55 µm. Each kilometre removes the same 0.2 dB, so the loss in dB is the loss per km times the length: 40 km more adds $40 \times 0.2 = 8$ dB(o). The conversion (F1.4) gives the electrical change:</p>
+$$ \Delta_{\mathrm{dB(e)}} = 2\,\Delta_{\mathrm{dB(o)}} \;\text{(F1.4)} = 2 \times 8 = 16\un{dB(e)} $$
+</div>
+
+<div class="trap"><p><b>"3-dB bandwidth" of what?</b> Half the optical modulation is −3 dB(o) but −6 dB(e). Electro-optic (EO) responses, such as a modulator's EO transmission S21 or a photodiode response, are usually plotted in dB(e), and the quoted "3-dB bandwidth" is where that curve crosses −3 dB(e): modulation amplitude at 71 %. A datasheet that uses the −3 dB(o) point quotes a larger number for the same device (<a data-ch-link="D4"></a>, <a data-ch-link="K5"></a>).</p></div>
+</section>
+
+<section class="sec" id="loss">
+<h2>Loss per length: dB/cm, cm⁻¹ and nepers</h2>
+<p class="lead">Light in a lossy waveguide decays exponentially. Physics writes the exponent with $\alpha$ in cm⁻¹, measurements quote dB/cm, and one number converts them.</p>
+
+<p>Each short piece of waveguide removes the same fraction of the power entering it, which gives the exponential decay. Writing the power ratio $P(z)/P_0$ in dB and dividing by the length gives the loss per unit length, $\alpha_{\mathrm{dB}}$.</p>
+
+<div class="eq key" data-label="Attenuation coefficient" data-src="Agrawal (2021) Eq. (2.5.3)" data-cite="1">
+$$ P(z) = P_0\,e^{-\alpha z}, \qquad \alpha_{\mathrm{dB}} = -\frac{10}{z}\log_{10}\frac{P(z)}{P_0} = (10\log_{10}e)\,\alpha \approx 4.343\,\alpha $$
+<div class="where">$z$ distance · $P_0$ power at $z = 0$ · $\alpha$ power attenuation coefficient (cm⁻¹ on chip, km⁻¹ in fibre) · $\alpha_{\mathrm{dB}}$ the same thing in dB/cm or dB/km · the field amplitude decays as $e^{-\alpha z/2}$</div>
+</div>
+<p>Where (F1.5) comes from: following Agrawal (2021) §2.5.1, Eqs. (2.5.1) to (2.5.3), every short length $\mathrm{d}z$ removes the same fraction $\alpha\,\mathrm{d}z$ of the power that enters it. Integrating that gives the exponential, and writing its power ratio in dB (F1.1) per unit length gives $\alpha_{\mathrm{dB}}$.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ \frac{\mathrm{d}P}{\mathrm{d}z} = -\alpha\,P $$</div><div class="dw">Beer–Lambert law: the power lost in $\mathrm{d}z$ is proportional to the power present</div></div>
+<div class="dl"><div class="dm">$$ \int_{P_0}^{P(z)} \frac{\mathrm{d}P}{P} = -\alpha \int_0^{z} \mathrm{d}z' \;\Rightarrow\; \ln\frac{P(z)}{P_0} = -\alpha z $$</div><div class="dw">separate the variables and integrate from $0$ to $z$, with $\alpha$ constant along the guide</div></div>
+<div class="dl"><div class="dm">$$ P(z) = P_0\,e^{-\alpha z} $$</div><div class="dw">exponentiate: the first half of (F1.5)</div></div>
+<div class="dl"><div class="dm">$$ \alpha_{\mathrm{dB}} = -\frac{10}{z}\log_{10}\frac{P(z)}{P_0} $$</div><div class="dw">the power ratio in dB (F1.1), sign flipped so a loss is positive, divided by the length</div></div>
+<div class="dl"><div class="dm">$$ \log_{10}\frac{P(z)}{P_0} = \log_{10} e^{-\alpha z} = -\alpha z\,\log_{10} e $$</div><div class="dw">put the exponential into the logarithm</div></div>
+<div class="dl"><div class="dm">$$ \alpha_{\mathrm{dB}} = (10\log_{10}e)\,\alpha \approx 4.343\,\alpha $$</div><div class="dw">$z$ cancels, and $10\log_{10}e = 10 \times 0.4343 = 4.343$: equation (F1.5)</div></div>
+<div class="dl"><div class="dm">$$ \alpha = \frac{\alpha_{\mathrm{dB}}}{4.343} = \frac{20\ \mathrm{dB/cm}}{4.343} = 4.6\ \mathrm{cm^{-1}} $$</div><div class="dw">check with the doped modulator waveguide in the example below</div></div>
+</div>
+<p>When the exponential is put into the logarithm the distance $z$ cancels, leaving $\alpha$ multiplied by the constant $10\log_{10}e \approx 4.343$. Loss in dB therefore grows in proportion to length, which is why it is quoted per centimetre or per kilometre.</p>
+<p>RF texts write the same exponential decay for the voltage on a line and count the exponent in nepers. Voltage is an amplitude, so converting one neper to dB uses the twenty-log rule and gives 8.686, twice 4.343.</p>
+
+<div class="eq" data-label="Nepers (used for radio-frequency, RF, transmission lines)" data-src="Pozar (2012) §2.3: 1 Np = 10 log e² = 8.686 dB" data-cite="3">
+$$ V(z) = V_0\,e^{-\alpha_{\mathrm{Np}} z}, \qquad 1\un{Np} = 20\log_{10}e = 8.686\un{dB} $$
+<div class="where">$V$ voltage amplitude on the line · $\alpha_{\mathrm{Np}}$ in Np per length. RF texts attach $\alpha$ to the <i>amplitude</i>, optics texts to the <i>power</i>: same symbol, factor of two apart.</div>
+</div>
+
+<p>Typical losses: a silicon strip waveguide 1–3 dB/cm, a doped modulator waveguide 10–20 dB/cm; fibre about 0.35 dB/km at 1310 nm and 0.2 dB/km at 1550 nm.</p>
+<figure class="fig">
+<div id="plot-decay"></div>
+<figcaption><b>Plotted:</b> the power left, $P(z)/P_0 = e^{-\alpha z}$ (F1.5), along 10 mm of a silicon strip waveguide at 2 dB/cm (middle of the 1–3 dB/cm range) and a doped modulator waveguide at 20 dB/cm ($\alpha = 20/4.343 = 4.6$ cm⁻¹). At $z = 1/\alpha = 2.17$ mm the doped guide keeps $1/e = 0.368$ of its power, a loss of 4.34 dB: that is where the constant 4.343 comes from. Equal lengths cost equal decibels: the doped guide is down 10 dB (×0.1) at 5 mm, the strip guide 2 dB (×0.63) at 10 mm.</figcaption>
+</figure>
+<script>
+(function () {
+  function tr(dBcm) { var p = []; for (var z = 0; z <= 10.001; z += 0.1) p.push([z, Math.pow(10, -dBcm * z / 100)]); return p; }
+  var a = 20 / 4.343;
+  Course.plot('#plot-decay', { h: 290, title: 'Exponential in power, linear in decibels',
+    x: { label: 'Distance z (mm)', short: 'z (mm)', min: 0, max: 10 }, y: { label: 'Power left P(z)/P₀', min: 0, max: 1.05 },
+    series: [{ name: 'Si strip, 2 dB/cm', pts: tr(2), color: 1, width: 2.5 },
+             { name: 'doped, 20 dB/cm', pts: tr(20), color: 2, width: 2.5 }],
+    marks: [{ pt: [10 / a, Math.exp(-1)], color: 2, label: 'z = 1/α = 2.17 mm: 1/e, 4.34 dB', anchor: 'start', dx: 8, dy: -6 },
+            { pt: [5, 0.1], color: 2, label: '5 mm: 10 dB, ×0.1', anchor: 'start', dx: 8, dy: -6 },
+            { pt: [10, Math.pow(10, -0.2)], color: 1, label: '10 mm: 2 dB, ×0.63', anchor: 'end', dx: -8, dy: 16 }] });
+})();
+</script>
+
+
+<div class="ex" data-title="a doped ring, one round trip">
+<p>A depletion-doped waveguide loses 20 dB/cm. A ring of radius 10 µm has $L = 2\pi R = 62.8\um = 6.28\e{-3}$ cm. The loss is $\alpha_{\mathrm{dB}}\,L$ (F1.5), and the power ratio is $10^{\,G_{\mathrm{dB}}/10}$ (F1.1):</p>
+$$ \text{loss per round trip} = \alpha_{\mathrm{dB}}\,L = 20 \times 6.28\e{-3} = 0.126\un{dB} \;\Rightarrow\; a^2 = 10^{\,G_{\mathrm{dB}}/10} = 10^{-0.0126} = 0.9715 $$
+<p>$a^2$ is the round-trip power transmission: 2.85 % is lost per lap, and $\alpha = \alpha_{\mathrm{dB}}/4.343$ (F1.5) $= 20/4.343 = 4.6\un{cm^{-1}}$. These numbers are used in <a data-ch-link="B4"></a>.</p>
+</div>
+</section>
+
+<section class="sec" id="wavelength">
+<h2>Wavelength, frequency and photon energy</h2>
+<p class="lead">Optics people speak in nanometres, RF people in gigahertz, device physicists in electron-volts: they are the same axis.</p>
+
+<p>Frequency and vacuum wavelength are tied together by the speed of light, and the energy of a photon is proportional to its frequency. A small interval converts through the derivative of $f = c/\lambda$, so the same $\Delta\lambda$ is a larger $\Delta f$ at a shorter wavelength.</p>
+
+<div class="grid2">
+<div class="eq key" data-label="Carrier and spacing" data-src="Derived from f = c/λ by differentiation">
+$$ f = \frac{c}{\lambda}, \qquad \Delta f = \frac{c}{\lambda^2}\,\Delta\lambda $$
+<div class="where">$f$ optical frequency · $c$ speed of light · $\lambda$ vacuum wavelength · $\Delta f$, $\Delta\lambda$ small intervals (magnitudes)</div>
+</div>
+<div class="eq" data-label="Photon energy" data-src="E = hf; hc = 1.2398 eV·µm (CODATA constants)">
+$$ \begin{aligned} E_{\mathrm{ph}} = hf = \frac{hc}{\lambda} &= \underbrace{\frac{hc}{1\um}}_{1.24\un{eV}}\,\frac{1\um}{\lambda} \\[4pt] &\approx \frac{1.24\un{eV}}{\lambda\,[\mu\mathrm{m}]} \end{aligned} $$
+<div class="where">$h$ Planck constant · $E_{\mathrm{ph}}$ energy of one photon<br>Reference: $hc/(1\um) = 1.24$ eV, the energy of a 1 µm photon.</div>
+</div>
+</div>
+<p>The photon energy also sets how much current a photodiode can give. An optical power $P$ delivers $P/hf$ photons per second, and a fraction $\eta$ of them each contribute one electron of charge $q$. Dividing that current by $P$ gives the responsivity.</p>
+
+<div class="eq" data-label="Responsivity: amps per watt" data-src="Agrawal (2021) Eq. (4.1.3) · Säckinger (2018) Eq. (3.3)" data-cite="1,2">
+$$ \begin{aligned} \mathcal{R} = \frac{I}{P} = \frac{\eta\,q}{hf} = \frac{\eta\,q\lambda}{hc} &= \eta\,\underbrace{\frac{q\,(1\um)}{hc}}_{1/1.24\ \mathrm{A/W}}\,\frac{\lambda}{1\um} \\[4pt] &\approx \frac{\eta\,\lambda\,[\mu\mathrm{m}]}{1.24}\un{A/W} \end{aligned} $$
+<div class="where">$I$ photocurrent · $P$ optical power · $\eta$ quantum efficiency: electrons collected per photon arriving · $q$ electron charge. At most one electron per photon, so $\mathcal{R} \le \lambda/1.24$.<br>Reference: $q\,(1\um)/hc = 1/1.24$ A/W, the responsivity at $\eta = 1$ for a 1 µm wavelength.</div>
+</div>
+
+<p>Responsivity rises with wavelength because a longer wavelength means a smaller photon energy, so more photons, and at best more electrons, per watt. In the table, from 850 nm to 1550 nm the frequency equivalent of 1 nm falls and the maximum A/W rises.</p>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Band</th><th class="num">λ</th><th class="num">carrier f</th><th class="num">photon energy</th><th class="num">1 nm equals</th><th class="num">100 GHz equals</th><th class="num">max. A/W</th></tr></thead>
+<tbody>
+<tr><td>Multimode, vertical-cavity laser (VCSEL)</td><td class="num">850&nbsp;nm</td><td class="num">353&nbsp;THz</td><td class="num">1.46 eV</td><td class="num">415 GHz</td><td class="num">0.24 nm</td><td class="num">0.69</td></tr>
+<tr><td>O-band (data centre)</td><td class="num">1310&nbsp;nm</td><td class="num">229&nbsp;THz</td><td class="num">0.95 eV</td><td class="num">175 GHz</td><td class="num">0.57 nm</td><td class="num">1.06</td></tr>
+<tr><td>C-band (telecom)</td><td class="num">1550&nbsp;nm</td><td class="num">193&nbsp;THz</td><td class="num">0.80 eV</td><td class="num">125 GHz</td><td class="num">0.80 nm</td><td class="num">1.25</td></tr>
+</tbody></table></div>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 134" role="img" aria-label="Logarithmic frequency ladder from 1 kHz to 1000 THz, showing control loops in the kHz range, laser linewidth around a megahertz, SerDes Nyquist frequencies at tens of GHz, WDM channel spacing at 0.1 to 0.8 THz, ring free spectral range at 1 to 3 THz, and optical carriers at 193 to 353 THz.">
+  <!-- bands sit on the axis -->
+  <rect class="f-ctrl nostroke" x="40" y="88" width="108" height="12"/>
+  <rect class="f-opt nostroke" x="148" y="88" width="54" height="12"/>
+  <rect class="f-elec nostroke" x="425" y="88" width="34" height="12"/>
+  <rect class="f-opt nostroke" x="473" y="88" width="49" height="12"/>
+  <rect class="f-opt nostroke" x="528" y="88" width="25" height="12"/>
+  <rect class="f-opt nostroke" x="651" y="88" width="15" height="12"/>
+  <line x1="40" y1="100" x2="690" y2="100"/>
+  <line class="dim" x1="40" y1="100" x2="40" y2="107"/><line class="dim" x1="202.5" y1="100" x2="202.5" y2="107"/><line class="dim" x1="365" y1="100" x2="365" y2="107"/><line class="dim" x1="527.5" y1="100" x2="527.5" y2="107"/><line class="dim" x1="690" y1="100" x2="690" y2="107"/>
+  <line class="dim" x1="94.2" y1="100" x2="94.2" y2="104"/><line class="dim" x1="148.3" y1="100" x2="148.3" y2="104"/><line class="dim" x1="256.7" y1="100" x2="256.7" y2="104"/><line class="dim" x1="310.8" y1="100" x2="310.8" y2="104"/>
+  <line class="dim" x1="419.2" y1="100" x2="419.2" y2="104"/><line class="dim" x1="473.3" y1="100" x2="473.3" y2="104"/><line class="dim" x1="581.7" y1="100" x2="581.7" y2="104"/><line class="dim" x1="635.8" y1="100" x2="635.8" y2="104"/>
+  <text x="40" y="124" class="mid s m">1 kHz</text><text x="202.5" y="124" class="mid s m">1 MHz</text><text x="365" y="124" class="mid s m">1 GHz</text><text x="527.5" y="124" class="mid s m">1 THz</text><text x="684" y="124" class="mid s m">1000 THz</text>
+  <!-- row y=78: directly above the band -->
+  <text x="94" y="78" class="mid s ctrl">heater and lock loops</text>
+  <text x="462" y="78" class="end s elec">Nyquist 13–53 GHz</text>
+  <!-- row y=54 -->
+  <text x="175" y="54" class="mid s opt">laser linewidth</text><line class="dim" x1="175" y1="59" x2="175" y2="86"/>
+  <text x="530" y="54" class="end s opt">WDM channel spacing 0.1–0.8 THz</text><line class="dim" x1="498" y1="59" x2="498" y2="86"/>
+  <text x="690" y="54" class="end s opt">carriers 193–353 THz</text><line class="dim" x1="658" y1="59" x2="658" y2="86"/>
+  <!-- row y=30 -->
+  <text x="541" y="30" class="mid s opt">ring FSR 1–3 THz</text><line class="dim" x1="541" y1="35" x2="541" y2="86"/>
+</svg>
+<div class="key-row"><span><i class="sw c-opt"></i>optical</span><span><i class="sw c-elec"></i>electrical data</span><span><i class="sw c-ctrl"></i>control</span></div>
+<figcaption><b>Plotted:</b> a log frequency ladder from 1 kHz to 1000 THz, marking where each part of a link sits: heater and lock loops, laser linewidth, the Nyquist frequencies (13–53 GHz), wavelength channel spacing (0.1–0.8 THz), ring free spectral range (1–3 THz) and the optical carriers (193–353 THz). Twelve decades of frequency in one link: the data (tens of GHz) rides on a carrier several thousand times faster, and control loops are a million times slower than the data. WDM: wavelength-division multiplexing. FSR: free spectral range of a ring (<a data-ch-link="B4"></a>).</figcaption>
+</figure>
+
+<div class="demo" id="demo-conv"></div>
+<script>
+Course.demo('#demo-conv', {
+  title: 'Converter — wavelength, frequency, energy, power, loss',
+  controls: [
+    { key: 'lam', label: 'Wavelength λ', min: 800, max: 1700, step: 5, value: 1310, unit: 'nm' },
+    { key: 'dl', label: 'Wavelength interval Δλ', min: 0.01, max: 20, value: 4.5, log: true, fmt: function (x) { return x < 1 ? x.toFixed(3) : x.toFixed(2); }, unit: 'nm' },
+    { key: 'p', label: 'Power', min: -30, max: 20, step: 0.5, value: 0, unit: 'dBm' },
+    { key: 'a', label: 'Waveguide loss', min: 0.1, max: 100, value: 2, log: true, fmt: function (x) { return x < 10 ? x.toFixed(1) : x.toFixed(0); }, unit: 'dB/cm' },
+    { key: 'L', label: 'Length', min: 0.01, max: 50, value: 5, log: true, fmt: function (x) { return x < 1 ? x.toFixed(2) : x.toFixed(1); }, unit: 'mm' }
+  ],
+  render: function (v, ui) {
+    var M = Course.math, lam = v.lam * 1e-9, f = M.c / lam, perNm = M.c / (lam * lam) * 1e-9;
+    var xs = M.linspace(800, 1700, 91);
+    var s0 = [{ name: 'c/λ²', pts: xs.map(function (x) { return [x, M.c / (x * x * 1e-18) * 1e-9 / 1e9]; }), color: 1 }];
+    ui.plot({
+      x: { label: 'Wavelength (nm)', min: 800, max: 1700, short: 'λ (nm)' }, y: { label: 'GHz per nm of wavelength', min: 0, max: 500 },
+      series: s0,
+      marks: [{ v: 1310, label: '1310' }, { v: 1550, label: '1550' }],
+      draw: function (ctx) { plotLabels(ctx, s0, [{ at: [v.lam, perNm / 1e9], dot: true, color: 2, dirs: 'se sw e w ne nw', gaps: [10, 16, 24, 34, 48],
+        text: 'λ = ' + v.lam + ' nm: ' + (perNm / 1e9).toFixed(0) + ' GHz/nm\nΔλ = ' + (v.dl < 1 ? v.dl.toFixed(3) : v.dl.toFixed(2)) + ' nm is ' + Course.eng(perNm * v.dl, 'Hz') +
+              '\nf = ' + (f / 1e12).toFixed(1) + ' THz, hν = ' + (1.23984 / (v.lam / 1000)).toFixed(3) + ' eV\nideal ℛ = ' + (v.lam / 1239.84).toFixed(2) + ' A/W' }], [{ v: 1310 }, { v: 1550 }, { seg: [1315, 470, 1400, 470] }, { seg: [1555, 470, 1640, 470] }]); }
+    });
+    var P = M.fromdBm(v.p), ldb = v.a * v.L / 10;
+    ui.readout([['Power and photon rate at this λ', Course.eng(P, 'W') + ' = ' + Course.fmt(P / (M.h * f), 3) + ' photons/s'],
+      ['Waveguide loss α = α_dB / 4.343', (v.a / 4.343).toFixed(2) + ' cm⁻¹'], ['Loss over the length L', ldb.toFixed(2) + ' dB lost, ' + (100 * Math.pow(10, -ldb / 10)).toFixed(1) + ' % remains']]);
+    ui.note('The same Δλ is a larger frequency interval at shorter wavelength: channel grids defined in GHz are tighter in nm in the O-band than in the C-band.');
+  }
+});
+</script>
+</section>
+
+<section class="sec" id="symbols">
+<h2>Bits, symbols and the unit interval</h2>
+<p class="lead">The line sends <i>symbols</i>: one bit each in NRZ (non-return-to-zero, two levels), two bits each in PAM4 (pulse-amplitude modulation, four levels). Bandwidth follows the symbol rate, not the bit rate.</p>
+
+<p>The figure sends the same eight bits twice. In NRZ each bit is its own symbol. In PAM4 the bits are taken in pairs and each pair selects one of four levels, so each symbol lasts twice as long.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 250" role="img" aria-label="The same eight bits sent as NRZ, eight two-level symbols, and as PAM4, four four-level symbols each lasting twice as long.">
+  
+    <line class="dim dash" x1="80" y1="22" x2="80" y2="236"/><line class="dim dash" x1="155" y1="22" x2="155" y2="110"/><line class="dim dash" x1="230" y1="22" x2="230" y2="236"/><line class="dim dash" x1="305" y1="22" x2="305" y2="110"/>
+    <line class="dim dash" x1="380" y1="22" x2="380" y2="236"/><line class="dim dash" x1="455" y1="22" x2="455" y2="110"/><line class="dim dash" x1="530" y1="22" x2="530" y2="236"/><line class="dim dash" x1="605" y1="22" x2="605" y2="110"/><line class="dim dash" x1="680" y1="22" x2="680" y2="236"/>
+  
+  <text x="117" y="34" class="mid">1</text><text x="192" y="34" class="mid">0</text><text x="267" y="34" class="mid">1</text><text x="342" y="34" class="mid">1</text>
+  <text x="417" y="34" class="mid">0</text><text x="492" y="34" class="mid">0</text><text x="567" y="34" class="mid">1</text><text x="642" y="34" class="mid">0</text>
+  <text x="20" y="34" class="s">bits</text>
+  <!-- NRZ -->
+  <text x="20" y="80" class="t">NRZ</text>
+  <path class="elec thick" d="M80 56 H155 V96 H230 V56 H380 V96 H530 V56 H605 V96 H680"/>
+  <text x="688" y="60" class="s">1</text><text x="688" y="100" class="s">0</text>
+  <line class="dim" x1="83" y1="112" x2="152" y2="112" marker-start="url(#arr-mute)" marker-end="url(#arr-mute)"/>
+  <text x="160" y="116" class="s">1 UI = 1 bit</text>
+  <!-- PAM4 -->
+  <text x="20" y="180" class="t">PAM4</text>
+  <path class="elec thick" d="M80 150 H230 V170 H380 V210 H530 V150 H680"/>
+  <text x="688" y="154" class="s">10</text><text x="688" y="174" class="s">11</text><text x="688" y="194" class="s">01</text><text x="688" y="214" class="s">00</text>
+  <line class="dim" x1="80" y1="190" x2="680" y2="190" stroke-dasharray="2 5"/>
+  <text x="155" y="144" class="mid s">10</text><text x="305" y="164" class="mid s">11</text><text x="455" y="204" class="mid s">00</text><text x="605" y="144" class="mid s">10</text>
+  <line class="dim" x1="83" y1="228" x2="227" y2="228" marker-start="url(#arr-mute)" marker-end="url(#arr-mute)"/>
+  <rect class="f-surface nostroke" x="234" y="220" width="84" height="14"/><text x="238" y="232" class="s">1 UI = 2 bits</text>
+</svg>
+<figcaption><b>Drawn:</b> the same eight bits as two waveforms against time: top NRZ, two levels, one bit per symbol; bottom PAM4, four levels labelled with their bit pairs, two bits per symbol. The unit interval (UI) is one symbol: PAM4 keeps the bit rate with half the symbol rate, hence half the bandwidth. Level labels are Gray-coded (neighbours differ by one bit); details in <a data-ch-link="G2"></a>.</figcaption>
+</figure>
+
+<p>Three definitions follow from the picture. A symbol with $M$ levels carries $\log_2 M$ bits, and the unit interval is the duration of one symbol. The fastest pattern alternates on every symbol, so one full period takes two unit intervals and its frequency is half the symbol rate.</p>
+
+<div class="eq" data-label="Bit rate, symbol rate, unit interval, Nyquist frequency" data-src="Standard definitions; line rates from IEEE Std 802.3 and P802.3dj" data-cite="5">
+$$ R_b = R_s\,\log_2 M, \qquad T_{\mathrm{UI}} = \frac{1}{R_s}, \qquad f_{\mathrm{Nyq}} = \frac{R_s}{2} $$
+<div class="where">$R_b$ bit rate (bit/s) · $R_s$ symbol rate in baud (Bd) · $M$ number of levels · $T_{\mathrm{UI}}$ unit interval · $f_{\mathrm{Nyq}}$ the fastest fundamental the line carries (the pattern 1010…) and the frequency at which channel loss is quoted</div>
+</div>
+
+<p>For NRZ $M = 2$ and $R_b = R_s$; for PAM4 $M = 4$ and $R_b = 2R_s$. In the table, compare the 25G and 50G lanes: the bit rate doubles while the unit interval and the Nyquist frequency hardly change. From 100G to 200G the format stays the same, so the symbol rate doubles and the unit interval halves.</p>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Lane</th><th>Format</th><th class="num">Symbol rate</th><th class="num">Line bit rate</th><th class="num">UI</th><th class="num">Nyquist</th><th class="num">Light path per UI on chip</th></tr></thead>
+<tbody>
+<tr><td>25G</td><td>NRZ</td><td class="num">25.78125 GBd</td><td class="num">25.78 Gb/s</td><td class="num">38.8 ps</td><td class="num">12.9 GHz</td><td class="num">2.8 mm</td></tr>
+<tr><td>50G</td><td>PAM4</td><td class="num">26.5625 GBd</td><td class="num">53.125 Gb/s</td><td class="num">37.6 ps</td><td class="num">13.3 GHz</td><td class="num">2.7 mm</td></tr>
+<tr><td>100G</td><td>PAM4</td><td class="num">53.125 GBd</td><td class="num">106.25 Gb/s</td><td class="num">18.8 ps</td><td class="num">26.6 GHz</td><td class="num">1.3 mm</td></tr>
+<tr><td>200G</td><td>PAM4</td><td class="num">106.25 GBd</td><td class="num">212.5 Gb/s</td><td class="num">9.4 ps</td><td class="num">53.1 GHz</td><td class="num">0.67 mm</td></tr>
+</tbody></table></div>
+<p class="lead">Line rates exceed the nominal rate because of coding and error-correction overhead; 200G optical lanes with an inner FEC run at 113.4375 GBd. The last column uses a silicon-waveguide group index of 4.2: at 200G a millimetre-long modulator is longer than one symbol, which is why electrodes become transmission lines (<a data-ch-link="D4"></a>).</p>
+</section>
+
+<section class="sec" id="energy">
+<h2>Energy per bit</h2>
+<p class="lead">Power divided by bit rate is the energy spent to move one bit: the fairest way to compare links of different speeds.</p>
+
+<p>Power is energy per second and bit rate is bits per second, so their ratio is energy per bit. The prefixes cancel conveniently: milli over giga and unity over tera both give pico.</p>
+
+<div class="eq key" data-label="Energy per bit" data-src="Definition">
+$$ E_{\mathrm{bit}} = \frac{P}{R_b} \qquad\Longrightarrow\qquad 1\un{pJ/bit} = \frac{1\un{mW}}{1\un{Gb/s}} = \frac{1\un{W}}{1\un{Tb/s}} $$
+<div class="where">$P$ electrical power drawn (W) · $R_b$ bit rate. Always ask what $P$ includes: laser? SerDes (serializer/deserializer)? cooling?</div>
+</div>
+
+<div class="ex" data-title="a pluggable module and the switch it sits in">
+<p>An 800G DR8 module in the OSFP (octal small form-factor pluggable) format is rated at 16 W maximum (17 W with diagnostics running; 14.2 W typical, Cisco datasheet). Energy per bit, $E_{\mathrm{bit}} = P/R_b$ (F1.11):</p>
+$$ E_{\mathrm{bit}} = \frac{P}{R_b} = \frac{16\un{W}}{800\un{Gb/s}} = 20\un{pJ/bit} $$
+<p>A 51.2 Tb/s switch fully populated with such modules spends up to $P = E_{\mathrm{bit}}\,R_b$ (F1.11) $= 20\un{pJ/bit} \times 51.2\un{Tb/s} = 1.02$ kW on optics alone.</p>
+</div>
+<div class="ex" data-title="how many photons is a bit?">
+<p>Received power −10 dBm (100 µW) at 100 Gb/s and 1310 nm. Energy per bit $E_{\mathrm{bit}} = P/R_b$ (F1.11), photon energy $E_{\mathrm{ph}} = hc/\lambda$ (F1.8), photons per bit $E_{\mathrm{bit}}/E_{\mathrm{ph}}$:</p>
+$$ E_{\mathrm{bit}} = \frac{P}{R_b} = \frac{100\un{\mu W}}{100\un{Gb/s}} = 1\un{fJ/bit}, \qquad E_{\mathrm{ph}} = \frac{hc}{\lambda} = \frac{1.24\un{eV\,\mu m}}{1.31\um} = 0.947\un{eV} = 1.52\e{-19}\un{J} $$
+$$ \frac{E_{\mathrm{bit}}}{E_{\mathrm{ph}}} = \frac{1\e{-15}\un{J}}{1.52\e{-19}\un{J}} \approx 6\,600 \text{ photons per bit} $$
+<p>20 pJ of electricity delivers 1 fJ of light per bit to the far end: a factor 20 000.</p>
+</div>
+
+<p>Turned round, the definition gives power as energy per bit multiplied by bit rate. The demo multiplies further by the number of ports.</p>
+
+<div class="demo" id="demo-energy"></div>
+<script>
+Course.demo('#demo-energy', {
+  title: 'Energy per bit × bit rate = power',
+  controls: [
+    { key: 'e', label: 'Energy per bit', min: 0.05, max: 50, value: 20, log: true, fmt: function (x) { return x < 1 ? x.toFixed(2) : x.toFixed(1); }, unit: 'pJ/bit' },
+    { key: 'r', type: 'select', label: 'Rate per port', options: [['100', '100 Gb/s'], ['400', '400 Gb/s'], ['800', '800 Gb/s'], ['1600', '1.6 Tb/s']], value: '800' },
+    { key: 'n', label: 'Number of ports', min: 1, max: 1024, value: 64, log: true, fmt: function (x) { return Math.round(x).toFixed(0); } }
+  ],
+  render: function (v, ui) {
+    var M = Course.math, r = +v.r, n = Math.round(v.n), es = M.logspace(0.05, 50, 60);
+    var tot = v.e * 1e-12 * r * 1e9 * n;
+    var s0 = [{ name: n + ' ports × ' + r + ' Gb/s', pts: es.map(function (e) { return [e, e * 1e-12 * r * 1e9 * n]; }), color: 1 }];
+    ui.plot({
+      x: { label: 'Energy per bit (pJ/bit)', log: true, min: 0.05, max: 50, short: 'pJ/bit' }, y: { label: 'Total power', log: true, min: 0.01, max: 1e5, fmt: function (y) { return Course.eng(y, 'W'); } },
+      series: s0,
+      draw: function (ctx) { plotLabels(ctx, s0, [{ at: [v.e, tot], dot: true, color: 2, dirs: 'se e s nw w',
+        text: (v.e < 1 ? v.e.toFixed(2) : v.e.toFixed(1)) + ' pJ/bit × ' + Course.eng(r * 1e9 * n, 'b/s') + ' = ' + Course.eng(tot, 'W') + '\n' + Course.eng(v.e * 1e-12 * r * 1e9, 'W') + ' per port, ' + Course.fmt(1 / (v.e * 1e-12), 3) + ' bit/J' }]); }
+    });
+    ui.note('Rule: pJ/bit × Tb/s = W. Typical quoted figures range from ~20 pJ/bit for a retimed pluggable module down to about 4–7 pJ/bit claimed for co-packaged optics (Broadcom, 2024–25); see <b>L2</b> for what is inside those numbers.');
+  }
+});
+</script>
+</section>
+
+<section class="sec" id="constants">
+<h2>Constants and thermal units</h2>
+<p class="lead">Two small energies set every noise floor and every diode curve in this course: the thermal energy $kT$ and the charge of one electron.</p>
+
+<p>The thermal energy and the thermal voltage are both evaluated at 300 K. Dividing $kT$ by the electron charge expresses the same energy as a voltage, which is why 25.9 appears twice, once in meV and once in mV.</p>
+
+<div class="eq" data-label="Thermal energy and thermal voltage at 300 K" data-src="CODATA 2018 exact constants, evaluated at T = 300 K">
+$$ kT = 4.14\e{-21}\un{J} = 25.9\un{meV}, \qquad V_T = \frac{kT}{q} = 25.9\un{mV}, \qquad 4kT = 1.66\e{-20}\un{J} $$
+<div class="where">$k$ Boltzmann constant · $T$ absolute temperature · $q$ electron charge · $4kT$ is the prefactor of thermal noise, $4kT/R$ in A²/Hz</div>
+</div>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Constant</th><th>Symbol</th><th class="num">Value</th><th>Where you meet it</th></tr></thead>
+<tbody>
+<tr><td>Speed of light</td><td>$c$</td><td class="num">2.998 × 10⁸ m/s</td><td>$f = c/\lambda$; 0.3 mm per ps in vacuum</td></tr>
+<tr><td>Electron charge</td><td>$q$</td><td class="num">1.602 × 10⁻¹⁹ C</td><td>shot noise $2qI$, responsivity</td></tr>
+<tr><td>Boltzmann constant</td><td>$k$</td><td class="num">1.381 × 10⁻²³ J/K</td><td>thermal noise, diode law</td></tr>
+<tr><td>Planck constant</td><td>$h$</td><td class="num">6.626 × 10⁻³⁴ J·s</td><td>photon energy $hf$</td></tr>
+<tr><td>$hc$</td><td></td><td class="num">1.2398 eV·µm</td><td>$E = 1.24/\lambda$</td></tr>
+<tr><td>Vacuum permittivity</td><td>$\varepsilon_0$</td><td class="num">8.854 × 10⁻¹² F/m</td><td>junction capacitance $\varepsilon A/W$</td></tr>
+<tr><td>Vacuum permeability</td><td>$\mu_0$</td><td class="num">1.257 × 10⁻⁶ H/m</td><td>inductance, skin depth</td></tr>
+</tbody></table></div>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Unit you will see</th><th>Meaning</th><th>Typical quantity</th></tr></thead>
+<tbody>
+<tr><td>fF (10⁻¹⁵ F)</td><td>femtofarad</td><td>photodiode ≈ 10–50 fF; ring modulator junction 10–30 fF; bond pad 20–50 fF</td></tr>
+<tr><td>pH (10⁻¹² H)</td><td>picohenry</td><td>solder bump tens of pH; wirebond ≈ 1 nH per mm</td></tr>
+<tr><td>µA, mA</td><td>photocurrent</td><td>tens to hundreds of µA at sensitivity; ≈ 1 mA at 0 dBm</td></tr>
+<tr><td>pA/√Hz</td><td>noise current density</td><td>transimpedance amplifier (TIA) input noise 10–20 pA/√Hz</td></tr>
+<tr><td>dBΩ</td><td>$20\log_{10}(Z_T/1\,\Omega)$</td><td>transimpedance: 60 dBΩ = 1 kΩ</td></tr>
+<tr><td>pm/V, pm/K</td><td>picometres of resonance shift</td><td>ring: 10–40 pm/V, ≈ 65–85 pm/K</td></tr>
+<tr><td>V·cm</td><td>$V_\pi L$</td><td>modulator efficiency: ≈ 2 V·cm for a silicon pn junction</td></tr>
+<tr><td>GBd</td><td>10⁹ symbols per second</td><td>53.125 GBd for a 100G PAM4 lane</td></tr>
+<tr><td>dB/Hz</td><td>relative intensity noise (RIN)</td><td>laser RIN around −140 to −155 dB/Hz</td></tr>
+<tr><td>ps/(nm·km)</td><td>fibre dispersion</td><td>≈ 0 at 1310 nm, ≈ 17 at 1550 nm</td></tr>
+<tr><td>pJ/bit, fJ/bit</td><td>energy per bit</td><td>module ≈ 20 pJ/bit; ring modulator CV²/4 ≈ 10 fJ/bit</td></tr>
+</tbody></table></div>
+<p class="lead">Typical values for orientation; each is derived in its own chapter.</p>
+</section>
+
+<section class="sec" id="scales">
+<h2>The length scales</h2>
+<p class="lead">One link spans eleven orders of magnitude in length, and the scale of a structure tells you which physics applies.</p>
+
+<p>The ladder is logarithmic, like the frequency ladder above: each tick is a factor of ten. The caption names the physics that applies at each scale.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 184" role="img" aria-label="Logarithmic length ladder from 100 nanometres to 10 kilometres: silicon layer 220 nm, waveguide width 500 nm, wavelength 1.3 to 1.55 micrometres, ring radius and fibre mode about 10 micrometres, micro-bump pitch about 50 micrometres, fibre pitch 127 micrometres, modulator 1 to 5 millimetres, chip 10 to 25 millimetres, rack 2 metres, and fibre links of 500 metres, 2 kilometres and 10 kilometres.">
+  <line x1="40" y1="100" x2="690" y2="100"/>
+  
+    <line class="dim" x1="40" y1="94" x2="40" y2="106"/><line class="dim" x1="99.1" y1="94" x2="99.1" y2="106"/><line class="dim" x1="158.2" y1="94" x2="158.2" y2="106"/><line class="dim" x1="217.3" y1="94" x2="217.3" y2="106"/>
+    <line class="dim" x1="276.4" y1="94" x2="276.4" y2="106"/><line class="dim" x1="335.5" y1="94" x2="335.5" y2="106"/><line class="dim" x1="394.5" y1="96" x2="394.5" y2="104"/><line class="dim" x1="453.6" y1="94" x2="453.6" y2="106"/>
+    <line class="dim" x1="512.7" y1="96" x2="512.7" y2="104"/><line class="dim" x1="571.8" y1="96" x2="571.8" y2="104"/><line class="dim" x1="630.9" y1="94" x2="630.9" y2="106"/><line class="dim" x1="690" y1="94" x2="690" y2="106"/>
+  
+  <text x="40" y="120" class="mid m">100 nm</text><text x="99" y="120" class="mid m">1 µm</text><text x="158" y="120" class="mid m">10 µm</text><text x="217" y="120" class="mid m">100 µm</text>
+  <text x="276" y="120" class="mid m">1 mm</text><text x="335" y="120" class="mid m">1 cm</text><text x="454" y="120" class="mid m">1 m</text><text x="631" y="120" class="mid m">1 km</text><text x="684" y="120" class="mid m">10 km</text>
+  <!-- markers -->
+  <circle class="f-opt nostroke" cx="60.2" cy="100" r="4"/><circle class="f-opt nostroke" cx="81.3" cy="100" r="4"/><circle class="f-opt nostroke" cx="158.2" cy="100" r="4"/><circle class="f-opt nostroke" cx="613.1" cy="100" r="4"/><circle class="f-opt nostroke" cx="648.7" cy="100" r="4"/><circle class="f-opt nostroke" cx="690" cy="100" r="4"/>
+  <line class="opt thick" x1="106" y1="100" x2="111" y2="100"/>
+  <circle class="f-elec nostroke" cx="199.5" cy="100" r="4"/><circle class="f-elec nostroke" cx="471.4" cy="100" r="4"/>
+  <circle class="f-opt nostroke" cx="223.4" cy="100" r="4"/>
+  <line class="elec thick" x1="276" y1="100" x2="318" y2="100"/>
+  <line class="thick" x1="336" y1="100" x2="359" y2="100"/>
+  <!-- labels above: rows 30, 50, 70 -->
+  <text x="44" y="30" class="s">Si layer 220 nm</text><line class="dim" x1="60.2" y1="34" x2="60.2" y2="95"/>
+  <text x="100" y="50" class="s">wavelength 1.31 / 1.55 µm</text><line class="dim" x1="108.5" y1="54" x2="108.5" y2="96"/>
+  <text x="199" y="72" class="mid s">micro-bump pitch ≈ 50 µm</text><line class="dim" x1="199.5" y1="76" x2="199.5" y2="95"/>
+  <text x="297" y="30" class="mid s">modulator 1–5 mm</text><line class="dim" x1="297" y1="34" x2="297" y2="96"/>
+  <text x="471" y="72" class="mid s">rack ≈ 2 m</text><line class="dim" x1="471.4" y1="76" x2="471.4" y2="95"/>
+  <text x="613" y="50" class="mid s">DR 500 m</text><line class="dim" x1="613.1" y1="54" x2="613.1" y2="95"/>
+  <text x="704" y="72" class="end s">LR 10 km</text><line class="dim" x1="690" y1="76" x2="690" y2="95"/>
+  <!-- labels below: rows 142, 160, 178 -->
+  <text x="150" y="142" class="s end">waveguide width 500 nm</text><line class="dim" x1="81.3" y1="105" x2="81.3" y2="131"/>
+  <text x="158" y="162" class="mid s">ring radius, fibre mode ≈ 10 µm</text><line class="dim" x1="158.2" y1="124" x2="158.2" y2="151"/>
+  <text x="226" y="142" class="s">fibre pitch 127 µm</text><line class="dim" x1="223.4" y1="124" x2="223.4" y2="131"/>
+  <text x="347" y="162" class="mid s">chip 10–25 mm</text><line class="dim" x1="347" y1="124" x2="347" y2="151"/>
+  <text x="649" y="142" class="mid s">FR 2 km</text><line class="dim" x1="648.7" y1="105" x2="648.7" y2="131"/>
+</svg>
+<div class="key-row"><span><i class="sw c-opt"></i>optical structures</span><span><i class="sw c-elec"></i>electrical / RF structures</span></div>
+<figcaption><b>Plotted:</b> a log length ladder from 100 nm to 10 km, marking the size of each part of a link: Si layer and waveguide width, wavelength, ring radius and fibre mode, micro-bump and fibre pitch, modulator, chip, rack and fibre reaches (DR 500 m, FR 2 km, LR 10 km). Below a wavelength: guided modes and interference (<a data-ch-link="A1"></a>). Around a millimetre: the electrical signal becomes a wave too (<a data-ch-link="J1"></a>). Beyond metres: fibre loss and dispersion (<a data-ch-link="G4"></a>). DR, FR and LR are standard reach classes (<a data-ch-link="G5"></a>).</figcaption>
+</figure>
+
+<div class="industry" data-title="one claim, three sets of units">
+<p><span class="co">IEEE 802.3</span><span class="co">OIF</span> Standards specify optical transmitter power as optical modulation amplitude (OMA) in dBm, laser noise in dB/Hz and electrical channel loss in dB at the Nyquist frequency. <span class="co">Foundries</span> quote waveguide loss in dB/cm and modulator efficiency in V·cm. Module and switch vendors such as <span class="co">Cisco</span>, <span class="co">Broadcom</span> and <span class="co">NVIDIA</span> compare architectures in watts per port and pJ/bit.</p>
+<p><b>The recurring challenge:</b> three communities describe the same link in three unit systems. A "5 pJ/bit" claim means little until you know whether the laser, the host SerDes and the temperature control are inside the number; a "50 GHz" modulator means little until you know whether it is the −3 dB(e) or the −3 dB(o) point. <span class="asof">800G module power checked against vendor datasheets, 2026.</span></p>
+</div>
+</section>
+
+<section class="sec check" id="check">
+<h2>Check yourself</h2>
+<details><summary>A laser emits +10 dBm. After a chip the power is −2 dBm. What fraction of the power survived, and how many mW is that?</summary><p>Loss, from $P_{\mathrm{out}}\,[\mathrm{dBm}] = P_{\mathrm{in}}\,[\mathrm{dBm}] + \sum_i G_i\,[\mathrm{dB}]$ (F1.3): $10 - (-2) = 12$ dB $= 10 + 3 - 1$. Fraction surviving, $P_2/P_1 = 10^{\,G_{\mathrm{dB}}/10}$ (F1.1), i.e. $\div 10 \div 2 \times 1.26 = 0.063$. So 6.3 % survives: $P_{\mathrm{out}} = P_{\mathrm{in}} \times P_2/P_1 = 10\un{mW} \times 0.063 = 0.63$ mW.</p></details>
+<details><summary>A connector adds 0.5 dB of optical loss in front of a receiver. By how much does the electrical signal-to-noise ratio (a power ratio) fall, if the noise is fixed?</summary><p>The photocurrent falls by 0.5 dB(o), so the electrical signal power falls by $\Delta_{\mathrm{dB(e)}} = 2\,\Delta_{\mathrm{dB(o)}}$ (F1.4) $= 2 \times 0.5 = 1$ dB(e). With fixed noise the electrical SNR drops by 1 dB.</p></details>
+<details><summary>A waveguide has 3 dB/cm loss. What is $\alpha$ in cm⁻¹, and how long can a spiral be before half the power is lost?</summary><p>From $\alpha_{\mathrm{dB}} \approx 4.343\,\alpha$ (F1.5), $\alpha = \alpha_{\mathrm{dB}}/4.343 = 3/4.343 = 0.69\un{cm^{-1}}$. Half power is 3 dB, and the loss is $\alpha_{\mathrm{dB}}\,z$ (F1.5), so $z = 3\un{dB}/(3\un{dB/cm}) = 1$ cm.</p></details>
+<details><summary>Two lasers in the O-band are 800 GHz apart. What is their spacing in nm? What would the same 800 GHz be at 1550 nm?</summary><p>Spacing, $\Delta f = \dfrac{c}{\lambda^2}\,\Delta\lambda$ (F1.7), so $\Delta\lambda = \Delta f\,\lambda^2/c$. At 1310 nm: $800\e{9} \times (1.31\e{-6})^2/(3.00\e{8}) = 4.6$ nm (1 nm = 175 GHz there; the LAN-WDM grid). At 1550 nm: $800\e{9} \times (1.55\e{-6})^2/(3.00\e{8}) = 6.4$ nm (1 nm = 125 GHz).</p></details>
+<details><summary>A lane runs at 106.25 GBd PAM4. What are the bit rate, the unit interval and the Nyquist frequency?</summary><p>From (F1.10): $R_b = R_s\,\log_2 M = 106.25 \times 2 = 212.5$ Gb/s. $T_{\mathrm{UI}} = 1/R_s = 1/106.25\un{GBd} = 9.41$ ps. $f_{\mathrm{Nyq}} = R_s/2 = 53.1$ GHz.</p></details>
+<details><summary>A co-packaged link is claimed at 5 pJ/bit. How much power does a 102.4 Tb/s switch spend on its optical links at that figure?</summary><p>From $E_{\mathrm{bit}} = P/R_b$ (F1.11), $P = E_{\mathrm{bit}}\,R_b = 5\un{pJ/bit} \times 102.4\un{Tb/s} = 512$ W. At 20 pJ/bit it would be 2.05 kW.</p></details>
+<details><summary>A photodiode with 80 % quantum efficiency receives 50 µW at 1310 nm. What is the photocurrent?</summary><p>Responsivity, $\mathcal{R} \approx \eta\,\lambda\,[\mu\mathrm{m}]/1.24$ (F1.9) $= 0.8 \times 1.31/1.24 = 0.845$ A/W, so $I = \mathcal{R}\,P$ (F1.9) $= 0.845 \times 50\un{\mu W} = 42\un{\mu A}$.</p></details>
+</section>
+
+<section class="sec sources" id="sources">
+<h2>Sources</h2>
+<ol class="srclist"><li id="src-1"><a data-book="agrawal">G. P. Agrawal, <i>Fiber-Optic Communication Systems</i>, 5th ed. (Wiley, 2021)</a>: Eq. (1.4.1) dBm; Eq. (2.5.3) attenuation in dB; Eq. (4.1.3) responsivity. Checked against this edition.</li><li id="src-2"><a data-book="saeckinger">E. Säckinger, <i>Analysis and Design of Transimpedance Amplifiers for Optical Receivers</i> (Wiley, 2018)</a>: optical versus electrical dBs (§3.1, §4.3 and Problem 3.1; the 6-dB electrical remark is a footnote in ch. 2); Eq. (3.3) responsivity; dBΩ in §5.1.</li><li id="src-3"><a data-book="pozar">D. M. Pozar, <i>Microwave Engineering</i>, 4th ed. (Wiley, 2012)</a>, §2.3: nepers, 1 Np = 8.686 dB.</li><li id="src-4">NIST CODATA 2018 recommended values of the fundamental constants (exact $c$, $h$, $q$, $k$).</li><li id="src-5">IEEE Std 802.3 (signalling rates 25.78125, 26.5625 and 53.125 GBd) and the IEEE P802.3dj project: 106.25 GBd for 200G lanes, 113.4375 GBd for the optical PMDs with an inner FEC (optical baseline, D. Welch et al., welch_3dj_02b_2311, November 2023; still listed as an active task force on the IEEE 802.3 Working Group page, updated 12 November 2026).</li><li id="src-6">Cisco 800G OSFP transceiver modules data sheet (cisco.com; OSFP-800G-DR8: 16/17 W maximum, 14.2 W typical), consulted November 2026.</li></ol>
+</section>
+
+</main>
+</body>
+</html>

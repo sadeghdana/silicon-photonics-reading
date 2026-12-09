@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>H2 · TIA noise</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/chapters.js"></script>
+<script src="../assets/plot.js"></script>
+<script src="../assets/course.js"></script>
+</head>
+<body data-chapter="H2">
+<main>
+
+<div class="bg">
+  <dl>
+    <dt>Thermal noise</dt><dd>A resistor $R$ has a current-noise density $4kT/R$ in $\mathrm{A^2/Hz}$. 50 Ω → 18 pA/√Hz. <a data-ch-link="F2"></a></dd>
+    <dt>Shot noise</dt><dd>A DC current $I$ crossing a junction has density $2qI$. <a data-ch-link="G3"></a></dd>
+    <dt>PSD → rms</dt><dd>Mean-square noise is the integral of the power spectral density (PSD) over frequency; rms = root-mean-square: $i_{\mathrm{rms}}^2 = \int I_n^2(f)\,\dd f$.</dd>
+    <dt>Shunt-feedback TIA</dt><dd>Transimpedance amplifier (TIA) with transimpedance $\approx R_F$; bandwidth set by $R_F$, the total input capacitance $C_T$ and the amplifier gain. <a data-ch-link="H1"></a></dd>
+  </dl>
+</div>
+
+<div class="bigpic">
+<figure class="fig" style="border:0;padding:0;margin:0">
+<svg class="sch" viewBox="0 0 720 330" role="img" aria-label="Left: a shunt-feedback TIA with its three physical noise sources drawn as sources — a thermal noise current in parallel with the feedback resistor, a gate-leakage shot-noise current from the input node to ground, and the transistor channel noise as a voltage source in series with the amplifier input. Right: the equivalent circuit with one input-referred noise current source in parallel with the photodiode, followed by a noiseless TIA.">
+  <text x="20" y="22" class="t">Physical noise sources</text>
+  <text x="470" y="22" class="t">Input-referred equivalent</text>
+  <!-- LEFT: photodiode model -->
+  <use href="#s-isrc" class="opt" transform="translate(60,235) rotate(-90)"/>
+  <use href="#s-cap" transform="translate(120,235) rotate(90)"/>
+  <path d="M60 205 V170 H230 M120 170 V205 M186 170 V205 M60 265 V300 H186 V265 M120 265 V300"/>
+  <use href="#s-gnd" x="120" y="300"/>
+  <text x="40" y="239" class="end opt">i<tspan dy="4" font-size="10">p</tspan></text>
+  <text x="138" y="239">C<tspan dy="4" font-size="10">D</tspan></text>
+  <!-- gate-leakage shot noise: current source, input node to ground -->
+  <use href="#s-isrc" class="ctrl" transform="translate(186,235) rotate(-90)"/>
+  <text x="208" y="234" class="s ctrl">gate leakage</text>
+  <text x="208" y="250" class="s ctrl">2qI<tspan dy="3" font-size="9">G</tspan></text>
+  <!-- channel noise: voltage source in series with the amplifier input -->
+  <use href="#s-vac" class="ctrl" x="260" y="170"/>
+  <text x="258" y="148" class="mid s ctrl">4kTΓ / g<tspan dy="3" font-size="9">m</tspan></text>
+  <text x="262" y="202" class="mid s ctrl">channel noise</text>
+  <!-- amplifier + feedback -->
+  <path d="M290 170 H296"/>
+  <use href="#s-amp" x="330" y="170"/>
+  <text x="324" y="174" class="mid s">−A</text>
+  <path d="M210 170 V90 H270 M330 90 H390 V170"/>
+  <path d="M364 170 H416" marker-end="url(#arr)"/>
+  <use href="#s-res" x="300" y="90"/>
+  <text x="300" y="114" class="mid">R<tspan dy="4" font-size="10">F</tspan></text>
+  <text x="398" y="160" class="s">v<tspan dy="3" font-size="9">out</tspan></text>
+  <!-- feedback-resistor thermal noise: current source in parallel with R_F -->
+  <path class="ctrl" d="M240 90 V48 H270 M330 48 H360 V90"/>
+  <use href="#s-isrc" class="ctrl" x="300" y="48"/>
+  <text x="372" y="44" class="s ctrl">thermal noise</text>
+  <text x="372" y="60" class="s ctrl">4kT / R<tspan dy="3" font-size="9">F</tspan></text>
+  <use href="#s-dot" x="120" y="170"/><use href="#s-dot" x="186" y="170"/><use href="#s-dot" x="210" y="170"/><use href="#s-dot" x="390" y="170"/>
+  <use href="#s-dot" x="240" y="90"/><use href="#s-dot" x="360" y="90"/><use href="#s-dot" x="120" y="300"/>
+  <text x="440" y="176" class="mid t">⇒</text>
+  <!-- RIGHT: equivalent -->
+  <text x="470" y="60" class="s">One noise current, in the same place</text>
+  <text x="470" y="76" class="s">and the same units as the signal.</text>
+  <use href="#s-isrc" class="opt" transform="translate(500,235) rotate(-90)"/>
+  <use href="#s-isrc" class="ctrl" transform="translate(566,235) rotate(-90)"/>
+  <path d="M500 205 V170 H614 M566 170 V205 M500 265 V300 H566 V265"/>
+  <use href="#s-gnd" x="533" y="300"/>
+  <use href="#s-dot" x="566" y="170"/>
+  <rect class="box" x="614" y="144" width="84" height="52" rx="6"/>
+  <text x="656" y="165" class="mid s">noiseless</text>
+  <text x="656" y="183" class="mid">Z<tspan dy="4" font-size="10">T</tspan><tspan dy="-4">(f)</tspan></text>
+  <line x1="698" y1="170" x2="714" y2="170" marker-end="url(#arr)"/>
+  <text x="480" y="239" class="end opt">i<tspan dy="4" font-size="10">p</tspan></text>
+  <text x="588" y="239" class="ctrl">i<tspan dy="4" font-size="10">n,TIA</tspan></text>
+</svg>
+<div class="key-row"><span><i class="sw c-opt"></i><bdi>signal photocurrent i<sub>p</sub></bdi></span><span><i class="sw c-ctrl"></i>noise sources</span></div>
+<figcaption><b>Drawn:</b> left, a shunt-feedback TIA with its three physical noise sources drawn as sources (thermal $4kT/R_F$ across $R_F$, gate-leakage shot noise $2qI_G$ at the input, channel noise $4kT\Gamma/g_m$ in series with the amplifier input); right, the equivalent: one input-referred noise current $i_{n,\mathrm{TIA}}$ beside the signal $i_p$, into a noiseless $Z_T(f)$. The three noise sources of a transimpedance amplifier (TIA), drawn in violet, are replaced by one fictitious current source at the input that produces the same output noise. Signal-to-noise ratio is then $i_p$ (red) against $i_{n,\mathrm{TIA}}$.</figcaption>
+</figure>
+<ul class="take">
+  <li><b>Refer it to the input</b>Divide output noise by the transimpedance. Now it compares directly with photocurrent.</li>
+  <li><b>Two colours of noise</b>White (feedback resistor, leakage) and $f^2$ (amplifier voltage noise driving $C_T$).</li>
+  <li><b>$C_T\,B^3$</b>In a fixed technology the mean-square noise scales with capacitance and with bandwidth cubed.</li>
+</ul>
+</div>
+
+<section class="sec" id="input-referred">
+<h2>Input-referred noise current</h2>
+<p class="lead">Three numbers describe a TIA's noise. Datasheets quote any of them, and they are not interchangeable.</p>
+
+<p>The noise of a TIA is observed at its output, as a voltage. To compare it with the photocurrent it is referred back to the input: divide the output noise by the transimpedance, and the result is an equivalent noise current at the same node as the signal.</p>
+<div class="eq" data-label="Definition" data-src="Säckinger (2018) §5.7" data-cite="1">
+$$ I_{n,\mathrm{TIA}}^2(f) = \frac{V_{n,\mathrm{out}}^2(f)}{|Z_T(f)|^2} \qquad \left[\mathrm{A^2/Hz}\right] $$
+<div class="where">$V_{n,\mathrm{out}}^2(f)$ output noise-voltage PSD, V²/Hz · $Z_T(f)$ transimpedance, V/A</div>
+</div>
+<p>That density is a function of frequency. To get a single number, integrate the output noise over all frequencies, take the square root and divide by the midband transimpedance; this is the rms noise current. Dividing it by the square root of the noise bandwidth then gives an averaged density.</p>
+<div class="eq key" data-label="RMS noise current and averaged density" data-src="Säckinger (2018) Eqs. (5.6), (5.8)" data-cite="1">
+$$ i_{n,\mathrm{TIA}}^{\mathrm{rms}} = \frac{1}{|Z_{T0}|}\sqrt{\int_0^{\infty} |Z_T(f)|^2\, I_{n,\mathrm{TIA}}^2(f)\,\dd f}\,, \qquad\qquad I_{n,\mathrm{TIA}}^{\mathrm{avg}} = \frac{i_{n,\mathrm{TIA}}^{\mathrm{rms}}}{\sqrt{BW_n}} $$
+<div class="where">$Z_{T0}$ midband transimpedance · $BW_n$ white-noise bandwidth of $|Z_T|^2$ (1.11 · BW<sub>3dB</sub> for a Butterworth response; table below) · $I_{n}^2(f)$ spectrum, pA²/Hz · $i_n^{\mathrm{rms}}$ total, µA — this is what sets sensitivity · $I_n^{\mathrm{avg}}$ averaged density, pA/√Hz — for comparing TIAs of different speed</div>
+</div>
+
+<p>So the three numbers are the spectrum, the rms total and the averaged density. Only the rms total sets sensitivity. The averaged density takes the bandwidth out, so that TIAs of different speed can be compared.</p>
+<div class="trap"><p><b>The low-frequency density is not the averaged density.</b> A TIA with 5 pA/√Hz at 100 MHz can easily have $I_n^{\mathrm{avg}} = 10$ pA/√Hz, because the spectrum rises as $f^2$ toward the band edge. Multiplying the low-frequency density by $\sqrt{BW}$ underestimates the noise.</p></div>
+
+</section>
+
+<section class="sec" id="spectrum">
+<h2>The noise spectrum</h2>
+<p class="lead">For a field-effect-transistor (FET, i.e. CMOS) input stage: a flat floor from the feedback resistor and gate leakage, then a rise proportional to $f^2$.</p>
+
+<div class="eq key" data-label="Input-referred noise PSD, FET front-end" data-src="Säckinger (2018) Eq. (6.45)" data-cite="1">
+$$ I_{n,\mathrm{TIA}}^2(f) \;=\; \underbrace{\frac{4kT}{R_F}}_{\text{feedback resistor}} \;+\; \underbrace{2qI_G}_{\text{gate leakage}} \;+\; \underbrace{4kT\,\Gamma\,\frac{(2\pi \tilde C_T)^2}{g_m}\,f^2}_{\text{channel noise}} \;+\;\dots $$
+<div class="where">$k$ Boltzmann constant · $T$ temperature · $q$ electron charge · $R_F$ feedback resistor · $I_G$ gate leakage current · $\Gamma$ Ogawa's noise factor, channel plus induced gate noise (≈ 0.7 for silicon JFETs; ≈ 1.0 at 0.5 µm and ≈ 2.0 at 0.18 µm for n-MOSFETs) · $g_m$ input transistor transconductance · $\tilde C_T = C_D + \tilde C_I$ photodiode + pad + transistor input capacitance; the tilde means without the Miller term, $\tilde C_I = C_{gs} + C_{gd}$, whereas $C_T = C_D + C_I$ of the transimpedance limit includes it (Säckinger's 10 Gb/s example: $\tilde C_T = 0.25$ pF, $C_T = 0.3$ pF)</div>
+</div>
+
+<p>The first two terms do not depend on frequency and form the white floor. The third grows as $f^2$ and is proportional to $\tilde C_T^2/g_m$, so it is set by the input capacitance and the input transistor, not by $R_F$.</p>
+<p>Where (H2.3) comes from: following Säckinger <a class="cite" href="#src-1">[1]</a> §6.3, add up the three noise generators of the front-end at the input node. The feedback resistor and the gate leakage already inject their noise there; the FET's drain noise has to be referred back to the input through the circuit, and that referral is where the $f^2$ appears.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ I_{n,\mathrm{res}}^2 = \frac{4kT}{R_F}, \qquad I_{n,G}^2 = 2qI_G $$</div><div class="dw">thermal noise of $R_F$ and shot noise of the gate leakage; both are currents into the input node, so they are input-referred as they stand (his Eqs. 6.37, 6.38)</div></div>
+<div class="dl"><div class="dm">$$ I_{n,D}^2 = 4kT\,\Gamma\,g_m $$</div><div class="dw">white drain-current noise of the FET: channel noise and induced gate noise lumped into Ogawa's factor $\Gamma$ (his Eq. 6.41)</div></div>
+<div class="dl"><div class="dm">$$ v_{gs} = \frac{i_{n,D}}{g_m}, \qquad i_{n,\mathrm{TIA}} = v_{gs}\left(\frac{1}{R_F} + j2\pi f\,\tilde C_T\right) $$</div><div class="dw">find the input current that cancels the drain noise at the output: with the output held at zero, $g_m v_{gs}$ must cancel $i_{n,D}$, and the gate voltage that does it drives current into $R_F$ (now to ground) and $\tilde C_T$ in parallel</div></div>
+<div class="dl"><div class="dm">$$ \left|H_D^{-1}(j2\pi f)\right|^2 = \left|\frac{i_{n,\mathrm{TIA}}}{i_{n,D}}\right|^2 = \frac{(2\pi f R_F \tilde C_T)^2 + 1}{(g_m R_F)^2} $$</div><div class="dw">the input-referral function, a high-pass with its zero at $1/(2\pi R_F\tilde C_T)$ (his Eq. 6.43, feedforward through $C_{gd}$ neglected; its minus sign drops in $|\cdot|^2$)</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} I_{n,\mathrm{in},D}^2(f) &= \left|H_D^{-1}\right|^2 I_{n,D}^2 = \frac{(2\pi f R_F \tilde C_T)^2 + 1}{(g_m R_F)^2}\;4kT\,\Gamma\,g_m \\ &= 4kT\,\Gamma\,\frac{(2\pi\tilde C_T)^2}{g_m}\,f^2 + \frac{4kT\,\Gamma}{g_m R_F^2} \end{aligned} $$</div><div class="dw">a PSD is referred with $|H|^2$; this is (H2.4) multiplied out (his Eq. 6.44)</div></div>
+<div class="dl"><div class="dm">$$ \frac{4kT\,\Gamma/(g_m R_F^2)}{4kT/R_F} = \frac{\Gamma}{g_m R_F} \ll 1 $$</div><div class="dw">the FET's own white term is small next to the resistor floor when $g_m R_F \gg \Gamma$; it goes into the "…"</div></div>
+<div class="dl"><div class="dm">$$ I_{n,\mathrm{TIA}}^2(f) = \frac{4kT}{R_F} + 2qI_G + 4kT\,\Gamma\,\frac{(2\pi \tilde C_T)^2}{g_m}\,f^2 + \dots $$</div><div class="dw">the generators are uncorrelated, so their PSDs add: equation (H2.3)</div></div>
+<div class="dl"><div class="dm">$$ \frac{\Gamma}{g_m R_F} = \frac{2}{0.05\un{S} \times 600\un{\Omega}} = 0.067 $$</div><div class="dw">check with Säckinger's 10 Gb/s example ($R_F = 600$ Ω, $g_m = 50$ mS, $\Gamma = 2$): the dropped term is 7 % of the floor</div></div>
+<div class="dl"><div class="dm">$$ \sqrt{\frac{4kT}{R_F}} = \sqrt{\frac{1.657\e{-20}\un{J}}{600\un{\Omega}}} = 5.25\un{pA/\sqrt{Hz}} $$</div><div class="dw">the white floor at $T = 300$ K ($4kT = 1.657\e{-20}$ J): his 5.3 pA/√Hz</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} 4kT\,\Gamma\,\frac{(2\pi\tilde C_T)^2}{g_m} &= \frac{1.657\e{-20} \times 2 \times (2\pi \times 0.25\e{-12})^2}{0.05} \\ &= 1.64\e{-42}\un{A^2/Hz^3} \end{aligned} $$</div><div class="dw">the $f^2$ coefficient with $\tilde C_T = 0.25$ pF (SI units); at 10 GHz this term alone is $\sqrt{1.64\e{-42} \times 10^{20}} = 12.8$ pA/√Hz</div></div>
+</div>
+<h3>Where the $f^2$ comes from</h3>
+<p class="lead">Channel noise is white at the drain; divided by $g_m$ it is a white <i>voltage</i> at the gate. That voltage drives a current through whatever admittance hangs on the input node.</p>
+<div class="eq" data-label="Channel noise referred to the input" data-src="Säckinger (2018) Eq. (6.44)" data-cite="1">
+$$ I_{n,\mathrm{in},D}^2(f) = \underbrace{\frac{4kT\,\Gamma}{g_m}}_{\text{gate voltage noise}} \times \underbrace{\left[\frac{1}{R_F^2} + (2\pi f\,\tilde C_T)^2\right]}_{|Y_{\mathrm{in}}|^2} $$
+<div class="where">At high frequency the admittance is the capacitor, $2\pi f \tilde C_T$, and the noise current grows as $f^2$. More capacitance, more noise.</div>
+</div>
+<p>The schematic below shows the same step: the noise voltage source in series with the amplifier input, and the capacitance to ground that turns it into a current.</p>
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 200" role="img" aria-label="The channel noise as a voltage source in series with the amplifier input. It sits across the input node, where the total capacitance to ground turns it into a noise current that grows with frequency.">
+  <text x="20" y="22" class="t">Gate voltage noise …</text>
+  <text x="470" y="22" class="t">… seen as an input current</text>
+  <path d="M60 80 H230 M180 80 V105"/>
+  <text x="56" y="66" class="s m">from photodiode</text>
+  <use href="#s-cap" transform="translate(180,135) rotate(90)"/>
+  <use href="#s-gnd" x="180" y="165"/>
+  <use href="#s-dot" x="180" y="80"/>
+  <text x="200" y="139">C<tspan dy="4" font-size="10">T</tspan></text>
+  <use href="#s-vac" class="ctrl" x="260" y="80"/>
+  <text x="260" y="52" class="mid ctrl">vₙ² = 4kTΓ / g<tspan dy="4" font-size="10">m</tspan></text>
+  <path d="M290 80 H306"/>
+  <use href="#s-amp" x="340" y="80"/>
+  <text x="334" y="84" class="mid s">−A</text>
+  <path d="M374 80 H410" marker-end="url(#arr)"/>
+  <path class="ctrl dash" d="M158 96 V160" marker-end="url(#arr-ctrl)"/>
+  <text x="148" y="124" class="end s ctrl">noise current</text>
+  <text x="148" y="140" class="end s ctrl">vₙ · 2πf·C<tspan dy="3" font-size="9">T</tspan></text>
+  <text x="440" y="86" class="mid t">⇒</text>
+  <text x="470" y="62" class="ctrl">Iₙ² = vₙ² · |Y<tspan dy="4" font-size="10">in</tspan><tspan dy="-4">|²</tspan></text>
+  <text x="470" y="90" class="ctrl">     → vₙ² · (2πf·C<tspan dy="4" font-size="10">T</tspan><tspan dy="-4">)²  at high f</tspan></text>
+  <text x="470" y="126" class="s">White voltage × capacitive admittance</text>
+  <text x="470" y="142" class="s">= current noise rising as f².</text>
+  <text x="470" y="170" class="s m">R<tspan dy="3" font-size="9">F</tspan><tspan dy="-3"> (not drawn) adds the 1/R</tspan><tspan dy="3" font-size="9">F</tspan><tspan dy="-3">² term.</tspan></text>
+</svg>
+<div class="key-row"><span><i class="sw c-ctrl"></i>noise: the gate voltage source and the current it drives</span></div>
+<figcaption><b>Drawn:</b> left, the channel noise as a white voltage source $v_n$ in series with the amplifier input, across the input capacitance; right, the same noise seen as an input current $v_n\cdot 2\pi f C_T$. The white gate-voltage noise $v_n$ sits across the input node; the total input capacitance $\tilde C_T$ (drawn as C<sub>T</sub>) converts it to a current proportional to $f$, so its power grows as $f^2$.</figcaption>
+</figure>
+
+<p>The white floor dominates at low frequency and the $f^2$ term at high frequency. Setting $4kT/R_F$ equal to the channel-noise term and solving for $f$ gives the frequency where the two cross.</p>
+<div class="eq" data-label="f² corner frequency" data-src="Derived from Eq. (6.45): set the resistor term equal to the f² term">
+$$ f_{c} = \frac{1}{2\pi \tilde C_T}\sqrt{\frac{g_m}{\Gamma\,R_F}} $$
+<div class="where">$f_c$ frequency at which the $f^2$ term equals the feedback-resistor floor. Keeping the FET's own white term gives Säckinger <a class="cite" href="#src-1">[1]</a>'s slightly higher $f_{c2} = \sqrt{g_m R_F/\Gamma + 1}\,/\,(2\pi R_F \tilde C_T)$ (§6.3; Eq. I.74)</div>
+</div>
+
+<p>A larger $R_F$ lowers the floor and, through the square root, also lowers the corner; a larger $\tilde C_T$ lowers the corner directly. In the demo below, move each control and watch the corner mark: above it the total follows the channel-noise line.</p>
+<div class="demo" id="demo-psd"></div>
+<script>
+/* Fit(plot): after a plot is drawn, move each mark label the least distance that keeps it inside the plot box and clear of
+   the curves, the mark lines, the points and the labels placed before it (so labels stay readable at any slider setting). */
+window.Fit = window.Fit || function (res, opt) {
+  opt = opt || {};
+  var svg = res && res.svg, cr = svg && svg.querySelector('clipPath rect'); if (!cr) return;
+  var B = { l: +cr.getAttribute('x') + 2, t: +cr.getAttribute('y') + 2 }; B.r = B.l + +cr.getAttribute('width') - 4; B.b = B.t + +cr.getAttribute('height') - 4;
+  var segs = [], rects = [];
+  function poly(p) { for (var i = 1; i < p.length; i++) segs.push([p[i - 1][0], p[i - 1][1], p[i][0], p[i][1]]); }
+  svg.querySelectorAll('path').forEach(function (p) {
+    var st = p.getAttribute('stroke'), fl = p.getAttribute('fill'); if (!st || st === 'none' || (fl && fl !== 'none')) return;
+    var re = /([MLVH])\s*(-?[\d.]+)(?:[ ,]+(-?[\d.]+))?/g, m, cur = [], d = p.getAttribute('d') || '';
+    while ((m = re.exec(d))) { if (m[1] === 'M') { poly(cur); cur = []; } if (m[1] === 'M' || m[1] === 'L') cur.push([+m[2], +m[3]]); }
+    poly(cur);
+  });
+  svg.querySelectorAll('line').forEach(function (l) {
+    if (l.classList.contains('grid') || l.classList.contains('rt-bar') || l.getAttribute('visibility') === 'hidden') return;
+    segs.push(['x1', 'y1', 'x2', 'y2'].map(function (k) { return +l.getAttribute(k); }));
+  });
+  svg.querySelectorAll('circle').forEach(function (c) { if (c.getAttribute('visibility') === 'hidden') return; var x = +c.getAttribute('cx'), y = +c.getAttribute('cy'); rects.push({ l: x - 5, r: x + 5, t: y - 5, b: y + 5 }); });
+  function hitSeg(q, s) {   // Liang–Barsky: does segment s cross rectangle q?
+    var x0 = s[0], y0 = s[1], dx = s[2] - x0, dy = s[3] - y0, t0 = 0, t1 = 1, P = [-dx, dx, -dy, dy], Q = [x0 - q.l, q.r - x0, y0 - q.t, q.b - y0];
+    for (var i = 0; i < 4; i++) { if (P[i] === 0) { if (Q[i] < 0) return false; } else { var r = Q[i] / P[i]; if (P[i] < 0) { if (r > t1) return false; if (r > t0) t0 = r; } else { if (r < t0) return false; if (r < t1) t1 = r; } } }
+    return true;
+  }
+  function over(a, b) { return a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b; }
+  function ring(mx, my, st) {
+    var c = []; for (var dx = -mx; dx <= mx; dx += st) for (var dy = -my; dy <= my; dy += st * 0.75) c.push([dx, dy]);
+    return c.sort(function (a, b) { return (a[0] * a[0] + 2 * a[1] * a[1]) - (b[0] * b[0] + 2 * b[1] * b[1]); });
+  }
+  var near = ring(opt.mx || 110, opt.my || 64, 4), far = ring(2 * (opt.mx || 110), 2 * (opt.my || 64), 8);
+  svg.querySelectorAll('text.mark-text').forEach(function (t) {
+    var dot = t.previousElementSibling;   // a point's label takes the point's colour, a coloured line's label the line's
+    if (opt.tint !== false && dot && !t.style.fill) { if (dot.tagName === 'circle') t.style.fill = dot.getAttribute('fill'); else if (dot.tagName === 'line' && dot.style.stroke) t.style.fill = dot.style.stroke; }
+    var bb = t.getBBox(), pad = 1.5, b0 = { l: bb.x - pad, r: bb.x + bb.width + pad, t: bb.y - 1, b: bb.y + bb.height - 1 };
+    function ok(q, curves) {
+      if (q.l < B.l || q.r > B.r || q.t < B.t - 1 || q.b > B.b) return false;
+      for (var i = 0; i < rects.length; i++) if (over(q, rects[i])) return false;
+      if (curves) for (i = 0; i < segs.length; i++) if (hitSeg(q, segs[i])) return false;
+      return true;
+    }
+    var best = null;   // nearest clear place; then a wider search; then clear of text only (opt.keep: labels left in place)
+    if (!(opt.keep && opt.keep(t))) [[near, true], [far, true], [far, false]].some(function (pass) {
+      return pass[0].some(function (c) { var q = { l: b0.l + c[0], r: b0.r + c[0], t: b0.t + c[1], b: b0.b + c[1] }; if (ok(q, pass[1])) { best = c; return true; } return false; });
+    });
+    if (!best && !(opt.keep && opt.keep(t))) best = [Math.max(B.l - b0.l, Math.min(0, B.r - b0.r)), Math.max(B.t - b0.t, Math.min(0, B.b - b0.b))];   // at least inside the box
+    if (best && (best[0] || best[1])) {
+      t.setAttribute('x', +t.getAttribute('x') + best[0]); t.setAttribute('y', +t.getAttribute('y') + best[1]);
+      t.querySelectorAll('.rt-r').forEach(function (r) { var bar = r.__bar; if (bar) ['1', '2'].forEach(function (k) { bar.setAttribute('x' + k, +bar.getAttribute('x' + k) + best[0]); bar.setAttribute('y' + k, +bar.getAttribute('y' + k) + best[1]); }); });
+    }
+    var c = best || [0, 0]; rects.push({ l: b0.l + c[0] - 2, r: b0.r + c[0] + 2, t: b0.t + c[1] - 2, b: b0.b + c[1] + 2 });
+  });
+};
+</script>
+<script>
+Course.demo('#demo-psd', {
+  title: 'Input-referred noise spectrum of a FET-input TIA',
+  controls: [
+    { key: 'RF', label: 'Feedback resistor R_F', min: 50, max: 5000, value: 300, log: true, fmt: function (v) { return v.toFixed(0); }, unit: 'Ω' },
+    { key: 'CT', label: 'Total input capacitance C_T', min: 20, max: 500, value: 100, log: true, fmt: function (v) { return v.toFixed(0); }, unit: 'fF' },
+    { key: 'gm', label: 'Transconductance g_m', min: 5, max: 200, value: 60, log: true, fmt: function (v) { return v.toFixed(0); }, unit: 'mS' },
+    { key: 'G', label: 'Channel-noise factor Γ', min: 0.7, max: 3, step: 0.1, value: 1.5 }
+  ],
+  render: function (v, ui) {
+    var M = Course.math, kT4 = 4 * M.kB * 300, CT = v.CT * 1e-15, gm = v.gm * 1e-3;
+    var white = kT4 / v.RF, a2 = kT4 * v.G * Math.pow(2 * Math.PI * CT, 2) / gm;
+    var f = M.logspace(1e8, 1e11, 200);
+    var pa = function (x) { return Math.sqrt(x) * 1e12; };
+    var fc = Math.sqrt(gm / (v.G * v.RF)) / (2 * Math.PI * CT);
+    /* on the plot: the white floor on its line, the corner frequency, and the total density at 30 GHz as a dot */
+    var d30 = pa(white + a2 * 9e20), mk = [{ v: fc, label: 'f² corner ' + Course.eng(fc, 'Hz', 3) }, { text: 'white floor √(4kT/R_F) = ' + pa(white).toFixed(1) + ' pA/√Hz', at: [1.2e8, pa(white) * 1.12], color: 'var(--s2)' }];
+    if (fc > 1e11 || fc < 1e8) mk.push({ text: 'f² corner ' + Course.eng(fc, 'Hz', 3) + ', off the scale', at: [fc > 1e11 ? 9e10 : 1.2e8, 60], anchor: fc > 1e11 ? 'end' : 'start' });
+    if (d30 >= 1 && d30 <= 100) mk.push({ pt: [3e10, d30], color: 1, label: d30.toFixed(1) + ' pA/√Hz at 30 GHz', anchor: 'end' });
+    else mk.push({ text: 'at 30 GHz: ' + d30.toFixed(1) + ' pA/√Hz, off the scale', at: [9e10, d30 > 100 ? 80 : 1.3], anchor: 'end', color: 'var(--s1)' });
+    Fit(ui.plot({
+      x: { label: 'Frequency (Hz)', log: true, min: 1e8, max: 1e11, fmt: function (x) { return Course.eng(x, 'Hz', 2); }, short: 'f' },
+      y: { label: 'Noise current density (pA/√Hz)', log: true, min: 1, max: 100 },
+      series: [
+        { name: 'Total', pts: f.map(function (x) { return [x, pa(white + a2 * x * x)]; }), color: 1, width: 2.6 },
+        { name: 'Feedback resistor (white)', pts: f.map(function (x) { return [x, pa(white)]; }), color: 2, dash: true },
+        { name: 'Channel noise (rises as f)', pts: f.map(function (x) { return [x, pa(a2 * x * x)]; }), color: 3, dash: true }
+      ],
+      marks: mk
+    }));
+    ui.readout([]);
+    ui.note('The plot shows amplitude density, so the f² power term appears as a slope of one decade per decade. Raise R_F and the floor drops — but the corner moves down, and bandwidth (not shown here) shrinks with it.');
+  }
+});
+</script>
+
+</section>
+
+<section class="sec" id="rms">
+<h2>From spectrum to rms noise</h2>
+<p class="lead">Integrate the spectrum through the TIA's own frequency response. The result is written with two "noise bandwidths": one for white noise, one for $f^2$ noise.</p>
+
+<p>The spectrum has the form $\alpha_0 + \alpha_2 f^2$. Weighting it by $|Z_T(f)|^2$ and integrating, as in the rms definition earlier, gives one term for each part: the white part integrates to $\alpha_0$ times a bandwidth, the $f^2$ part to $\alpha_2/3$ times a bandwidth cubed.</p>
+<div class="eq key" data-label="Mean-square input-referred noise" data-src="Säckinger (2018) Eqs. (6.49), (6.52)" data-cite="1">
+$$ \begin{aligned} \overline{i_{n,\mathrm{TIA}}^2} &= \alpha_0\,BW_n + \frac{\alpha_2}{3}\,BW_{n2}^3 \\[4pt] &\approx \underbrace{\left(\frac{4kT}{R_F} + 2qI_G\right) BW_n}_{\text{white}} \;+\; \underbrace{\frac13\left(4kT\,\Gamma\,\frac{(2\pi\tilde C_T)^2}{g_m}\right) BW_{n2}^3}_{f^2} \end{aligned} $$
+<div class="where">$\alpha_0$ white part of the PSD · $\alpha_2$ coefficient of $f^2$ · $BW_n$, $BW_{n2}$ depend only on the shape of $|Z_T(f)|$ (table below)</div>
+</div>
+<p>Where (H2.6) comes from: following Säckinger <a class="cite" href="#src-1">[1]</a> §4.5 and §6.3, square the rms definition (H2.2), insert a spectrum of the form $\alpha_0 + \alpha_2 f^2$, and give each of the two resulting integrals a name, a noise bandwidth, that depends only on the shape of $|Z_T(f)|$.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ \overline{i_{n,\mathrm{TIA}}^2} = \left(i_{n,\mathrm{TIA}}^{\mathrm{rms}}\right)^2 = \int_0^{\infty} \left|\frac{Z_T(f)}{Z_{T0}}\right|^2 I_{n,\mathrm{TIA}}^2(f)\,\dd f $$</div><div class="dw">the square of the rms noise current (H2.2)</div></div>
+<div class="dl"><div class="dm">$$ I_{n,\mathrm{TIA}}^2(f) = \alpha_0 + \alpha_2 f^2 $$</div><div class="dw">the spectrum (H2.3) is a white part plus an $f^2$ part</div></div>
+<div class="dl"><div class="dm">$$ \overline{i_{n,\mathrm{TIA}}^2} = \alpha_0 \int_0^{\infty} \left|\frac{Z_T}{Z_{T0}}\right|^2 \dd f \;+\; \alpha_2 \int_0^{\infty} \left|\frac{Z_T}{Z_{T0}}\right|^2 f^2\,\dd f $$</div><div class="dw">the integral splits term by term</div></div>
+<div class="dl"><div class="dm">$$ BW_n \equiv \int_0^{\infty} \left|\frac{Z_T}{Z_{T0}}\right|^2 \dd f, \qquad BW_{n2}^3 \equiv 3\int_0^{\infty} \left|\frac{Z_T}{Z_{T0}}\right|^2 f^2\,\dd f $$</div><div class="dw">define the two noise bandwidths (his Eqs. 4.44, 4.45); both depend only on the shape of the response</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} \left|\frac{Z_T}{Z_{T0}}\right| &= 1,\;\; 0 &lt; f &lt; BW \\ \Rightarrow\; BW_n &= BW, \quad BW_{n2}^3 = 3\cdot\frac{BW^3}{3} = BW^3 \end{aligned} $$</div><div class="dw">brick-wall check: the factor 3 is chosen so that both bandwidths equal $BW$ for an ideal response (last row of the table below)</div></div>
+<div class="dl"><div class="dm">$$ \overline{i_{n,\mathrm{TIA}}^2} = \alpha_0\,BW_n + \frac{\alpha_2}{3}\,BW_{n2}^3 $$</div><div class="dw">substitute the definitions: first line of (H2.6) (his Eqs. 4.43, 6.49)</div></div>
+<div class="dl"><div class="dm">$$ \alpha_0 = \frac{4kT}{R_F} + 2qI_G, \qquad \alpha_2 = 4kT\,\Gamma\,\frac{(2\pi\tilde C_T)^2}{g_m} $$</div><div class="dw">the coefficients read off (H2.3); its "…" terms are dropped, hence the $\approx$</div></div>
+<div class="dl"><div class="dm">$$ \overline{i_{n,\mathrm{TIA}}^2} \approx \left(\frac{4kT}{R_F} + 2qI_G\right) BW_n + \frac13\left(4kT\,\Gamma\,\frac{(2\pi\tilde C_T)^2}{g_m}\right) BW_{n2}^3 $$</div><div class="dw">second line of (H2.6) (his Eq. 6.52): equation (H2.6)</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} \alpha_0\,BW_n &= 2.76\e{-23}\un{A^2/Hz} \times 7.60\e{9}\un{Hz} \\ &= 2.10\e{-13}\un{A^2} \;\Rightarrow\; 458\un{nA} \end{aligned} $$</div><div class="dw">check with the 10 Gb/s example below ($R_F = 600$ Ω, $I_G = 0$, $BW_n = 1.11 \times 6.85 = 7.60$ GHz, as in the example): the white term</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} \frac{\alpha_2}{3}\,BW_{n2}^3 &= \frac{1.64\e{-42}\un{A^2/Hz^3}}{3} \times (10.2\e{9}\un{Hz})^3 \\ &= 5.80\e{-13}\un{A^2} \;\Rightarrow\; 762\un{nA} \end{aligned} $$</div><div class="dw">the $f^2$ term with $\alpha_2$ from the (H2.3) check and $BW_{n2} = 1.49 \times 6.85 = 10.2$ GHz: the 762 nA of the example</div></div>
+</div>
+
+<p>The second line substitutes the FET coefficients from the noise spectrum above. Neither bandwidth is the 3 dB bandwidth. For every real response in the table $BW_{n2}$ is larger than $BW_n$, because $f^2$ noise is weighted toward high frequency, where the roll-off still lets some of it through.</p>
+<figure class="fig">
+<div class="grid2"><div id="plot-rms-psd"></div><div id="plot-rms-cum"></div></div>
+<figcaption><b>Plotted:</b> Säckinger's 10 Gb/s FET TIA with an ideal 2nd-order Butterworth response, $|Z_T/Z_{T0}|^2 = 1/[1 + (f/BW_{3\mathrm{dB}})^4]$, $BW_{3\mathrm{dB}} = 6.85$ GHz. (a) The two integrands of (H2.6): the white part $\alpha_0 = 27.6\un{pA^2/Hz}$ rolls off from DC; the $f^2$ part peaks at 38.4 pA²/Hz at $BW_{3\mathrm{dB}}$ and keeps a long tail. (b) The square root of each integral from 0 to $f$: the white term settles at 458 nA within a few $BW_{3\mathrm{dB}}$, the $f^2$ term reaches 636 nA at 20 GHz and 740 nA at 100 GHz on its way to 762 nA, total 889 nA.</figcaption>
+</figure>
+<script>(function(){
+  var a0 = 2.761e-23, a2 = 1.635e-42, f3 = 6.85e9;                 // A²/Hz, A²/Hz³, Hz (H2.3 check values)
+  function H2(f) { var x = f / f3; return 1 / (1 + x * x * x * x); }
+  var psdW = [], psdF = [];
+  Course.math.linspace(0, 30e9, 301).forEach(function (f) { psdW.push([f / 1e9, a0 * H2(f) * 1e24]); psdF.push([f / 1e9, a2 * f * f * H2(f) * 1e24]); });
+  Course.plot('#plot-rms-psd', { w: 440, h: 320, ml: 54,
+    title: '(a) Integrands of (H2.6)',
+    x: { label: 'frequency f (GHz)', min: 0, max: 30 }, y: { label: 'weighted PSD (pA^2/Hz)', min: 0, max: 45 },
+    series: [{ name: 'white: α_0 |Z_T/Z_T0|²', pts: psdW, color: 1, area: true },
+             { name: 'f^2: α_2 f^2 |Z_T/Z_T0|²', pts: psdF, color: 4, area: true }],
+    marks: [{ v: 6.85, label: 'BW_3dB = 6.85 GHz' }, { pt: [6.85, 38.36], label: '38.4', color: 4 }, { pt: [0, 27.61], label: '27.6', color: 1 }] });
+  // cumulative integrals, trapezoid on a fine grid up to 1 THz
+  var N = 200000, df = 1e12 / N, cw = 0, cf = 0, f, prevW = a0, prevF = 0, cumW = [0], cumF = [0];
+  for (var i = 1; i <= N; i++) { f = i * df; var w = a0 * H2(f), q = a2 * f * f * H2(f); cw += 0.5 * (w + prevW) * df; cf += 0.5 * (q + prevF) * df; prevW = w; prevF = q; cumW.push(cw); cumF.push(cf); }
+  var rW = [], rF = [], rT = [];
+  Course.math.logspace(0.1e9, 1e12, 161).forEach(function (fx) { var k = Math.round(fx / df); rW.push([fx / 1e9, Math.sqrt(cumW[k]) * 1e9]); rF.push([fx / 1e9, Math.sqrt(cumF[k]) * 1e9]); rT.push([fx / 1e9, Math.sqrt(cumW[k] + cumF[k]) * 1e9]); });
+  Course.plot('#plot-rms-cum', { w: 440, h: 320, ml: 54,
+    title: '(b) rms noise integrated up to f',
+    x: { label: 'upper limit f (GHz)', min: 0.1, max: 1000, log: true }, y: { label: 'rms noise (nA)', min: 0, max: 1000 },
+    series: [{ name: 'white', pts: rW, color: 1 }, { name: 'f^2', pts: rF, color: 4 }, { name: 'total', pts: rT, color: 2 }],
+    marks: [{ v: 6.85, label: '6.85 GHz' }, { h: 458, label: '458' }, { h: 762, label: '762' }, { h: 889, label: '889 nA' }] });
+})();</script>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>TIA frequency response</th><th class="num">$BW_n$ (white)</th><th class="num">$BW_{n2}$ ($f^2$)</th></tr></thead>
+<tbody>
+<tr><td>1st-order low-pass</td><td class="num">1.57 · BW<sub>3dB</sub></td><td class="num">∞</td></tr>
+<tr><td>2nd-order, critically damped (Q = 0.500)</td><td class="num">1.22 · BW<sub>3dB</sub></td><td class="num">2.07 · BW<sub>3dB</sub></td></tr>
+<tr><td>2nd-order, Bessel (Q = 0.577)</td><td class="num">1.15 · BW<sub>3dB</sub></td><td class="num">1.78 · BW<sub>3dB</sub></td></tr>
+<tr><td>2nd-order, Butterworth (Q = 0.707)</td><td class="num">1.11 · BW<sub>3dB</sub></td><td class="num">1.49 · BW<sub>3dB</sub></td></tr>
+<tr><td>Brick-wall</td><td class="num">1.00 · BW<sub>3dB</sub></td><td class="num">1.00 · BW<sub>3dB</sub></td></tr>
+</tbody></table></div>
+<p class="lead">Source: Säckinger (2018) Table 4.7. <a class="cite" href="#src-1">[1]</a> A single-pole response never stops collecting $f^2$ noise — the roll-off must be at least second-order.</p>
+
+<p>The example below puts numbers into the two terms. The mean-square values add, so the rms values combine as a root sum of squares.</p>
+<div class="ex" data-title="Säckinger's 10 Gb/s FET TIA: the two noise terms">
+<p>His Table 6.1 and 6.5 values: $R_F = 600$ Ω, $\tilde C_T = 0.25$ pF, $g_m = 50$ mS, $\Gamma = 2$, $T = 300$ K, <b>gate leakage negligible</b>, and <b>a Butterworth response</b> with $BW_{3\mathrm{dB}} = 6.85$ GHz (the 10 Gb/s design of <a data-ch-link="H1"></a>). From the table above, $BW_n = 1.11 \times 6.85 = 7.60$ GHz and $BW_{n2} = 1.49 \times 6.85 = 10.2$ GHz. The two terms of (H2.6):</p>
+$$ \begin{aligned} \overline{i_{n,\mathrm{white}}^2} &= \frac{4kT}{R_F}\,BW_n \;\text{(H2.6)} \\ &= \frac{4 \times 1.38\e{-23} \times 300}{600\,\Omega} \times 7.60\e{9}\un{Hz} = (458\un{nA})^2 \\[8pt] \overline{i_{n,f^2}^2} &= \frac13\,\frac{4kT\,\Gamma\,(2\pi\tilde C_T)^2}{g_m}\,BW_{n2}^3 \;\text{(H2.6)} \\ &= \frac13 \times \frac{4 \times 1.38\e{-23} \times 300 \times 2 \times (2\pi \times 0.25\e{-12})^2}{0.05\un{S}} \times (10.2\e{9}\un{Hz})^3 = (762\un{nA})^2 \end{aligned} $$
+</div>
+<div class="ex" data-title="Säckinger's 10 Gb/s FET TIA: total noise and averaged density">
+<p>The two terms just found, $(458\un{nA})^2$ white and $(762\un{nA})^2$ from $f^2$ noise, are uncorrelated, so the mean squares add:</p>
+$$ i_{n,\mathrm{TIA}}^{\mathrm{rms}} = \sqrt{\overline{i_{n,\mathrm{white}}^2} + \overline{i_{n,f^2}^2}} = \sqrt{(458\un{nA})^2 + (762\un{nA})^2} = 889\un{nA} \qquad\text{(his Eq. 6.54)} $$
+<p>The $f^2$ term dominates even though the low-frequency density, $\sqrt{4kT/R_F}$ (H2.3), is 5.3 pA/√Hz, all feedback-resistor noise. Averaged density, $I_{n,\mathrm{TIA}}^{\mathrm{avg}} = i_{n,\mathrm{TIA}}^{\mathrm{rms}}/\sqrt{BW_n}$ (H2.2) $= 889\un{nA}/\sqrt{7.60\e{9}\un{Hz}} = 10.2$ pA/√Hz — nearly twice the low-frequency value.</p>
+</div>
+</section>
+
+<section class="sec" id="b3">
+<h2>The B³ law</h2>
+<p class="lead">You cannot choose $R_F$ freely. For a given amplifier, more bandwidth forces a smaller feedback resistor — quadratically.</p>
+
+<p>The voltage amplifier inside the TIA has a finite gain-bandwidth product. That fixes the largest transimpedance that can be reached at a given bandwidth and input capacitance.</p>
+<div class="eq key" data-label="Transimpedance limit" data-src="Säckinger (2018) Eq. (6.14)" data-cite="1">
+$$ R_T \;\le\; \frac{A_0 f_A}{2\pi\,C_T\,BW_{3\mathrm{dB}}^2} $$
+<div class="where">$A_0 f_A$ gain-bandwidth product of the voltage amplifier (a fraction of the technology $f_T$) · $C_T$ total input capacitance · $R_T \approx R_F$ for large loop gain</div>
+</div>
+<p>Where (H2.7) comes from: following Säckinger <a class="cite" href="#src-1">[1]</a> §6.2, close the feedback loop around a single-pole voltage amplifier. The TIA becomes a second-order low-pass whose pole frequency $\omega_0$ is set by $R_F$, $C_T$ and the amplifier speed, and a response without peaking cannot reach beyond $\omega_0$.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ A(s) = \frac{A_0}{1 + sT_A}, \qquad f_A = \frac{1}{2\pi T_A} $$</div><div class="dw">single-pole voltage amplifier; $A_0 f_A$ is its gain-bandwidth product</div></div>
+<div class="dl"><div class="dm">$$ Z_T(s) = -\frac{R_T}{1 + s/(\omega_0 Q) + s^2/\omega_0^2}, \qquad R_T = \frac{A_0}{A_0 + 1}\,R_F $$</div><div class="dw">closed-loop transimpedance of the shunt-feedback TIA (his Eqs. 6.8, 6.9)</div></div>
+<div class="dl"><div class="dm">$$ \omega_0^2 = \frac{A_0 + 1}{R_F C_T T_A} = \frac{A_0}{R_T C_T T_A} $$</div><div class="dw">the pole frequency (his Eq. 6.10); the second form puts in $R_F = (A_0+1)R_T/A_0$ from the row above, exactly</div></div>
+<div class="dl"><div class="dm">$$ \left|\frac{Z_T(j\omega_0)}{R_T}\right| = \left|\frac{1}{j/Q}\right| = Q \le \frac{1}{\sqrt2} $$</div><div class="dw">at $\omega = \omega_0$ the $s^2$ term cancels the 1; for any response without peaking ($Q \le 1/\sqrt2$: critically damped, Bessel, Butterworth) the gain there is already at or below −3 dB</div></div>
+<div class="dl"><div class="dm">$$ 2\pi\,BW_{3\mathrm{dB}} \le \omega_0 $$</div><div class="dw">without peaking the magnitude falls monotonically, so the −3 dB point lies at or below $\omega_0$; equality for Butterworth (his Appendix H)</div></div>
+<div class="dl"><div class="dm">$$ (2\pi\,BW_{3\mathrm{dB}})^2 \le \frac{A_0}{R_T C_T T_A} = \frac{2\pi A_0 f_A}{R_T C_T} $$</div><div class="dw">square, insert $\omega_0^2$ and $T_A = 1/(2\pi f_A)$</div></div>
+<div class="dl"><div class="dm">$$ R_T \;\le\; \frac{A_0 f_A}{2\pi\,C_T\,BW_{3\mathrm{dB}}^2} $$</div><div class="dw">solve for $R_T$: equation (H2.7)</div></div>
+<div class="dl"><div class="dm">$$ \frac{A_0 f_A}{2\pi\,C_T\,BW_{3\mathrm{dB}}^2} = \frac{44.2\e{9}\un{Hz}}{2\pi \times 0.3\e{-12}\un{F} \times (6.85\e{9}\un{Hz})^2} = 500\un{\Omega} $$</div><div class="dw">check with Säckinger's 10 Gb/s TIA ($A_0 = 5$, $f_A = 8.84$ GHz, $C_T = C_D + C_I = 0.15 + 0.15$ pF, Butterworth, his Table 6.1): it sits exactly at the limit, $R_T = \tfrac56 \times 600$ Ω $= 500$ Ω</div></div>
+</div>
+<p>The bandwidth appears squared in the denominator: doubling it cuts the allowed $R_T$, and with it $R_F$, by four. A smaller $R_F$ means a higher white floor $4kT/R_F$.</p>
+<p class="lead">Put that $R_F$ into the white term; the $f^2$ term already carries $BW^3$. Both end up cubic in bandwidth:</p>
+<div class="eq" data-label="Noise versus bandwidth, fixed technology" data-src="Combining Eqs. (6.14) and (6.52) with a Butterworth response">
+$$ \overline{i_{n,\mathrm{TIA}}^2} \;\approx\; \underbrace{\frac{8\pi kT\,C_T}{A_0 f_A}\,(1.11)\,BW^3}_{\text{feedback resistor}} \;+\; \underbrace{\frac{4kT\,\Gamma\,(2\pi\tilde C_T)^2}{3\,g_m}\,(1.49)^3\,BW^3}_{\text{channel noise}} \;\;\propto\;\; C_T\,BW^3 $$
+<div class="where">$BW = BW_{3\mathrm{dB}}$ · 1.11 and 1.49 are $BW_n/BW$ and $BW_{n2}/BW$ of a Butterworth response · $R_F$ set at the transimpedance limit</div>
+</div>
+
+<p>In the white term, $1/R_F$ at the limit is proportional to $C_T\,BW^2$, and the noise bandwidth supplies the third power of $BW$. In the demo the two dashed lines have the same slope, so no choice of bandwidth favours one term over the other; only the capacitance and the transistor speed move the curves.</p>
+<div class="demo" id="demo-b3"></div>
+<script>
+Course.demo('#demo-b3', {
+  title: 'RMS noise versus bandwidth — fixed technology, R_F at the transimpedance limit',
+  controls: [
+    { key: 'B', label: 'TIA bandwidth', min: 5, max: 80, value: 28, log: true, fmt: function (v) { return v.toFixed(0); }, unit: 'GHz' },
+    { key: 'CD', label: 'Detector + pad capacitance C_D', min: 10, max: 300, value: 50, log: true, fmt: function (v) { return v.toFixed(0); }, unit: 'fF' },
+    { key: 'fT', label: 'Transistor f_T', min: 80, max: 500, value: 250, log: true, fmt: function (v) { return v.toFixed(0); }, unit: 'GHz' },
+    { key: 'R', label: 'Responsivity', min: 0.4, max: 1.2, step: 0.05, value: 0.9, unit: 'A/W' }
+  ],
+  render: function (v, ui) {
+    var M = Course.math, kT4 = 4 * M.kB * 300, G = 1.5, CD = v.CD * 1e-15, CI = CD, CT = CD + CI;
+    var gbw = v.fT * 1e9 / 2, gm = 2 * Math.PI * v.fT * 1e9 * CI;
+    var calc = function (Bg) {
+      var B = Bg * 1e9, RF = gbw / (2 * Math.PI * CT * B * B);
+      var w = kT4 / RF * 1.11 * B, f2 = kT4 * G * Math.pow(2 * Math.PI * CT, 2) / gm * Math.pow(1.49 * B, 3) / 3;
+      return { RF: RF, w: w, f2: f2, tot: w + f2 };
+    };
+    var bs = M.logspace(5, 80, 80), now = calc(v.B), irms = Math.sqrt(now.tot);
+    Fit(ui.plot({
+      x: { label: 'TIA bandwidth (GHz)', log: true, min: 5, max: 80, short: 'BW (GHz)' },
+      y: { label: 'Input-referred rms noise (µA)', log: true, min: 0.05, max: 30 },
+      series: [
+        { name: 'Total', pts: bs.map(function (b) { return [b, Math.sqrt(calc(b).tot) * 1e6]; }), color: 1, width: 2.6 },
+        { name: 'Feedback resistor', pts: bs.map(function (b) { return [b, Math.sqrt(calc(b).w) * 1e6]; }), color: 2, dash: true },
+        { name: 'Channel noise', pts: bs.map(function (b) { return [b, Math.sqrt(calc(b).f2) * 1e6]; }), color: 3, dash: true }
+      ],
+      marks: [{ text: 'slope 3/2: ×2 bandwidth → ×2.8 rms noise', at: [5.4, 17] },
+        (function () {
+          var lab = (irms > 1e-6 ? (irms * 1e6).toFixed(2) + ' µA' : (irms * 1e9).toFixed(0) + ' nA') + ' rms, with R_F = ' + (now.RF >= 1000 ? (now.RF / 1000).toFixed(2) + ' kΩ' : now.RF.toFixed(0) + ' Ω');
+          return irms * 1e6 <= 30 && irms * 1e6 >= 0.05 ? { pt: [v.B, irms * 1e6], label: lab, color: 1, anchor: 'end', dy: -4 } : { text: 'at ' + v.B.toFixed(0) + ' GHz: ' + lab + ', off the scale', at: [75, irms * 1e6 > 30 ? 0.08 : 20], anchor: 'end', color: 'var(--s1)' };
+        })()]
+    }), { keep: function (t) { return /^slope/.test(t.textContent); } });
+    var sensW = 7.03 * irms / v.R, dm = function (x) { return M.dBm(x).toFixed(1).replace('-', '−') + ' dBm'; };
+    ui.readout([['Averaged noise density I_n^avg (H2.2)', (irms / Math.sqrt(1.11 * v.B * 1e9) * 1e12).toFixed(1) + ' pA/√Hz'],
+      ['NRZ sensitivity at BER 10⁻¹², average power', dm(sensW)], ['NRZ sensitivity at BER 10⁻¹², OMA', dm(2 * sensW)]]);
+    ui.note('NRZ = non-return-to-zero, BER = bit-error ratio, OMA = optical modulation amplitude. Assumptions: FET input sized for C_I = C_D, A₀f_A = f_T/2, Γ = 1.5, Butterworth response, T = 300 K, ideal extinction, thermal-noise-limited (Q = 7.03). Doubling the bandwidth costs 9 dB of electrical noise power = <b>4.5 dB of optical sensitivity</b>. Halving C_D buys back 1.5 dB optical.');
+  }
+});
+</script>
+
+<p><b>The cube law holds when $A_0 f_A$, $g_m$ and the capacitances stay fixed.</b> The next example shows what changes when the technology is scaled together with the bandwidth.</p>
+<div class="ex" data-title="What faster transistors buy back">
+<p>Säckinger <a class="cite" href="#src-1">[1]</a> scales his example from 10 to 40 Gb/s <i>with a technology four times faster</i> and a photodiode of half the capacitance (his Tables 6.1 and 6.5: $C_D$ 0.15 → 0.075 pF, $\tilde C_T$ 0.25 → 0.125 pF, $R_F$ 600 → 300 Ω, $g_m$ 50 → 100 mS). In (H2.6) the white density $4kT/R_F$ doubles over four times the band, $2 \times 4 = 8$; the factor $\tilde C_T^2/g_m$ of the $f^2$ term falls to $\tfrac14 \times \tfrac12 = \tfrac18$ while $BW_{n2}^3$ grows $4^3 = 64$ times, $64/8 = 8$. So both noise terms rise by 8× (not 64×), the rms noise by $2\sqrt2$, the averaged density $I_{n,\mathrm{TIA}}^{\mathrm{avg}} = i_{n,\mathrm{TIA}}^{\mathrm{rms}}/\sqrt{BW_n}$ (H2.2) by $2\sqrt2/\sqrt4 = \sqrt2$ (10.2 → 14.4 pA/√Hz). The cube law is for a fixed process; a faster process and a smaller detector turn it into roughly $BW^{1.5}$.</p>
+</div>
+</section>
+
+<section class="sec" id="capacitance">
+<h2>Capacitance is a sensitivity specification</h2>
+<p class="lead">The $f^2$ term scales as $(C_D + \tilde C_I)^2/g_m$. A wider input transistor has more $g_m$ but also more $\tilde C_I$. There is one best width.</p>
+
+<p>Write $g_m$ in terms of the transit frequency, $g_m = 2\pi f_T\,\tilde C_I$, so that the only free variable is the transistor's input capacitance. The $f^2$ noise is then proportional to $(C_D + \tilde C_I)^2/\tilde C_I$, which is large both for a very small and for a very large transistor.</p>
+<div class="eq key" data-label="Optimum input-transistor size" data-src="Säckinger (2018) Eqs. (6.57)–(6.58)" data-cite="1">
+$$ \overline{i_{n,f^2}^2} \;\propto\; \frac{(C_D + \tilde C_I)^2}{g_m} = \frac{(C_D + \tilde C_I)^2}{2\pi f_T\,\tilde C_I} \quad\Longrightarrow\quad \tilde C_I^{\,\mathrm{opt}} = C_D, \qquad \overline{i_{n,f^2}^2}\Big|_{\mathrm{opt}} \propto \frac{C_D}{f_T} $$
+<div class="where">$\tilde C_I = C_{gs} + C_{gd}$ of the input FET · $f_T = g_m/(2\pi \tilde C_I)$. If $R_F$ must also scale with size, the optimum moves below $C_D$ (his Eq. 6.62).</div>
+</div>
+<p>Where (H2.9) comes from: following Säckinger <a class="cite" href="#src-1">[1]</a> §6.4, take the $f^2$ term of (H2.6), write $g_m$ through $f_T$ so that the transistor's input capacitance is the only variable, and set the derivative to zero.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ \overline{i_{n,f^2}^2} = \frac{4kT\,\Gamma\,(2\pi)^2\,(C_D + \tilde C_I)^2}{3\,g_m}\,BW_{n2}^3 $$</div><div class="dw">the $f^2$ term of (H2.6) with $\tilde C_T = C_D + \tilde C_I$</div></div>
+<div class="dl"><div class="dm">$$ \overline{i_{n,f^2}^2} = \frac{(C_D + \tilde C_I)^2}{\tilde C_I}\,\xi, \qquad \xi = \frac{8\pi kT\,\Gamma}{3 f_T}\,BW_{n2}^3 $$</div><div class="dw">insert $g_m = 2\pi f_T\,\tilde C_I$; in a given technology $f_T$ is fixed, so $\xi$ does not depend on the transistor width (his Eq. 6.57)</div></div>
+<div class="dl"><div class="dm">$$ F(\tilde C_I) = \frac{(C_D + \tilde C_I)^2}{\tilde C_I} = \frac{C_D^2}{\tilde C_I} + 2C_D + \tilde C_I $$</div><div class="dw">expand: the first term falls with transistor size, the last one rises</div></div>
+<div class="dl"><div class="dm">$$ \frac{\dd F}{\dd \tilde C_I} = 1 - \frac{C_D^2}{\tilde C_I^{\,2}} = 0 \;\Rightarrow\; \tilde C_I^{\,\mathrm{opt}} = C_D $$</div><div class="dw">the derivative is negative below $C_D$ and positive above, so this is the minimum (his Eq. 6.58)</div></div>
+<div class="dl"><div class="dm">$$ F(C_D) = 4C_D \;\Rightarrow\; \overline{i_{n,f^2}^2}\Big|_{\mathrm{opt}} = \frac{32\pi kT\,\Gamma}{3}\,BW_{n2}^3\,\frac{C_D}{f_T} \;\propto\; \frac{C_D}{f_T} $$</div><div class="dw">put the optimum back in: equation (H2.9)</div></div>
+<div class="dl"><div class="dm">$$ \frac{F(xC_D)}{F(C_D)} = \frac{(1+x)^2}{4x}, \qquad x = 2:\;\; 10\log_{10}\frac{9}{8} = 0.51\un{dB} $$</div><div class="dw">penalty for a transistor $x$ times too large (or, with the same value, $1/x$ too small): the curve plotted below</div></div>
+</div>
+
+<p>The minimum is where the transistor's input capacitance equals the detector capacitance. At that point the noise is proportional to $C_D/f_T$, so the detector capacitance and the technology speed are what is left to improve. The plot below shows the penalty for missing the optimum.</p>
+<figure class="fig narrow">
+<div id="plot-match"></div>
+<figcaption><b>Plotted:</b> the $f^2$ noise power penalty (dB) against the ratio of input-transistor to detector capacitance (log axis); the mark is the optimum, equal capacitances. Noise penalty for a mis-sized input transistor, relative to the optimum $\tilde C_I = C_D$. The minimum is broad: a factor of two either way costs only 0.5 dB (dots: 0.51 dB).</figcaption>
+</figure>
+<script>
+(function () {
+  var xs = Course.math.logspace(0.1, 10, 120);
+  Fit(Course.plot('#plot-match', {
+    w: 560, h: 300,
+    x: { label: 'Input-transistor capacitance ÷ detector capacitance', log: true, min: 0.1, max: 10, short: 'C_I/C_D' },
+    y: { label: 'f² noise power penalty (dB)', min: 0, max: 5 },
+    series: [{ name: 'Penalty', pts: xs.map(function (x) { return [x, 10 * Math.log10((1 + x) * (1 + x) / (4 * x))]; }), color: 1 }],
+    marks: [{ pt: [1, 0], color: 1 }, { text: 'optimum: equal capacitances', at: [1, 1.2], anchor: 'middle' },
+      { pt: [0.5, 10 * Math.log10(9 / 8)], color: 1, label: '½ × C_D: +0.51 dB', anchor: 'end', dy: -8 }, { pt: [2, 10 * Math.log10(9 / 8)], color: 1, label: '2 × C_D: +0.51 dB', anchor: 'start', dy: -8 }]
+  }));
+})();
+</script>
+
+<p>The optimised $f^2$ term and the white term at the transimpedance limit are both proportional to capacitance. Any capacitance added between the photodiode and the TIA therefore raises the noise power in proportion, as the example shows.</p>
+<div class="ex" data-title="What 30 fF of packaging costs">
+<p>A 50 fF photodiode picks up 30 fF from a bond pad, bump and electrostatic-discharge (ESD) protection: $C_D$ goes from 50 to 80 fF. With <b>the transistor re-sized</b> ($\tilde C_I^{\,\mathrm{opt}} = C_D$, so $\overline{i_{n,f^2}^2} \propto C_D/f_T$, (H2.9)) and <b>$R_F$ at the limit</b> ($\overline{i_{n,\mathrm{TIA}}^2} \propto C_T\,BW^3$, (H2.8)), both noise terms scale with $C_D$. The electrical penalty is $10\log_{10}$ of the ratio, and the optical penalty half of it in dB (optical power $\propto i_n^{\mathrm{rms}}$):</p>
+$$ \frac{\overline{i_n^2}(80\un{fF})}{\overline{i_n^2}(50\un{fF})} = 1.6 \;\Rightarrow\; +2.0\un{dB}\text{ electrical} = +1.0\un{dB}\text{ optical sensitivity penalty} $$
+<p>This is why the TIA is bumped directly onto — or built into — the photonic chip. See <a data-ch-link="H5"></a> and <a data-ch-link="K4"></a>.</p>
+</div>
+</section>
+
+<section class="sec" id="shot">
+<h2>When TIA noise stops mattering</h2>
+<p class="lead">Photocurrent brings its own shot noise, $2qI_p$. It overtakes the TIA when the two densities are equal.</p>
+<p>Shot noise is white with density $2qI_p$, so it can be compared directly with the square of the TIA's averaged density. Setting the two equal and solving for $I_p$ gives the photocurrent at which they contribute equally.</p>
+<div class="eq" data-label="Crossover photocurrent" data-src="Derived: 2qI = (I_n,avg)²">
+$$ I_p^{\times} = \frac{\left(I_{n,\mathrm{TIA}}^{\mathrm{avg}}\right)^2}{2q} \qquad\Rightarrow\qquad 15\un{pA/\sqrt{Hz}} \;\leftrightarrow\; 0.70\un{mA} \;\;(\approx -1.5\un{dBm}\text{ at } 1\un{A/W}) $$
+<div class="where">$I_p^{\times}$ photocurrent whose shot-noise density $2qI_p$ equals the TIA's averaged density squared · $q$ electron charge</div>
+</div>
+<p>Below this photocurrent the TIA sets the noise; above it the shot noise of the signal itself does. For the $15\un{pA/\sqrt{Hz}}$ used here, $I_p^{\times} = (I_{n,\mathrm{TIA}}^{\mathrm{avg}})^2/2q$ (H2.10) $= (15\e{-12})^2/(2\times1.6\e{-19})$, so the crossover is $0.70\un{mA}$, far above the photocurrent of a receiver working near its sensitivity.</p>
+<p class="lead">A p-i-n photodiode (PIN) receiver near sensitivity (tens of µA) is deep in the thermal-noise-limited regime; shot noise and laser relative intensity noise (RIN) matter at high received power and with avalanche-photodiode (APD) gain. Continued in <a data-ch-link="H3"></a> and <a data-ch-link="G3"></a>.</p>
+
+<div class="industry" data-title="noise and the move to linear optics">
+<p><span class="co">Marvell</span><span class="co">MACOM</span><span class="co">Semtech</span> supply linear TIAs for today's 100G-per-lane and 200G-per-lane modules, typically in SiGe BiCMOS (bipolar + CMOS on one wafer) for bandwidth and linearity (vendors do not always state the process; the noise spectrum of a bipolar input stage is in the appendix). The alternative is a CMOS TIA integrated on the DSP die itself. <span class="co">GlobalFoundries</span> offers a monolithic platform (Fotonix) with the photodiode and CMOS TIA on one die, which removes the pad-and-bump capacitance altogether.</p>
+<p><b>The shared challenge:</b> four-level pulse-amplitude modulation (PAM4) needs a <i>linear</i> TIA, and linear-drive optics (linear pluggable optics, LPO; co-packaged optics, CPO, without a retimer) remove the digital signal processor (DSP) that used to hide TIA imperfections. Noise, bandwidth and linearity now trade against each other in the open, at a bandwidth of roughly half the symbol rate (≈ 55 GHz at the 106–113 GBd of 200G/lane). <span class="asof">Vendor landscape as of 2026.</span></p>
+</div>
+</section>
+
+<section class="sec check" id="check">
+<h2>Check yourself</h2>
+<details><summary>Why does input-referred TIA noise rise with frequency when every physical source is white?</summary><p>Channel noise referred to the input (H2.4): $I_{n,\mathrm{in},D}^2(f) = \frac{4kT\Gamma}{g_m}\left[\frac{1}{R_F^2} + (2\pi f\,\tilde C_T)^2\right]$. The channel noise is white at the drain. Referred to the gate it is a white voltage, $4kT\Gamma/g_m$. That voltage sits across the input node, whose admittance is dominated by $j2\pi f \tilde C_T$ at high frequency, so the equivalent input <i>current</i> noise grows as $(2\pi f\tilde C_T)^2$. The input-referral function is a high-pass.</p></details>
+<details><summary>The bandwidth of a TIA must double in the same process and with the same photodiode. By how much does optical sensitivity degrade?</summary><p>Transimpedance limit, $R_T \le A_0 f_A/(2\pi C_T BW_{3\mathrm{dB}}^2)$ (H2.7): $R_F$ falls by $2^2 = 4$. Mean-square noise, $\overline{i_{n,\mathrm{TIA}}^2} = \alpha_0\,BW_n + \frac{\alpha_2}{3}\,BW_{n2}^3$ (H2.6): the white density $\alpha_0 = 4kT/R_F$ rises 4× and is integrated over 2× the band: $4\times2 = 8$×. The $f^2$ term is $\propto BW^3$: $2^3 = 8$×. Noise power up $10\log_{10}8 = 9$ dB, rms noise current up $2\sqrt2$, and sensitivity in optical dBm degrades by 4.5 dB.</p></details>
+<details><summary>A photodiode has $C_D = 60$ fF including pads. What input-transistor capacitance minimises the $f^2$ noise, and what is $C_T$?</summary><p>Optimum size, $\tilde C_I^{\,\mathrm{opt}} = C_D$ (H2.9): $\tilde C_I = C_D = 60$ fF. Total, $\tilde C_T = C_D + \tilde C_I$ (H2.3): $60 + 60 = 120$ fF. (If $R_F$ has to shrink as the transistor grows, the true optimum is somewhat smaller.)</p></details>
+<details><summary>Why can a single-pole TIA response not be used to estimate rms noise?</summary><p>The $f^2$ term of (H2.6) is $\frac{\alpha_2}{3}BW_{n2}^3$, and for a single pole $BW_{n2}$ is infinite: the response falls as $1/f^2$ in power while the noise rises as $f^2$, so the integral does not converge. Real receivers need at least a second-order roll-off (or a following filter).</p></details>
+<details><summary>At what photocurrent does shot noise equal the noise of a 20 pA/√Hz TIA?</summary><p>Crossover photocurrent, $I_p^{\times} = \left(I_{n,\mathrm{TIA}}^{\mathrm{avg}}\right)^2/2q$ (H2.10): $I = (20\e{-12})^2/(2 \times 1.6\e{-19}) = 1.25$ mA. Below that the TIA dominates.</p></details>
+</section>
+
+<section class="sec appendix" id="appendix"><h2>Appendix</h2>
+
+<h3>Bipolar (SiGe) front-end</h3>
+<p>This belongs to Section 2, The noise spectrum. The main text derives the spectrum (H2.3) for a FET input stage; this is the same result for a bipolar input stage, and how the two compare.</p>
+<p class="lead">A bipolar junction transistor (BJT) — in practice a silicon-germanium heterojunction bipolar transistor (SiGe HBT) — has the same structure with different sources. Base shot noise is white; collector shot noise and base resistance give the $f^2$ terms.</p>
+<div class="eq" data-label="Input-referred noise PSD, BJT front-end" data-src="Säckinger (2018) Eq. (6.48)" data-cite="1" data-num="A1" id="eq-A1">
+$$ I_{n,\mathrm{TIA}}^2(f) = \frac{4kT}{R_F} + \frac{2qI_C}{\beta} + 2qI_C\,\frac{(2\pi\tilde C_T)^2}{g_m^2}\,f^2 + 4kT R_b\,(2\pi C_D)^2 f^2 + \dots, \qquad g_m = \frac{I_C}{V_T} $$
+<div class="where">$I_C$ collector current · $\beta$ current gain · $R_b$ base resistance · $V_T = kT/q \approx 26$ mV. Raising $I_C$ increases the white term and reduces the $f^2$ term, so there is an optimum bias current.</div>
+</div>
+
+<p>Because $g_m = I_C/V_T$, the collector-shot $f^2$ term falls as $1/I_C$ while the base-shot white term rises with $I_C$; that is the origin of the optimum bias. The table compares the two front-ends term by term.</p>
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th></th><th>FET / CMOS input</th><th>BJT / SiGe HBT input</th></tr></thead>
+<tbody>
+<tr><td>White terms</td><td>$4kT/R_F$, $2qI_G$ (small)</td><td>$4kT/R_F$, base shot $2qI_C/\beta$</td></tr>
+<tr><td>$f^2$ terms</td><td>channel noise $\propto \Gamma\,\tilde C_T^2/g_m$</td><td>collector shot $\propto \tilde C_T^2/g_m^2$, base resistance $\propto R_b C_D^2$</td></tr>
+<tr><td>Main design knob</td><td>transistor width (sets $\tilde C_I$ and $g_m$)</td><td>collector current and emitter area</td></tr>
+<tr><td>Typical use</td><td>monolithic / CMOS receivers, lowest power</td><td>highest bandwidth and linearity, 50–100+ GBd linear TIAs</td></tr>
+</tbody></table></div>
+</section>
+
+<section class="sec sources" id="sources">
+<h2>Sources</h2>
+<ol class="srclist"><li id="src-1"><a data-book="saeckinger">E. Säckinger, <i>Analysis and Design of Transimpedance Amplifiers for Optical Receivers</i> (Wiley, 2018)</a>: §4.5 noise bandwidths and Personick integrals (Table 4.7); §5.7 input-referred noise current; §6.2 transimpedance limit (Eq. 6.14); §6.3 noise analysis (Eqs. 6.44–6.54); §6.4 noise optimisation (Eqs. 6.56–6.62). All equation and table numbers in this chapter were checked against this edition.</li><li id="src-2"><a data-book="razavi">B. Razavi, <i>Design of Integrated Circuits for Optical Communications</i>, 2nd ed. (Wiley, 2012)</a>, chapter 4 (transimpedance amplifiers).</li><li id="src-3">S. D. Personick, “Receiver design for digital fiber optic communication systems, I and II,” <i>Bell System Technical Journal</i> 52(6), 843–886 (1973) — the origin of the noise-bandwidth integrals.</li></ol>
+</section>
+
+</main>
+</body>
+</html>

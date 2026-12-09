@@ -1,0 +1,679 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C1 · How a laser works</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/chapters.js"></script>
+<script src="../assets/plot.js"></script>
+<script src="../assets/course.js"></script>
+</head>
+<body data-chapter="C1">
+<main>
+
+<div class="bg">
+  <dl>
+    <dt>Photon energy</dt><dd>$E = h\nu = hc/\lambda_0 = 1.24/\lambda_0[\mu\mathrm{m}]$ eV: $1.24/1.31 = 0.95$ eV at 1310 nm, $1.24/1.55 = 0.80$ eV at 1550 nm. <a data-ch-link="A3" data-hash="#bg-photon-energy"></a></dd>
+    <dt>Direct bandgap</dt><dd>In InP- and GaAs-based (III-V) materials an electron and a hole can recombine and emit a photon directly. In silicon they cannot. <a data-ch-link="A3"></a></dd>
+    <dt>Forward-biased pn junction</dt><dd>Current injects electrons and holes into a thin layer; their density $N$ (per cm³) is the "carrier density". <a data-ch-link="A3"></a></dd>
+    <dt>Facet reflection</dt><dd>A cleaved semiconductor–air surface reflects $((n-1)/(n+1))^2 \approx 30\,\%$ of the power (index $n \approx 3.5$: $(2.5/4.5)^2 = 0.31$). <a data-ch-link="A1"></a></dd>
+    <dt>Loss per length</dt><dd>Power decays as $P = P_0\,e^{-\alpha z}$ (A1.2), with $\alpha$ in cm⁻¹; gain is the same with the opposite sign. In decibels, $10\log_{10}(P_2/P_1)$: 3 dB is a factor 2, and $\alpha_{\mathrm{dB}} = 4.343\,\alpha$. <a data-ch-link="A1" data-hash="#bg-decibels"></a></dd>
+  </dl>
+</div>
+
+<div class="bigpic">
+<figure class="fig" style="border:0;padding:0;margin:0">
+<svg class="sch" viewBox="0 0 720 316" role="img" aria-label="A diode laser seen two ways. Left: looking into the facet, a ridge of p-type cladding above a thin active layer on an n-type substrate, with the optical mode under the ridge. Right: along the cavity, current enters from the top, light is amplified as it bounces between two cleaved facets and part of it leaves through each facet.">
+  <!-- LEFT: facet view -->
+  <text x="20" y="22" class="t">Looking into the facet</text>
+  <rect class="m-metal" x="40" y="262" width="200" height="10"/>
+  <rect class="m-n" x="40" y="186" width="200" height="76"/>
+  <rect class="m-iiiv" x="40" y="172" width="200" height="14"/>
+  <rect class="m-p" x="40" y="156" width="200" height="16"/>
+  <rect class="m-p" x="118" y="92" width="44" height="64"/>
+  <rect class="m-ox" x="40" y="148" width="78" height="8"/>
+  <rect class="m-ox" x="162" y="148" width="78" height="8"/>
+  <rect class="m-metal" x="112" y="80" width="56" height="12"/>
+  <ellipse class="glow" cx="140" cy="177" rx="44" ry="17"/>
+  <line class="elec" x1="140" y1="44" x2="140" y2="78" marker-end="url(#arr-elec)"/>
+  <text x="148" y="58" class="s elec">current I</text>
+  <line class="dim" x1="252" y1="86" x2="170" y2="86"/><text x="256" y="90" class="s">p-contact</text>
+  <line class="dim" x1="252" y1="124" x2="164" y2="124"/><text x="256" y="128" class="s">p-InP ridge</text>
+  <line class="dim" x1="252" y1="179" x2="242" y2="179"/><text x="256" y="183" class="s">active layer</text>
+  <text x="256" y="197" class="s">(quantum wells)</text>
+  <line class="dim" x1="252" y1="226" x2="242" y2="226"/><text x="256" y="230" class="s">n-InP</text>
+  <text x="140" y="292" class="mid s">optical mode sits under the ridge</text>
+  <!-- RIGHT: along the cavity -->
+  <text x="376" y="22" class="t">Along the cavity</text>
+  <rect class="m-metal" x="396" y="98" width="268" height="10"/>
+  <rect class="m-p" x="396" y="108" width="268" height="44"/>
+  <rect class="m-iiiv" x="396" y="152" width="268" height="14"/>
+  <rect class="m-n" x="396" y="166" width="268" height="58"/>
+  <rect class="m-metal" x="396" y="224" width="268" height="10"/>
+  <line class="opt thick" x1="408" y1="159" x2="652" y2="159" marker-start="url(#arr-opt)" marker-end="url(#arr-opt)"/>
+  <line class="opt" x1="664" y1="159" x2="706" y2="159" marker-end="url(#arr-opt)"/>
+  <line class="opt" x1="396" y1="159" x2="356" y2="159" marker-end="url(#arr-opt)"/>
+  <line class="elec" x1="460" y1="62" x2="460" y2="96" marker-end="url(#arr-elec)"/>
+  <line class="elec" x1="530" y1="62" x2="530" y2="96" marker-end="url(#arr-elec)"/>
+  <line class="elec" x1="600" y1="62" x2="600" y2="96" marker-end="url(#arr-elec)"/>
+  <text x="530" y="52" class="mid s elec">current in: electrons and holes meet in the active layer</text>
+  <text x="530" y="134" class="mid s">gain Γ·g and internal loss α<tspan dy="3" font-size="9">i</tspan><tspan dy="-3"> per cm</tspan></text>
+  <text x="392" y="90" class="end">R<tspan dy="4" font-size="10">1</tspan></text>
+  <text x="668" y="90">R<tspan dy="4" font-size="10">2</tspan></text>
+  <text x="392" y="200" class="end s">cleaved</text><text x="392" y="214" class="end s">facet</text>
+  <text x="684" y="146" class="mid s opt">out</text>
+  <text x="372" y="146" class="mid s opt">out</text>
+  <line class="dim" x1="396" y1="252" x2="664" y2="252" marker-start="url(#arr-mute)" marker-end="url(#arr-mute)"/>
+  <text x="530" y="270" class="mid s">cavity length L ≈ 250 µm – 1 mm</text>
+  <text x="530" y="298" class="mid">Lasing starts when round-trip gain = round-trip loss</text>
+</svg>
+<div class="key-row"><span><i class="sw m-p"></i>p-type cladding (InP)</span><span><i class="sw m-iiiv"></i>active layer + waveguide (InGaAsP / AlGaInAs wells)</span><span><i class="sw m-n"></i>n-type cladding / substrate</span><span><i class="sw m-metal"></i>metal contact</span><span><i class="sw m-ox"></i>dielectric</span><span><i class="sw c-opt"></i>light</span><span><i class="sw c-elec"></i>current</span></div>
+<figcaption><b>Drawn:</b> a ridge diode laser two ways, layers coloured as in the key, light in red and current in blue: left, looking into the facet (the optical mode sits under the ridge); right, along the cavity of length L between the cleaved facets $R_1$ and $R_2$, light leaving through both. A diode laser is an optical amplifier (the pumped active layer) between two mirrors (the facets), seen here from the front and from the side.</figcaption>
+</figure>
+<ul class="take">
+  <li><b>Gain needs inversion</b>Pump enough carriers and stimulated emission beats absorption: the layer amplifies.</li>
+  <li><b>Threshold is a balance</b>$\Gamma g_{th} = \alpha_i + \alpha_m$. Above it the carrier density stops rising.</li>
+  <li><b>Then light is linear in current</b>$P = \eta_d\,(h\nu/q)\,(I - I_{th})$ — every extra electron becomes $\eta_d$ photons.</li>
+</ul>
+</div>
+
+<section class="sec" id="processes">
+<h2>Three ways light and electrons trade energy</h2>
+<p class="lead">An electron in the conduction band and a hole in the valence band are separated by the transition energy $E_{21}$. A photon of that energy can be absorbed, emitted at random, or copied.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 214" role="img" aria-label="Three panels. Absorption: a photon lifts an electron from the valence band to the conduction band. Spontaneous emission: an electron drops and emits a photon in a random direction. Stimulated emission: an incoming photon makes an electron drop and emit a second, identical photon.">
+  <line class="dim" x1="240" y1="14" x2="240" y2="204"/><line class="dim" x1="480" y1="14" x2="480" y2="204"/>
+  <!-- panel 1 -->
+  <text x="120" y="24" class="mid t">Absorption</text>
+  <line x1="80" y1="66" x2="190" y2="66"/><line x1="80" y1="146" x2="190" y2="146"/>
+  <text x="196" y="70" class="s">E<tspan dy="3" font-size="9">2</tspan></text><text x="196" y="150" class="s">E<tspan dy="3" font-size="9">1</tspan></text>
+  <circle cx="140" cy="146" r="6" class="f-elec nostroke"/>
+  <line class="elec" x1="140" y1="136" x2="140" y2="76" marker-end="url(#arr-elec)"/>
+  <path class="opt" d="M22 106 q5 -9 10 0 t10 0 t10 0 t10 0 t10 0 t10 0 t10 0 h10" marker-end="url(#arr-opt)"/>
+  <text x="56" y="90" class="mid s opt">hν in</text>
+  <text x="120" y="178" class="mid s">photon disappears,</text><text x="120" y="194" class="mid s">electron goes up: loss</text>
+  <!-- panel 2 -->
+  <text x="360" y="24" class="mid t">Spontaneous emission</text>
+  <line x1="290" y1="66" x2="420" y2="66"/><line x1="290" y1="146" x2="420" y2="146"/>
+  <text x="426" y="70" class="s">E<tspan dy="3" font-size="9">2</tspan></text><text x="426" y="150" class="s">E<tspan dy="3" font-size="9">1</tspan></text>
+  <circle cx="330" cy="66" r="6" class="f-elec nostroke"/>
+  <line class="elec" x1="330" y1="76" x2="330" y2="136" marker-end="url(#arr-elec)"/>
+  <g transform="translate(346,118) rotate(-20)"><path class="opt" d="M0 0 q5 -9 10 0 t10 0 t10 0 t10 0 t10 0 h10" marker-end="url(#arr-opt)"/></g>
+  <text x="392" y="128" class="mid s opt">hν out</text>
+  <text x="360" y="178" class="mid s">random direction and phase:</text><text x="360" y="194" class="mid s">LED light, and the laser's noise</text>
+  <!-- panel 3 -->
+  <text x="600" y="24" class="mid t">Stimulated emission</text>
+  <line x1="552" y1="66" x2="662" y2="66"/><line x1="552" y1="146" x2="662" y2="146"/>
+  <text x="668" y="70" class="s">E<tspan dy="3" font-size="9">2</tspan></text><text x="668" y="150" class="s">E<tspan dy="3" font-size="9">1</tspan></text>
+  <circle cx="596" cy="66" r="6" class="f-elec nostroke"/>
+  <line class="elec" x1="596" y1="76" x2="596" y2="136" marker-end="url(#arr-elec)"/>
+  <path class="opt" d="M496 106 q5 -9 10 0 t10 0 t10 0 t10 0 t10 0 t10 0 t10 0 h10" marker-end="url(#arr-opt)"/>
+  <text x="530" y="90" class="mid s opt">hν in</text>
+  <path class="opt" d="M614 98 q5 -9 10 0 t10 0 t10 0 t10 0 t10 0 t10 0 t10 0 h10" marker-end="url(#arr-opt)"/>
+  <path class="opt" d="M614 118 q5 -9 10 0 t10 0 t10 0 t10 0 t10 0 t10 0 t10 0 h10" marker-end="url(#arr-opt)"/>
+  <text x="652" y="136" class="mid s opt">2 × hν out</text>
+  <text x="600" y="178" class="mid s">one photon in, two identical out:</text><text x="600" y="194" class="mid s">gain — the laser mechanism</text>
+</svg>
+<div class="key-row"><span><i class="sw" style="background:var(--c-elec);border-color:var(--c-elec);border-radius:50%;width:10px"></i>electron</span><span><i class="sw line" style="border-top-color:var(--c-elec)"></i>electron transition (up: absorbed, down: emitted)</span><span><i class="sw line" style="border-top-color:var(--c-opt)"></i>photon hν</span></div>
+<figcaption><b>Drawn:</b> three energy-level panels, absorption, spontaneous emission and stimulated emission, each with an upper level $E_2$ and a lower level $E_1$; the blue dot is the electron, red arrows are photons $h\nu$ coming in or going out. Absorption and stimulated emission are one process run in opposite directions; the fuller band wins. LED = light-emitting diode.</figcaption>
+</figure>
+
+<p>Absorption and stimulated emission compete for the same photon, so what matters is the ratio of their rates. That ratio depends on how full the two bands are, which the quasi-Fermi levels $E_{Fc}$ and $E_{Fv}$ describe.</p>
+<div class="eq" data-label="Stimulated emission versus absorption" data-src="Coldren, Corzine &amp; Mašanović (2012) Eqs. (4.4), (4.6), (4.7)" data-cite="1">
+$$ \frac{R_{21}}{R_{12}} = e^{(\Delta E_F - E_{21})/kT} \qquad\Longrightarrow\qquad \text{gain when}\quad \Delta E_F \equiv E_{Fc} - E_{Fv} \;\gt\; E_{21} \;\ge\; E_g $$
+<div class="where">$R_{21}$ stimulated-emission rate · $R_{12}$ absorption rate · $E_{Fc}$, $E_{Fv}$ quasi-Fermi levels of the conduction and valence bands (how full each band is) · $E_g$ bandgap · $kT = 25.9$ meV at 300 K · junction voltage $\gtrsim \Delta E_F/q$, so a 1310 nm laser needs roughly 1 V before it has gain</div>
+</div>
+<p>The ratio exceeds one when the quasi-Fermi-level separation $\Delta E_F$ is larger than the transition energy. Since $E_{21}$ is at least the bandgap, the pump must separate the quasi-Fermi levels by more than $E_g$ before a photon of any energy sees gain. This is the inversion condition for a semiconductor.</p>
+</section>
+
+<section class="sec" id="gain">
+<h2>Gain versus carrier density</h2>
+<p class="lead">Below the transparency density $N_{tr}$ the active layer absorbs; above it, it amplifies. The gain rises roughly as the logarithm of the carrier density.</p>
+
+<p>The inversion condition says when gain appears; a design needs to know how much. The simplest description is a logarithmic fit with two parameters, the transparency density $N_{tr}$ and the gain coefficient $g_{0N}$. Its slope with respect to $N$ is the differential gain.</p>
+<div class="grid2">
+<div class="eq" data-label="Material gain (two-parameter fit)" data-src="Coldren (2012) Eq. (2.46)" data-cite="1">
+$$ g = g_{0N}\,\ln\frac{N}{N_{tr}} \qquad (g \ge 0) $$
+</div>
+<div class="eq" data-label="Differential gain" data-src="Coldren (2012) Eq. (2.47)" data-cite="1">
+$$ a \equiv \frac{\partial g}{\partial N} = \frac{g_{0N}}{N} $$
+</div>
+</div>
+<p>The differential gain falls as $1/N$: each extra carrier adds less gain than the one before. The material gain applies only inside the active layer, while the optical mode is much wider. The gain the mode sees is therefore reduced by the confinement factor $\Gamma$.</p>
+<div class="eq" data-label="Modal gain" data-src="Coldren (2012) §2.4–2.5 (confinement factor Γ)" data-cite="1">
+$$ g_{\mathrm{modal}} = \Gamma\,g, \qquad \Gamma = \frac{V}{V_p} = \frac{\text{active-layer volume}}{\text{volume occupied by the optical mode}} $$
+<div class="where">$g$ material gain, cm⁻¹ · $g_{0N}$ gain coefficient · $N_{tr}$ transparency carrier density · $a$ differential gain, cm² (how much one more carrier adds) · $\Gamma$ confinement factor: the share of the mode that overlaps the wells; $\approx 0.03$ for a single 8 nm well</div>
+</div>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 250" role="img" aria-label="Left: band diagram of a double heterostructure. A narrow-gap active layer between wide-gap p and n claddings forms a well that traps electrons in the conduction band and holes in the valence band. Right: the refractive index is higher in the active region, so the optical mode is guided there; the fraction of the mode inside the active layer is the confinement factor.">
+  <text x="20" y="22" class="t">Carriers are trapped…</text>
+  <!-- conduction band -->
+  <path d="M40 76 H150 V104 H230 V76 H340"/>
+  <!-- valence band -->
+  <path d="M40 186 H150 V164 H230 V186 H340"/>
+  <text x="344" y="80" class="s">E<tspan dy="3" font-size="9">c</tspan></text><text x="344" y="190" class="s">E<tspan dy="3" font-size="9">v</tspan></text>
+  <circle cx="168" cy="98" r="4.5" class="f-elec nostroke"/><circle cx="190" cy="98" r="4.5" class="f-elec nostroke"/><circle cx="212" cy="98" r="4.5" class="f-elec nostroke"/>
+  <circle cx="168" cy="171" r="4.5" class="elec f-surface"/><circle cx="190" cy="171" r="4.5" class="elec f-surface"/><circle cx="212" cy="171" r="4.5" class="elec f-surface"/>
+  <line class="elec" x1="318" y1="64" x2="238" y2="64" marker-end="url(#arr-elec)"/><text x="278" y="56" class="mid s elec">electrons</text>
+  <line class="elec" x1="62" y1="200" x2="142" y2="200" marker-end="url(#arr-elec)"/><text x="102" y="216" class="mid s elec">holes</text>
+  <path class="opt" d="M190 108 q-6 5 0 10 t0 10 t0 10 t0 10 v10" marker-end="url(#arr-opt)"/>
+  <text x="202" y="138" class="s opt">hν</text>
+  <text x="95" y="134" class="mid s">p-cladding</text><text x="95" y="148" class="mid s">wide gap</text>
+  <text x="285" y="134" class="mid s">n-cladding</text><text x="285" y="148" class="mid s">wide gap</text>
+  <text x="190" y="234" class="mid s">active layer: narrow gap = potential well for both carriers</text>
+  <!-- right: index + mode -->
+  <text x="400" y="22" class="t">…and so is the light</text>
+  <line class="dim" x1="410" y1="196" x2="700" y2="196"/>
+  <path d="M410 150 H520 V110 H590 V150 H700"/>
+  <text x="414" y="142" class="s">index n</text>
+  <rect x="520" y="60" width="70" height="136" class="f-accent nostroke"/>
+  <path class="opt thick" d="M410 194 C470 194 500 186 520 150 C540 96 548 62 555 62 C562 62 570 96 590 150 C610 186 640 194 700 194"/>
+  <text x="640" y="170" class="s opt">mode |E|²</text>
+  <text x="555" y="212" class="mid s">Γ = shaded share</text>
+  <text x="555" y="228" class="mid s">of the mode power</text>
+  <text x="440" y="212" class="s m">cladding</text><text x="668" y="212" class="s m end">cladding</text>
+</svg>
+<div class="key-row"><span><i class="sw" style="background:var(--c-elec);border-color:var(--c-elec);border-radius:50%;width:10px"></i>electron</span><span><i class="sw" style="background:var(--surface);border-color:var(--c-elec);border-radius:50%;width:10px"></i>hole</span><span><i class="sw line" style="border-top-color:var(--c-elec)"></i>carriers flowing in</span><span><i class="sw line" style="border-top-color:var(--c-opt)"></i>photon hν; mode intensity |E|²</span><span><i class="sw" style="background:var(--accent-soft)"></i>active layer: share Γ of the mode</span></div>
+<figcaption><b>Drawn:</b> a double heterostructure in two panels: left, the band diagram, $E_c$ and $E_v$ across the p-cladding, active layer and n-cladding, with electrons and holes trapped in the well; right, the refractive index n and the mode intensity $|E|^2$ across the same layers, the shaded share of the mode being Γ. The smaller bandgap of the active layer traps electrons and holes, and its higher refractive index guides the light through the same place.</figcaption>
+</figure>
+
+</section>
+
+<section class="sec" id="cavity">
+<h2>Feedback: the Fabry–Perot cavity</h2>
+<p class="lead">Follow the field once around the cavity. For steady oscillation it must return with the same amplitude and the same phase.</p>
+
+<p>In one round trip the field is reflected once at each facet, which multiplies it by $r_1 r_2$, and travels a length $2L$ through the gain medium. Modal gain and internal loss are defined for power, so over $2L$ the field amplitude changes by $e^{(\Gamma g - \alpha_i)L}$. The field also picks up the phase $2\beta L$.</p>
+<div class="eq" data-label="Round-trip condition" data-src="Coldren (2012) Eqs. (2.21)–(2.22), all-active cavity" data-cite="1">
+$$ r_1 r_2\; e^{(\Gamma g_{th} - \alpha_i)L}\; e^{-2j\beta L} = 1 $$
+<div class="where">$r_1, r_2$ amplitude reflectivities of the facets ($R_{1,2} = r_{1,2}^2$) · $L$ cavity length · $\alpha_i$ internal loss (scattering, free-carrier absorption) · $\beta = 2\pi\bar n/\lambda$ propagation constant, with $\bar n$ the effective index of the mode</div>
+</div>
+<p>This one complex equation holds two real conditions. The magnitude must equal one, which fixes the gain: taking its logarithm gives the threshold gain below. The phase must be a whole number of $2\pi$, which fixes the allowed wavelengths.</p>
+<div class="eq key" data-label="Threshold gain" data-src="Coldren (2012) Eqs. (2.25), (2.26), (2.28)" data-cite="1">
+$$ \Gamma g_{th} = \alpha_i + \alpha_m, \qquad\qquad \alpha_m = \frac{1}{L}\ln\frac{1}{r_1 r_2} = \frac{1}{2L}\ln\frac{1}{R_1R_2} $$
+<div class="where">$\alpha_m$ mirror loss: the light leaving through the facets, spread out as an equivalent loss per cm. It is the useful loss — it is the output.</div>
+</div>
+<p>Where (C1.6) comes from: keep only the magnitude of the round-trip condition (C1.5) and solve it for the gain, following Coldren <a class="cite" href="#src-1">[1]</a> Eqs. (2.22)–(2.26).</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ r_1 r_2\; e^{(\Gamma g_{th} - \alpha_i)L} = 1 $$</div><div class="dw">magnitude of (C1.5): $|e^{-2j\beta L}| = 1$, and the facet reference planes are chosen so that $r_1, r_2$ are real</div></div>
+<div class="dl"><div class="dm">$$ \ln(r_1 r_2) + (\Gamma g_{th} - \alpha_i)\,L = 0 $$</div><div class="dw">natural logarithm of both sides</div></div>
+<div class="dl"><div class="dm">$$ \Gamma g_{th} = \alpha_i + \frac{1}{L}\ln\frac{1}{r_1 r_2} $$</div><div class="dw">divide by $L$ and move $\ln(r_1r_2)$ across; the last term is the mirror loss $\alpha_m$</div></div>
+<div class="dl"><div class="dm">$$ r_1 r_2 = \sqrt{R_1R_2} \;\Rightarrow\; \frac{1}{L}\ln\frac{1}{r_1 r_2} = \frac{1}{2L}\ln\frac{1}{R_1R_2} $$</div><div class="dw">power reflectivity is the square of the amplitude reflectivity, $R_{1,2} = r_{1,2}^2$</div></div>
+<div class="dl"><div class="dm">$$ \Gamma g_{th} = \alpha_i + \alpha_m, \qquad \alpha_m = \frac{1}{L}\ln\frac{1}{r_1 r_2} = \frac{1}{2L}\ln\frac{1}{R_1R_2} $$</div><div class="dw">equation (C1.6)</div></div>
+</div>
+<p>The mirror loss scales as $1/L$, because the same facet loss is spread over a longer cavity. Multiplying the total loss per length by the group velocity turns it into a loss per unit time, and its inverse is the photon lifetime. The phase condition $2\beta L = 2\pi m$ gives the mode wavelengths; their spacing contains $n_g$ in place of $\bar n$ because the index itself changes with wavelength from one mode to the next.</p>
+<div class="grid2">
+<div class="eq" data-label="Photon lifetime" data-src="Coldren (2012) Eq. (2.27)" data-cite="1">
+$$ \frac{1}{\tau_p} = v_g\,(\alpha_i + \alpha_m) $$
+<div class="where">$\tau_p$ time a photon survives in the cold cavity, a few ps · $v_g = c/n_g$ group velocity · $n_g$ group index</div>
+</div>
+<div class="eq" data-label="Longitudinal modes" data-src="Coldren (2012) Eqs. (2.29), (2.32) · Agrawal (2021) §3.1" data-cite="1,2">
+$$ \lambda_m = \frac{2\bar n L}{m}, \qquad \Delta\lambda = \frac{\lambda^2}{2 n_g L}, \quad \Delta\nu = \frac{c}{2 n_g L} $$
+<div class="where">$m$ integer mode number · $\bar n$ effective index · $\Delta\lambda$, $\Delta\nu$ spacing of the comb of wavelengths the phase condition allows</div>
+</div>
+</div>
+<div class="ex" data-title="Coldren's in-plane laser (his Table 5.1)">
+<p><b>Given: $L = 250\um$, cleaved facets with $R_1 = R_2 = 0.32$, so $r_1r_2 = \sqrt{R_1R_2} = 0.32$, $\alpha_i = 5\un{cm^{-1}}$, single quantum well with $\Gamma = 0.032$, $n_g = 4.2$, $\lambda = 980$ nm.</b> The photon lifetime (C1.7) needs the group velocity, $v_g = c/n_g = 3\e{10}/4.2 = 7.14\e{9}\un{cm/s}$:</p>
+$$ \begin{aligned} \alpha_m &= \frac{1}{L}\ln\frac{1}{r_1 r_2} \;\text{(C1.6)} \\ &= \frac{\ln(1/0.32)}{0.025\un{cm}} = 45.6\un{cm^{-1}} \\[4pt] g_{th} &= \frac{\alpha_i + \alpha_m}{\Gamma} \;\text{(C1.6)} \\ &= \frac{5 + 45.6}{0.032} = 1581\un{cm^{-1}} \\[4pt] \tau_p &= \frac{1}{v_g\,(\alpha_i + \alpha_m)} \;\text{(C1.7)} \\ &= \frac{1}{(7.14\e{9})(50.6)} = 2.77\un{ps} \end{aligned} $$
+<p>Coldren's Table 5.1 lists $g_{th}$ = 1580 cm⁻¹, the same to rounding. Nine-tenths of the round-trip loss leaves through the mirrors: $45.6/50.6 = 0.90$. The mode spacing:</p>
+$$ \begin{aligned} \Delta\nu &= \frac{c}{2 n_g L} \;\text{(C1.8)} \\ &= \frac{3\e{10}\un{cm/s}}{2 \times 4.2 \times 0.025\un{cm}} = 143\un{GHz} \\[4pt] \Delta\lambda &= \frac{\lambda^2}{2 n_g L} \;\text{(C1.8)} \\ &= \frac{(0.98\e{-4}\un{cm})^2}{0.21\un{cm}} = 0.46\un{nm} \end{aligned} $$
+<p>Agrawal <a class="cite" href="#src-2">[2]</a>'s rule of thumb for a 250 µm laser is 150 GHz.</p>
+</div>
+
+<p>The plot places that threshold gain on the gain curve of the same quantum well. The curve is the logarithmic fit (C1.2) with a third parameter, a carrier-density shift $N_s$, as Coldren <a class="cite" href="#src-1">[1]</a> fits this well:</p>
+<figure class="fig narrow">
+<div id="plot-gain"></div>
+<figcaption><b>Plotted:</b> material gain g (cm⁻¹) against carrier density N (10¹⁸ cm⁻³) for an 8 nm InGaAs/GaAs quantum well: blue, the logarithmic fit; orange dashed, the linear model at threshold; the horizontal line g = 0 marks transparency. Gain from the three-parameter fit $g = g_{0N}\ln[(N+N_s)/(N_{tr}+N_s)]$ with $g_{0N} = 1800$ cm⁻¹, $N_{tr} = 1.8\times10^{18}$, $N_s = -0.4\times10^{18}$ cm⁻³ (Coldren Table 5.1 <a class="cite" href="#src-1">[1]</a>). The marked threshold, $g_{th} = (\alpha_i + \alpha_m)/\Gamma = 1581$ cm⁻¹ (C1.6), is that of the 250 µm laser worked out just above; the dashed tangent is the linear model $g \approx g_{th} + a\,(N - N_{th})$ used in <a data-ch-link="C2"></a>.</figcaption>
+</figure>
+<script>
+(function () {
+  var g0 = 1800, Ntr = 1.8, Ns = -0.4, Nth = 3.77, a = g0 / (Nth + Ns), gth = g0 * Math.log((Nth + Ns) / (Ntr + Ns));
+  var xs = Course.math.linspace(0.8, 6, 140);
+  Course.plot('#plot-gain', {
+    w: 560, h: 310,
+    x: { label: 'Carrier density N (10¹⁸ cm⁻³)', min: 0.5, max: 6, short: 'N (10¹⁸)' },
+    y: { label: 'Material gain g (cm⁻¹)', min: -1500, max: 2600 },
+    series: [
+      { name: 'Logarithmic fit', pts: xs.map(function (n) { return [n, g0 * Math.log((n + Ns) / (Ntr + Ns))]; }), color: 1 },
+      { name: 'Linear model at threshold', pts: [[2.2, gth + a * (2.2 - Nth)], [5.4, gth + a * (5.4 - Nth)]], color: 2, dash: true }
+    ],
+    marks: [{ h: 0, label: 'transparency: g = 0', left: true }, { pt: [Ntr, 0], label: 'Nₜᵣ = 1.8', color: 1, dy: 22, anchor: 'start' },
+            { pt: [Nth, gth], label: 'threshold: 1581 cm⁻¹', color: 2, anchor: 'start', dy: 20 }]
+  });
+})();
+</script>
+
+<div class="demo" id="demo-cavity"></div>
+<script>
+Course.demo('#demo-cavity', {
+  title: 'Cavity designer — what gain must the active layer supply?',
+  controls: [
+    { key: 'L', label: 'Cavity length L', min: 100, max: 2000, value: 250, log: true, fmt: function (v) { return v.toFixed(0); }, unit: 'µm' },
+    { key: 'R1', label: 'Front facet R₁', min: 0.01, max: 0.99, step: 0.01, value: 0.32, fmt: function (v) { return (100 * v).toFixed(0); }, unit: '%' },
+    { key: 'R2', label: 'Back facet R₂', min: 0.01, max: 0.99, step: 0.01, value: 0.32, fmt: function (v) { return (100 * v).toFixed(0); }, unit: '%' },
+    { key: 'ai', label: 'Internal loss αᵢ', min: 1, max: 40, step: 0.5, value: 5, unit: 'cm⁻¹' },
+    { key: 'ng', label: 'Group index n_g', min: 3.2, max: 4.6, step: 0.1, value: 4.2 },
+    { key: 'band', type: 'select', label: 'Wavelength', options: [['980', '980 nm'], ['1310', '1310 nm'], ['1550', '1550 nm']], value: '980' }
+  ],
+  render: function (v, ui) {
+    var M = Course.math, lam = +v.band * 1e-7, lnR = Math.log(1 / (v.R1 * v.R2)) / 2;      // cm units
+    var am = function (Lum) { return lnR / (Lum * 1e-4); };
+    var Ls = M.logspace(100, 2000, 90), a0 = am(v.L), tot = v.ai + a0, vg = 3e10 / v.ng;
+    var eta = a0 / tot, dl = lam * lam / (2 * v.ng * v.L * 1e-4);
+    /* the y axis follows the threshold at the shortest cavity, with room above the internal loss. The curves fall to the right,
+       so the top-right corner is always empty: the values of the two dots are written there, in the colours of their curves */
+    var top = Math.max(1.12 * (v.ai + am(100)), 1.7 * v.ai), ymax = top > 40 ? 20 * Math.ceil(top / 20) : Math.max(10, 5 * Math.ceil(top / 5));
+    var tx = 1940, ty = function (k) { return ymax * (0.93 - 0.075 * k); };
+    ui.plot({
+      x: { label: 'Cavity length L (µm)', log: true, min: 100, max: 2000, short: 'L (µm)' },
+      y: { label: 'Modal gain or loss (cm⁻¹)', min: 0, max: ymax },
+      series: [
+        { name: 'Threshold modal gain Γ·gₜₕ', pts: Ls.map(function (l) { return [l, v.ai + am(l)]; }), color: 1, width: 2.6 },
+        { name: 'Mirror loss αₘ', pts: Ls.map(function (l) { return [l, am(l)]; }), color: 2, dash: true },
+        { name: 'Internal loss αᵢ', pts: Ls.map(function (l) { return [l, v.ai]; }), color: 3, dash: true }
+      ],
+      marks: [{ pt: [v.L, tot], color: 1 }, { pt: [v.L, a0], color: 2 },
+              { text: 'Γgₜₕ = αᵢ + αₘ = ' + tot.toFixed(1) + ' cm⁻¹ at L = ' + v.L.toFixed(0) + ' µm', at: [tx, ty(0)], anchor: 'end', color: 1, bold: true },
+              { text: 'material gain gₜₕ = ' + (tot / 0.032).toFixed(0) + ' cm⁻¹ if Γ = 0.032', at: [tx, ty(1)], anchor: 'end', color: 1 },
+              { text: 'αₘ = ' + a0.toFixed(1) + ' cm⁻¹: ' + (100 * eta).toFixed(0) + ' % of the light exits', at: [tx, ty(2)], anchor: 'end', color: 2, bold: true }]
+    });
+    ui.readout([
+      ['Photon lifetime τₚ', (1e12 / (vg * tot)).toFixed(2) + ' ps'],
+      ['Mode spacing', (dl * 1e7).toFixed(2) + ' nm = ' + (3e10 / (2 * v.ng * v.L * 1e-4) / 1e9).toFixed(0) + ' GHz'],
+      ['Front : back output', (function () { var f = (1 - v.R1) * Math.sqrt(v.R2), b = (1 - v.R2) * Math.sqrt(v.R1); return (100 * f / (f + b)).toFixed(0) + ' : ' + (100 * b / (f + b)).toFixed(0); })()]
+    ]);
+    ui.note('Short cavity: high threshold gain, most light exits, short photon lifetime. Long cavity: little gain needed, more light wasted on internal loss. Front : back split is (1−R₁)√R₂ : (1−R₂)√R₁ for a Fabry–Perot cavity, so a high-reflection back facet sends the output forward.');
+  }
+});
+</script>
+</section>
+
+<section class="sec" id="rate-equations">
+<h2>The rate equations</h2>
+<p class="lead">Two populations are tracked: carriers in the active layer and photons in the lasing mode. Each term is a flow in or out.</p>
+
+
+<div class="eq key" data-label="Carrier and photon rate equations" data-src="Coldren (2012) Eqs. (2.16)–(2.17), (5.3)–(5.4)" data-cite="1">
+$$ \frac{\dd N}{\dd t} = \frac{\eta_i I}{qV} - \frac{N}{\tau} - v_g\,g\,N_p \qquad\qquad \frac{\dd N_p}{\dd t} = \Gamma v_g\,g\,N_p + \Gamma\beta_{sp}R_{sp} - \frac{N_p}{\tau_p} $$
+<div class="where">$N$ carrier density, cm⁻³ · $N_p$ photon density, cm⁻³ · $\eta_i$ injection efficiency (share of the current that reaches the active layer) · $V$ active volume · $\tau$ carrier lifetime, with $N/\tau = AN + BN^2 + CN^3$ ($A$ defect, $B$ radiative, $C$ Auger recombination) · $R_{sp} = BN^2$ spontaneous rate · $\beta_{sp} \sim 10^{-4}$ share of it that lands in the lasing mode · $\Gamma$ appears because photons fill the larger volume $V_p = V/\Gamma$</div>
+</div>
+<p>The same two equations as two reservoirs, one arrow per term:</p>
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 270" role="img" aria-label="Two reservoirs. Current fills the carrier reservoir. Carriers leave by spontaneous and non-radiative recombination, or by stimulated emission, which converts them into photons at a rate proportional to the photon number. Photons leave through the mirrors as output or are lost internally.">
+  <!-- carrier tank -->
+  <rect x="110" y="70" width="150" height="130" rx="6"/>
+  <rect x="111" y="112" width="148" height="87" class="f-accent nostroke"/>
+  <line class="dash ctrl" x1="100" y1="112" x2="270" y2="112"/>
+  <text x="185" y="150" class="mid t">carriers N</text><text x="185" y="168" class="mid s">in the active volume V</text>
+  <text x="92" y="108" class="end s ctrl">level clamps</text><text x="92" y="122" class="end s ctrl">at N<tspan dy="3" font-size="9">th</tspan></text>
+  <line class="elec thick" x1="185" y1="20" x2="185" y2="66" marker-end="url(#arr-elec)"/>
+  <text x="198" y="40" class="elec">pump  η<tspan dy="4" font-size="10">i</tspan><tspan dy="-4"> I / qV</tspan></text>
+  <line class="mute" x1="185" y1="200" x2="185" y2="240" marker-end="url(#arr-mute)"/>
+  <text x="185" y="258" class="mid s">recombination N / τ  (spontaneous + non-radiative)</text>
+  <!-- stimulated emission -->
+  <line class="opt thick" x1="260" y1="136" x2="416" y2="136" marker-end="url(#arr-opt)"/>
+  <text x="340" y="124" class="mid opt">v<tspan dy="4" font-size="10">g</tspan><tspan dy="-4"> g N</tspan><tspan dy="4" font-size="10">p</tspan></text>
+  <text x="340" y="156" class="mid s">stimulated emission:</text>
+  <text x="340" y="171" class="mid s">grows with both levels</text>
+  <line class="opt thin dash" x1="260" y1="192" x2="416" y2="192" marker-end="url(#arr-opt)"/>
+  <text x="340" y="208" class="mid s m">spontaneous seed β<tspan dy="3" font-size="9">sp</tspan><tspan dy="-3"> R</tspan><tspan dy="3" font-size="9">sp</tspan></text>
+  <!-- photon tank -->
+  <rect x="420" y="70" width="150" height="130" rx="6"/>
+  <rect x="421" y="140" width="148" height="59" class="glow" style="opacity:.2"/>
+  <text x="495" y="112" class="mid t">photons N<tspan dy="4" font-size="10">p</tspan></text><text x="495" y="130" class="mid s">in the mode volume V<tspan dy="3" font-size="9">p</tspan></text>
+  <line class="opt thick" x1="570" y1="136" x2="632" y2="136" marker-end="url(#arr-opt)"/>
+  <text x="642" y="132" class="opt">output</text><text x="642" y="150" class="s">v<tspan dy="3" font-size="9">g</tspan><tspan dy="-3"> α</tspan><tspan dy="3" font-size="9">m</tspan><tspan dy="-3"> N</tspan><tspan dy="3" font-size="9">p</tspan></text>
+  <line class="mute" x1="495" y1="200" x2="495" y2="240" marker-end="url(#arr-mute)"/>
+  <text x="495" y="258" class="mid s">internal loss v<tspan dy="3" font-size="9">g</tspan><tspan dy="-3"> α</tspan><tspan dy="3" font-size="9">i</tspan><tspan dy="-3"> N</tspan><tspan dy="3" font-size="9">p</tspan></text>
+  <text x="495" y="48" class="mid s">photons drain in τ<tspan dy="3" font-size="9">p</tspan><tspan dy="-3"> ≈ 2–3 ps</tspan></text>
+</svg>
+<div class="key-row"><span><i class="sw line" style="border-top-color:var(--c-elec)"></i>pump current</span><span><i class="sw line" style="border-top-color:var(--c-opt)"></i>stimulated emission and output (photons)</span><span><i class="sw line" style="border-top:2px dashed var(--c-opt)"></i>spontaneous seed</span><span><i class="sw line" style="border-top-color:var(--ink-3)"></i>losses</span><span><i class="sw line" style="border-top-color:var(--c-ctrl);border-top-style:dashed"></i>clamped carrier level</span><span><i class="sw" style="background:var(--accent-soft)"></i>carriers N</span><span><i class="sw c-opt" style="opacity:.35"></i>photons Nₚ</span></div>
+<figcaption><b>Drawn:</b> the laser as two reservoirs, carriers N in the active volume V and photons $N_p$ in the mode volume $V_p$, with an arrow for each flow in or out, labelled with its rate: pump, recombination, stimulated emission (carriers into photons), spontaneous seed, output and internal loss. The stimulated-emission flow is a product of both reservoir levels. That term clamps the carrier level above threshold and makes the pair ring when disturbed (<a data-ch-link="C2"></a>).</figcaption>
+</figure>
+
+<p>Where (C1.9) comes from: count particles in two reservoirs, the carriers in the active volume $V$ and the photons in the mode volume $V_p$, each changing at the rate in minus the rate out. This follows Coldren <a class="cite" href="#src-1">[1]</a> Eqs. (2.13)–(2.14) for the stimulated rate and Eqs. (5.1)–(5.4) for the balance.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ N_p + \Delta N_p = N_p\,e^{g\,\Delta z} \approx N_p\,(1 + g\,\Delta z), \qquad \Delta z = v_g\,\Delta t $$</div><div class="dw">$g$ is the growth per unit length of the photon density in the gain material; in a time $\Delta t$ the photons travel $\Delta z = v_g\Delta t$</div></div>
+<div class="dl"><div class="dm">$$ R_{st} = \frac{\Delta N_p}{\Delta t} = v_g\,g\,N_p $$</div><div class="dw">stimulated emission rate per unit active volume; each event removes one electron–hole pair and adds one photon</div></div>
+<div class="dl"><div class="dm">$$ V\,\frac{\dd N}{\dd t} = \frac{\eta_i I}{q} - \frac{N}{\tau}\,V - v_g\,g\,N_p\,V $$</div><div class="dw">carrier number: $\eta_i I/q$ electrons per second reach the active layer; recombination and stimulated emission remove them throughout $V$</div></div>
+<div class="dl"><div class="dm">$$ V_p\,\frac{\dd N_p}{\dd t} = v_g\,g\,N_p\,V + \beta_{sp}R_{sp}\,V - \frac{N_p}{\tau_p}\,V_p $$</div><div class="dw">photon number: photons are made only inside the active volume $V$, but they are lost from the whole mode volume $V_p$ at the rate $1/\tau_p$</div></div>
+<div class="dl"><div class="dm">$$ \Gamma = \frac{V}{V_p} $$</div><div class="dw">confinement factor written as a volume ratio (this defines $V_p$)</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} \frac{\dd N}{\dd t} &= \frac{\eta_i I}{qV} - \frac{N}{\tau} - v_g\,g\,N_p \\ \frac{\dd N_p}{\dd t} &= \Gamma v_g\,g\,N_p + \Gamma\beta_{sp}R_{sp} - \frac{N_p}{\tau_p} \end{aligned} $$</div><div class="dw">divide the carrier balance by $V$ and the photon balance by $V_p$, so $V/V_p$ becomes $\Gamma$: equation (C1.9). The $\Gamma$ sits only in the photon equation because the two densities refer to different volumes</div></div>
+</div>
+<p>The stimulated term $v_g\,g\,N_p$ appears in both equations with opposite sign, multiplied by $\Gamma$ in the photon equation. It is the main term that couples the two populations. Because it is a product of $g(N)$ and $N_p$, the pair of equations is nonlinear.</p>
+<div class="trap"><p><b>Notation.</b> Many texts write $S$ for photon density, $\tau_n$ for carrier lifetime and a linear gain $v_g a (N - N_{tr})$. Coldren <a class="cite" href="#src-1">[1]</a> writes $N_p$, $\tau$ and a general $g(N)$. The equations are the same.</p></div>
+</section>
+
+<section class="sec" id="threshold">
+<h2>Threshold and carrier clamping</h2>
+<p class="lead">Once gain reaches loss, every extra carrier is consumed by stimulated emission almost at once, so gain and carrier density stay pinned at their threshold values.</p>
+
+<p>Set $\dd N_p/\dd t = 0$ in the photon equation and neglect the small spontaneous term. A non-zero photon density then requires $\Gamma v_g g = 1/\tau_p$, which is the threshold gain condition again. Gain depends only on $N$, so the carrier density is fixed as well.</p>
+<div class="eq key" data-label="Clamping above threshold" data-src="Coldren (2012) Eqs. (2.33)–(2.34)" data-cite="1">
+$$ g\,(I \gt I_{th}) = g_{th}, \qquad N\,(I \gt I_{th}) = N_{th} \qquad \text{(steady state)} $$
+</div>
+<p>Where (C1.10) comes from: the steady-state photon equation of (C1.9) balances gain against cavity loss, and with the cavity loss written through (C1.7) and (C1.6) the balance fixes the gain; following Coldren <a class="cite" href="#src-1">[1]</a> Eqs. (2.33)–(2.34).</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ 0 = \left(\Gamma v_g\,g - \frac{1}{\tau_p}\right) N_p + \Gamma\beta_{sp}R_{sp} $$</div><div class="dw">photon equation of (C1.9) with $\dd N_p/\dd t = 0$</div></div>
+<div class="dl"><div class="dm">$$ \Gamma v_g\,g = \frac{1}{\tau_p} $$</div><div class="dw">above threshold $N_p$ is large and $\beta_{sp} \sim 10^{-4}$, so the spontaneous seed is negligible against $N_p/\tau_p$; divide by $N_p \neq 0$. The approximation holds once the laser is clearly above threshold</div></div>
+<div class="dl"><div class="dm">$$ \Gamma v_g\,g = v_g\,(\alpha_i + \alpha_m) \;\Rightarrow\; \Gamma g = \alpha_i + \alpha_m = \Gamma g_{th} $$</div><div class="dw">photon lifetime (C1.7), then threshold gain (C1.6)</div></div>
+<div class="dl"><div class="dm">$$ g\,(I \gt I_{th}) = g_{th} $$</div><div class="dw">the gain no longer depends on the current</div></div>
+<div class="dl"><div class="dm">$$ \frac{\dd g}{\dd N} \gt 0 \;\Rightarrow\; N\,(I \gt I_{th}) = N_{th} $$</div><div class="dw">the gain rises monotonically with $N$ (positive differential gain, (C1.3)), so one gain value means one carrier density: equation (C1.10)</div></div>
+</div>
+<p>The clamped values follow from equations already written. Inverting the logarithmic gain fit at $g = g_{th}$ gives the threshold carrier density. The threshold current is the current that just replaces the carriers recombining at that density, before stimulated emission takes any.</p>
+<div class="grid2">
+<div class="eq" data-label="Threshold carrier density" data-src="Coldren (2012) Eq. (2.48), first of that number (§2.6.2)" data-cite="1">
+$$ N_{th} = N_{tr}\,e^{\,g_{th}/g_{0N}} = N_{tr}\,e^{(\alpha_i+\alpha_m)/\Gamma g_{0N}} $$
+</div>
+<div class="eq" data-label="Threshold current" data-src="Coldren (2012) Eq. (2.35)" data-cite="1">
+$$ I_{th} = \frac{qV}{\eta_i}\,\frac{N_{th}}{\tau} = \frac{qV}{\eta_i}\left(AN_{th} + BN_{th}^2 + CN_{th}^3\right) $$
+</div>
+</div>
+<p>$N_{th}$ depends exponentially on the cavity loss divided by $\Gamma g_{0N}$, so a lossy cavity or a small confinement factor raises the threshold carrier density quickly.</p>
+<figure class="fig"><div id="plot-nth"></div>
+<script>(function () {
+  var g0 = 1800, Ntr = 1.8, Ns = -0.4, G = 0.032, ai = 5;   /* Coldren Table 5.1 well and laser, as in the gain figure */
+  function am(L) { return Math.log(1 / 0.32) / (L * 1e-4); }                    /* (C1.6), cm⁻¹ */
+  function Nth(L) { return (Ntr + Ns) * Math.exp((ai + am(L)) / (G * g0)) - Ns; } /* (C1.11) with the shift N_s */
+  var Ls = Course.math.logspace(100, 1000, 120);
+  Course.plot('#plot-nth', { w: 760, h: 340, hover: false,
+    title: 'A short cavity needs exponentially more carriers to reach threshold (equation C1.11)',
+    x: { label: 'cavity length L (µm)', min: 100, max: 1000, log: true }, y: { label: 'N_{th} (10¹⁸ cm⁻³)', min: 0, max: 13 },
+    series: [ { name: 'threshold carrier density N_{th}, Γ = 0.032, α_i = 5 cm⁻¹, R = 0.32', pts: Ls.map(function (L) { return [L, Nth(L)]; }), color: 1, width: 2.4 } ],
+    marks: [
+      { h: Ntr, label: 'transparency N_{tr} = 1.8', left: true },
+      { pt: [100, Nth(100)], label: 'L = 100 µm: Γg_{th} = 119 cm⁻¹, N_{th} = 11.4', color: 1, anchor: 'start' },
+      { pt: [250, Nth(250)], label: 'L = 250 µm: Γg_{th} = 50.6 cm⁻¹, N_{th} = 3.77', color: 1, anchor: 'start' },
+      { pt: [1000, Nth(1000)], label: 'L = 1000 µm: N_{th} = 2.26', color: 1, anchor: 'end', dy: -12 }
+    ] });
+})();
+</script>
+<figcaption><b>Plotted:</b> threshold carrier density $N_{th}$ against cavity length L (log scale) for Coldren's in-plane laser of the example above (cleaved facets R = 0.32, $\alpha_i$ = 5 cm⁻¹, Γ = 0.032), from the threshold gain (C1.6) and (C1.11), using the three-parameter gain fit of the gain-curve figure ($N_{th} = (N_{tr}+N_s)\,e^{g_{th}/g_{0N}} - N_s$, $g_{0N}$ = 1800 cm⁻¹, $N_{tr} = 1.8\times10^{18}$, $N_s = -0.4\times10^{18}$ cm⁻³). At 250 µm $N_{th} = 3.77\times10^{18}$ cm⁻³, the threshold marked on the gain curve; at 100 µm the mirror loss alone is 114 cm⁻¹ and $N_{th}$ rises to $11.4\times10^{18}$ cm⁻³, where the logarithmic fit is being extrapolated; at 1000 µm it falls to $2.26\times10^{18}$ cm⁻³, close to transparency (dashed line).</figcaption>
+</figure>
+
+<p>Above threshold the recombination term stays at its threshold value, because $N$ is clamped. The steady-state carrier equation then says that all the current beyond $I_{th}$ that reaches the active layer goes into stimulated emission, which gives the photon density.</p>
+<div class="eq" data-label="Photon density above threshold" data-src="Coldren (2012) Eq. (2.37)" data-cite="1">
+$$ N_p = \frac{\eta_i\,(I - I_{th})}{q\,v_g\,g_{th}\,V} = \frac{\Gamma\tau_p}{qV}\,\eta_i\,(I - I_{th}) $$
+<div class="where">second form: $\Gamma v_g g_{th} = 1/\tau_p$ · $N_p$ is linear in the current above threshold</div>
+</div>
+
+<p>The example uses a linear gain model instead of the logarithmic fit, so $N_{th}$ comes from $\Gamma v_g a\,(N_{th} - N_{tr}) = 1/\tau_p$. The method is the same: gain equals loss, then current equals recombination.</p>
+<div class="ex" data-title="A small ridge laser with a linear gain model">
+<p><b>Given: linear gain $g = a(N - N_{tr})$ with $a = 2.5\e{-16}\un{cm^2}$, $N_{tr} = 10^{18}\un{cm^{-3}}$, $\Gamma = 0.3$, $v_g = 7.5\e{9}\un{cm/s}$, $\tau_p = 2\un{ps}$, $\tau = 1\un{ns}$, $V = 4\e{-12}\un{cm^3}$, $\eta_i = 1$.</b></p>
+$$ \begin{aligned} N_{th} &= N_{tr} + \frac{1}{\Gamma v_g a \tau_p} \;\text{(from }\Gamma v_g a\,(N_{th} - N_{tr}) = 1/\tau_p\text{)} \\ &= 10^{18} + \frac{1}{(0.3)(7.5\e{9})(2.5\e{-16})(2\e{-12})} \\ &= 10^{18} + 8.9\e{17} = 1.89\e{18}\un{cm^{-3}} \\[4pt] I_{th} &= \frac{qV}{\eta_i}\,\frac{N_{th}}{\tau} \;\text{(C1.12)} \\ &= \frac{(1.6\e{-19})(4\e{-12})(1.89\e{18})}{1\e{-9}} = 1.21\un{mA} \end{aligned} $$
+<p>At 20 mA, photon density $N_p = \frac{\Gamma\tau_p}{qV}\,\eta_i\,(I - I_{th})$ (C1.13), with $I - I_{th} = 20 - 1.21 = 18.8$ mA and $\eta_i = 1$: $N_p =(0.3)(2\e{-12})(18.8\e{-3})/(1.6\e{-19}\times 4\e{-12}) = 1.76\e{16}\un{cm^{-3}}$.</p>
+<p>These numbers are typical: threshold carrier densities of 1–4 × 10¹⁸ cm⁻³, photon lifetimes of 2–3 ps for a cleaved 250 µm cavity (2.77 ps in Coldren's example above), carrier lifetimes of 1–3 ns near threshold, and a threshold of about 1 mA for a small single-well ridge laser.</p>
+</div>
+</section>
+
+<section class="sec" id="li">
+<h2>The L–I curve</h2>
+<p class="lead">Output power is the photon energy stored in the cavity times the rate at which it leaks through the mirrors: a straight line above threshold.</p>
+
+<p>The photon density above threshold is already known. Multiplying it by the mode volume $V_p$ and the photon energy $h\nu$ gives the stored optical energy, and multiplying by $v_g\alpha_m$ gives the rate at which that energy leaves through the mirrors. Substituting $N_p$ gives the second form, in which the volumes cancel.</p>
+<div class="eq key" data-label="Power out versus current" data-src="Coldren (2012) Eqs. (2.38)–(2.41)" data-cite="1">
+$$ P_0 = v_g\,\alpha_m\,N_p\,h\nu\,V_p \;=\; \eta_d\,\frac{h\nu}{q}\,(I - I_{th}), \qquad\qquad \eta_d = \eta_i\,\frac{\alpha_m}{\alpha_i + \alpha_m} $$
+<div class="where">$P_0$ total power from both facets · $\eta_d$ differential quantum efficiency: photons out per extra electron in · $h\nu/q$ is the photon energy in volts (0.95 V at 1310 nm), so the ideal slope is 0.95 W/A</div>
+</div>
+<p>Where (C1.14) comes from: the output is the optical energy stored in the cavity divided by the time it takes to leave through the mirrors; then the photon density above threshold (C1.13) is substituted. This follows Coldren <a class="cite" href="#src-1">[1]</a> Eqs. (2.38)–(2.41).</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ E_{os} = N_p\,h\nu\,V_p $$</div><div class="dw">stored optical energy: photons per volume, times energy per photon, times the mode volume</div></div>
+<div class="dl"><div class="dm">$$ \frac{1}{\tau_m} = v_g\,\alpha_m $$</div><div class="dw">escape rate through the facets: the mirror part of the photon lifetime (C1.7)</div></div>
+<div class="dl"><div class="dm">$$ P_0 = \frac{E_{os}}{\tau_m} = v_g\,\alpha_m\,N_p\,h\nu\,V_p $$</div><div class="dw">power out of both facets: the first form of (C1.14)</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} P_0 &= v_g\,\alpha_m\,h\nu\,\frac{V}{\Gamma}\cdot\frac{\eta_i\,(I - I_{th})}{q\,v_g\,g_{th}\,V} \\ &= \eta_i\,\frac{\alpha_m}{\Gamma g_{th}}\,\frac{h\nu}{q}\,(I - I_{th}) \end{aligned} $$</div><div class="dw">insert $N_p$ from (C1.13) and $V_p = V/\Gamma$; $v_g$ and $V$ cancel</div></div>
+<div class="dl"><div class="dm">$$ P_0 = \eta_i\,\frac{\alpha_m}{\alpha_i + \alpha_m}\,\frac{h\nu}{q}\,(I - I_{th}) $$</div><div class="dw">threshold gain (C1.6): $\Gamma g_{th} = \alpha_i + \alpha_m$</div></div>
+<div class="dl"><div class="dm">$$ P_0 = \eta_d\,\frac{h\nu}{q}\,(I - I_{th}), \qquad \eta_d = \eta_i\,\frac{\alpha_m}{\alpha_i + \alpha_m} $$</div><div class="dw">name the prefactor the differential quantum efficiency: equation (C1.14)</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} \frac{\alpha_m}{\alpha_i + \alpha_m} &= \frac{45.6\un{cm^{-1}}}{5\un{cm^{-1}} + 45.6\un{cm^{-1}}} = 0.90 \\ \frac{h\nu}{q} &= \frac{hc}{q\lambda} = \frac{1239.8\un{nm\,V}}{1310\un{nm}} = 0.95\un{V} \end{aligned} $$</div><div class="dw">check with Coldren's cavity from the example above ($\alpha_i = 5$, $\alpha_m = 45.6\un{cm^{-1}}$): $\eta_d = 0.90\,\eta_i$; and the photon energy in volts quoted under the card</div></div>
+</div>
+<p>The efficiency $\eta_d$ is a product of two shares: the share of the current that reaches the active layer, and the share of the photons that leave through the mirrors instead of being lost inside. Read backwards, the same line gives $\eta_d$ from a measured slope. Dividing the output by the electrical input power gives the wall-plug efficiency.</p>
+<div class="grid2">
+<div class="eq" data-label="Measuring the differential efficiency" data-src="Coldren (2012) Eq. (2.42)" data-cite="1">
+$$ \eta_d = \frac{q}{h\nu}\,\frac{\dd P_0}{\dd I} $$
+</div>
+<div class="eq" data-label="Wall-plug efficiency" data-src="Coldren (2012) Eq. (2.63) for the input power" data-cite="1">
+$$ \eta_{wp} = \frac{P_0}{P_{in}} = \frac{\eta_d\,(h\nu/q)\,(I - I_{th})}{I^2R_s + I\,V_d + I\,V_s} $$
+<div class="where">$V_d$ ideal diode voltage (quasi-Fermi-level separation, about $h\nu/q$) · $R_s$ series resistance · $V_s$ current-independent series voltage</div>
+</div>
+</div>
+<p>The numerator of the wall-plug efficiency starts only above $I_{th}$, while the $I^2R_s$ term in the denominator grows as the square of the current. In the demo, the left plot is the L–I line and the right plot is the carrier density, which rises with current up to threshold and then stays at $N_{th}$.</p>
+<div class="demo" id="demo-li"></div>
+<script>
+Course.demo('#demo-li', {
+  title: 'L–I curve and carrier clamping, from the steady-state rate equations',
+  plots: 2,
+  controls: [
+    { key: 'L', label: 'Cavity length L', min: 100, max: 1000, value: 250, log: true, fmt: function (v) { return v.toFixed(0); }, unit: 'µm' },
+    { key: 'R', label: 'Facet reflectivity (both)', min: 0.05, max: 0.95, step: 0.01, value: 0.32, fmt: function (v) { return (100 * v).toFixed(0); }, unit: '%' },
+    { key: 'ai', label: 'Internal loss αᵢ', min: 1, max: 30, step: 0.5, value: 5, unit: 'cm⁻¹' },
+    { key: 'eta', label: 'Injection efficiency ηᵢ', min: 0.4, max: 1, step: 0.01, value: 0.8, fmt: function (v) { return (100 * v).toFixed(0); }, unit: '%' }
+  ],
+  render: function (v, ui) {
+    var q = 1.602e-19, g0 = 1800, Ntr = 1.8e18, Ns = -0.4e18, B = 0.8e-10, C = 3.5e-30, Gam = 0.032, vg = 3e10 / 4.2, bsp = 0.87e-4;
+    var hv = 1.24 / 0.98 * q, Lc = v.L * 1e-4, V = 2e-4 * 80e-8 * Lc, Vp = V / Gam;
+    var am = Math.log(1 / v.R) / Lc, gth = (v.ai + am) / Gam, Nth = (Ntr + Ns) * Math.exp(gth / g0) - Ns, itp = vg * (v.ai + am);
+    var Ith = q * V * (B * Nth * Nth + C * Nth * Nth * Nth) / v.eta, etad = v.eta * am / (v.ai + am);
+    var li = [], nn = [], Imax = 12e-3;
+    var push = function (N) {
+      var g = g0 * Math.log((N + Ns) / (Ntr + Ns)), Rsp = B * N * N, den = itp - Gam * vg * g; if (den <= 0) return;
+      var Np = Gam * bsp * Rsp / den, I = q * V / v.eta * (Rsp + C * N * N * N + vg * g * Np);
+      if (I < 0 || I > Imax * 1.02) return;
+      li.push([I * 1e3, 0.5 * vg * am * Np * hv * Vp * 1e3]); nn.push([I * 1e3, N / 1e18]);
+    };
+    for (var k = 0; k <= 120; k++) push(0.45e18 + (0.9 * Nth - 0.45e18) * k / 120);
+    for (k = 0; k <= 160; k++) push(Nth * (1 - Math.pow(10, -1 - 8 * k / 160)));
+    /* marks follow the sliders. Left: threshold line, the 1 mW operating point and the slope written along the line (both at the
+       top left, the empty side of a rising line). Right: the clamped carrier density and the gain it gives. */
+    var slope = 0.5 * etad * hv / q, I1 = (Ith + 1e-3 / slope) * 1e3, nTop = Math.max(5, Math.ceil(Nth / 1e18 + 1)), it = Ith * 1e3;
+    var m0 = [{ v: it, label: 'Iₜₕ = ' + it.toFixed(2) + ' mA', dy: 150 }, { h: 1, label: '1 mW' },
+      { text: 'slope ' + slope.toFixed(3) + ' W/A per facet', at: [Math.min(it, 6) + 0.3, 5.55], color: 8, bold: true },
+      { text: 'η_d = ' + (100 * etad).toFixed(0) + ' % (both facets)', at: [Math.min(it, 6) + 0.3, 5.05], color: 8 }];
+    if (it > 12) m0.push({ text: 'threshold Iₜₕ = ' + (it < 1000 ? it.toFixed(1) + ' mA' : 'above 1 A') + ', beyond the plot', at: [11.8, 0.3], anchor: 'end' });
+    if (I1 <= 11.6) m0.push({ pt: [I1, 1], color: 8, label: 'I = ' + I1.toFixed(2) + ' mA for 1 mW', anchor: 'start', dx: 2, dy: 22 });
+    else m0.push({ text: I1 < 100 ? '1 mW needs ' + I1.toFixed(1) + ' mA, beyond the plot' : '1 mW is out of reach of this laser', at: [11.8, 1.25], anchor: 'end', color: 8 });
+    ui.plot(0, {
+      title: 'Light out (one facet)',
+      x: { label: 'Current I (mA)', min: 0, max: 12, short: 'I (mA)' }, y: { label: 'Power per facet (mW)', min: 0, max: 6 },
+      series: [{ name: 'P per facet', pts: li, color: 8 }],
+      marks: m0
+    });
+    ui.plot(1, {
+      title: 'Carrier density in the well',
+      x: { label: 'Current I (mA)', min: 0, max: 12, short: 'I (mA)' }, y: { label: 'N (10¹⁸ cm⁻³)', min: 0, max: nTop },
+      series: [{ name: 'N', pts: nn, color: 1 }],
+      marks: [{ h: Nth / 1e18 }, { text: 'Nₜₕ = ' + (Nth / 1e18).toFixed(2) + ' × 10¹⁸ cm⁻³, clamped', at: [11.8, Nth / 1e18 - 0.08 * nTop], anchor: 'end', bold: true },
+        { text: 'where the gain is gₜₕ = ' + gth.toFixed(0) + ' cm⁻¹', at: [11.8, Nth / 1e18 - 0.16 * nTop], anchor: 'end' }]
+    });
+    ui.badge(gth > 3200 ? 'Gain demand beyond the fit range' : '', 'warn');
+    ui.readout([['Photon lifetime τₚ', (1e12 / itp).toFixed(2) + ' ps']]);
+    ui.note('Model: Coldren Table 5.1 in-plane laser — one 8 nm InGaAs/GaAs well at 980 nm, 2 µm ridge, Γ = 0.032, group index 4.2, logarithmic gain fit, recombination BN² + CN³ (B = 0.8×10⁻¹⁰ cm³/s, C = 3.5×10⁻³⁰ cm⁶/s), spontaneous-emission factor 0.87×10⁻⁴; exact steady state including spontaneous emission (his Eqs. 5.9–5.10). At the defaults this simple recombination model gives Iₜₕ = 1.06 mA; the book’s table lists 1.11 mA, taken from its gain-versus-current-density fit. No heating: the real curve rolls over at high current (<a href="' + Course.chUrl(Course.chapter('C4')) + '">C4</a>).');
+  }
+});
+</script>
+
+<div class="ex" data-title="Slope efficiency of the same laser">
+<p><b>Given: $\eta_i = 0.8$, $\alpha_m = 45.6\un{cm^{-1}}$, $\alpha_i = 5\un{cm^{-1}}$, $\lambda = 0.98\um$.</b> Photon energy in volts, $h\nu/q = hc/(q\lambda)$; with $hc/q = 1.24\un{V\,\mu m}$ this is $1.24/\lambda\,[\mu\mathrm{m}] = 1.24/0.98 = 1.265\un{V}\text{:}$</p>
+$$ \begin{aligned} \eta_d &= \eta_i\,\frac{\alpha_m}{\alpha_i + \alpha_m} \;\text{(C1.14)} \\ &= 0.8 \times \frac{45.6}{50.6} = 0.72 \\[4pt] \frac{\dd P_0}{\dd I} &= \eta_d\,\frac{h\nu}{q} \;\text{(C1.14)} \\ &= 0.72 \times 1.265 = 0.91\un{W/A}\;\text{(total)} \end{aligned} $$
+<p>The two facets are equal ($R_1 = R_2$), so each carries half: $0.91/2 = 0.456\un{W/A}$ per facet. For 1 mW from one facet, from $P_0 = \eta_d\,\frac{h\nu}{q}\,(I - I_{th})$ (C1.14) per facet: $I - I_{th} = P/(\dd P/\dd I) = 1\un{mW}/0.456\un{W/A} = 2.2\un{mA}$, so $I = 3.3\un{mA}$ with the book's $I_{th} = 1.11\un{mA}$ — the 3.31 mA of Coldren <a class="cite" href="#src-1">[1]</a>'s Table 5.1.</p>
+</div>
+
+<div class="trap"><p><b>Slope efficiency is not wall-plug efficiency.</b> A laser with $\eta_d = 70\,\%$ still pays for the threshold current and the $I^2R_s$ heating, so its wall-plug efficiency $\eta_{wp}$ is well below 70 %.</p></div>
+</section>
+
+<section class="sec" id="single-mode">
+<h2>One wavelength only: DFB and DBR lasers</h2>
+<p class="lead">The gain spectrum is about 10 THz wide but cavity modes are only 0.15 THz apart, so a plain Fabry–Perot laser runs in several modes at once. A grating makes the feedback wavelength-selective: the distributed-feedback (DFB) and distributed-Bragg-reflector (DBR) lasers.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 290" role="img" aria-label="Side view of a quarter-wave-shifted distributed-feedback laser: a row of grating teeth runs just above the whole active layer, with one double-width tooth in the middle and anti-reflection coatings on both facets. Each grating tooth reflects a little; the reflections add up only at the Bragg wavelength.">
+  <rect class="m-metal" x="90" y="56" width="540" height="10"/>
+  <rect class="m-p" x="90" y="66" width="540" height="60"/>
+  <!-- grating teeth: period 20, one double-width tooth in the middle -->
+  <rect class="m-iiiv" x="90" y="104" width="10" height="10"/><rect class="m-iiiv" x="110" y="104" width="10" height="10"/><rect class="m-iiiv" x="130" y="104" width="10" height="10"/><rect class="m-iiiv" x="150" y="104" width="10" height="10"/><rect class="m-iiiv" x="170" y="104" width="10" height="10"/><rect class="m-iiiv" x="190" y="104" width="10" height="10"/><rect class="m-iiiv" x="210" y="104" width="10" height="10"/><rect class="m-iiiv" x="230" y="104" width="10" height="10"/><rect class="m-iiiv" x="250" y="104" width="10" height="10"/><rect class="m-iiiv" x="270" y="104" width="10" height="10"/><rect class="m-iiiv" x="290" y="104" width="10" height="10"/><rect class="m-iiiv" x="310" y="104" width="10" height="10"/><rect class="m-iiiv" x="330" y="104" width="10" height="10"/><rect class="m-iiiv" x="350" y="104" width="20" height="10"/><rect class="m-iiiv" x="380" y="104" width="10" height="10"/><rect class="m-iiiv" x="400" y="104" width="10" height="10"/><rect class="m-iiiv" x="420" y="104" width="10" height="10"/><rect class="m-iiiv" x="440" y="104" width="10" height="10"/><rect class="m-iiiv" x="460" y="104" width="10" height="10"/><rect class="m-iiiv" x="480" y="104" width="10" height="10"/><rect class="m-iiiv" x="500" y="104" width="10" height="10"/><rect class="m-iiiv" x="520" y="104" width="10" height="10"/><rect class="m-iiiv" x="540" y="104" width="10" height="10"/><rect class="m-iiiv" x="560" y="104" width="10" height="10"/><rect class="m-iiiv" x="580" y="104" width="10" height="10"/><rect class="m-iiiv" x="600" y="104" width="10" height="10"/><rect class="m-iiiv" x="620" y="104" width="10" height="10"/>
+  <rect class="m-iiiv" x="90" y="126" width="540" height="16"/>
+  <rect class="m-n" x="90" y="142" width="540" height="58"/>
+  <rect class="m-metal" x="90" y="200" width="540" height="10"/>
+  <rect class="m-glass" x="82" y="66" width="8" height="134"/><rect class="m-glass" x="630" y="66" width="8" height="134"/>
+  <line class="opt thick" x1="108" y1="134" x2="612" y2="134" marker-start="url(#arr-opt)" marker-end="url(#arr-opt)"/>
+  <line class="opt" x1="638" y1="134" x2="696" y2="134" marker-end="url(#arr-opt)"/>
+  <line class="opt" x1="82" y1="134" x2="24" y2="134" marker-end="url(#arr-opt)"/>
+  <text x="670" y="122" class="mid s opt">out</text><text x="50" y="122" class="mid s opt">out</text>
+  <!-- labels above -->
+  <line class="dim" x1="110" y1="102" x2="110" y2="38"/><line class="dim" x1="130" y1="102" x2="130" y2="38"/>
+  <line class="dim" x1="110" y1="44" x2="130" y2="44"/>
+  <text x="100" y="28" class="s">period Λ = λ<tspan dy="3" font-size="9">B</tspan><tspan dy="-3"> / 2n̄ ≈ 200 nm at 1310 nm</tspan></text>
+  <line class="dim" x1="360" y1="102" x2="360" y2="34"/>
+  <text x="368" y="28" class="s">quarter-wave (λ/4) shift: one double-width tooth</text>
+  <!-- labels inside -->
+  <text x="245" y="90" class="mid s">grating teeth: each reflects a little</text>
+  <text x="530" y="90" class="mid s">p-InP cladding</text>
+  <text x="250" y="176" class="mid s">n-InP cladding</text>
+  <!-- labels below -->
+  <line class="dim" x1="400" y1="140" x2="400" y2="226"/>
+  <text x="400" y="242" class="mid s">active layer: gain along the whole length</text>
+  <line class="dim" x1="86" y1="200" x2="86" y2="226"/>
+  <text x="20" y="242" class="s">anti-reflection coating</text>
+  <line class="dim" x1="634" y1="200" x2="634" y2="226"/>
+  <text x="700" y="242" class="end s">anti-reflection coating</text>
+  <text x="360" y="274" class="mid">Reflections from all teeth add in phase only at the Bragg wavelength λ<tspan dy="4" font-size="10">B</tspan></text>
+</svg>
+<div class="key-row"><span><i class="sw m-iiiv"></i>active layer and grating teeth</span><span><i class="sw c-opt"></i>light</span><span><i class="sw m-p"></i>p-cladding</span><span><i class="sw m-n"></i>n-cladding</span><span><i class="sw m-glass"></i>anti-reflection coating</span><span><i class="sw m-metal"></i>contact</span></div>
+<figcaption><b>Drawn:</b> side view of a quarter-wave-shifted DFB laser, layers coloured as in the key: grating teeth of period Λ run above the whole active layer, with one double-width tooth in the middle and anti-reflection coatings on both facets; light (red) leaves both ends. No end mirrors, only thousands of weak reflections from the grating teeth. A DBR laser uses the same gratings as separate, unpumped mirrors at the ends.</figcaption>
+</figure>
+
+<p>The grating period is half a wavelength in the material, so the reflections from successive teeth add in phase at $\lambda_B$. The product $\kappa L_g$ measures the total strength of the grating. How well the selected mode dominates is measured by the mode-suppression ratio: the power in the main mode relative to the strongest side mode.</p>
+<div class="grid2">
+<div class="eq" data-label="Bragg condition (first-order grating)" data-src="Coldren (2012) §3.5, text below Eq. (3.59)" data-cite="1">
+$$ \begin{aligned} \Lambda &= \frac{\lambda_B}{2\bar n} \\[4pt] \kappa L_g &= \text{reflection per length} \times \text{grating length} \end{aligned} $$
+<div class="where">$\Lambda$ grating period · $\lambda_B$ Bragg wavelength · $\bar n$ effective index (about 3.2 for an InP ridge at 1310 nm, so $\Lambda = 1310/6.4 \approx 200$ nm) · $\kappa$ grating coupling coefficient · $L_g$ grating length; Coldren <a class="cite" href="#src-1">[1]</a>'s DFB examples use $\kappa L_g = 1$</div>
+</div>
+<div class="eq" data-label="Mode-suppression ratio" data-src="Coldren (2012) Eqs. (3.82), (3.85)" data-cite="1">
+$$ \begin{aligned} \mathrm{MSR} &\approx \frac{\Delta\alpha + \Delta g}{\delta_G} + 1 \\[4pt] \delta_G &= (\alpha_i + \alpha_m)\,\beta_{sp}\,\eta_r\,\frac{I_{th}}{I - I_{th}} \end{aligned} $$
+<div class="where">MSR mode-suppression ratio · $\Delta\alpha$, $\Delta g$ extra mirror loss and lower gain of the strongest side mode · $\eta_r$ radiative efficiency · $\delta_G \sim 10^{-3}\,I_{th}/(I-I_{th})$ cm⁻¹: how far the main mode's gain falls short of its loss</div>
+</div>
+</div>
+<p>A uniform grating has two equally good modes, one on each side of its stop band; the quarter-wave shift creates a single mode exactly at $\lambda_B$ (Coldren Eqs. 3.86–3.87 <a class="cite" href="#src-1">[1]</a>). Single-frequency links need MSR ≥ 30 dB.</p>
+
+<p>The MSR is large when the disadvantage of the side mode, $\Delta\alpha + \Delta g$, is large compared with $\delta_G$. Since $\delta_G$ falls as the current rises above threshold, the MSR improves with bias. In the demo, $\Delta\alpha = 0$ is the Fabry–Perot case, where only the small gain difference $\Delta g$ separates neighbouring modes; raising $\Delta\alpha$ shows what the grating adds.</p>
+<div class="demo" id="demo-modes"></div>
+<script>
+Course.demo('#demo-modes', {
+  title: 'Which modes lase? Fabry–Perot comb versus a wavelength-selective cavity',
+  controls: [
+    { key: 'L', label: 'Cavity length L', min: 100, max: 1500, value: 300, log: true, fmt: function (v) { return v.toFixed(0); }, unit: 'µm' },
+    { key: 'curv', label: 'Gain roll-off 10 nm from peak', min: 1, max: 30, step: 0.5, value: 10, unit: 'cm⁻¹' },
+    { key: 'da', label: 'Extra mirror loss of side modes Δα', min: 0, max: 20, step: 0.25, value: 0, unit: 'cm⁻¹' },
+    { key: 'ri', label: 'Bias I / Iₜₕ', min: 1.1, max: 10, step: 0.1, value: 3, fmt: function (v) { return v.toFixed(1); }, unit: '×' },
+    { key: 'band', type: 'select', label: 'Wavelength', options: [['1310', '1310 nm'], ['1550', '1550 nm']], value: '1310' }
+  ],
+  render: function (v, ui) {
+    var lam = +v.band, ng = 4.0, dl = (lam * 1e-9) * (lam * 1e-9) / (2 * ng * v.L * 1e-6) * 1e9;   // mode spacing in nm
+    var dG = 1e-3 / (v.ri - 1), st = [], best = 0, n = Math.floor(15 / dl);
+    for (var m = -n; m <= n; m++) {
+      var x = m * dl, D = v.curv * (x / 10) * (x / 10) + (m === 0 ? 0 : v.da), rel = dG / (D + dG), dB = 10 * Math.log10(rel);
+      if (m !== 0 && rel > best) best = rel;
+      st.push([x, -60], [x, Math.max(dB, -60)], [NaN, NaN]);
+    }
+    var msr = -10 * Math.log10(best), dgs = v.curv * dl * dl / 100;
+    /* marks: above 0 dB a strip holds the mode spacing (arrow from the main mode to its neighbour); the MSR is a vertical arrow
+       from the main mode's level down to the strongest side mode, labelled on the side away from the main mode, where the side
+       modes are lower than the arrow's middle (in the strip, left of the main mode, when the MSR is too small for that). Box ≈ 556 px for 30 nm; labels are kept inside it. */
+    var ppn = 556 / 30, sLab = 'mode spacing Δλ = ' + dl.toFixed(2) + ' nm', sx0 = Math.min(15 - 6.6 * sLab.length / ppn - 0.2, Math.max(dl + 0.3, 0.3));
+    var my = -msr / 2, mx = dl;
+    ui.plot({
+      x: { label: 'Wavelength offset from the gain peak (nm)', min: -15, max: 15, short: 'Δλ (nm)' }, y: { label: 'Mode power relative to main mode (dB)', min: -60, max: 12, tickMax: 0 },
+      series: [{ pts: st, color: 8, width: 2.4, hover: false }],
+      marks: [{ h: -30, label: 'MSR = 30 dB requirement', left: true }, { dim: [0, dl], y: 4, ends: false },
+        { text: sLab, at: [sx0, 6.5], bold: true },
+        { vdim: [0, -Math.min(msr, 60)], x: mx, color: 1 }, { text: 'MSR = ' + msr.toFixed(1) + ' dB', at: msr < 8 ? [-0.3, 6.5] : [mx + 0.45, Math.max(my, -27) + 1.5], anchor: msr < 8 ? 'end' : 'start', color: 1, bold: true }], hover: false
+    });
+    ui.badge(msr >= 30 ? 'Single-mode: MSR ' + msr.toFixed(0) + ' dB' : 'Multimode: MSR ' + msr.toFixed(0) + ' dB', msr >= 30 ? 'good' : 'warn');
+    ui.readout([['Gain deficit Δg of the first side mode', dgs.toFixed(3) + ' cm⁻¹'], ['Gain shortfall δ_G of the main mode', (dG * 1e3).toFixed(2) + ' × 10⁻³ cm⁻¹']]);
+    ui.note('Model: mode power relative to the main mode = δ_G/(Δα + Δg + δ_G) (Coldren Eq. 3.82), his typical δ_G = 10⁻³·Iₜₕ/(I−Iₜₕ) cm⁻¹, group index 4, parabolic gain peak (illustrative curvature; the default gives a 0.05 cm⁻¹ neighbour-mode gain difference, the order of the ∼0.1 cm⁻¹ Agrawal quotes and of the 0.08 cm⁻¹ that the Lorentzian gain width M = 25 of Coldren’s Fig. 5.12 model gives at threshold). Δα = 0 is a Fabry–Perot laser; a few cm⁻¹ of extra loss on every mode but one — what a grating provides — gives 30–40 dB.');
+  }
+});
+</script>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Cavity</th><th>Feedback</th><th>Spectrum</th><th>Typical use</th></tr></thead>
+<tbody>
+<tr><td>Fabry–Perot (FP)</td><td>two cleaved facets, ≈ 30 % each</td><td>several modes over 2–4 nm</td><td>short reach, pump lasers, gain chips</td></tr>
+<tr><td>Distributed feedback (DFB)</td><td>grating along the gain section</td><td>one mode, MSR &gt; 30–50 dB</td><td>the continuous-wave source for silicon photonics; directly modulated lasers</td></tr>
+<tr><td>Distributed Bragg reflector (DBR)</td><td>passive grating mirrors at the ends</td><td>one mode, tunable by current</td><td>tunable lasers, vertical-cavity lasers (<a data-ch-link="C6"></a>)</td></tr>
+</tbody></table></div>
+</section>
+
+<section class="sec" id="silicon">
+<h2>Why the laser is not made of silicon</h2>
+<p class="lead">Everything above needs an electron and a hole to recombine by emitting a photon. In silicon and germanium the band edges sit at different crystal momenta, so recombination needs a third particle, a phonon, and almost always happens without light.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 236" role="img" aria-label="Energy versus crystal momentum. Left, direct gap: the conduction-band minimum is directly above the valence-band maximum, so an electron drops straight down and emits a photon. Right, indirect gap: the conduction-band minimum is displaced in momentum, so the transition also needs a phonon.">
+  <g transform="translate(80,0)">
+  <line class="dim" x1="280" y1="14" x2="280" y2="226"/>
+  <!-- direct -->
+  <text x="140" y="24" class="mid t">Direct gap: InP, GaAs</text>
+  <path d="M60 46 Q140 118 220 46"/>
+  <path d="M60 182 Q140 110 220 182"/>
+  <text x="226" y="50" class="s">E<tspan dy="3" font-size="9">c</tspan></text><text x="226" y="186" class="s">E<tspan dy="3" font-size="9">v</tspan></text>
+  <circle cx="140" cy="76" r="5" class="f-elec nostroke"/>
+  <circle cx="140" cy="152" r="5" class="elec f-surface"/>
+  <line class="elec" x1="140" y1="84" x2="140" y2="142" marker-end="url(#arr-elec)"/>
+  <path class="opt" d="M152 114 q5 -9 10 0 t10 0 t10 0 t10 0 h10" marker-end="url(#arr-opt)"/>
+  <text x="232" y="118" class="s opt">hν</text>
+  <line class="dim" x1="40" y1="200" x2="240" y2="200" marker-end="url(#arr-mute)"/><text x="252" y="204" class="s m">k</text>
+  <text x="140" y="222" class="mid s">same momentum k: fast, emits light</text>
+  <!-- indirect -->
+  <text x="420" y="24" class="mid t">Indirect gap: Si, Ge</text>
+  <path d="M330 40 C352 66 372 70 392 62 C420 50 436 92 462 92 C482 92 492 66 504 40"/>
+  <path d="M330 182 Q400 110 470 182"/>
+  <text x="510" y="50" class="s">E<tspan dy="3" font-size="9">c</tspan></text><text x="476" y="186" class="s">E<tspan dy="3" font-size="9">v</tspan></text>
+  <circle cx="462" cy="84" r="5" class="f-elec nostroke"/>
+  <circle cx="400" cy="152" r="5" class="elec f-surface"/>
+  <line class="ctrl dash" x1="454" y1="92" x2="408" y2="142" marker-end="url(#arr-ctrl)"/>
+  <text x="446" y="128" class="s ctrl">needs a phonon</text>
+  <line class="dim" x1="310" y1="200" x2="520" y2="200" marker-end="url(#arr-mute)"/><text x="532" y="204" class="s m">k</text>
+  <text x="420" y="222" class="mid s">different k: slow, mostly no light</text>
+  </g>
+</svg>
+<div class="key-row"><span><i class="sw" style="background:var(--c-elec);border-color:var(--c-elec);border-radius:50%;width:10px"></i>electron</span><span><i class="sw" style="background:var(--surface);border-color:var(--c-elec);border-radius:50%;width:10px"></i>hole</span><span><i class="sw line" style="border-top-color:var(--c-elec)"></i>direct transition</span><span><i class="sw line" style="border-top-color:var(--c-opt)"></i>photon hν</span><span><i class="sw line" style="border-top-color:var(--c-ctrl);border-top-style:dashed"></i>transition that needs a phonon</span></div>
+<figcaption><b>Drawn:</b> electron energy against crystal momentum $k$ for a direct-gap (left: InP, GaAs) and an indirect-gap semiconductor (right: Si, Ge); the upper curve is the conduction band $E_c$, the lower the valence band $E_v$, and the arrows are the transitions. A photon carries almost no momentum, so only a vertical transition emits light efficiently.</figcaption>
+</figure>
+
+<p>A silicon photonic transmitter therefore takes its light from a III-V laser by one of four routes (<a data-ch-link="C4"></a>): an <b>external</b> packaged laser coupled through fibre, a laser die <b>flip-chipped</b> onto the silicon chip, III-V material <b>bonded</b> to the silicon wafer, or III-V <b>grown</b> directly on silicon.</p>
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Wavelength</th><th>Active material / substrate</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td>850–980 nm</td><td>GaAs or InGaAs wells / GaAs</td><td>vertical-cavity lasers for multimode fibre; Coldren <a class="cite" href="#src-1">[1]</a>'s worked examples</td></tr>
+<tr><td>1310 nm (O-band)</td><td>InGaAsP or AlGaInAs wells / InP; InAs quantum dots / GaAs</td><td>the data-centre band; AlGaInAs and quantum dots tolerate heat better (<a data-ch-link="C4"></a>, <a data-ch-link="C5"></a>)</td></tr>
+<tr><td>1550 nm (C-band)</td><td>InGaAsP or AlGaInAs wells / InP</td><td>long-haul and coherent links</td></tr>
+</tbody></table></div>
+
+
+<div class="industry" data-title="continuous-wave lasers that feed silicon photonics">
+<p><span class="co">Lumentum</span><span class="co">Intel</span> Laser makers sell high-power continuous-wave DFB lasers at 1310 nm specifically to feed silicon modulators. Lumentum's external-laser-source module for co-packaged optics, built on its ultra-high-power laser, is listed at up to 24 dBm (≈ 250 mW) per wavelength at 1311 nm. Intel instead bonds the III-V gain material onto its silicon wafers and builds the laser cavity in silicon.</p>
+<p><b>The shared challenge:</b> one laser is split across many modulators, and every 1:2 split costs 3 dB. So the push is for more single-mode power per laser at 50–70 °C without losing wall-plug efficiency or reliability — the opposite corner from the 1 mA, 1 mW laser worked out above. <span class="asof">Product figures as listed by the vendors, as of 2026.</span></p>
+</div>
+</section>
+
+<section class="sec check" id="check">
+<h2>Check yourself</h2>
+<details><summary>A laser has $L = 400\um$, one facet coated to 90 % and the other left at 30 %, and $\alpha_i = 10\un{cm^{-1}}$. What modal gain is needed at threshold, and what fraction of the generated photons leaves the cavity?</summary><p>Mirror loss, $\alpha_m = \frac{1}{2L}\ln\frac{1}{R_1R_2}$ (C1.6), with $R_1R_2 = 0.9 \times 0.3 = 0.27$ and $L = 0.04$ cm: $\alpha_m = \frac{\ln(1/0.27)}{2 \times 0.04} = 16.4\un{cm^{-1}}$. Threshold modal gain, $\Gamma g_{th} = \alpha_i + \alpha_m$ (C1.6) $= 10 + 16.4 = 26.4\un{cm^{-1}}$. Fraction leaving through the mirrors, $\alpha_m/(\alpha_i + \alpha_m)$ (the mirror share in $\eta_d$, C1.14) $= 16.4/26.4 = 62\,\%$.</p></details>
+<details><summary>Why does the carrier density stop rising above threshold even though the current keeps increasing?</summary><p>The photon equation of (C1.9) in steady state, $0 = (\Gamma v_g g - 1/\tau_p)\,N_p + \Gamma\beta_{sp}R_{sp}$, with the spontaneous seed negligible, requires $\Gamma v_g g = 1/\tau_p$: gain must equal loss, no more. Gain depends only on $N$, so $N$ is pinned at $N_{th}$. Every additional injected carrier is removed by stimulated emission, whose rate $v_g g N_p$ grows with the photon density instead.</p></details>
+<details><summary>A 1310 nm laser has a measured slope of 0.30 W/A from its front facet, which emits 90 % of the total. What is $\eta_d$?</summary><p>$\eta_d = \frac{q}{h\nu}\,\frac{\dd P_0}{\dd I}$ (C1.15), with $P_0$ the power from both facets. Total slope, $\dd P_0/\dd I = (\dd P_{\mathrm{front}}/\dd I)/0.9 = 0.30/0.9 = 0.333$ W/A. Photon energy in volts, $h\nu/q = 1.24/\lambda\,[\mu\mathrm{m}] = 1.24/1.31 = 0.947$ V. So $\eta_d = 0.333/0.947 = 35\,\%$.</p></details>
+<details><summary>Doubling the cavity length of a cleaved-facet laser: what happens to mirror loss, photon lifetime and mode spacing?</summary><p>$\alpha_m = \frac{1}{2L}\ln\frac{1}{R_1R_2}$ (C1.6) $\propto 1/L$ halves. $\tau_p = 1/[v_g(\alpha_i+\alpha_m)]$ (C1.7) increases (it nearly doubles when mirror loss dominates). Mode spacing $\Delta\lambda = \lambda^2/(2n_gL)$ (C1.8) halves. Threshold current density falls, but total threshold current may not, because the pumped volume doubles.</p></details>
+<details><summary>Why can a Fabry–Perot laser not reach a 30 dB mode-suppression ratio, and what does a DFB grating change?</summary><p>MSR $\approx (\Delta\alpha + \Delta g)/\delta_G + 1$ (C1.18). In an FP laser all modes see the same mirrors ($\Delta\alpha = 0$) and the gain difference between neighbours is only about $\Delta g = 0.1$ cm⁻¹. At $I = 2I_{th}$, $\delta_G \approx 10^{-3}\,I_{th}/(I - I_{th}) = 10^{-3}$ cm⁻¹, so MSR $\approx 0.1/10^{-3} + 1 = 101$, about 20 dB; at $10\,I_{th}$, $\delta_G \approx 10^{-3}/9$ cm⁻¹ and MSR $\approx 0.1 \times 9/10^{-3} + 1 = 901$, 29.5 dB, still below 30 dB, and less under modulation. A grating adds several cm⁻¹ of loss to every mode except one: with $\Delta\alpha = 3$ cm⁻¹ at $2I_{th}$, MSR $\approx (3 + 0.1)/10^{-3} + 1 = 3100$, 35 dB, and more at higher bias or with a stronger grating.</p></details>
+<details><summary>What forward voltage does a 1550 nm laser need, at minimum, before it can show gain?</summary><p>Gain needs $\Delta E_F \gt E_{21} \ge E_g$ (C1.1). The photon energy, $h\nu = 1.24/\lambda\,[\mu\mathrm{m}]$ eV, is $1.24/1.55 = 0.80$ eV, so the quasi-Fermi levels must be separated by more than 0.80 eV and the junction voltage, $\gtrsim \Delta E_F/q$ (C1.1), is a little above 0.8 V (plus the drop across the series resistance).</p></details>
+</section>
+
+<section class="sec sources" id="sources">
+<h2>Sources</h2>
+<ol class="srclist"><li id="src-1"><a data-book="coldren">L. A. Coldren, S. W. Corzine, M. L. Mašanović, <i>Diode Lasers and Photonic Integrated Circuits</i>, 2nd ed. (Wiley, 2012)</a>: ch. 1 (materials, heterostructures); ch. 2 (rate equations 2.16–2.17, threshold 2.25–2.28, mode spacing 2.32, clamping 2.33–2.37, L–I 2.38–2.42, gain fit 2.45–2.48, input power 2.63); ch. 3 (gratings, mode suppression 3.82–3.85, DFB lasers 3.86–3.87); ch. 4 (gain condition 4.4–4.7); ch. 5 (Table 5.1 parameter set, steady state 5.9–5.10). All equation and table numbers quoted in this chapter were checked against this edition.</li><li id="src-2"><a data-book="agrawal">G. P. Agrawal, <i>Fiber-Optic Communication Systems</i>, 5th ed. (Wiley, 2021)</a>, §3.1–3.2: 30 % facet reflectivity, 150 GHz mode spacing for a 250 µm laser, ≈ 10 THz gain bandwidth, ≈ 0.1 cm⁻¹ gain difference between neighbouring modes.</li><li id="src-3"><a data-note="sprint1">Study notes, sprint 1: Lasers in one day</a> (parameter set used in the threshold example; values recomputed here).</li><li id="src-4">Lumentum, “External Laser Source (ELS) Module with Ultra-High-Power Laser” (ELSFP-350) product page, https://www.lumentum.com/en/products/external-laser-source-els-module-ultra-high-power-laser (read November 2026) — power figure in the industry box.</li></ol>
+</section>
+
+</main>
+</body>
+</html>

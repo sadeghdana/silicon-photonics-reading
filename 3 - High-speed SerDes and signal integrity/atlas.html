@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Equation atlas — Silicon Photonics &amp; High-Speed Links</title>
+<link rel="stylesheet" href="assets/course.css">
+<script src="assets/chapters.js"></script>
+<script src="assets/plot.js"></script>
+<script src="assets/course.js"></script>
+<script src="assets/search-index.js"></script>
+<style>
+  .atlas-tools { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; font: 14px var(--font-ui); color: var(--ink-2); }
+  .atlas details { border: 1px solid var(--rule); border-radius: 12px; background: var(--surface); margin: 8px 0; }
+  .atlas summary { cursor: pointer; padding: 10px 14px; font: 600 15px var(--font-ui); display: flex; gap: 10px; align-items: baseline; }
+  .atlas summary .cid { color: var(--accent); min-width: 28px; }
+  .atlas summary .cnt { margin-left: auto; font-weight: 400; color: var(--ink-3); font-size: 13px; }
+  .atlas .row { display: grid; grid-template-columns: 250px 1fr; gap: 14px; align-items: center; padding: 8px 14px; border-top: 1px solid var(--rule); }
+  .atlas .row a { font: 13.5px/1.35 var(--font-ui); color: var(--ink); }
+  .atlas .row a small { display: block; color: var(--ink-3); font-size: 11.5px; }
+  .atlas .row.key a b { color: var(--accent); }
+  .atlas .row .m { overflow-x: auto; font-size: 15px; }
+  .atlas .row .m .katex-display { margin: 0; text-align: left; }
+  .atlas .row .m .katex-display > .katex { text-align: left; }
+  html.w900 .atlas .row { grid-template-columns: 1fr; gap: 2px; }
+</style>
+</head>
+<body data-page="atlas">
+<main>
+<div class="hero">
+  <h1>Equation atlas</h1>
+  <p>Every equation card in the course, by chapter. Click a name to jump to it in context, with its figure and source.</p>
+  <div class="atlas-tools">
+    <input class="filter-input" id="af" type="search" placeholder="Filter by name, e.g. “threshold”, “Q”, “sensitivity”…" aria-label="Filter equations">
+    <label><input type="checkbox" id="akey"> headline results only</label>
+    <span id="acount"></span>
+  </div>
+</div>
+<div class="atlas" id="atlas"></div>
+</main>
+<script>
+(function () {
+  var eqs = (window.SEARCH || []).filter(function (e) { return e.k === 'Equation'; });
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); }
+  function fill(d) {
+    if (d.getAttribute('data-filled')) return;
+    d.querySelectorAll('.m').forEach(function (m) { var t = m.getAttribute('data-tex'); if (t) m.textContent = '$$' + t + '$$'; });
+    if (Course.renderMath(d)) d.setAttribute('data-filled', '1');
+  }
+  function draw() {
+    var q = (document.getElementById('af').value || '').trim().toLowerCase(), keyOnly = document.getElementById('akey').checked;
+    var host = document.getElementById('atlas'), shown = 0; host.innerHTML = '';
+    Course.chapters().forEach(function (ch) {
+      var rows = eqs.filter(function (e) { return e.n && e.n.split('.')[0] === ch.id && (!keyOnly || e.key) && (!q || (e.t + ' ' + ch.title + ' ' + (e.s || '')).toLowerCase().indexOf(q) >= 0); });
+      if (!rows.length) return; shown += rows.length;
+      var d = document.createElement('details'); if (q || keyOnly) d.open = true;
+      var html = '<summary><span class="cid">' + ch.id + '</span>' + esc(ch.title) + '<span class="cnt">' + rows.length + ' equations</span></summary>';
+      rows.forEach(function (e) {
+        html += '<div class="row' + (e.key ? ' key' : '') + '"><a href="' + Course.url(e.u) + '"><b>' + esc(e.t) + '</b><small>(' + e.n + ')' + (e.s ? ' · ' + esc(e.s) : '') + '</small></a><div class="m" data-tex="' + esc(e.m).replace(/"/g, '&quot;') + '"></div></div>';
+      });
+      d.innerHTML = html; host.appendChild(d);
+      d.addEventListener('toggle', function () { if (d.open) fill(d); });
+      if (d.open) fill(d);
+    });
+    document.getElementById('acount').textContent = shown + ' of ' + eqs.length + ' equations';
+    if (!eqs.length) host.innerHTML = '<p>No equations indexed yet — run <code>node tools/build.mjs</code>.</p>';
+  }
+  document.addEventListener('DOMContentLoaded', function () {
+    draw();
+    document.getElementById('af').addEventListener('input', draw);
+    document.getElementById('akey').addEventListener('change', draw);
+  });
+  document.addEventListener('math-ready', function () { document.querySelectorAll('.atlas details[open]').forEach(fill); });
+})();
+</script>
+</body>
+</html>

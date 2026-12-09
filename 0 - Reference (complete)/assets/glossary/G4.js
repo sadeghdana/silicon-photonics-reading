@@ -1,0 +1,18 @@
+window.GLOSSARY.push(
+  { t: 'O-band', full: 'Original band, 1260–1360 nm', d: 'The fibre band around the zero-dispersion wavelength of standard single-mode fibre (≈ 1310 nm). Loss ≈ 0.32–0.35 dB/km. Used for short, unamplified, intensity-modulated links inside and between data-centre buildings.', c: 'G4' },
+  { t: 'C-band', full: 'Conventional band, 1530–1565 nm', d: 'The fibre band of lowest loss (≈ 0.19–0.22 dB/km) and of the erbium-doped fibre amplifier. Dispersion is ≈ 17 ps/(nm·km), removed digitally by coherent receivers. Used for metro, long-haul and ZR links.', c: 'G4' },
+  { t: 'SMF', full: 'Single-mode fibre (OS2, ITU-T G.652)', d: 'Fibre with a core of about 9 µm in a 125 µm cladding that guides one mode above its cut-off wavelength (≤ 1260 nm): V = (2πa/λ)·NA < 2.405.', c: 'G4' },
+  { t: 'MMF', full: 'Multimode fibre (OM3 / OM4 / OM5)', d: 'Fibre with a 50 µm graded-index core that guides hundreds of modes at 850 nm. Reach is limited by modal dispersion: the modes arrive at different times.', c: 'G4' },
+  { t: 'MFD', full: 'Mode-field diameter', d: 'The width of the guided mode, which extends beyond the core into the cladding. About 9.2 µm at 1310 nm for standard single-mode fibre. It, not the core diameter, sets coupling loss.', c: 'G4' },
+  { t: 'NA', full: 'Numerical aperture', d: 'NA = √(n₁² − n₂²) = n₁·√(2Δ), with n₁ the core index, n₂ the cladding index and Δ = (n₁ − n₂)/n₁ the index step.', c: 'G4' },
+  { t: 'Rayleigh scattering', full: 'Rayleigh scattering loss', d: 'Scattering from density fluctuations frozen into the glass: α_R = C/λ⁴ with C = 0.7–0.9 dB·km⁻¹·µm⁴. It is the main loss of silica fibre below 1.6 µm.', c: 'G4' },
+  { t: 'D', full: 'Chromatic dispersion parameter', d: 'D = d(1/v_g)/dλ = −(2πc/λ²)·β₂, in ps/(nm·km): the spread in arrival time per nanometre of spectral width and per kilometre. Pulse spread Δτ = |D|·L·Δλ.', c: 'G4' },
+  { t: 'λ₀', full: 'Zero-dispersion wavelength', d: 'The wavelength at which D = 0; 1300–1324 nm for G.652 fibre. Around it D(λ) = (S₀/4)·(λ − λ₀⁴/λ³), with S₀ the dispersion slope.', c: 'G4' },
+  { t: 'PMD (fibre)', full: 'Polarisation-mode dispersion', d: 'Pulse broadening from random birefringence: σ_T ≈ D_p·√L, with D_p < 0.1 ps/√km for modern fibre. Matters only in long-haul links. (PMD also names the physical-medium-dependent sublayer of an Ethernet port, see G5.)', c: 'G4' },
+  { t: 'WDM', full: 'Wavelength-division multiplexing', d: 'Several lasers of different wavelength share one fibre. Spacing in wavelength and in frequency are related by Δλ = (λ²/c)·Δf: 100 GHz is 0.80 nm at 1550 nm and 0.57 nm at 1310 nm.', c: 'G4' },
+  { t: 'CWDM', full: 'Coarse wavelength-division multiplexing', d: 'A 20 nm grid (ITU-T G.694.2). CWDM4 uses 1271, 1291, 1311 and 1331 nm with ±6.5 nm lane windows, wide enough for uncooled lasers.', c: 'G4' },
+  { t: 'LAN-WDM', full: 'Local-area-network WDM (LWDM)', d: 'The 800 GHz (≈ 4.5 nm) O-band grid of 100GBASE-LR4: 1295.56, 1300.05, 1304.58 and 1309.14 nm, with ≈ ±1 nm lane windows. The lasers are temperature-controlled.', c: 'G4' },
+  { t: 'DWDM', full: 'Dense wavelength-division multiplexing', d: 'Channels on the ITU-T G.694.1 frequency grid, f_n = 193.1 THz + n·Δf with Δf = 12.5, 25, 50 or 100 GHz. Needs wavelength-locked lasers.', c: 'G4' },
+  { t: 'EDFA', full: 'Erbium-doped fibre amplifier', d: 'The optical amplifier of the C-band: tens of nanometres of gain with low noise. It restores the ≈ 16 dB lost in each 80 km span of a long-haul link.', c: 'G4' },
+  { t: 'FWM', full: 'Four-wave mixing', d: 'A Kerr-nonlinearity product at ω₄ = ω₁ + ω₂ − ω₃. It grows when the channels stay phase-matched, i.e. for evenly spaced channels near the zero-dispersion wavelength.', c: 'G4' }
+);

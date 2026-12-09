@@ -1,0 +1,834 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A1 · Light in matter</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/chapters.js"></script>
+<script src="../assets/plot.js"></script>
+<script src="../assets/course.js"></script>
+</head>
+<body data-chapter="A1">
+<main>
+
+<div class="bg">
+  <dl>
+    <dt id="bg-wavelength-frequency">Wavelength and frequency</dt><dd>$f = c/\lambda_0$, with $\lambda_0$ always the vacuum wavelength: $f = 2.998\e{8}\un{m/s} / 1.55\e{-6}\un{m} = 193.4\un{THz}$ at 1550 nm, and 228.8 THz at 1310 nm.</dd>
+    <dt>Sine waves and phase</dt><dd>$\cos(\omega t - kz)$ is a wave moving in $+z$; a phase of $2\pi$ is one full cycle.</dd>
+    <dt>Complex numbers</dt><dd>$e^{i\phi} = \cos\phi + i\sin\phi$; a field is an amplitude and a phase, $|E|e^{i\phi}$; power goes as $|E|^2$.</dd>
+    <dt id="bg-decibels">Decibels and loss per length</dt><dd>$G_{\mathrm{dB}} = 10\log_{10}(P_2/P_1)$, so a power fraction $\eta$ is a loss of $-10\log_{10}\eta$ dB: 3 dB is a factor 2, 10 dB a factor 10, 1 dB is $\eta = 10^{-0.1} = 0.794$. Losses of elements in a row add in dB. Along a guide $P(z) = P_0\,e^{-\alpha z}$ and $\alpha_{\mathrm{dB}} = (10\log_{10}e)\,\alpha = 4.343\,\alpha$. Example, a 2 dB/cm wire: $\alpha = \alpha_{\mathrm{dB}}/4.343 = 2/4.343 = 0.46\un{cm^{-1}}$; after 1 cm, $P/P_0 = e^{-0.46} = 10^{-0.2} = 0.63$.</dd>
+  </dl>
+</div>
+
+<div class="bigpic">
+<figure class="fig" style="border:0;padding:0;margin:0">
+<svg class="sch" viewBox="0 0 720 290" role="img" aria-label="Left: a light wave passing from air into silicon keeps its frequency, its wavelength shrinks by the refractive index, and 30 percent is reflected. Right: in a silicon core surrounded by oxide, a ray steeper than the critical angle bounces back and forth and is trapped; the field leaks a short distance into the oxide.">
+  <!-- LEFT: interface -->
+  <text x="24" y="24" class="t">At an interface</text>
+  <text x="24" y="42" class="s">same frequency, shorter wavelength, some light reflected</text>
+  <rect class="m-si" x="190" y="70" width="150" height="160"/>
+  <line class="opt" x1="40" y1="86" x2="120" y2="86" marker-end="url(#arr-opt)"/>
+  <text x="40" y="76" class="s">incident</text>
+  <line class="dim" x1="85" y1="116" x2="145" y2="116" marker-start="url(#arr-mute)" marker-end="url(#arr-mute)"/>
+  <text x="115" y="110" class="mid s">λ₀ = 1.55 µm</text>
+  <polyline class="opt thick" points="34,137.1 35.5,140 37,143.2 38.5,146.6 40,150 41.5,153.4 43,156.8 44.5,160 46,162.9 47.5,165.6 49,167.8 50.5,169.6 52,170.9 53.5,171.7 55,172 56.5,171.7 58,170.9 59.5,169.6 61,167.8 62.5,165.6 64,162.9 65.5,160 67,156.8 68.5,153.4 70,150 71.5,146.6 73,143.2 74.5,140 76,137.1 77.5,134.4 79,132.2 80.5,130.4 82,129.1 83.5,128.3 85,128 86.5,128.3 88,129.1 89.5,130.4 91,132.2 92.5,134.4 94,137.1 95.5,140 97,143.2 98.5,146.6 100,150 101.5,153.4 103,156.8 104.5,160 106,162.9 107.5,165.6 109,167.8 110.5,169.6 112,170.9 113.5,171.7 115,172 116.5,171.7 118,170.9 119.5,169.6 121,167.8 122.5,165.6 124,162.9 125.5,160 127,156.8 128.5,153.4 130,150 131.5,146.6 133,143.2 134.5,140 136,137.1 137.5,134.4 139,132.2 140.5,130.4 142,129.1 143.5,128.3 145,128 146.5,128.3 148,129.1 149.5,130.4 151,132.2 152.5,134.4 154,137.1 155.5,140 157,143.2 158.5,146.6 160,150 161.5,153.4 163,156.8 164.5,160 166,162.9 167.5,165.6 169,167.8 170.5,169.6 172,170.9 173.5,171.7 175,172 176.5,171.7 178,170.9 179.5,169.6 181,167.8 182.5,165.6 184,162.9 185.5,160 187,156.8 188.5,153.4 190,150 190,150 190.5,148 191,146.1 191.5,144.3 192,142.7 192.5,141.3 193,140.2 193.5,139.5 194,139.1 194.5,139 195,139.3 195.5,140 196,141 196.5,142.3 197,143.8 197.5,145.6 198,147.5 198.5,149.4 199,151.4 199.5,153.4 200,155.2 200.5,156.9 201,158.3 201.5,159.5 202,160.3 202.5,160.8 203,161 203.5,160.8 204,160.2 204.5,159.3 205,158.1 205.5,156.6 206,154.9 206.5,153.1 207,151.1 207.5,149.1 208,147.1 208.5,145.3 209,143.5 209.5,142 210,140.8 210.5,139.9 211,139.3 211.5,139 212,139.1 212.5,139.6 213,140.4 213.5,141.5 214,142.9 214.5,144.6 215,146.4 215.5,148.3 216,150.3 216.5,152.3 217,154.2 217.5,156 218,157.6 218.5,158.9 219,159.9 219.5,160.6 220,161 220.5,160.9 221,160.6 221.5,159.9 222,158.8 222.5,157.5 223,155.9 223.5,154.1 224,152.2 224.5,150.2 225,148.2 225.5,146.3 226,144.5 226.5,142.8 227,141.5 227.5,140.3 228,139.5 228.5,139.1 229,139 229.5,139.3 230,139.9 230.5,140.9 231,142.1 231.5,143.7 232,145.4 232.5,147.3 233,149.2 233.5,151.2 234,153.2 234.5,155 235,156.7 235.5,158.2 236,159.4 236.5,160.3 237,160.8 237.5,161 238,160.8 238.5,160.3 239,159.4 239.5,158.2 240,156.8 240.5,155.1 241,153.3 241.5,151.3 242,149.3 242.5,147.3 243,145.5 243.5,143.7 244,142.2 244.5,140.9 245,139.9 245.5,139.3 246,139 246.5,139.1 247,139.5 247.5,140.3 248,141.4 248.5,142.8 249,144.4 249.5,146.2 250,148.1 250.5,150.1 251,152.1 251.5,154 252,155.8 252.5,157.4 253,158.8 253.5,159.8 254,160.6 254.5,160.9 255,161 255.5,160.6 256,159.9 256.5,158.9 257,157.6 257.5,156.1 258,154.3 258.5,152.4 259,150.4 259.5,148.4 260,146.5 260.5,144.7 261,143 261.5,141.6 262,140.4 262.5,139.6 263,139.1 263.5,139 264,139.2 264.5,139.8 265,140.8 265.5,142 266,143.5 266.5,145.2 267,147.1 267.5,149 268,151 268.5,153 269,154.9 269.5,156.6 270,158.1 270.5,159.3 271,160.2 271.5,160.8 272,161 272.5,160.9 273,160.4 273.5,159.5 274,158.4 274.5,157 275,155.3 275.5,153.5 276,151.5 276.5,149.5 277,147.5 277.5,145.6 278,143.9 278.5,142.3 279,141 279.5,140 280,139.4 280.5,139 281,139.1 281.5,139.5 282,140.2 282.5,141.3 283,142.6 283.5,144.2 284,146 284.5,147.9 285,149.9 285.5,151.9 286,153.8 286.5,155.6 287,157.3 287.5,158.6 288,159.7 288.5,160.5 289,160.9 289.5,161 290,160.7 290.5,160 291,159.1 291.5,157.8 292,156.2 292.5,154.5 293,152.6 293.5,150.6 294,148.6 294.5,146.7 295,144.8 295.5,143.2 296,141.7 296.5,140.5 297,139.7 297.5,139.2 298,139 298.5,139.2 299,139.8 299.5,140.6 300,141.8 300.5,143.3 301,145 301.5,146.9 302,148.8 302.5,150.8 303,152.8 303.5,154.7 304,156.4 304.5,157.9 305,159.2 305.5,160.1 306,160.7 306.5,161 307,160.9 307.5,160.4 308,159.6 308.5,158.5 309,157.1 309.5,155.5 310,153.7 310.5,151.7 311,149.7 311.5,147.7 312,145.8 312.5,144.1 313,142.5 313.5,141.2 314,140.1 314.5,139.4 315,139 315.5,139 316,139.4 316.5,140.1 317,141.1 317.5,142.5 318,144.1 318.5,145.8 319,147.7 319.5,149.7 320,151.7 320.5,153.6 321,155.5 321.5,157.1 322,158.5 322.5,159.6 323,160.4 323.5,160.9 324,161 324.5,160.7 325,160.1 325.5,159.2 326,157.9 326.5,156.4 327,154.7 327.5,152.8 328,150.8 328.5,148.8 329,146.9 329.5,145 330,143.3 330.5,141.9 331,140.7 331.5,139.8 332,139.2 332.5,139 333,139.2 333.5,139.7 334,140.5"/>
+  <text x="40" y="196" class="s">air, n = 1</text>
+  <line class="opt dash" x1="182" y1="208" x2="100" y2="208" marker-end="url(#arr-opt)"/>
+  <text x="40" y="226" class="s">30.6 % reflected</text>
+  <text x="198" y="92" class="s">λ₀/n = 0.45 µm</text>
+  <text x="198" y="108" class="s">speed c/n</text>
+  <text x="198" y="218" class="s">Si, n = 3.473</text>
+  <text x="24" y="256" class="s">inside: wavelength λ₀/n, phase speed c/n</text>
+  <text x="24" y="274" class="s">reflected: R = ((n₁ − n₂)/(n₁ + n₂))²</text>
+  <!-- RIGHT: guide -->
+  <text x="390" y="24" class="t">Inside a waveguide</text>
+  <text x="390" y="42" class="s">rays beyond the critical angle are trapped</text>
+  <rect class="m-ox" x="390" y="70" width="290" height="55"/>
+  <rect class="m-si" x="390" y="125" width="290" height="50"/>
+  <rect class="m-ox" x="390" y="175" width="290" height="55"/>
+  <text x="398" y="92" class="s">SiO₂, n = 1.444</text>
+  <text x="398" y="218" class="s">SiO₂, n = 1.444</text>
+  <polyline class="opt thick" points="398,173 436,127 474,173 512,127 550,173 578,139" marker-end="url(#arr-opt)"/>
+  <line class="dim" x1="630" y1="70" x2="630" y2="230"/>
+  <polyline class="opt" points="630.3,70 630.4,72 630.5,74 630.5,76 630.6,78 630.7,80 630.9,82 631,84 631.2,86 631.4,88 631.6,90 631.9,92 632.2,94 632.5,96 633,98 633.5,100 634,102 634.7,104 635.5,106 636.4,108 637.5,110 638.7,112 640.2,114 641.9,116 643.8,118 646.1,120 648.8,122 651.9,124 655.3,126 658.4,128 661.2,130 663.9,132 666.4,134 668.6,136 670.5,138 672.2,140 673.5,142 674.6,144 675.4,146 675.8,148 676,150 675.8,152 675.4,154 674.6,156 673.5,158 672.2,160 670.5,162 668.6,164 666.4,166 663.9,168 661.2,170 658.4,172 655.3,174 651.9,176 648.8,178 646.1,180 643.8,182 641.9,184 640.2,186 638.7,188 637.5,190 636.4,192 635.5,194 634.7,196 634,198 633.5,200 633,202 632.5,204 632.2,206 631.9,208 631.6,210 631.4,212 631.2,214 631,216 630.9,218 630.7,220 630.6,222 630.5,224 630.5,226 630.4,228 630.3,230"/>
+  <text x="684" y="154" class="s">E(x)</text>
+  <text x="390" y="256" class="s">Si core, n = 3.47: critical angle θ_c = 24.6°</text>
+  <text x="390" y="274" class="s">the field leaks ≈ 0.1 µm into the oxide (evanescent)</text>
+</svg>
+<div class="key-row"><span><i class="sw m-si"></i>silicon</span><span><i class="sw m-ox"></i>silicon dioxide</span><span><i class="sw c-opt"></i>light</span></div>
+<figcaption><b>Drawn:</b> two panels: left, a 1.55 µm wave passing from air into silicon, keeping its frequency while its wavelength shrinks to $\lambda_0/n$ and 30.6 % is reflected; right, a Si core between SiO₂ claddings, with a ray beyond the critical angle bouncing inside and the field profile $E(x)$ leaking into the oxide. The index sets speed, wavelength, reflection and trapping. Silicon photonics is built on the step from 3.47 to 1.444.</figcaption>
+</figure>
+<ul class="take">
+  <li><b>Index sets speed, wavelength, reflection</b>Phase moves at $c/n$, the wavelength is $\lambda_0/n$, and a step in $n$ reflects. Pulses move at $c/\ng$.</li>
+  <li><b>Beyond the critical angle light is trapped</b>Total internal reflection plus a self-consistent phase is a mode: standing across the guide, travelling along it.</li>
+  <li><b>Everything is two-beam interference</b>$I_1 + I_2 + 2\sqrt{I_1I_2}\cos\Delta\phi$ sets a Mach–Zehnder's extinction and the noise from two stray reflections.</li>
+</ul>
+</div>
+
+<section class="sec" id="wave">
+<h2>Plane waves and the refractive index</h2>
+<p class="lead">In a material light keeps its frequency but slows to $c/n$, so its wavelength shrinks by $n$.</p>
+
+<p>The source fixes the frequency and no material changes it. The material changes only how much phase the wave collects per metre: the wavenumber $k$ is $n$ times its vacuum value $k_0$. The phase velocity and the wavelength inside the material both follow from $k$.</p>
+
+<div class="eq" data-label="Plane wave in a medium" data-src="Pozar, Microwave Engineering 4e, Eqs. (1.46)–(1.48), with k = n k₀" data-cite="4">
+$$ E(z,t) = E_0\cos(\omega t - kz), \qquad k = n\,k_0 = \frac{2\pi n}{\lambda_0}, \qquad v_p = \frac{\omega}{k} = \frac{c}{n}, \qquad \lambda = \frac{\lambda_0}{n} $$
+<div class="where">$\omega$ angular frequency · $k$ wavenumber (phase per metre) · $k_0 = 2\pi/\lambda_0$ · $n$ refractive index · $v_p$ phase velocity</div>
+</div>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Material</th><th class="num">n, 1310 nm</th><th class="num">n, 1550 nm</th><th>Role</th></tr></thead>
+<tbody>
+<tr><td>Silica, SiO₂</td><td class="num">1.447</td><td class="num">1.444</td><td>fibre, cladding, buried oxide (BOX)</td></tr>
+<tr><td>Silicon nitride, Si₃N₄</td><td class="num">2.003</td><td class="num">1.996</td><td>low-loss waveguides</td></tr>
+<tr><td>Lithium niobate (o / e)</td><td class="num">2.220 / 2.145</td><td class="num">2.211 / 2.138</td><td>Pockels modulators</td></tr>
+<tr><td>Indium phosphide, InP</td><td class="num">3.21</td><td class="num">3.17</td><td>lasers</td></tr>
+<tr><td>Silicon, Si</td><td class="num">3.499</td><td class="num">3.473</td><td>waveguide core</td></tr>
+<tr><td>Germanium, Ge</td><td class="num">4.28</td><td class="num">4.25</td><td>photodiode (absorbs)</td></tr>
+</tbody></table></div>
+
+<div class="ex" data-title="Phase in a silicon core">
+<p>Wavelength and wavenumber in the core, (A1.1): $\lambda = \lambda_0/n$ and $k = 2\pi n/\lambda_0$. At 1550 nm with $n = 3.473$: $\lambda = 1550\un{nm}/3.473 = 446\un{nm}$, $k = 2\pi \times 3.473/1.55\um = 14.1\un{rad/\mu m}$. An index change $\Delta n$ over $L$ adds the phase of (A1.1) with $n \to \Delta n$, $\Delta\phi = 2\pi\,\Delta n\,L/\lambda_0$; setting $\Delta\phi = \pi$ gives $L_\pi$, here with $\Delta n = 10^{-4}$:</p>
+$$ L_\pi = \frac{\lambda_0}{2\,\Delta n} = \frac{1.55\um}{2 \times 10^{-4}} = 7.75\un{mm} $$
+<p>$10^{-4}$ is what an electrical modulator delivers: hence millimetre-long phase shifters (<a data-ch-link="D2"></a>).</p>
+</div>
+</section>
+
+<section class="sec" id="absorption">
+<h2>Complex index and absorption</h2>
+<p class="lead">Loss is an imaginary part of the index; it makes the wave decay as it travels.</p>
+
+<p>Give the index an imaginary part $\kappa$ and put it into the same plane wave. The real part still sets the phase, while the imaginary part becomes a decaying exponential. Power goes as the field squared, so its decay rate $\alpha$ is twice that of the field.</p>
+
+<div class="eq" data-label="Complex index and absorption coefficient" data-src="Chrostowski &amp; Hochberg Eq. (3.9b) · Agrawal, Fiber-Optic Communication Systems 5e, Eq. (2.2.9)" data-cite="1,3">
+$$ \tilde n = n + i\kappa, \qquad E \propto e^{i(k_0\tilde n z - \omega t)} = e^{-k_0\kappa z}\,e^{i(k_0 n z - \omega t)} \quad\Rightarrow\quad P(z) = P_0\,e^{-\alpha z}, \qquad \alpha = 2k_0\kappa = \frac{4\pi\kappa}{\lambda_0} $$
+<div class="where">$\kappa$ extinction coefficient · $\alpha$ power absorption coefficient (field: $\alpha/2$)</div>
+</div>
+
+<div class="ex" data-title="Germanium against a waveguide">
+<p>Bulk Ge at 1550 nm, $\kappa = 0.00567$ (Chrostowski &amp; Hochberg Fig. 7.6 <a class="cite" href="#src-1">[1]</a>), with $\alpha = 4\pi\kappa/\lambda_0$ (A1.2):</p>
+$$ \alpha = \frac{4\pi\kappa}{\lambda_0} = \frac{4\pi \times 0.00567}{1.55\e{-4}\un{cm}} = 460\un{cm^{-1}}, \qquad \frac{1}{\alpha} = 21.8\um, \qquad 90\,\%\ \text{absorbed in}\ \frac{\ln 10}{\alpha} = 50\um $$
+<p>A 2 dB/cm wire: (A1.2) solved for $\kappa$, $\kappa = \alpha\lambda_0/(4\pi)$, with $\alpha = 2/4.343 = 0.461\un{cm^{-1}}$ ($4.343 = 10\log_{10}e$ converts dB to the natural-log rate): $\kappa = 0.461 \times 1.55\e{-4}/(4\pi) = 5.7\e{-6}$, a thousand times less (<a data-ch-link="E1"></a>).</p>
+</div>
+
+<div class="trap"><p><b>Near a band edge $\kappa$ depends on the sample.</b> Nunley (2016) <a class="cite" href="#src-6">[6]</a> gives $\kappa \approx 0.025$ for Ge at 1550 nm, four times the $\kappa = 0.00567$ used above; strained Ge on Si absorbs more (<a data-ch-link="A3"></a>). At 1310 nm, well above the edge, the same source gives $\kappa \approx 0.086$, so $\alpha = 4\pi\kappa/\lambda_0 = 4\pi \times 0.086/(1.31\e{-4}\un{cm}) = 8.2\e{3}\un{cm^{-1}}$. Quote the source.</p></div>
+</section>
+
+<section class="sec" id="dispersion">
+<h2>Dispersion: phase velocity and group velocity</h2>
+<p class="lead">The index depends on wavelength. A crest moves at $c/n$; a pulse moves at $c/\ng$.</p>
+
+<p>The index of each material varies with wavelength because of its absorption resonances. The Sellmeier form adds one term per resonance and gives $n$ at any wavelength between them.</p>
+
+<div class="eq" data-label="Material dispersion (Sellmeier form)" data-src="Standard Sellmeier form with coefficients of Malitson (1965), Luke et al. (2015), Zelmon et al. (1997); Chrostowski &amp; Hochberg Eq. (3.1) is a variant; Si: Lorentz fit, Eq. (3.2)" data-cite="6,1">
+$$ n^2(\lambda) = 1 + \sum_i \frac{B_i\,\lambda^2}{\lambda^2 - C_i} $$
+<div class="where">$B_i$, $C_i$ strength and position (µm²) of absorption resonances far from the telecom bands</div>
+</div>
+<p>A pulse is a group of nearby wavelengths, each with a slightly different $n$. Its envelope therefore does not move at the phase velocity. Its speed is set by the group index, which adds to $n$ a term from the slope $\dd n/\dd\lambda$.</p>
+
+<div class="eq key" data-label="Phase velocity, group velocity, group index" data-src="Chrostowski &amp; Hochberg Eqs. (3.4)–(3.5)" data-cite="1">
+$$ v_p = \frac{c}{n}, \qquad v_g = \frac{c}{\ng}, \qquad \ng = n - \lambda\,\frac{\dd n}{\dd\lambda} $$
+<div class="where">$v_g$ speed of pulses and energy · $\dd n/\dd\lambda \lt 0$, so $\ng \gt n$ · for a mode use $\neff$ (<a data-ch-link="B1"></a>)</div>
+</div>
+<p>Where (A1.4) comes from: the envelope of a pulse moves at $\dd\omega/\dd k$, and $k = 2\pi n/\lambda$ from (A1.1) depends on the wavelength twice, directly and through $n(\lambda)$. Chrostowski &amp; Hochberg state Eq. (3.5) without derivation <a class="cite" href="#src-1">[1]</a>; this is the standard chain-rule argument.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ \frac{1}{v_g} = \frac{\dd k}{\dd\omega}, \qquad k = \frac{2\pi\,n(\lambda)}{\lambda} $$</div><div class="dw">group velocity $v_g = \dd\omega/\dd k$; $k$ from (A1.1), $\lambda$ the vacuum wavelength</div></div>
+<div class="dl"><div class="dm">$$ \frac{\dd k}{\dd\lambda} = \frac{2\pi}{\lambda}\,\frac{\dd n}{\dd\lambda} - \frac{2\pi n}{\lambda^2} = -\frac{2\pi}{\lambda^2}\left(n - \lambda\,\frac{\dd n}{\dd\lambda}\right) $$</div><div class="dw">product rule on $n(\lambda)\cdot 1/\lambda$</div></div>
+<div class="dl"><div class="dm">$$ \omega = \frac{2\pi c}{\lambda} \;\Rightarrow\; \frac{\dd\omega}{\dd\lambda} = -\frac{2\pi c}{\lambda^2} $$</div><div class="dw">frequency and vacuum wavelength are tied by $c$</div></div>
+<div class="dl"><div class="dm">$$ \frac{1}{v_g} = \frac{\dd k/\dd\lambda}{\dd\omega/\dd\lambda} = \frac{1}{c}\left(n - \lambda\,\frac{\dd n}{\dd\lambda}\right) $$</div><div class="dw">chain rule through $\lambda$; the two factors $-2\pi/\lambda^2$ cancel</div></div>
+<div class="dl"><div class="dm">$$ v_p = \frac{\omega}{k} = \frac{c}{n}, \qquad v_g = \frac{c}{\ng}, \qquad \ng = n - \lambda\,\frac{\dd n}{\dd\lambda} $$</div><div class="dw">call the bracket the group index; $v_p$ is (A1.1): equation (A1.4)</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} \ng &= n - \lambda\,\frac{\dd n}{\dd\lambda} \\ &= 3.473 - 1.55\un{\mu m} \times \left(-0.080\un{\mu m^{-1}}\right) \\ &= 3.473 + 0.124 = 3.60 \end{aligned} $$</div><div class="dw">check, bulk silicon at 1550 nm with the slope of the demo's silicon model below: the demo's $\ng = 3.60$</div></div>
+</div>
+
+<p>Because $n$ falls as the wavelength rises, the correction is positive and the envelope is slower than the crests. In the figure the marked crest moves further than the envelope between the two times and slides forward through it.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 250" role="img" aria-label="A wave packet at two times. The envelope moves at the group velocity; a marked crest moves faster, at the phase velocity, and slides forward through the envelope.">
+  <text x="24" y="88" class="t">t = 0</text>
+  <text x="24" y="202" class="t">t = Δt</text>
+  <line class="dim dash" x1="230" y1="44" x2="230" y2="124"/>
+  <polyline class="dim" points="100,83 103,82.8 106,82.6 109,82.4 112,82.1 115,81.8 118,81.5 121,81.2 124,80.8 127,80.3 130,79.8 133,79.3 136,78.7 139,78.1 142,77.4 145,76.7 148,75.9 151,75 154,74.2 157,73.2 160,72.2 163,71.2 166,70.1 169,69 172,67.9 175,66.7 178,65.6 181,64.4 184,63.2 187,62.1 190,60.9 193,59.8 196,58.7 199,57.7 202,56.7 205,55.8 208,55 211,54.3 214,53.6 217,53.1 220,52.6 223,52.3 226,52.1 229,52 232,52 235,52.2 238,52.4 241,52.8 244,53.3 247,53.8 250,54.5 253,55.3 256,56.1 259,57 262,58 265,59.1 268,60.2 271,61.3 274,62.4 277,63.6 280,64.8 283,66 286,67.1 289,68.3 292,69.4 295,70.5 298,71.5 301,72.6 304,73.5 307,74.5 310,75.3 313,76.2 316,76.9 319,77.6 322,78.3 325,78.9 328,79.5 331,80 334,80.5 337,80.9 340,81.3 343,81.6 346,81.9 349,82.2 352,82.5 355,82.7 358,82.9 361,83 364,83.2 367,83.3 370,83.4 373,83.5"/><polyline class="dim" points="100,85 103,85.2 106,85.4 109,85.6 112,85.9 115,86.2 118,86.5 121,86.8 124,87.2 127,87.7 130,88.2 133,88.7 136,89.3 139,89.9 142,90.6 145,91.3 148,92.1 151,93 154,93.8 157,94.8 160,95.8 163,96.8 166,97.9 169,99 172,100.1 175,101.3 178,102.4 181,103.6 184,104.8 187,105.9 190,107.1 193,108.2 196,109.3 199,110.3 202,111.3 205,112.2 208,113 211,113.7 214,114.4 217,114.9 220,115.4 223,115.7 226,115.9 229,116 232,116 235,115.8 238,115.6 241,115.2 244,114.7 247,114.2 250,113.5 253,112.7 256,111.9 259,111 262,110 265,108.9 268,107.8 271,106.7 274,105.6 277,104.4 280,103.2 283,102 286,100.9 289,99.7 292,98.6 295,97.5 298,96.5 301,95.4 304,94.5 307,93.5 310,92.7 313,91.8 316,91.1 319,90.4 322,89.7 325,89.1 328,88.5 331,88 334,87.5 337,87.1 340,86.7 343,86.4 346,86.1 349,85.8 352,85.5 355,85.3 358,85.1 361,85 364,84.8 367,84.7 370,84.6 373,84.5"/>
+  <polyline class="opt" points="100,83.1 101,83.3 102,83.5 103,83.8 104,84.2 105,84.5 106,84.9 107,85.2 108,85.5 109,85.6 110,85.6 111,85.5 112,85.2 113,84.8 114,84.3 115,83.7 116,83.1 117,82.5 118,81.9 119,81.5 120,81.3 121,81.3 122,81.5 123,82 124,82.7 125,83.5 126,84.5 127,85.5 128,86.5 129,87.4 130,88 131,88.3 132,88.3 133,87.9 134,87.2 135,86.1 136,84.8 137,83.2 138,81.6 139,80.1 140,78.8 141,77.9 142,77.4 143,77.4 144,78 145,79.2 146,80.9 147,82.9 148,85.2 149,87.5 150,89.7 151,91.5 152,92.9 153,93.5 154,93.4 155,92.5 156,90.9 157,88.5 158,85.6 159,82.4 160,79.1 161,76.1 162,73.5 163,71.7 164,70.8 165,71 166,72.3 167,74.7 168,77.9 169,81.9 170,86.2 171,90.5 172,94.5 173,97.9 174,100.2 175,101.3 176,100.9 177,99.2 178,96.1 179,91.8 180,86.7 181,81.2 182,75.7 183,70.6 184,66.5 185,63.7 186,62.4 187,62.9 188,65.2 189,69.1 190,74.4 191,80.7 192,87.4 193,94.1 194,100.1 195,105 196,108.3 197,109.6 198,108.9 199,106.1 200,101.4 201,95.2 202,87.9 203,80.1 204,72.4 205,65.6 206,60.1 207,56.4 208,55 209,55.9 210,59.2 211,64.5 212,71.6 213,79.7 214,88.3 215,96.7 216,104.1 217,110 218,113.8 219,115.2 220,114.1 221,110.5 222,104.7 223,97.2 224,88.5 225,79.5 226,70.8 227,63.1 228,57.1 229,53.3 230,52 231,53.3 232,57.1 233,63.1 234,70.8 235,79.5 236,88.5 237,97.2 238,104.7 239,110.5 240,114.1 241,115.2 242,113.8 243,110 244,104.1 245,96.7 246,88.3 247,79.7 248,71.6 249,64.5 250,59.2 251,55.9 252,55 253,56.4 254,60.1 255,65.6 256,72.4 257,80.1 258,87.9 259,95.2 260,101.4 261,106.1 262,108.9 263,109.6 264,108.3 265,105 266,100.1 267,94.1 268,87.4 269,80.7 270,74.4 271,69.1 272,65.2 273,62.9 274,62.4 275,63.7 276,66.5 277,70.6 278,75.7 279,81.2 280,86.7 281,91.8 282,96.1 283,99.2 284,100.9 285,101.3 286,100.2 287,97.9 288,94.5 289,90.5 290,86.2 291,81.9 292,77.9 293,74.7 294,72.3 295,71 296,70.8 297,71.7 298,73.5 299,76.1 300,79.1 301,82.4 302,85.6 303,88.5 304,90.9 305,92.5 306,93.4 307,93.5 308,92.9 309,91.5 310,89.7 311,87.5 312,85.2 313,82.9 314,80.9 315,79.2 316,78 317,77.4 318,77.4 319,77.9 320,78.8 321,80.1 322,81.6 323,83.2 324,84.8 325,86.1 326,87.2 327,87.9 328,88.3 329,88.3 330,88 331,87.4 332,86.5 333,85.5 334,84.5 335,83.5 336,82.7 337,82 338,81.5 339,81.3 340,81.3 341,81.5 342,81.9 343,82.5 344,83.1 345,83.7 346,84.3 347,84.8 348,85.2 349,85.5 350,85.6 351,85.6 352,85.5 353,85.2 354,84.9 355,84.5 356,84.2 357,83.8 358,83.5 359,83.3 360,83.1 361,83.1 362,83.1 363,83.2 364,83.3 365,83.5 366,83.7 367,83.9 368,84.1 369,84.3 370,84.4 371,84.5 372,84.5 373,84.5"/>
+  <circle class="f-ctrl nostroke" cx="230" cy="52" r="4.5"/>
+  <line x1="230" y1="136" x2="330" y2="136" marker-end="url(#arr)"/>
+  <text x="338" y="140" class="s">envelope moves v<tspan dy="4" font-size="10">g</tspan><tspan dy="-4">·Δt</tspan></text>
+  <line class="ctrl" x1="230" y1="152" x2="402" y2="152" marker-end="url(#arr-ctrl)"/>
+  <text x="410" y="156" class="s ctrl">marked crest moves v<tspan dy="4" font-size="10">p</tspan><tspan dy="-4">·Δt</tspan></text>
+  <line class="dim dash" x1="330" y1="158" x2="330" y2="238"/>
+  <polyline class="dim" points="187,197.5 190,197.4 193,197.3 196,197.2 199,197 202,196.9 205,196.7 208,196.5 211,196.2 214,195.9 217,195.6 220,195.3 223,194.9 226,194.5 229,194 232,193.5 235,192.9 238,192.3 241,191.6 244,190.9 247,190.2 250,189.3 253,188.5 256,187.5 259,186.6 262,185.5 265,184.5 268,183.4 271,182.3 274,181.1 277,180 280,178.8 283,177.6 286,176.4 289,175.3 292,174.2 295,173.1 298,172 301,171 304,170.1 307,169.3 310,168.5 313,167.8 316,167.3 319,166.8 322,166.4 325,166.2 328,166 331,166 334,166.1 337,166.3 340,166.6 343,167.1 346,167.6 349,168.3 352,169 355,169.8 358,170.7 361,171.7 364,172.7 367,173.8 370,174.9 373,176.1 376,177.2 379,178.4 382,179.6 385,180.7 388,181.9 391,183 394,184.1 397,185.2 400,186.2 403,187.2 406,188.2 409,189 412,189.9 415,190.7 418,191.4 421,192.1 424,192.7 427,193.3 430,193.8 433,194.3 436,194.8 439,195.2 442,195.5 445,195.8 448,196.1 451,196.4 454,196.6 457,196.8 460,197 463,197.1 466,197.3 469,197.4 472,197.5"/><polyline class="dim" points="187,198.5 190,198.6 193,198.7 196,198.8 199,199 202,199.1 205,199.3 208,199.5 211,199.8 214,200.1 217,200.4 220,200.7 223,201.1 226,201.5 229,202 232,202.5 235,203.1 238,203.7 241,204.4 244,205.1 247,205.8 250,206.7 253,207.5 256,208.5 259,209.4 262,210.5 265,211.5 268,212.6 271,213.7 274,214.9 277,216 280,217.2 283,218.4 286,219.6 289,220.7 292,221.8 295,222.9 298,224 301,225 304,225.9 307,226.7 310,227.5 313,228.2 316,228.7 319,229.2 322,229.6 325,229.8 328,230 331,230 334,229.9 337,229.7 340,229.4 343,228.9 346,228.4 349,227.7 352,227 355,226.2 358,225.3 361,224.3 364,223.3 367,222.2 370,221.1 373,219.9 376,218.8 379,217.6 382,216.4 385,215.3 388,214.1 391,213 394,211.9 397,210.8 400,209.8 403,208.8 406,207.8 409,207 412,206.1 415,205.3 418,204.6 421,203.9 424,203.3 427,202.7 430,202.2 433,201.7 436,201.2 439,200.8 442,200.5 445,200.2 448,199.9 451,199.6 454,199.4 457,199.2 460,199 463,198.9 466,198.7 469,198.6 472,198.5"/>
+  <polyline class="opt" points="187,197.9 188,198.1 189,198.2 190,198.4 191,198.5 192,198.6 193,198.7 194,198.7 195,198.7 196,198.6 197,198.4 198,198.2 199,197.9 200,197.6 201,197.3 202,197.1 203,196.9 204,196.7 205,196.7 206,196.8 207,197 208,197.3 209,197.7 210,198.2 211,198.7 212,199.2 213,199.6 214,199.9 215,200.2 216,200.2 217,200 218,199.7 219,199.2 220,198.5 221,197.7 222,196.9 223,196.1 224,195.3 225,194.8 226,194.5 227,194.4 228,194.7 229,195.3 230,196.1 231,197.2 232,198.5 233,199.8 234,201.1 235,202.2 236,203 237,203.5 238,203.5 239,203.1 240,202.2 241,200.9 242,199.2 243,197.3 244,195.3 245,193.4 246,191.8 247,190.6 248,189.9 249,189.9 250,190.5 251,191.9 252,193.8 253,196.3 254,199 255,201.9 256,204.6 257,206.8 258,208.5 259,209.4 260,209.4 261,208.4 262,206.5 263,203.8 264,200.4 265,196.6 266,192.7 267,189.1 268,186 269,183.8 270,182.7 271,182.8 272,184.1 273,186.7 274,190.4 275,194.9 276,199.9 277,204.9 278,209.5 279,213.4 280,216.2 281,217.6 282,217.4 283,215.6 284,212.2 285,207.5 286,201.9 287,195.7 288,189.5 289,183.8 290,179.1 291,175.8 292,174.2 293,174.5 294,176.9 295,181 296,186.6 297,193.4 298,200.7 299,208 300,214.7 301,220.1 302,223.9 303,225.6 304,225 305,222.3 306,217.4 307,210.9 308,203.2 309,194.9 310,186.8 311,179.4 312,173.4 313,169.4 314,167.7 315,168.4 316,171.5 317,176.9 318,184 319,192.4 320,201.3 321,210 322,217.8 323,224 324,228.1 325,229.8 326,228.9 327,225.5 328,219.8 329,212.4 330,203.7 331,194.6 332,185.8 333,178 334,171.8 335,167.8 336,166.3 337,167.3 338,170.8 339,176.5 340,183.9 341,192.4 342,201.3 343,209.8 344,217.2 345,223.1 346,226.8 347,228.1 348,227 349,223.6 350,218.1 351,211.1 352,203.2 353,195 354,187.2 355,180.4 356,175.1 357,171.9 358,170.8 359,171.9 360,175.1 361,180 362,186.3 363,193.4 364,200.7 365,207.5 366,213.4 367,217.9 368,220.6 369,221.4 370,220.4 371,217.5 372,213.2 373,207.9 374,201.9 375,195.8 376,190.1 377,185.2 378,181.6 379,179.4 380,178.8 381,179.8 382,182.1 383,185.7 384,190.1 385,194.9 386,199.8 387,204.3 388,208.1 389,210.9 390,212.6 391,213 392,212.2 393,210.3 394,207.5 395,204.1 396,200.4 397,196.7 398,193.3 399,190.4 400,188.3 401,187.2 402,186.9 403,187.5 404,189 405,191.1 406,193.6 407,196.3 408,199 409,201.4 410,203.4 411,204.9 412,205.7 413,205.8 414,205.3 415,204.3 416,202.8 417,201.1 418,199.2 419,197.3 420,195.7 421,194.3 422,193.3 423,192.8 424,192.7 425,193.1 426,193.8 427,194.8 428,196 429,197.2 430,198.4 431,199.5 432,200.4 433,201 434,201.3 435,201.4 436,201.1 437,200.7 438,200 439,199.3 440,198.5 441,197.7 442,197.1 443,196.5 444,196.1 445,196 446,195.9 447,196.1 448,196.4 449,196.8 450,197.2 451,197.7 452,198.2 453,198.6 454,198.9 455,199.1 456,199.2 457,199.2 458,199.1 459,198.9 460,198.7 461,198.4 462,198.2 463,197.9 464,197.7 465,197.5 466,197.4 467,197.3 468,197.3 469,197.4 470,197.5 471,197.6 472,197.8 473,197.9"/>
+  <circle class="f-ctrl nostroke" cx="402.1" cy="186.9" r="4.5"/>
+  <text x="500" y="56" class="t">Silicon wire, 1550 nm</text>
+  <text x="500" y="76" class="s">n<tspan dy="4" font-size="10">eff</tspan><tspan dy="-4"> ≈ 2.44 → v</tspan><tspan dy="4" font-size="10">p</tspan><tspan dy="-4"> = c/2.44</tspan></text>
+  <text x="500" y="94" class="s">n<tspan dy="4" font-size="10">g</tspan><tspan dy="-4"> ≈ 4.2 → v</tspan><tspan dy="4" font-size="10">g</tspan><tspan dy="-4"> = c/4.2</tspan></text>
+  <text x="500" y="112" class="s">crests outrun the envelope</text>
+  <text x="520" y="202" class="s">drawn with v<tspan dy="4" font-size="10">p</tspan><tspan dy="-4">/v</tspan><tspan dy="4" font-size="10">g</tspan><tspan dy="-4"> = 4.2/2.44</tspan></text>
+</svg>
+<div class="key-row"><span><i class="sw line" style="border-top-color:var(--c-opt)"></i>light field</span><span><i class="sw line" style="border-top:2px solid var(--ink-3)"></i>envelope</span><span><i class="sw c-ctrl"></i>marked crest</span><span><i class="sw line" style="border-top:2px dashed var(--ink-3)"></i>envelope peak</span></div>
+<figcaption><b>Drawn:</b> a wave packet at two times, $t = 0$ (top) and $t = \Delta t$ (below): the envelope moves $v_g\Delta t$ while a marked crest moves the longer $v_p\Delta t$, drawn with $v_p/v_g$ = 4.2/2.44 for a silicon wire at 1550 nm. Information and energy travel with the envelope: delays, resonator spacings and walk-off all use the group index.</figcaption>
+</figure>
+
+<script>
+/* plotLabels(ctx, series, list, avoid): write numbers onto a plot (call it from draw(ctx)). Each label goes next to
+   its point, at the first spot where it crosses no curve, no other label and stays inside the plot box.
+   list item: { at: [x, y] or [[x, y], ...] (tried in turn), text ('\n' = new line), color: 1..8 | css,
+                dot: true (draw the point), dirs: 'ne nw se sw e w n s' (order tried) }
+   avoid: [{ v: x }, { h: y }, { seg: [x1, y1, x2, y2] }] lines the labels must not cross besides the curves. */
+window.plotLabels = window.plotLabels || function (ctx, series, list, avoid) {
+  var B = ctx.box, segs = [], used = [];
+  function px(p) { return [ctx.sx(p[0]), ctx.sy(p[1])]; }
+  (series || []).forEach(function (s) {
+    if (!s || !s.pts || s.line === false) return; var q = null;
+    s.pts.forEach(function (p) { var P = p ? px(p) : null; if (!P || !isFinite(P[0]) || !isFinite(P[1])) { q = null; return; } if (q) segs.push([q[0], q[1], P[0], P[1]]); q = P; });
+  });
+  (avoid || []).forEach(function (a) {
+    if (a.v != null) segs.push([ctx.sx(a.v), B.y, ctx.sx(a.v), B.y + B.h]);
+    if (a.h != null) segs.push([B.x, ctx.sy(a.h), B.x + B.w, ctx.sy(a.h)]);
+    if (a.seg) { var p1 = px([a.seg[0], a.seg[1]]), p2 = px([a.seg[2], a.seg[3]]); segs.push([p1[0], p1[1], p2[0], p2[1]]); }
+  });
+  function cross(r, s) {                    // does segment s touch rectangle r (Liang-Barsky)
+    var x0 = s[0], y0 = s[1], dx = s[2] - x0, dy = s[3] - y0, t0 = 0, t1 = 1, P = [-dx, dx, -dy, dy], Q = [x0 - r.l, r.r - x0, y0 - r.t, r.b - y0];
+    for (var i = 0; i < 4; i++) {
+      if (P[i] === 0) { if (Q[i] < 0) return false; continue; }
+      var t = Q[i] / P[i];
+      if (P[i] < 0) { if (t > t1) return false; if (t > t0) t0 = t; } else { if (t < t0) return false; if (t < t1) t1 = t; }
+    }
+    return true;
+  }
+  function cost(r) {
+    var n = 0;
+    if (r.l < B.x + 2 || r.r > B.x + B.w - 2 || r.t < B.y + 1 || r.b > B.y + B.h - 1) n += 1000;
+    segs.forEach(function (s) { if (cross(r, s)) n++; });
+    used.forEach(function (u) { if (r.l < u.r && r.r > u.l && r.t < u.b && r.b > u.t) n += 100; });
+    return n;
+  }
+  (list || []).forEach(function (L) { if (L && L.dot && typeof L.at[0] === 'number') { var A = px(L.at); used.push({ l: A[0] - 6, r: A[0] + 6, t: A[1] - 6, b: A[1] + 6 }); } });
+  function col(c) { return c == null ? null : typeof c === 'string' ? c : 'var(--s' + c + ')'; }
+  (list || []).forEach(function (L) {
+    if (!L) return;
+    var ats = typeof L.at[0] === 'number' ? [L.at] : L.at, lines = String(L.text).split('\n'), lh = 16;
+    var t = ctx.S('text', { class: 'mark-text' }, ctx.svg), w = 0;
+    var spans = lines.map(function (s) { var e = ctx.S('tspan', {}, t); e.textContent = s; return e; });
+    spans.forEach(function (e, i) { var x = 0; try { x = e.getComputedTextLength(); } catch (er) { } w = Math.max(w, x || 6.6 * lines[i].length); });
+    var h = lh * lines.length - 2, best = null, dirs = (L.dirs || 'ne nw se sw e w n s').split(' '), gaps = L.gaps || [6, 12, 20, 32, 48, 70, 95, 125];
+    for (var gi = 0; gi < gaps.length && !(best && best.n === 0); gi++) for (var ai = 0; ai < ats.length && !(best && best.n === 0); ai++) {
+      var A = px(ats[ai]); if (!isFinite(A[0]) || !isFinite(A[1])) continue;
+      for (var di = 0; di < dirs.length; di++) {
+        var d = dirs[di], g = gaps[gi], x, y;
+        x = /e/.test(d) ? A[0] + g : /w/.test(d) ? A[0] - g - w : A[0] - w / 2;
+        y = /^n/.test(d) ? A[1] - g - h : /^s/.test(d) ? A[1] + g : A[1] - h / 2;
+        var r = { l: x - 2, r: x + w + 2, t: y - 1, b: y + h + 1 }, n = cost(r);
+        if (!best || n < best.n) best = { n: n, x: x, y: y, r: r, A: A, g: g };
+        if (n === 0) break;
+      }
+    }
+    if (best && best.n > 0) {    // nothing free near the point: the nearest free spot in the whole box
+      var A0 = best.A, bd = Infinity;
+      for (var yy = B.y + 2; yy + h < B.y + B.h - 2; yy += 5) for (var xx = B.x + 3; xx + w < B.x + B.w - 3; xx += 6) {
+        var rr = { l: xx - 2, r: xx + w + 2, t: yy - 1, b: yy + h + 1 }, ex = Math.max(rr.l - A0[0], 0, A0[0] - rr.r), ey = Math.max(rr.t - A0[1], 0, A0[1] - rr.b), dd = ex * ex + ey * ey;
+        if (dd < bd && cost(rr) === 0) { bd = dd; best = { n: 0, x: xx, y: yy, r: rr, A: A0, g: 99 }; }
+      }
+    }
+    if (!best) { t.remove(); return; }
+    spans.forEach(function (e, i) { e.setAttribute('x', best.x); e.setAttribute('y', best.y + 10 + i * lh); });
+    if (L.color != null) t.style.fill = col(L.color);
+    t.style.fontWeight = 600;
+    used.push(best.r);
+    if (best.g >= 32 && L.leader !== false) {     // far from its point: a thin leader line to it
+      var r = best.r, cx = Math.max(r.l, Math.min(r.r, best.A[0])), cy = Math.max(r.t, Math.min(r.b, best.A[1]));
+      ctx.S('line', { x1: best.A[0], y1: best.A[1], x2: cx, y2: cy, stroke: col(L.color) || 'var(--ink-3)', 'stroke-width': 0.9, opacity: 0.7 }, ctx.svg);
+    }
+    if (L.dot) { ctx.S('circle', { cx: best.A[0], cy: best.A[1], r: 4.5, fill: col(L.color) || 'var(--ink)', stroke: 'var(--surface)', 'stroke-width': 2 }, ctx.svg); }
+  });
+};
+</script>
+<div class="demo" id="demo-disp"></div>
+<script>
+(function () {
+  var c = 299792458;
+  function sell(B, C) { return function (l) { var s = 1; for (var i = 0; i < B.length; i++) s += B[i] * l * l / (l * l - C[i]); return Math.sqrt(s); }; }
+  var MAT = {
+    si: function (l) { var w = 2 * Math.PI * c / (l * 1e-6), w0 = 3.9328e15; return Math.sqrt(7.9874 + 3.6880 * w0 * w0 / (w0 * w0 - w * w)); },
+    ox: sell([0.6961663, 0.4079426, 0.8974794], [0.0684043 * 0.0684043, 0.1162414 * 0.1162414, 9.896161 * 9.896161]),
+    sin: sell([3.0249, 40314], [0.1353406 * 0.1353406, 1239.842 * 1239.842]),
+    lno: sell([2.6734, 1.2290, 12.614], [0.01764, 0.05914, 474.60]),
+    lne: sell([2.9804, 0.5981, 8.9543], [0.02047, 0.0666, 416.08])
+  };
+  Course.demo('#demo-disp', {
+    title: 'Material dispersion — index and group index',
+    controls: [
+      { key: 'm', type: 'select', label: 'Material', options: [['si', 'Silicon'], ['ox', 'Silica (SiO₂)'], ['sin', 'Silicon nitride (Si₃N₄)'], ['lno', 'LiNbO₃, ordinary'], ['lne', 'LiNbO₃, extraordinary']], value: 'si' },
+      { key: 'lam', label: 'Wavelength', min: 1200, max: 1700, step: 5, value: 1550, unit: 'nm' }
+    ],
+    render: function (v, ui) {
+      var f = MAT[v.m], h = 1e-4;
+      function ng(l) { return f(l) - l * (f(l + h) - f(l - h)) / (2 * h); }
+      var pn = [], pg = [];
+      for (var l = 1.2; l <= 1.7001; l += 0.005) { pn.push([l * 1000, f(l)]); pg.push([l * 1000, ng(l)]); }
+      var L = v.lam / 1000, n = f(L), g = ng(L), dn = (f(L + h) - f(L - h)) / (2 * h);
+      var all = pn.concat(pg).map(function (p) { return p[1]; }), lo = Math.min.apply(null, all), hi = Math.max.apply(null, all), sp = hi - lo;
+      var ser = [{ name: 'phase index n', pts: pn, color: 1 }, { name: 'group index n_g', pts: pg, color: 2 }];
+      ui.plot({
+        x: { label: 'Vacuum wavelength (nm)', min: 1200, max: 1700, short: 'λ₀ (nm)' }, y: { label: 'Index', min: lo - 0.32 * sp, max: hi + 0.3 * sp },
+        series: ser,
+        marks: [{ v: v.lam }, { vdim: [n, g], x: v.lam }],
+        draw: function (ctx) {
+          plotLabels(ctx, ser, [
+            { at: [v.lam, g], dot: true, color: 2, dirs: 'ne n nw', text: 'n_g = ' + g.toFixed(4) + '\nv_g = c/n_g = ' + (c / g / 1e8).toFixed(3) + ' × 10⁸ m/s\ndelay ' + (g / c * 1e-3 * 1e12).toFixed(2) + ' ps per mm' },
+            { at: [v.lam, n], dot: true, color: 1, dirs: 'sw s se', text: 'n = ' + n.toFixed(4) + ', λ₀/n = ' + (v.lam / n).toFixed(0) + ' nm\nv_p = c/n = ' + (c / n / 1e8).toFixed(3) + ' × 10⁸ m/s' },
+            { at: [v.lam, (n + g) / 2], dirs: 'e w', text: 'n_g − n = −λ dn/dλ = ' + (g - n).toFixed(3) + '\ndn/dλ = ' + dn.toFixed(4).replace('-', '−') + ' µm⁻¹' }
+          ], [{ v: v.lam }]);
+        }
+      });
+      ui.note('Bulk materials, room temperature. Silicon: Chrostowski &amp; Hochberg Eq. (3.2); silica: Malitson; Si₃N₄: Luke et al.; LiNbO₃ (congruent): Zelmon et al. Group index by numerical derivative. Check: silicon at 1550 nm gives n = 3.473, n<sub>g</sub> = 3.60. A 500 × 220 nm silicon <i>wire</i> has n<sub>g</sub> ≈ 4.2: confinement adds waveguide dispersion (<a data-ch-link="B1"></a>).');
+    }
+  });
+})();
+</script>
+
+<div class="ex" data-title="How long is one symbol on a chip?">
+<p>One unit interval (UI), $T_{\mathrm{UI}} = 1/(\text{symbol rate})$, at 53.125 GBd is $1/(53.125\e{9}\un{s^{-1}}) = 18.8\un{ps}$. Pulses travel at $v_g = c/\ng$ (A1.4); wire $\ng \approx 4.2$, fibre $1.468$:</p>
+$$ \begin{aligned} \tau_{\text{1 cm wire}} &= \frac{\ng L}{c} = \frac{4.2 \times 0.01}{3\e{8}} = 140\un{ps} \\[4pt] L_{\mathrm{UI}} &= \frac{c\,T_{\mathrm{UI}}}{\ng} = \frac{3\e{8} \times 18.8\e{-12}}{4.2} = 1.34\un{mm} \\[4pt] \frac{\tau_{\text{fibre}}}{L} &= \frac{\ng}{c} = \frac{1.468}{3\e{8}} = 4.9\un{ns/m} \end{aligned} $$
+<p>A millimetre of path mismatch is most of a UI of skew.</p>
+</div>
+<div class="trap"><p><b>$\ng$ for delays and spacings, $n$ (or $\neff$) for phase.</b> A silicon wire has $\neff \approx 2.44$ but $\ng \approx 4.2$: a ring's free spectral range is $\lambda_0^2/(\ng L)$, so using $\neff$ overestimates it by $4.2/2.44 - 1 = 72\,\%$ (<a data-ch-link="B4"></a>).</p></div>
+</section>
+
+<section class="sec" id="snell">
+<h2>Snell's law and total internal reflection</h2>
+<p class="lead">Along a boundary the phase must match on both sides. From high to low index, beyond the critical angle, all light reflects.</p>
+
+<div class="grid2">
+<p>The wave crests must line up along the boundary on both sides, so the along-surface quantity $n\sin\theta$ is the same in both materials. That is Snell's law. From high to low index the refracted angle reaches 90° at the critical angle; setting $\sin\theta_2 = 1$ gives the second card.</p>
+
+<div class="eq" data-label="Snell's law" data-src="Pozar Eq. (1.136b) · Agrawal Eq. (2.1.1)" data-cite="4,3">
+$$ n_1\sin\theta_1 = n_2\sin\theta_2 $$
+<div class="where">angles from the normal · $n_1$ incident side</div>
+</div>
+<div class="eq key" data-label="Critical angle" data-src="Agrawal Eq. (2.1.2) · Coldren, Corzine &amp; Mašanović, Diode Lasers and PICs 2e, §7.2" data-cite="3,2">
+$$ \sin\theta_c = \frac{n_2}{n_1}, \qquad n_1 \gt n_2 $$
+<div class="where">beyond $\theta_c$: no transmitted wave</div>
+</div>
+</div>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 272" role="img" aria-label="Three panels at a silicon to oxide boundary. Below the critical angle the ray refracts away from the normal. At the critical angle it grazes the surface. Beyond it the ray is totally reflected and only an exponentially decaying field enters the oxide.">
+  <text x="122" y="24" class="mid t">θ₁ &lt; θ_c: refracts</text>
+  <text x="362" y="24" class="mid t">θ₁ = θ_c: grazes</text>
+  <text x="602" y="24" class="mid t">θ₁ &gt; θ_c: totally reflected</text>
+  <rect class="m-ox" x="14" y="50" width="216" height="90"/><rect class="m-si" x="14" y="140" width="216" height="90"/>
+  <rect class="m-ox" x="254" y="50" width="216" height="90"/><rect class="m-si" x="254" y="140" width="216" height="90"/>
+  <rect class="m-ox" x="494" y="50" width="216" height="90"/><rect class="m-si" x="494" y="140" width="216" height="90"/>
+  <text x="22" y="68" class="s">SiO₂, n₂ = 1.444</text><text x="22" y="224" class="s">Si, n₁ = 3.47</text>
+  <text x="262" y="68" class="s">SiO₂</text><text x="262" y="224" class="s">Si</text>
+  <text x="502" y="68" class="s">SiO₂</text><text x="502" y="224" class="s">Si</text>
+  <line class="dim dash" x1="122" y1="56" x2="122" y2="226"/>
+  <line class="dim dash" x1="362" y1="56" x2="362" y2="226"/>
+  <line class="dim dash" x1="602" y1="100" x2="602" y2="226"/>
+  <!-- panel 1 -->
+  <line class="opt thick" x1="101.3" y1="217.3" x2="122" y2="140" marker-end="url(#arr-opt)"/>
+  <line class="opt thick" x1="122" y1="140" x2="171.8" y2="77.4" marker-end="url(#arr-opt)"/>
+  <line class="opt thin dash" x1="122" y1="140" x2="142.7" y2="217.3"/>
+  <!-- panel 2 -->
+  <line class="opt thick" x1="328.7" y1="212.8" x2="362" y2="140" marker-end="url(#arr-opt)"/>
+  <line class="opt thick" x1="362" y1="137" x2="458" y2="137" marker-end="url(#arr-opt)"/>
+  <line class="opt thin dash" x1="362" y1="140" x2="395.3" y2="212.8"/>
+  <!-- panel 3 -->
+  <line class="opt thick" x1="540.7" y1="191.4" x2="602" y2="140" marker-end="url(#arr-opt)"/>
+  <line class="opt thick" x1="602" y1="140" x2="663.3" y2="191.4" marker-end="url(#arr-opt)"/>
+  <line class="mute" x1="650" y1="140" x2="650" y2="60" marker-end="url(#arr-mute)"/>
+  <text x="658" y="66" class="s m">x</text>
+  <polyline class="opt thick" points="702.0,140 691.6,136 683.3,132 676.7,128 671.4,124 667.1,120 663.7,116 661.0,112 658.8,108 657.0,104 655.6,100 654.5,96 653.6,92 652.9,88 652.3,84 651.9,80 651.5,76 651.2,72 651.0,68 650.8,64"/>
+  <text x="640" y="80" class="end s">evanescent</text>
+  <text x="640" y="95" class="end s">field |E|</text>
+  <text x="122" y="252" class="mid s">15° → 38.5°, R ≈ 25 % (TE)</text>
+  <text x="362" y="252" class="mid s">θ_c = 24.6° for Si → SiO₂</text>
+  <text x="602" y="252" class="mid s">50°: R = 100 %, field decays as e<tspan dy="-6" font-size="10">−γx</tspan></text>
+</svg>
+<div class="key-row"><span><i class="sw m-si"></i>Si</span><span><i class="sw m-ox"></i>SiO₂</span><span><i class="sw line" style="border-top-color:var(--c-opt)"></i>light ray</span><span><i class="sw line" style="border-top:2px dashed var(--c-opt)"></i>partly reflected ray</span><span><i class="sw line" style="border-top:2px dashed var(--ink-3)"></i>normal</span></div>
+<figcaption><b>Drawn:</b> three panels of a ray in Si ($n_1$ = 3.47, below) striking SiO₂ ($n_2$ = 1.444, above) at increasing angle: below, at, and beyond the critical angle $\theta_c$ = 24.6°; the last panel adds the evanescent field $|E|$ decaying into the oxide. True angles for Si/SiO₂. Total internal reflection is lossless: the evanescent field stores energy but carries none away.</figcaption>
+</figure>
+
+<p>Beyond the critical angle $n_1\sin\theta_1$ is larger than $n_2$, so no travelling wave in the second material can match the phase along the boundary. The field there decays with depth instead, at a rate $\gamma$ set by how far $n_1\sin\theta_1$ exceeds $n_2$.</p>
+
+<div class="eq" data-label="Evanescent field beyond the critical angle" data-src="Coldren Eqs. (7.6)–(7.7) · Chrostowski &amp; Hochberg Eq. (3.3)" data-cite="2,1">
+$$ E_2(x) \propto e^{-\gamma x}, \qquad \gamma = k_0\sqrt{n_1^2\sin^2\theta_1 - n_2^2} = k_0\sqrt{\neff^2 - n_2^2}, \qquad \neff \equiv n_1\sin\theta_1 $$
+<div class="where">$x$ depth into the low-index side · $1/\gamma$ decay length · $\neff$ along-surface index (for a mode, its effective index)</div>
+</div>
+<p>All the power returns, so the reflection coefficient has magnitude one and only a phase. That phase depends on the ratio of the decay rate $\gamma$ outside to the wave-vector $k_x$ across the boundary inside. It is used below to find the modes of a waveguide.</p>
+
+<div class="eq" data-label="Phase of total reflection" data-src="Coldren Eqs. (7.11)–(7.12); TM: γ multiplied by n₁²/n₂² (same section)" data-cite="2">
+$$ r = e^{i\phi}, \qquad \phi_{\mathrm{TE}} = 2\arctan\frac{\gamma}{k_{x}}, \qquad \phi_{\mathrm{TM}} = 2\arctan\!\left(\frac{n_1^2}{n_2^2}\,\frac{\gamma}{k_{x}}\right), \qquad k_{x} = k_0 n_1\cos\theta_1 $$
+<div class="where">TE / TM transverse electric / magnetic · $\phi$ rises from 0 at $\theta_c$ to $\pi$ at grazing · $k_x$ wave-vector across the boundary</div>
+</div>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Boundary (dense → light)</th><th class="num">$\theta_c$</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td>Si → air</td><td class="num">16.7°</td><td>chip light mostly trapped</td></tr>
+<tr><td>Si → SiO₂</td><td class="num">24.6°</td><td>5 µm bends</td></tr>
+<tr><td>Si₃N₄ → SiO₂</td><td class="num">46.3°</td><td>larger bends</td></tr>
+<tr><td>fibre core → cladding, $\Delta = 0.3\,\%$</td><td class="num">85.6°</td><td>4.4° from the axis (<a data-ch-link="G4"></a>)</td></tr>
+</tbody></table></div>
+
+<div class="ex" data-title="How far does the light reach into the oxide?">
+<p>Si → SiO₂ at $\theta_1 = 30°$, 1550 nm ($k_0 = 2\pi/\lambda_0 = 4.05\un{\mu m^{-1}}$, (A1.1)), $\neff = n_1\sin\theta_1 = 1.737$; decay rate from (A1.7):</p>
+$$ \gamma = k_0\sqrt{n_1^2\sin^2\theta_1 - n_2^2} = 4.05\sqrt{1.737^2 - 1.444^2} = 3.91\un{\mu m^{-1}}, \qquad 1/\gamma = 256\un{nm} $$
+<p>The 220 nm slab mode bounces at 55° ($\neff = n_1\sin\theta_1 = 2.845$): $1/\gamma = 1/\big(k_0\sqrt{\neff^2 - n_2^2}\big) = 1/\big(4.05\sqrt{2.845^2 - 1.444^2}\big)\um = 101\un{nm}$, the tail couplers and sidewalls act on (<a data-ch-link="B2"></a>).</p>
+</div>
+</section>
+
+<section class="sec" id="fresnel">
+<h2>Fresnel reflection</h2>
+<p class="lead">Below the critical angle part of the light reflects; how much depends on the indices, the angle and the polarisation.</p>
+
+<div class="eq key" data-label="Normal incidence: reflectance and return loss" data-src="Pozar Eqs. (1.137a), (1.143a) at θ = 0 with η = η₀/n" data-cite="4">
+$$ R = \left(\frac{n_1 - n_2}{n_1 + n_2}\right)^{2}, \qquad T = 1 - R, \qquad \mathrm{RL} = -10\log_{10}R $$
+<div class="where">$R$, $T$ reflected and transmitted power · RL return loss (dB)</div>
+</div>
+<p>Where (A1.9) comes from: at normal incidence both $E$ and $H$ lie along the boundary, so both are continuous across it, and in each material, <b>assumed lossless and non-magnetic</b>, $H = E/\eta$ with $\eta = \eta_0/n$. This is Pozar §1.7, the $\theta = 0$ case of Eq. (1.137a) <a class="cite" href="#src-4">[4]</a>.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ E_i + E_r = E_t $$</div><div class="dw">the field along the boundary is the same on both sides (a boundary condition of Maxwell's equations): incident plus reflected field on side 1 equals the transmitted field on side 2</div></div>
+<div class="dl"><div class="dm">$$ \frac{E_i - E_r}{\eta_1} = \frac{E_t}{\eta_2}, \qquad \eta = \frac{\eta_0}{n} $$</div><div class="dw">tangential $H$ continuous; the reflected wave travels backwards, so its $H$ has the opposite sign</div></div>
+<div class="dl"><div class="dm">$$ \Gamma = \frac{E_r}{E_i} = \frac{\eta_2 - \eta_1}{\eta_2 + \eta_1} = \frac{n_1 - n_2}{n_1 + n_2} $$</div><div class="dw">eliminate $E_t$; then put $\eta = \eta_0/n$ and multiply top and bottom by $n_1 n_2/\eta_0$</div></div>
+<div class="dl"><div class="dm">$$ R = |\Gamma|^2 = \left(\frac{n_1 - n_2}{n_1 + n_2}\right)^{2} $$</div><div class="dw">incident and reflected waves are in the same material, so the power ratio is the field ratio squared</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} \tau &= \frac{E_t}{E_i} = 1 + \Gamma = \frac{2n_1}{n_1 + n_2} \\ T &= \frac{\eta_1}{\eta_2}\,\tau^2 = \frac{n_2}{n_1}\,\tau^2 = \frac{4n_1 n_2}{(n_1 + n_2)^2} = 1 - R \end{aligned} $$</div><div class="dw">power is $|E|^2/(2\eta)$, so the transmitted power carries $\eta_1/\eta_2$; nothing is absorbed</div></div>
+<div class="dl"><div class="dm">$$ \mathrm{RL} = -10\log_{10}R $$</div><div class="dw">return loss is $R$ in decibels, positive: equation (A1.9)</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} R &= \left(\frac{n_1 - n_2}{n_1 + n_2}\right)^{2} = \left(\frac{3.473 - 1}{3.473 + 1}\right)^{2} = 0.306 \\ \mathrm{RL} &= -10\log_{10}0.306 = 5.15\un{dB} \\ -10\log_{10}T &= -10\log_{10}(1 - 0.306) = 1.58\un{dB} \end{aligned} $$</div><div class="dw">check, silicon facet in air at 1550 nm: return loss and transmission loss of the first row of the table below</div></div>
+</div>
+<p>At an angle the two polarisations behave differently, so each has its own reflection coefficient. At $\theta_1 = \theta_2 = 0$ both give the normal-incidence reflectance above.</p>
+
+<div class="eq" data-label="Oblique incidence: TE (s) and TM (p)" data-src="Coldren Eqs. (7.4)–(7.5), written with angles via Snell's law · Pozar Eqs. (1.137a), (1.143a)" data-cite="2,4">
+$$ r_{\mathrm{TE}} = \frac{n_1\cos\theta_1 - n_2\cos\theta_2}{n_1\cos\theta_1 + n_2\cos\theta_2}, \qquad r_{\mathrm{TM}} = \frac{n_2\cos\theta_1 - n_1\cos\theta_2}{n_2\cos\theta_1 + n_1\cos\theta_2}, \qquad R = |r|^2 $$
+<div class="where">$\theta_2$ refracted angle (Snell) · TE (s): E parallel to the surface · TM (p): E in the plane of incidence · signs of $r$ vary by book, $R$ does not</div>
+</div>
+<div class="eq" data-label="Brewster angle" data-src="Pozar Eq. (1.138), with ε = n²" data-cite="4">
+$$ \tan\theta_B = \frac{n_2}{n_1} \qquad (r_{\mathrm{TM}} = 0) $$
+<div class="where">air → Si 73.9° · air → glass 55.4°</div>
+</div>
+
+<div class="demo" id="demo-fresnel"></div>
+<script>
+Course.demo('#demo-fresnel', {
+  title: 'Fresnel reflection — angle, index and polarisation',
+  plots: 2,
+  controls: [
+    { key: 'pre', type: 'select', label: 'Interface', options: [['glass-air', 'glass → air (fibre end)'], ['air-glass', 'air → glass'], ['si-air', 'Si → air (inside a chip)'], ['air-si', 'air → Si'], ['si-ox', 'Si → SiO₂'], ['custom', 'custom: use the sliders']], value: 'glass-air' },
+    { key: 'n1', label: 'n₁ (incident side, custom)', min: 1, max: 4.3, step: 0.01, value: 2.0 },
+    { key: 'n2', label: 'n₂ (far side, custom)', min: 1, max: 4.3, step: 0.01, value: 1.0 },
+    { key: 'th', label: 'Angle of incidence θ₁', min: 0, max: 89, step: 0.5, value: 30, unit: '°' }
+  ],
+  render: function (v, ui) {
+    var P = { 'si-air': [3.473, 1], 'air-si': [1, 3.473], 'si-ox': [3.473, 1.444], 'glass-air': [1.45, 1], 'air-glass': [1, 1.45] };
+    var n1 = v.pre === 'custom' ? v.n1 : P[v.pre][0], n2 = v.pre === 'custom' ? v.n2 : P[v.pre][1], d = Math.PI / 180;
+    function calc(t) {
+      var s = n1 / n2 * Math.sin(t), c1 = Math.cos(t);
+      if (s <= 1) {
+        var c2 = Math.sqrt(1 - s * s), rte = (n1 * c1 - n2 * c2) / (n1 * c1 + n2 * c2), rtm = (n2 * c1 - n1 * c2) / (n2 * c1 + n1 * c2);
+        return { te: rte * rte, tm: rtm * rtm, pte: rte < 0 ? 180 : 0, ptm: rtm < 0 ? 180 : 0, tir: false };
+      }
+      var g = Math.sqrt(n1 * n1 * Math.sin(t) * Math.sin(t) - n2 * n2), kx = n1 * c1;
+      return { te: 1, tm: 1, pte: 2 * Math.atan(g / kx) / d, ptm: 2 * Math.atan(n1 * n1 / (n2 * n2) * g / kx) / d, tir: true, g: g };
+    }
+    var a = [], b = [], pa = [], pb = [];
+    for (var i = 0; i <= 900; i++) { var t = i * 0.1, r = calc(t * d); a.push([t, 100 * r.te]); b.push([t, 100 * r.tm]); pa.push([t, r.pte]); pb.push([t, r.ptm]); }
+    var thB = Math.atan(n2 / n1) / d, thc = n1 > n2 ? Math.asin(n2 / n1) / d : null, now = calc(v.th * d);
+    var R0 = Math.pow((n1 - n2) / (n1 + n2), 2);
+    function upLine(x, from, to) { var L = [], k; for (k = 0; k <= 8; k++) L.push([x, from + (to - from) * [0, 1, -1, 2, -2, 3, -3, 4, -4][k] / 8]); return L; }
+    var serR = [{ name: 'TE (s)', pts: a, color: 1 }, { name: 'TM (p)', pts: b, color: 2 }], vl = [{ v: thB }].concat(thc ? [{ v: thc }] : []);
+    var lab = [{ at: upLine(thB, 50, 90), gaps: [5, 9], dirs: 'w e', text: 'Brewster θ_B = ' + thB.toFixed(1) + '°' }];
+    if (thc) lab.push({ at: upLine(thc, 50, 90), gaps: [5, 9], dirs: 'e w', text: 'critical θ_c = ' + thc.toFixed(1) + '°' });
+    if (now.tir) lab.push({ at: [v.th, 100], dot: true, color: 'var(--ink)', dirs: 'sw se s', text: 'R_TE = R_TM = 100 %' });
+    else lab.push({ at: [v.th, 100 * now.te], dot: true, color: 1, dirs: 'n nw ne w sw', text: 'R_TE = ' + (100 * now.te).toFixed(1) + ' %' },
+                  { at: [v.th, 100 * now.tm], dot: true, color: 2, dirs: 'se e sw ne nw', text: 'R_TM = ' + (100 * now.tm).toFixed(1) + ' %' });
+    lab.push({ at: [0, 100 * R0], dot: true, color: 'var(--ink)', dirs: 'ne n e se', gaps: [6, 12, 20, 32, 48, 70], text: 'R(0°) = ' + (100 * R0).toFixed(R0 < 0.1 ? 2 : 1) + ' %' + (R0 > 0 ? '\nreturn loss ' + (-10 * Math.log10(R0)).toFixed(1) + ' dB' : '') });
+    ui.plot(0, { title: 'Reflected power', x: { label: 'Angle of incidence θ₁ (°)', min: 0, max: 90 }, y: { label: 'Reflectance R (%)', min: 0, max: 100 },
+      series: serR, marks: vl,
+      draw: function (ctx) { plotLabels(ctx, serR, lab, vl); } });
+    var serP = [{ name: 'TE (s)', pts: pa, color: 1 }, { name: 'TM (p)', pts: pb, color: 2, dash: true }];
+    ui.plot(1, { title: 'Phase of the reflected field', x: { label: 'Angle of incidence θ₁ (°)', min: 0, max: 90 }, y: { label: 'Reflection phase (°)', min: -5, max: 190 },
+      series: serP, marks: thc ? [{ v: thc }] : [],
+      draw: function (ctx) { if (thc) plotLabels(ctx, serP, [{ at: upLine(thc, 120, 60), gaps: [5, 9], dirs: 'w e', text: 'critical θ_c = ' + thc.toFixed(1) + '°' }], [{ v: thc }]); } });
+    var ro = [['Indices n₁ → n₂', n1.toFixed(3) + ' → ' + n2.toFixed(3)], ['Transmission loss, normal incidence', (-10 * Math.log10(1 - R0)).toFixed(2) + ' dB']];
+    if (now.tir) ro.push(['Decay length 1/γ at θ₁, 1550 nm', (1550 / (2 * Math.PI * now.g)).toFixed(0) + ' nm']);
+    ui.readout(ro);
+    ui.badge(now.tir ? 'Total internal reflection' : Math.abs(v.th - thB) < 1 ? 'Near Brewster: TM passes' : 'Partial reflection', now.tir ? 'good' : Math.abs(v.th - thB) < 1 ? 'warn' : '');
+    ui.note('Plane waves, lossless isotropic media, sign convention of Coldren Eqs. (7.4)–(7.5); a phase of 180° is a sign flip. Beyond the critical angle |r| = 1 and only the phase changes. Default: inside a fibre end, Brewster at 34.6°, critical at 43.6°. "Custom" uses the index sliders.');
+  }
+});
+</script>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Interface, normal incidence</th><th class="num">R</th><th class="num">Return loss</th><th class="num">Transmission loss</th></tr></thead>
+<tbody>
+<tr><td>Si / air: chip facet</td><td class="num">30.6 %</td><td class="num">5.1 dB</td><td class="num">1.58 dB</td></tr>
+<tr><td>InP / air: laser facet</td><td class="num">27.1 %</td><td class="num">5.7 dB</td><td class="num">1.37 dB</td></tr>
+<tr><td>Si / SiO₂</td><td class="num">17.0 %</td><td class="num">7.7 dB</td><td class="num">0.81 dB</td></tr>
+<tr><td>glass (1.45) / air: fibre end</td><td class="num">3.4 %</td><td class="num">14.7 dB</td><td class="num">0.15 dB</td></tr>
+<tr><td>Si₃N₄ / SiO₂</td><td class="num">2.6 %</td><td class="num">15.9 dB</td><td class="num">0.11 dB</td></tr>
+<tr><td>Ge / Si</td><td class="num">1.0 %</td><td class="num">20.0 dB</td><td class="num">0.04 dB</td></tr>
+</tbody></table></div>
+
+<div class="trap"><p><b>A small transmission loss can be a large reflection.</b> A bare silicon facet loses only 1.58 dB but echoes 30 % (−5.1 dB) back. For a laser the echo is the problem (<a data-ch-link="C3"></a>); coatings, index-matching gel, angled facets and mode expansion into oxide (<a data-ch-link="B5"></a>) fix it.</p></div>
+</section>
+
+<section class="sec" id="interference">
+<h2>Two-beam interference and coherence</h2>
+<p class="lead">Fields add, powers do not. The fringe depth depends on how equal and how coherent the two beams are.</p>
+
+<p>When two beams meet, their fields add first and a detector then sees the squared magnitude of the sum. Expanding the square gives the two powers plus a cross term that depends on the phase difference. That phase comes from the extra path $\Delta L$ and from any phase applied on purpose.</p>
+
+<div class="eq key" data-label="Two-beam interference" data-src="Derived from |E₁ + E₂|²; same form as Chrostowski &amp; Hochberg Eqs. (4.16)–(4.19) for the MZI · Saleh &amp; Teich, Fundamentals of Photonics, chapter on interference" data-cite="1,5">
+$$ I = |E_1 + E_2|^2 = I_1 + I_2 + 2\sqrt{I_1 I_2}\,\cos\Delta\phi, \qquad \Delta\phi = \frac{2\pi\,n\,\Delta L}{\lambda_0} + \Delta\phi_0 $$
+<div class="where">$I_{1,2}$ beam powers · $\Delta L$ path difference · $\Delta\phi_0$ heater or modulator phase</div>
+</div>
+<p>Where (A1.12) comes from: write each beam as a phasor, <b>assuming the two beams have the same polarisation and a fixed phase relation</b>, add the fields, then square. The extra path adds the phase $k\,\Delta L$ of (A1.1).</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ E_1 = \sqrt{I_1}\,e^{i\phi_1}, \qquad E_2 = \sqrt{I_2}\,e^{i\phi_2} $$</div><div class="dw">fields scaled so that $|E|^2$ is the power of each beam</div></div>
+<div class="dl"><div class="dm">$$ |E_1 + E_2|^2 = |E_1|^2 + |E_2|^2 + E_1E_2^* + E_1^*E_2 $$</div><div class="dw">expand $(E_1 + E_2)(E_1 + E_2)^*$</div></div>
+<div class="dl"><div class="dm">$$ E_1E_2^* + E_1^*E_2 = 2\,\mathrm{Re}\{E_1E_2^*\} = 2\sqrt{I_1I_2}\,\cos(\phi_1 - \phi_2) $$</div><div class="dw">a number plus its conjugate is twice its real part; $E_1E_2^* = \sqrt{I_1I_2}\,e^{i(\phi_1 - \phi_2)}$</div></div>
+<div class="dl"><div class="dm">$$ \Delta\phi = \phi_1 - \phi_2 = k\,\Delta L + \Delta\phi_0 = \frac{2\pi\,n\,\Delta L}{\lambda_0} + \Delta\phi_0 $$</div><div class="dw">the longer arm collects $k\,\Delta L$ more phase, $k = 2\pi n/\lambda_0$ (A1.1), plus any applied phase</div></div>
+<div class="dl"><div class="dm">$$ I = I_1 + I_2 + 2\sqrt{I_1 I_2}\,\cos\Delta\phi $$</div><div class="dw">equation (A1.12)</div></div>
+<div class="dl"><div class="dm">$$ I_1 = I_2:\qquad I = 2I_1\,(1 + \cos\Delta\phi) = 4I_1\cos^2\frac{\Delta\phi}{2} $$</div><div class="dw">check, equal beams: $4I_1$ at $\Delta\phi = 0$, zero at $\Delta\phi = \pi$</div></div>
+</div>
+<p>The cross term swings the output between $I_1 + I_2 + 2\sqrt{I_1I_2}$ and $I_1 + I_2 - 2\sqrt{I_1I_2}$. Visibility and extinction ratio are two ways of comparing these extremes, and both depend only on the power ratio $\rho$.</p>
+
+<div class="eq" data-label="Visibility and extinction ratio" data-src="Derived from the equation above; same ER ceiling as B2 and D3">
+$$ V = \frac{I_{\max} - I_{\min}}{I_{\max} + I_{\min}} = \frac{2\sqrt{I_1I_2}}{I_1 + I_2}, \qquad \mathrm{ER} = \frac{I_{\max}}{I_{\min}} = \frac{1+V}{1-V} = \left(\frac{1 + \sqrt{\rho}}{1 - \sqrt{\rho}}\right)^{2}, \qquad \rho = \frac{I_2}{I_1} \le 1 $$
+<div class="where">$V$ visibility · ER extinction ratio · $\rho$ weaker-to-stronger power ratio</div>
+</div>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 252" role="img" aria-label="Left: light is split into two arms, the upper one longer by delta L, and recombined; the output power depends on the phase difference. Right: phasor picture, the field of arm two added to the field of arm one at an angle delta phi gives the output field.">
+  <line class="opt thick" x1="24" y1="140" x2="90" y2="140"/>
+  <text x="24" y="130" class="s">input</text>
+  <polyline class="opt thick" points="90,140 120,90 160,90 160,56 300,56 300,90 350,90 380,140"/>
+  <polyline class="opt thick" points="90,140 120,190 350,190 380,140"/>
+  <line class="opt thick" x1="380" y1="140" x2="440" y2="140" marker-end="url(#arr-opt)"/>
+  <text x="392" y="162" class="s">I<tspan dy="4" font-size="10">out</tspan></text>
+  <text x="168" y="44" class="s">arm 1: amplitude √I₁, extra path ΔL</text>
+  <text x="130" y="212" class="s">arm 2: amplitude √I₂</text>
+  <text x="170" y="128" class="s">Δφ = 2π n ΔL / λ₀ + Δφ₀</text>
+  <text x="170" y="146" class="s m">Δφ₀: heater or modulator</text>
+  <!-- phasors -->
+  <text x="480" y="40" class="t">Phasor sum at the output</text>
+  <line class="dim dash" x1="610" y1="190" x2="670" y2="190"/>
+  <line x1="490" y1="190" x2="610" y2="190" marker-end="url(#arr)"/>
+  <text x="550" y="210" class="mid s">E₁ = √I₁</text>
+  <line class="opt" x1="610" y1="190" x2="570" y2="120.7" marker-end="url(#arr-opt)"/>
+  <text x="598" y="146" class="s opt">E₂ = √I₂·e<tspan dy="-6" font-size="10">iΔφ</tspan></text>
+  <line class="ctrl thick" x1="490" y1="190" x2="568" y2="123.5" marker-end="url(#arr-ctrl)"/>
+  <text x="520" y="144" class="end s ctrl">E₁ + E₂</text>
+  <path class="dim" d="M640 190 A30 30 0 0 0 595 164"/>
+  <text x="646" y="176" class="s">Δφ</text>
+  <text x="590" y="240" class="mid s">|E₁ + E₂|² = I₁ + I₂ + 2√(I₁I₂)·cos Δφ</text>
+</svg>
+<div class="key-row"><span><i class="sw line" style="border-top-color:var(--c-opt)"></i>light path; phasor E₂</span><span><i class="sw line" style="border-top-color:var(--ink)"></i>phasor E₁</span><span><i class="sw line" style="border-top-color:var(--c-ctrl)"></i>sum E₁ + E₂</span></div>
+<figcaption><b>Drawn:</b> a Mach–Zehnder in its simplest form: left, the input split into two arms (arm 1 longer by $\Delta L$) and recombined into $I_{\mathrm{out}}$; right, the output field as a phasor sum, arrow $E_2$ added to arrow $E_1$ at the angle $\Delta\phi$. At $\Delta\phi = \pi$ the arrows cancel only if equally long.</figcaption>
+</figure>
+
+<p>So far the two beams kept a fixed phase relation. The phase of a real laser drifts, and after a delay $\tau$ the field is only partly correlated with its earlier self. A narrower linewidth $\Delta\nu$ gives a longer coherence time and, <b>for a Lorentzian line shape</b>, the visibility falls by the factor $e^{-|\tau|/\tau_c}$.</p>
+
+<div class="eq" data-label="Coherence time and coherence length" data-src="Coldren Eqs. (5.153), (5.158), §5.5.6 (Lorentzian line) · Agrawal §5.4.1: T_c ≈ 1/Δν" data-cite="2,3">
+$$ \avg{E(t)E^*(t-\tau)} \propto e^{-|\tau|/\tau_c}, \qquad \tau_c = \frac{1}{\pi\,\Delta\nu}, \qquad L_c = \frac{c}{\pi\,\ng\,\Delta\nu}, \qquad V \to V\,e^{-|\tau|/\tau_c} $$
+<div class="where">$\tau_c$ coherence time · $L_c$ coherence length · $\tau = \ng\Delta L/c$ group delay between beams · $\Delta\nu$ linewidth · far beyond $\tau_c$ powers add, without fringes (<a data-ch-link="C3"></a>)</div>
+</div>
+
+<div class="demo" id="demo-interf"></div>
+<script>
+Course.demo('#demo-interf', {
+  title: 'Two-beam interference — imbalance, phase and coherence',
+  plots: 2,
+  controls: [
+    { key: 'imb', label: 'Power imbalance I₁/I₂', min: 0, max: 20, step: 0.05, value: 1, unit: 'dB' },
+    { key: 'ph', label: 'Phase difference Δφ', min: 0, max: 360, step: 1, value: 180, unit: '°' },
+    { key: 'dL', label: 'Path difference ΔL (fibre)', min: 0.001, max: 1e6, value: 1, log: true, unit: 'mm', fmt: function (x) { return x < 1 ? x.toPrecision(2) : x < 1e3 ? x.toFixed(0) : (x / 1000).toFixed(x < 1e4 ? 1 : 0) + ' ×10³'; } },
+    { key: 'lw', type: 'select', label: 'Source linewidth Δν', options: [['1e5', '100 kHz (external-cavity laser)'], ['1e6', '1 MHz (good DFB)'], ['1e7', '10 MHz (DFB)'], ['1e13', '10 THz (LED-like)']], value: '1e6' }
+  ],
+  render: function (v, ui) {
+    var c = 299792458, n = 1.468, dnu = +v.lw, tau = n * v.dL * 1e-3 / c, g = Math.exp(-Math.PI * dnu * tau);
+    var rho = Math.pow(10, -v.imb / 10), V0 = 2 * Math.sqrt(rho) / (1 + rho), V = V0 * g;
+    var fr = [];
+    for (var i = 0; i <= 400; i++) { var p = 4 * Math.PI * i / 400; fr.push([p / Math.PI, 1 + V * Math.cos(p)]); }
+    var Inow = 1 + V * Math.cos(v.ph * Math.PI / 180), ser0 = [{ name: 'output', pts: fr, color: 1 }];
+    function along(y) { var L = [], k; for (k = 0; k <= 8; k++) L.push([2 + 0.5 * [0, 1, -1, 2, -2, 3, -3, 4, -4][k] / 2, y]); return L; }
+    ui.plot(0, { title: 'Output power versus phase', x: { label: 'Phase difference Δφ / π', min: 0, max: 4, short: 'Δφ/π' }, y: { label: 'I / (I₁ + I₂)', min: 0, max: 2.4 },
+      series: ser0, marks: [{ h: 1 }, { vdim: [1 - V, 1 + V], x: 1 }],
+      draw: function (ctx) {
+        plotLabels(ctx, ser0, [
+          { at: [1, 1 + V], dirs: 'n ne nw', text: 'swing 1 ± V, visibility V = ' + V.toFixed(4) },
+          { at: along(1), gaps: [5, 9], dirs: 's n', text: 'no interference' },
+          { at: [v.ph / 180, Inow], dot: true, color: 2, dirs: 'e w ne nw se sw', text: 'Δφ = ' + v.ph.toFixed(0) + '°\n' + (100 * Inow / (1 + V)).toFixed(1) + ' % of maximum' }
+        ], [{ h: 1 }, { seg: [1, 1 - V, 1, 1 + V] }]);
+      } });
+    var er = [], er1 = [];
+    for (var k = 0; k <= 200; k++) {
+      var d = 20 * k / 200, r = Math.pow(10, -d / 10), Vk = 2 * Math.sqrt(r) / (1 + r);
+      er1.push([d, Math.min(60, 10 * Math.log10((1 + Vk) / Math.max(1 - Vk, 1e-9)))]);
+      er.push([d, Math.min(60, 10 * Math.log10((1 + Vk * g) / Math.max(1 - Vk * g, 1e-9)))]);
+    }
+    var ER = Math.min(60, 10 * Math.log10((1 + V) / Math.max(1 - V, 1e-9)));
+    var ser = [{ name: 'with this coherence', pts: er, color: 2 }];
+    if (g < 0.999) ser.push({ name: 'fully coherent', pts: er1, color: 1, dash: true });
+    var a30 = []; for (k = 0; k <= 8; k++) a30.push([20 - 2.2 * k, 30]);
+    ui.plot(1, { title: 'Extinction ratio versus imbalance', x: { label: 'Power imbalance (dB)', min: 0, max: 20 }, y: { label: 'Extinction ratio (dB)', min: 0, max: 60 },
+      series: ser, marks: [{ h: 30 }],
+      draw: function (ctx) {
+        plotLabels(ctx, ser, [
+          { at: [v.imb, ER], dot: true, color: 2, dirs: 'ne e se n nw', text: 'ER = ' + (ER >= 59.99 ? '> 60' : ER.toFixed(1)) + ' dB at ' + v.imb.toFixed(2) + ' dB' },
+          { at: a30, gaps: [5, 9], dirs: 'n s', text: '30 dB target' }
+        ], [{ h: 30 }]);
+      } });
+    var Lc = c / (Math.PI * n * dnu);
+    ui.readout([['Coherence length in fibre L_c', Lc > 1 ? Lc.toFixed(1) + ' m' : (Lc * 1e6).toFixed(1) + ' µm'], ['Coherence factor exp(−τ/τ<sub>c</sub>) at this ΔL', g.toFixed(3)]]);
+    ui.badge(ER >= 30 ? 'ER ≥ 30 dB' : ER >= 20 ? 'ER 20–30 dB' : 'ER < 20 dB', ER >= 30 ? 'good' : ER >= 20 ? 'warn' : 'bad');
+    ui.note('Model: two beams, same polarisation, Lorentzian source line (coherence factor e<sup>−πΔν·τ</sup>, τ = n<sub>g</sub>ΔL/c, n<sub>g</sub> = 1.468 fibre). At 1 dB imbalance the extinction ceiling is 24.8 dB; 30 dB needs less than 0.55 dB. With the LED-like line L<sub>c</sub> = 6.5 µm: the fringes fade over a few µm and vanish within a few tens of µm.');
+  }
+});
+</script>
+
+<div class="ex" data-title="Two connectors and a laser: multipath interference">
+<p>Two connectors reflect $-26\un{dB}$ each; the doubly reflected copy has $\rho = R_1R_2 = -52\un{dB} = 6.3\e{-6}$. The cross term of (A1.12), relative to $I_1$:</p>
+$$ \frac{\Delta I}{I} = \pm\frac{2\sqrt{I_1I_2}}{I_1} = \pm 2\sqrt{\rho} = \pm 0.50\,\% \qquad (\pm 0.06\,\% \text{ at } -35\un{dB} \text{ each}) $$
+<p>A 1 MHz laser has $L_c = c/(\pi\,\ng\,\Delta\nu)$ (A1.14) $= 3\e{8}/(\pi \times 1.468 \times 10^{6}) = 65\un{m}$ in fibre: the copy interferes coherently and drifts with temperature, multipath interference (MPI), a four-level pulse-amplitude modulation (PAM4) impairment (<a data-ch-link="G2"></a>).</p>
+</div>
+</section>
+
+<section class="sec" id="polarisation">
+<h2>Polarisation: TE and TM</h2>
+<p class="lead">At a boundary the tangential field is continuous and the normal field jumps by $(n_1/n_2)^2$, so a planar guide treats the two polarisations differently.</p>
+
+<p>The two field components behave differently at a boundary. The component along the surface is the same on both sides; for the normal component it is $n^2E$ that is the same. Going from silicon into oxide, the normal field is therefore larger on the oxide side by $n_1^2/n_2^2$.</p>
+
+<div class="eq" data-label="Fields at a dielectric boundary" data-src="Pozar Eqs. (1.38a), (1.38c), with D = ε₀n²E" data-cite="4">
+$$ E_{\parallel,1} = E_{\parallel,2}, \qquad n_1^2\,E_{\perp,1} = n_2^2\,E_{\perp,2} \quad\Rightarrow\quad \frac{E_{\perp,2}}{E_{\perp,1}} = \frac{n_1^2}{n_2^2} = 5.8 \;\;(\text{Si} \to \text{SiO}_2) $$
+<div class="where">$\parallel$ along, $\perp$ normal to the boundary</div>
+</div>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 290" role="img" aria-label="A 220 nanometre silicon layer in oxide, shown for the two polarisations. TE: the electric field lies in the plane of the layer and its profile is smooth, with a short tail. TM: the field is perpendicular to the layer, jumps up by 5.8 times at each face and has a longer tail.">
+  <text x="24" y="24" class="t">TE: E parallel to the layer</text>
+  <text x="24" y="42" class="s">n<tspan dy="4" font-size="10">eff</tspan><tspan dy="-4"> = 2.845 · tail 1/γ = 101 nm</tspan></text>
+  <rect class="m-ox" x="30" y="65" width="170" height="170"/>
+  <rect class="m-si" x="30" y="133" width="170" height="34"/>
+  <line class="thick" x1="48" y1="150" x2="98" y2="150" marker-start="url(#arr)" marker-end="url(#arr)"/>
+  <line class="thick" x1="132" y1="150" x2="182" y2="150" marker-start="url(#arr)" marker-end="url(#arr)"/>
+  <text x="38" y="88" class="s">SiO₂</text>
+  <text x="206" y="154" class="s">Si</text>
+  <line class="dim" x1="262" y1="65" x2="262" y2="235"/>
+  <polyline class="opt thick" points="262.6,65 262.7,66 262.7,67 262.8,68 262.8,69 262.9,70 262.9,71 263,72 263.1,73 263.1,74 263.2,75 263.3,76 263.4,77 263.5,78 263.6,79 263.7,80 263.8,81 263.9,82 264,83 264.2,84 264.3,85 264.5,86 264.6,87 264.8,88 265,89 265.2,90 265.4,91 265.6,92 265.9,93 266.1,94 266.4,95 266.7,96 267,97 267.3,98 267.7,99 268,100 268.4,101 268.9,102 269.3,103 269.8,104 270.3,105 270.9,106 271.5,107 272.1,108 272.8,109 273.5,110 274.3,111 275.1,112 275.9,113 276.9,114 277.9,115 278.9,116 280,117 281.2,118 282.5,119 283.9,120 285.3,121 286.9,122 288.5,123 290.3,124 292.2,125 294.2,126 296.3,127 298.6,128 301,129 303.6,130 306.4,131 309.3,132 312.5,133 315.6,134 318.7,135 321.5,136 324.2,137 326.8,138 329.1,139 331.3,140 333.3,141 335.1,142 336.7,143 338.1,144 339.3,145 340.3,146 341,147 341.6,148 341.9,149 342,150 341.9,151 341.6,152 341,153 340.3,154 339.3,155 338.1,156 336.7,157 335.1,158 333.3,159 331.3,160 329.1,161 326.8,162 324.2,163 321.5,164 318.7,165 315.6,166 312.5,167 309.3,168 306.4,169 303.6,170 301,171 298.6,172 296.3,173 294.2,174 292.2,175 290.3,176 288.5,177 286.9,178 285.3,179 283.9,180 282.5,181 281.2,182 280,183 278.9,184 277.9,185 276.9,186 275.9,187 275.1,188 274.3,189 273.5,190 272.8,191 272.1,192 271.5,193 270.9,194 270.3,195 269.8,196 269.3,197 268.9,198 268.4,199 268,200 267.7,201 267.3,202 267,203 266.7,204 266.4,205 266.1,206 265.9,207 265.6,208 265.4,209 265.2,210 265,211 264.8,212 264.6,213 264.5,214 264.3,215 264.2,216 264,217 263.9,218 263.8,219 263.7,220 263.6,221 263.5,222 263.4,223 263.3,224 263.2,225 263.1,226 263.1,227 263,228 262.9,229 262.9,230 262.8,231 262.8,232 262.7,233 262.7,234 262.6,235"/>
+  <text x="254" y="78" class="end s">|E|</text>
+  <text x="180" y="258" class="mid s">continuous at the faces</text>
+  <text x="180" y="276" class="mid s m">light travels into the page</text>
+  <text x="384" y="24" class="t">TM: E perpendicular to the layer</text>
+  <text x="384" y="42" class="s">n<tspan dy="4" font-size="10">eff</tspan><tspan dy="-4"> = 2.051 · tail 1/γ = 169 nm</tspan></text>
+  <rect class="m-ox" x="390" y="65" width="170" height="170"/>
+  <rect class="m-si" x="390" y="133" width="170" height="34"/>
+  <line class="thick" x1="420" y1="137" x2="420" y2="163" marker-start="url(#arr)" marker-end="url(#arr)"/>
+  <line class="thick" x1="475" y1="137" x2="475" y2="163" marker-start="url(#arr)" marker-end="url(#arr)"/>
+  <line class="thick" x1="530" y1="137" x2="530" y2="163" marker-start="url(#arr)" marker-end="url(#arr)"/>
+  <text x="398" y="88" class="s">SiO₂</text>
+  <text x="566" y="154" class="s">Si</text>
+  <line class="dim" x1="622" y1="65" x2="622" y2="235"/>
+  <polyline class="opt thick" points="628.2,65 628.4,66 628.7,67 628.9,68 629.2,69 629.5,70 629.8,71 630.1,72 630.4,73 630.7,74 631.1,75 631.4,76 631.8,77 632.2,78 632.6,79 633,80 633.4,81 633.8,82 634.3,83 634.8,84 635.3,85 635.8,86 636.3,87 636.9,88 637.5,89 638.1,90 638.7,91 639.4,92 640,93 640.7,94 641.5,95 642.2,96 643,97 643.8,98 644.7,99 645.6,100 646.5,101 647.4,102 648.4,103 649.4,104 650.5,105 651.6,106 652.8,107 654,108 655.2,109 656.5,110 657.9,111 659.3,112 660.7,113 662.2,114 663.8,115 665.4,116 667.1,117 668.9,118 670.7,119 672.6,120 674.5,121 676.6,122 678.7,123 680.9,124 683.2,125 685.6,126 688.1,127 690.7,128 693.3,129 696.1,130 699,131 702,132 636.4,133 639.5,134 642.5,135 645.5,136 648.3,137 650.9,138 653.4,139 655.8,140 657.9,141 659.9,142 661.6,143 663.2,144 664.5,145 665.6,146 666.4,147 667,148 667.4,149 667.5,150 667.4,151 667,152 666.4,153 665.6,154 664.5,155 663.2,156 661.6,157 659.9,158 657.9,159 655.8,160 653.4,161 650.9,162 648.3,163 645.5,164 642.5,165 639.5,166 636.4,167 702,168 699,169 696.1,170 693.3,171 690.7,172 688.1,173 685.6,174 683.2,175 680.9,176 678.7,177 676.6,178 674.5,179 672.6,180 670.7,181 668.9,182 667.1,183 665.4,184 663.8,185 662.2,186 660.7,187 659.3,188 657.9,189 656.5,190 655.2,191 654,192 652.8,193 651.6,194 650.5,195 649.4,196 648.4,197 647.4,198 646.5,199 645.6,200 644.7,201 643.8,202 643,203 642.2,204 641.5,205 640.7,206 640,207 639.4,208 638.7,209 638.1,210 637.5,211 636.9,212 636.3,213 635.8,214 635.3,215 634.8,216 634.3,217 633.8,218 633.4,219 633,220 632.6,221 632.2,222 631.8,223 631.4,224 631.1,225 630.7,226 630.4,227 630.1,228 629.8,229 629.5,230 629.2,231 628.9,232 628.7,233 628.4,234 628.2,235"/>
+  <text x="614" y="78" class="end s">|E|</text>
+  <text x="540" y="258" class="mid s">jumps × (n₁/n₂)² = 5.8 at each face</text>
+  <text x="540" y="276" class="mid s m">much of the field sits in the oxide</text>
+</svg>
+<div class="key-row"><span><i class="sw m-si"></i>Si, 220 nm</span><span><i class="sw m-ox"></i>SiO₂</span><span><i class="sw line" style="border-top:2px solid var(--ink)"></i>direction of E</span><span><i class="sw c-opt"></i>field profile, 1550 nm (solved)</span></div>
+<figcaption><b>Drawn:</b> cross-sections of a 220 nm silicon slab in oxide at 1550 nm, to scale, light travelling into the page: TE (left, $E$ along the layer) and TM (right, $E$ across it); the curve on each is the field magnitude $|E|$ across the layer. Their indices differ by 0.79: circuits work in one polarisation, fibres deliver any (<a data-ch-link="B5"></a>).</figcaption>
+</figure>
+</section>
+
+<section class="sec" id="guiding">
+<h2>Guiding: from total internal reflection to a mode</h2>
+<p class="lead">A bouncing ray survives only if its phase repeats after one full zig-zag. The allowed angles are the modes: standing waves across the guide, travelling along it.</p>
+
+<p>Follow a ray across the core and back. It collects a phase $2k_xd$ from the two crossings, and the two total reflections change it by $\phi_2$ and $\phi_3$, the reflection phase of (A1.8), $\phi_{\mathrm{TE}} = 2\arctan(\gamma/k_x)$. The wave reinforces itself only if the total is a whole number of $2\pi$; <b>with equal claddings and TE light</b> this gives the second form.</p>
+
+<div class="eq key" data-label="Transverse resonance" data-src="Coldren Eqs. (7.17), (7.21)" data-cite="2">
+$$ 2k_{x}d - \phi_2 - \phi_3 = 2m\pi \;\;\xrightarrow{\;\text{symmetric, TE}\;}\;\; k_{x}d = m\pi + 2\arctan\frac{\gamma}{k_{x}}, \qquad m = 0, 1, 2, \dots $$
+<div class="where">$d$ core thickness · $k_x = k_0 n_1\cos\theta$ · $\phi_{2,3}$ reflection phases at the faces · $m$ mode order (field zeros) · $\theta$ bounce angle from the normal</div>
+</div>
+<p>Where (A1.16) comes from: follow one plane wave across the core and back; after the round trip it must be the same wave again. This follows Coldren §7.3.2, Eqs. (7.20)–(7.21), and for the symmetric guide Eq. (7.17) <a class="cite" href="#src-2">[2]</a>, in Coldren's sign convention: crossing a thickness $d$ multiplies the wave by $e^{-ik_xd}$ and a total reflection by $r = e^{i\phi}$ (A1.8).</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ e^{-ik_xd}\;e^{i\phi_3}\;e^{-ik_xd}\;e^{i\phi_2} = 1 = e^{-i2m\pi} $$</div><div class="dw">cross up, reflect at the top face, cross down, reflect at the bottom face: the wave returns unchanged</div></div>
+<div class="dl"><div class="dm">$$ 2k_xd - \phi_2 - \phi_3 = 2m\pi, \qquad m = 0, 1, 2, \dots $$</div><div class="dw">equate the phases: the general form, for any two claddings</div></div>
+<div class="dl"><div class="dm">$$ \phi_2 = \phi_3 = \phi_{\mathrm{TE}} = 2\arctan\frac{\gamma}{k_x} $$</div><div class="dw">symmetric guide, TE: both faces give the reflection phase of (A1.8)</div></div>
+<div class="dl"><div class="dm">$$ 2k_xd - 4\arctan\frac{\gamma}{k_x} = 2m\pi $$</div><div class="dw">substitute</div></div>
+<div class="dl"><div class="dm">$$ k_xd = m\pi + 2\arctan\frac{\gamma}{k_x} $$</div><div class="dw">divide by 2: equation (A1.16)</div></div>
+<div class="dl"><div class="dm">$$ k_x = k_0\sqrt{n_1^2 - \neff^2}, \qquad \gamma = k_0\sqrt{\neff^2 - n_2^2} $$</div><div class="dw">both set by the bounce angle through $\neff = n_1\sin\theta$ (A1.7), so the equation fixes $\neff$</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} k_x &= 4.05\sqrt{3.473^2 - 2.845^2} = 8.07\un{\mu m^{-1}} \\ \gamma &= 4.05\sqrt{2.845^2 - 1.444^2} = 9.94\un{\mu m^{-1}} \\ k_xd &= 8.07 \times 0.22 = 1.776, \qquad 2\arctan\frac{9.94}{8.07} = 1.777 \end{aligned} $$</div><div class="dw">check, 220 nm silicon slab, TE, $m = 0$, 1550 nm, with $\neff = 2.845$, the TE index written in the polarisation figure above: both sides agree</div></div>
+</div>
+<p>Each solution fixes a bounce angle and with it $k_x$, $\gamma$ and $\beta$. Across the core the up-going and down-going waves form a standing pattern, and in the cladding the field is the evanescent tail. Along $z$ the whole pattern travels with $\beta = k_0\neff$.</p>
+
+<div class="eq" data-label="Standing across, travelling along" data-src="Coldren Eq. (7.14) · Chrostowski &amp; Hochberg §3.2" data-cite="2,1">
+$$ \begin{gathered} E(x,z,t) = E(x)\,e^{i(\beta z - \omega t)}, \qquad \beta = k_0 n_1\sin\theta = k_0\neff \\[6pt] E(x) = \cos(k_x x) \text{ or } \sin(k_x x) \;\; \text{(core)}, \qquad E(x) \propto e^{-\gamma(|x| - d/2)} \;\; \text{(cladding)} \end{gathered} $$
+<div class="where">$x$ from the core centre · $\beta$ propagation constant · $n_2 \lt \neff \lt n_1$</div>
+</div>
+<p>The number of solutions depends on thickness, wavelength and index step, combined in the single number $V$. A new mode appears each time $V$ passes a multiple of $\pi/2$, so the guide is single-mode while $V \lt \pi/2$; that is the thickness limit.</p>
+
+<div class="eq" data-label="V-number and mode count (symmetric slab)" data-src="Coldren Eq. (7.22) (cut-off: k_x d = mπ at n_eff = n₂); count derived" data-cite="2">
+$$ V = \frac{k_0 d}{2}\sqrt{n_1^2 - n_2^2}, \qquad M_{\mathrm{TE}} = \left\lceil \frac{2V}{\pi} \right\rceil, \qquad \text{single-mode: } d \lt \frac{\lambda_0}{2\sqrt{n_1^2 - n_2^2}} $$
+<div class="where">$V$ normalised frequency, defined with the half-thickness $d/2$, the same convention B1 will use (<a data-ch-link="B1"></a>) · $M_{\mathrm{TE}}$ guided TE modes · round fibre: $V \lt 2.405$ (<a data-ch-link="G4"></a>)</div>
+</div>
+
+<div class="demo" id="demo-slab"></div>
+<script>
+Course.demo('#demo-slab', {
+  title: 'Slab waveguide — rays, modes and evanescent tails',
+  plots: 2,
+  controls: [
+    { key: 'core', type: 'select', label: 'Core in SiO₂ cladding', options: [['si', 'Silicon'], ['sin', 'Silicon nitride'], ['gl', 'Doped silica, Δ = 0.3 % (fibre-like)']], value: 'si' },
+    { key: 'd', label: 'Core thickness d', min: 50, max: 12000, value: 500, log: true, unit: 'nm', fmt: function (x) { return x.toFixed(0); } },
+    { key: 'lam', type: 'select', label: 'Wavelength', options: [['1550', '1550 nm'], ['1310', '1310 nm']], value: '1550' }
+  ],
+  render: function (v, ui) {
+    var lam = +v.lam / 1000, n2 = lam > 1.4 ? 1.444 : 1.4468;
+    var n1 = v.core === 'si' ? (lam > 1.4 ? 3.473 : 3.499) : v.core === 'sin' ? (lam > 1.4 ? 1.996 : 2.003) : n2 / 0.997;
+    var d = v.d / 1000, k0 = 2 * Math.PI / lam, V = k0 * d * Math.sqrt(n1 * n1 - n2 * n2), modes = [];
+    for (var m = 0; m < 400 && V > m * Math.PI; m++) {
+      var lo = n2 + 1e-12, hi = n1 - 1e-12;
+      for (var it = 0; it < 70; it++) {
+        var mid = (lo + hi) / 2, kx = k0 * Math.sqrt(n1 * n1 - mid * mid), g = k0 * Math.sqrt(mid * mid - n2 * n2);
+        if (kx * d - m * Math.PI - 2 * Math.atan(g / kx) > 0) lo = mid; else hi = mid;
+      }
+      modes.push((lo + hi) / 2);
+    }
+    var g0 = k0 * Math.sqrt(modes[0] * modes[0] - n2 * n2), half = d / 2 + Math.max(0.75 * d, 3 / g0), show = modes.slice(0, 4);
+    var u = half > 3 ? 1 : 1000, un = u === 1 ? 'µm' : 'nm';
+    var zr = 2 * half * 358 / 252, rays = [];
+    show.forEach(function (ne, m) {
+      var tanA = Math.sqrt(n1 * n1 - ne * ne) / ne, dz = d / tanA, z = -m * dz * 0.25, x = -d / 2, up = true, pts = [];
+      pts.push([z * u, x * u]);
+      for (var k = 0; k < 400 && z < zr; k++) { z += dz; x = up ? d / 2 : -d / 2; up = !up; pts.push([z * u, x * u]); }
+      rays.push({ name: 'TE' + m, pts: pts, color: m + 1, hover: false });
+    });    var thc = Math.asin(n2 / n1), tc = Math.cos(thc) / Math.sin(thc), crit = [[0, -d / 2 * u], [d / tc * u, d / 2 * u], [2 * d / tc * u, d / 2 * u + d * u]];
+    rays.push({ name: 'at θ_c', pts: crit, color: 'var(--ink-3)', dash: true, width: 1.5, hover: false });
+    function onRay(P) {                     // points along a ray inside the plot: its bounces first, then samples
+      var out = P.filter(function (p) { return p[0] > 0 && p[0] < zr * u; }), k, j;
+      for (k = 1; k < 12; k++) { var z = zr * u * k / 12;
+        for (j = 0; j + 1 < P.length; j++) if (P[j][0] <= z && P[j + 1][0] >= z) { var f = (z - P[j][0]) / (P[j + 1][0] - P[j][0]), y = P[j][1] + f * (P[j + 1][1] - P[j][1]); if (Math.abs(y) < half * u) out.push([z, y]); break; } }
+      return out;
+    }
+    var rlab = show.map(function (ne, m) {
+      return { at: onRay(rays[m].pts), gaps: [5, 10, 18, 28, 40], dirs: 'n s', color: m + 1,
+               text: 'TE' + m + ': θ = ' + (Math.asin(ne / n1) * 180 / Math.PI).toFixed(1) + '°, n_eff = ' + ne.toFixed(4) };
+    });
+    rlab.push({ at: onRay(crit), gaps: [6, 12, 20], dirs: 'e w', text: 'θ_c = ' + (thc * 180 / Math.PI).toFixed(1) + '°' });
+    ui.plot(0, { title: 'Ray picture, to scale (grey band = core)', x: { label: 'Distance along the guide z (' + un + ')', min: 0, max: zr * u }, y: { label: 'Position across x (' + un + ')', min: -half * u, max: half * u },
+      series: rays, marks: [{ hband: [-d / 2 * u, d / 2 * u] }],
+      draw: function (ctx) { plotLabels(ctx, rays, rlab, [{ h: d / 2 * u }, { h: -d / 2 * u }]); } });
+    var prof = [];
+    show.forEach(function (ne, m) {
+      var kx = k0 * Math.sqrt(n1 * n1 - ne * ne), g = k0 * Math.sqrt(ne * ne - n2 * n2), pts = [], ev = m % 2 === 0;
+      var edge = ev ? Math.cos(kx * d / 2) : Math.sin(kx * d / 2);
+      for (var i = 0; i <= 300; i++) {
+        var x = -half + 2 * half * i / 300, f;
+        if (Math.abs(x) <= d / 2) f = ev ? Math.cos(kx * x) : Math.sin(kx * x);
+        else f = (x < 0 && !ev ? -1 : 1) * edge * Math.exp(-g * (Math.abs(x) - d / 2));
+        pts.push([f, x * u]);
+      }
+      prof.push({ name: 'TE' + m, pts: pts, color: m + 1, hover: false });
+    });
+    var t0 = d / 2 * u, t1 = (d / 2 + 1 / g0) * u;
+    ui.plot(1, { title: 'Field across the guide (grey band = core)', x: { label: 'Field E(x), normalised', min: -1.1, max: 1.1 }, y: { label: 'Position across x (' + un + ')', min: -half * u, max: half * u },
+      series: prof, marks: [{ hband: [-d / 2 * u, d / 2 * u] }, { vdim: [t0, t1], x: 0.95, color: 1 }],
+      draw: function (ctx) { plotLabels(ctx, prof, [{ at: [[0.95, t1], [0.95, (t0 + t1) / 2]], gaps: [8, 14], dirs: 'nw w sw', color: 1, text: 'TE0 tail 1/γ = ' + (u === 1 ? (1 / g0).toFixed(2) + ' µm' : (1000 / g0).toFixed(0) + ' nm') }], [{ seg: [0.95, t0, 0.95, t1] }]); } });
+    var ro = [['Indices n₁ / n₂', n1.toFixed(4) + ' / ' + n2.toFixed(4)], ['V (half-thickness, as in the equation)', (V / 2).toFixed(2)],
+      ['Single-mode below d =', (1000 * lam / (2 * Math.sqrt(n1 * n1 - n2 * n2))).toFixed(0) + ' nm']];
+    ui.readout(ro);
+
+    ui.badge(modes.length === 1 ? 'Single-mode' : modes.length + ' modes', modes.length === 1 ? 'good' : 'warn');
+    ui.note('Model: symmetric three-layer slab, TE, Coldren Eq. (7.17) solved by bisection; θ from the normal. Left: rays to scale from staggered starts; the dashed ray is at the critical angle, and any steeper ray escapes. Right: the same modes as fields, m zeros in the core and exponential tails outside. Higher modes bounce closer to θ<sub>c</sub> and reach further out. Check: 500 nm Si at 1550 nm gives 3 modes, n<sub>eff</sub> = 3.2685, 2.6052, 1.4542.');
+  }
+});
+</script>
+
+<div class="ex" data-title="How many modes in a 500 nm silicon slab?">
+<p>The V-number and mode count, (A1.18): $V = (k_0 d/2)\sqrt{n_1^2 - n_2^2}$, $M_{\mathrm{TE}} = \lceil 2V/\pi \rceil$. At 1550 nm, $k_0 = 2\pi/\lambda_0 = 4.054\un{\mu m^{-1}}$ and $\sqrt{n_1^2 - n_2^2} = \sqrt{3.473^2 - 1.444^2} = 3.159$; with $d = 0.5\um$:</p>
+$$ V = \frac{k_0 d}{2}\sqrt{n_1^2 - n_2^2} = 4.054 \times 0.25 \times 3.159 = 3.20, \qquad M_{\mathrm{TE}} = \left\lceil \frac{2V}{\pi} \right\rceil = \lceil 2 \times 3.20/\pi \rceil = \lceil 2.04 \rceil = 3 $$
+<p>$\neff = 3.268$, $2.605$, $1.454$; the third bounces at $\theta = \arcsin(\neff/n_1)$ (A1.17) $= 24.8°$, just past $\theta_c$: barely guided. Single-mode needs $d \lt \lambda_0/(2\sqrt{n_1^2 - n_2^2})$ (A1.18) $= 1.55\um/(2 \times 3.159) = 245\un{nm}$, hence 220 nm silicon (<a data-ch-link="B1"></a>).</p>
+</div>
+</section>
+
+<section class="sec" id="beams">
+<h2>Gaussian beams and étendue</h2>
+<p class="lead">Light leaving a single-mode guide is nearly a Gaussian beam: the smaller the spot, the faster it spreads.</p>
+
+<p>Outside the guide nothing confines the light, and the beam spreads. The spot radius grows slowly at first, reaching $\sqrt{2}\,w_0$ at one Rayleigh range, and far beyond that it grows in proportion to distance, at the half-angle $\theta$. A smaller waist gives a shorter $z_R$ and a larger $\theta$.</p>
+
+<div class="eq" data-label="Gaussian beam: waist, Rayleigh range, divergence" data-src="Gaussian mode shape: Agrawal Eq. (2.2.38) · propagation: Saleh &amp; Teich, Fundamentals of Photonics, chapter on beam optics" data-cite="3,5">
+$$ E \propto e^{-r^2/w^2(z)}, \qquad w(z) = w_0\sqrt{1 + \left(\frac{z}{z_R}\right)^2}, \qquad z_R = \frac{\pi n w_0^2}{\lambda_0}, \qquad \theta = \frac{\lambda_0}{\pi n w_0}, \qquad \mathrm{MFD} = 2w_0 $$
+<div class="where">$r$ distance from the axis · $w$ spot radius ($1/e^2$ intensity), $w_0$ at the waist · $z_R$ Rayleigh range · $\theta$ far-field half-angle · MFD mode-field diameter</div>
+</div>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 256" role="img" aria-label="A Gaussian beam leaving a single-mode fibre: narrow waist at the fibre end, nearly parallel for one Rayleigh range, then spreading as a cone of half-angle theta.">
+  <rect class="m-glass" x="30" y="86" width="180" height="108"/>
+  <rect class="dim" x="30" y="127" width="180" height="26"/>
+  <text x="34" y="74" class="s">single-mode fibre</text>
+  <text x="34" y="214" class="s">core ≈ 8 µm, MFD ≈ 9.2 µm at 1310 nm</text>
+  <line class="dim dash" x1="210" y1="140" x2="700" y2="140"/>
+  <line class="dim dash" x1="210" y1="140" x2="690" y2="64.2"/>
+  <line class="dim dash" x1="210" y1="140" x2="690" y2="215.8"/>
+  <polyline class="opt thick" points="210,125 220,124.9 230,124.7 240,124.3 250,123.7 260,123 270,122.3 280,121.4 290,120.4 300,119.3 310,118.2 320,117.1 330,115.8 340,114.6 350,113.3 360,112 370,110.6 380,109.3 390,107.9 400,106.5 410,105 420,103.6 430,102.2 440,100.7 450,99.2 460,97.8 470,96.3 480,94.8 490,93.3 500,91.8 510,90.3 520,88.8 530,87.3 540,85.8 550,84.3 560,82.7 570,81.2 580,79.7 590,78.2 600,76.6 610,75.1 620,73.5 630,72 640,70.5 650,68.9 660,67.4 670,65.8 680,64.3 690,62.7"/>
+  <polyline class="opt thick" points="210,155 220,155.1 230,155.3 240,155.7 250,156.3 260,157 270,157.7 280,158.6 290,159.6 300,160.7 310,161.8 320,162.9 330,164.2 340,165.4 350,166.7 360,168 370,169.4 380,170.7 390,172.1 400,173.5 410,175 420,176.4 430,177.8 440,179.3 450,180.8 460,182.2 470,183.7 480,185.2 490,186.7 500,188.2 510,189.7 520,191.2 530,192.7 540,194.2 550,195.7 560,197.3 570,198.8 580,200.3 590,201.8 600,203.4 610,204.9 620,206.5 630,208 640,209.5 650,211.1 660,212.6 670,214.2 680,215.7 690,217.3"/>
+  <line class="mute" x1="218" y1="125" x2="218" y2="155" marker-start="url(#arr-mute)" marker-end="url(#arr-mute)"/>
+  <text x="226" y="112" class="s">2w₀ = MFD</text>
+  <line class="dim" x1="305" y1="117" x2="305" y2="163"/>
+  <text x="312" y="186" class="s">z = z<tspan dy="4" font-size="10">R</tspan><tspan dy="-4">: w = √2·w₀</tspan></text>
+  <text x="560" y="52" class="s">θ = λ₀/(π n w₀)</text>
+  <path class="dim" d="M360 140 A150 150 0 0 0 358.2 116.6"/>
+  <text x="368" y="134" class="s">θ</text>
+  <text x="236" y="244" class="s">near field: almost parallel</text>
+  <text x="470" y="244" class="s">far field: a cone of half-angle θ</text>
+</svg>
+<div class="key-row"><span><i class="sw m-glass"></i>glass fibre (cladding not to scale)</span><span><i class="sw c-opt"></i>beam edge, 1/e² intensity</span><span><i class="sw line" style="border-top:2px dashed var(--ink-3)"></i>axis and far-field cone</span></div>
+<figcaption><b>Drawn:</b> a Gaussian beam leaving a single-mode fibre, seen from the side: the waist $2w_0$ = MFD at the fibre end, the width $\sqrt{2}w_0$ at $z = z_R$, and the far-field cone of half-angle $\theta$. A small spot needs a large angle: a 3 µm spot diverges three times faster than a fibre mode (<a data-ch-link="B5"></a>).</figcaption>
+</figure>
+
+<p>Étendue extends this trade between spot size and angle to any source: area times solid angle, which passive optics conserves. For a Gaussian beam it is about $\lambda_0^2$, the étendue of one mode. A source with a larger étendue can put at most the fraction $\lambda_0^2/G_{\mathrm{source}}$ into a single-mode guide.</p>
+
+<div class="eq" data-label="Étendue and the single-mode limit" data-src="Derived: G = AΩ is conserved by passive optics (as in C6); for a Gaussian beam πw₀² · πθ² = λ₀² (card above, n = 1)">
+$$ G = A\,\Omega \approx \pi A\,\mathrm{NA}^2, \qquad G_{\mathrm{single\ mode}} \approx \lambda_0^2, \qquad \eta_{\max} \approx \frac{\lambda_0^2}{G_{\mathrm{source}}} $$
+<div class="where">$G$ étendue · $A$ area · $\Omega$ solid angle · NA numerical aperture · $\eta_{\max}$ best coupling of an incoherent source into one mode</div>
+</div>
+
+<div class="ex" data-title="Fibre mode, chip spot and an LED">
+<p>Fibre at 1310 nm, $w_0 = 4.6\um$, in air, from (A1.19): $\theta = \lambda_0/(\pi n w_0) = 1.31/(\pi \times 4.6) = 0.0906\un{rad} = 5.2°$, $z_R = \pi n w_0^2/\lambda_0 = \pi \times 4.6^2/1.31 = 51\um$. A 3 µm spot ($w_0 = 1.5\um$): $\theta = 1.31/(\pi \times 1.5) = 0.278\un{rad} = 15.9°$, $z_R = \pi \times 1.5^2/1.31 = 5.4\um$. A 50 µm light-emitting diode (LED), Lambertian ($\Omega_{\mathrm{eff}} = \pi$), with (A1.20):</p>
+$$ G = A\,\Omega = \pi \times \pi (25\um)^2 = 6.2\e{3}\un{\mu m^2\,sr}, \qquad \eta_{\max} \approx \frac{\lambda_0^2}{G_{\mathrm{source}}} = \frac{1.31^2}{6.2\e{3}} = 2.8\e{-4} = -35.6\un{dB} $$
+<p>No lens beats this: the LED fills thousands of modes (<a data-ch-link="C6"></a>).</p>
+</div>
+
+
+<div class="industry" data-title="reflections are a line in the standard">
+<p><span class="co">IEEE 802.3</span><span class="co">II-VI (Finisar)</span> IEEE 802.3bs budgets reflections for 400GBASE-DR4: the II-VI FTCD4525E2PxM data sheet (2022) quotes 21.4 dB optical return loss tolerance and transmitter and receiver reflectance ≤ −26 dB each (not re-read in the standard).</p>
+<p><b>The challenge:</b> bare glass–air reflects −14.7 dB, so connectors are physical-contact or angle-polished, facets coated or angled; residual reflections still cause MPI and disturb the laser (<a data-ch-link="C3"></a>). <span class="asof">data sheet 2022</span></p>
+</div>
+<div class="industry" data-title="index contrast is a platform choice">
+<p><span class="co">LIGENTEC</span><span class="co">X-FAB</span><span class="co">HyperLight</span><span class="co">UMC</span> LIGENTEC: silicon nitride (n ≈ 2.0); with X-FAB, silicon-on-insulator (SOI) plus thin-film lithium niobate (TFLN) scaling on 200 mm wafers (announced January 2026). HyperLight: TFLN (n ≈ 2.2) circuits; announced 145 GHz reference modulators for 448 Gb/s-per-lane work and a volume-foundry partnership with UMC and Wavetek (March 2026).</p>
+<p><b>The shared challenge:</b> low contrast gives low scattering loss but large bends; high contrast (silicon), compact circuits with nanometre-sensitive phase. Each platform now adds the other materials (<a data-ch-link="D7"></a>). <span class="asof">as of 2026</span></p>
+</div>
+</section>
+
+<section class="sec check" id="check">
+<h2>Check yourself</h2>
+<details><summary>Light inside a fibre end ($n = 1.45$) meets air. Above what angle is nothing transmitted, and at what angle is TM light not reflected at all?</summary><p>Critical angle, $\theta_c = \arcsin(n_2/n_1)$ (A1.6): $\arcsin(1/1.45) = 43.6°$. Brewster angle, $\theta_B = \arctan(n_2/n_1)$ (A1.11): $\arctan(1/1.45) = 34.6°$. Between them both polarisations partly reflect; the demo above starts at this interface.</p></details>
+<details><summary>A Mach–Zehnder has 1 dB more loss in one arm. What is its best extinction ratio? What imbalance allows 30 dB?</summary><p>Extinction ratio, $\mathrm{ER} = \big((1 + \sqrt{\rho})/(1 - \sqrt{\rho})\big)^{2}$ (A1.13), with $\sqrt\rho = \sqrt{10^{-0.1}} = 0.89125$: $\mathrm{ER} = (1.89125/0.10875)^2 = 17.39^2 = 302 = 24.8\un{dB}$. For 30 dB: $(1+\sqrt\rho)/(1-\sqrt\rho) = \sqrt{1000} = 31.6$, $\sqrt\rho = 0.939$, $\rho = 0.881$: at most $-10\log_{10}\rho = 0.55\un{dB}$.</p></details>
+<details><summary>A cleaved silicon facet faces a fibre across air. How much is reflected, and how much throughput is lost?</summary><p>Reflectance, $R = \big((n_1 - n_2)/(n_1 + n_2)\big)^{2}$ (A1.9): $R = (2.473/4.473)^2 = 30.6\,\%$ (return loss $\mathrm{RL} = -10\log_{10}R = 5.1\un{dB}$); $T = 1 - R = 69.4\,\%$, a $-10\log_{10}T = 1.58\un{dB}$ loss.</p></details>
+<details><summary>Why does 1 cm of silicon wire delay a pulse by 140 ps rather than the 116 ps that $n = 3.47$ suggests?</summary><p>Pulses travel at $v_g = c/\ng$ (A1.4): bulk silicon has $\ng = 3.60$, and confinement raises a wire's $\ng$ to ≈ 4.2: delay $\tau = \ng L/c = 4.2 \times 0.01/3\e{8} = 140\un{ps}$.</p></details>
+<details><summary>A distributed-feedback (DFB) laser has a 10 MHz linewidth; two connectors 3 m apart each reflect −26 dB. Do the reflections interfere?</summary><p>Coherence length, $L_c = c/(\pi\,\ng\,\Delta\nu)$ (A1.14): $L_c = 3\e{8}/(\pi \times 1.468 \times 10^{7}) = 6.5\un{m}$. The doubly reflected copy travels the 3 m gap there and back, $\Delta L = 2 \times 3\un{m} = 6\un{m}$ further, which cuts the visibility by $e^{-|\tau|/\tau_c} = e^{-\Delta L/L_c}$ (A1.14) to $e^{-6/6.5} = 0.40$. The full-coherence ripple is $\pm 2\sqrt{\rho}$ (A1.12) with $\rho = R_1R_2 = -52\un{dB}$, $\pm 0.50\,\%$; times 0.40: still a $\pm 0.2\,\%$ ripple.</p></details>
+<details><summary>Why can a silicon-nitride slab be more than twice as thick as a silicon one and still be single-mode, and what does that buy?</summary><p>Single-mode limit, $d_{\max} = \lambda_0/(2\sqrt{n_1^2 - n_2^2})$ (A1.18), at 1550 nm: Si, $1.55\um/(2\sqrt{3.473^2 - 1.444^2}) = 245\un{nm}$; Si₃N₄, $1.55\um/(2\sqrt{1.996^2 - 1.444^2}) = 562\un{nm}$. Lower contrast: weaker sidewall scattering, larger bends.</p></details>
+</section>
+
+<section class="sec sources" id="sources">
+<h2>Sources</h2>
+<ol class="srclist"><li id="src-1"><a data-book="chrostowski">Chrostowski &amp; Hochberg, <i>Silicon Photonics Design</i> (2015)</a>: §3.1, Eqs. (3.1)–(3.5), (3.9b); Fig. 7.6 (Ge). Checked against the book.</li><li id="src-2"><a data-book="coldren">Coldren, Corzine &amp; Mašanović, <i>Diode Lasers and Photonic Integrated Circuits</i>, 2nd ed. (2012)</a>: Table 1.1; §7.2–7.3, Eqs. (7.4)–(7.7), (7.11)–(7.14), (7.17), (7.21)–(7.22); §5.5.6, Eqs. (5.153), (5.158). Checked against the book.</li><li id="src-3"><a data-book="agrawal">Agrawal, <i>Fiber-Optic Communication Systems</i>, 5th ed. (2021)</a>: Eqs. (2.1.1)–(2.1.3), (2.2.9), (2.2.38); §5.4.1. Checked against the book.</li><li id="src-4"><a data-book="pozar">Pozar, <i>Microwave Engineering</i>, 4th ed.</a>: Eqs. (1.38), (1.46)–(1.48), (1.136)–(1.138), (1.143). Checked against the book.</li><li id="src-5">Saleh &amp; Teich, <i>Fundamentals of Photonics</i>: interference, Gaussian beams; chapter level, not in the library.</li><li id="src-6">Malitson, <i>JOSA</i> 55, 1205 (1965) · Luke et al., <i>Opt. Lett.</i> 40, 4823 (2015) · Zelmon, Small &amp; Jundt, <i>JOSA B</i> 14, 3319 (1997) · Nunley et al., <i>J. Vac. Sci. Technol. B</i> 34, 061205 (2016). Read via refractiveindex.info (2026); table values computed.</li><li id="src-7">II-VI (Finisar), FTCD4525E2PxM 400GBASE-DR4 OSFP product specification, Rev B1 (2022).</li><li id="src-8">LIGENTEC and HyperLight web sites and press releases, read November 2026.</li></ol>
+</section>
+
+</main>
+</body>
+</html>

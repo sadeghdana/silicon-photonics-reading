@@ -1,0 +1,923 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L1 · Pluggable → LPO → NPO → CPO</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/chapters.js"></script>
+<script src="../assets/plot.js"></script>
+<script src="../assets/course.js"></script>
+</head>
+<body data-chapter="L1">
+<main>
+
+<div class="bg">
+  <dl>
+    <dt>Loss at Nyquist</dt><dd>Copper loss at $f_N$ = half the baud rate; OIF (Optical Internetworking Forum) reach classes XSR, VSR, MR, LR (extra-short, very-short, medium, long). <a data-ch-link="I1"></a></dd>
+    <dt>Retimer / DSP</dt><dd>Digital signal processor: equalises, recovers the clock, re-sends clean symbols; ends one channel, starts another. The SerDes (serialiser/deserialiser) on the switch ASIC (application-specific IC) drives it. <a data-ch-link="I2"></a></dd>
+    <dt>Energy per bit</dt><dd>$E_{\mathrm{bit}} = P/R$ (F1.11), power over bit rate, so 1 pJ/bit = 1 mW per Gb/s = 1 W per Tb/s. Example, an 800G module at 16 W: $E_{\mathrm{bit}} = P/R = 16\un{W}/800\un{Gb/s} = 20\un{pJ/bit}$. <a data-ch-link="F1" data-hash="#energy"></a></dd>
+    <dt>Optical engine</dt><dd>Photonic chip (PIC) plus driver / transimpedance-amplifier (TIA) chip (EIC) as one part. <a data-ch-link="K4"></a></dd>
+    <dt>KP4 FEC limit</dt><dd>Forward error correction: raw bit-error ratio (BER) up to $2.4\e{-4}$ is corrected. <a data-ch-link="I4"></a></dd>
+  </dl>
+</div>
+
+<div class="bigpic">
+<figure class="fig" style="border:0;padding:0;margin:0">
+<svg class="sch" viewBox="0 0 720 604" role="img" aria-label="The architecture ladder in six side views. In each row the switch chip sits at the left on the system board and the front panel is at the right. Row 1, retimed pluggable: a long board trace to a module with a DSP at the front panel. Row 2, linear pluggable: the same module without the DSP. Row 3, on-board optics: the module sits mid-board and fibre runs to the panel. Row 4, near-packaged optics: a socketed engine beside the package. Row 5, co-packaged optics: the engine on the package substrate, with an external laser at the panel. Row 6, in-package optical I/O: an optical chiplet next to the die.">
+  <text x="10" y="18" class="t">Rung</text>
+  <text x="166" y="18" class="s m">side view · switch chip at left · front panel at right</text>
+  <text x="572" y="18" class="t">Copper · power</text>
+  <!-- row separators -->
+  <line class="dim" x1="6" y1="28" x2="714" y2="28"/><line class="dim" x1="6" y1="124" x2="714" y2="124"/><line class="dim" x1="6" y1="220" x2="714" y2="220"/><line class="dim" x1="6" y1="316" x2="714" y2="316"/><line class="dim" x1="6" y1="412" x2="714" y2="412"/><line class="dim" x1="6" y1="508" x2="714" y2="508"/>
+
+  <!-- ===== ROW 1 retimed pluggable (y0 = 34) ===== -->
+  <text x="10" y="56" class="t">Retimed pluggable</text>
+  <text x="10" y="74" class="s">DSP inside the module</text>
+  <text x="10" y="89" class="s">hot-swap at the panel</text>
+  <rect class="m-org" x="160" y="96" width="338" height="8"/>
+  <rect class="m-org" x="176" y="80" width="88" height="10"/>
+  <rect class="m-si" x="196" y="64" width="48" height="16"/><text x="220" y="76" class="mid s">ASIC</text>
+  <circle class="m-solder" cx="186" cy="93" r="3"/><circle class="m-solder" cx="206" cy="93" r="3"/><circle class="m-solder" cx="226" cy="93" r="3"/><circle class="m-solder" cx="246" cy="93" r="3"/>
+  <path class="elec thick" d="M236 100 H437 V92"/>
+  <rect class="m-metal" x="432" y="88" width="12" height="4"/>
+  <rect class="box" x="430" y="66" width="100" height="22" rx="3"/>
+  <rect class="box-ctrl" x="437" y="70" width="30" height="14" rx="2"/><text x="452" y="81" class="mid s ctrl">DSP</text>
+  <rect class="box-opt" x="472" y="70" width="24" height="14" rx="2"/><text x="484" y="81" class="mid s opt">E/O</text>
+  <line class="thick" x1="510" y1="40" x2="510" y2="116"/>
+  <line class="opt thick" x1="530" y1="77" x2="556" y2="77" marker-end="url(#arr-opt)"/>
+  <text x="330" y="118" class="mid s elec">≈ 200 mm of board trace + connector</text>
+  <text x="572" y="56" class="s elec">≈ 22 dB at 200G/lane</text>
+  <text x="572" y="74" class="s">14–16 W per 800G</text>
+  <text x="572" y="90" class="s">&gt; 30 W per 1.6T (early)</text>
+
+  <!-- ===== ROW 2 linear pluggable (y0 = 130) ===== -->
+  <text x="10" y="152" class="t">Linear pluggable</text>
+  <text x="10" y="170" class="s">LPO: no DSP</text>
+  <text x="10" y="185" class="s">LRO: DSP on transmit only</text>
+  <rect class="m-org" x="160" y="192" width="338" height="8"/>
+  <rect class="m-org" x="176" y="176" width="88" height="10"/>
+  <rect class="m-si" x="196" y="160" width="48" height="16"/><text x="220" y="172" class="mid s">ASIC</text>
+  <circle class="m-solder" cx="186" cy="189" r="3"/><circle class="m-solder" cx="206" cy="189" r="3"/><circle class="m-solder" cx="226" cy="189" r="3"/><circle class="m-solder" cx="246" cy="189" r="3"/>
+  <path class="elec thick" d="M236 196 H437 V188"/>
+  <rect class="m-metal" x="432" y="184" width="12" height="4"/>
+  <rect class="box" x="430" y="162" width="100" height="22" rx="3"/>
+  <rect class="box-elec" x="435" y="166" width="38" height="14" rx="2"/><text x="454" y="177" class="mid s elec">linear</text>
+  <rect class="box-opt" x="477" y="166" width="24" height="14" rx="2"/><text x="489" y="177" class="mid s opt">E/O</text>
+  <line class="thick" x1="510" y1="136" x2="510" y2="212"/>
+  <line class="opt thick" x1="530" y1="173" x2="556" y2="173" marker-end="url(#arr-opt)"/>
+  <text x="330" y="214" class="mid s ctrl">same copper; the host SerDes now equalises the whole link</text>
+  <text x="572" y="152" class="s elec">same copper loss</text>
+  <text x="572" y="170" class="s">≈ 8.5 W per 800G</text>
+  <text x="572" y="186" class="s">host owns the link</text>
+
+  <!-- ===== ROW 3 on-board optics (y0 = 226) ===== -->
+  <text x="10" y="248" class="t">On-board optics</text>
+  <text x="10" y="266" class="s">module mid-board,</text>
+  <text x="10" y="281" class="s">fibre runs to the panel</text>
+  <rect class="m-org" x="160" y="288" width="338" height="8"/>
+  <rect class="m-org" x="176" y="272" width="88" height="10"/>
+  <rect class="m-si" x="196" y="256" width="48" height="16"/><text x="220" y="268" class="mid s">ASIC</text>
+  <circle class="m-solder" cx="186" cy="285" r="3"/><circle class="m-solder" cx="206" cy="285" r="3"/><circle class="m-solder" cx="226" cy="285" r="3"/><circle class="m-solder" cx="246" cy="285" r="3"/>
+  <path class="elec thick" d="M236 292 H352"/>
+  <rect class="m-metal" x="350" y="284" width="20" height="4"/>
+  <rect class="box" x="344" y="262" width="62" height="22" rx="3"/>
+  <rect class="box-ctrl" x="348" y="266" width="26" height="14" rx="2"/><text x="361" y="277" class="mid s ctrl">DSP</text>
+  <rect class="box-opt" x="378" y="266" width="24" height="14" rx="2"/><text x="390" y="277" class="mid s opt">E/O</text>
+  <path class="opt thick" d="M406 273 H500"/>
+  <rect class="m-metal" x="502" y="266" width="16" height="14"/>
+  <line class="thick" x1="510" y1="232" x2="510" y2="264"/><line class="thick" x1="510" y1="282" x2="510" y2="308"/>
+  <line class="opt thick" x1="518" y1="273" x2="556" y2="273" marker-end="url(#arr-opt)"/>
+  <text x="330" y="310" class="mid s elec">shorter board trace; fibre inside the box</text>
+  <text x="572" y="248" class="s elec">shorter board trace</text>
+  <text x="572" y="266" class="s">module not at the panel</text>
+  <text x="572" y="282" class="s">so not hot-swappable</text>
+
+  <!-- ===== ROW 4 near-packaged (y0 = 322) ===== -->
+  <text x="10" y="344" class="t">Near-packaged</text>
+  <text x="10" y="362" class="s">NPO: socketed engine</text>
+  <text x="10" y="377" class="s">beside the ASIC package</text>
+  <rect class="m-org" x="160" y="384" width="338" height="8"/>
+  <rect class="m-org" x="170" y="376" width="200" height="8"/>
+  <rect class="m-metal" x="178" y="372" width="84" height="4"/>
+  <rect class="m-org" x="176" y="362" width="88" height="10"/>
+  <rect class="m-si" x="196" y="346" width="48" height="16"/><text x="220" y="358" class="mid s">ASIC</text>
+  <rect class="m-metal" x="300" y="372" width="48" height="4"/>
+  <rect class="m-si" x="302" y="356" width="44" height="16"/><text x="324" y="368" class="mid s">OE</text>
+  <path class="elec thick" d="M244 380 H310"/>
+  <path class="opt thick" d="M346 364 H500"/>
+  <rect class="m-metal" x="502" y="357" width="16" height="14"/>
+  <line class="thick" x1="510" y1="328" x2="510" y2="355"/><line class="thick" x1="510" y1="373" x2="510" y2="404"/>
+  <line class="opt thick" x1="518" y1="364" x2="556" y2="364" marker-end="url(#arr-opt)"/>
+  <text x="330" y="406" class="mid s elec">tens of mm of common substrate, two sockets</text>
+  <text x="572" y="344" class="s elec">XSR+-class channel</text>
+  <text x="572" y="362" class="s">engine on a socket:</text>
+  <text x="572" y="378" class="s">replaceable by a technician</text>
+
+  <!-- ===== ROW 5 co-packaged (y0 = 418) ===== -->
+  <text x="10" y="440" class="t">Co-packaged</text>
+  <text x="10" y="458" class="s">CPO: engines on the</text>
+  <text x="10" y="473" class="s">ASIC package substrate</text>
+  <rect class="m-org" x="160" y="480" width="338" height="8"/>
+  <rect class="m-org" x="176" y="464" width="150" height="10"/>
+  <rect class="m-si" x="196" y="448" width="48" height="16"/><text x="220" y="460" class="mid s">ASIC</text>
+  <rect class="m-si" x="276" y="452" width="40" height="12"/><text x="296" y="462" class="mid s">OE</text>
+  <circle class="m-solder" cx="186" cy="477" r="3"/><circle class="m-solder" cx="216" cy="477" r="3"/><circle class="m-solder" cx="246" cy="477" r="3"/><circle class="m-solder" cx="276" cy="477" r="3"/><circle class="m-solder" cx="306" cy="477" r="3"/>
+  <path class="elec thick" d="M240 469 H282"/>
+  <path class="opt thick" d="M316 459 H500"/>
+  <rect class="m-metal" x="502" y="452" width="16" height="14"/>
+  <rect class="box-opt" x="486" y="426" width="48" height="16" rx="2"/><text x="510" y="438" class="mid s opt">ELS</text>
+  <path class="opt dash" d="M486 434 H296 V450" marker-end="url(#arr-opt)"/>
+  <line class="thick" x1="510" y1="442" x2="510" y2="450"/><line class="thick" x1="510" y1="468" x2="510" y2="500"/>
+  <line class="opt thick" x1="518" y1="459" x2="556" y2="459" marker-end="url(#arr-opt)"/>
+  <text x="330" y="502" class="mid s elec">mm to tens of mm of package trace · laser at the panel</text>
+  <text x="572" y="440" class="s elec">≈ 4 dB at 200G/lane</text>
+  <text x="572" y="458" class="s">3.5–6.4 W per 800G</text>
+  <text x="572" y="474" class="s">laser: hot-swap at panel</text>
+
+  <!-- ===== ROW 6 in-package optical I/O (y0 = 514) ===== -->
+  <text x="10" y="536" class="t">In-package I/O</text>
+  <text x="10" y="554" class="s">optical chiplet next to</text>
+  <text x="10" y="569" class="s">the die, wide and slow</text>
+  <rect class="m-org" x="160" y="576" width="338" height="8"/>
+  <rect class="m-org" x="176" y="560" width="120" height="10"/>
+  <rect class="m-si" x="196" y="544" width="48" height="16"/><text x="220" y="556" class="mid s">XPU</text>
+  <rect class="m-si" x="250" y="548" width="32" height="12"/>
+  <circle class="m-solder" cx="186" cy="573" r="3"/><circle class="m-solder" cx="216" cy="573" r="3"/><circle class="m-solder" cx="246" cy="573" r="3"/><circle class="m-solder" cx="276" cy="573" r="3"/>
+  <path class="elec thick" d="M240 565 H258"/>
+  <path class="opt thick" d="M282 554 H500"/>
+  <rect class="m-metal" x="502" y="547" width="16" height="14"/>
+  <rect class="box-opt" x="486" y="522" width="48" height="16" rx="2"/><text x="510" y="534" class="mid s opt">ELS</text>
+  <path class="opt dash" d="M486 530 H266 V546" marker-end="url(#arr-opt)"/>
+  <line class="thick" x1="510" y1="538" x2="510" y2="545"/><line class="thick" x1="510" y1="563" x2="510" y2="596"/>
+  <line class="opt thick" x1="518" y1="554" x2="556" y2="554" marker-end="url(#arr-opt)"/>
+  <text x="330" y="598" class="mid s elec">a few mm, die to chiplet</text>
+  <text x="572" y="536" class="s elec">bump to bump, mm</text>
+  <text x="572" y="554" class="s">≈ 5 pJ/bit (Intel OCI)</text>
+  <text x="572" y="570" class="s">= 4 W per 800 Gb/s</text>
+</svg>
+<div class="key-row"><span><i class="sw m-si"></i>silicon die / optical engine (OE)</span><span><i class="sw m-org"></i>package substrate / board</span><span><i class="sw m-solder"></i>solder ball</span><span><i class="sw m-metal"></i>connector / socket</span><span><i class="sw c-elec"></i>high-speed copper</span><span><i class="sw c-opt"></i>fibre / laser light</span><span><i class="sw" style="background:color-mix(in srgb, var(--c-ctrl) 12%, var(--surface));border-color:var(--c-ctrl)"></i>DSP (retimer), equalisation</span></div>
+<figcaption><b>Drawn:</b> six rungs stacked top to bottom (retimed pluggable, linear pluggable, on-board optics, NPO, CPO, in-package I/O), each a side view with the switch chip at left and the front panel at right; colours follow the key, and the right column gives each rung's copper loss and power. The ladder (not to scale): each rung moves the optics toward the switch chip and shortens the copper. LPO linear pluggable optics · LRO linear receive optics · NPO / CPO near- / co-packaged optics · ELS external laser source · XPU any processor or accelerator chip · OE optical engine. Right column: NVIDIA 2025 (dB), IEEE EPS 2025 (1.6T), Broadcom 2023–25 (800G), vendor maximum (linear), Intel 2024 (OCI, optical compute interconnect).</figcaption>
+</figure>
+<ul class="take">
+  <li><b>Copper sets the ladder</b>At 200 Gb/s per lane: ≈ 22 dB to the front panel, ≈ 4 dB on the package. The DSP pays for those dB.</li>
+  <li><b>Each rung moves the demarcation</b>Without the retimer the host inherits copper, driver, optics and TIA as one channel.</li>
+  <li><b>Serviceability is the price</b>Pluggables fail more but swap in seconds; a failed co-packaged engine takes the switch with it. So the laser moves to the panel.</li>
+</ul>
+</div>
+
+<section class="sec" id="electrical">
+<h2>The electrical problem</h2>
+<p class="lead">The SerDes must close the copper between its bumps and the optics. Double the lane rate and $f_N$ doubles; the loss per millimetre rises with it ($\sqrt f$ conductor, $f$ dielectric).</p>
+
+<p>The path from the SerDes bumps to the optics is a cascade of segments: package, board, connectors and the trace inside the module. Losses in dB add, so the total at Nyquist is the loss per length times the length of each trace, plus a fixed amount for each connector.</p>
+
+<div class="eq key" data-label="Loss of the electrical path at Nyquist" data-src="Sum of cascaded insertion losses (definition) · f_N from chapter I1">
+$$ \mathrm{IL}(f_N) = \underbrace{\alpha_{\mathrm{pkg}}\,\ell_{\mathrm{pkg}}}_{\text{package}} + \underbrace{\alpha_{\mathrm{pcb}}\,\ell_{\mathrm{pcb}}}_{\text{board}} + \sum \mathrm{IL}_{\mathrm{conn}} + \underbrace{\alpha_{\mathrm{mod}}\,\ell_{\mathrm{mod}}}_{\text{module}}, \qquad f_N = \frac{f_{\mathrm{baud}}}{2} $$
+<div class="where">$\mathrm{IL}$ insertion loss (dB) · $\alpha$ loss per length at $f_N$ · $\ell$ segment length · $\mathrm{IL}_{\mathrm{conn}}$ connector or socket · 200G PAM4: $f_{\mathrm{baud}} = 106.25\un{GBd}$, $f_N = 53.125\un{GHz}$</div>
+</div>
+
+<p>The loss per length $\alpha$ of a trace has two parts, which add. Conductor loss grows as $\sqrt f$ and falls as the trace is made wider: the current flows in a skin depth $\delta \propto 1/\sqrt f$ at the copper surface, so the resistance per length goes as $1/(w\,\delta)$ <a class="cite" href="#src-1">[1]</a>. Dielectric loss grows as $f$ and depends only on the laminate.</p>
+
+<div class="eq" data-label="Conductor loss (stripline)" data-src="Bogatin, Signal and Power Integrity — Simplified, 3rd ed., Eqs. (9-63), (9-64); with copper roughness ≈ √f / w (Appendix D, answer 9.19)" data-cite="1">
+$$ \begin{aligned} \alpha_{\mathrm{cond}} &= 4.34\,\frac{R_L}{Z_0}, \qquad R_L \approx \frac{8.14}{w}\sqrt{f}\ \ \Omega/\text{inch} \\ &= \underbrace{4.34 \times 8.14}_{\approx\,35}\;\frac{\sqrt{f}}{w\,Z_0} \;\xrightarrow{\text{rough Cu, } 50\,\Omega}\; \frac{\sqrt f}{w} \quad \mathrm{dB/inch} \end{aligned} $$
+<div class="where">$R_L$ resistance per inch of the stripline in the skin-effect regime (1-oz copper, current on both faces of the trace) · 4.34: converts $R_L/Z_0$ to dB · $w$ trace width in mil · $Z_0$ line impedance in Ω · $f$ in GHz</div>
+</div>
+<div class="eq" data-label="Dielectric loss" data-src="Bogatin, 3rd ed., Eqs. (9-68), (9-69)" data-cite="1">
+$$ \begin{aligned} \alpha_{\mathrm{diel}} &= \frac{4.34}{c}\,\omega\,\tan\delta\,\sqrt{\varepsilon_r} = \underbrace{\frac{4.34 \times 2\pi \times 1\un{GHz}}{11.8\un{in/ns}}}_{2.3\ \mathrm{dB/inch}}\;\frac{f}{1\un{GHz}}\,\tan\delta\,\sqrt{\varepsilon_r} \\ &= 2.3\,f\,\tan\delta\,\sqrt{\varepsilon_r} \quad \mathrm{dB/inch} \end{aligned} $$
+<div class="where">$\omega = 2\pi f$ · $c = 11.8$ in/ns speed of light · reference frequency 1 GHz, so in the last form $f$ is in GHz · $\tan\delta = D_f$ dissipation factor · $\varepsilon_r = D_k$ · geometry-independent: only the laminate lowers it</div>
+</div>
+
+<p>Because the dielectric term is proportional to $f$, it doubles when the lane rate doubles, while the conductor term rises only by $\sqrt 2$. The table evaluates the dielectric loss of three laminates at the Nyquist frequencies of 100G and 200G lanes; the dissipation factor $D_f$ makes the difference between them.</p>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Laminate (Bogatin Fig. 9-10 <a class="cite" href="#src-1">[1]</a>, Q 9.31)</th><th class="num">$D_k$</th><th class="num">$D_f$</th><th class="num">Dielectric loss at 26.6 GHz</th><th class="num">at 53.1 GHz</th></tr></thead>
+<tbody>
+<tr><td>FR-4</td><td class="num">4.0</td><td class="num">0.02</td><td class="num">2.44 dB/in</td><td class="num">4.89 dB/in</td></tr>
+<tr><td>Megtron 6</td><td class="num">3.6</td><td class="num">0.004</td><td class="num">0.46 dB/in</td><td class="num">0.93 dB/in</td></tr>
+<tr><td>Ultra-low-loss (Rogers RF35 values)</td><td class="num">3.5</td><td class="num">0.0018</td><td class="num">0.21 dB/in</td><td class="num">0.41 dB/in</td></tr>
+</tbody></table></div>
+
+<div class="ex" data-title="200 mm of host board at 100G and at 200G per lane">
+<p>Megtron 6 ($D_k = \varepsilon_r = 3.6$, $D_f = \tan\delta = 0.004$), $w = 6$ mil, 200 mm = 7.87 in (OIF chip-to-module host length). 100G PAM4 (4-level pulse-amplitude modulation), $f_N = 26.56\un{GHz}$; 200G, $f_N = 53.13\un{GHz}$. Loss per inch, conductor (L1.2) plus dielectric (L1.3), then the board term of (L1.1):</p>
+$$ \alpha = \alpha_{\mathrm{cond}} + \alpha_{\mathrm{diel}} = 4.34\,\frac{R_L}{Z_0} + \frac{4.34}{c}\,\omega\,\tan\delta\,\sqrt{\varepsilon_r} \;\;\text{(L1.2), (L1.3)}, \qquad \mathrm{IL} = \alpha_{\mathrm{pcb}}\,\ell_{\mathrm{pcb}} \;\;\text{(L1.1)} $$
+<p>With the two cards' shortcuts ($f$ in GHz, $w$ in mil, dB/inch): $4.34\,R_L/Z_0 \approx \sqrt f/w$ for rough copper at 50 Ω, and $4.34 \times 2\pi \times 1\un{GHz}/(11.8\un{in/ns}) = 2.3\un{dB/inch}$:</p>
+$$ \begin{aligned} \alpha &= \frac{\sqrt f}{w} + 2.3\,f\,\tan\delta\,\sqrt{\varepsilon_r} \\ \text{100G: } \alpha &= \frac{\sqrt{26.56}}{6} + 2.3 \times 26.56 \times 0.004 \times \sqrt{3.6} = 0.86 + 0.46 = 1.32\un{dB/in} \\ \mathrm{IL} &= 1.32 \times 7.87 = 10.4\un{dB} \\ \text{200G: } \alpha &= \frac{\sqrt{53.13}}{6} + 2.3 \times 53.13 \times 0.004 \times \sqrt{3.6} = 1.21 + 0.93 = 2.14\un{dB/in} \\ \mathrm{IL} &= 2.14 \times 7.87 = 16.9\un{dB} \end{aligned} $$
+<p>100G: near OIF's 11.9 dB host share of 16 dB. NVIDIA's 22 dB (pluggable) against 4 dB (co-packaged) is 18 dB, a factor $10^{\Delta\mathrm{IL}/10} = 10^{1.8} = 63$ in power.</p>
+</div>
+
+<p>The demo adds up the segments of the insertion-loss sum for each rung of the ladder. With the default settings the board trace is the largest part of the pluggable bar, and the co-packaged bar consists of package substrate only: 12 mm of it, well inside the ≈ 50 mm of substrate that OIF's XSR SerDes was written for.</p>
+
+<div class="demo" id="demo-loss"></div>
+<script>
+/* freeSpot(o, cands, taken): a text mark for plot o at the first candidate spot that stays inside the plot box and
+   that no curve, dot, level line, dimension arrow or earlier label (boxes in taken) crosses; if none is clear, the one with the fewest crossings.
+   A candidate is { at: [x, y] (data), dx, dy (px), anchor, text }; the result is a { text, at, anchor, bold } mark.
+   text may be an array of lines (15 px apart): the result then carries the other lines in .more (see putSpot). */
+function freeSpot(o, cands, taken) {
+  var W = o.w || 640, H = o.h || 340, l = o.ml || 64, t = o.mt || 12, pw = W - l - (o.mr || 18), ph = H - t - 46, X = o.x, Y = o.y;
+  function f(ax, v) { return ax.log ? Math.log10(v) : v; }
+  function sx(v) { return l + (f(X, v) - f(X, X.min)) / (f(X, X.max) - f(X, X.min)) * pw; }
+  function sy(v) { return t + ph - (f(Y, v) - f(Y, Y.min)) / (f(Y, Y.max) - f(Y, Y.min)) * ph; }
+  function ix(p) { var a = f(X, X.min) + (p - l) / pw * (f(X, X.max) - f(X, X.min)); return X.log ? Math.pow(10, a) : a; }
+  function iy(p) { var a = f(Y, Y.min) + (t + ph - p) / ph * (f(Y, Y.max) - f(Y, Y.min)); return Y.log ? Math.pow(10, a) : a; }
+  function hits(b) {
+    var n = b[0] >= l && b[2] <= l + pw && b[1] >= t && b[3] <= t + ph ? 0 : 100;
+    (taken || []).forEach(function (k) { if (b[0] < k[2] && k[0] < b[2] && b[1] < k[3] && k[1] < b[3]) n += 3; });
+    (o.marks || []).forEach(function (mk) {
+      if (mk.pt) { var x = sx(mk.pt[0]), y = sy(mk.pt[1]); if (x > b[0] - 5 && x < b[2] + 5 && y > b[1] - 5 && y < b[3] + 5) n += 2; }
+      if (mk.h != null) { var yh = sy(mk.h); if (yh > b[1] && yh < b[3]) n += 1; }
+      if (mk.v != null) { var xv = sx(mk.v); if (xv > b[0] && xv < b[2]) n += 1; }
+      if (mk.dim) { var yd = sy(mk.y), xa = Math.min(sx(mk.dim[0]), sx(mk.dim[1])), xb = Math.max(sx(mk.dim[0]), sx(mk.dim[1])); if (yd > b[1] - 3 && yd < b[3] + 3 && xb > b[0] && xa < b[2]) n += 1; }
+      if (mk.vdim) { var xd = sx(mk.x), ya = Math.min(sy(mk.vdim[0]), sy(mk.vdim[1])), yb = Math.max(sy(mk.vdim[0]), sy(mk.vdim[1])); if (xd > b[0] - 3 && xd < b[2] + 3 && yb > b[1] && ya < b[3]) n += 1; }
+    });
+    (o.series || []).forEach(function (s) {
+      for (var i = 1; i < s.pts.length; i++) {
+        var a = s.pts[i - 1], c = s.pts[i]; if (!a || !c) continue;
+        var p = [sx(a[0]), sy(a[1])], q = [sx(c[0]), sy(c[1])]; if (![p[0], p[1], q[0], q[1]].every(isFinite)) continue;
+        for (var k = 0; k <= 8; k++) { var x = p[0] + (q[0] - p[0]) * k / 8, y = p[1] + (q[1] - p[1]) * k / 8; if (x > b[0] && x < b[2] && y > b[1] && y < b[3]) { n += 1; return; } }
+      }
+    });
+    return n;
+  }
+  var best = null;
+  for (var i = 0; i < cands.length; i++) {
+    var c = cands[i], L = [].concat(c.text), x = sx(c.at[0]) + (c.dx || 0), y = sy(c.at[1]) + (c.dy || 0);
+    var w = Math.max.apply(null, L.map(function (s) { return 6.9 * String(s).replace(/[_^{}]/g, '').length; }));
+    var x0 = c.anchor === 'end' ? x - w : c.anchor === 'middle' ? x - w / 2 : x, b = [x0 - 2, y - 12, x0 + w + 2, y + 4 + 15 * (L.length - 1)], n = hits(b);
+    if (!best || n < best[2]) best = [{ text: L[0], at: [ix(x), iy(y)], anchor: c.anchor || 'start', bold: true,
+      more: L.slice(1).map(function (s, k) { return { text: s, at: [ix(x), iy(y + 15 * (k + 1))], anchor: c.anchor || 'start' }; }) }, b, n];
+    if (n === 0) break;
+  }
+  if (taken && best) taken.push(best[1]);
+  if (best) best[0].hits = best[2];   /* 0 when the spot is clear */
+  return best && best[0];
+}
+/* putSpot(o, mark, style): add a placed mark (and its further lines) to plot o, with the same colour and weight */
+function putSpot(o, m, color, bold) {
+  [m].concat(m.more || []).forEach(function (k) { if (color != null) k.color = color; k.bold = bold !== false; o.marks.push(k); });
+}
+</script>
+<script>
+(function () {
+  var MAT = { fr4: [4.0, 0.02, 'FR-4'], m6: [3.6, 0.004, 'Megtron 6'], ull: [3.5, 0.0018, 'ultra-low-loss'] };
+  function aBoard(f, w, m) { return Math.sqrt(f) / w + 2.3 * f * m[1] * Math.sqrt(m[0]); }          /* dB/inch */
+  function aSub(f) { return (Math.sqrt(f) / 1 + 2.3 * f * 0.005 * Math.sqrt(3.3)) / 25.4; }         /* dB/mm, 1-mil lines */
+  Course.demo('#demo-loss', {
+    title: 'Copper loss at Nyquist, rung by rung',
+    controls: [
+      { key: 'rate', type: 'select', label: 'Lane rate', options: [['100', '100G PAM4 · 53.125 GBd'], ['200', '200G PAM4 · 106.25 GBd'], ['400', '400G PAM4 · 212.5 GBd (illustrative)']], value: '200' },
+      { key: 'mat', type: 'select', label: 'Board laminate', options: [['fr4', 'FR-4 (Df 0.02)'], ['m6', 'Megtron 6 (Df 0.004)'], ['ull', 'Ultra-low-loss (Df 0.0018)']], value: 'ull' },
+      { key: 'L', label: 'Host board trace, pluggable', min: 50, max: 300, step: 5, value: 200, unit: 'mm' },
+      { key: 'Lc', label: 'Package trace, co-packaged', min: 4, max: 60, step: 1, value: 12, unit: 'mm' },
+      { key: 'w', label: 'Board trace width', min: 4, max: 10, step: 0.5, value: 6, unit: 'mil' }
+    ],
+    render: function (v, ui) {
+      var f = { '100': 26.5625, '200': 53.125, '400': 106.25 }[v.rate], m = MAT[v.mat];
+      var ab = aBoard(f, v.w, m) / 25.4, as = aSub(f), conn = 1.0 * f / 26.5625, sock = 0.5 * f / 26.5625;
+      function grp(label, pkg, brd, cn, mod) {
+        var s = [], y = 0;
+        [[pkg, 7, 'package substrate'], [brd, 1, 'board trace'], [cn, 4, 'connectors / sockets'], [mod, 3, 'module / engine side']].forEach(function (q) { if (q[0] > 0) { s.push({ from: y, to: y + q[0], color: q[1], name: q[2] }); y += q[0]; } });
+        return { label: label + '\n' + y.toFixed(1) + ' dB', segs: s, tot: y };
+      }
+      var G = [
+        grp('Pluggable', 15 * as, v.L * ab, conn, 20 * ab),
+        grp('On-board', 15 * as, 100 * ab, conn, 10 * ab),
+        grp('Near-pkg.', 30 * as, 0, 2 * sock, 0),
+        grp('Co-pkg.', v.Lc * as, 0, 0, 0),
+        grp('In-pkg. I/O', 2 * as, 0, 0, 0)
+      ];
+      var top = Math.max.apply(null, G.map(function (g) { return g.tot; }));
+      var marks = v.rate === '100' ? [{ h: 16, label: 'VSR / C2M: 16 dB ball to ball' }, { h: 10, label: 'XSR: ≈ 10 dB' }]
+                : v.rate === '200' ? [{ h: 22, label: 'pluggable path, NVIDIA: ≈ 22 dB' }, { h: 4, label: 'CPO, NVIDIA: ≈ 4 dB' }] : [];
+      var d = G[0].tot - G[3].tot, ymax = Math.max(25, Math.ceil(top * 1.15 / 5) * 5);
+      var bb = ui.bars({ y: { label: 'Insertion loss at Nyquist f_N = ' + f.toFixed(2) + ' GHz (dB)', min: 0, max: ymax }, barWidth: 40, mb: 54, groups: G, marks: marks,
+        legend: [{ name: 'package substrate, ' + as.toFixed(2) + ' dB/mm', color: 7 }, { name: 'board trace, ' + (ab * 25.4).toFixed(2) + ' dB/inch', color: 1 }, { name: 'connectors / sockets', color: 4 }, { name: 'module side', color: 3 }] });
+      /* the difference between the pluggable and co-packaged paths: a vertical dimension above the co-packaged bar */
+      if (bb && bb.svg && d > 0.5) {
+        var S = Course.svg, band = (640 - 64 - 16) / 5, xp = 64 + band * 0.5 + 20, x = 64 + band * 3.5, ya = bb.sy(G[0].tot), yb = bb.sy(G[3].tot);
+        S('line', { class: 'mark-line', x1: xp + 4, x2: x + 8, y1: ya, y2: ya, 'stroke-dasharray': '2 3' }, bb.svg);
+        S('line', { x1: x, x2: x, y1: ya + 1, y2: yb - 1, stroke: 'var(--ink)', 'stroke-width': 1.4 }, bb.svg);
+        [[ya, 1], [yb, -1]].forEach(function (q) { S('path', { d: 'M' + x + ' ' + q[0] + ' l-4 ' + 7 * q[1] + ' h8 Z', fill: 'var(--ink)' }, bb.svg); });
+        /* label right of the arrow, near mid-height, clear of the dashed budget lines and their labels */
+        var y0 = (ya + yb) / 2 + 4, ym = y0;
+        for (var k = 0; k < 40; k++) {
+          var c = y0 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 6, clear = marks.every(function (mk) { var yl = bb.sy(mk.h); return c + 10 < yl - 17 || c - 22 > yl + 3; });
+          if (clear && c - 22 > 12) { ym = c; break; }
+        }
+        var t1 = S('text', { class: 'mark-text', x: x + 8, y: ym - 8, 'text-anchor': 'start' }, bb.svg); t1.textContent = 'difference ' + d.toFixed(1) + ' dB'; t1.style.fontWeight = 650;
+        var t2 = S('text', { class: 'mark-text', x: x + 8, y: ym + 7, 'text-anchor': 'start' }, bb.svg); t2.textContent = '= ×' + Math.pow(10, d / 10).toFixed(0) + ' in power'; t2.style.fontWeight = 650;
+      }
+      var lim = v.rate === '100' ? 16 + 15 * as : v.rate === '200' ? 22 : null;
+      if (lim == null) ui.badge('Budgets for 400G lanes are still being written', 'warn');
+      else ui.badge(G[0].tot > lim + 0.5 ? 'Pluggable path over budget' : 'Pluggable path within budget', G[0].tot > lim + 0.5 ? 'bad' : 'good');
+      ui.note('Board: Bogatin α = √f/w + 2.3·f·Df·√Dk dB/inch. <b>Assumed</b> (typical, not specified values): package lines 25 µm wide, Dk 3.3, Df 0.005; connector ≈ 1 dB and socket ≈ 0.5 dB at 26.6 GHz, scaled ∝ f; host package escape 15 mm; module 20 mm (OIF RTLR); on-board 100 + 10 mm; near-packaged 30 mm and two sockets; in-package 2 mm. No reflections, via stubs or crosstalk. Dashed lines: published budgets for the selected lane rate. The defaults land on NVIDIA\'s 22 dB versus 4 dB at 200G.');
+    }
+  });
+})();
+</script>
+
+</section>
+
+<section class="sec" id="ladder">
+<h2>The ladder, rung by rung</h2>
+<p class="lead">Each rung trades copper for integration. Down the table loss and power fall, and so do serviceability and supplier choice.</p>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Rung</th><th>Host-to-optics copper</th><th>DSP / retimer</th><th class="num">W per 800G</th><th>Field service</th></tr></thead>
+<tbody>
+<tr><td>Retimed pluggable</td><td>≈ 200 mm board + connector</td><td>module, both ways</td><td class="num">14–16</td><td>hot-swap</td></tr>
+<tr><td>LRO (RTLR)</td><td>same</td><td>transmit only</td><td class="num">between</td><td>hot-swap</td></tr>
+<tr><td>LPO</td><td>same</td><td>none</td><td class="num">≈ 8.5</td><td>hot-swap</td></tr>
+<tr><td>On-board optics</td><td>shorter board trace</td><td>module</td><td class="num">—</td><td>open the box</td></tr>
+<tr><td>NPO</td><td>tens of mm, sockets</td><td>either</td><td class="num">—</td><td>socketed engine</td></tr>
+<tr><td>CPO</td><td>mm to tens of mm of package</td><td>XSR retimer or none</td><td class="num">3.5–6.4</td><td>laser only</td></tr>
+<tr><td>In-package I/O</td><td>die to die, mm</td><td>none, slow lanes</td><td class="num">≈ 4</td><td>none</td></tr>
+</tbody></table></div>
+<p class="lead"><span class="asof">Meta on Bailly (retimed 14–16 W, CPO ≈ 5.4 W, CPO 35 % below LPO); Broadcom as quoted by The Next Platform (Humboldt ≈ 6.4 W, Bailly 5.5 W, Davisson 3.5 W); Intel OCI 5 pJ/bit. Scopes differ; as of 2026.</span></p>
+
+<div class="trap"><p><b>"Near-packaged" is not one thing.</b> OIF 2022: socketed ASIC package and engine on one substrate; vendors use it for any engine near the ASIC, and OIF XSR+ covers PCB as well as substrate channels. Ask where the socket is and which class (XSR, XSR+, VSR) the channel meets.</p>
+<p>OIF host-to-engine options: re-timed (XSR, ≈ 50 mm) · half-retimed · linear amplified · direct drive.</p></div>
+</section>
+
+<section class="sec" id="linear">
+<h2>Linear optics: what the host inherits</h2>
+<p class="lead">A retimer is a demarcation: each side closes its own eye. Without it, the noise and inter-symbol interference (ISI) of every segment reach the far SerDes together.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 392" role="img" aria-label="One direction of a link, switch A to switch B, for four architectures. Retimed: three separately equalised channels. LRO: transmit side retimed, receive side linear so switch B equalises optics and copper. LPO: one channel from SerDes to SerDes. Co-packaged direct drive: one channel, but with millimetres of copper.">
+  <!-- ROW 0 retimed (y0 = 14) -->
+  <text x="10" y="26" class="t">Retimed pluggable</text>
+  <rect class="box-elec" x="10" y="36" width="52" height="26" rx="3"/><text x="36" y="53" class="mid s">SerDes</text>
+  <line class="elec thick" x1="62" y1="49" x2="100" y2="49"/>
+  <rect class="box-ctrl" x="100" y="36" width="36" height="26" rx="3"/><text x="118" y="53" class="mid s">DSP</text>
+  <line class="elec" x1="136" y1="49" x2="142" y2="49"/>
+  <rect class="box-elec" x="142" y="36" width="36" height="26" rx="3"/><text x="160" y="53" class="mid s">DRV</text>
+  <line class="elec" x1="178" y1="49" x2="184" y2="49"/>
+  <rect class="box-opt" x="184" y="36" width="36" height="26" rx="3"/><text x="202" y="53" class="mid s">MOD</text>
+  <line class="opt thick" x1="220" y1="49" x2="328" y2="49" marker-end="url(#arr-opt)"/><text x="274" y="42" class="mid s opt">fibre</text>
+  <rect class="box-opt" x="330" y="36" width="36" height="26" rx="3"/><text x="348" y="53" class="mid s">PD</text>
+  <line class="elec" x1="366" y1="49" x2="372" y2="49"/>
+  <rect class="box-elec" x="372" y="36" width="36" height="26" rx="3"/><text x="390" y="53" class="mid s">TIA</text>
+  <line class="elec" x1="408" y1="49" x2="414" y2="49"/>
+  <rect class="box-ctrl" x="414" y="36" width="36" height="26" rx="3"/><text x="432" y="53" class="mid s">DSP</text>
+  <line class="elec thick" x1="450" y1="49" x2="488" y2="49"/>
+  <rect class="box-elec" x="488" y="36" width="52" height="26" rx="3"/><text x="514" y="53" class="mid s">SerDes</text>
+  <path class="elec thick" d="M12 72 V78 H134 V72"/><text x="73" y="94" class="mid s elec">electrical</text>
+  <path class="opt thick" d="M140 72 V78 H410 V72"/><text x="275" y="94" class="mid s opt">optical, between two DSPs</text>
+  <path class="elec thick" d="M416 72 V78 H538 V72"/><text x="477" y="94" class="mid s elec">electrical</text>
+  <text x="556" y="45" class="s">three short channels,</text>
+  <text x="556" y="61" class="s">errors add: Σ BERᵢ</text>
+
+  <!-- ROW 1 LRO (y0 = 108) -->
+  <text x="10" y="120" class="t">LRO / RTLR</text>
+  <rect class="box-elec" x="10" y="130" width="52" height="26" rx="3"/><text x="36" y="147" class="mid s">SerDes</text>
+  <line class="elec thick" x1="62" y1="143" x2="100" y2="143"/>
+  <rect class="box-ctrl" x="100" y="130" width="36" height="26" rx="3"/><text x="118" y="147" class="mid s">DSP</text>
+  <line class="elec" x1="136" y1="143" x2="142" y2="143"/>
+  <rect class="box-elec" x="142" y="130" width="36" height="26" rx="3"/><text x="160" y="147" class="mid s">DRV</text>
+  <line class="elec" x1="178" y1="143" x2="184" y2="143"/>
+  <rect class="box-opt" x="184" y="130" width="36" height="26" rx="3"/><text x="202" y="147" class="mid s">MOD</text>
+  <line class="opt thick" x1="220" y1="143" x2="328" y2="143" marker-end="url(#arr-opt)"/>
+  <rect class="box-opt" x="330" y="130" width="36" height="26" rx="3"/><text x="348" y="147" class="mid s">PD</text>
+  <line class="elec" x1="366" y1="143" x2="372" y2="143"/>
+  <rect class="box-elec" x="372" y="130" width="36" height="26" rx="3"/><text x="390" y="147" class="mid s">TIA</text>
+  <line class="elec" x1="408" y1="143" x2="414" y2="143"/>
+  <rect class="dash mute" x="414" y="130" width="36" height="26" rx="3"/><text x="432" y="147" class="mid s m">none</text>
+  <line class="elec thick" x1="450" y1="143" x2="488" y2="143"/>
+  <rect class="box-elec" x="488" y="130" width="52" height="26" rx="3"/><text x="514" y="147" class="mid s">SerDes</text>
+  <path class="elec thick" d="M12 166 V172 H134 V166"/><text x="73" y="188" class="mid s elec">electrical</text>
+  <path class="ctrl thick" d="M140 166 V172 H538 V166"/><text x="339" y="188" class="mid s ctrl">optics + copper: switch B's SerDes equalises it all</text>
+  <text x="556" y="139" class="s">transmit still retimed,</text>
+  <text x="556" y="155" class="s">so IEEE optical specs hold</text>
+
+  <!-- ROW 2 LPO (y0 = 202) -->
+  <text x="10" y="214" class="t">LPO</text>
+  <rect class="box-elec" x="10" y="224" width="52" height="26" rx="3"/><text x="36" y="241" class="mid s">SerDes</text>
+  <line class="elec thick" x1="62" y1="237" x2="100" y2="237"/>
+  <rect class="dash mute" x="100" y="224" width="36" height="26" rx="3"/><text x="118" y="241" class="mid s m">none</text>
+  <line class="elec" x1="136" y1="237" x2="142" y2="237"/>
+  <rect class="box-elec" x="142" y="224" width="36" height="26" rx="3"/><text x="160" y="241" class="mid s">DRV</text>
+  <line class="elec" x1="178" y1="237" x2="184" y2="237"/>
+  <rect class="box-opt" x="184" y="224" width="36" height="26" rx="3"/><text x="202" y="241" class="mid s">MOD</text>
+  <line class="opt thick" x1="220" y1="237" x2="328" y2="237" marker-end="url(#arr-opt)"/>
+  <rect class="box-opt" x="330" y="224" width="36" height="26" rx="3"/><text x="348" y="241" class="mid s">PD</text>
+  <line class="elec" x1="366" y1="237" x2="372" y2="237"/>
+  <rect class="box-elec" x="372" y="224" width="36" height="26" rx="3"/><text x="390" y="241" class="mid s">TIA</text>
+  <line class="elec" x1="408" y1="237" x2="414" y2="237"/>
+  <rect class="dash mute" x="414" y="224" width="36" height="26" rx="3"/><text x="432" y="241" class="mid s m">none</text>
+  <line class="elec thick" x1="450" y1="237" x2="488" y2="237"/>
+  <rect class="box-elec" x="488" y="224" width="52" height="26" rx="3"/><text x="514" y="241" class="mid s">SerDes</text>
+  <path class="ctrl thick" d="M12 260 V266 H538 V260"/><text x="275" y="282" class="mid s ctrl">one channel: copper + driver + optics + TIA + copper</text>
+  <text x="556" y="233" class="s">no demarcation:</text>
+  <text x="556" y="249" class="s">noise adds, Σ 1/SNRᵢ</text>
+
+  <!-- ROW 3 CPO direct drive (y0 = 296) -->
+  <text x="10" y="308" class="t">Co-packaged, direct drive</text>
+  <rect class="box-elec" x="10" y="318" width="52" height="26" rx="3"/><text x="36" y="335" class="mid s">SerDes</text>
+  <line class="elec thick" x1="62" y1="331" x2="142" y2="331"/><text x="102" y="324" class="mid s elec">mm</text>
+  <rect class="box-elec" x="142" y="318" width="36" height="26" rx="3"/><text x="160" y="335" class="mid s">DRV</text>
+  <line class="elec" x1="178" y1="331" x2="184" y2="331"/>
+  <rect class="box-opt" x="184" y="318" width="36" height="26" rx="3"/><text x="202" y="335" class="mid s">MOD</text>
+  <line class="opt thick" x1="220" y1="331" x2="328" y2="331" marker-end="url(#arr-opt)"/>
+  <rect class="box-opt" x="330" y="318" width="36" height="26" rx="3"/><text x="348" y="335" class="mid s">PD</text>
+  <line class="elec" x1="366" y1="331" x2="372" y2="331"/>
+  <rect class="box-elec" x="372" y="318" width="36" height="26" rx="3"/><text x="390" y="335" class="mid s">TIA</text>
+  <line class="elec thick" x1="408" y1="331" x2="488" y2="331"/><text x="448" y="324" class="mid s elec">mm</text>
+  <rect class="box-elec" x="488" y="318" width="52" height="26" rx="3"/><text x="514" y="335" class="mid s">SerDes</text>
+  <path class="ctrl thick" d="M12 354 V360 H538 V354"/><text x="275" y="376" class="mid s ctrl">one channel, but its copper is a few mm of package</text>
+  <text x="556" y="327" class="s">linear, like LPO, without</text>
+  <text x="556" y="343" class="s">the lossy board in the way</text>
+</svg>
+<div class="key-row"><span><i class="sw c-elec"></i>electrical segment</span><span><i class="sw c-opt"></i>optical segment</span><span><i class="sw c-ctrl"></i>one equalisation domain spanning both</span></div>
+<figcaption><b>Drawn:</b> four link architectures stacked top to bottom (retimed pluggable, LRO, LPO, co-packaged direct drive), each a block chain from switch A's SerDes at left to switch B's SerDes at right; electrical and optical segments are coloured as in the key, and a bracket spans one equalisation domain. One direction, switch A → switch B; a bracket is what one receiver must equalise. DRV driver · MOD modulator · PD photodiode · LRO linear receive optics = OIF RTLR (retimed transmitter, linear receiver).</figcaption>
+</figure>
+
+<p>The two cases need different arithmetic. In a retimed chain each segment ends in a decision, so a bit arrives wrong if any one segment got it wrong, and for small error ratios the ratios add. In a linear chain there is one decision, at the far SerDes, and what arrives there is the signal plus the noise of every segment; independent noise variances add.</p>
+
+<div class="grid2">
+<div class="eq" data-label="Retimed chain: errors add" data-src="Derived: independent decisions in series, small error ratios">
+$$ \mathrm{BER}_{\mathrm{link}} \approx \sum_{i} \mathrm{BER}_i $$
+<div class="where">$\mathrm{BER}_i$ error ratio of segment $i$ alone, each ending in a decision</div>
+</div>
+<div class="eq key" data-label="Linear chain: noise adds" data-src="Derived: independent noise variances add at one decision point, swing normalised by the gains in between">
+$$ \frac{1}{\mathrm{SNR}_{\mathrm{link}}} = \sum_{i} \frac{1}{\mathrm{SNR}_i}, \qquad \mathrm{SNR}_i = \left(\frac{v^{pp}}{\sigma_i}\right)^{2} $$
+<div class="where">SNR signal-to-noise ratio · $\sigma_i$ noise and residual ISI of segment $i$ at the decision point · $v^{pp}$ eye swing · PAM4: $\mathrm{BER} = \tfrac34 Q(v^{pp}/6\sigma)$ (<a data-ch-link="G2"></a>) · this swing-to-noise ratio $(v^{pp}/\sigma)^2$ is 8.6 dB above the SNR of <a data-ch-link="I5"></a> (average signal power over $\sigma^2$; <a data-ch-link="L5"></a> uses it again): KP4 needs 26.2 dB here, 17.7 dB in that SNR</div>
+</div>
+</div>
+
+<p>Where (L1.5) comes from: every segment adds its own noise, independent of the others, and the linear stages after it scale signal and noise alike; referred to the one decision point at the far SerDes, the noise variances add.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ v^{pp} = g_i\,v^{pp}_i, \qquad \sigma_i = g_i\,\sigma'_i $$</div><div class="dw">segment $i$ adds rms noise $\sigma'_i$ where the swing is $v^{pp}_i$; everything after it is linear (no limiting) with overall gain $g_i$, so both reach the decision point multiplied by $g_i$</div></div>
+<div class="dl"><div class="dm">$$ \mathrm{SNR}_i = \left(\frac{v^{pp}}{\sigma_i}\right)^{2} = \left(\frac{v^{pp}_i}{\sigma'_i}\right)^{2} $$</div><div class="dw">$g_i$ cancels: the SNR of a segment can be measured at its own output and still counts at the decision point</div></div>
+<div class="dl"><div class="dm">$$ \sigma_{\mathrm{link}}^{2} = \sum_i \sigma_i^{2} $$</div><div class="dw">the noise sources are independent (uncorrelated), so their variances add; residual ISI is treated as one more Gaussian term</div></div>
+<div class="dl"><div class="dm">$$ \frac{1}{\mathrm{SNR}_{\mathrm{link}}} = \frac{\sigma_{\mathrm{link}}^{2}}{(v^{pp})^{2}} = \sum_i \frac{\sigma_i^{2}}{(v^{pp})^{2}} $$</div><div class="dw">divide by the square of the one swing $v^{pp}$ at the decision point</div></div>
+<div class="dl"><div class="dm">$$ \frac{1}{\mathrm{SNR}_{\mathrm{link}}} = \sum_{i} \frac{1}{\mathrm{SNR}_i} $$</div><div class="dw">each term is $1/\mathrm{SNR}_i$ from the second row: equation (L1.5)</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} \frac{1}{\mathrm{SNR}_{\mathrm{link}}} &= \frac{3}{\mathrm{SNR}_i} = \frac{3}{10^{2.90}} = \frac{3}{794} \\ \mathrm{SNR}_{\mathrm{link}} &= 265 = 24.2\ \mathrm{dB} \end{aligned} $$</div><div class="dw">check with the example below: three equal segments at $29.0\un{dB}$ lose $10\log_{10}3 = 4.8\un{dB}$</div></div>
+</div>
+
+<p>The two sums look alike but behave differently, because BER falls very steeply with SNR. Adding three small error ratios triples a small number. Adding three equal noise powers lowers the SNR by a factor of three, and through the $Q$ function that changes the BER by orders of magnitude. The example puts numbers to both.</p>
+
+<div class="ex" data-title="Three segments, retimed or linear">
+<p>Each segment alone: $(v^{pp}/\sigma)^2 = 29.0\un{dB}$, so $v^{pp}/\sigma = 10^{29.0/20} = 28.2$. PAM4 error ratio (<a data-ch-link="G2"></a>):</p>
+$$ \mathrm{BER} = \tfrac34\,Q\!\left(\frac{v^{pp}}{6\sigma}\right) = \tfrac34\,Q\!\left(\frac{28.2}{6}\right) = \tfrac34\,Q(4.70) = 1\e{-6} $$
+<p><b>Retimed:</b></p>
+$$ \mathrm{BER}_{\mathrm{link}} \approx \sum_{i} \mathrm{BER}_i \;\text{(L1.4)} = 3 \times 1\e{-6} = 3\e{-6} $$
+<p>Far inside KP4 ($2.4\e{-4}$).</p>
+<p><b>Linear:</b> three equal noise powers:</p>
+$$ \begin{aligned} \frac{1}{\mathrm{SNR}_{\mathrm{link}}} &= \sum_{i} \frac{1}{\mathrm{SNR}_i} \;\text{(L1.5)} = \frac{3}{\mathrm{SNR}_i} \;\Rightarrow\; \mathrm{SNR}_{\mathrm{link}} = 29.0 - 10\log_{10}3 = 29.0 - 4.77 = 24.23\un{dB} \\ \mathrm{BER} &= \tfrac34\,Q\!\left(\frac{10^{24.23/20}}{6}\right) = \tfrac34\,Q\!\left(\frac{16.27}{6}\right) = \tfrac34\,Q(2.71) = 2.5\e{-3} \end{aligned} $$
+<p>Ten times over KP4, which needs 26.2 dB. Each segment alone must reach $31.0\un{dB}$ ($\mathrm{BER} \approx 1\e{-9}$).</p>
+</div>
+
+<div class="trap"><p><b>LPO is a signal-integrity problem, not an optics problem.</b> Driver and TIA linearity and the host equaliser are specified together, so a module that passes on one switch can fail on another. Interoperability and testability, not power, set its pace.</p></div>
+
+</section>
+
+<section class="sec" id="power">
+<h2>Power per port and per switch</h2>
+<p class="lead">Per-port power times the number of ports. In OIF's 2022 example the optics of a 12.8 Tb/s switch drew almost as much as the switch chip.</p>
+
+<p>The optics power of a switch is a count: the number of ports times the power of one. The number of ports is the switch capacity divided by the port rate, and the power of a port divided by its rate is the energy per bit $E_{\mathrm{bit}}$, so the total can also be written as energy per bit times capacity.</p>
+
+<div class="eq key" data-label="Optics power of a switch" data-src="Definition (F1.11) · OIF-Co-Packaging-FD-01.0, Table 5, for the 12.8 Tb/s example">
+$$ P_{\mathrm{optics}} = N_{\mathrm{ports}}\,P_{\mathrm{port}} = \frac{C_{\mathrm{sw}}}{R_{\mathrm{port}}}\,P_{\mathrm{port}} = E_{\mathrm{bit}}\,C_{\mathrm{sw}} $$
+<div class="where">$C_{\mathrm{sw}}$ switch capacity · $R_{\mathrm{port}}$ port rate · $P_{\mathrm{port}}$ module or engine share per port<br>OIF example: switch chip 432 W; 32 × 400G modules at 12 W = 384 W.</div>
+</div>
+
+<div class="ex" data-title="A 51.2 Tb/s switch, 64 ports of 800G">
+$$ \begin{aligned} & P_{\mathrm{optics}} = N_{\mathrm{ports}}\,P_{\mathrm{port}} \;\;\text{(L1.6)} && \Big(E_{\mathrm{bit}} = \frac{P_{\mathrm{optics}}}{C_{\mathrm{sw}}}\Big) \\ \text{retimed: } & 64 \times 14\un{W} = 896\un{W} && (17.5\un{pJ/bit}) \\ \text{linear: } & 64 \times 8.5\un{W} = 544\un{W} && (10.6\un{pJ/bit}) \\ \text{co-packaged (Bailly): } & 64 \times 5.5\un{W} = 352\un{W} && (6.9\un{pJ/bit}) \end{aligned} $$
+<p>Retimed − linear = 5.5 W: to first order, the DSP. Host SerDes excluded (LPO raises it, CPO lowers it).</p>
+</div>
+
+<p>The demo plots the same product for all architectures: the first plot is one port, the second the whole switch. The magenta slice on the retimed bar is the DSP, taken as the difference between the retimed and the LPO module.</p>
+
+<div class="demo" id="demo-power"></div>
+<script>
+(function () {
+  /* label, module without DSP, DSP slice, colour: 8 retimed · 2 linear · 1 co-packaged · 3 optical I/O */
+  var P8 = [['Retimed', 8.5, 5.5, 8], ['LRO\nest.', 8.5, 2.75, 2], ['LPO', 8.5, 0, 2], ['CPO\n2022', 6.4, 0, 1], ['CPO\n2024', 5.5, 0, 1], ['CPO\n2025', 3.5, 0, 1], ['Optical\nI/O', 4.0, 0, 3]];
+  var P16 = [['Retimed', 30, 0, 8], ['LRO', 20, 0, 2], ['CPO\n2025', 7, 0, 1], ['Optical\nI/O', 8, 0, 3]];
+  Course.demo('#demo-power', {
+    title: 'Optics power by architecture: one port and the whole switch',
+    plots: 2,
+    controls: [
+      { key: 'port', type: 'select', label: 'Port rate', options: [['800', '800G'], ['1600', '1.6T']], value: '800' },
+      { key: 'C', type: 'select', label: 'Switch capacity', options: [['25.6', '25.6 Tb/s'], ['51.2', '51.2 Tb/s'], ['102.4', '102.4 Tb/s']], value: '51.2' },
+      { key: 'pj', type: 'toggle', label: 'Show the port as pJ/bit', value: false }
+    ],
+    render: function (v, ui) {
+      var R = +v.port, C = +v.C, N = Math.round(C * 1000 / R), T = R === 800 ? P8 : P16, k = v.pj ? 1000 / R : 1;
+      var g0 = T.map(function (t) {
+        var segs = [{ from: 0, to: t[1] * k, color: t[3], name: t[2] ? 'module without DSP' : 'module / engine' }];
+        if (t[2]) segs.push({ from: t[1] * k, to: (t[1] + t[2]) * k, color: 5, name: 'DSP (retimed − LPO)' });
+        return { label: t[0], value: ((t[1] + t[2]) * k).toFixed(1), segs: segs };
+      });
+      var best = T[T.length - 2], ret = T[0], ib = T.length - 2, PR = ret[1] + ret[2];
+      ui.bars(0, { title: v.pj ? 'Energy per bit (pJ/bit)' : 'Power per ' + (R === 800 ? '800G' : '1.6T') + ' port (W) · retimed = ' + (PR * 1000 / R).toFixed(1) + ' pJ/bit', y: { label: v.pj ? 'pJ/bit' : 'W per port', min: 0, max: v.pj ? 20 : (R === 800 ? 16 : 34) }, barWidth: 28, mb: 46, groups: g0 });
+      var g1 = T.map(function (t) { var w = N * (t[1] + t[2]); return { label: t[0], value: w.toFixed(0), segs: [{ from: 0, to: w, color: t[3], name: 'switch optics, W' }] }; });
+      var top = N * PR, ymax = Math.ceil(top * 1.25 / 100) * 100;
+      var bb = ui.bars(1, { title: N + ' ports × ' + (R === 800 ? '800G' : '1.6T') + ' = ' + C + ' Tb/s (W)', y: { label: 'Optics power (W)', min: 0, max: ymax }, barWidth: 28, mb: 46, groups: g1 });
+      /* saved per switch: from the retimed total down to the best co-packaged bar, a vertical dimension over that bar */
+      if (bb && bb.svg) {
+        var S = Course.svg, band = (440 - 64 - 16) / T.length, cx = function (i) { return 64 + band * (i + 0.5); }, x = cx(ib), ya = bb.sy(top), yb = bb.sy(N * best[1]) - 18;
+        S('line', { class: 'mark-line', x1: cx(0) + 16, x2: x + 6, y1: ya, y2: ya, 'stroke-dasharray': '2 3' }, bb.svg);
+        S('line', { x1: x, x2: x, y1: ya + 1, y2: yb - 1, stroke: 'var(--ink)', 'stroke-width': 1.4 }, bb.svg);
+        [[ya, 1], [yb, -1]].forEach(function (q) { S('path', { d: 'M' + x + ' ' + q[0] + ' l-4 ' + 7 * q[1] + ' h8 Z', fill: 'var(--ink)' }, bb.svg); });
+        /* the label goes on the side whose neighbouring bar (with its value) stays below it */
+        var ym = (ya + yb) / 2 + 4, side = [ib - 1, ib + 1].filter(function (j) { return j >= 0 && j < T.length && bb.sy(N * (T[j][1] + T[j][2])) - 22 > ym + 4; });
+        var right = side.indexOf(ib + 1) >= 0 || side.indexOf(ib - 1) < 0;
+        [['saved ' + (N * (PR - best[1])).toFixed(0) + ' W', -7], ['per switch', 8]].forEach(function (q) {
+          var t = S('text', { class: 'mark-text', x: x + (right ? 7 : -7), y: ym + q[1], 'text-anchor': right ? 'start' : 'end' }, bb.svg); t.textContent = q[0]; t.style.fontWeight = 650;
+        });
+      }
+      ui.note('Published totals: retimed 14 W/800G, the low end of Meta\'s 14–16 W (48 modules, four vendors); linear ≈ 8.5 W/800G (Meta: CPO 35 % below LPO, i.e. ≈ 8.3 W); CPO 2022 Humboldt ≈ 6.4 W, 2024 Bailly 5.5 W (Meta measured ≈ 5.4 W), 2025 Davisson 3.5 W/800G as quoted by Broadcom to The Next Platform; 1.6T: retimed "&gt; 30 W" and LRO "below 20 W" (IEEE EPS overview 2025), CPO = 2 × Davisson; NVIDIA quotes "often 30 W" against "as low as 9 W" per interface without naming the port rate; optical I/O = Intel OCI, 5 pJ/bit. Magenta = DSP slice, retimed − LPO; the 800G LRO bar puts back half of it and is an <b>estimate</b>. Host SerDes excluded; laser included in some figures, not stated in others.');
+    }
+  });
+})();
+</script>
+</section>
+
+<section class="sec" id="shoreline">
+<h2>Shoreline: bandwidth per millimetre of package edge</h2>
+<p class="lead">Light leaves through fibres along the package edge. Pitch, rows and wavelengths per fibre set the Tb/s per millimetre.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 236" role="img" aria-label="Zoom on a package edge: an optical engine with a fibre-array block at the edge, fibres leaving at a fixed pitch. Alternate fibres carry transmit and receive light; each fibre can carry several wavelengths.">
+  <rect class="m-org" x="40" y="24" width="160" height="186"/>
+  <text x="60" y="42" class="s">package substrate</text>
+  <rect class="m-si" x="120" y="56" width="62" height="134"/>
+  <text x="151" y="128" class="mid s">engine</text>
+  <rect class="m-glass" x="200" y="56" width="40" height="134"/>
+  <line class="opt" x1="240" y1="64" x2="420" y2="64" marker-end="url(#arr-opt)"/>
+    <line class="opt" x1="420" y1="78" x2="240" y2="78" marker-end="url(#arr-opt)"/>
+    <line class="opt" x1="240" y1="92" x2="420" y2="92" marker-end="url(#arr-opt)"/>
+    <line class="opt" x1="420" y1="106" x2="240" y2="106" marker-end="url(#arr-opt)"/>
+    <line class="opt" x1="240" y1="120" x2="420" y2="120" marker-end="url(#arr-opt)"/>
+    <line class="opt" x1="420" y1="134" x2="240" y2="134" marker-end="url(#arr-opt)"/>
+    <line class="opt" x1="240" y1="148" x2="420" y2="148" marker-end="url(#arr-opt)"/>
+    <line class="opt" x1="420" y1="162" x2="240" y2="162" marker-end="url(#arr-opt)"/>
+    <line class="opt" x1="240" y1="176" x2="420" y2="176" marker-end="url(#arr-opt)"/>
+  <circle class="f-opt nostroke" cx="300" cy="64" r="3"/><circle class="f-opt nostroke" cx="312" cy="64" r="3"/><circle class="f-opt nostroke" cx="324" cy="64" r="3"/><circle class="f-opt nostroke" cx="336" cy="64" r="3"/>
+  <text x="300" y="52" class="s opt">N<tspan dy="4" font-size="9">λ</tspan><tspan dy="-4"> wavelengths per fibre</tspan></text>
+  <path class="dim" d="M430 64 H444 M430 78 H444 M440 64 V78"/>
+  <text x="450" y="76" class="s">pitch p (127 or 250 µm)</text>
+  <text x="450" y="112" class="s">→ transmit, ← receive:</text>
+  <text x="450" y="128" class="s">half the fibres per direction</text>
+  <text x="450" y="164" class="s">N<tspan dy="4" font-size="9">r</tspan><tspan dy="-4"> rows stacked out of the page</tspan></text>
+  <text x="220" y="226" class="mid s">fibre block</text>
+  <text x="450" y="200" class="s m">plus laser-feed fibres if the laser is external</text>
+</svg>
+<div class="key-row"><span><i class="sw m-org"></i>package substrate</span><span><i class="sw m-si"></i>optical engine</span><span><i class="sw m-glass"></i>fibre block</span><span><i class="sw c-opt"></i>fibres</span></div>
+<figcaption><b>Drawn:</b> a zoom on one package edge: an optical engine on the package substrate with a fibre block of fibres at pitch $p$ leaving the edge; labels give the wavelengths per fibre, the rows stacked out of the page and the transmit/receive split. The optical shoreline; the same edge must also leave room for power delivery and the cold plate (<a data-ch-link="K4"></a>).</figcaption>
+</figure>
+
+<p>The density follows from counting along one millimetre of edge. There are $1/p$ fibres per millimetre in each row, each carries $N_\lambda$ wavelengths at $R_\lambda$, and only half of the fibres carry light in a given direction. Dividing the capacity to escape by this density gives the edge length needed.</p>
+
+<div class="eq key" data-label="Optical bandwidth density of an edge (one direction)" data-src="Counting argument; extends the edge-capacity relation of chapter K4">
+$$ D = \frac{N_r\,N_\lambda\,R_\lambda}{2p}, \qquad\qquad L_{\mathrm{edge}} = \frac{C}{D} $$
+<div class="where">$D$ Tb/s per mm · $N_r$ rows · $N_\lambda$ wavelengths per fibre · $R_\lambda$ rate per wavelength · $p$ pitch · 2: separate transmit and receive fibres · $C$ capacity · $L_{\mathrm{edge}}$ edge needed</div>
+</div>
+
+<p>Two further counts follow. The number of data fibres is the capacity divided by the rate one fibre carries, doubled for the two directions. The heat per area of an engine is its power, $E_{\mathrm{bit}}$ times its capacity, divided by its footprint.</p>
+
+<div class="grid2">
+<div class="eq" data-label="Data fibres" data-src="Counting argument">
+$$ N_{\mathrm{fib}} = \frac{2\,C}{N_\lambda R_\lambda} $$
+<div class="where">transmit plus receive; laser-feed fibres come on top</div>
+</div>
+<div class="eq" data-label="Engine power density" data-src="OIF-Co-Packaging-FD-01.0, §7.5 (32 W, 20 × 20 mm² example)">
+$$ q = \frac{E_{\mathrm{bit}}\,C_{\mathrm{eng}}}{A_{\mathrm{eng}}} $$
+<div class="where">$C_{\mathrm{eng}}$ engine capacity · $A_{\mathrm{eng}}$ footprint · OIF: 10 pJ/bit × 3.2 Tb/s on 4 cm² = 8 W/cm², "much higher" than optics is used to</div>
+</div>
+</div>
+
+<p>The product $N_\lambda R_\lambda$, the rate carried by one fibre, appears in both $D$ and $N_{\mathrm{fib}}$. Raising it shortens the edge and reduces the fibre count by the same factor, as the last line of the example shows.</p>
+
+<div class="ex" data-title="Escaping 102.4 Tb/s with 200G DR lanes">
+<p>DR lanes (the 500 m single-mode reach class): one wavelength per fibre, $R_\lambda = 200\un{Gb/s}$, $p = 127\um$, one row:</p>
+$$ \begin{aligned} D &= \frac{N_r\,N_\lambda\,R_\lambda}{2p} \;\;\text{(L1.7)} = \frac{200\un{Gb/s}}{2 \times 0.127\un{mm}} = 0.79\un{Tb/s/mm} \\ L_{\mathrm{edge}} &= \frac{C}{D} \;\;\text{(L1.7)} = \frac{102.4}{0.79} = 130\un{mm} \\ N_{\mathrm{fib}} &= \frac{2\,C}{N_\lambda R_\lambda} \;\;\text{(L1.8)} = \frac{2 \times 102.4}{0.2} = 1\,024 \end{aligned} $$
+<p>16 engines × 64 data fibres: Broadcom's Davisson has sixteen 6.4 Tb/s DR engines. Four wavelengths per fibre, $N_\lambda = 4$ in the same equations:</p>
+$$ D = \frac{4 \times 0.2}{2 \times 0.127} = 3.15\un{Tb/s/mm} \;\text{(L1.7)}, \qquad L_{\mathrm{edge}} = \frac{102.4}{3.15} = 33\un{mm}, \qquad N_{\mathrm{fib}} = \frac{2 \times 102.4}{4 \times 0.2} = 256 \;\text{(L1.8)} $$
+</div>
+
+<div class="demo" id="demo-shore"></div>
+<script>
+Course.demo('#demo-shore', {
+  title: 'Shoreline calculator',
+  controls: [
+    { key: 'C', label: 'Capacity to escape', min: 12.8, max: 409.6, value: 102.4, log: true, fmt: function (x) { return x.toFixed(1); }, unit: 'Tb/s' },
+    { key: 'R', label: 'Rate per wavelength', min: 25, max: 400, value: 200, log: true, fmt: function (x) { return x.toFixed(0); }, unit: 'Gb/s' },
+    { key: 'nl', label: 'Wavelengths per fibre', min: 1, max: 16, step: 1, value: 1 },
+    { key: 'nr', label: 'Fibre rows', min: 1, max: 4, step: 1, value: 1 },
+    { key: 'p', type: 'select', label: 'Fibre pitch', options: [['127', '127 µm'], ['250', '250 µm']], value: '127' },
+    { key: 'E', label: 'Usable package edge (assumed)', min: 40, max: 400, step: 5, value: 200, unit: 'mm' }
+  ],
+  render: function (v, ui) {
+    var p = +v.p / 1000, D = v.nr * v.nl * v.R / 1000 / (2 * p), L = v.C / D, nf = 2 * v.C * 1000 / (v.nl * v.R);
+    function curve(pp) { var a = []; for (var n = 1; n <= 16; n++) a.push([n, v.C / (v.nr * n * v.R / 1000 / (2 * pp))]); return a; }
+    var o = {
+      x: { label: 'Wavelengths per fibre, Nλ', min: 1, max: 16, short: 'Nλ' }, y: { label: 'Edge length needed (mm)', log: true, min: 1, max: 2000 },
+      series: [{ name: '127 µm pitch', pts: curve(0.127), color: 1 }, { name: '250 µm pitch', pts: curve(0.25), color: 2 }],
+      marks: [{ h: v.E }]
+    }, tk = [], Lc = Math.min(Math.max(L, 1.05), 1900);
+    /* the operating point: edge needed, the share of the usable edge, density and fibre count beside it */
+    o.marks.push({ pt: [v.nl, Lc], color: 8 });
+    var lab = ['edge needed ' + L.toFixed(0) + ' mm = ' + (100 * L / v.E).toFixed(0) + ' % of the edge', 'D = ' + D.toFixed(2) + ' Tb/s per mm · ' + Math.round(nf) + ' data fibres'];
+    putSpot(o, freeSpot(o, [{ at: [v.nl, Lc], dx: 10, dy: 4 }, { at: [v.nl, Lc], dx: 10, dy: -22 }, { at: [v.nl, Lc], dx: 10, dy: 22 }, { at: [v.nl, Lc], dx: -10, dy: 4, anchor: 'end' }, { at: [v.nl, Lc], dx: -10, dy: -22, anchor: 'end' }, { at: [v.nl, Lc], dx: -10, dy: 22, anchor: 'end' }, { at: [v.nl, Lc], dx: 10, dy: -50 }, { at: [v.nl, Lc], dx: -10, dy: -50, anchor: 'end' }, { at: [v.nl, Lc], dx: 10, dy: 50 }, { at: [v.nl, Lc], dx: 10, dy: 75 }, { at: [v.nl, Lc], dx: 10, dy: 100 }, { at: [v.nl, Lc], dx: -10, dy: 50, anchor: 'end' }, { at: [v.nl, Lc], dx: -10, dy: 75, anchor: 'end' }, { at: [16, 1], dx: -8, dy: -26, anchor: 'end' }, { at: [16, 2000], dx: -8, dy: 20, anchor: 'end' }].map(function (c) { c.text = lab; return c; }), tk), 8);
+    var el = 'usable edge ' + v.E.toFixed(0) + ' mm';
+    putSpot(o, freeSpot(o, [[16, -6, 'end', -5], [16, -6, 'end', 15], [1, 6, 'start', -5], [1, 6, 'start', 15], [8, 0, 'middle', -5], [8, 0, 'middle', 15], [12, 0, 'middle', -5], [12, 0, 'middle', 15], [4.5, 0, 'middle', -5], [4.5, 0, 'middle', 15]].map(function (q) { return { at: [q[0], v.E], dx: q[1], dy: q[3], anchor: q[2], text: el }; }), tk), null, false);
+    ui.plot(o);
+    ui.badge(L <= v.E ? 'Fits the edge' : 'Does not fit', L <= v.E ? 'good' : 'bad');
+    ui.note('D = N<sub>r</sub>·N<sub>λ</sub>·R<sub>λ</sub>/(2p); half the fibres transmit, half receive. Laser-feed fibres, mechanical keep-outs and power delivery are not counted, so a real edge fits less. The usable edge is an assumption: set it to your package. Defaults reproduce the 102.4 Tb/s, 200G-DR example.');
+  }
+});
+</script>
+</section>
+
+<section class="sec" id="laser">
+<h2>The external laser and the fibre plant</h2>
+<p class="lead">The laser wears out first and hates heat most. CPO puts it in a pluggable source at the cool front panel and pipes continuous-wave (CW) light to the engines.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 296" role="img" aria-label="Top view of a co-packaged switch. At the front panel on the left: an MPO data adapter and an ELSFP laser module. Polarisation-maintaining fibre carries laser light from the rear of the ELSFP to an optical engine at the edge of the switch package; single-mode data fibres return from the engine to the MPO adapter at the panel.">
+  <!-- front panel -->
+  <line class="thick" x1="60" y1="20" x2="60" y2="80"/><line class="thick" x1="60" y1="100" x2="60" y2="180"/><line class="thick" x1="60" y1="212" x2="60" y2="244"/>
+  <text x="60" y="262" class="mid s">front panel</text>
+  <rect class="m-metal" x="52" y="80" width="16" height="20"/>
+  <text x="76" y="76" class="s">MPO (multi-fibre push-on) data adapter</text>
+  <rect class="box-opt" x="20" y="180" width="92" height="32" rx="3"/>
+  <text x="66" y="200" class="mid s opt">ELSFP</text>
+  <rect class="m-metal" x="112" y="186" width="8" height="20"/>
+  <text x="124" y="232" class="s">blind-mate optical connector at the rear</text>
+  <!-- package -->
+  <rect class="m-org" x="400" y="40" width="160" height="200"/>
+  <rect class="m-si" x="452" y="90" width="96" height="100"/><text x="500" y="144" class="mid t">ASIC</text>
+  <rect class="m-si" x="408" y="110" width="34" height="60"/>
+  <text x="425" y="104" class="mid s">OE</text>
+  <!-- data fibre -->
+  <path class="opt thick" d="M408 124 H250 V90 H70" marker-end="url(#arr-opt)"/>
+  <text x="262" y="116" class="s opt">single-mode data fibres</text>
+  <!-- laser fibre -->
+  <path class="opt thick dash" d="M120 196 H250 V156 H406" marker-end="url(#arr-opt)"/>
+  <text x="262" y="174" class="s opt">PM fibre, CW light</text>
+  <!-- right annotations -->
+  <text x="572" y="60" class="s">one engine shown;</text>
+  <text x="572" y="76" class="s">16 around the ASIC</text>
+  <text x="572" y="120" class="s">on the PIC: coupler,</text>
+  <text x="572" y="136" class="s">1:N split, modulators</text>
+  <text x="572" y="180" class="s">laser at ≈ room air,</text>
+  <text x="572" y="196" class="s">ASIC under a cold plate</text>
+  <!-- loss chain -->
+  <text x="20" y="286" class="s">laser → blind-mate connector → PM fibre → fibre-to-PIC coupler → 1:N splitter → each modulator</text>
+</svg>
+<div class="key-row"><span><i class="sw c-opt"></i>light (solid: modulated data · dashed: continuous-wave laser feed)</span><span><i class="sw m-metal"></i>connector</span><span><i class="sw m-si"></i>ASIC and optical engine (OE)</span><span><i class="sw m-org"></i>package substrate</span></div>
+<figcaption><b>Drawn:</b> a co-packaged switch in top view with the front panel at left; solid lines are modulated data on single-mode fibre, dashed lines the continuous-wave laser feed on PM fibre, and the bottom line traces the laser light from the ELSFP to each modulator. Two fibre plants per engine: polarisation-maintaining (PM) fibre in from the laser, single-mode fibre out to the panel. ELSFP = external laser small form-factor pluggable (OIF).</figcaption>
+</figure>
+
+<p>The power the source must launch follows from the loss chain written under the figure. Start from the power each modulator needs, add $10\log_{10}N$ because one fibre feeds $N$ modulators, then add in dB every loss between the laser and the modulator.</p>
+
+<div class="eq" data-label="Laser power the source must launch" data-src="Derived: loss chain in dB; same budget as chapter C4">
+$$ P_{\mathrm{ELS}}\,[\mathrm{dBm}] = P_{\mathrm{mod}} + 10\log_{10}N + \mathrm{IL}_{\mathrm{split}} + \mathrm{IL}_{\mathrm{PIC}} + \mathrm{IL}_{\mathrm{fibre}} + \mathrm{IL}_{\mathrm{conn}} $$
+<div class="where">$P_{\mathrm{mod}}$ power per modulator (dBm) · $N$ modulators per fibre · $\mathrm{IL}_{\mathrm{split}}$ splitter excess · $\mathrm{IL}_{\mathrm{PIC}}$ fibre-to-chip · $\mathrm{IL}_{\mathrm{fibre}}$, $\mathrm{IL}_{\mathrm{conn}}$ PM fibre, connectors (dB)</div>
+</div>
+
+<p>The same $N$ sets the laser count. Sharing one laser among more lanes reduces the number of lasers, but raises the power each must launch by $10\log_{10}N$.</p>
+
+<div class="eq" data-label="Lasers per switch" data-src="Counting argument">
+$$ N_{\mathrm{laser}} = \frac{N_{\mathrm{lanes}}}{N} $$
+<div class="where">$N_{\mathrm{lanes}}$ optical lanes · $N$ lanes per laser · sharing is how NVIDIA claims "4× fewer lasers" (2025)</div>
+</div>
+
+<p>OIF's numbers: an ELSFP launches 11–26 dBm per wavelength per fibre core, depending on its power class; a 3.2T co-packaged module may draw 48&nbsp;W without an integrated laser and 56&nbsp;W with one, and its maximum case temperature falls from 85&nbsp;°C to 70&nbsp;°C when the laser is inside.</p>
+
+<div class="trap"><p><b>The laser moved; its watts did not vanish.</b> Every dB between source and modulator is paid in laser power at the panel. +20 dBm in a fibre is an eye-safety matter: OIF uses blind-mate connectors and requires IEC 60825-2 hazard level 1, with a system interlock or automatic power reduction.</p></div>
+</section>
+
+<section class="sec" id="reliability">
+<h2>Reliability arithmetic</h2>
+<p class="lead">FIT (failures in time) = failures per $10^9$ device-hours. Rates of parts in series add; what matters is whether the failed part can be swapped in place.</p>
+
+<p>A FIT value is a failure rate in convenient units. Under a constant failure rate it converts directly to a rate per hour, to the probability of failing within a year of 8760 hours, and to a mean time between failures.</p>
+
+<div class="eq key" data-label="From FIT to failures per year" data-src="Constant-failure-rate (exponential) model; FIT definition as used in OIF-Co-Packaging-FD-01.0, Table 7">
+$$ \lambda\,[\mathrm{h^{-1}}] = \mathrm{FIT}\times10^{-9}, \qquad \mathrm{AFR} = 1 - e^{-8760\,\lambda} \approx 8.76\e{-6}\times\mathrm{FIT}, \qquad \mathrm{MTBF} = \frac{1}{\lambda} $$
+<div class="where">$\lambda$ failure rate · AFR annualised failure rate · MTBF mean time between failures · 10 FIT ↔ 0.009 %/yr ↔ $10^8$ h</div>
+</div>
+
+<p>Where (L1.12) comes from: a constant failure rate means a working part fails in the next instant $\mathrm{d}t$ with probability $\lambda\,\mathrm{d}t$, whatever its age; that makes the survival probability an exponential, and the yearly failure probability and the mean life follow from it.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ \lambda = \mathrm{FIT}\times10^{-9}\ \mathrm{h^{-1}} $$</div><div class="dw">one FIT is one failure per $10^9$ device-hours</div></div>
+<div class="dl"><div class="dm">$$ \frac{\mathrm{d}R}{\mathrm{d}t} = -\lambda\,R(t), \qquad R(0) = 1 $$</div><div class="dw">$R(t)$ probability that the part still works at time $t$; of those still working, a fraction $\lambda\,\mathrm{d}t$ fails in $\mathrm{d}t$</div></div>
+<div class="dl"><div class="dm">$$ R(t) = e^{-\lambda t} $$</div><div class="dw">integrate the first-order equation</div></div>
+<div class="dl"><div class="dm">$$ \mathrm{AFR} = 1 - R(8760\ \mathrm{h}) = 1 - e^{-8760\,\lambda} $$</div><div class="dw">probability of failing within one year of $365 \times 24 = 8760$ hours</div></div>
+<div class="dl"><div class="dm">$$ \mathrm{AFR} \approx 8760\,\lambda = 8.76\e{-6}\times\mathrm{FIT} $$</div><div class="dw">$1 - e^{-x} \approx x$ for $x = 8760\,\lambda \ll 1$; the relative error is about $x/2$, under 1 % below 2000 FIT</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} \mathrm{MTBF} &= \int_0^\infty t\left(-\frac{\mathrm{d}R}{\mathrm{d}t}\right)\mathrm{d}t = \int_0^\infty R\,\mathrm{d}t \\ &= \int_0^\infty e^{-\lambda t}\,\mathrm{d}t = \frac{1}{\lambda} \end{aligned} $$</div><div class="dw">$-\mathrm{d}R/\mathrm{d}t$ is the probability density of the failure time; integrate by parts ($t\,R \to 0$ at both ends). With a constant rate a repaired part starts afresh, so the mean time to failure is also the mean time between failures: equation (L1.12)</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} \lambda &= 10 \times 10^{-9} = 10^{-8}\ \mathrm{h^{-1}} \\ \mathrm{AFR} &\approx 8.76\e{-6} \times 10 = 8.8\e{-5} = 0.009\ \%/\mathrm{yr} \\ \mathrm{MTBF} &= 1/\lambda = 10^{8}\ \mathrm{h} \end{aligned} $$</div><div class="dw">check with the card's 10 FIT</div></div>
+</div>
+
+<p>A switch works only if all its parts work, so the parts are in series and their rates add, each weighted by how many there are. With the system rate $\lambda_{\mathrm{sys}}$ in hand, the same exponential as in the annualised failure rate gives the probability of at least one failure in any time $t$.</p>
+
+<div class="grid2">
+<div class="eq" data-label="System failure rate" data-src="Series system, constant rates (standard)">
+$$ \mathrm{FIT}_{\mathrm{sys}} = \sum_i N_i\,\mathrm{FIT}_i $$
+<div class="where">$N_i$ parts of type $i$ in the switch</div>
+</div>
+<div class="eq" data-label="At least one failure in time t" data-src="Exponential model (standard)">
+$$ P_{\ge1}(t) = 1 - e^{-\lambda_{\mathrm{sys}} t} $$
+<div class="where">$t$ in hours · fleet failures per year ≈ $8760\,\lambda_{\mathrm{sys}}$ × switches (failed parts replaced)</div>
+</div>
+</div>
+
+<p>The failure rate alone does not say how much service is lost; that depends also on how long a repair takes. Availability is the fraction of time the system is up.</p>
+
+<div class="eq" data-label="Availability" data-src="Steady-state availability (standard)">
+$$ A = \frac{\mathrm{MTBF}}{\mathrm{MTBF} + \mathrm{MTTR}} $$
+<div class="where">MTTR mean time to repair: minutes for a hot-swap, hours for a switch replacement</div>
+</div>
+
+<p>MTTR is where the architectures also differ: the same failure rate costs far less availability when the repair is a hot-swap than when it is a switch replacement. The table gives the OIF targets that the example and the demo use.</p>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>OIF target, 51.2 Tb/s, sixteen 3.2T engines</th><th class="num">N</th><th class="num">FIT each</th><th class="num">AFR</th><th class="num">MTBF</th></tr></thead>
+<tbody>
+<tr><td>Co-packaged engine (without laser)</td><td class="num">16</td><td class="num">10</td><td class="num">0.01 %</td><td class="num">100 M h</td></tr>
+<tr><td>3.2T laser source</td><td class="num">16</td><td class="num">50</td><td class="num">0.04 %</td><td class="num">20 M h</td></tr>
+<tr><td>Rest of system</td><td class="num">1</td><td class="num">100</td><td class="num">0.09 %</td><td class="num">10 M h</td></tr>
+<tr><td>Total system (6-year life)</td><td class="num"></td><td class="num">&lt; 1146</td><td class="num">&lt; 1 %</td><td class="num"></td></tr>
+</tbody></table></div>
+<p class="lead"><span class="asof">OIF-Co-Packaging-FD-01.0 (2022), Table 7; pluggables today ≈ 300 FIT (same document).</span></p>
+
+<div class="ex" data-title="1 000 switches: pluggable against co-packaged">
+<p><b>Pluggable</b>, 64 × 800G at 300 FIT. System rate (L1.13), failures per switch-year (L1.12), and the fleet of 1 000 (where-line of (L1.14)):</p>
+$$ \begin{aligned} \mathrm{FIT}_{\mathrm{sys}} &= \sum_i N_i\,\mathrm{FIT}_i \;\text{(L1.13)} = 64 \times 300 = 19\,200\ \mathrm{FIT} \\ \mathrm{AFR} &\approx 8.76\e{-6}\times\mathrm{FIT} \;\text{(L1.12)} = 8.76\e{-6} \times 19\,200 = 0.168 \text{ per switch-year} \\ \text{fleet} &\approx 8760\,\lambda_{\mathrm{sys}} \times \text{switches} = 0.168 \times 1\,000 = 168 \text{ hot-swaps a year} \end{aligned} $$
+<p><b>Co-packaged</b>, OIF targets:</p>
+$$ \begin{aligned} \mathrm{FIT}_{\mathrm{sys}} &= \sum_i N_i\,\mathrm{FIT}_i \;\text{(L1.13)} = 16 \times 10 + 16 \times 50 = 160 + 800 = 960\ \mathrm{FIT} \\ \text{fleet} &\approx 8760\,\lambda_{\mathrm{sys}} \times \text{switches} = 8760 \times 960\e{-9} \times 1\,000 = 8.4 \text{ failures a year} \end{aligned} $$
+<p>Lasers (800 FIT): 7.0 a year, panel swaps if in ELSFPs. Engines (160 FIT): 1.4 a year, each a switch replacement. Over 6 years, with $\lambda = \mathrm{FIT}\times10^{-9}$ (L1.12) and only the engines counted:</p>
+$$ P_{\ge1}(t) = 1 - e^{-\lambda_{\mathrm{sys}} t} \;\text{(L1.14)} = 1 - e^{-160\e{-9} \times 8760 \times 6} = 0.84\,\% $$
+<p>0.84 % of switches lose an engine.</p>
+</div>
+
+<p>The demo plots $P_{\ge1}(t)$ twice: for any optical failure, and for failures that need the switch swapped. With the lasers in front-panel sources only the engine rate enters the second curve.</p>
+
+<div class="demo" id="demo-rel"></div>
+<script>
+Course.demo('#demo-rel', {
+  title: 'Laser count, FIT and what has to be swapped',
+  controls: [
+    { key: 'ne', label: 'Engines per switch', min: 1, max: 64, step: 1, value: 16 },
+    { key: 'fe', label: 'FIT per engine (no laser)', min: 1, max: 300, value: 10, log: true, fmt: function (x) { return x.toFixed(x < 10 ? 1 : 0); } },
+    { key: 'nl', label: 'Laser sources per switch', min: 1, max: 128, step: 1, value: 16 },
+    { key: 'fl', label: 'FIT per laser source', min: 5, max: 1000, value: 50, log: true, fmt: function (x) { return x.toFixed(0); } },
+    { key: 'els', type: 'toggle', label: 'Lasers in front-panel ELSFPs', value: true },
+    { key: 'fleet', label: 'Switches in the fleet', min: 10, max: 100000, value: 1000, log: true, fmt: function (x) { return Math.round(x).toString(); } },
+    { key: 'life', label: 'Service life', min: 1, max: 10, step: 0.5, value: 6, unit: 'years' }
+  ],
+  render: function (v, ui) {
+    var H = 8760e-9, lamE = v.ne * v.fe, lamL = v.nl * v.fl, hard = lamE + (v.els ? 0 : lamL);
+    var c1 = [], c2 = [];
+    for (var i = 0; i <= 100; i++) { var t = 10 * i / 100; c1.push([t, 100 * (1 - Math.exp(-(lamE + lamL) * H * t))]); c2.push([t, 100 * (1 - Math.exp(-hard * H * t))]); }
+    var pHard = 100 * (1 - Math.exp(-hard * H * v.life)), pAny = 100 * (1 - Math.exp(-(lamE + lamL) * H * v.life));
+    var o = {
+      x: { label: 'Years in service', min: 0, max: 10, short: 'years' }, y: { label: 'Switches with ≥ 1 failure (%)', min: 0, max: Math.max(2, Math.ceil(c1[100][1] * 1.15)) },
+      series: [{ name: 'any optical failure: ' + (lamE + lamL).toFixed(0) + ' FIT per switch, lasers ' + (100 * lamL / (lamE + lamL)).toFixed(0) + ' %', pts: c1, color: 1 },
+               { name: 'needs a switch swap: ' + hard.toFixed(0) + ' FIT', pts: c2, color: 8 }],
+      marks: [{ v: v.life }, { pt: [v.life, pAny], color: 1 }, { pt: [v.life, pHard], color: 8 }]
+    }, tk = [];
+    /* the two values at end of life, each beside its dot; the end-of-life line labelled at the top */
+    var rt = v.life < 7;
+    var same = pAny - pHard < 1e-9;   /* lasers inside the package: every failure is a switch swap, the curves coincide */
+    (same ? [[pHard, 8]] : [[pAny, 1], [pHard, 8]]).forEach(function (q, i) {
+      var t = (same ? 'every failure a switch swap: ' : '') + q[0].toFixed(2) + ' %', c = [];
+      [[-7, 8], [17, 8], [-21, 8]].forEach(function (d) { c.push({ at: [v.life, q[0]], dx: (rt ? 1 : -1) * d[1], dy: d[0], anchor: rt ? 'start' : 'end', text: t }, { at: [v.life, q[0]], dx: (rt ? -1 : 1) * d[1], dy: d[0], anchor: rt ? 'end' : 'start', text: t }); });
+      putSpot(o, freeSpot(o, c, tk), q[1]);
+    });
+    var el = 'end of life, ' + v.life + ' years';
+    putSpot(o, freeSpot(o, [{ at: [v.life, o.y.max], dx: rt ? 5 : -5, dy: 14, anchor: rt ? 'start' : 'end', text: el }, { at: [v.life, o.y.max], dx: rt ? -5 : 5, dy: 14, anchor: rt ? 'end' : 'start', text: el }, { at: [v.life, o.y.max * 0.5], dx: rt ? 5 : -5, anchor: rt ? 'start' : 'end', text: el }], tk), null, false);
+    ui.plot(o);
+    var perYr = function (fit) { return fit * H * v.fleet; };
+    ui.readout([['Front-panel laser swaps per year, whole fleet', (v.els ? perYr(lamL) : 0).toFixed(1)], ['Switch swaps per year, whole fleet', perYr(hard).toFixed(1)],
+      ['Pluggable fleet for comparison, 64 × 300 FIT', perYr(64 * 300).toFixed(0) + ' module swaps per year']]);
+    ui.badge(v.els ? 'Lasers serviceable' : 'Lasers inside the package', v.els ? 'good' : 'bad');
+    ui.note('Constant failure rates (no infant mortality, no wear-out), parts in series, one failure = one swap. Defaults are the OIF framework targets: 16 engines at 10 FIT, 16 laser sources at 50 FIT, 6-year life. Turn the ELSFP toggle off to see why the laser left the package.');
+  }
+});
+</script>
+</section>
+
+<section class="sec" id="timeline">
+<h2>Standards and products</h2>
+<p class="lead">Agreements came first; products followed within a year or two.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 300" role="img" aria-label="Timeline 2022 to 2026. Above the axis, standards: OIF co-packaging framework 2022, 3.2T CPO module agreement and ELSFP 1.0 in 2023, ELSFP 2.0 and LPO MSA 100G specification early 2025, LPO MSA 400G-FR4 and OIF RTLR late 2025, OIF CEI-06.0 with 224G in late 2026. Below, products: Broadcom Humboldt 2022, Bailly 2024, Intel OCI 2024, NVIDIA photonics switches and Lightmatter M1000 announced March 2025, Broadcom Davisson October 2025, Quantum-X samples June 2026.">
+  <circle class="f-ink nostroke" cx="15" cy="13" r="4"/><text x="25" y="18" class="t">Standards and agreements</text>
+  <circle class="f-opt nostroke" cx="15" cy="289" r="4"/><text x="25" y="294" class="t">Products</text>
+  <line x1="30" y1="150" x2="706" y2="150" marker-end="url(#arr)"/>
+  <line class="dim" x1="40" y1="144" x2="40" y2="156"/><line class="dim" x1="172" y1="144" x2="172" y2="156"/><line class="dim" x1="304" y1="144" x2="304" y2="156"/><line class="dim" x1="436" y1="144" x2="436" y2="156"/><line class="dim" x1="568" y1="144" x2="568" y2="156"/>
+  <text x="40" y="170" class="mid s">2022</text><text x="172" y="170" class="mid s">2023</text><text x="304" y="170" class="mid s">2024</text><text x="436" y="170" class="mid s">2025</text><text x="568" y="170" class="mid s">2026</text>
+  <!-- standards, above -->
+  <line class="dim" x1="51" y1="148" x2="51" y2="130"/><line class="dim" x1="200" y1="148" x2="200" y2="92"/><line class="dim" x1="254" y1="148" x2="254" y2="130"/><line class="dim" x1="439" y1="148" x2="439" y2="54"/><line class="dim" x1="466" y1="148" x2="466" y2="92"/><line class="dim" x1="532" y1="148" x2="532" y2="130"/><line class="dim" x1="680" y1="148" x2="680" y2="54"/>
+  <circle class="f-ink nostroke" cx="51" cy="150" r="3"/><circle class="f-ink nostroke" cx="200" cy="150" r="3"/><circle class="f-ink nostroke" cx="254" cy="150" r="3"/><circle class="f-ink nostroke" cx="439" cy="150" r="3"/><circle class="f-ink nostroke" cx="466" cy="150" r="3"/><circle class="f-ink nostroke" cx="532" cy="150" r="3"/><circle class="f-ink nostroke" cx="680" cy="150" r="3"/>
+  <text x="55" y="112" class="s">OIF co-packaging</text><text x="55" y="126" class="s">framework · 2/2022</text>
+  <text x="204" y="74" class="s">OIF 3.2T CPO module</text><text x="204" y="88" class="s">agreement · 3/2023</text>
+  <text x="258" y="112" class="s">OIF ELSFP 1.0</text><text x="258" y="126" class="s">8/2023</text>
+  <text x="443" y="36" class="s">OIF ELSFP 2.0</text><text x="443" y="50" class="s">1/2025</text>
+  <text x="470" y="74" class="s">LPO MSA 100G-DR</text><text x="470" y="88" class="s">spec · 3/2025</text>
+  <text x="536" y="112" class="s">LPO 400G-FR4; OIF</text><text x="536" y="126" class="s">RTLR · 9–10/2025</text>
+  <text x="676" y="36" class="s end">CEI-06.0, 224G</text><text x="676" y="50" class="s end">11/2026</text>
+  <!-- products, below -->
+  <line class="dim" x1="122" y1="152" x2="122" y2="180"/><line class="dim" x1="330" y1="152" x2="330" y2="218"/><line class="dim" x1="363" y1="152" x2="363" y2="180"/><line class="dim" x1="466" y1="152" x2="466" y2="256"/><line class="dim" x1="538" y1="152" x2="538" y2="218"/><line class="dim" x1="627" y1="152" x2="627" y2="180"/>
+  <circle class="f-opt nostroke" cx="122" cy="150" r="3"/><circle class="f-opt nostroke" cx="330" cy="150" r="3"/><circle class="f-opt nostroke" cx="363" cy="150" r="3"/><circle class="f-opt nostroke" cx="466" cy="150" r="3"/><circle class="f-opt nostroke" cx="538" cy="150" r="3"/><circle class="f-opt nostroke" cx="627" cy="150" r="3"/>
+  <text x="126" y="192" class="s">Broadcom Humboldt</text><text x="126" y="206" class="s">25.6T, half optical · 8/2022</text>
+  <text x="334" y="230" class="s">Broadcom Bailly 51.2T</text><text x="334" y="244" class="s">delivered 3/2024</text>
+  <text x="367" y="192" class="s">Intel OCI</text><text x="367" y="206" class="s">4 Tb/s · 6/2024</text>
+  <text x="470" y="268" class="s">NVIDIA photonics switches,</text><text x="470" y="282" class="s">Lightmatter M1000 · 3/2025</text>
+  <text x="542" y="230" class="s">Broadcom Davisson</text><text x="542" y="244" class="s">102.4T · 10/2025</text>
+  <text x="631" y="192" class="s">Quantum-X CPO</text><text x="631" y="206" class="s">samples 6/2026</text>
+</svg>
+<figcaption><b>Drawn:</b> a timeline from 2022 to 2026: standards and agreements are black dots on the axis with their labels above it, products are red dots with their labels below it, each labelled with its month and year. Co-packaging milestones from the issuing body or company. Quantum-X samples: Lambda, reported June 2026.</figcaption>
+</figure>
+
+<div class="industry" data-title="co-packaged switches">
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Company</th><th>Product</th><th>Numbers</th></tr></thead>
+<tbody>
+<tr><td><span class="co">Broadcom</span></td><td>Humboldt, 2022 (with Tencent)</td><td>4 × 3.2 Tb/s engines on Tomahawk 4; half the ports optical; ≈ 6.4 W/800G</td></tr>
+<tr><td></td><td>Bailly, delivered 2024</td><td>8 × 6.4 Tb/s engines on Tomahawk 5; 5.5 W/800G</td></tr>
+<tr><td></td><td>Davisson, 2025</td><td>102.4 Tb/s; 16 × 6.4 Tb/s DR engines; 200G lanes; ELSFP lasers; 400G-per-lane generation in development</td></tr>
+<tr><td><span class="co">Meta</span> + Broadcom</td><td>field data, ECOC 2025</td><td>a million 400G-equivalent port-hours, no link flap, hot lab</td></tr>
+<tr><td><span class="co">NVIDIA</span></td><td>Quantum-X Photonics, 2025</td><td>144 × 800G InfiniBand, liquid-cooled; samples June 2026 (Lambda): 3.95 kW against 7.0 kW for a standard switch</td></tr>
+<tr><td></td><td>Spectrum-X Photonics, for 2026</td><td>Ethernet, 102.4 and 409.6 Tb/s; claims 3.5× power efficiency, 4× fewer lasers</td></tr>
+</tbody></table></div>
+<p><b>Shared challenge:</b> prove field availability with only the laser hot-swappable, and assemble the fibre plant (PM feeds, a thousand data fibres) at switch-level yield. <span class="asof">Company releases, as of November 2026.</span></p>
+</div>
+
+<div class="industry" data-title="optical I/O for accelerators">
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Company</th><th>Product</th><th>Numbers</th></tr></thead>
+<tbody>
+<tr><td><span class="co">Intel</span></td><td>OCI chiplet, 2024</td><td>64 × 32 Gb/s per direction (4 Tb/s both ways); 8 λ on 8 fibre pairs; 5 pJ/bit</td></tr>
+<tr><td><span class="co">Ayar Labs</span></td><td>TeraPHY</td><td>8 Tb/s; 16-wavelength source (2025)</td></tr>
+<tr><td><span class="co">Lightmatter</span></td><td>Passage M1000, 2025</td><td>114 Tb/s photonic interposer; 256 fibres × 448 Gb/s (8 λ × 56 Gb/s NRZ, non-return-to-zero)</td></tr>
+<tr><td><span class="co">Ranovus</span></td><td>Odin ring engines</td><td>co-packaged with an AMD device at OFC 2023</td></tr>
+<tr><td><span class="co">Marvell</span></td><td>acquired <span class="co">Celestial AI</span> (photonic fabric)</td><td>completed February 2026</td></tr>
+</tbody></table></div>
+<p><b>Shared challenge:</b> win the accelerator-to-accelerator link from copper, where latency and pJ/bit outweigh standards, before laser, fibre-attach and test supply exist at volume. <span class="asof">As of November 2026.</span></p>
+</div>
+</section>
+
+<section class="sec" id="why-now">
+<h2>What held co-packaging back, and what changed</h2>
+<p class="lead">The objections did not disappear; the copper got worse and the scale got larger.</p>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Objection</th><th>Answer, 2026</th><th>Still open</th></tr></thead>
+<tbody>
+<tr><td>A dead laser kills the switch</td><td>Laser in a panel ELSFP</td><td>PM fibre, eye safety, dB paid in laser power</td></tr>
+<tr><td>No standard</td><td>OIF framework, 3.2T module, ELSFP</td><td>Engine interoperability across vendors</td></tr>
+<tr><td>Engines not known-good</td><td>Wafer-level engines and test (<a data-ch-link="K4"></a>)</td><td>Yield of 16 engines per package (<a data-ch-link="L4"></a>)</td></tr>
+<tr><td>Savings too small at 25–50G</td><td>≈ 22 dB of board at 200G lanes</td><td>LPO / LRO chase the same watts</td></tr>
+<tr><td>Volumes too low</td><td>AI fabrics: &gt; 100 000 accelerators at 200G per link (Broadcom)</td><td>Field statistics at fleet scale</td></tr>
+</tbody></table></div>
+
+<div class="trap"><p><b>Each rung moves the bottleneck.</b> Without the board, energy per bit is laser, tuning and SerDes (<a data-ch-link="L2"></a>), escape is fibre pitch, cost is assembly yield. At 400G per lane even the package trace becomes the budget to defend.</p></div>
+</section>
+
+<section class="sec check" id="check">
+<h2>Check yourself</h2>
+<details><summary>200 mm of FR-4 (6 mil) at 200G PAM4: loss at Nyquist?</summary><p>FR-4: $D_k = \varepsilon_r = 4.0$, $D_f = \tan\delta = 0.02$; $f_N = f_{\mathrm{baud}}/2$ (L1.1) $= 106.25/2 = 53.125\un{GHz}$; 200 mm = 7.87 in. The cards' shortcuts ($f$ in GHz, $w$ in mil): $\sqrt f/w$ for rough copper at 50 Ω, and $2.3 = 4.34 \times 2\pi \times 1\un{GHz}/c$ in dB/inch.</p>
+$$ \begin{aligned} \alpha_{\mathrm{cond}} &= 4.34\,\frac{R_L}{Z_0} \;\text{(L1.2)} \approx \frac{\sqrt f}{w} = \frac{\sqrt{53.125}}{6} = 1.21\un{dB/in} \\ \alpha_{\mathrm{diel}} &= \frac{4.34}{c}\,\omega\,\tan\delta\,\sqrt{\varepsilon_r} \;\text{(L1.3)} = 2.3\,f\,\tan\delta\,\sqrt{\varepsilon_r} = 2.3 \times 53.125 \times 0.02 \times 2 = 4.89\un{dB/in} \\ \mathrm{IL} &= \alpha_{\mathrm{pcb}}\,\ell_{\mathrm{pcb}} \;\text{(L1.1)} = (1.21 + 4.89) \times 7.87 = 6.10 \times 7.87 = 48\un{dB} \end{aligned} $$
+<p>Before package and connector. The dielectric dominates; only the laminate (or a cable) fixes it.</p></details>
+<details><summary>Removing the module DSP saves watts. Where does it cost margin?</summary><p>Everywhere else: without the demarcation, noise and ISI of copper, driver, modulator, fibre, TIA and far copper add as variances, $1/\mathrm{SNR} = \sum 1/\mathrm{SNR}_i$ (L1.5). Three equal segments lose $10\log_{10}3 = 4.8\un{dB}$.</p></details>
+<details><summary>Why does LRO (RTLR) keep the transmit DSP?</summary><p>A retimed transmitter meets the IEEE optical specifications whatever host it sits in, so optics from different vendors interoperate. Only the far receiver inherits a linear channel, with the host board held to 11.9 of the 16 dB.</p></details>
+<details><summary>51.2 Tb/s with 100G lanes, 1 λ per fibre, 127 µm pitch, one row: edge needed?</summary>$$ D = \frac{N_r\,N_\lambda\,R_\lambda}{2p} \;\text{(L1.7)} = \frac{1 \times 1 \times 0.1}{2 \times 0.127} = 0.394\un{Tb/s/mm}, \qquad L_{\mathrm{edge}} = \frac{C}{D} \;\text{(L1.7)} = \frac{51.2}{0.394} = 130\un{mm} $$
+<p>The same as 102.4 Tb/s at 200G. Doubling the lane rate doubles the density.</p></details>
+<details><summary>With the OIF targets, what share of optical FIT is the laser, and what does an ELSFP buy?</summary><p>Laser share $= N_{\mathrm{laser}}\,\mathrm{FIT}_{\mathrm{laser}} / \mathrm{FIT}_{\mathrm{sys}}$, with $\mathrm{FIT}_{\mathrm{sys}} = \sum_i N_i\,\mathrm{FIT}_i$ (L1.13) $= 16 \times 10 + 16 \times 50 = 960$: laser share $= 16 \times 50/960 = 800/960 = 83\,\%$. In an ELSFP those failures become panel swaps; only the engines' 160 FIT force a switch replacement.</p></details>
+<details><summary>A 3.2T engine draws 32 W on 20 × 20 mm². Consequence for micro-rings?</summary>$$ q = \frac{E_{\mathrm{bit}}\,C_{\mathrm{eng}}}{A_{\mathrm{eng}}} \;\text{(L1.9)} = \frac{10\un{pJ/bit} \times 3.2\un{Tb/s}}{2 \times 2\un{cm^2}} = \frac{32\un{W}}{4\un{cm^2}} = 8\un{W/cm^2} $$
+<p>Beside a kilowatt ASIC. Rings shift ≈ 66–75 pm/K (values used in <a data-ch-link="D6"></a> and <a data-ch-link="K4"></a>), so every engine needs closed-loop tuning (<a data-ch-link="D6"></a>); the laser is better off at the panel.</p></details>
+</section>
+
+<section class="sec appendix" id="appendix"><h2>Appendix</h2>
+<h3>Linear-optics agreements</h3>
+<p>This belongs to Section 3, Linear optics: the multi-source agreements and OIF documents that specify linear modules and their host channels, with their dates.</p>
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Agreement</th><th>What it fixes</th><th>Status</th></tr></thead>
+<tbody>
+<tr><td>LPO MSA (multi-source agreement) 100G-DR-LPO</td><td>100G/lane linear, single-mode</td><td>March 2025</td></tr>
+<tr><td>LPO MSA 400G-FR4-LPO</td><td>4 λ × 100G, ≥ 500 m</td><td>Sept. 2025; 200G/lane started</td></tr>
+<tr><td>OIF CEI-112G-LINEAR-PAM4</td><td>linear module-to-host interface</td><td>published</td></tr>
+<tr><td>OIF EEI-112G-RTLR</td><td>host board ≤ 11.9 of 16 dB</td><td>October 2025</td></tr>
+<tr><td>OIF CEI-224G-Linear</td><td>200G/lane linear interface</td><td>project since May 2024 (announced 13 June 2024)</td></tr>
+</tbody></table></div>
+<p class="lead"><span class="asof">LPO MSA releases; OIF documents and project pages; as of November 2026.</span></p>
+</section>
+
+<section class="sec sources" id="sources">
+<h2>Sources</h2>
+<ol class="srclist"><li id="src-1"><a data-book="bogatin">Bogatin, <i>Signal and Power Integrity — Simplified</i>, 3rd ed.</a>: Eqs. (9-34), (9-63), (9-64), (9-68), (9-69); Fig. 9-10; Appendix D answers 9.19, 9.31.</li><li id="src-2">OIF-Co-Packaging-FD-01.0, <i>Co-Packaging Framework Document</i> (Feb 2022): §7.2, Figs. 2d, 5–8; Table 5; §7.5; Table 7, §7.8.1.</li><li id="src-3">OIF-Co-Packaging-3.2T-Module-01.0 (Mar 2023): 16 modules per 51.2 Tb/s, CEI-112G-XSR, 48 / 56 W, case temperatures.</li><li id="src-4">OIF-ELSFP-02.0 (Jan 2025; 01.0 Aug 2023): power classes, PM fibres, blind-mate, eye safety.</li><li id="src-5">OIF-EEI-112G-RTLR-01.0 (Oct 2025): 200 mm + 20 mm, 16 dB with 11.9 dB host. OIF meeting releases 30 Jan 2024 (RTLR launched) and 13 Jun 2024 (CEI-224G-Linear launch at the 7–9 May 2024 meeting announced); OIF-CEI-06.0 (Nov 2026).</li><li id="src-6">S. Ramachandra, F. Rezaie, “Linear Pluggable Optics — An Overview,” IEEE EPS eNews (June 2025): LPO / LRO; at 1.6T initial solutions &gt; 30 W, LRO below 20 W.</li><li id="src-7">LPO MSA releases, 25 Mar 2025 (100G-DR-LPO) and 25 Sep 2025 (400G-FR4-LPO); lpo-msa.org.</li><li id="src-8">Broadcom: TH6-Davisson briefing (Oct 2025), slide 7, Meta data from Amiralizadeh et al. (ECOC 2025): retimed 14–16 W/800G, Bailly CPO ≈ 5.4 W, 65 % below retimed, 35 % below LPO; slide 10: &gt; 70 % below pluggables. The Next Platform, 17 Oct 2025, quoting Broadcom: Humboldt ≈ 6.4 W, Bailly 5.5 W (8 × 6.4T engines), Davisson 3.5 W per 800G. Releases Aug 2022 (Humboldt), 14 Mar 2024 (Bailly), 1 Oct 2025 (Meta reliability; ECOC paper by S. Amiralizadeh), 8 Oct 2025 (Davisson).</li><li id="src-9">NVIDIA: press release 18 Mar 2025; technical blog “Scaling AI factories with co-packaged optics,” 18 Aug 2025 (22 vs 4 dB at 200G; 30 vs 9 W per interface). Lambda blog, 1 Jun 2026 (Quantum-X Q3450-LD samples: 3.95 vs 7.0 kW).</li><li id="src-10">Lightmatter, Passage M1000 release (31 Mar 2025). Marvell releases 2 Dec 2025 and 2 Feb 2026 (Celestial AI). Intel OCI, Ayar Labs, Ranovus: as sourced in <a data-ch-link="L2"></a> and <a data-ch-link="D5"></a>.</li></ol>
+</section>
+
+</main>
+</body>
+</html>

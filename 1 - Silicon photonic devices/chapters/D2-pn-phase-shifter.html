@@ -1,0 +1,777 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>D2 · The pn-junction phase shifter</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/chapters.js"></script>
+<script src="../assets/plot.js"></script>
+<script src="../assets/course.js"></script>
+<style>
+#demo-junction .demo-plots { grid-template-columns: 1fr 1fr; }
+#demo-junction .demo-plots > div:first-child { grid-column: 1 / -1; }
+html.w760 #demo-junction .demo-plots { grid-template-columns: 1fr; }
+svg.sch tspan.pr { font-family: 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif; font-size: 17px; }
+</style>
+<script>
+/* E2 model: abrupt lateral pn junction in a 500 x 220 nm rib with a 90 nm slab.
+   Electrostatics: Chrostowski & Hochberg Eqs. (6.6)-(6.8). Optics: Eq. (6.12) with the lateral field of the
+   effective-index method and the Soref-Bennett coefficients of Eqs. (6.1)-(6.2). Resistance: Eq. (6.14). */
+var E2 = (function () {
+  var q = 1.602176634e-19, kB = 1.380649e-23, eps0 = 8.8541878128e-12;
+  function slabTE(n1, n2, t, lam) {
+    var k0 = 2 * Math.PI / lam, lo = n2 + 1e-9, hi = n1 - 1e-9;
+    for (var i = 0; i < 70; i++) { var m = 0.5 * (lo + hi), kx = k0 * Math.sqrt(n1 * n1 - m * m), g = k0 * Math.sqrt(m * m - n2 * n2); if (kx * t / 2 >= Math.PI / 2 || Math.tan(kx * t / 2) - g / kx > 0) lo = m; else hi = m; }
+    return 0.5 * (lo + hi);
+  }
+  var cache = {};
+  function mode(band) {
+    if (cache[band]) return cache[band];
+    var lam = band === '1310' ? 1.31e-6 : 1.55e-6, nsi = band === '1310' ? 3.507 : 3.476, nox = band === '1310' ? 1.447 : 1.444, w = 500e-9;
+    var n1 = slabTE(nsi, nox, 220e-9, lam), n2 = slabTE(nsi, nox, 90e-9, lam), k0 = 2 * Math.PI / lam, lo = n2 + 1e-9, hi = n1 - 1e-9;
+    for (var i = 0; i < 70; i++) { var m = 0.5 * (lo + hi), kx = k0 * Math.sqrt(n1 * n1 - m * m), g = k0 * Math.sqrt(m * m - n2 * n2); if (kx * w / 2 >= Math.PI / 2 || Math.tan(kx * w / 2) - (n1 * n1 / (n2 * n2)) * g / kx > 0) lo = m; else hi = m; }
+    var ne = 0.5 * (lo + hi); kx = k0 * Math.sqrt(n1 * n1 - ne * ne); g = k0 * Math.sqrt(ne * ne - n2 * n2);
+    var r = Math.pow(n1 / n2, 4) * Math.pow(Math.cos(kx * w / 2), 2), a = w / 2;
+    function F(y) {                       /* integral of |E|^2 from -infinity to y */
+      if (y < -a) return r * Math.exp(2 * g * (y + a)) / (2 * g);
+      var c = r / (2 * g);
+      if (y <= a) return c + (y + a) / 2 + (Math.sin(2 * kx * y) + Math.sin(2 * kx * a)) / (4 * kx);
+      return c + a + Math.sin(2 * kx * a) / (2 * kx) + r * (1 - Math.exp(-2 * g * (y - a))) / (2 * g);
+    }
+    var tot = F(1);
+    return (cache[band] = { lam: lam, neff: ne, w: w, weff: tot,
+      frac: function (y0, y1) { return (F(y1) - F(y0)) / tot; },
+      e2: function (y) { var b = Math.abs(y); return b <= a ? Math.pow(Math.cos(kx * y), 2) : r * Math.exp(-2 * g * (b - a)); } });
+  }
+  function mob(N, type) {                 /* doping-dependent mobility, cm2/Vs, N in cm-3 */
+    return type === 'n' ? 68.5 + (1414 - 68.5) / (1 + Math.pow(N / 9.2e16, 0.711)) : 44.9 + (470.5 - 44.9) / (1 + Math.pow(N / 2.23e17, 0.719));
+  }
+  var K = { '1550': { ne: 8.8e-22, nh: 8.5e-18, ae: 8.5e-18, ah: 6.0e-18 }, '1310': { ne: 6.2e-22, nh: 6.0e-18, ae: 6.0e-18, ah: 4.0e-18 } };
+  /* p: NA, ND (cm-3) · V reverse bias (V) · off junction offset (m, + towards N) · clear rib edge to P++/N++ (m) · band */
+  function calc(p) {
+    var md = mode(p.band), VT = kB * 300 / q, es = 11.7 * eps0, Vbi = VT * Math.log(p.NA * p.ND / 1e20), NA = p.NA * 1e6, ND = p.ND * 1e6;
+    var W = Math.sqrt(2 * es * (NA + ND) * (Vbi + p.V) / (q * NA * ND)), yp = p.off - W / (1 + p.NA / p.ND), yn = p.off + W / (1 + p.ND / p.NA);
+    var k = K[p.band], a = md.w / 2, c = p.clear, Np = 1e20;
+    var fp = md.frac(-a - c, Math.min(yp, a + c)), fn = md.frac(Math.max(yn, -a - c), a + c), fpp = md.frac(-1, -a - c), fnn = md.frac(a + c, 1);
+    var dn = -(k.ne * p.ND * fn + k.nh * Math.pow(p.NA, 0.8) * fp) - (k.ne * Np * fnn + k.nh * Math.pow(Np, 0.8) * fpp);
+    var al = k.ae * p.ND * fn + k.ah * p.NA * fp + k.ae * Np * fnn + k.ah * Np * fpp;                 /* cm-1 */
+    var Rrp = 1 / (q * mob(p.NA, 'p') * p.NA * 22e-6), Rrn = 1 / (q * mob(p.ND, 'n') * p.ND * 22e-6), Rsp = Rrp * 22 / 9, Rsn = Rrn * 22 / 9;   /* ohm per square */
+    var R = Math.max(a + yp, 0) * Rrp + Math.max(a - yn, 0) * Rrn + c * (Rsp + Rsn);                    /* ohm·m */
+    var C = es * 220e-9 / W;                                                                          /* F/m */
+    var Neff = p.NA * p.ND / (p.NA + p.ND), Ecrit = 4e5 / (1 - Math.log10(Neff / 1e16) / 3);            /* V/cm */
+    return { Vbi: Vbi, W: W, yp: yp, yn: yn, dn: dn, adB: 4.343 * al, R: R, C: C, f: 1 / (2 * Math.PI * R * C), Emax: 2 * (Vbi + p.V) / W / 100, Ecrit: Ecrit,
+      dep: md.frac(yp, yn), Rsp: Rsp, Rsn: Rsn, md: md };
+  }
+  function at(p, V) { var o = {}; for (var k in p) o[k] = p[k]; o.V = V; return o; }
+  function dneff(p, V) { return calc(at(p, V)).dn - calc(at(p, 0)).dn; }
+  function vpilSS(p) { var h = 1e-3, md = mode(p.band), s = (calc(at(p, p.V + h)).dn - calc(at(p, Math.max(p.V - h, 0))).dn) / (p.V >= h ? 2 * h : h); return md.lam / (2 * s) * 100; }   /* V·cm */
+  function vpi(p, L) {                    /* voltage for a pi shift in length L (m); NaN if above 40 V */
+    var md = mode(p.band), need = md.lam / (2 * L), lo = 0, hi = 40;
+    if (dneff(p, hi) < need) return NaN;
+    for (var i = 0; i < 40; i++) { var m = 0.5 * (lo + hi); if (dneff(p, m) > need) hi = m; else lo = m; }
+    return hi;
+  }
+  return { mode: mode, calc: calc, at: at, dneff: dneff, vpilSS: vpilSS, vpi: vpi, mob: mob };
+})();
+</script>
+</head>
+<body data-chapter="D2">
+<main>
+
+<div class="bg">
+  <dl>
+    <dt>Plasma dispersion</dt><dd>Free carriers lower the index and absorb: at 1550 nm, $-\Delta n = 8.8\e{-22}N_e + 8.5\e{-18}N_h^{0.8}$ (Soref–Bennett <a class="cite" href="#src-2">[2]</a>). <a data-ch-link="D1"></a></dd>
+    <dt>Depletion width $W$</dt><dd>The carrier-free layer of a pn junction; it widens as $\sqrt{V_{bi}+V_R}$ under reverse bias $V_R$. <a data-ch-link="A3"></a></dd>
+    <dt>Rib waveguide</dt><dd>A 500 × 220 nm silicon core on a 90 nm slab; the slab is the electrical path to the core. <a data-ch-link="B1"></a></dd>
+    <dt>Sheet resistance $R_{\mathrm{sh}}$</dt><dd>$R_{\mathrm{sh}} = 1/(q\mu N t)$ in Ω per square; resistance = $R_{\mathrm{sh}}$ × number of squares. <a data-ch-link="A3"></a></dd>
+  </dl>
+</div>
+
+<div class="bigpic">
+<figure class="fig" style="border:0;padding:0;margin:0">
+<svg class="sch" viewBox="0 0 720 300" role="img" aria-label="Cross-section of a silicon depletion phase shifter: a 500 by 220 nanometre rib on a 90 nanometre slab with a lateral pn junction at the centre of the rib, P plus and N plus intermediate doping in the slab, P plus plus and N plus plus contact regions with silicide, tungsten vias and metal electrodes. The depletion region at the junction widens with reverse bias.">
+  <!-- oxide (cladding + BOX) and handle -->
+  <rect class="m-ox" x="20" y="34" width="680" height="234"/>
+  <rect class="m-sub" x="20" y="268" width="680" height="24"/>
+  <!-- silicon layer, 240 px per micron: slab 22 px, rib 53 px tall, 120 px wide -->
+  <rect class="m-pp" x="20" y="178" width="100" height="22"/>
+  <rect class="m-pp" x="120" y="178" width="84" height="22" style="opacity:.55"/>
+  <rect class="m-p" x="204" y="178" width="96" height="22"/>
+  <rect class="m-p" x="300" y="147" width="45" height="53"/>
+  <rect class="m-i" x="345" y="147" width="30" height="53"/>
+  <rect class="m-n" x="375" y="147" width="45" height="53"/>
+  <rect class="m-n" x="420" y="178" width="96" height="22"/>
+  <rect class="m-nn" x="516" y="178" width="84" height="22" style="opacity:.55"/>
+  <rect class="m-nn" x="600" y="178" width="100" height="22"/>
+  <ellipse class="glow" cx="360" cy="176" rx="82" ry="36"/>
+  <!-- silicide, vias, metal -->
+  <rect class="m-metal" x="34" y="173" width="72" height="5"/><rect class="m-metal" x="614" y="173" width="72" height="5"/>
+  <rect class="m-metal" x="56" y="86" width="28" height="87"/><rect class="m-metal" x="636" y="86" width="28" height="87"/>
+  <rect class="m-metal" x="20" y="62" width="130" height="24"/><rect class="m-metal" x="570" y="62" width="130" height="24"/>
+  <text x="85" y="54" class="mid s">metal: signal</text><text x="635" y="54" class="mid s">metal: ground</text>
+  <text x="162" y="80" class="t elec">−V<tspan dy="4" font-size="10">R</tspan></text>
+  <text x="558" y="80" class="t elec end">0 V</text>
+  <text x="360" y="54" class="mid m">oxide cladding</text>
+  <text x="94" y="128" class="s">tungsten (W) via</text>
+  <text x="114" y="166" class="s">silicide</text>
+  <text x="626" y="128" class="s end">via</text>
+  <!-- depletion width -->
+  <text x="360" y="102" class="mid elec">depletion width W(V<tspan dy="4" font-size="10">R</tspan><tspan dy="-4">)</tspan></text>
+  <line class="elec thin" x1="345" y1="114" x2="345" y2="145"/><line class="elec thin" x1="375" y1="114" x2="375" y2="145"/>
+  <line class="elec" x1="341" y1="126" x2="316" y2="126" marker-end="url(#arr-elec)"/>
+  <line class="elec" x1="379" y1="126" x2="404" y2="126" marker-end="url(#arr-elec)"/>
+  <!-- dimensions -->
+  <path class="dim" d="M424 147 H462 M456 147 V200 M450 200 H462"/>
+  <text x="466" y="168" class="s">220 nm</text>
+  <line class="opt thin" x1="474" y1="124" x2="434" y2="152"/>
+  <text x="478" y="122" class="s opt">optical mode</text>
+  <text x="268" y="168" class="s end">90 nm slab</text>
+  <line class="dim" x1="300" y1="214" x2="420" y2="214" marker-start="url(#arr-mute)" marker-end="url(#arr-mute)"/>
+  <text x="360" y="232" class="mid s">rib 500 nm</text>
+  <!-- doping labels under the silicon -->
+  <text x="70" y="220" class="mid">P++</text><text x="162" y="220" class="mid">P+</text><text x="252" y="220" class="mid">P</text>
+  <text x="468" y="220" class="mid">N</text><text x="558" y="220" class="mid">N+</text><text x="650" y="220" class="mid">N++</text>
+  <text x="70" y="236" class="mid s">~10²⁰ cm⁻³</text><text x="162" y="236" class="mid s">10¹⁸–10¹⁹</text><text x="252" y="236" class="mid s">~5×10¹⁷</text>
+  <text x="468" y="236" class="mid s">~5×10¹⁷</text><text x="558" y="236" class="mid s">10¹⁸–10¹⁹</text><text x="650" y="236" class="mid s">~10²⁰ cm⁻³</text>
+  <text x="360" y="258" class="mid m">buried oxide (BOX), 2 µm: cropped</text>
+  <text x="360" y="284" class="mid m">silicon handle wafer</text>
+</svg>
+<div class="key-row"><span><i class="sw m-p"></i>P</span><span><i class="sw m-pp" style="opacity:.55"></i>P+</span><span><i class="sw m-pp"></i>P++</span><span><i class="sw m-n"></i>N</span><span><i class="sw m-nn" style="opacity:.55"></i>N+</span><span><i class="sw m-nn"></i>N++</span><span><i class="sw m-i"></i>depleted Si</span><span><i class="sw m-ox"></i>SiO₂</span><span><i class="sw m-metal"></i>silicide, tungsten, metal</span><span><i class="sw c-opt"></i>optical mode</span></div>
+<figcaption><b>Drawn:</b> cross-section of the depletion phase shifter, silicon layer to scale (BOX, vias and metal cropped): a 500 × 220 nm rib on a 90 nm slab with the lateral pn junction at its centre, doping regions P++ to N++ with typical levels underneath (colours in the key), the optical mode, and the depletion width $W(V_R)$ set by the reverse bias $-V_R$ on the signal electrode. Reverse bias widens the carrier-free strip by tens of nanometres; its index rises, and $\neff$ rises by about $10^{-4}$. Doping levels are typical.</figcaption>
+</figure>
+<ul class="take">
+  <li><b>A chain of four steps</b>$V_R \to W \to \Delta\neff \to \Delta\phi$. Each step is one equation; the product is $V_\pi L$.</li>
+  <li><b>One doping, four trades</b>More doping: lower $V_\pi L$ and resistance, higher loss and capacitance.</li>
+  <li><b>The junction is fast</b>$f_{RC} = 1/(2\pi r_s c_j) \approx 100\un{GHz}$ (slab resistance $r_s$ and junction capacitance $c_j$, both per length), whatever the length. The 50 Ω driver and the electrode are what slow it down.</li>
+</ul>
+</div>
+
+<section class="sec" id="depletion">
+<h2>From voltage to depletion width</h2>
+<p class="lead">The abrupt pn junction of <a data-ch-link="A3"></a>, turned on its side inside the rib. New here: where its edges sit in the mode, and its capacitance per millimetre.</p>
+
+<p>Reverse bias $V_R$ adds to the built-in potential and widens the carrier-free layer. The width $W$ is shared between the two sides in inverse proportion to their doping, which fixes the edges $y_p$ and $y_n$.</p>
+<div class="eq" data-label="Depletion edges in the rib" data-src="Chrostowski &amp; Hochberg Eqs. (6.6)–(6.8), written for reverse bias V_R = −V" data-cite="1">
+$$ W = \sqrt{\frac{2\varepsilon_0\varepsilon_s}{q}\,\frac{N_A+N_D}{N_A N_D}\,(V_{bi}+V_R)}, \qquad y_p = y_0 - \frac{W}{1+N_A/N_D}, \qquad y_n = y_0 + \frac{W}{1+N_D/N_A} $$
+<div class="where">$y$ lateral position, zero at the rib centre, P side negative · $y_0$ junction offset · $y_p$, $y_n$ depletion edges · $N_A$, $N_D$ acceptor and donor densities · $V_{bi}$ built-in potential · $V_R$ reverse bias · $q$ elementary charge · $\varepsilon_0$ vacuum permittivity · $\varepsilon_s = 11.7$ (silicon)</div>
+</div>
+
+<figure class="fig"><div id="plot-edges"></div>
+<div class="key-row"><span><i class="sw m-i"></i>depleted strip, width W</span></div>
+<figcaption><b>Plotted:</b> the depletion edges $y_p$ and $y_n$ of (D2.1) against reverse bias for the course design point ($N_A = N_D = 5\e{17}\un{cm^{-3}}$, $y_0 = 0$, $V_{bi} = 0.92$ V; worked example below). With equal doping each edge sits at $\pm W/2$. The width grows as $\sqrt{V_{bi}+V_R}$: 69 nm at 0 V, 123 nm at 2 V (each edge moves 27 nm) and 215 nm at 8 V, so each added volt sweeps less silicon than the one before.</figcaption>
+</figure>
+<script>
+(function () {
+  var k = 5.1708e-15, Vbi = 0.9183, yn = [], yp = [];
+  function W(V) { return 1e9 * Math.sqrt(k * (Vbi + V)); }
+  for (var i = 0; i <= 160; i++) { var V = 8 * i / 160; yn.push([V, W(V) / 2]); yp.push([V, -W(V) / 2]); }
+  Course.plot('#plot-edges', { h: 320, title: 'Where the depletion edges sit, 5 × 10¹⁷ cm⁻³ on both sides',
+    x: { label: 'Reverse bias V_R (V)', short: 'V_R (V)', min: 0, max: 8 }, y: { label: 'Lateral position y (nm)', min: -130, max: 130 },
+    series: [{ name: 'N-side edge y_n', pts: yn, color: 1, width: 2.5 }, { name: 'P-side edge y_p', pts: yp, color: 2, width: 2.5 }],
+    marks: [{ text: 'junction at y_0 = 0', at: [7.85, -4], anchor: 'end' },
+            { vdim: [-W(0) / 2, W(0) / 2], x: 0.12, label: 'W(0) = 69 nm' },
+            { vdim: [-W(2) / 2, W(2) / 2], x: 2, label: 'W(2 V) = 123 nm' },
+            { pt: [2, W(2) / 2], color: 1, label: '+27 nm from 0 V', anchor: 'end', dy: -6 },
+            { pt: [8, W(8) / 2], color: 1, label: 'W(8 V) = 215 nm', anchor: 'end', dy: 30 }],
+    draw: function (c) {
+      var d = yn.map(function (p, j) { return (j ? 'L' : 'M') + c.sx(p[0]).toFixed(1) + ' ' + c.sy(p[1]).toFixed(1); }).join('') +
+        yp.slice().reverse().map(function (p) { return 'L' + c.sx(p[0]).toFixed(1) + ' ' + c.sy(p[1]).toFixed(1); }).join('') + 'Z';
+      var e = c.S('path', { d: d, fill: 'var(--m-i)', opacity: 0.55, stroke: 'none' }); c.g.insertBefore(e, c.g.firstChild);
+    } });
+})();
+</script>
+
+
+<p>The depleted strip separates two conducting regions, so it acts as a parallel-plate capacitor with plate spacing $W$ and plate height $t_{\mathrm{rib}}$. Substituting $W$ gives the second form: the capacitance falls as the bias rises.</p>
+<div class="eq key" data-label="Junction capacitance per length" data-src="Chrostowski &amp; Hochberg, C_j expression printed with Eq. (6.14)" data-cite="1">
+$$ c_j = \frac{\varepsilon_0\varepsilon_s\,t_{\mathrm{rib}}}{W} = t_{\mathrm{rib}}\sqrt{\frac{q\,\varepsilon_0\varepsilon_s}{2\,(1/N_A + 1/N_D)\,(V_{bi}+V_R)}} \quad [\mathrm{F/m}] $$
+<div class="where">$c_j$ capacitance per unit length of waveguide · $t_{\mathrm{rib}} = 220\un{nm}$, the height of the junction plane · parallel-plate estimate: fringing through slab and oxide adds to it</div>
+</div>
+<p>Where (D2.2) comes from: Chrostowski &amp; Hochberg <a class="cite" href="#src-1">[1]</a> print the formula with Eq. (6.14) without deriving it. The small-signal capacitance is the charge added per volt, $c_j = \dd Q'/\dd V_R$, with $Q'$ the depleted charge per unit length on one side of the junction (<a data-ch-link="A3"></a>), written with the widths of (D2.1).</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ Q' = q\,N_A\,x_p\,t_{\mathrm{rib}}, \qquad x_p = y_0 - y_p = \frac{W}{1+N_A/N_D} = \frac{N_D\,W}{N_A+N_D} $$</div><div class="dw">ionised acceptors in the depleted P strip of width $x_p$ (D2.1) and height $t_{\mathrm{rib}}$; the N side holds the opposite charge</div></div>
+<div class="dl"><div class="dm">$$ Q' = q\,t_{\mathrm{rib}}\,\frac{N_A N_D}{N_A+N_D}\,W = \frac{q\,t_{\mathrm{rib}}\,W}{1/N_A+1/N_D} $$</div><div class="dw">collect the doping factor; note $(N_A+N_D)/(N_A N_D) = 1/N_A + 1/N_D$</div></div>
+<div class="dl"><div class="dm">$$ W^2 = \frac{2\varepsilon_0\varepsilon_s}{q}\Big(\frac{1}{N_A}+\frac{1}{N_D}\Big)(V_{bi}+V_R) $$</div><div class="dw">the width of (D2.1), squared</div></div>
+<div class="dl"><div class="dm">$$ \frac{\dd W}{\dd V_R} = \frac{W}{2\,(V_{bi}+V_R)} = \frac{\varepsilon_0\varepsilon_s\,(1/N_A+1/N_D)}{q\,W} $$</div><div class="dw">differentiate $W^2$: $2W\,\dd W = (W^2/(V_{bi}+V_R))\,\dd V_R$; then replace $V_{bi}+V_R$ using the line above</div></div>
+<div class="dl"><div class="dm">$$ c_j = \frac{\dd Q'}{\dd V_R} = \frac{q\,t_{\mathrm{rib}}}{1/N_A+1/N_D}\cdot\frac{\varepsilon_0\varepsilon_s\,(1/N_A+1/N_D)}{q\,W} = \frac{\varepsilon_0\varepsilon_s\,t_{\mathrm{rib}}}{W} $$</div><div class="dw">charge added per volt: the doping factors cancel and a parallel-plate capacitor of spacing $W$ remains, the first form</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} c_j &= \frac{\varepsilon_0\varepsilon_s\,t_{\mathrm{rib}}}{\sqrt{(2\varepsilon_0\varepsilon_s/q)\,(1/N_A+1/N_D)\,(V_{bi}+V_R)}} \\ &= t_{\mathrm{rib}}\sqrt{\frac{q\,\varepsilon_0\varepsilon_s}{2\,(1/N_A + 1/N_D)\,(V_{bi}+V_R)}} \end{aligned} $$</div><div class="dw">insert $W$ and move $\varepsilon_0\varepsilon_s$ under the root: equation (D2.2)</div></div>
+</div>
+
+<div class="ex" data-title="The course design point: 5 × 10¹⁷ on both sides">
+<p>$N_A = N_D = 5\e{17}\un{cm^{-3}}$. The built-in potential of <a data-ch-link="A3"></a>, $V_{bi} = (kT/q)\ln(N_A N_D/n_i^2)$ (A3.10), with $kT/q = 0.0259\un{V}$ and $n_i = 10^{10}\un{cm^{-3}}$:</p>
+$$ V_{bi} = \frac{kT}{q}\ln\frac{N_A N_D}{n_i^2} = 0.0259 \times \ln\frac{2.5\e{35}}{10^{20}} = 0.92\un{V} $$
+<p>Width from (D2.1), with the doping factor $(N_A+N_D)/(N_A N_D) = 4\e{-24}\un{m^3}$ in SI units:</p>
+$$ \begin{aligned} W &= \sqrt{\frac{2\varepsilon_0\varepsilon_s}{q}\,\frac{N_A+N_D}{N_A N_D}\,(V_{bi}+V_R)} = \sqrt{\underbrace{\frac{2 \times 8.85\e{-12} \times 11.7}{1.602\e{-19}} \times 4\e{-24}}_{5.17\e{-15}\un{m^2/V}}\,(V_{bi}+V_R)} \\[4pt] W(0) &= \sqrt{5.17\e{-15} \times 0.92} = 69\un{nm}, \qquad W(2\un{V}) = \sqrt{5.17\e{-15} \times 2.92} = 123\un{nm} \end{aligned} $$
+<p>Capacitance from (D2.2):</p>
+$$ c_j(2\un{V}) = \frac{\varepsilon_0\varepsilon_s\,t_{\mathrm{rib}}}{W} = \frac{11.7 \times 8.85\e{-12} \times 220\e{-9}}{123\e{-9}} = 1.85\e{-10}\un{F/m} = 0.185\un{pF/mm} $$
+<p>(The chapter model, with $W$ unrounded, gives 0.186 pF/mm.) Each edge sits at $W/(1+N_A/N_D) = W/2$ from $y_0$ (D2.1), so two volts move each edge by 27 nm. With $C_j = c_j L$, a 3 mm shifter is a 0.56 pF load.</p>
+</div>
+</section>
+
+<section class="sec" id="phase">
+<h2>From depletion width to phase</h2>
+<p class="lead">Weight the carrier profile with the mode's intensity profile: only carriers that leave a place where the mode is strong change $\neff$.</p>
+
+<p>The mode samples each position in proportion to its intensity there. The change of $\neff$ is therefore the local Soref–Bennett <a class="cite" href="#src-2">[2]</a> index change averaged over $y$ with the normalised intensity $\rho(y)$ as weight, and the loss is the same average of the local absorption.</p>
+<div class="eq key" data-label="Effective index and loss of the doped waveguide" data-src="Chrostowski &amp; Hochberg Eq. (6.12), with dn_eff/dn_co ≈ 1 as stated there" data-cite="1">
+$$ \begin{gathered} \neff(V_R) = n_{\mathrm{eff},i} + \int \rho(y)\,\Delta n(y,V_R)\,\dd y, \qquad \alpha(V_R) = \int \rho(y)\,\Delta\alpha(y,V_R)\,\dd y \\[4pt] \rho(y) = \frac{|E(y)|^2}{\int |E|^2\,\dd y} \end{gathered} $$
+<div class="where">$\neff$ effective index · $\alpha$ power loss coefficient · $n_{\mathrm{eff},i}$ index of the undoped waveguide · $\Delta n$, $\Delta\alpha$ Soref–Bennett <a class="cite" href="#src-2">[2]</a> changes for the local carrier densities (<a data-ch-link="D1"></a>) · $E(y)$ lateral field of the mode · $\rho(y)$ normalised intensity, in m⁻¹</div>
+</div>
+<p>Where (D2.3) comes from: Chrostowski &amp; Hochberg <a class="cite" href="#src-1">[1]</a> state Eq. (6.12) without derivation. It is first-order perturbation theory of the lateral mode equation of the effective index method (<a data-ch-link="B1"></a>): a small change of the index profile shifts the eigenvalue $\neff^2$ by the change averaged over the unperturbed mode intensity.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ \frac{\dd^2E}{\dd y^2} + k_0^2\,n^2(y)\,E = k_0^2\,\neff^2\,E $$</div><div class="dw">lateral scalar wave equation of the effective index method; $n(y)$ is the local slab index, $k_0 = 2\pi/\lambda$</div></div>
+<div class="dl"><div class="dm">$$ n^2 \to n^2 + 2n\,\Delta n, \qquad \neff^2 \to \neff^2 + 2\neff\,\Delta\neff $$</div><div class="dw">the carriers change the index by $\Delta n(y,V_R) \sim 10^{-3}$; keep first order only</div></div>
+<div class="dl"><div class="dm">$$ 2\neff\,\Delta\neff = \frac{\int 2n\,\Delta n\,|E|^2\,\dd y}{\int |E|^2\,\dd y} $$</div><div class="dw">multiply the perturbed equation by $E^*$ and integrate over $y$; the operator is self-adjoint, so the change of the field shape drops out at first order</div></div>
+<div class="dl"><div class="dm">$$ \Delta\neff = \int \frac{n(y)}{\neff}\,\rho(y)\,\Delta n(y,V_R)\,\dd y \approx \int \rho(y)\,\Delta n(y,V_R)\,\dd y $$</div><div class="dw">divide by $2\neff$ and use $\rho = |E|^2/\!\int|E|^2\dd y$; the prefactor (with the slab's own response to $\Delta n$) is the $\dd\neff/\dd n_{co}$ of <a class="cite" href="#src-1">[1]</a>, close to 1 for strip and rib waveguides, and set to 1</div></div>
+<div class="dl"><div class="dm">$$ \neff(V_R) = n_{\mathrm{eff},i} + \int \rho(y)\,\Delta n(y,V_R)\,\dd y $$</div><div class="dw">add the undoped index: first part of (D2.3)</div></div>
+<div class="dl"><div class="dm">$$ \Delta n \to \Delta n + i\,\frac{\Delta\alpha}{2k_0}, \qquad \neff \to \neff + i\,\frac{\alpha}{2k_0} $$</div><div class="dw">absorption is the imaginary part of the index, $\tilde n = n + i\kappa$ with $\alpha = 4\pi\kappa/\lambda = 2k_0\kappa$ (<a data-ch-link="D1"></a>); the undoped guide has no free-carrier loss</div></div>
+<div class="dl"><div class="dm">$$ \frac{\alpha(V_R)}{2k_0} = \int \rho(y)\,\frac{\Delta\alpha(y,V_R)}{2k_0}\,\dd y \;\;\Rightarrow\;\; \alpha(V_R) = \int \rho(y)\,\Delta\alpha(y,V_R)\,\dd y $$</div><div class="dw">the imaginary part goes through the same linear average: second part of (D2.3)</div></div>
+</div>
+<p>The bias enters through the depletion edges: carriers removed between $y_p$ and $y_n$ drop out of the integral. The phase shift is the resulting change of $\neff$ from its zero-bias value, accumulated over the length $L$.</p>
+<div class="eq key" data-label="Phase shift and the two definitions of VπL" data-src="Phase: Chrostowski &amp; Hochberg Eq. (6.13). Small-signal form: derived from it" data-cite="1">
+$$ \Delta\phi = \frac{2\pi}{\lambda}\,\big[\neff(V_R)-\neff(0)\big]\,L, \qquad \underbrace{V_\pi L = V_\pi \times L}_{\text{large-signal: } \Delta\phi(V_\pi) = \pi}, \qquad \underbrace{V_\pi L\,\big|_{V_R} = \frac{\lambda}{2\,\dd\neff/\dd V_R}}_{\text{small-signal, at a bias}} $$
+<div class="where">$\Delta\phi$ phase shift · $\lambda$ vacuum wavelength · $L$ phase-shifter length · $V_\pi$ voltage for a π shift in that length · unit of $V_\pi L$: V·cm, lower is better</div>
+</div>
+<p>Where (D2.4) comes from: the phase is the accumulated $k_0\neff L$, so only the bias-induced change of $\neff$ counts (Chrostowski &amp; Hochberg <a class="cite" href="#src-1">[1]</a> Eq. 6.13). The small-signal form linearises $\neff(V_R)$ at the bias point and asks what swing would give π if that slope held.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ \phi = \frac{2\pi}{\lambda}\,\neff\,L \;\;\Rightarrow\;\; \Delta\phi = \frac{2\pi}{\lambda}\,\big[\neff(V_R)-\neff(0)\big]\,L $$</div><div class="dw">phase of a length $L$ of waveguide; subtract its zero-bias value: first part of (D2.4)</div></div>
+<div class="dl"><div class="dm">$$ \frac{\Delta\phi}{\pi}\Big|_{L = 1\,\mathrm{cm}} = \frac{2\times 0.01\un{m}}{\lambda}\,\Delta\neff = \frac{0.02\,\Delta\neff}{\lambda} $$</div><div class="dw">the same in π per cm, the form printed as Eq. (6.13) in <a class="cite" href="#src-1">[1]</a></div></div>
+<div class="dl"><div class="dm">$$ \neff(V_R+\delta V) \approx \neff(V_R) + \frac{\dd\neff}{\dd V_R}\,\delta V $$</div><div class="dw">small swing $\delta V$ around the bias $V_R$: first-order Taylor expansion</div></div>
+<div class="dl"><div class="dm">$$ \delta\phi = \frac{2\pi}{\lambda}\,\frac{\dd\neff}{\dd V_R}\,\delta V\,L $$</div><div class="dw">phase change for that swing</div></div>
+<div class="dl"><div class="dm">$$ \pi = \frac{2\pi}{\lambda}\,\frac{\dd\neff}{\dd V_R}\,V_\pi L $$</div><div class="dw">set $\delta\phi = \pi$, $\delta V = V_\pi$</div></div>
+<div class="dl"><div class="dm">$$ V_\pi L\,\big|_{V_R} = \frac{\lambda}{2\,\dd\neff/\dd V_R} $$</div><div class="dw">solve for the product: equation (D2.4), small-signal form</div></div>
+</div>
+<p>The slope can be estimated without the integral. A small increase of bias widens the depletion region by $\dd W$, and the silicon it uncovers changes index by $\overline{\delta n}$ at a place where the normalised intensity is about $1/w_{\mathrm{eff}}$. Inserting this slope into the small-signal definition gives the closed form.</p>
+<div class="eq" data-label="Small-signal efficiency in closed form" data-src="Derived from Eqs. (6.6), (6.8), (6.12): each depletion edge removes its carriers where the mode intensity is ρ">
+$$ \frac{\dd\neff}{\dd V_R} \approx \frac{\overline{\delta n}}{w_{\mathrm{eff}}}\cdot\frac{W}{2\,(V_{bi}+V_R)} \quad\Longrightarrow\quad V_\pi L \approx \frac{\lambda\,w_{\mathrm{eff}}\,(V_{bi}+V_R)}{\overline{\delta n}\;W} \;\propto\; \sqrt{V_{bi}+V_R} $$
+<div class="where">$\overline{\delta n} = [N_D\,\delta n_h(N_A) + N_A\,\delta n_e(N_D)]/(N_A+N_D)$ index step of the uncovered silicon, shared between the two edges · $\delta n_h = 8.5\e{-18}N_A^{0.8}$, $\delta n_e = 8.8\e{-22}N_D$ at 1550 nm · $w_{\mathrm{eff}} = 1/\rho(y_0)$ effective mode width at the junction · $W/2(V_{bi}+V_R) = \dd W/\dd V_R$</div>
+</div>
+
+<p>Because $W$ grows only as $\sqrt{V_{bi}+V_R}$, each extra volt moves the edges less, and the small-signal $V_\pi L$ rises with bias. In the demo the phase curve flattens as the bias increases, while the capacitance falls.</p>
+
+<div class="demo" id="demo-junction"></div>
+<script>
+(function () {
+  var S = Course.svg;
+  function drawXS(host, p, r) {
+    host.innerHTML = '';
+    var svg = S('svg', { viewBox: '0 0 720 250', class: 'sch', role: 'img', 'aria-label': 'Live cross-section of the rib with its depletion region, and the lateral intensity profile of the optical mode above it' }, host);
+    var X = function (y) { return 360 + y * 1.5e8; }, a = 250e-9, c = p.clear;
+    var R = function (cls, x0, x1, y, h, op) { if (x1 - x0 < 0.2) return; var e = S('rect', { class: cls, x: x0, y: y, width: x1 - x0, height: h }, svg); if (op) e.setAttribute('style', 'opacity:' + op); return e; };
+    var T = function (x, y, s, cls) { var t = S('text', { x: x, y: y, class: cls || 's' }, svg); t.textContent = s; return t; };
+    /* mode intensity strip */
+    var top = 18, base = 62, d = 'M', md = r.md;
+    for (var i = 0; i <= 220; i++) { var y = (-2.2 + 4.4 * i / 220) * 1e-6; d += (i ? 'L' : '') + X(y).toFixed(1) + ' ' + (base - (base - top) * md.e2(y)).toFixed(1); }
+    R('m-i', X(r.yp), X(r.yn), top - 4, base - top + 4, 0.8);
+    S('line', { class: 'dim', x1: 30, y1: base, x2: 690, y2: base }, svg);
+    S('path', { class: 'opt', d: d, 'stroke-width': 2 }, svg);
+    T(30, 26, 'mode intensity |E(y)|²', 's opt');
+    T(690, 26, 'depleted: ' + (100 * r.dep).toFixed(0) + ' % of the mode power', 's end');
+    T(690, 43, 'free-carrier loss α = ' + r.adB.toFixed(1) + ' dB/cm', 's end');
+    /* oxide, handle */
+    R('m-ox', 20, 700, 74, 160); R('m-sub', 20, 700, 234, 12);
+    /* slab (27 px) and rib (66 px): vertical scale x2 */
+    var ys = 163, yr = 124, yb = 190, xl = X(-a - c), xr = X(a + c);
+    R('m-pp', 20, xl, ys, 27); R('m-nn', xr, 700, ys, 27);
+    R('m-p', xl, X(Math.min(-a, Math.max(r.yp, -a - c))), ys, 27); R('m-n', X(Math.max(a, Math.min(r.yn, a + c))), xr, ys, 27);
+    if (r.yp < -a) R('m-i', X(Math.max(r.yp, -a - c)), X(-a), ys, 27);
+    if (r.yn > a) R('m-i', X(a), X(Math.min(r.yn, a + c)), ys, 27);
+    var ypc = Math.max(Math.min(r.yp, a), -a), ync = Math.max(Math.min(r.yn, a), -a);
+    R('m-p', X(-a), X(ypc), yr, 66); R('m-i', X(ypc), X(ync), yr, 66); R('m-n', X(ync), X(a), yr, 66);
+    S('line', { class: 'dash dim', x1: X(p.off), y1: yr, x2: X(p.off), y2: yb }, svg);
+    S('ellipse', { class: 'glow', cx: 360, cy: 160, rx: 62, ry: 32 }, svg);
+    /* contacts */
+    R('m-metal', 34, 82, 104, 59); R('m-metal', 638, 686, 104, 59);
+    T(58, 96, (p.V > 0 ? '−' : '') + p.V.toFixed(1) + ' V', 'mid elec'); T(662, 96, '0 V', 'mid elec');
+    /* depletion width marker */
+    S('line', { class: 'elec thick', x1: X(r.yp), y1: 114, x2: X(r.yn), y2: 114 }, svg);
+    T(360, 104, 'W = ' + (r.W * 1e9).toFixed(0) + ' nm', 'mid elec');
+    /* labels */
+    T(58, 208, 'P++', 'mid'); T(662, 208, 'N++', 'mid');
+    T((xl + X(-a)) / 2, 208, 'P', 'mid'); T((xr + X(a)) / 2, 208, 'N', 'mid');
+    S('line', { class: 'dim', x1: 345, y1: 204, x2: 375, y2: 204 }, svg);
+    T(360, 220, '200 nm', 'mid m');
+    T(690, 228, 'lateral scale as marked · vertical ×2', 'm end');
+    /* peak field: at the junction, in the free oxide right of the rib */
+    T(414, 120, 'peak field at the junction', 's');
+    T(414, 137, 'E_max = ' + Course.fmt(r.Emax, 2) + ' V/cm', 's elec');
+    Course.svgSup(svg);
+  }
+  Course.demo('#demo-junction', {
+    title: 'Junction designer: doping, bias and offset',
+    plots: 3,
+    controls: [
+      { key: 'NA', label: 'P doping (acceptors)', min: 1e17, max: 3e18, value: 5e17, log: true, fmt: function (v) { return Course.fmt(v, 2); }, unit: 'cm⁻³' },
+      { key: 'ND', label: 'N doping (donors)', min: 1e17, max: 3e18, value: 5e17, log: true, fmt: function (v) { return Course.fmt(v, 2); }, unit: 'cm⁻³' },
+      { key: 'V', label: 'Reverse bias', min: 0, max: 8, step: 0.1, value: 2, unit: 'V' },
+      { key: 'off', label: 'Offset y₀ (+ to N)', min: -150, max: 150, step: 5, value: 0, unit: 'nm' },
+      { key: 'clear', label: 'Rib edge to P++/N++', min: 0.3, max: 1.5, step: 0.05, value: 0.75, unit: 'µm' },
+      { key: 'band', type: 'select', label: 'Wavelength', options: [['1550', '1550 nm (C-band)'], ['1310', '1310 nm (O-band)']], value: '1550' }
+    ],
+    render: function (v, ui) {
+      var p = { NA: v.NA, ND: v.ND, V: v.V, off: v.off * 1e-9, clear: v.clear * 1e-6, band: v.band }, r = E2.calc(p), lam = r.md.lam;
+      drawXS(ui.slot(0), p, r);
+      ui.slot(0).insertAdjacentHTML('beforeend', '<div class="key-row"><span><i class="sw m-p"></i>P</span><span><i class="sw m-pp"></i>P++</span><span><i class="sw m-n"></i>N</span><span><i class="sw m-nn"></i>N++</span><span><i class="sw m-i"></i>depleted</span><span><i class="sw m-ox"></i>SiO₂</span><span><i class="sw m-metal"></i>contact</span><span><i class="sw c-opt"></i>optical mode</span></div>');
+      var ph = [], cp = [], n0 = E2.calc(E2.at(p, 0)).dn;
+      for (var i = 0; i <= 80; i++) { var V = 8 * i / 80, x = E2.calc(E2.at(p, V)); ph.push([V, 0.02 * (x.dn - n0) / lam]); cp.push([V, x.C * 1e12]); }
+      var phv = 0.02 * (r.dn - n0) / lam, v1 = E2.vpi(p, 0.01), vss = E2.vpilSS(p);
+      /* headroom above the curves (y max 1.3 × the curve's maximum) holds the labels; the curves never reach it */
+      var pm = 1.3 * ph[80][1], cm = 1.3 * cp[0][1], tg = [];
+      for (i = -20; i <= 20; i++) { var tv = v.V + i / 10, ty = phv + (tv - v.V) / vss; if (tv >= 0 && tv <= 8 && ty >= 0 && ty <= pm) tg.push([tv, ty]); }
+      var mk1 = [{ h: 1, label: 'π in 1 cm', left: !(v1 < 1.8) }, { pt: [v.V, phv], color: 2 },
+        { text: 'orange dot, V_R = ' + v.V.toFixed(1) + ' V: Δn_eff = ' + Course.fmt(r.dn - n0, 3), at: [0.15, 0.93 * pm], color: 2 },
+        { text: 'dashed tangent: V_{π}L = ' + vss.toFixed(2) + ' V·cm (small-signal)', at: [0.15, 0.84 * pm], color: 2 }];
+      if (isFinite(v1) && v1 <= 8) mk1.push({ pt: [v1, 1], color: 1 }, { text: 'blue dot: π in 1 cm at ' + v1.toFixed(2) + ' V, V_{π}L = ' + v1.toFixed(2) + ' V·cm', at: [7.85, 0.04 * pm], anchor: 'end', color: 1 });
+      else mk1.push({ text: 'π in 1 cm needs more than 8 V', at: [7.85, 0.04 * pm], anchor: 'end', color: 1 });
+      ui.plot(1, { title: 'Phase shift per centimetre', x: { label: 'Reverse bias (V)', min: 0, max: 8 }, y: { label: 'Δφ (π per cm)', min: 0, max: pm },
+        series: [{ name: 'Δφ', pts: ph, color: 1 }, { pts: tg, color: 2, dash: '5 4', width: 1.4, hover: false }], marks: mk1 });
+      /* c_j label under the curve: below-left of the dot, or above-right near 0 V where there is no room on the left */
+      var lft = v.V >= 2.5;
+      ui.plot(2, { title: 'Junction capacitance', x: { label: 'Reverse bias (V)', min: 0, max: 8 }, y: { label: 'Capacitance per length (fF/mm)', min: 0, max: cm },
+        series: [{ name: 'capacitance', pts: cp, color: 3 }], marks: [{ pt: [v.V, r.C * 1e12], label: 'c_j = ' + (r.C * 1e12).toFixed(0) + ' fF/mm', color: 2, anchor: lft ? 'end' : 'start', dy: lft ? 20 : 0 },
+          { text: 'f_RC = 1/(2π r_s c_j) = ' + (r.f / 1e9).toFixed(0) + ' GHz at the dot', at: [7.85, 0.93 * cm], anchor: 'end', color: 2 },
+          { text: 'r_s = ' + (r.R * 1e3).toFixed(1) + ' Ω·mm (series R × length)', at: [7.85, 0.84 * cm], anchor: 'end' }] });
+      ui.badge(r.Emax > r.Ecrit ? 'Beyond avalanche breakdown' : r.Emax > 0.8 * r.Ecrit ? 'Close to breakdown' : 'Reverse bias: depleted', r.Emax > r.Ecrit ? 'bad' : r.Emax > 0.8 * r.Ecrit ? 'warn' : 'good');
+      ui.note('Model: abrupt junction, full depletion (Chrostowski &amp; Hochberg Eqs. 6.6–6.8) · lateral mode of the 500 × 220 nm rib on a 90 nm slab, effective-index method · Soref–Bennett coefficients of <a data-ch-link="D1"></a> · overlap integral Eq. (6.12) · r<sub>s</sub> from Eq. (6.14) with an empirical doping-dependent mobility · P++/N++ at 10²⁰ cm⁻³ counted as absorbers but not as resistance. Not modelled: fringing capacitance, implant grading, vertical structure, so real devices are less efficient and lossier. Check: the example of the book (5×10¹⁷ / 3×10¹⁷ cm⁻³, +50 nm offset, P++/N++ 1 µm from the junction) gives 1.67 V·cm for π in 1 cm here; the book gives 1.6. Breakdown badge: indicative critical-field fit of <a data-ch-link="A3"></a>.');
+    }
+  });
+})();
+</script>
+
+<div class="ex" data-title="VπL of the design point, by hand">
+<p>At $V_R = 2\un{V}$, with the definitions under (D2.5): the index steps $\delta n_h = 8.5\e{-18}\times(5\e{17})^{0.8} = 1.23\e{-3}$ and $\delta n_e = 8.8\e{-22}\times 5\e{17} = 4.4\e{-4}$, so $\overline{\delta n} = [N_D\,\delta n_h(N_A) + N_A\,\delta n_e(N_D)]/(N_A+N_D) = \tfrac12(1.23\e{-3} + 4.4\e{-4}) = 8.3\e{-4}$; and $\dd W/\dd V_R = W/2(V_{bi}+V_R) = 123/(2\times 2.92) = 21\un{nm/V}$. The effective-index mode has $w_{\mathrm{eff}} = 405\un{nm}$ (chapter model); <b>assumed: both depletion edges sit at the intensity peak</b>, where the normalised intensity is $1/w_{\mathrm{eff}}$. Slope from (D2.5), then the small-signal $V_\pi L$ from (D2.4):</p>
+$$ \begin{gathered} \frac{\dd\neff}{\dd V_R} \approx \frac{\overline{\delta n}}{w_{\mathrm{eff}}}\cdot\frac{\dd W}{\dd V_R} = \frac{8.3\e{-4}\times 21}{405} = 4.3\e{-5}\un{V^{-1}} \\[6pt] V_\pi L = \frac{\lambda}{2\,\dd\neff/\dd V_R} = \frac{1.55\e{-4}\un{cm}}{2\times 4.3\e{-5}\un{V^{-1}}} = 1.8\un{V\,cm} \end{gathered} $$
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Estimate</th><th>Overlap assumed</th><th class="num">$V_\pi L$ at 2 V</th></tr></thead>
+<tbody>
+<tr><td>By hand, above</td><td>$w_{\mathrm{eff}} = 405\un{nm}$: both edges at the intensity peak</td><td class="num">1.8 V·cm</td></tr>
+<tr><td>Demo</td><td>edges sit 61 nm off the peak</td><td class="num">1.95 V·cm</td></tr>
+<tr><td>Design value</td><td>deliberately conservative: $w_{\mathrm{eff}} = 600\un{nm}$ in (D2.5), 1.5 × the 405 nm above, which allows for graded implants</td><td class="num"><b>2.65&nbsp;V·cm</b></td></tr>
+</tbody></table></div>
+<p>The conservative 2.65 V·cm is the design value carried into <a data-ch-link="D3"></a> and <a data-ch-link="D4"></a>.</p>
+</div>
+
+<div class="trap"><p><b>$V_\pi L$ is not a constant of the device.</b> Phase grows as $\sqrt{V_{bi}+V_R}-\sqrt{V_{bi}}$, so the large-signal product $V_\pi L = V_\pi \times L$ (D2.4) depends on length: the demo junction needs 1.35 V for π in 1 cm (1.35 V·cm) but 7.6 V in 3 mm (2.3 V·cm), beyond its avalanche breakdown at about 6.4 V (estimated in Section 7). Always quote a $V_\pi L$ with its bias range or bias point.</p></div>
+
+</section>
+
+<section class="sec" id="loss">
+<h2>Loss, and the figure of merit</h2>
+<p class="lead">The carriers that stay in the mode absorb at every bias; depletion removes a few, so loss falls slightly as bias rises.</p>
+
+<p>Put the Soref–Bennett absorption at 1550 nm (<a data-ch-link="D1"></a>), $\Delta\alpha = 8.5\e{-18}\,N_e + 6.0\e{-18}\,N_h$ (cm⁻¹, densities in cm⁻³), into the loss average of (D2.3). Undepleted N silicon holds $N_e = N_D$ over the power fraction $\Gamma_n$, undepleted P silicon $N_h = N_A$ over $\Gamma_p$; the depleted strip holds none:</p>
+
+<div class="eq" data-label="Free-carrier loss of the phase shifter" data-src="Chrostowski &amp; Hochberg Eq. (6.12) with the absorption fit of Eq. (6.2)" data-cite="1">
+$$ \alpha(V_R) = 8.5\e{-18}\,N_D\,\Gamma_n(V_R) + 6.0\e{-18}\,N_A\,\Gamma_p(V_R) \quad [\mathrm{cm^{-1}}], \qquad \Gamma_n + \Gamma_p + \Gamma_{\mathrm{dep}} \approx 1 $$
+<div class="where">$\alpha$ free-carrier loss · $\Gamma_n$, $\Gamma_p$ fractions of the mode power in undepleted N and P silicon · $\Gamma_{\mathrm{dep}} = \int_{y_p}^{y_n}\rho\,\dd y$ fraction in the depleted strip · coefficients for 1550 nm; ×4.343 for dB/cm · contact doping adds to it if it reaches the mode</div>
+</div>
+<p>Efficiency and loss have to be judged together: a longer shifter needs less voltage but absorbs more. Writing the insertion loss as $\alpha L$ and the length as $V_\pi L/V_\pi$ removes $L$ from the product.</p>
+<div class="eq key" data-label="Loss–efficiency figure of merit" data-src="Derived: insertion loss α·L with L = VπL / Vπ">
+$$ \mathrm{IL}\,[\mathrm{dB}] \times V_\pi\,[\mathrm{V}] = \alpha\,[\mathrm{dB/cm}] \times V_\pi L\,[\mathrm{V\,cm}] $$
+<div class="where">IL insertion loss of the phase shifter, $\alpha L$ · the product is fixed by the junction; the choice of $L$ splits it between drive voltage and optical loss</div>
+</div>
+
+<div class="ex" data-title="Loss of the design point">
+<p>The loss is (D2.6), $\alpha = 8.5\e{-18}\,N_D\,\Gamma_n + 6.0\e{-18}\,N_A\,\Gamma_p$. At 2 V the depleted strip holds $\Gamma_{\mathrm{dep}} = 0.30$ of the mode power (0.17 at 0 V; both read at the top right of the demo's cross-section); <b>assumed: the rest is split evenly</b>, $\Gamma_n = \Gamma_p = \tfrac12(1-\Gamma_{\mathrm{dep}})$. Fully doped silicon at $5\e{17}\un{cm^{-3}}$ absorbs $4.343 \times 8.5\e{-18} \times 5\e{17} = 18.5\un{dB/cm}$ (electrons) and $4.343 \times 6.0\e{-18} \times 5\e{17} = 13.0\un{dB/cm}$ (holes):</p>
+$$ \begin{aligned} \alpha(2\un{V}) &= \tfrac12\,(1-\Gamma_{\mathrm{dep}})\,(18.5 + 13.0) = \tfrac12\,(1-0.30)\,(18.5 + 13.0) = 11.0\un{dB/cm} \\[4pt] \alpha(0) &= \tfrac12\,(1-0.17)\,(18.5 + 13.0) = 13.1\un{dB/cm} \end{aligned} $$
+<p>The conservative design values carried into <a data-ch-link="D3"></a> and <a data-ch-link="D4"></a> are $V_\pi L = 2.65\un{V\,cm}$ and $\alpha = 10.4\un{dB/cm}$ (they assume a weaker mode overlap than the chapter model). Sized for $V_\pi = 6\un{V}$, with $L = V_\pi L/V_\pi$, $\mathrm{IL} = \alpha L$ and $\mathrm{IL}\times V_\pi = \alpha \times V_\pi L$ (D2.7):</p>
+$$ L = \frac{V_\pi L}{V_\pi} = \frac{2.65\un{V\,cm}}{6\un{V}} = 4.4\un{mm}, \qquad \mathrm{IL} = \alpha L = 10.4 \times 0.44 = 4.6\un{dB}, \qquad \alpha V_\pi L = 27.6\un{dB\,V} $$
+</div>
+</section>
+
+<section class="sec" id="rc">
+<h2>Series resistance and the RC limit</h2>
+<p class="lead">The drive current crosses the slab sideways to charge the junction: slab resistance times junction capacitance is the intrinsic speed limit.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 276" role="img" aria-label="Top view of a segment of a pn phase shifter. The waveguide runs left to right. Doping bands run parallel to it: P plus plus contact with vias, P plus, P slab, the rib with the junction along its centre, N slab, N plus and N plus plus contact with vias. Drive current flows across the slab, perpendicular to the light.">
+  <!-- doping bands -->
+  <rect class="m-pp" x="110" y="34" width="470" height="30"/>
+  <rect class="m-pp" x="110" y="64" width="470" height="24" style="opacity:.55"/>
+  <rect class="m-p" x="110" y="88" width="470" height="33"/>
+  <rect class="m-n" x="110" y="121" width="470" height="33"/>
+  <rect class="m-nn" x="110" y="154" width="470" height="24" style="opacity:.55"/>
+  <rect class="m-nn" x="110" y="178" width="470" height="30"/>
+  <!-- rib edges and undoped waveguide either side -->
+  <path d="M24 108 H696 M24 134 H696"/>
+  <line class="dash" x1="110" y1="121" x2="580" y2="121"/>
+  <!-- vias -->
+  <g><rect class="m-metal" x="126" y="44" width="10" height="10"/><rect class="m-metal" x="166" y="44" width="10" height="10"/><rect class="m-metal" x="206" y="44" width="10" height="10"/><rect class="m-metal" x="246" y="44" width="10" height="10"/><rect class="m-metal" x="286" y="44" width="10" height="10"/><rect class="m-metal" x="326" y="44" width="10" height="10"/><rect class="m-metal" x="366" y="44" width="10" height="10"/><rect class="m-metal" x="406" y="44" width="10" height="10"/><rect class="m-metal" x="446" y="44" width="10" height="10"/><rect class="m-metal" x="486" y="44" width="10" height="10"/><rect class="m-metal" x="526" y="44" width="10" height="10"/><rect class="m-metal" x="566" y="44" width="10" height="10"/>
+  <rect class="m-metal" x="126" y="188" width="10" height="10"/><rect class="m-metal" x="166" y="188" width="10" height="10"/><rect class="m-metal" x="206" y="188" width="10" height="10"/><rect class="m-metal" x="246" y="188" width="10" height="10"/><rect class="m-metal" x="286" y="188" width="10" height="10"/><rect class="m-metal" x="326" y="188" width="10" height="10"/><rect class="m-metal" x="366" y="188" width="10" height="10"/><rect class="m-metal" x="406" y="188" width="10" height="10"/><rect class="m-metal" x="446" y="188" width="10" height="10"/><rect class="m-metal" x="486" y="188" width="10" height="10"/><rect class="m-metal" x="526" y="188" width="10" height="10"/><rect class="m-metal" x="566" y="188" width="10" height="10"/></g>
+  <!-- light -->
+  <line class="opt thick" x1="24" y1="121" x2="98" y2="121" marker-end="url(#arr-opt)"/>
+  <line class="opt thick" x1="612" y1="121" x2="690" y2="121" marker-end="url(#arr-opt)"/>
+  <text x="24" y="152" class="s opt">light in</text>
+  <text x="696" y="152" class="s opt end">light out</text>
+  <!-- rib bracket -->
+  <path class="dim" d="M700 108 H707 V134 H700"/>
+  <text x="708" y="100" class="s end">rib, 500 nm</text>
+  <!-- current path: P++ contact → junction → N++ contact -->
+  <line class="elec thick" x1="347" y1="60" x2="347" y2="113" marker-end="url(#arr-elec)"/>
+  <line class="elec thick" x1="347" y1="129" x2="347" y2="182" marker-end="url(#arr-elec)"/>
+  <!-- clearance -->
+  <line class="dim" x1="92" y1="64" x2="92" y2="108" marker-start="url(#arr-mute)" marker-end="url(#arr-mute)"/>
+  <text x="84" y="80" class="s end">clearance</text><text x="84" y="94" class="s end">≈ 0.5–1 µm</text>
+  <!-- band labels -->
+  <text x="592" y="53" class="s">P++ and contact vias</text>
+  <text x="592" y="80" class="s">P+</text>
+  <text x="592" y="100" class="s">P</text>
+  <text x="592" y="150" class="s">N</text>
+  <text x="592" y="170" class="s">N+</text>
+  <text x="592" y="197" class="s">N++ and contact vias</text>
+  <!-- length -->
+  <line class="dim" x1="110" y1="226" x2="580" y2="226" marker-start="url(#arr-mute)" marker-end="url(#arr-mute)"/>
+  <text x="345" y="244" class="mid">length L: 1–5 mm in a Mach–Zehnder, tens of µm in a ring</text>
+  <text x="345" y="264" class="mid s elec">RF current crosses the slab and charges the junction (dashed): R<tspan dy="3" font-size="9">s</tspan><tspan dy="-3"> = r</tspan><tspan dy="3" font-size="9">s</tspan><tspan dy="-3"> / L,  C</tspan><tspan dy="3" font-size="9">j</tspan><tspan dy="-3"> = c</tspan><tspan dy="3" font-size="9">j</tspan><tspan dy="-3"> · L</tspan></text>
+</svg>
+<div class="key-row"><span><i class="sw m-p"></i>P</span><span><i class="sw m-pp" style="opacity:.55"></i>P+</span><span><i class="sw m-pp"></i>P++</span><span><i class="sw m-n"></i>N</span><span><i class="sw m-nn" style="opacity:.55"></i>N+</span><span><i class="sw m-nn"></i>N++</span><span><i class="sw m-metal"></i>via</span><span><i class="sw c-opt"></i>light</span><span><i class="sw c-elec"></i>radio-frequency (RF) current</span></div>
+<figcaption><b>Drawn:</b> top view of a phase-shifter segment of length $L$: light runs left to right along the rib, the doping bands P++ to N++ run parallel to it (colours in the key), and the RF current crosses the slab, perpendicular to the light, to charge the junction (dashed). $c_j$ is the junction capacitance per length (D2.2); $r_s$ is the series resistance of the slab path times length, in Ω·m (a slice of length $\ell$ has resistance $r_s/\ell$). Every slice of length adds the same $r_s$–$c_j$ pair in parallel, so $R_s = r_s/L$ and $C_j = c_jL$: their product does not depend on $L$.</figcaption>
+</figure>
+
+<p>The series resistance adds up the silicon the current crosses between each contact region and its depletion edge: the slab over the clearance, then the undepleted part of the rib. Each piece contributes its sheet resistance times its width.</p>
+<div class="eq" data-label="Series resistance per length" data-src="Chrostowski &amp; Hochberg Eq. (6.14), with the contact positions written as clearances d_p, d_n" data-cite="1">
+$$ r_s\,[\Omega\,\mathrm{m}] = \Big(\tfrac{w}{2}+y_p\Big)R_{\mathrm{sh},\mathrm{rib},p} + \Big(\tfrac{w}{2}-y_n\Big)R_{\mathrm{sh},\mathrm{rib},n} + d_p\,R_{\mathrm{sh},\mathrm{slab},p} + d_n\,R_{\mathrm{sh},\mathrm{slab},n} $$
+<div class="where">$r_s$ series resistance × length · $w$ rib width · $R_{\mathrm{sh}}$ sheet resistances of the P and N parts of rib and slab · $d_p$, $d_n$ clearance from the rib edge to the heavily doped regions · divide by $L$ for ohms</div>
+</div>
+<p>Combined with the capacitance per length of the first section, this gives a time constant in which the length cancels. A driver adds its own resistance $R_{\mathrm{src}}$, which does not scale with length, in series with the whole capacitance $c_jL$; that is the lumped form.</p>
+<div class="eq key" data-label="Intrinsic and lumped bandwidth" data-src="Chrostowski &amp; Hochberg Eq. (6.15); the lumped form adds the source resistance (derived)" data-cite="1">
+$$ f_{RC} = \frac{1}{2\pi\,r_s\,c_j}, \qquad\qquad f_{\mathrm{lumped}} = \frac{1}{2\pi\,(R_{\mathrm{src}} + r_s/L)\,c_j L} $$
+<div class="where">$f_{RC}$ 3 dB frequency of the junction voltage for an ideal voltage source · $R_{\mathrm{src}}$ driver output resistance · $f_{\mathrm{lumped}}$ when the whole electrode acts as one capacitor</div>
+</div>
+<p>Where (D2.9) comes from: Chrostowski &amp; Hochberg <a class="cite" href="#src-1">[1]</a> give Eq. (6.15) as the RC time constant. The light follows the voltage $v_j$ on the junction capacitance, which is fed through a series resistance: a first-order RC low-pass whose 3 dB point is $1/(2\pi RC)$. Lumped means the whole electrode is one node (length much shorter than the RF wavelength); pad capacitance and substrate branch are left out.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ \frac{v_j}{v_s} = \frac{1/(\mathrm{j}\omega C)}{R + 1/(\mathrm{j}\omega C)} = \frac{1}{1+\mathrm{j}\omega RC} $$</div><div class="dw">voltage divider: total series resistance $R$ into the junction capacitance $C$</div></div>
+<div class="dl"><div class="dm">$$ \Big|\frac{v_j}{v_s}\Big|^2 = \frac{1}{1+(\omega RC)^2} = \frac12 \;\;\Rightarrow\;\; f_{3\mathrm{dB}} = \frac{1}{2\pi RC} $$</div><div class="dw">3 dB point: half the low-frequency power, at $\omega RC = 1$</div></div>
+<div class="dl"><div class="dm">$$ R = \frac{r_s}{L}, \quad C = c_j L \;\;\Rightarrow\;\; RC = r_s\,c_j \;\;\Rightarrow\;\; f_{RC} = \frac{1}{2\pi\,r_s\,c_j} $$</div><div class="dw">ideal voltage source: the slices of length are in parallel, so $R$ falls and $C$ grows with $L$ and the length cancels: first part of (D2.9)</div></div>
+<div class="dl"><div class="dm">$$ R = R_{\mathrm{src}} + \frac{r_s}{L}, \quad C = c_j L \;\;\Rightarrow\;\; f_{\mathrm{lumped}} = \frac{1}{2\pi\,(R_{\mathrm{src}} + r_s/L)\,c_j L} $$</div><div class="dw">a real driver adds $R_{\mathrm{src}}$ in series with the whole capacitance: second part of (D2.9)</div></div>
+</div>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 250" role="img" aria-label="Small-signal circuit of a lumped pn phase shifter: a driver with source resistance feeds three parallel branches: the pad capacitance, the junction branch of series resistance and junction capacitance, and a parasitic branch through the buried oxide into the resistive substrate. Only the voltage across the junction capacitance modulates the light.">
+  <!-- source -->
+  <use href="#s-vac" class="elec" transform="translate(70,147) rotate(90)"/>
+  <path d="M70 117 V60 H140 M200 60 H580 M70 177 V226"/>
+  <use href="#s-gnd" x="70" y="226"/>
+  <use href="#s-res" x="170" y="60"/>
+  <text x="170" y="40" class="mid">R<tspan dy="4" font-size="10">src</tspan><tspan dy="-4"> = 50 Ω</tspan></text>
+  <text x="20" y="151" class="s">driver</text>
+  <!-- pad -->
+  <use href="#s-cap" transform="translate(280,147) rotate(90)"/>
+  <path d="M280 60 V117 M280 177 V226"/><use href="#s-gnd" x="280" y="226"/>
+  <text x="298" y="144">C<tspan dy="4" font-size="10">pad</tspan></text>
+  <text x="298" y="164" class="s">pads and metal</text>
+  <!-- junction branch -->
+  <use href="#s-res" class="elec" transform="translate(420,108) rotate(90)"/>
+  <use href="#s-cap" class="elec" transform="translate(420,186) rotate(90)"/>
+  <path class="elec" d="M420 60 V78 M420 138 V156 M420 216 V226"/><use href="#s-gnd" x="420" y="226"/>
+  <text x="438" y="104">r<tspan dy="4" font-size="10">s</tspan><tspan dy="-4"> / L</tspan></text>
+  <text x="438" y="122" class="s">doped slab</text>
+  <text x="438" y="182">c<tspan dy="4" font-size="10">j</tspan><tspan dy="-4">(V) · L</tspan></text>
+  <text x="438" y="202" class="s ctrl">light follows v<tspan dy="3" font-size="9">j</tspan></text>
+  <use href="#s-dot" class="ctrl" x="420" y="147"/>
+  <text x="408" y="151" class="end ctrl">v<tspan dy="4" font-size="10">j</tspan></text>
+  <!-- substrate branch -->
+  <use href="#s-cap" transform="translate(580,108) rotate(90)"/>
+  <use href="#s-res" transform="translate(580,186) rotate(90)"/>
+  <path d="M580 60 V78 M580 138 V156 M580 216 V226"/><use href="#s-gnd" x="580" y="226"/>
+  <text x="598" y="104">C<tspan dy="4" font-size="10">BOX</tspan></text>
+  <text x="598" y="122" class="s">buried oxide</text>
+  <text x="598" y="182">R<tspan dy="4" font-size="10">sub</tspan></text>
+  <text x="598" y="200" class="s">handle wafer</text>
+  <use href="#s-dot" x="280" y="60"/><use href="#s-dot" x="420" y="60"/>
+</svg>
+<div class="key-row"><span><i class="sw line" style="border-top-color:var(--c-elec)"></i>driver source and junction branch (slab resistance, junction capacitance)</span><span><i class="sw c-ctrl"></i><bdi>junction voltage v<sub>j</sub>, which the light follows</bdi></span><span><i class="sw line" style="border-top-color:var(--ink)"></i>wiring, pads and substrate</span></div>
+<figcaption><b>Drawn:</b> small-signal circuit of a lumped phase shifter: the driver with source resistance $R_{\mathrm{src}} = 50\,\Omega$ feeds three parallel branches: the pad capacitance $C_{\mathrm{pad}}$, the junction branch $r_s/L$ in series with $c_j(V)\,L$, and the substrate branch $C_{\mathrm{BOX}}$ in series with $R_{\mathrm{sub}}$. The optical response follows $v_j$, the voltage on $c_j$, not the pad voltage. A high-resistivity handle wafer raises $R_{\mathrm{sub}}$ and removes the substrate branch.</figcaption>
+</figure>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Limit</th><th>Time constant</th><th>With length $L$</th><th>What removes it</th></tr></thead>
+<tbody>
+<tr><td>Junction</td><td>$r_s c_j$</td><td>unchanged</td><td>nothing: it stays as RF loss in $r_s$ (<a data-ch-link="D4"></a>)</td></tr>
+<tr><td>Driver</td><td>$R_{\mathrm{src}}\,c_j L$</td><td>grows $\propto L$</td><td>travelling-wave electrode, or a short resonant junction (<a data-ch-link="D5"></a>)</td></tr>
+<tr><td>Parasitics</td><td>$R_{\mathrm{src}}\,C_{\mathrm{pad}}$, substrate branch</td><td>fixed, plus a part $\propto L$</td><td>small pads, high-resistivity handle</td></tr>
+</tbody></table></div>
+
+<div class="ex" data-title="Intrinsic and lumped bandwidth of the design point">
+<p>Sheet resistance $R_{\mathrm{sh}} = 1/(q\mu N t)$ (Background), with mobilities at $5\e{17}\un{cm^{-3}}$ of $\mu_p = 198$ and $\mu_n = 379\un{cm^2/Vs}$ (the mobility fit of the demo): for the P slab, $R_{\mathrm{sh}} = 1/(1.602\e{-19} \times 198 \times 5\e{17} \times 9\e{-6}\un{cm}) = 7.01\,\mathrm{k}\Omega/\mathrm{sq}$. The 90 nm slab has 7.01 (P) and $3.66\,\mathrm{k}\Omega/\mathrm{sq}$ (N); the 220 nm rib 2.87 and 1.50. (Bulk-silicon mobility fits; the sheet resistances in Chrostowski &amp; Hochberg's <a class="cite" href="#src-1">[1]</a> own listing, 10 / 6 kΩ/sq slab and 4.0 / 2.5 kΩ/sq rib, imply $\mu_p \approx 140$ (a lower mobility than the bulk fit of <a data-ch-link="A3"></a>), and would give $r_s = 13.2\,\Omega\,\mathrm{mm}$, $f_{RC} = 65\un{GHz}$ for the same geometry.) With 0.75 µm clearance ($d_p = d_n$) and 189 nm of undepleted rib on each side ($\tfrac{w}{2}+y_p = \tfrac{w}{2}-y_n$), $r_s$ from (D2.8) and $f_{RC}$ from (D2.9):</p>
+$$ \begin{gathered} r_s = d_p\,(R_{\mathrm{sh},\mathrm{slab},p} + R_{\mathrm{sh},\mathrm{slab},n}) + \Big(\tfrac{w}{2}+y_p\Big)(R_{\mathrm{sh},\mathrm{rib},p} + R_{\mathrm{sh},\mathrm{rib},n}) \\[4pt] = 0.75\,(7.01+3.66) + 0.189\,(2.87+1.50) = 8.83\,\Omega\,\mathrm{mm} \\[4pt] f_{RC} = \frac{1}{2\pi\,r_s\,c_j} = \frac{1}{2\pi \times 8.83\e{-3} \times 0.185\e{-9}} = 97\un{GHz} \end{gathered} $$
+<p>Rounded design values, $r_s = 10\,\Omega\,\mathrm{mm}$, give 86 GHz (84 GHz once $c_j$ is also rounded to 0.19 pF/mm, the values <a data-ch-link="D4"></a> carries on). A 3 mm lumped shifter on a 50 Ω driver, from the lumped form of (D2.9):</p>
+$$ \begin{gathered} f_{\mathrm{lumped}} = \frac{1}{2\pi\,(R_{\mathrm{src}} + r_s/L)\,c_j L} \\[4pt] C_j = c_j L = 0.185 \times 3 = 0.56\un{pF}, \qquad R = R_{\mathrm{src}} + r_s/L = 50 + 2.9 = 52.9\,\Omega \\[4pt] f_{\mathrm{lumped}} = \frac{1}{2\pi \times 52.9 \times 0.56\e{-12}} = 5.4\un{GHz} \end{gathered} $$
+</div>
+
+<figure class="fig">
+<div id="plot-lumped"></div>
+<script>
+(function () {
+  var p = { NA: 5e17, ND: 5e17, V: 2, off: 0, clear: 0.75e-6, band: '1550' }, r = E2.calc(p), M = Course.math;
+  var mk = function (Rs) { return M.logspace(0.03, 10, 90).map(function (L) { return [L, 1e-9 / (2 * Math.PI * (Rs + r.R / (L * 1e-3)) * r.C * L * 1e-3)]; }); };
+  Course.plot('#plot-lumped', { title: 'Lumped bandwidth of the design-point junction', w: 640, h: 320,
+    x: { label: 'Phase-shifter length L (mm)', log: true, min: 0.03, max: 10 }, y: { label: 'Lumped bandwidth (GHz)', log: true, min: 1, max: 400 },
+    series: [{ name: 'driver 50 Ω', pts: mk(50), color: 1 }, { name: 'driver 25 Ω (50 Ω source with a 50 Ω termination)', pts: mk(25), color: 6, dash: true }],
+    marks: [{ h: r.f / 1e9 }, { text: 'junction limit f_RC = 1/(2π r_s c_j) = ' + (r.f / 1e9).toFixed(0) + ' GHz', at: [9.4, 1.33 * r.f / 1e9], anchor: 'end' }, { band: [0.03, 0.1], label: 'rings' }, { band: [1, 5], label: 'Mach–Zehnder' },
+      { text: 'r_s = ' + (r.R * 1e3).toFixed(1) + ' Ω·mm, c_j = ' + (r.C * 1e9).toFixed(3) + ' pF/mm (2 V, 5×10¹⁷ cm⁻³)', at: [9.4, 62], anchor: 'end' },
+      { pt: [3, 1e-9 / (2 * Math.PI * (50 + r.R / 3e-3) * r.C * 3e-3)], color: 1, label: '3 mm on 50 Ω: f_lumped = ' + (1e-9 / (2 * Math.PI * (50 + r.R / 3e-3) * r.C * 3e-3)).toFixed(1) + ' GHz', anchor: 'end', dy: 20 }] });
+})();
+</script>
+<figcaption><b>Plotted:</b> lumped bandwidth $f_{\mathrm{lumped}}$ (GHz) against phase-shifter length $L$ (mm), both on log axes, for a 50 Ω driver (solid) and a 25 Ω driver (dashed), with the junction limit $f_{RC}$ as a horizontal line, labelled with the junction values $r_s = 8.8\,\Omega\,\mathrm{mm}$ and $c_j = 0.186\un{pF/mm}$, and the length ranges of rings and Mach–Zehnders shaded; the dot marks a 3 mm shifter on a 50 Ω driver, 5.4 GHz. A ring-sized junction reaches the junction limit $f_{RC}$; a millimetre-long one is driver-limited to a few GHz, which is why <a data-ch-link="D4"></a> exists.</figcaption>
+</figure>
+
+</section>
+
+<section class="sec" id="trade">
+<h2>The four-way doping trade</h2>
+<p class="lead">One population of carriers gives the phase shift, the absorption, the capacitance and the conductance: doping moves all four.</p>
+
+
+<div class="eq" data-label="How each quantity scales with doping" data-src="Derived from the equations above for N_A = N_D = N at fixed bias; exponents checked against the chapter model">
+$$ \begin{gathered} W \propto N^{-1/2}, \qquad c_j \propto N^{1/2}, \qquad r_s \propto \frac{1}{\mu(N)\,N} \\[4pt] \alpha \propto N\,(1-\Gamma_{\mathrm{dep}}) \propto N^{1.1\ldots1.2}, \qquad V_\pi L \propto \frac{\sqrt{N}}{\overline{\delta n}(N)} \propto N^{-0.4\ldots-0.5} \end{gathered} $$
+<div class="where">$N$ doping, $N_A = N_D$ · $\mu$ carrier mobility · $\overline{\delta n} \propto N^{0.8\ldots1}$ (holes sub-linear, electrons linear) · the depleted share $\Gamma_{\mathrm{dep}}$ shrinks as $W$ shrinks, so loss rises faster than $N$ · $\mu(N)$ falls with doping, so $r_s$ falls more slowly than $1/N$</div>
+</div>
+
+<p>Efficiency improves more slowly than loss worsens, so the product $\alpha V_\pi L$ rises with doping. $r_s$ and $c_j$ move in opposite directions, which leaves $f_{RC}$ nearly flat.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 340" role="img" aria-label="Four-way trade diagram. Doping in the centre. Raising it improves efficiency (V pi L falls roughly as N to the minus 0.4) and series resistance (falls as one over mobility times N), and worsens optical loss (rises slightly faster than N) and capacitance (rises as the square root of N). Pairs of quantities combine into the figures of merit alpha times V pi L and f RC.">
+  <circle cx="360" cy="170" r="48" class="f-soft"/>
+  <text x="360" y="166" class="mid t">doping</text>
+  <text x="360" y="186" class="mid s">N<tspan dy="3" font-size="9">A</tspan><tspan dy="-3">, N</tspan><tspan dy="3" font-size="9">D</tspan><tspan dy="-3"> ↑</tspan></text>
+  <!-- four quantities: optical (top), electrical (bottom) -->
+  <rect class="box-opt" x="30" y="20" width="220" height="86" rx="8"/>
+  <text x="140" y="44" class="mid t">Efficiency: better</text>
+  <text x="140" y="72" class="mid">V<tspan dy="4" font-size="10">π</tspan><tspan dy="-4">L </tspan><tspan class="pr">∝</tspan><tspan> N</tspan><tspan dy="-6" font-size="10">−0.4</tspan></text>
+  <text x="140" y="96" class="mid s">also: offset, junction shape</text>
+  <rect class="box-opt" x="470" y="20" width="220" height="86" rx="8"/>
+  <text x="580" y="44" class="mid t">Optical loss: worse</text>
+  <text x="580" y="72" class="mid">α <tspan class="pr">∝</tspan><tspan> N</tspan><tspan dy="-6" font-size="10">1.1–1.2</tspan></text>
+  <text x="580" y="96" class="mid s">also: offset, contact clearance</text>
+  <rect class="box-elec" x="30" y="234" width="220" height="86" rx="8"/>
+  <text x="140" y="258" class="mid t">Capacitance: worse</text>
+  <text x="140" y="286" class="mid">c<tspan dy="4" font-size="10">j</tspan><tspan dy="-4"> </tspan><tspan class="pr">∝</tspan><tspan> N</tspan><tspan dy="-6" font-size="10">1/2</tspan></text>
+  <text x="140" y="310" class="mid s">also: reverse bias lowers it</text>
+  <rect class="box-elec" x="470" y="234" width="220" height="86" rx="8"/>
+  <text x="580" y="258" class="mid t">Series resistance: better</text>
+  <text x="580" y="286" class="mid">r<tspan dy="4" font-size="10">s</tspan><tspan dy="-4"> </tspan><tspan class="pr">∝</tspan><tspan> 1 / (µN)</tspan></text>
+  <text x="580" y="310" class="mid s">also: clearance, P+ / N+ steps</text>
+  <!-- arrows from the knob -->
+  <line class="opt" x1="322" y1="141" x2="258" y2="108" marker-end="url(#arr-opt)"/>
+  <line class="opt" x1="398" y1="141" x2="462" y2="108" marker-end="url(#arr-opt)"/>
+  <line class="elec" x1="322" y1="199" x2="258" y2="232" marker-end="url(#arr-elec)"/>
+  <line class="elec" x1="398" y1="199" x2="462" y2="232" marker-end="url(#arr-elec)"/>
+  <!-- figures of merit on the edges -->
+  <text x="360" y="42" class="mid">α · V<tspan dy="4" font-size="10">π</tspan><tspan dy="-4">L </tspan><tspan class="pr">∝</tspan><tspan> N</tspan><tspan dy="-6" font-size="10">0.7–0.8</tspan></text>
+  <line class="dim" x1="258" y1="58" x2="462" y2="58" marker-start="url(#arr-mute)" marker-end="url(#arr-mute)"/>
+  <text x="360" y="78" class="mid s">loss × drive voltage</text>
+  <text x="360" y="270" class="mid">f<tspan dy="4" font-size="10">RC</tspan><tspan dy="-4"> = 1 / (2π r</tspan><tspan dy="4" font-size="10">s</tspan><tspan dy="-4">c</tspan><tspan dy="4" font-size="10">j</tspan><tspan dy="-4">)</tspan></text>
+  <line class="dim" x1="258" y1="286" x2="462" y2="286" marker-start="url(#arr-mute)" marker-end="url(#arr-mute)"/>
+  <text x="360" y="306" class="mid s">nearly flat in N</text>
+  <line class="dim" x1="50" y1="114" x2="50" y2="226" marker-start="url(#arr-mute)" marker-end="url(#arr-mute)"/>
+  <line class="dim" x1="670" y1="114" x2="670" y2="226" marker-start="url(#arr-mute)" marker-end="url(#arr-mute)"/>
+  <text x="140" y="166" class="mid s">c<tspan dy="3" font-size="9">j</tspan><tspan dy="-3"> · (V</tspan><tspan dy="3" font-size="9">π</tspan><tspan dy="-3">L)²: drive energy</tspan></text>
+  <text x="140" y="184" class="mid s">per bit, C·V²</text>
+  <text x="580" y="166" class="mid s">closer contacts: lower r<tspan dy="3" font-size="9">s</tspan><tspan dy="-3">,</tspan></text>
+  <text x="580" y="184" class="mid s">more loss</text>
+</svg>
+<div class="key-row"><span><i class="sw c-opt"></i>optical quantities: efficiency and loss</span><span><i class="sw c-elec"></i>electrical quantities: capacitance and series resistance</span><span><i class="sw line" style="border-top-color:var(--ink-3)"></i>double arrow: what links a pair (a figure of merit, or the contact trade on the right)</span></div>
+<figcaption><b>Drawn:</b> trade diagram with doping $N_A, N_D$ in the centre and four outcomes around it (efficiency, optical loss, capacitance, series resistance), each with its scaling law. Raising the doping: arrows from the centre show what it moves; the double arrows link the pairs, three of them through a figure of merit ($\alpha V_\pi L$, $f_{RC}$, $c_j (V_\pi L)^2$) and the right one through the contact clearance; the drive energy per bit, $CV^2$, is taken up in <a data-ch-link="L2"></a>. Exponents are fits to the chapter model between $2\e{17}$ and $2\e{18}\un{cm^{-3}}$ at 2 V. Light doping wins on $\alpha V_\pi L$ but makes the device long; only geometry escapes the trade.</figcaption>
+</figure>
+
+<div class="demo" id="demo-trade"></div>
+<script>
+Course.demo('#demo-trade', {
+  title: 'Trade explorer: sweep the doping, size the shifter',
+  plots: 2,
+  controls: [
+    { key: 'N', label: 'Doping, both sides', min: 1e17, max: 3e18, value: 5e17, log: true, fmt: function (v) { return Course.fmt(v, 2); }, unit: 'cm⁻³' },
+    { key: 'off', label: 'Offset y₀ (+ to N)', min: -150, max: 150, step: 5, value: 0, unit: 'nm' },
+    { key: 'V', label: 'Bias point', min: 0, max: 6, step: 0.1, value: 2, unit: 'V' },
+    { key: 'Vpi', label: 'Target Vπ', min: 2, max: 12, step: 0.5, value: 6, unit: 'V' },
+    { key: 'band', type: 'select', label: 'Wavelength', options: [['1550', '1550 nm (C-band)'], ['1310', '1310 nm (O-band)']], value: '1550' }
+  ],
+  render: function (v, ui) {
+    var M = Course.math, Ns = M.logspace(1e17, 3e18, 60);
+    var mk = function (N, off) { var p = { NA: N, ND: N, V: v.V, off: off, clear: 0.75e-6, band: v.band }, r = E2.calc(p); return { N: N, vp: E2.vpilSS(p), a: r.adB, r: r }; };
+    var cur = Ns.map(function (N) { return mk(N, v.off * 1e-9); }), ref = Ns.map(function (N) { return mk(N, 0); }), me = mk(v.N, v.off * 1e-9);
+    var tags = [2e17, 5e17, 1e18, 2e18].filter(function (N) { return Math.abs(Math.log(N / v.N)) > 0.3; }).map(function (N) { var m = mk(N, v.off * 1e-9); return { pt: [m.a, m.vp], label: Course.fmt(N, 1), color: 1, anchor: 'start' }; });
+    /* the design point's values sit in the bottom-left corner, which the falling curve never reaches */
+    ui.plot(0, { title: 'Efficiency against loss', x: { label: 'Loss α (dB/cm)', log: true, min: 1, max: 100, short: 'α' }, y: { label: 'VπL at the bias point (V·cm)', min: 0, max: 6 },
+      series: [{ name: 'centred junction', pts: ref.map(function (m) { return [m.a, m.vp]; }), color: 1, dash: true, opacity: 0.6 }, { name: 'this offset', pts: cur.map(function (m) { return [m.a, m.vp]; }), color: 1 }],
+      marks: tags.concat([{ pt: [me.a, me.vp], color: 2 }, { text: 'orange dot: design, N = ' + Course.fmt(v.N, 2) + ' cm⁻³', at: [1.08, 1.1], color: 2 },
+        { text: 'loss α = ' + me.a.toFixed(1) + ' dB/cm', at: [1.08, 0.72], color: 2 }, { text: 'V_{π}L = ' + me.vp.toFixed(2) + ' V·cm at ' + v.V.toFixed(1) + ' V', at: [1.08, 0.34], color: 2 }]) });
+    var L = me.vp / v.Vpi, fm = me.a * me.vp, ym = 20 * Math.ceil(Math.max(100, 1.15 * Math.max(cur[cur.length - 1].a * cur[cur.length - 1].vp, ref[ref.length - 1].a * ref[ref.length - 1].vp)) / 20);   /* L in cm; the values sit in the top-left corner, above the rising curve */
+    ui.plot(1, { title: 'Figure of merit', x: { label: 'Doping N (cm⁻³)', log: true, min: 1e17, max: 3e18, short: 'N', fmt: function (t) { return Course.fmt(t, 2); } }, y: { label: 'α · VπL (dB·V)', min: 0, max: ym },
+      series: [{ name: 'centred junction', pts: ref.map(function (m) { return [m.N, m.a * m.vp]; }), color: 5, dash: true, opacity: 0.6 }, { name: 'this offset', pts: cur.map(function (m) { return [m.N, m.a * m.vp]; }), color: 5 }],
+      marks: [{ pt: [v.N, fm], color: 2 }, { text: 'orange dot: α·V_{π}L = ' + fm.toFixed(1) + ' dB·V', at: [1.08e17, 0.95 * ym], color: 2 },
+        { text: 'for V_π = ' + v.Vpi.toFixed(1) + ' V: L = V_{π}L/V_π = ' + (L * 10).toFixed(2) + ' mm', at: [1.08e17, 0.88 * ym] },
+        { text: 'insertion loss IL = α·V_{π}L/V_π = ' + (me.a * L).toFixed(2) + ' dB', at: [1.08e17, 0.81 * ym] }] });
+    ui.readout([['Total junction capacitance C<sub>j</sub> = c<sub>j</sub>L', (me.r.C * 1e12 * L * 10 / 1000).toFixed(2) + ' pF'],
+      ['Series resistance × length r<sub>s</sub>', (me.r.R * 1e3).toFixed(1) + ' Ω·mm'], ['RC limit f<sub>RC</sub> = 1/(2πr<sub>s</sub>c<sub>j</sub>)', (me.r.f / 1e9).toFixed(0) + ' GHz']]);
+    ui.note('Same model as the junction designer, with N<sub>A</sub> = N<sub>D</sub> and 0.75 µm contact clearance. V<sub>π</sub>L is the small-signal value at the bias point; length = V<sub>π</sub>L / V<sub>π</sub>. Left: every doping is one point on the curve (labels: N in cm⁻³). A positive offset puts more holes at the mode peak, which shift the index more and absorb less: the whole curve moves down and left.');
+  }
+});
+</script>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Doping $N_A = N_D$</th><th class="num">$V_\pi L$ at 2 V</th><th class="num">Loss</th><th class="num">$\alpha V_\pi L$</th><th class="num">$c_j$</th><th class="num">$r_s$</th><th class="num">$f_{RC}$</th></tr></thead>
+<tbody>
+<tr><td>2 × 10¹⁷ cm⁻³</td><td class="num">3.0 V·cm</td><td class="num">3.6 dB/cm</td><td class="num">11 dB·V</td><td class="num">118 fF/mm</td><td class="num">15.6 Ω·mm</td><td class="num">86 GHz</td></tr>
+<tr><td>5 × 10¹⁷ cm⁻³</td><td class="num">1.95 V·cm</td><td class="num">11.2 dB/cm</td><td class="num">22 dB·V</td><td class="num">186 fF/mm</td><td class="num">8.8 Ω·mm</td><td class="num">97 GHz</td></tr>
+<tr><td>1 × 10¹⁸ cm⁻³</td><td class="num">1.5 V·cm</td><td class="num">25 dB/cm</td><td class="num">36 dB·V</td><td class="num">261 fF/mm</td><td class="num">5.9 Ω·mm</td><td class="num">104 GHz</td></tr>
+<tr><td>2 × 10¹⁸ cm⁻³</td><td class="num">1.1 V·cm</td><td class="num">53 dB/cm</td><td class="num">60 dB·V</td><td class="num">367 fF/mm</td><td class="num">3.9 Ω·mm</td><td class="num">111 GHz</td></tr>
+</tbody></table></div>
+<p><span class="asof">Chapter model: ideal abrupt junction, centred, 0.75 µm clearance, 1550 nm. Measured, for comparison: Reed et al. 2014 <a class="cite" href="#src-3">[3]</a> in the table of <a href="#variants">Junction geometry</a> (1.4–1.9 V·cm, ≈ 4 dB/mm).</span></p>
+
+<div class="trap"><p><b>The edge of the P++ implant is a loss term.</b> In the model, moving the contacts from 0.75 to 0.4 µm cuts $r_s$ from 8.8 to 5.1 Ω·mm and adds 4 dB/cm; at 0.3 µm it adds 15 dB/cm. Dopants also diffuse towards the rib during the anneal, which is what Reed et al. <a class="cite" href="#src-3">[3]</a> blame for their 4 dB/mm.</p></div>
+</section>
+
+<section class="sec" id="variants">
+<h2>Junction geometry</h2>
+<p class="lead">Geometry improves efficiency without adding carriers: put more junction area where the mode is, and favour holes.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 258" role="img" aria-label="Five junction geometries. Lateral: P and N side by side in the rib. Lateral with offset: junction shifted so the P region covers the mode peak. Vertical or L-shaped: P over N, the junction plane crosses the mode horizontally. U-shaped: N wraps around a P core. Interleaved, top view: P and N fingers alternate along the waveguide.">
+  <text x="76" y="22" class="mid t">Lateral</text>
+  <text x="218" y="22" class="mid t">Lateral, offset</text>
+  <text x="360" y="22" class="mid t">Vertical / L</text>
+  <text x="502" y="22" class="mid t">U-shaped</text>
+  <text x="644" y="22" class="mid t">Interleaved</text>
+  <text x="644" y="38" class="mid s">top view, rib dashed</text>
+  <!-- (a) lateral -->
+  <rect class="m-ox" x="14" y="46" width="124" height="96"/>
+  <rect class="m-p" x="20" y="112" width="26" height="14"/><rect class="m-p" x="46" y="76" width="30" height="50"/>
+  <rect class="m-n" x="76" y="76" width="30" height="50"/><rect class="m-n" x="106" y="112" width="26" height="14"/>
+  <ellipse class="glow" cx="76" cy="103" rx="36" ry="24"/>
+  <!-- (b) offset -->
+  <rect class="m-ox" x="156" y="46" width="124" height="96"/>
+  <rect class="m-p" x="162" y="112" width="26" height="14"/><rect class="m-p" x="188" y="76" width="40" height="50"/>
+  <rect class="m-n" x="228" y="76" width="20" height="50"/><rect class="m-n" x="248" y="112" width="26" height="14"/>
+  <ellipse class="glow" cx="218" cy="103" rx="36" ry="24"/>
+  <line class="dash dim" x1="218" y1="66" x2="218" y2="134"/>
+  <!-- (c) vertical / L -->
+  <rect class="m-ox" x="298" y="46" width="124" height="96"/>
+  <rect class="m-p" x="304" y="112" width="26" height="14"/><rect class="m-p" x="330" y="76" width="14" height="50"/><rect class="m-p" x="344" y="76" width="46" height="24"/>
+  <rect class="m-n" x="344" y="100" width="46" height="26"/><rect class="m-n" x="390" y="112" width="26" height="14"/>
+  <ellipse class="glow" cx="360" cy="103" rx="36" ry="24"/>
+  <!-- (d) U -->
+  <rect class="m-ox" x="440" y="46" width="124" height="96"/>
+  <rect class="m-p" x="446" y="112" width="26" height="14"/><rect class="m-p" x="472" y="76" width="12" height="50"/>
+  <rect class="m-n" x="484" y="76" width="48" height="50"/><rect class="m-p" x="484" y="92" width="30" height="18"/>
+  <rect class="m-n" x="532" y="112" width="26" height="14"/>
+  <ellipse class="glow" cx="502" cy="103" rx="36" ry="24"/>
+  <!-- (e) interleaved, top view -->
+  <rect class="m-ox" x="582" y="46" width="124" height="96"/>
+  <rect class="m-p" x="588" y="56" width="112" height="16"/><rect class="m-n" x="588" y="116" width="112" height="16"/>
+  <rect class="m-p" x="588" y="72" width="28" height="44"/><rect class="m-n" x="616" y="72" width="28" height="44"/>
+  <rect class="m-p" x="644" y="72" width="28" height="44"/><rect class="m-n" x="672" y="72" width="28" height="44"/>
+  <path class="dash thin" d="M588 80 H700 M588 108 H700"/>
+  <line class="opt thick" x1="592" y1="94" x2="694" y2="94" marker-end="url(#arr-opt)"/>
+  <!-- captions: three lines per column, at most 22 characters each -->
+  <text x="76" y="164" class="mid s">one vertical junction</text><text x="76" y="184" class="mid s">lowest capacitance</text><text x="76" y="204" class="mid s">1.5–3 V·cm typical</text>
+  <text x="218" y="164" class="mid s">P covers the mode peak</text><text x="218" y="184" class="mid s">same capacitance</text><text x="218" y="204" class="mid s">less loss per radian</text>
+  <text x="360" y="164" class="mid s">junction lies flat</text><text x="360" y="184" class="mid s">more capacitance</text><text x="360" y="204" class="mid s">implant-depth control</text>
+  <text x="502" y="164" class="mid s">wraps the mode centre</text><text x="502" y="184" class="mid s">highest capacitance</text><text x="502" y="204" class="mid s">0.46 V·cm reported</text>
+  <text x="644" y="164" class="mid s">fingers cross the rib</text><text x="644" y="184" class="mid s">capacitance <tspan class="pr" style="font-size:15px">∝</tspan><tspan> 1/pitch</tspan></text><text x="644" y="204" class="mid s">tolerates misalignment</text>
+  <line class="dim" x1="14" y1="222" x2="706" y2="222"/>
+  <text x="360" y="246" class="mid">More junction area inside the mode → lower V<tspan dy="4" font-size="10">π</tspan><tspan dy="-4">L, higher c</tspan><tspan dy="4" font-size="10">j</tspan><tspan dy="-4">. Compare αV</tspan><tspan dy="4" font-size="10">π</tspan><tspan dy="-4">L and c</tspan><tspan dy="4" font-size="10">j</tspan><tspan dy="-4">V</tspan><tspan dy="4" font-size="10">π</tspan><tspan dy="-4">L.</tspan></text>
+</svg>
+<div class="key-row"><span><i class="sw m-p"></i>P</span><span><i class="sw m-n"></i>N</span><span><i class="sw m-ox"></i>SiO₂</span><span><i class="sw c-opt" style="opacity:.45"></i>optical mode (cross-sections)</span><span><i class="sw line" style="border-top-color:var(--c-opt)"></i>light (top view)</span></div>
+<figcaption><b>Drawn:</b> five pn-junction geometries in a silicon rib: lateral, lateral with offset, vertical/L, U-shaped and interleaved; the first four are cross-sections with the optical mode shaded, the fifth a top view with the rib dashed; notes under each give capacitance and $V_\pi L$. From lateral to U-shaped the junction area inside the mode grows: $V_\pi L$ falls and $c_j$ rises, so junctions are compared by both $\alpha V_\pi L$ and $c_j V_\pi L$. Not to scale; in the wrapped shapes, which dopant sits inside is a process choice.</figcaption>
+</figure>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Junction</th><th>Reported device</th><th class="num">$V_\pi L$</th><th>Loss, speed</th><th>Source</th></tr></thead>
+<tbody>
+<tr><td>Lateral, 50 nm offset</td><td>Model: 5 × 10¹⁷ / 3 × 10¹⁷ cm⁻³, 500 × 220 nm rib, 1550 nm</td><td class="num">1.6&nbsp;V·cm</td><td>loss falls with bias, within 5–11 dB/cm over 0–10 V (Fig. 6.5); $f_{RC}$ 35 GHz at 0 V, 51 GHz at 1 V</td><td>Chrostowski &amp; Hochberg <a class="cite" href="#src-1">[1]</a> §6.2</td></tr>
+<tr><td>Lateral, centred</td><td>Measured: ≈ 5 × 10¹⁷ cm⁻³, 400 × 220 nm rib, contacts 450–500 nm from the rib, 1550 nm</td><td class="num">1.4–1.9&nbsp;V·cm<br>(0–6&nbsp;V)</td><td>≈ 4 dB/mm; 52 Gb/s</td><td>Reed et al. 2014 <a class="cite" href="#src-3">[3]</a></td></tr>
+<tr><td>Interleaved</td><td>Measured: Mach–Zehnder, 2 × 10¹⁷ cm⁻³, 750 µm phase shifter</td><td class="num">1.5–2.0&nbsp;V·cm</td><td>≈ 10 dB/cm; 40 Gb/s, 7 dB extinction</td><td>Xu et al. 2012 <a class="cite" href="#src-5">[5]</a></td></tr>
+<tr><td>U-shaped</td><td>Measured: Mach–Zehnder, 1310 nm</td><td class="num">0.46&nbsp;V·cm<br>(at −0.5&nbsp;V)</td><td>$\alpha V_\pi L$ = 5.8 dB·V; 13 GHz</td><td>Yong et al. 2017 <a class="cite" href="#src-4">[4]</a>; product as quoted by Kieninger et al. 2020</td></tr>
+<tr><td>Injection p-i-n (PIN), for contrast</td><td>Measured: 100–200 µm Mach–Zehnder</td><td class="num">0.036&nbsp;V·cm</td><td>10 Gb/s; lifetime-limited</td><td>Green et al. 2007 <a class="cite" href="#src-6">[6]</a></td></tr>
+</tbody></table></div>
+</section>
+
+<section class="sec" id="limits">
+<h2>Bias limits</h2>
+<p class="lead">Avalanche breakdown bounds the reverse bias: the peak field at the junction must stay below the critical field. (How the wavelength changes the efficiency, O-band against C-band, is in the appendix.)</p>
+
+<p>In the depletion approximation the field peaks at the junction, at twice the average field $(V_{bi}+V_R)/W$.</p>
+<div class="eq" data-label="Peak field at the junction" data-src="Derived from the depletion approximation (A3): E_max = 2(V_bi + V_R)/W">
+$$ E_{\max} = \frac{2\,(V_{bi}+V_R)}{W} = \sqrt{\frac{2q\,N_{\mathrm{eff}}\,(V_{bi}+V_R)}{\varepsilon_0\varepsilon_s}}, \qquad N_{\mathrm{eff}} = \frac{N_A N_D}{N_A+N_D} $$
+<div class="where">$E_{\max}$ field at the metallurgical junction · breakdown when it reaches the critical field, several $10^5\un{V/cm}$ and weakly doping-dependent (<a data-ch-link="A3"></a>)</div>
+</div>
+<div class="ex" data-title="How much reverse bias can the design point take?">
+<p>$N_{\mathrm{eff}} = N_A N_D/(N_A+N_D) = 2.5\e{17}\un{cm^{-3}}$ (D2.11). At 2 V, $E_{\max} = 2\,(V_{bi}+V_R)/W = 2 \times 2.92\un{V}/123\un{nm} = 4.7\e{5}\un{V/cm}$. The critical field is the indicative fit used by the junction demo of <a data-ch-link="A3"></a>, applied with $N_{\mathrm{eff}}$; then the second form of (D2.11) is solved for the voltage at $E_{\max} = E_{\mathrm{crit}}$, with $\varepsilon_0\varepsilon_s = 11.7 \times 8.85\e{-14} = 1.04\e{-12}\un{F/cm}$ and $V_{bi} = 0.92\un{V}$:</p>
+$$ \begin{gathered} E_{\mathrm{crit}} \approx \frac{4\e{5}\un{V/cm}}{1 - \tfrac13\log_{10}(N_{\mathrm{eff}}/10^{16}\un{cm^{-3}})} = \frac{4\e{5}}{1 - 1.398/3} = 7.5\e{5}\un{V/cm} \\[4pt] V_{bi}+V_{BR} = \frac{\varepsilon_0\varepsilon_s E_{\mathrm{crit}}^2}{2qN_{\mathrm{eff}}} = \frac{1.04\e{-12}\times(7.5\e{5})^2}{2\times1.6\e{-19}\times2.5\e{17}} = 7.3\un{V} \\[4pt] V_{BR} = 7.3 - 0.92 \approx 6.4\un{V} \end{gathered} $$
+<p>Doubling the doping to $10^{18}$: $N_{\mathrm{eff}} = 5\e{17}\un{cm^{-3}}$, the same fit gives $E_{\mathrm{crit}} = 4\e{5}/(1 - 1.699/3) = 9.2\e{5}\un{V/cm}$, so $V_{bi}+V_{BR} = 1.04\e{-12}\times(9.2\e{5})^2/(2\times1.6\e{-19}\times5\e{17}) = 5.5\un{V}$; with $V_{bi} = 0.95\un{V}$ it falls to about 4.5 V. Both values are indicative, to about ±1 V: the critical-field fit is a one-sided-junction rule of thumb. Bias plus half the drive swing must stay below it; graded implants raise the real value.</p>
+</div>
+
+</section>
+
+<section class="sec" id="contrast">
+<h2>Why depletion, and not injection or accumulation</h2>
+<p class="lead">The three ways to move carriers (<a data-ch-link="D1"></a>) give three very different phase shifters; depletion is the weakest and the one that ships.</p>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th></th><th>Depletion pn (this chapter)</th><th>Injection PIN</th><th>Accumulation (SISCAP)</th></tr></thead>
+<tbody>
+<tr><td>What stores the charge</td><td>depletion capacitance, ≈ 0.2 pF/mm</td><td>electron–hole plasma in the intrinsic core</td><td>gate oxide of a silicon–insulator–silicon capacitor (SISCAP): several times larger</td></tr>
+<tr><td>Speed limit</td><td>$r_sc_j$: ≈ 100 GHz intrinsic</td><td>carrier lifetime: 90 MHz measured (Chrostowski &amp; Hochberg §6.4 <a class="cite" href="#src-1">[1]</a>)</td><td>$RC$ of the poly-silicon and oxide</td></tr>
+<tr><td>$V_\pi L$</td><td>1.5–3 V·cm</td><td>0.036 V·cm (Green et al. <a class="cite" href="#src-6">[6]</a>)</td><td>≈ 0.2–0.3 V·cm, as quoted second-hand for Webster et al. 2014 (<a data-ch-link="D1"></a>)</td></tr>
+<tr><td>How it is made fast</td><td>travelling-wave electrode, or a ring</td><td>pre-emphasised drive: overdrive each edge (as in Green et al. <a class="cite" href="#src-6">[6]</a>)</td><td>short electrode, low-resistance poly-silicon</td></tr>
+</tbody></table></div>
+
+<div class="industry" data-title="how far the all-silicon junction goes">
+<p><span class="co">GlobalFoundries</span> reported a push-pull Mach–Zehnder with 60 GHz electro-optic bandwidth in its 300 mm monolithic complementary metal–oxide–semiconductor (CMOS) silicon photonics process, carrying 200 Gb/s four-level modulation (PAM4) in the O-band (Optical Fiber Communication conference, OFC 2026, paper W1A.2). <span class="co">Coherent</span> showed a 400 Gb/s-per-lane link at OFC 2026 using what it calls a pure silicon PN-junction Mach–Zehnder modulator, as a capability demonstration and not yet a product. <span class="co">Peking University</span> pushed a 124 µm slow-light silicon modulator to 110 GHz (Han et al., <i>Science Advances</i>, 2023).</p>
+<p><b>The shared challenge:</b> the junction itself is good for ≈ 100 GHz, but $V_\pi L \approx 2\un{V\,cm}$ forces millimetres of electrode, and RF loss in $r_s$ grows as $f^2$ (<a data-ch-link="D4"></a>). Every route to 200–400 Gb/s per lane shortens the junction: wrapped or interleaved junctions, slow light, resonance (<a data-ch-link="D5"></a>), or a different material (<a data-ch-link="D7"></a>). <span class="asof">As of 2026.</span></p>
+</div>
+</section>
+
+<section class="sec check" id="check">
+<h2>Check yourself</h2>
+<details><summary>Why does the small-signal $V_\pi L$ get worse as reverse bias increases?</summary><p>The closed form (D2.5), with $W \propto \sqrt{V_{bi}+V_R}$ from (D2.1):</p>
+$$ V_\pi L \approx \frac{\lambda\,w_{\mathrm{eff}}\,(V_{bi}+V_R)}{\overline{\delta n}\;W} \;\propto\; \frac{V_{bi}+V_R}{\sqrt{V_{bi}+V_R}} = \sqrt{V_{bi}+V_R} $$
+<p>Each extra volt moves the depletion edges less, $\dd W/\dd V_R = W/2(V_{bi}+V_R) \propto 1/\sqrt{V_{bi}+V_R}$. From 0 V to 4 V at the design point ($V_{bi} = 0.92\un{V}$):</p>
+$$ \frac{V_\pi L(4\un{V})}{V_\pi L(0)} = \sqrt{\frac{V_{bi}+4\un{V}}{V_{bi}}} = \sqrt{\frac{4.92}{0.92}} = 2.3 $$
+<p>The mode profile adds a little more.</p></details>
+<details><summary>A phase shifter has $V_\pi L = 2.65\un{V\,cm}$ and 10.4 dB/cm. You want $V_\pi = 3\un{V}$ on a single arm. What length and insertion loss?</summary><p>Length $L = V_\pi L/V_\pi$, loss $\mathrm{IL} = \alpha L$, or directly $\mathrm{IL} = \alpha\,V_\pi L/V_\pi$ (D2.7):</p>
+$$ L = \frac{V_\pi L}{V_\pi} = \frac{2.65}{3} = 0.88\un{cm}, \qquad \mathrm{IL} = \alpha L = 10.4 \times 0.88 = 9.2\un{dB} \quad \Big(= \frac{\alpha V_\pi L}{V_\pi} = \frac{27.6\un{dB\,V}}{3\un{V}}\Big) $$
+<p>Too lossy: halve the length (4.4 mm, 6 V, 4.6 dB) and drive both arms in push-pull, which halves the voltage each driver output must supply (<a data-ch-link="D3"></a>).</p></details>
+<details><summary>You halve the contact clearance of the design point from 0.75 to 0.375 µm. What happens to $f_{RC}$, and what is the catch?</summary><p>The slab term $d_p\,R_{\mathrm{sh},\mathrm{slab},p} + d_n\,R_{\mathrm{sh},\mathrm{slab},n}$ of $r_s$ (D2.8) halves; then $f_{RC} = 1/(2\pi\,r_s\,c_j)$ (D2.9):</p>
+$$ \begin{gathered} r_s = d_p\,(R_{\mathrm{sh},\mathrm{slab},p} + R_{\mathrm{sh},\mathrm{slab},n}) + \text{rib terms} = 0.375 \times 10.67 + 0.83 = 4.83\,\Omega\,\mathrm{mm} \\[4pt] f_{RC} = \frac{1}{2\pi\,r_s\,c_j} = \frac{1}{2\pi \times 4.83\e{-3} \times 0.185\e{-9}} = 178\un{GHz} \end{gathered} $$
+<p>The catch is optical: the mode tail now reaches the $10^{20}\un{cm^{-3}}$ contact doping, and loss rises by several dB/cm (model: about +6 dB/cm), more once implant diffusion is counted.</p></details>
+<details><summary>Why does a 3 mm lumped phase shifter reach only about 5 GHz when the junction is good for 97 GHz?</summary><p>The 50 Ω driver must charge the whole capacitance, the lumped form of (D2.9):</p>
+$$ \begin{gathered} f = \frac{1}{2\pi RC} = \frac{1}{2\pi\,(R_{\mathrm{src}} + r_s/L)\,c_j L} \\[4pt] C_j = c_j L = 0.185 \times 3 = 0.56\un{pF}, \qquad R = R_{\mathrm{src}} + \frac{r_s}{L} = 50 + \frac{8.83}{3} = 52.9\,\Omega \\[4pt] f = \frac{1}{2\pi \times 52.9 \times 0.56\e{-12}} = 5.4\un{GHz} \end{gathered} $$
+<p>The junction's own $r_s c_j$ contains no length; a travelling-wave electrode removes the driver term by making the capacitance part of a transmission line.</p></details>
+<details><summary>Why shift the junction towards the N side?</summary><p>The P region then covers the intensity peak. Compare the Soref–Bennett terms of the same density $N = 5\e{17}\un{cm^{-3}}$ (legends of (D2.5) and (D2.6)):</p>
+$$ \frac{\delta n_h}{\delta n_e} = \frac{8.5\e{-18}\,N^{0.8}}{8.8\e{-22}\,N} = \frac{1.23\e{-3}}{4.4\e{-4}} = 2.8, \qquad \frac{\Delta\alpha_h}{\Delta\alpha_e} = \frac{6.0\e{-18}\,N}{8.5\e{-18}\,N} = 0.7 $$
+<p>Holes shift the index 2.8 times more than electrons and absorb 0.7 times as much; the P-side depletion edge also moves through a stronger part of the mode. In the model a +50 nm offset lowers loss from 11.2 to 10.8 dB/cm while $V_\pi L$ barely moves (1.95 to 1.92 V·cm); too large an offset moves the junction out of the mode and efficiency falls.</p></details>
+<details><summary>Is $\alpha V_\pi L$ conserved when you change the doping?</summary><p>No. $\alpha \propto N^{1.1\ldots1.2}$ grows slightly faster than $N$ while $V_\pi L \propto N^{-0.4}$ (D2.10), so the product grows roughly as $N^{0.75}$: 11 dB·V at $2\e{17}$, 22 at $5\e{17}$, 36 at $10^{18}\un{cm^{-3}}$. Light doping wins on this figure of merit at the price of length: 3.0 against 1.5 V·cm means twice the electrode, twice the RF loss and twice the footprint.</p></details>
+</section>
+
+<section class="sec appendix" id="appendix"><h2>Appendix</h2>
+<h3>O-band against C-band</h3>
+<p>Here the 1550 nm design-point junction of the main text is compared with the same junction at 1310 nm. The closed form (D2.5) for the small-signal efficiency shows where the wavelength enters: directly through $\lambda$, through the mode width $w_{\mathrm{eff}}$, and through the index step $\overline{\delta n}$. In the ratio between 1310 and 1550 nm the first two factors lower $V_\pi L$ and the third raises it.</p>
+<div class="eq" data-label="Wavelength scaling of efficiency" data-src="Derived from the closed form (D2.5) with the two Soref–Bennett coefficient sets of D1" data-cite="2" data-num="A1" id="eq-A1">
+$$ V_\pi L \;\propto\; \frac{\lambda\,w_{\mathrm{eff}}(\lambda)}{\overline{\delta n}(\lambda)}, \qquad \frac{V_\pi L\,(1310)}{V_\pi L\,(1550)} \approx \underbrace{0.85}_{\lambda} \times \underbrace{0.88}_{w_{\mathrm{eff}}:\;356/405\ \mathrm{nm}} \times \underbrace{\frac{1}{0.71}}_{\overline{\delta n}} \approx 1.05 $$
+<div class="where">1310, 1550: wavelength in nm · $\lambda$: $1310/1550 = 0.85$ · $w_{\mathrm{eff}}$: from the table below · $\overline{\delta n}$ at the design point, with the 1310 nm coefficients of <a data-ch-link="D1"></a>: $\tfrac12\,[6.0\e{-18}N^{0.8} + 6.2\e{-22}N] = \tfrac12\,(8.66\e{-4} + 3.10\e{-4}) = 5.9\e{-4}$, against $8.3\e{-4}$ at 1550 nm (the hand estimate of $V_\pi L$ in section 2): ratio 0.71 · shorter wavelength: more phase per index change and a tighter mode, but weaker plasma dispersion $(\propto\lambda^2)$ · the three nearly cancel</div>
+</div>
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Design point, 2 V (chapter model)</th><th class="num">C-band, 1550 nm</th><th class="num">O-band, 1310 nm</th></tr></thead>
+<tbody>
+<tr><td>Effective mode width $w_{\mathrm{eff}}$</td><td class="num">405 nm</td><td class="num">356 nm</td></tr>
+<tr><td>$V_\pi L$, small-signal</td><td class="num">1.95 V·cm</td><td class="num">2.07 V·cm</td></tr>
+<tr><td>Loss</td><td class="num">11.2 dB/cm</td><td class="num">7.2 dB/cm</td></tr>
+<tr><td>$\alpha V_\pi L$</td><td class="num">22 dB·V</td><td class="num">15 dB·V</td></tr>
+<tr><td>$c_j$, $r_s$, $f_{RC}$</td><td class="num" colspan="2">unchanged: 186 fF/mm, 8.8 Ω·mm, 97 GHz</td></tr>
+</tbody></table></div>
+<p>Same 500 nm rib in both columns: the model gives $2.07/1.95 = 1.06$, close to the 1.05 of (D2.A1). The O-band wins on loss, not on efficiency.</p>
+</section>
+
+<section class="sec sources" id="sources">
+<h2>Sources</h2>
+<ol class="srclist"><li id="src-1"><a data-book="chrostowski">L. Chrostowski, M. Hochberg, <i>Silicon Photonics Design</i> (Cambridge, 2015)</a>: §6.1 Eqs. (6.1)–(6.2); §6.2 Eqs. (6.6)–(6.8), (6.12)–(6.15), the 1.6 V·cm example and the 35 / 51 GHz values; §6.4 (injection, 90 MHz); Listing 6.1 (example parameters). Equation numbers were read in the book.</li><li id="src-2">R. A. Soref, B. R. Bennett, “Electrooptical effects in silicon,” <i>IEEE J. Quantum Electronics</i> 23(1), 123–129 (1987). Coefficients taken as printed in source 1.</li><li id="src-3">G. T. Reed, D. J. Thomson, F. Y. Gardes, Y. Hu, J.-M. Fedeli, G. Z. Mashanovich, “High-speed carrier-depletion silicon Mach-Zehnder optical modulators with lateral PN junctions,” <i>Frontiers in Physics</i> 2, 77 (2014). Measured 1.4–1.9 V·cm, ≈ 4 dB/mm, 52 Gb/s; doping and contact distances.</li><li id="src-4">Z. Yong et al., “U-shaped PN junctions for efficient silicon Mach-Zehnder and microring modulators in the O-band,” <i>Optics Express</i> 25(7), 8425–8439 (2017): 4.6 V·mm at −0.5 V, 13 GHz (abstract); the paper states that the U-shaped junction has a high capacitance per length compared with lateral and vertical junctions (full text seen only as search excerpts; Fig. 1 not seen). The same group's patent US 10,514,503 describes a U-shaped P region around an N core and says the two may be swapped. The 5.8 dB·V product is quoted from the introduction of C. Kieninger et al., <i>Optics Express</i> 28, 24693 (2020), which cites the same group's OFC 2017 paper Tu2H.2.</li><li id="src-5">H. Xu et al., “High speed silicon Mach-Zehnder modulator based on interleaved PN junctions,” <i>Optics Express</i> 20(14), 15093–15099 (2012): 1.5–2.0 V·cm and ≈ 10 dB/cm at 2 × 10¹⁷ cm⁻³, 40 Gb/s, 7.01 dB extinction, 750 µm phase shifter (abstract). Misalignment tolerance: X. Xiao et al., “25 Gbit/s silicon microring modulator based on misalignment-tolerant interleaved PN junctions,” <i>Optics Express</i> 20(3), 2507–2515 (2012): efficiency falls by 12.4 % under ± 150 nm alignment error (abstract).</li><li id="src-6">W. M. J. Green, M. J. Rooks, L. Sekaric, Y. A. Vlasov, “Ultra-compact, low RF power, 10 Gb/s silicon Mach-Zehnder modulator,” <i>Optics Express</i> 15(25), 17106 (2007): 0.36 V·mm; up to 10 Gb/s at 5 pJ/bit (abstract); the pre-emphasised drive is known only from search excerpts of the full text.</li><li id="src-7">G. Masetti, M. Severi, S. Solmi, “Modeling of carrier mobility against carrier concentration in arsenic-, phosphorus-, and boron-doped silicon,” <i>IEEE Trans. Electron Devices</i> 30(7), 764–769 (1983): the form of the mobility fit used in the demos, simplified for holes (the full boron expression gives 3–5 % higher hole mobility at 2 × 10¹⁷–10¹⁸ cm⁻³). S. M. Sze, K. K. Ng, <i>Physics of Semiconductor Devices</i>, 3rd ed. (2007), ch. 2: breakdown; cited at chapter level, and the critical-field fit of A3 was not re-read there.</li><li id="src-8">M. R. Watts, W. A. Zortman, D. C. Trotter, R. W. Young, A. L. Lentine, “Low-voltage, compact, depletion-mode, silicon Mach–Zehnder modulator,” <i>IEEE J. Sel. Topics Quantum Electronics</i> 16(1), 159–164 (2010): vertical junction set by the implant energies, ≈ 1 V·cm measured, 0.83 fF/µm simulated at 2.5 V. SISCAP $V_\pi L$: 0.2 V·cm as quoted in the background of US patent 11,428,962 and 0.3 V·cm as quoted by W. Zhang et al., ECOC 2022, both for M. Webster et al., IEEE Group IV Photonics 2014; the paper itself was not read.</li><li id="src-9">M. Gong et al. (GlobalFoundries), “A 60 GHz EO bandwidth Mach-Zehnder modulator for 200G/λ O-band datacom in 300-mm monolithic CMOS silicon photonics foundry,” OFC 2026, paper W1A.2 (abstract). Coherent's 400 Gb/s-per-lane demonstration: as reported by <i>Fibre Systems</i> in its coverage of OFC 2026 (the conference ran 15–19 March 2026; the article is undated). C. Han et al., “Slow-light silicon modulator with 110-GHz bandwidth,” <i>Science Advances</i> 9, eadi5339 (2023).</li></ol>
+</section>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,949 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>I2 · Equalisation</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/chapters.js"></script>
+<script src="../assets/plot.js"></script>
+<script src="../assets/course.js"></script>
+<script>
+/* Model for this chapter = the I1 channel (loss L_N at Nyquist, skin share s, causal phase, rectangular bit,
+   Gaussian roll-off 3 dB at 1.0 x baud standing for the TX edge and RX bandwidth), plus an optional CTLE.
+   Normalised units: x = f / baud, t in UI. Cursors are fractions of the TX outer level; DC gain = 1.        */
+window.H2 = (function () {
+  var K = Math.LN10 / 20;
+  function ctle(x, fz, pk, fp2) {                         /* unity at DC; fz, fp2 in units of baud; pk peaking in dB */
+    var fp1 = fz * Math.pow(10, pk / 20), dr = 1 - (x / fp1) * (x / fp2), di = x / fp1 + x / fp2, dd = dr * dr + di * di, nr = 1, ni = x / fz;
+    return [(nr * dr + ni * di) / dd, (ni * dr - nr * di) / dd];
+  }
+  function spectrum(LN, s, o) {
+    o = o || {}; var Nf = 420, dx = 3 / Nf, xs = [], re = [], im = [];
+    for (var i = 0; i < Nf; i++) {
+      var x = (i + 0.5) * dx, as = K * LN * s * Math.sqrt(x / 0.5), ad = K * LN * (1 - s) * (x / 0.5);
+      var mag = Math.exp(-as - ad) * Math.exp(-0.3466 * x * x), ph = -as + (2 / Math.PI) * ad * Math.log(x / 20);
+      var sinc = Math.sin(Math.PI * x) / (Math.PI * x), a = mag * sinc * Math.cos(ph), b = mag * sinc * Math.sin(ph);
+      if (o.ctle) { var h = ctle(x, o.ctle[0], o.ctle[1], o.ctle[2]), a2 = a * h[0] - b * h[1]; b = a * h[1] + b * h[0]; a = a2; }
+      xs.push(x); re.push(a); im.push(b);
+    }
+    return { x: xs, re: re, im: im, dx: dx };
+  }
+  function pulse(LN, s, o) {
+    o = o || {}; var os = 16, pre = o.pre || 4, post = o.post || 26, S = spectrum(LN, s, o), t = [], p = [];
+    for (var j = -pre * os; j <= post * os; j++) {
+      var tt = j / os, acc = 0, w = 2 * Math.PI * tt;
+      for (var i = 0; i < S.x.length; i++) { var th = w * S.x[i]; acc += S.re[i] * Math.cos(th) - S.im[i] * Math.sin(th); }
+      t.push(tt); p.push(2 * acc * S.dx);
+    }
+    var im = 0; for (j = 1; j < p.length; j++) if (p[j] > p[im]) im = j;
+    var c = {}, kmin = -Math.floor(im / os), kmax = Math.floor((p.length - 1 - im) / os), sum = 0;
+    for (var k = kmin; k <= kmax; k++) { c[k] = p[im + k * os]; sum += c[k]; }
+    c.tail = Math.max(0, 1 - sum);                          /* what the window misses: slow positive tail */
+    return { t: t, p: p, os: os, im: im, c: c, kmin: kmin, kmax: kmax };
+  }
+  function noiseGain(fz, pk, fp2) {                          /* noise power through CTLE x Gaussian, relative to Gaussian alone */
+    var a = 0, b = 0, dx = 0.005;
+    for (var x = dx / 2; x < 4; x += dx) { var g = Math.exp(-0.6932 * x * x), h = ctle(x, fz, pk, fp2); a += g * (h[0] * h[0] + h[1] * h[1]); b += g; }
+    return a / b;
+  }
+  function lossdB(LN, s, x) { return LN * (s * Math.sqrt(x / 0.5) + (1 - s) * (x / 0.5)); }
+  function isi(c) { var s = 0; for (var k in c) if (k !== 'tail' && +k !== 0) s += Math.abs(c[k]); return s + Math.abs(c.tail || 0); }
+  function conv(w, c) { var o = {}, sw = 0, k, m; for (k in w) { sw += w[k]; for (m in c) { if (m === 'tail') continue; var i = (+k) + (+m); o[i] = (o[i] || 0) + w[k] * c[m]; } } o.tail = (c.tail || 0) * sw; return o; }
+  function solve(A, b) {
+    var n = b.length, M = A.map(function (r, i) { return r.concat([b[i]]); }), i, j, k;
+    for (i = 0; i < n; i++) { var p = i; for (j = i + 1; j < n; j++) if (Math.abs(M[j][i]) > Math.abs(M[p][i])) p = j; var t = M[i]; M[i] = M[p]; M[p] = t;
+      for (j = i + 1; j < n; j++) { var f = M[j][i] / M[i][i]; for (k = i; k <= n; k++) M[j][k] -= f * M[i][k]; } }
+    var x = new Array(n); for (i = n - 1; i >= 0; i--) { var a = M[i][n]; for (j = i + 1; j < n; j++) a -= M[i][j] * x[j]; x[i] = a / M[i][i]; } return x;
+  }
+  function zf(c, npre, npost) {                              /* sum_k w_k c[m-k] = delta_m, m = -npre..npost */
+    var idx = [], A = [], b = [], i; for (i = -npre; i <= npost; i++) idx.push(i);
+    idx.forEach(function (m) { A.push(idx.map(function (k) { return c[m - k] || 0; })); b.push(m === 0 ? 1 : 0); });
+    var x = solve(A, b), w = {}; idx.forEach(function (k, j) { w[k] = x[j]; }); return w;
+  }
+  function eig(A) {                                          /* Jacobi eigenvalues of a symmetric matrix, ascending */
+    var n = A.length, a = A.map(function (r) { return r.slice(); }), it, p, q, k;
+    for (it = 0; it < 80; it++) {
+      var off = 0; for (p = 0; p < n; p++) for (q = p + 1; q < n; q++) off += a[p][q] * a[p][q]; if (off < 1e-24) break;
+      for (p = 0; p < n; p++) for (q = p + 1; q < n; q++) {
+        if (Math.abs(a[p][q]) < 1e-300) continue;
+        var th = (a[q][q] - a[p][p]) / (2 * a[p][q]), t = (th >= 0 ? 1 : -1) / (Math.abs(th) + Math.sqrt(th * th + 1)), cc = 1 / Math.sqrt(t * t + 1), ss = t * cc;
+        for (k = 0; k < n; k++) { var akp = a[k][p], akq = a[k][q]; a[k][p] = cc * akp - ss * akq; a[k][q] = ss * akp + cc * akq; }
+        for (k = 0; k < n; k++) { var apk = a[p][k], aqk = a[q][k]; a[p][k] = cc * apk - ss * aqk; a[q][k] = ss * apk + cc * aqk; }
+      }
+    }
+    return a.map(function (r, i) { return r[i]; }).sort(function (x, y) { return x - y; });
+  }
+  var cache = {};
+  function cached(LN, s, o) { var key = LN + '|' + s + '|' + JSON.stringify(o || {}); if (!cache[key]) cache[key] = pulse(LN, s, o); return cache[key]; }
+  return { ctle: ctle, pulse: cached, noiseGain: noiseGain, lossdB: lossdB, isi: isi, conv: conv, solve: solve, zf: zf, eig: eig };
+})();
+</script>
+</head>
+<body data-chapter="I2">
+<main>
+
+<div class="bg">
+  <dl>
+    <dt>Cursors $c_k$</dt><dd>The pulse response sampled once per unit interval (UI): $c_0$ main, $k \lt 0$ pre-cursors, $k \gt 0$ post-cursors. <a data-ch-link="I1"></a></dd>
+    <dt>Worst-case eye</dt><dd>Peak-distortion eye height $2\,(c_0/(M-1) - \sum_{k\ne0}|c_k|)$ for $M$-level pulse-amplitude modulation (PAM), outer levels $\pm1$; non-return-to-zero (NRZ) is $M = 2$. <a data-ch-link="I1"></a></dd>
+    <dt>Loss at Nyquist</dt><dd>Insertion loss at $f_N$ = baud/2; 40 dB for 200 Gb/s-per-lane copper. <a data-ch-link="I1"></a></dd>
+    <dt>Noise $\sigma$ and $Q$</dt><dd>Gaussian noise of rms $\sigma$ on a half-eye $a$ gives an error probability $Q(a/\sigma)$. <a data-ch-link="G3"></a></dd>
+    <dt>Differential pair</dt><dd>Two transistors sharing a tail current; small-signal gain $g_m R_D$. <a data-ch-link="H4"></a></dd>
+  </dl>
+</div>
+
+<div class="bigpic">
+<figure class="fig" style="border:0;padding:0;margin:0">
+<svg class="sch" viewBox="0 0 720 378" role="img" aria-label="A 200 gigabit per lane link drawn as a chain: transmit FFE, channel, noise added at the receiver input, CTLE and variable-gain amplifier, analogue-to-digital converter, receive FFE, and a one-tap DFE or MLSE. Under each block, what it costs. Below, a pulse response with its cursors, and which equaliser reaches which cursor: pre-cursors only feed-forward filters, the first post-cursors the DFE for free, the long tail the CTLE and a long FFE, and MLSE uses the whole pulse.">
+  <!-- side brackets -->
+  <path class="dim" d="M16 44 V38 H108 V44"/><text x="62" y="30" class="mid s m">transmitter</text>
+  <path class="dim" d="M270 44 V38 H682 V44"/><text x="476" y="30" class="mid s m">receiver</text>
+  <!-- blocks -->
+  <rect class="box-elec" x="16" y="56" width="92" height="56" rx="6"/>
+  <text x="62" y="80" class="mid t">TX FFE</text><text x="62" y="98" class="mid s">3–8 taps</text>
+  <rect class="box" x="128" y="56" width="92" height="56" rx="6"/>
+  <text x="174" y="80" class="mid t">channel</text><text x="174" y="98" class="mid s">loss, ISI</text>
+  <circle cx="244" cy="84" r="11"/><path d="M238 84 H250 M244 78 V90"/>
+  <line class="ctrl" x1="244" y1="44" x2="244" y2="71" marker-end="url(#arr-ctrl)"/>
+  <text x="236" y="48" class="end s ctrl">noise</text>
+  <rect class="box-elec" x="270" y="56" width="92" height="56" rx="6"/>
+  <text x="316" y="80" class="mid t">CTLE+VGA</text><text x="316" y="98" class="mid s">1–2 zeros</text>
+  <rect class="box" x="380" y="56" width="70" height="56" rx="6"/>
+  <text x="415" y="80" class="mid t">ADC</text><text x="415" y="98" class="mid s">sampled</text>
+  <rect class="box-elec" x="468" y="56" width="92" height="56" rx="6"/>
+  <text x="514" y="80" class="mid t">RX FFE</text><text x="514" y="98" class="mid s">~30 taps</text>
+  <rect class="box-elec" x="578" y="56" width="104" height="56" rx="6"/>
+  <text x="630" y="80" class="mid t">DFE / MLSE</text><text x="630" y="98" class="mid s">1 tap, 4 states</text>
+  <!-- arrows -->
+  <line x1="108" y1="84" x2="126" y2="84" marker-end="url(#arr)"/>
+  <line x1="220" y1="84" x2="232" y2="84" marker-end="url(#arr)"/>
+  <line x1="255" y1="84" x2="268" y2="84" marker-end="url(#arr)"/>
+  <line x1="362" y1="84" x2="378" y2="84" marker-end="url(#arr)"/>
+  <line x1="450" y1="84" x2="466" y2="84" marker-end="url(#arr)"/>
+  <line x1="560" y1="84" x2="576" y2="84" marker-end="url(#arr)"/>
+  <line x1="682" y1="84" x2="712" y2="84" marker-end="url(#arr)"/>
+  <!-- what each pays -->
+  <text x="62" y="140" class="mid s"><tspan style="fill:var(--ink-3)">pays </tspan>amplitude</text>
+  <text x="316" y="140" class="mid s"><tspan style="fill:var(--ink-3)">pays </tspan>noise</text>
+  <text x="415" y="140" class="mid s"><tspan style="fill:var(--ink-3)">pays </tspan>quantisation</text>
+  <text x="514" y="140" class="mid s"><tspan style="fill:var(--ink-3)">pays </tspan>noise</text>
+  <text x="630" y="140" class="mid s"><tspan style="fill:var(--ink-3)">pays </tspan>error runs, logic</text>
+  <!-- cursor strip -->
+  <text x="16" y="196" class="t">Which equaliser reaches which cursor</text>
+  <path class="dim dash" d="M150 222 H700"/>
+  <text x="700" y="214" class="end s">MLSE: uses the whole pulse</text>
+  <line x1="150" y1="348" x2="700" y2="348"/>
+  <g class="elec thick">
+    <line x1="190" y1="348" x2="190" y2="344"/><line x1="240" y1="348" x2="240" y2="324"/>
+    <line x1="290" y1="348" x2="290" y2="256"/><line x1="340" y1="348" x2="340" y2="292"/>
+    <line x1="390" y1="348" x2="390" y2="318"/><line x1="440" y1="348" x2="440" y2="330"/>
+    <line x1="490" y1="348" x2="490" y2="335"/><line x1="540" y1="348" x2="540" y2="338"/>
+    <line x1="590" y1="348" x2="590" y2="340"/><line x1="640" y1="348" x2="640" y2="342"/>
+    <line x1="690" y1="348" x2="690" y2="343"/>
+  </g>
+  <circle cx="290" cy="256" r="5" class="f-ctrl nostroke"/>
+  <text x="290" y="242" class="mid s ctrl">c₀ kept</text>
+  <text x="190" y="366" class="mid s">c₋₂</text><text x="240" y="366" class="mid s">c₋₁</text><text x="290" y="366" class="mid s">c₀</text><text x="340" y="366" class="mid s">c₁</text><text x="390" y="366" class="mid s">c₂</text><text x="440" y="366" class="mid s">c₃</text><text x="566" y="366" class="mid s">…</text>
+  <!-- brackets -->
+  <path class="heat" d="M178 310 V304 H252 V310"/>
+  <text x="215" y="282" class="mid s heat">pre: feed-forward</text><text x="215" y="296" class="mid s heat">only (TX or RX)</text>
+  <path class="elec" d="M328 276 V270 H402 V276"/>
+  <text x="365" y="248" class="mid s elec">first post:</text><text x="365" y="262" class="mid s elec">DFE, free</text>
+  <path class="ctrl" d="M428 320 V314 H700 V320"/>
+  <text x="564" y="306" class="mid s ctrl">long tail: CTLE shaping, long FFE</text>
+</svg>
+<div class="key-row"><span><i class="sw c-elec"></i>equaliser blocks; the first post-cursors a DFE removes</span><span><i class="sw c-heat"></i>pre-cursors: feed-forward only</span><span><i class="sw c-ctrl"></i>noise, the kept main cursor and the long tail</span></div>
+<figcaption><b>Drawn:</b> top, the link as a block chain, TX FFE → channel → CTLE+VGA → ADC → RX FFE → DFE/MLSE, with each block's typical size and what it pays; bottom, a cursor list $c_{-2} \dots c_3$ marking which equaliser reaches which cursor. A 200 Gb/s-per-lane link and the job each block gets; sizes typical (§ 7). TX/RX transmit/receive · FFE feed-forward equaliser · ISI intersymbol interference · CTLE continuous-time linear equaliser · VGA variable-gain amplifier · ADC analogue-to-digital converter · DFE decision-feedback equaliser · MLSE maximum-likelihood sequence estimation.</figcaption>
+</figure>
+<ul class="take">
+  <li><b>Every equaliser has a currency</b>Amplitude (TX FFE), noise (CTLE, RX FFE), error runs (DFE), logic (MLSE).</li>
+  <li><b>Pre-cursors need foresight</b>Only a feed-forward filter reaches symbols not yet decided; a DFE reaches only the past.</li>
+  <li><b>The taps are learned</b>Least mean squares (LMS) uses the receiver's own error: $\mathbf w \leftarrow \mathbf w + \mu\,e\,\mathbf x$. The step $\mu$ sets speed, noise floor and stability.</li>
+</ul>
+</div>
+
+<section class="sec" id="txffe">
+<h2>Transmit FFE: redistributing a fixed swing</h2>
+<p class="lead">A finite-impulse-response (FIR) filter on the symbols before the driver. The receiver sees the channel cursors convolved with the taps.</p>
+
+<p>The driver level is a weighted sum of the current symbol and its neighbours. The filter and the channel are both linear, so the cursors seen at the receiver are the channel cursors convolved with the same taps; that is the second form below.</p>
+<div class="eq" data-label="FIR on the symbols" data-src="Hall &amp; Heck Eq. (12-21) · Säckinger (2018) App. E.1" data-cite="3,2">
+$$ x_n = \sum_{k} c(k)\,a_{n-k} \qquad\Longrightarrow\qquad c^{\mathrm{eq}}_m = \sum_k c(k)\,c_{m-k} $$
+<div class="where">$a_n$ symbol · $c(k)$ taps: $c(-1)$ pre, $c(0)$ main, $c(1)$ post · $x_n$ driver level · $c_m$, $c^{\mathrm{eq}}_m$ cursors without and with FFE</div>
+</div>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 260" role="img" aria-label="Three-tap transmit FFE: the symbol stream passes two one-UI delays; each node is weighted by c minus one, c zero and c one and summed, then drives the channel. Right: the resulting waveform. Bits just after a transition use the full swing; repeated bits are de-emphasised.">
+  <text x="20" y="40" class="t">a<tspan dy="4" font-size="10">n+1</tspan></text>
+  <line x1="20" y1="60" x2="150" y2="60"/><line x1="190" y1="60" x2="290" y2="60"/><line x1="330" y1="60" x2="380" y2="60"/>
+  <rect class="box" x="150" y="44" width="40" height="32" rx="4"/><text x="170" y="65" class="mid">T</text>
+  <rect class="box" x="290" y="44" width="40" height="32" rx="4"/><text x="310" y="65" class="mid">T</text>
+    <use href="#s-dot" x="100" y="60"/><use href="#s-dot" x="240" y="60"/><use href="#s-dot" x="380" y="60"/>
+  <line x1="100" y1="60" x2="100" y2="104"/><line x1="240" y1="60" x2="240" y2="104"/><line x1="380" y1="60" x2="380" y2="104"/>
+  <circle class="elec" cx="100" cy="120" r="16"/><text x="100" y="125" class="mid elec">×</text>
+  <circle class="elec" cx="240" cy="120" r="16"/><text x="240" y="125" class="mid elec">×</text>
+  <circle class="elec" cx="380" cy="120" r="16"/><text x="380" y="125" class="mid elec">×</text>
+  <text x="124" y="124" class="elec">c(−1)</text><text x="264" y="124" class="elec">c(0)</text><text x="404" y="124" class="elec">c(1)</text>
+  <text x="100" y="40" class="mid s m">future</text><text x="240" y="40" class="mid s m">a<tspan dy="3" font-size="9">n</tspan></text><text x="380" y="40" class="mid s m">past</text>
+  <!-- adder chain -->
+  <path d="M100 136 V200 H226"/>
+  <line x1="240" y1="136" x2="240" y2="186"/>
+  <circle cx="240" cy="200" r="14"/><path d="M234 200 H246 M240 194 V206"/>
+  <line x1="254" y1="200" x2="366" y2="200"/>
+  <line x1="380" y1="136" x2="380" y2="186"/>
+  <circle cx="380" cy="200" r="14"/><path d="M374 200 H386 M380 194 V206"/>
+  <line x1="394" y1="200" x2="420" y2="200"/>
+  <use href="#s-amp" x="454" y="200"/>
+  <text x="446" y="236" class="mid s">driver</text>
+  <line x1="488" y1="200" x2="536" y2="200" marker-end="url(#arr-elec)" class="elec"/>
+  <text x="512" y="190" class="mid s elec">x<tspan dy="3" font-size="9">n</tspan></text>
+  <!-- constraint -->
+  <text x="20" y="250" class="s">peak swing fixed:  |c(−1)| + |c(0)| + |c(1)| = 1</text>
+  <!-- waveform -->
+  <text x="548" y="40" class="t">output, c(1) = −0.2</text>
+  <line class="dim" x1="560" y1="140" x2="712" y2="140"/>
+  <polyline class="elec thick" points="560,164 578,164 578,100 596,100 596,116 632,116 632,180 650,180 650,164 668,164 668,100 686,100 686,180 704,180"/>
+  <text x="552" y="104" class="end s">+1</text>
+  <text x="552" y="124" class="end s">+0.6</text>
+  <text x="548" y="206" class="s">full swing on transitions,</text>
+  <text x="548" y="222" class="s">0.6 on repeated bits</text>
+</svg>
+<div class="key-row"><span><i class="sw c-elec"></i>taps, sum and the driver output</span></div>
+<figcaption><b>Drawn:</b> a three-tap transmit FFE: the symbol line with two one-UI delays $T$, taps $c(-1)$, $c(0)$, $c(1)$ summed into the driver, and on the right its output for $c(1) = -0.2$ (full swing on transitions, 0.6 on repeated bits). The pre-cursor tap works because the transmitter already holds the next symbol; the driver fixes the peak, so equalising lowers repeated bits.</figcaption>
+</figure>
+
+<p>The driver has a fixed peak swing, so the tap magnitudes must add up to one. In a long run of equal symbols the taps add with their signs, and the negative pre and post taps pull the level down to $\sum_k c(k)$. The ratio of that level to the full swing is the de-emphasis penalty.</p>
+<div class="eq key" data-label="Peak constraint and de-emphasis" data-src="Hall &amp; Heck Eq. (12-22) and §12.3.1 · IEEE 802.3 Annex 93A (c(0) = 1 − Σ|c(k)|) · penalty derived" data-cite="3">
+$$ \sum_k |c(k)| = 1, \qquad \text{low-frequency level} = \sum_k c(k), \qquad \text{penalty} = 20\log_{10}\frac{\sum_k c(k)}{\sum_k |c(k)|} \;\;[\mathrm{dB}] $$
+<div class="where">long runs settle at $\sum c(k)$, transitions reach $\sum|c(k)|$ · depends on the taps only, not the channel</div>
+</div>
+<p>The taps themselves can be chosen by demanding that the equalised cursors $c^{\mathrm{eq}}_m$ of the first equation are one at $m = 0$ and zero at the neighbouring positions.</p>
+<div class="eq" data-label="Zero-forcing taps" data-src="Hall &amp; Heck Eq. (12-27), §12.3.2 · Säckinger (2018) App. E.2 (zero-forcing)" data-cite="3,2">
+$$ \sum_{k=-n_1}^{n_2} c(k)\,c_{m-k} = \delta_m, \qquad m = -n_1, \dots, n_2 $$
+<div class="where">$n_1$ pre, $n_2$ post taps · $\delta_m = 1$ at $m = 0$, else 0 · $N$ taps null the $N-1$ neighbours of $c_0$ · then scale to $\sum|c(k)| = 1$</div>
+</div>
+
+<script>
+/* Lbl(c, x, y, text, o): label a point (x, y) of a plot from its draw(c) callback. The label is kept inside the plot and
+   clear of the curves, the mark lines, the dots, the bars and the texts already there. The offsets o.at ([dx, dy, anchor]
+   in px; a fourth entry true adds a leader) are tried in turn: the first free one is kept, else the least crowded.
+   o.color, o.bold (default true), o.lead (a thin leader line from the point to the label).
+   For a bar chart pass c = { svg, sx: px → px, sy, box, S: Course.svg, g: svg }. */
+window.Lbl = function (c, x, y, s, o) {
+  o = o || {};
+  var svg = c.svg, b = c.box, px = c.sx(x), py = c.sy(y);
+  function rect(r, m, v) { v = v == null ? m : v; return { x: r.x - m, y: r.y - v, w: r.width + 2 * m, h: r.height + 2 * v }; }   /* v: vertical margin */
+  if (!svg.__lbl) {
+    var L = svg.__lbl = { box: [], seg: [] };
+    svg.querySelectorAll('text, circle, rect').forEach(function (e) { if (e.closest('defs, clipPath') || e.classList.contains('band') || e.getAttribute('fill') === 'transparent' || e.hasAttribute('transform')) return; L.box.push(e.tagName === 'circle' ? rect(e.getBBox(), -1.5) : e.tagName === 'text' ? rect(e.getBBox(), 1, -3) : rect(e.getBBox(), 1)); });   /* a text box is shrunk to its glyphs' core */
+    svg.querySelectorAll('line').forEach(function (e, n) { if (e.classList.contains('grid')) return; var a = ['x1', 'y1', 'x2', 'y2'].map(function (k) { return +e.getAttribute(k); }); if (a.every(isFinite)) L.seg.push([[a[0], a[1]], [a[2], a[3]], 'l' + n]); });
+    c.g.querySelectorAll('path').forEach(function (e, id) {
+      if (e.getAttribute('stroke') === 'none') return; var q = null;
+      (e.getAttribute('d').match(/[ML][^ML]*/g) || []).forEach(function (m) { var n = m.slice(1).trim().split(/[ ,]+/).map(Number), a = [n[0], n[1]]; if (m[0] === 'L' && q) L.seg.push([q, a, 'p' + id]); q = a; });
+    });
+  }
+  var R = svg.__lbl;
+  function cross(a, d, r) {          /* does segment a→d meet rectangle r (Liang–Barsky) */
+    var t0 = 0, t1 = 1, dx = d[0] - a[0], dy = d[1] - a[1], p = [-dx, dx, -dy, dy], q = [a[0] - r.x, r.x + r.w - a[0], a[1] - r.y, r.y + r.h - a[1]];
+    for (var i = 0; i < 4; i++) { if (p[i] === 0) { if (q[i] < 0) return false; } else { var t = q[i] / p[i]; if (p[i] < 0) { if (t > t1) return false; if (t > t0) t0 = t; } else { if (t < t0) return false; if (t < t1) t1 = t; } } }
+    return true;
+  }
+  function busy(r) {                 /* how many things the box r would sit on */
+    var n = 0;
+    for (var i = 0; i < R.box.length; i++) { var p = R.box[i]; if (r.x < p.x + p.w && p.x < r.x + r.w && r.y < p.y + p.h && p.y < r.y + r.h) n += 4; }   /* text on text is worst */
+    var hit = {};                     /* a curve or line counts once, however many of its segments the box meets */
+    for (var k = 0; k < R.seg.length; k++) if (!hit[R.seg[k][2]] && cross(R.seg[k][0], R.seg[k][1], r)) { hit[R.seg[k][2]] = 1; n++; }
+    return n;
+  }
+  var t = c.S('text', { class: 'mark-text' }, svg); t.textContent = s;
+  if (o.color) t.style.fill = o.color; if (o.bold !== false) t.style.fontWeight = 600;
+  var at = o.at || [[8, -8, 'start'], [-8, -8, 'end'], [8, 17, 'start'], [-8, 17, 'end'], [8, -22, 'start'], [-8, -22, 'end'], [8, 31, 'start'], [-8, 31, 'end'],
+    [24, -8, 'start'], [-24, -8, 'end'], [30, -34, 'start', true], [-30, -34, 'end', true], [30, 45, 'start', true], [-30, 45, 'end', true]], pick = null;
+  for (var i = 0; i < at.length; i++) {
+    t.setAttribute('text-anchor', at[i][2] || 'start'); t.setAttribute('x', px + at[i][0]); t.setAttribute('y', py + at[i][1]);
+    var r = t.getBBox(), sx = Math.max(0, b.x + 3 - r.x) - Math.max(0, r.x + r.width - (b.x + b.w - 3)), sy = Math.max(0, b.y + 3 - r.y) - Math.max(0, r.y + r.height - (b.y + b.h - 3));
+    var rr = { x: r.x + sx - 3, y: r.y + sy - 2, w: r.width + 6, h: r.height + 6 };   /* a margin, and room for subscripts set later */
+    var cand = [px + at[i][0] + sx, py + at[i][1] + sy, at[i][2] || 'start', rr, at[i][3]];
+    cand.push(busy(rr));
+    if (!pick || cand[5] < pick[5]) pick = cand;    /* the first free place, else the least crowded one */
+    if (!cand[5]) break;
+  }
+  t.setAttribute('x', pick[0]); t.setAttribute('y', pick[1]); t.setAttribute('text-anchor', pick[2]);
+  R.box.push({ x: pick[3].x, y: pick[3].y + 5, w: pick[3].w, h: pick[3].h - 10 });   /* labels stacked 15 px apart do not clash */
+  if (o.lead || pick[4]) {           /* a thin leader from the point to the nearest edge of a label set further away */
+    var q = pick[3], ex = Math.max(q.x, Math.min(q.x + q.w, px)), ey = Math.max(q.y, Math.min(q.y + q.h, py)), d = Math.hypot(ex - px, ey - py);
+    if (d > 9) { var u = 5 / d, l = c.S('line', { x1: px + (ex - px) * u, y1: py + (ey - py) * u, x2: ex, y2: ey, stroke: o.color || 'var(--ink-2)', 'stroke-width': 1 }, svg); l.style.opacity = 0.8; R.seg.push([[px, py], [ex, ey], 'lead' + R.box.length]); }
+  }
+  return t;
+};
+</script>
+<div class="demo" id="demo-txffe"></div>
+<script>
+Course.demo('#demo-txffe', {
+  title: 'Transmit FFE on a lossy channel',
+  plots: 2,
+  controls: [
+    { key: 'LN', label: 'Channel loss at Nyquist', min: 0, max: 30, step: 0.5, value: 15, unit: 'dB' },
+    { key: 'pre', label: 'Pre-cursor tap c(−1)', min: -0.25, max: 0, step: 0.01, value: -0.05 },
+    { key: 'post', label: 'Post-cursor tap c(1)', min: -0.4, max: 0, step: 0.01, value: -0.2 },
+    { key: 'zf', type: 'toggle', label: 'Zero-forcing taps (overrides the sliders)', value: false },
+    { key: 'fmt', type: 'select', label: 'Format', options: [['2', 'NRZ'], ['4', 'PAM4']], value: '2' }
+  ],
+  render: function (v, ui) {
+    var M = +v.fmt, P = H2.pulse(v.LN, 0.4), c = P.c, os = P.os, w, i, j, k;
+    if (v.zf) { var z = H2.zf(c, 1, 1), n1 = Math.abs(z[-1]) + Math.abs(z[0]) + Math.abs(z[1]); w = { '-1': z[-1] / n1, '0': z[0] / n1, '1': z[1] / n1 }; }
+    else w = { '-1': v.pre, '0': 1 - Math.abs(v.pre) - Math.abs(v.post), '1': v.post };
+    var ce = H2.conv(w, c), sw = w[-1] + w[0] + w[1], peq = [], pb = [], dots = [];
+    for (j = 0; j < P.p.length; j++) { var s = 0; for (k = -1; k <= 1; k++) { var jj = j - k * os; if (jj >= 0 && jj < P.p.length) s += w[k] * P.p[jj]; } peq.push(s); }
+    var im = 0; for (j = 1; j < peq.length; j++) if (peq[j] > peq[im]) im = j;
+    var t0 = P.t[P.im];
+    for (j = 0; j < P.p.length; j++) { var tt = P.t[j] - t0; if (tt >= -3 && tt <= 10) { pb.push([tt, P.p[j]]); peq.length && 0; } }
+    var after = []; for (j = 0; j < P.p.length; j++) { var t2 = P.t[j] - t0; if (t2 >= -3 && t2 <= 10) after.push([t2, peq[j]]); }
+    for (k = -3; k <= 10; k++) { var idx = P.im + k * os; if (idx >= 0 && idx < peq.length) dots.push([k, peq[idx]]); }
+    var ymax = Math.max(c[0], ce[0]) + 0.1, isi0 = H2.isi(c), isi1 = H2.isi(ce), e0 = 2 * (c[0] / (M - 1) - isi0), e1 = 2 * (ce[0] / (M - 1) - isi1), sig = 0.01;
+    ui.plot(0, { title: 'Pulse response at the receiver',
+      x: { label: 'Time from the main cursor (UI)', min: -3, max: 10, short: 't (UI)' }, y: { label: 'Fraction of TX outer level', min: -0.15, max: ymax },
+      series: [{ name: 'No FFE', pts: pb, color: 2, dash: true }, { name: 'With FFE', pts: after, color: 1 }, { name: 'Cursors with FFE', pts: dots, color: 1, line: false, points: true, r: 3.2, hover: false }],
+      marks: [{ pt: [0, c[0]], color: 2 }],
+      draw: function (q) {          /* main cursor without and with the FFE on the two peaks; the residual ISI over the tail */
+        Lbl(q, 0, c[0], 'c₀ = ' + c[0].toFixed(3) + ' without FFE', { color: 'var(--s2)', at: [[8, -6, 'start'], [8, 12, 'start'], [-8, -6, 'end']] });
+        Lbl(q, 0, ce[0], 'c₀ = ' + ce[0].toFixed(3) + ' with FFE', { color: 'var(--s1)', at: [[40, -24, 'start', true], [8, 4, 'start'], [8, 18, 'start'], [-8, 4, 'end'], [-8, 18, 'end']] });
+        Lbl(q, 10, ymax, 'Σ|ISI|: ' + isi0.toFixed(3) + ' → ' + isi1.toFixed(3), { at: [[-4, 16, 'end'], [-4, 32, 'end'], [-4, 48, 'end']] });
+      } });
+    /* eye after FFE */
+    var lev = M === 2 ? [-1, 1] : [-1, -1 / 3, 1 / 3, 1], r = Course.math.rng(7), N = 320, a = [], y = new Float64Array((N + 34) * os), eye = [];
+    for (i = 0; i < N; i++) { a.push(Math.floor(r() * M)); for (j = 0; j < peq.length; j++) y[i * os + j] += lev[a[i]] * peq[j]; }
+    for (i = 30; i < N - 2; i++) { var cidx = i * os + P.im; for (j = -os; j <= os; j++) eye.push([j / os, y[cidx + j]]); eye.push([NaN, NaN]); }
+    ui.plot(1, { title: 'Eye after the channel (no noise)', legend: false,
+      x: { label: 'Time (UI)', min: -1, max: 1 }, y: { label: 'Fraction of TX outer level', min: -1.05 * ymax, max: 1.5 * ymax, tickMax: ymax },
+      series: [{ pts: eye, color: 1, width: 1, opacity: 0.22, hover: false }], marks: [{ v: 0 }].concat(e1 > 0 ? [{ vdim: [-e1 / 2, e1 / 2], x: 0.1, color: 2 }] : []),
+      draw: function (q) {          /* the worst-case (peak-distortion) middle eye as an arrow at the sampling instant, labelled above the traces */
+        var up = q.sy(1.33 * ymax) - q.sy(Math.max(e1, 0) / 2), dl = q.sx(0) - q.sx(0.1) - 12, m = function (x) { return x.toFixed(3).replace('-', '−'); };
+        Lbl(q, 0, -1.05 * ymax, 'sample', { bold: false, at: [[5, -6, 'start']] });
+        Lbl(q, 0.1, Math.max(e1, 0) / 2, 'worst-case eye ' + m(e0) + ' → ' + m(e1), { color: 'var(--s2)', at: [[dl, up, 'end', true]] });
+        Lbl(q, 0.1, Math.max(e1, 0) / 2, e1 > 0 ? 'half-eye / σ = ' + (20 * Math.log10(e1 / 2 / sig)).toFixed(1) + ' dB (σ = 0.01)' : 'closed: no half-eye / σ', { color: 'var(--s2)', bold: false, at: [[dl, up + 15, 'end']] });
+      } });
+    ui.badge(e1 > 0 ? 'Worst-case eye open' : 'Worst-case eye closed', e1 > 0 ? 'good' : 'bad');
+    ui.readout([['Main tap c(0)', w[0].toFixed(3)], ['De-emphasis 20 log Σc/Σ|c|', sw > 0.001 ? (20 * Math.log10(sw)).toFixed(1).replace('-', '−') + ' dB' : 'long runs inverted']]);
+    ui.note('Channel of <a data-ch-link="I1"></a> (53.125 GBd, 40 % skin-effect loss, causal phase). Taps obey the peak rule c(0) = 1 − |c(−1)| − |c(1)|. Noise σ is added at the receiver, after the channel, so the FFE cannot change it: watch the main cursor fall while the eye opens. Zero-forcing nulls c₋₁ and c₁ exactly, then rescales.');
+  }
+});
+</script>
+
+<div class="ex" data-title="What de-emphasis costs">
+<p>Textbook taps $(-0.1,\ 0.8,\ -0.1)$: $\sum|c| = 1$, $\sum c = 0.6$, penalty $= 20\log_{10}\frac{\sum_k c(k)}{\sum_k |c(k)|}$ (I2.2) $= 20\log_{10}0.6 = -4.44$ dB (Hall &amp; Heck's 500 mV / 300 mV example is the same ratio).</p>
+<p>Zero-forcing the 20 dB channel of <a data-ch-link="I1"></a> ($c_{-1}, c_0, c_1 = 0.078,\ 0.294,\ 0.178$) with $\sum_k c(k)\,c_{m-k} = \delta_m$ (I2.3), scaled to $\sum|c(k)| = 1$, gives taps $-0.148,\ 0.561,\ -0.291$:</p>
+$$ \begin{aligned} \text{penalty} &= 20\log_{10}\frac{\sum_k c(k)}{\sum_k |c(k)|}\ \text{(I2.2)} = 20\log_{10}0.122 = -18.3\un{dB} \\[4pt] c^{\mathrm{eq}}_0 &= \sum_k c(k)\,c_{-k}\ \text{(I2.1)}: \quad 0.294 \to 0.116\ (-8.1\un{dB}), \qquad \textstyle\sum|\mathrm{ISI}|: 0.707 \to 0.046 \end{aligned} $$
+<p>Worst-case eye, the NRZ form of the peak-distortion eye height (I1.12) of <a data-ch-link="I1"></a>, $\mathrm{EH} = 2\,(c_0 - \sum|\mathrm{ISI}|)$: $2\,(0.2944 - 0.7065) = -0.82$ (closed) $\to 2\,(0.116 - 0.046) = +0.14$.</p>
+</div>
+
+<div class="trap"><p><b>An FFE can open the eye and lower the signal-to-noise ratio (SNR).</b> Above, the cursor fell 8.1 dB and the receiver noise did not: the eye opened only because ISI fell faster. Quote eye height over $\sigma$.</p></div>
+</section>
+
+<section class="sec" id="ctle">
+<h2>CTLE: one zero against a steepening slope</h2>
+<p class="lead">A zero–pole network at the receiver input. It flattens the channel by giving up low-frequency gain, and amplifies the noise.</p>
+
+<p>The channel loss grows with frequency, so the equaliser needs a gain that rises with frequency. A zero at $\omega_z$ starts the rise and the first pole $\omega_{p1}$ stops it. The ratio of the two is the height of the step, the peaking.</p>
+<div class="eq key" data-label="CTLE transfer function" data-src="The degenerated stage of Razavi (2012) Eq. (5.27)" data-cite="4">
+$$ H(s) = A_{\mathrm{dc}}\,\frac{1 + s/\omega_z}{(1 + s/\omega_{p1})(1 + s/\omega_{p2})}, \qquad \text{peaking} = \frac{\omega_{p1}}{\omega_z} $$
+<div class="where">$A_{\mathrm{dc}}$ DC gain · $\omega_z$ zero · $\omega_{p1}$ first pole · $\omega_{p2}$ output pole · real poles give a plateau, not a resonant peak</div>
+</div>
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 300" role="img" aria-label="Left: a source-degenerated differential pair. Two NMOS transistors with load resistors R D to the supply, each with its own tail current source, and a resistor R S in parallel with a capacitor C S between the two sources. Right: the asymptotic gain versus log frequency: flat at the DC gain, rising 20 dB per decade from the zero to the first pole, flat at g m R D, then falling after the output pole.">
+  <!-- supply -->
+  <line x1="80" y1="30" x2="310" y2="30"/><text x="320" y="34" class="s">V<tspan dy="3" font-size="9">DD</tspan></text>
+  <use href="#s-res" transform="translate(120,64) rotate(90)"/><use href="#s-res" transform="translate(270,64) rotate(90)"/>
+  <text x="104" y="68" class="end">R<tspan dy="4" font-size="10">D</tspan></text><text x="286" y="68">R<tspan dy="4" font-size="10">D</tspan></text>
+  <!-- transistors -->
+  <use href="#s-nmos" x="108" y="118"/>
+  <use href="#s-nmos" transform="translate(282,118) scale(-1,1)"/>
+  <text x="140" y="140" class="s m">M1</text><text x="250" y="140" class="end s m">M2</text>
+    <use href="#s-dot" x="120" y="94"/><use href="#s-dot" x="270" y="94"/>
+  <line x1="120" y1="94" x2="160" y2="94"/><line x1="270" y1="94" x2="230" y2="94"/>
+  <text x="164" y="98" class="s elec">v<tspan dy="3" font-size="9">o−</tspan></text><text x="226" y="98" class="end s elec">v<tspan dy="3" font-size="9">o+</tspan></text>
+  <!-- inputs -->
+  <line class="elec" x1="40" y1="118" x2="84" y2="118"/><text x="40" y="108" class="s elec">v<tspan dy="3" font-size="9">in+</tspan></text>
+  <line class="elec" x1="306" y1="118" x2="350" y2="118"/><text x="350" y="108" class="end s elec">v<tspan dy="3" font-size="9">in−</tspan></text>
+  <!-- degeneration -->
+  <path d="M120 142 V200 M270 142 V200"/>
+  <path d="M120 160 H165 M225 160 H270"/><use href="#s-res" x="195" y="160"/>
+  <path d="M120 196 H165 M225 196 H270"/><use href="#s-cap" x="195" y="196"/>
+  <use href="#s-dot" x="120" y="160"/><use href="#s-dot" x="270" y="160"/><use href="#s-dot" x="120" y="196"/><use href="#s-dot" x="270" y="196"/>
+  <text x="195" y="148" class="mid">R<tspan dy="4" font-size="10">S</tspan></text><text x="195" y="224" class="mid">C<tspan dy="4" font-size="10">S</tspan></text>
+  <!-- tails -->
+  <use href="#s-isrc" transform="translate(120,230) rotate(90)"/><use href="#s-isrc" transform="translate(270,230) rotate(90)"/>
+  <use href="#s-gnd" x="120" y="260"/><use href="#s-gnd" x="270" y="260"/>
+  <text x="102" y="234" class="end s">I<tspan dy="3" font-size="9">0</tspan></text><text x="288" y="234" class="s">I<tspan dy="3" font-size="9">0</tspan></text>
+  <!-- Bode -->
+  <line x1="400" y1="250" x2="706" y2="250" marker-end="url(#arr)"/>
+  <line x1="400" y1="250" x2="400" y2="40" marker-end="url(#arr)"/>
+  <text x="706" y="270" class="end s">log f</text><text x="408" y="44" class="s">|H| (dB)</text>
+  <polyline class="elec thick" points="400,200 490,200 590,110 640,110 700,170"/>
+  <line class="dim dash" x1="420" y1="110" x2="590" y2="110"/>
+  <line class="ctrl" x1="420" y1="196" x2="420" y2="114" marker-start="url(#arr-ctrl)" marker-end="url(#arr-ctrl)"/>
+  <text x="428" y="146" class="s ctrl">peaking</text><text x="428" y="162" class="s ctrl">= 1 + g<tspan dy="3" font-size="9">m</tspan><tspan dy="-3">R</tspan><tspan dy="3" font-size="9">S</tspan><tspan dy="-3">/2</tspan></text>
+  <text x="596" y="100" class="s">g<tspan dy="3" font-size="9">m</tspan><tspan dy="-3">R</tspan><tspan dy="3" font-size="9">D</tspan></text>
+  <text x="470" y="222" class="s">A<tspan dy="3" font-size="9">dc</tspan></text>
+  <line class="dim" x1="490" y1="246" x2="490" y2="254"/><line class="dim" x1="590" y1="246" x2="590" y2="254"/><line class="dim" x1="640" y1="246" x2="640" y2="254"/>
+  <text x="490" y="270" class="mid s">f<tspan dy="3" font-size="9">z</tspan></text><text x="590" y="270" class="mid s">f<tspan dy="3" font-size="9">p1</tspan></text><text x="642" y="270" class="mid s">f<tspan dy="3" font-size="9">p2</tspan></text>
+  <text x="550" y="178" class="s">+20 dB/dec</text>
+</svg>
+<div class="key-row"><span><i class="sw c-elec"></i>signal</span><span><i class="sw c-ctrl"></i>what the designer trades</span></div>
+<figcaption><b>Drawn:</b> left, a source-degenerated differential pair (M1, M2, loads $R_D$, degeneration $R_S \parallel C_S$, tail currents $I_0$); right, a sketch of its $|H|$ (dB) against log $f$, with dc gain $A_{dc}$, zero $f_z$, poles $f_{p1}$, $f_{p2}$ and the peaking. Below $f_z$, $R_S$ degenerates the pair; above it $C_S$ shorts $R_S$ and the full $g_m R_D$ returns. The stage attenuates low frequencies rather than boosting high ones.</figcaption>
+</figure>
+
+<p>Where (I2.4) comes from: following Razavi §5.2.2 <a class="cite" href="#src-4">[4]</a>, take the source-degenerated pair of the figure above. Degeneration divides the transconductance by $1 + g_m Z_S/2$, and $C_S$ makes $Z_S$ fall with frequency; the drain load adds the second pole.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ Z_S(s) = R_S \parallel \frac{1}{sC_S} = \frac{R_S}{1 + sR_SC_S} $$</div><div class="dw">the impedance between the two sources; by symmetry the half circuit sees $Z_S/2$ ($R_S/2$ in parallel with $2C_S$)</div></div>
+<div class="dl"><div class="dm">$$ G_m(s) = \frac{g_m}{1 + g_m Z_S(s)/2} $$</div><div class="dw">a source impedance $Z_S/2$ under a transistor of transconductance $g_m$: the standard degenerated transconductance (body effect and $r_o$ neglected)</div></div>
+<div class="dl"><div class="dm">$$ G_m(s) = \frac{g_m\,(1 + sR_SC_S)}{1 + g_mR_S/2 + sR_SC_S} $$</div><div class="dw">insert $Z_S$ and multiply top and bottom by $1 + sR_SC_S$: Razavi Eq. (5.27)</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} G_m(s) &amp;= \frac{g_m}{1 + g_mR_S/2}\,\frac{1 + s/\omega_z}{1 + s/\omega_{p1}} \\ \omega_z &amp;= \frac{1}{R_SC_S}, \qquad \omega_{p1} = \frac{1 + g_mR_S/2}{R_SC_S} \end{aligned} $$</div><div class="dw">divide top and bottom by $1 + g_mR_S/2$: one $RC$ gives a zero and, higher by $1 + g_mR_S/2$, a pole</div></div>
+<div class="dl"><div class="dm">$$ H(s) = G_m(s)\,\frac{R_D}{1 + s/\omega_{p2}}, \qquad \omega_{p2} = \frac{1}{R_DC_L} $$</div><div class="dw">the output current flows into $R_D$ in parallel with the load capacitance $C_L$</div></div>
+<div class="dl"><div class="dm">$$ H(s) = A_{\mathrm{dc}}\,\frac{1 + s/\omega_z}{(1 + s/\omega_{p1})(1 + s/\omega_{p2})}, \qquad A_{\mathrm{dc}} = \frac{g_m R_D}{1 + g_m R_S/2} $$</div><div class="dw">multiply the two factors: the transfer function of equation (I2.4); the next card collects its element values</div></div>
+<div class="dl"><div class="dm">$$ \omega_{p1} \ll \omega \ll \omega_{p2}: \quad |H| \approx A_{\mathrm{dc}}\,\frac{\omega/\omega_z}{\omega/\omega_{p1}} = A_{\mathrm{dc}}\,\frac{\omega_{p1}}{\omega_z} $$</div><div class="dw">on the plateau the rising zero and the first pole cancel each other's slope; the step above $A_{\mathrm{dc}}$ is the peaking of equation (I2.4). Holds when $\omega_{p2}$ lies well above $\omega_{p1}$ (real, separated poles)</div></div>
+<div class="dl"><div class="dm">$$ \frac{\omega_{p1}}{\omega_z} = 1 + \frac{g_m R_S}{2} = 1 + \frac{5.96}{2} = 3.98 = 12.0\ \mathrm{dB} $$</div><div class="dw">check with the example below, $g_m R_S = 5.96$: the 12 dB of peaking it was sized for</div></div>
+</div>
+
+
+<p>The circuit in the figure fixes these quantities. At low frequency $R_S$ reduces the gain by the factor $1 + g_m R_S/2$. The zero is where $C_S$ starts to bypass $R_S$, and the first pole is where the full gain $g_m R_D$ is reached. Dividing the pole by the zero gives the same factor.</p>
+<div class="eq" data-label="Degenerated pair: the ratio is locked" data-src="Razavi (2012) §5.2.2, Eq. (5.27), p. 140 (R_S, C_S between the two sources)" data-cite="4">
+$$ \begin{aligned} A_{\mathrm{dc}} &= \frac{g_m R_D}{1 + g_m R_S/2}, \qquad \omega_z = \frac{1}{R_S C_S}, \qquad \omega_{p1} = \frac{1 + g_m R_S/2}{R_S C_S} \\[4pt] \Rightarrow\quad \frac{\omega_{p1}}{\omega_z} &= 1 + \frac{g_m R_S}{2} = \frac{g_m R_D}{A_{\mathrm{dc}}} \end{aligned} $$
+<div class="where">$g_m$ of M1, M2 · $R_D$ load, $R_S \parallel C_S$ degeneration · $\omega_{p2} \approx 1/(R_D C_L)$, $C_L$ load capacitance · peaking = DC gain given up</div>
+</div>
+<p>So every decibel of peaking is a decibel of DC gain given up. The next check is whether one zero rises fast enough. Differentiating the loss fit with respect to $\log_{10} f$ gives the channel slope in dB per decade, to set against the fixed 20 dB per decade of a zero.</p>
+<div class="eq" data-label="How steep is the channel?" data-src="Derived from the I1 loss fit α = a₀ + a₁√f + a₂f">
+$$ \frac{\dd\alpha}{\dd(\log_{10} f)} = \ln 10\left(\frac{a_1\sqrt f}{2} + a_2 f\right) \;\;[\mathrm{dB/decade}] \qquad\text{against}\qquad 20\ \mathrm{dB/decade}\ \text{per zero} $$
+<div class="where">$\alpha$ loss in dB · $a_1$ skin, $a_2$ dielectric coefficient · the channel steepens with $f$; a zero does not</div>
+</div>
+<p>The skin term grows as $\sqrt f$ and the dielectric term as $f$, so the channel slope keeps increasing while that of the zero stays constant. The second cost is noise. Receiver noise enters after the channel, so it passes through the CTLE gain without the channel loss in front of it.</p>
+<div class="eq" data-label="Noise enhancement" data-src="Derived; same structure as the receiver-noise PSD in IEEE P802.3dj COM (Healey &amp; Hegde, Jan. 2024)">
+$$ \sigma^2 = \frac{N_0}{2}\int_{-\infty}^{\infty} |H_{\mathrm{ctle}}(f)\,H_{\mathrm{rx}}(f)|^2\,\dd f $$
+<div class="where">$N_0/2$ two-sided input noise power spectral density · $H_{\mathrm{rx}}$ receiver bandwidth (needed for convergence) · noise skips the channel; signal does not</div>
+</div>
+
+<p>With the DC gain held at one (a VGA restores the level), peaking raises $|H_{\mathrm{ctle}}|$ over the upper part of the band, so the integral, and with it $\sigma$, grows with peaking. The demo reports this as noise enhancement, next to the main cursor and the ISI.</p>
+<div class="demo" id="demo-ctle"></div>
+<script>
+Course.demo('#demo-ctle', {
+  title: 'CTLE against channel loss (53.125 GBd)',
+  plots: 2,
+  controls: [
+    { key: 'LN', label: 'Channel loss at Nyquist', min: 0, max: 30, step: 0.5, value: 20, unit: 'dB' },
+    { key: 'fz', label: 'Zero f_z', min: 1, max: 20, step: 0.5, value: 5, unit: 'GHz' },
+    { key: 'pk', label: 'Peaking', min: 0, max: 20, step: 0.5, value: 15, unit: 'dB' },
+    { key: 'fp2', label: 'Output pole f_p2', min: 20, max: 120, step: 1, value: 53, unit: 'GHz' }
+  ],
+  render: function (v, ui) {
+    var b = 53.125, fz = v.fz / b, fp2 = v.fp2 / b, ch = [], ct = [], tot = [], i;
+    for (i = 1; i <= 160; i++) {
+      var f = i * 0.5, x = f / b, hc = Math.hypot.apply(null, H2.ctle(x, fz, v.pk, fp2)), lc = -H2.lossdB(v.LN, 0.4, x);
+      ch.push([f, lc]); ct.push([f, 20 * Math.log10(hc)]); tot.push([f, lc + 20 * Math.log10(hc)]);
+    }
+    var pk = Math.pow(10, v.pk / 20), fp1 = v.fz * pk, gN = 20 * Math.log10(Math.hypot.apply(null, H2.ctle(0.5, fz, v.pk, fp2))), lN = -H2.lossdB(v.LN, 0.4, 0.5);
+    var slope = Math.LN10 * v.LN * (0.4 / 2 + 0.6);
+    /* the zero and the first pole of the CTLE as lines; at Nyquist the CTLE gain and the channel slope on their curves */
+    var m0 = [{ v: b / 2, label: 'Nyquist' }, { v: v.fz, color: 3 }, { pt: [b / 2, gN], color: 3 }, { pt: [b / 2, lN], color: 2 }];
+    if (fp1 <= 80) m0.push({ v: fp1, color: 3 });
+    ui.plot(0, { title: 'Magnitude', x: { label: 'Frequency (GHz)', min: 0, max: 80, short: 'f (GHz)' }, y: { label: 'Gain (dB)', min: -40, max: 22 },
+      series: [{ name: 'Channel', pts: ch, color: 2 }, { name: 'CTLE (unity at DC)', pts: ct, color: 3 }, { name: 'Channel × CTLE', pts: tot, color: 1, width: 2.6 }],
+      marks: m0,
+      draw: function (q) {
+        Lbl(q, v.fz, -40, 'f_z = ' + v.fz.toFixed(1) + ' GHz', { color: 'var(--s3)', bold: false, at: [[-4, -6, 'end'], [4, -6, 'start'], [-4, -22, 'end'], [4, -22, 'start']] });
+        if (fp1 <= 80) Lbl(q, fp1, -40, 'f_p1 = ' + fp1.toFixed(1) + ' GHz', { color: 'var(--s3)', bold: false, at: [[4, -6, 'start'], [-4, -6, 'end'], [4, -22, 'start'], [-4, -22, 'end']] });
+        Lbl(q, b / 2, gN, 'CTLE ' + (gN >= 0 ? '+' : '−') + Math.abs(gN).toFixed(1) + ' dB', { color: 'var(--s3)' });
+        Lbl(q, b / 2, lN, 'channel slope ' + slope.toFixed(1) + ' dB/dec', { color: 'var(--s2)', at: [[8, 17, 'start'], [30, -58, 'start', true], [30, -72, 'start', true], [-8, 17, 'end'], [16, -8, 'start'], [8, 31, 'start']] });   /* beside the dot the CTLE'd channel and the f_p1 line crowd it: lift it above the blue curve, with a leader */
+      } });
+    var P0 = H2.pulse(v.LN, 0.4), P1 = H2.pulse(v.LN, 0.4, { ctle: [fz, v.pk, fp2] }), t0 = P0.t[P0.im], t1 = P1.t[P1.im], a0 = [], a1 = [];
+    for (i = 0; i < P0.p.length; i++) { var u = P0.t[i] - t0; if (u >= -3 && u <= 10) a0.push([u, P0.p[i]]); var w = P1.t[i] - t1; if (w >= -3 && w <= 10) a1.push([w, P1.p[i]]); }
+    var ng = H2.noiseGain(fz, v.pk, fp2), sig = 0.01 * Math.sqrt(ng), isi0 = H2.isi(P0.c), isi1 = H2.isi(P1.c), e1 = P1.c[0] - isi1;
+    ui.plot(1, { title: 'Pulse response', x: { label: 'Time from the main cursor (UI)', min: -3, max: 10, short: 't (UI)' }, y: { label: 'Fraction of TX outer level', min: -0.15, max: 1.0 },
+      series: [{ name: 'No CTLE', pts: a0, color: 2, dash: true }, { name: 'With CTLE', pts: a1, color: 1 }],
+      marks: [{ pt: [0, P0.c[0]], color: 2 }, { pt: [0, P1.c[0]], color: 1 }],
+      draw: function (q) {          /* main cursor without and with the CTLE; the residual ISI over the tail */
+        Lbl(q, 0, P1.c[0], 'c₀ = ' + P1.c[0].toFixed(3) + ' with CTLE', { color: 'var(--s1)' });
+        Lbl(q, 0, P0.c[0], 'c₀ = ' + P0.c[0].toFixed(3) + ' without', { color: 'var(--s2)' });
+        Lbl(q, 10, 1, 'Σ|ISI|: ' + isi0.toFixed(3) + ' → ' + isi1.toFixed(3), { at: [[-4, 30, 'end'], [-4, 46, 'end'], [-4, 62, 'end']] });
+      } });
+    ui.badge(e1 > 0 ? 'Worst-case eye open' : 'Worst-case eye closed', e1 > 0 ? 'good' : 'bad');
+    ui.readout([['g_m R_S needed for this peaking', (2 * (pk - 1)).toFixed(2)], ['Noise enhancement (relative to no CTLE)', (10 * Math.log10(ng)).toFixed(1).replace('-', '−') + ' dB'],
+      ['Half-eye / σ with CTLE', e1 > 0 ? (20 * Math.log10(e1 / sig)).toFixed(1) + ' dB' : 'closed']]);
+    ui.note('NRZ, I1 channel model. The CTLE is normalised to unity at DC (a VGA restores the level), so peaking shows as gain above 0 dB. Noise: white at the receiver input, σ = 0.01 of the TX outer level before the CTLE, band-limited by the same Gaussian roll-off (3 dB at the baud rate) that shapes the signal; noise enhancement is relative to no CTLE. Try more peaking: c₀ keeps rising, but the noise rises faster.');
+  }
+});
+</script>
+
+<div class="ex" data-title="Placing the zero">
+<p>$f_z = 8$ GHz, 12 dB of peaking: from peaking $= \omega_{p1}/\omega_z$ (I2.4), $f_{p1} = f_z \times \text{peaking} = 8 \times 10^{12/20} = 31.8$ GHz; from $\omega_{p1}/\omega_z = 1 + g_m R_S/2$ (I2.5), $g_m R_S = 2(\omega_{p1}/\omega_z - 1) = 2(3.98 - 1) = 5.96$. The 20 dB channel of <a data-ch-link="I1"></a> has 40 % of its loss at Nyquist in the skin term and 60 % in the dielectric term, $a_1\sqrt{f_N} = 0.4 \times 20$ dB and $a_2 f_N = 0.6 \times 20$ dB, so it falls at Nyquist at</p>
+$$ \frac{\dd\alpha}{\dd(\log_{10} f)} = \ln 10\left(\frac{a_1\sqrt f}{2} + a_2 f\right)\ \text{(I2.6)} = \ln 10 \times 20 \times (0.4/2 + 0.6) = 36.8\un{dB/decade} $$
+<p>One zero gives 20 dB/decade, so it covers $20/36.8 = 54\,\%$ of that slope.</p>
+<p>Rule of thumb (Bogatin <a class="cite" href="#src-4">[4]</a>): CTLE alone ≈ 15 dB at Nyquist; CTLE + FFE + DFE ≈ 25–35 dB.</p>
+</div>
+</section>
+
+<section class="sec" id="rxffe">
+<h2>Receive FFE: zero-forcing or minimum mean-square error</h2>
+<p class="lead">The same FIR moved after the noise. It is no longer peak-limited, but it filters the noise along with the signal.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 190" role="img" aria-label="Two rows. Top: transmit FFE: symbols pass the taps, then the channel, then noise is added, then the slicer; the taps never touch the noise but are limited by the transmitter peak. Bottom: receive FFE: symbols pass the channel, noise is added, then the taps; the taps filter the noise too.">
+  <text x="16" y="34" class="t">TX FFE</text>
+  <line x1="16" y1="62" x2="56" y2="62" marker-end="url(#arr)"/>
+  <rect class="box-elec" x="58" y="46" width="60" height="32" rx="4"/><text x="88" y="67" class="mid">taps</text>
+  <line x1="118" y1="62" x2="146" y2="62" marker-end="url(#arr)"/>
+  <rect class="box" x="148" y="46" width="78" height="32" rx="4"/><text x="187" y="67" class="mid">channel</text>
+  <line x1="226" y1="62" x2="250" y2="62" marker-end="url(#arr)"/>
+  <circle cx="262" cy="62" r="11"/><path d="M256 62 H268 M262 56 V68"/>
+  <line class="ctrl" x1="262" y1="26" x2="262" y2="49" marker-end="url(#arr-ctrl)"/><text x="274" y="34" class="s ctrl">noise</text>
+  <line x1="273" y1="62" x2="320" y2="62" marker-end="url(#arr)"/>
+  <rect class="box" x="322" y="46" width="64" height="32" rx="4"/><text x="354" y="67" class="mid">slicer</text>
+  <text x="420" y="58" class="s">signal: taps ∗ cursors · noise untouched</text>
+  <text x="420" y="76" class="s">limit: peak swing, Σ|c(k)| = 1  (L1 norm)</text>
+  <line class="dim" x1="16" y1="100" x2="704" y2="100"/>
+  <text x="16" y="126" class="t">RX FFE</text>
+  <line x1="16" y1="154" x2="56" y2="154" marker-end="url(#arr)"/>
+  <rect class="box" x="58" y="138" width="78" height="32" rx="4"/><text x="97" y="159" class="mid">channel</text>
+  <line x1="136" y1="154" x2="160" y2="154" marker-end="url(#arr)"/>
+  <circle cx="172" cy="154" r="11"/><path d="M166 154 H178 M172 148 V160"/>
+  <line class="ctrl" x1="172" y1="118" x2="172" y2="141" marker-end="url(#arr-ctrl)"/><text x="184" y="126" class="s ctrl">noise</text>
+  <line x1="183" y1="154" x2="226" y2="154" marker-end="url(#arr)"/>
+  <rect class="box-elec" x="228" y="138" width="60" height="32" rx="4"/><text x="258" y="159" class="mid">taps</text>
+  <line x1="288" y1="154" x2="320" y2="154" marker-end="url(#arr)"/>
+  <rect class="box" x="322" y="138" width="64" height="32" rx="4"/><text x="354" y="159" class="mid">slicer</text>
+  <text x="420" y="150" class="s">signal: taps ∗ cursors · noise × ‖w‖₂</text>
+  <text x="420" y="168" class="s">limit: noise gain  (L2 norm)</text>
+</svg>
+<div class="key-row"><span><i class="sw c-elec"></i>FFE taps</span><span><i class="sw c-ctrl"></i>noise entering at the receiver</span></div>
+<figcaption><b>Drawn:</b> the same FFE placed at the transmitter (top) and at the receiver (bottom), each as taps, channel, noise entry and slicer, with what the taps do to signal and noise and the limit each side meets (L1 norm, L2 norm). Same taps, different bill: peak at the transmitter, noise at the receiver. Where the dominant noise enters decides which end should equalise.</figcaption>
+</figure>
+
+<p>White noise samples at different taps are uncorrelated, so their powers add: the output variance is the input variance times the sum of the squared taps. At the transmitter the same taps are limited by the sum of their magnitudes instead. The ratio of the two norms is the extra penalty of equalising at the transmit end.</p>
+<div class="grid2">
+<div class="eq" data-label="Noise gain of a receive FIR" data-src="Derived: white noise through an FIR">
+$$ \sigma_{\mathrm{out}}^2 = \sigma^2 \sum_k w_k^2 = \sigma^2\,\|\mathbf w\|_2^2 $$
+<div class="where">$w_k$ receive taps · $\sigma$ noise rms at the FFE input (white)</div>
+</div>
+<div class="eq key" data-label="What the transmit side pays extra" data-src="Derived; follows from ‖w‖₁ ≥ ‖w‖₂">
+$$ \Delta_{\mathrm{TX}} = 20\log_{10}\frac{\|\mathbf w\|_1}{\|\mathbf w\|_2} \;\ge\; 0\ \mathrm{dB} $$
+<div class="where">same tap shape at either end · white noise entering at the receiver</div>
+</div>
+</div>
+<p>Where (I2.9) comes from: put the same tap shape $\mathbf w$ at either end of the same channel, with white noise $\sigma$ entering at the receiver, and compare the cursor-to-noise ratio at the slicer. The receive end pays the noise gain (I2.8); the transmit end pays the peak rule (I2.2).</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ \mathrm{SNR}_{\mathrm{RX}} = \frac{c^{\mathrm{eq}}_0}{\sigma\,\|\mathbf w\|_2}, \qquad c^{\mathrm{eq}}_0 = \sum_k w_k\,c_{-k} $$</div><div class="dw">receive FFE: the cursor from (I2.1), the noise rms from (I2.8); a common gain on $\mathbf w$ scales both and cancels</div></div>
+<div class="dl"><div class="dm">$$ \mathbf w \to \frac{\mathbf w}{\|\mathbf w\|_1} \quad\Rightarrow\quad \mathrm{SNR}_{\mathrm{TX}} = \frac{c^{\mathrm{eq}}_0}{\sigma\,\|\mathbf w\|_1} $$</div><div class="dw">transmit FFE: the peak rule $\sum_k |c(k)| = 1$ of (I2.2) scales the taps to unit $\|\cdot\|_1$, so the cursor shrinks by $\|\mathbf w\|_1$; the noise is added after the channel and stays $\sigma$</div></div>
+<div class="dl"><div class="dm">$$ \Delta_{\mathrm{TX}} = 20\log_{10}\frac{\mathrm{SNR}_{\mathrm{RX}}}{\mathrm{SNR}_{\mathrm{TX}}} = 20\log_{10}\frac{\|\mathbf w\|_1}{\|\mathbf w\|_2} $$</div><div class="dw">ratio of the two amplitude ratios in dB: equation (I2.9)</div></div>
+<div class="dl"><div class="dm">$$ \|\mathbf w\|_1^2 = \sum_k w_k^2 + \sum_{j \ne k} |w_j|\,|w_k| \;\ge\; \|\mathbf w\|_2^2 $$</div><div class="dw">square the 1-norm: the cross terms are never negative, so $\Delta_{\mathrm{TX}} \ge 0$ dB, with equality only for a single tap (no equalisation)</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} \|\mathbf w\|_2 &amp;= \Bigl(\sum_k w_k^2\Bigr)^{1/2} = \sqrt{0.148^2 + 0.561^2 + 0.291^2} = 0.649 \\ \Delta_{\mathrm{TX}} &amp;= 20\log_{10}\frac{\|\mathbf w\|_1}{\|\mathbf w\|_2} = 20\log_{10}\frac{1}{0.649} = 3.75\ \mathrm{dB} \end{aligned} $$</div><div class="dw">check with the zero-forcing taps $-0.148,\ 0.561,\ -0.291$ of the transmit section, $\|\mathbf w\|_1 = 1$</div></div>
+</div>
+<p>Zero-forcing ignores this noise gain. The minimum mean-square error (MMSE) taps minimise residual ISI and noise together at the slicer. $\mathbf R$ holds the correlations between the cursors plus the noise variance on its diagonal.</p>
+<div class="eq" data-label="MMSE (Wiener) taps" data-src="Wiener solution (standard) · adopted for the IEEE P802.3dj COM reference receiver (Healey &amp; Hegde, Jan. 2024)">
+$$ \mathbf w_{\mathrm{opt}} = \mathbf R^{-1}\mathbf p, \qquad R_{ij} = \sigma_a^2 \sum_k c_k\,c_{k+|i-j|} + \sigma^2\delta_{ij}, \qquad p_i = \sigma_a^2\,c_{\Delta - i} $$
+<div class="where">$\mathbf R$ input autocorrelation · $\mathbf p$ cross-correlation with the wanted symbol · $\sigma_a^2$ symbol variance · $\Delta$ reference delay · $\sigma \to 0$: least-squares ISI, zero-forcing only as the FFE grows long</div>
+</div>
+
+<div class="ex" data-title="Same taps, either end">
+<p>The zero-forcing taps of the first worked example, $(-0.148,\ 0.561,\ -0.291)$: $\|\mathbf w\|_1 = 1$, $\|\mathbf w\|_2 = (\sum_k w_k^2)^{1/2}$ (I2.8) $= (0.148^2 + 0.561^2 + 0.291^2)^{1/2} = 0.649$, so $\Delta_{\mathrm{TX}} = 20\log_{10}\frac{\|\mathbf w\|_1}{\|\mathbf w\|_2}$ (I2.9) $= 20\log_{10}(1/0.649) = 3.75$ dB. A 2-pre/12-post zero-forcer on the same channel: 4.7 dB.</p>
+<p>At the receiver, MMSE beats zero-forcing here by only 0.15–0.55 dB (noise 0.3–3 % of the outer level); regularisation matters most on deep-notch channels (Säckinger <a class="cite" href="#src-2">[2]</a>, App. E.1). The transmitter has no noise to regularise: zero-force.</p>
+</div>
+</section>
+
+<section class="sec" id="dfe">
+<h2>DFE: subtracting what is already known</h2>
+<p class="lead">Past decisions are exact. Multiply them by the post-cursors and subtract: ISI goes, cursor and noise stay.</p>
+
+<p>The post-cursor ISI on sample $n$ is made of symbols the receiver has already decided. If those decisions are correct, the sum $\sum_k b_k\,\hat a_{n-k}$ with $b_k = c_k$ reproduces that ISI exactly. Subtracting it does not filter the incoming samples, so the noise is not amplified.</p>
+<div class="eq key" data-label="Decision-feedback equaliser" data-src="Säckinger (2018) App. E.1 (DFE) · Hall &amp; Heck §12.4" data-cite="2,3">
+$$ y_n = x_n - \sum_{k=1}^{N_b} b_k\,\hat a_{n-k}, \qquad b_k = c_k \;\Rightarrow\; \text{post-cursors } 1 \dots N_b \text{ cancelled} $$
+<div class="where">$x_n$ slicer input · $\hat a_{n-k}$ past decisions · $b_k$ feedback taps, $N_b$ of them · pre-cursors untouched</div>
+</div>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 292" role="img" aria-label="Left: a direct DFE. The sample enters a summer, then a comparator and a latch; the decision is weighted by b one and fed back to the summer. The loop, highlighted, must close within one unit interval. Further taps b two to b N go through extra delays. Right: the unrolled first tap. Two comparators with thresholds plus b one and minus b one decide in parallel; a multiplexer driven by the previous decision, held one UI in a latch, picks one.">
+  <text x="16" y="28" class="t">Direct feedback</text>
+  <text x="16" y="56" class="s">x<tspan dy="3" font-size="9">n</tspan></text>
+  <line x1="16" y1="72" x2="68" y2="72" marker-end="url(#arr)"/>
+  <circle cx="80" cy="72" r="12"/><path d="M74 72 H86 M80 66 V78"/>
+  <line x1="92" y1="72" x2="112" y2="72"/>
+  <use href="#s-amp" x="146" y="72"/><text x="140" y="76" class="mid s">cmp</text>
+  <line x1="180" y1="72" x2="196" y2="72" marker-end="url(#arr)"/>
+  <rect class="box" x="198" y="52" width="56" height="40" rx="4"/><text x="226" y="77" class="mid">latch</text>
+  <line x1="254" y1="72" x2="330" y2="72" marker-end="url(#arr)"/><text x="334" y="76" class="s">â<tspan dy="3" font-size="9">n</tspan></text>
+  <use href="#s-dot" x="290" y="72"/>
+  <path class="ctrl thick" d="M290 72 V140 H200"/>
+  <rect class="box-ctrl" x="146" y="126" width="54" height="28" rx="4"/><text x="173" y="145" class="mid">× b₁</text>
+  <path class="ctrl thick" d="M146 140 H80 V84" marker-end="url(#arr-ctrl)"/>
+  <text x="96" y="178" class="s ctrl">loop must close in one UI:</text>
+  <text x="96" y="194" class="s ctrl">t<tspan dy="3" font-size="9">clk-Q</tspan><tspan dy="-3"> + t</tspan><tspan dy="3" font-size="9">sum</tspan><tspan dy="-3"> + t</tspan><tspan dy="3" font-size="9">setup</tspan><tspan dy="-3"> ≤ T</tspan></text>
+  <path class="dim" d="M290 140 V230 H262"/>
+  <rect class="box" x="214" y="216" width="48" height="28" rx="4"/><text x="238" y="235" class="mid s">T, T…</text>
+  <path class="dim" d="M214 230 H200"/>
+  <rect class="box" x="146" y="216" width="54" height="28" rx="4"/><text x="173" y="235" class="mid s">× b₂…b<tspan dy="3" font-size="8">N</tspan></text>
+  <path class="dim" d="M146 230 H60 V92 L70 82" marker-end="url(#arr-mute)"/>
+  <text x="16" y="272" class="s m">taps 2…N have a whole extra UI: not critical</text>
+  <!-- unrolled -->
+  <line class="dim" x1="372" y1="20" x2="372" y2="278"/>
+  <text x="392" y="28" class="t">First tap unrolled</text>
+  <text x="392" y="138" class="s">x<tspan dy="3" font-size="9">n</tspan></text>
+  <path d="M392 120 H420 V80 H448 M420 120 V170 H448"/>
+  <use href="#s-dot" x="420" y="120"/>
+  <use href="#s-amp" x="482" y="80"/><use href="#s-amp" x="482" y="170"/>
+  <text x="482" y="54" class="mid s">threshold +b₁</text><text x="482" y="206" class="mid s">threshold −b₁</text>
+  <path d="M516 80 H560 V100 M516 170 H560 V150"/>
+  <path class="box" d="M556 96 L600 108 V142 L556 154 Z"/>
+  <text x="578" y="129" class="mid s">MUX</text>
+  <line x1="600" y1="125" x2="650" y2="125" marker-end="url(#arr)"/><text x="654" y="129" class="s">â<tspan dy="3" font-size="9">n</tspan></text>
+  <use href="#s-dot" x="628" y="125"/>
+  <path class="ctrl" d="M628 125 V196"/>
+  <rect class="box-ctrl" x="604" y="196" width="48" height="26" rx="4"/><text x="628" y="213" class="mid s">latch</text>
+  <path class="ctrl" d="M628 222 V244 H578 V158" marker-end="url(#arr-ctrl)"/>
+  <text x="664" y="236" class="s ctrl">â<tspan dy="3" font-size="9">n−1</tspan></text>
+  <text x="712" y="266" class="end s ctrl">select = previous decision</text>
+  <text x="392" y="244" class="s">both answers ready;</text>
+  <text x="392" y="260" class="s">only the MUX is in the loop</text>
+</svg>
+<div class="key-row"><span><i class="sw c-ctrl"></i>feedback path: the previous decision fed back in one UI</span></div>
+<figcaption><b>Drawn:</b> two DFE first taps as circuits: left, direct feedback (comparator, latch, $\times b_1$ fed back) with its one-UI timing condition; right, the first tap unrolled, two comparators at thresholds $\pm b_1$ and a MUX selected by the previous decision. The first tap is the DFE's speed limit: decide, scale, subtract and settle in one UI. Unrolling decides for both possible previous symbols in parallel (Säckinger, Fig. E.10 <a class="cite" href="#src-2">[2]</a>).</figcaption>
+</figure>
+
+<p>The feedback for the first tap must arrive before the next sample is sliced, so the three delays round the loop must fit in one UI. Unrolling takes the summer out of the loop by deciding in advance for every possible history: $M - 1$ thresholds for each of the $M^{\,n}$ combinations of the previous $n$ symbols.</p>
+<div class="grid2">
+<div class="eq" data-label="First-tap timing" data-src="Säckinger (2018) App. E.3, DFE loop unrolling" data-cite="2">
+$$ T \;\ge\; t_{\mathrm{clk\text{-}Q}} + t_{\mathrm{sum}} + t_{\mathrm{setup}} $$
+<div class="where">$T$ one UI · latch clock-to-Q · summer settling · next sampler setup</div>
+</div>
+<div class="eq" data-label="Cost of unrolling" data-src="Säckinger (2018) App. E.3 (2ⁿ decision circuits for n speculated taps, NRZ); PAM-M form derived" data-cite="2">
+$$ N_{\mathrm{cmp}} = (M-1)\,M^{\,n} $$
+<div class="where">$M$ levels · $n$ unrolled taps · NRZ: 2 · PAM4: 12, then 48</div>
+</div>
+</div>
+
+<p>A wrong decision makes the feedback add ISI instead of removing it. The error in the subtraction is $2c_1$, pushing the next sample towards or away from the threshold with equal chance; the two $Q$ terms are these two cases.</p>
+<div class="eq key" data-label="Error propagation (one tap, NRZ)" data-src="Derived, b₁ = c₁, Gaussian noise">
+$$ p = \tfrac12\,Q\!\left(\frac{c_0 + 2c_1}{\sigma}\right) + \tfrac12\,Q\!\left(\frac{c_0 - 2c_1}{\sigma}\right), \qquad \bar L_{\mathrm{burst}} = \frac{1}{1-p} \;\le\; 2 $$
+<div class="where">$p$ chance an error is followed by another · $c_0$, $c_1$ main and first post-cursor, $\sigma$ noise rms · the wrong subtraction $2c_1$ has a random sign, so it helps half the time · bound on the <i>mean</i>; single bursts can be longer</div>
+</div>
+<p>Where (I2.14) comes from: assume the previous decision is wrong, write the slicer input for the next symbol, and average over the unknown sign of $a_n a_{n-1}$. Each further error then continues the burst with the same chance, so the burst length is a geometric count. NRZ symbols $a = \pm1$, independent and equally likely; a channel with cursors $c_0$, $c_1$ only.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ y_n = c_0\,a_n + c_1\,a_{n-1} - c_1\,\hat a_{n-1} + v_n, \qquad v_n \sim \mathcal N(0, \sigma^2) $$</div><div class="dw">(I2.11) with one tap, $b_1 = c_1$, and Gaussian noise at the slicer</div></div>
+<div class="dl"><div class="dm">$$ \hat a_{n-1} = -a_{n-1} \quad\Rightarrow\quad y_n = c_0\,a_n + 2c_1\,a_{n-1} + v_n $$</div><div class="dw">a wrong NRZ decision has the opposite sign: the feedback adds $c_1 a_{n-1}$ instead of removing it</div></div>
+<div class="dl"><div class="dm">$$ a_n\,y_n = c_0 \pm 2c_1 + a_n v_n $$</div><div class="dw">distance from the threshold on the correct side; $a_n a_{n-1} = \pm1$ with equal chance because $a_n$ is a fresh symbol, and $a_n v_n$ is again Gaussian with rms $\sigma$</div></div>
+<div class="dl"><div class="dm">$$ P(a_n y_n \lt 0) = P\bigl(a_n v_n \lt -(c_0 \pm 2c_1)\bigr) = Q\!\left(\frac{c_0 \pm 2c_1}{\sigma}\right) $$</div><div class="dw">the next decision is wrong when the noise pushes the sample across zero</div></div>
+<div class="dl"><div class="dm">$$ p = \tfrac12\,Q\!\left(\frac{c_0 + 2c_1}{\sigma}\right) + \tfrac12\,Q\!\left(\frac{c_0 - 2c_1}{\sigma}\right) $$</div><div class="dw">average of the two equally likely cases: the first part of (I2.14)</div></div>
+<div class="dl"><div class="dm">$$ P(L = \ell) = p^{\,\ell-1}(1-p) \quad\Rightarrow\quad \bar L_{\mathrm{burst}} = \sum_{\ell \ge 1} \ell\,p^{\,\ell-1}(1-p) = \frac{1}{1-p} $$</div><div class="dw">after each error the next symbol is in the same situation, one wrong decision in the feedback: it errs with chance $p$, or the burst ends</div></div>
+<div class="dl"><div class="dm">$$ Q(u) + Q(v) = 1 - \bigl[Q(-v) - Q(u)\bigr] \le 1, \qquad u + v = \frac{2c_0}{\sigma} \gt 0 $$</div><div class="dw">with $u, v = (c_0 \pm 2c_1)/\sigma$: $Q(v) = 1 - Q(-v)$, and $-v \lt u$ with $Q$ falling, so the bracket is not negative</div></div>
+<div class="dl"><div class="dm">$$ p \le \tfrac12 \quad\Rightarrow\quad \bar L_{\mathrm{burst}} = \frac{1}{1-p} \le 2 $$</div><div class="dw">the second part of (I2.14); $p$ approaches $\tfrac12$ when $2|c_1|$ is much larger than $c_0$ and $\sigma$</div></div>
+</div>
+
+<div class="demo" id="demo-dfe"></div>
+<script>
+Course.demo('#demo-dfe', {
+  title: 'DFE taps, residual ISI and error propagation',
+  plots: 2,
+  controls: [
+    { key: 'LN', label: 'Channel loss at Nyquist', min: 4, max: 30, step: 0.5, value: 20, unit: 'dB' },
+    { key: 'N', label: 'DFE taps N_b', min: 0, max: 20, step: 1, value: 2 },
+    { key: 'snr', label: 'c₀ / σ', min: 10, max: 30, step: 0.5, value: 20, unit: 'dB' },
+    { key: 'pre', type: 'toggle', label: 'Add a TX pre-cursor tap (removes c₋₁)', value: false }
+  ],
+  render: function (v, ui) {
+    var P = H2.pulse(v.LN, 0.4), c = P.c, sig = c[0] / Math.pow(10, v.snr / 20), k;
+    if (v.pre) { var a = -c[-1] / c[0], n1 = 1 + Math.abs(a); c = H2.conv({ '-1': a / n1, '0': 1 / n1 }, c); }
+    var after = {}; for (k in c) after[k] = c[k];
+    for (k = 1; k <= v.N; k++) after[k] = 0;
+    if (v.N >= 20) after.tail = 0;
+    var before = [], aft = [], stems = [];
+    for (k = -3; k <= 14; k++) { before.push([k, c[k] || 0]); aft.push([k, after[k] || 0]); }
+    var r = c[1] / c[0], pre = 0; for (k in after) if (k !== 'tail' && +k < 0) pre += Math.abs(after[k]);
+    var isiA = H2.isi(after), eye = after[0] - isiA, yt = Math.max(0.35, c[0] + 0.05);
+    ui.plot(0, { title: 'Cursors before and after the DFE',
+      x: { label: 'Cursor index k (UI)', min: -3.5, max: 14.5, short: 'k' }, y: { label: 'Fraction of TX outer level', min: -0.28 * yt, max: yt, fmt: function (y) { return y < -1e-9 ? '' : y.toFixed(1); } },
+      series: [{ name: 'Before', pts: before, color: 2, line: false, points: true, r: 3.4 }, { name: 'After DFE', pts: aft, color: 1, line: false, points: true, r: 4 }],
+      marks: [{ band: [0.5, v.N + 0.5], label: v.N ? 'DFE reach' : '' }, { dim: [-3.4, -0.6], y: -0.11 * yt, color: 4 }],
+      draw: function (ctx) {
+        aft.forEach(function (p) { ctx.S('line', { x1: ctx.sx(p[0]), x2: ctx.sx(p[0]), y1: ctx.sy(0), y2: ctx.sy(p[1]), stroke: 'var(--s1)', 'stroke-width': 2 }, ctx.g); });
+        /* c₁/c₀ on the first post-cursor before the DFE; the pre-cursors under the axis; what is left after it */
+        Lbl(ctx, 1, c[1], 'c₁ = ' + r.toFixed(3) + ' c₀', { color: 'var(--s2)', at: [[8, -8, 'start'], [8, 12, 'start'], [-8, -8, 'end']] });
+        Lbl(ctx, -2, -0.11 * yt, 'Σ|pre| = ' + pre.toFixed(3) + ', out of reach', { color: 'var(--s4)', bold: false, at: [[0, 15, 'middle'], [-20, 15, 'start']] });
+        Lbl(ctx, 14.5, yt, 'Σ|ISI| after the DFE = ' + isiA.toFixed(3), { color: 'var(--s1)', at: [[-4, 16, 'end'], [-4, 32, 'end'], [-4, 48, 'end']] });
+      } });
+    var Q = Course.math.Q, curve = [];
+    for (var i = 0; i <= 200; i++) { var rr = i / 200, pp = 0.5 * Q((1 + 2 * rr) * Math.pow(10, v.snr / 20)) + 0.5 * Q((1 - 2 * rr) * Math.pow(10, v.snr / 20)); curve.push([rr, 1 / (1 - pp)]); }
+    var p = 0.5 * Q((c[0] + 2 * c[1]) / sig) + 0.5 * Q((c[0] - 2 * c[1]) / sig);
+    ui.plot(1, { title: 'Mean error-burst length, one-tap NRZ DFE',
+      x: { label: 'First post-cursor ratio c₁ / c₀', min: 0, max: 1, short: 'c₁/c₀' }, y: { label: 'Mean burst length (errors)', min: 0.95, max: 2.1 },
+      series: [{ name: 'Mean burst 1/(1−p)', pts: curve, color: 5 }], marks: [{ v: 0.5, label: 'critical 0.5' }, { pt: [Math.min(r, 1), 1 / (1 - p)], color: 1 }],
+      draw: function (q) {          /* this channel: the chance that the next decision is wrong too, and the mean burst */
+        Lbl(q, Math.min(r, 1), 1 / (1 - p), 'this channel: P(next wrong) = ' + Course.fmt(p, 3), { color: 'var(--s1)', at: [[8, 30, 'start'], [-8, 30, 'end'], [8, -22, 'start'], [-8, -22, 'end']] });
+        Lbl(q, Math.min(r, 1), 1 / (1 - p), 'mean burst ' + (1 / (1 - p)).toFixed(2) + ' errors', { color: 'var(--s1)', at: [[8, 45, 'start'], [-8, 45, 'end'], [8, -8, 'start'], [-8, -8, 'end'], [8, -37, 'start'], [-8, -37, 'end']] });
+      } });
+    ui.badge(eye > 0 ? 'Worst-case eye open' : 'Worst-case eye closed', eye > 0 ? 'good' : 'bad');
+    ui.readout([['Half-eye / σ after the DFE', eye > 0 ? (20 * Math.log10(eye / sig)).toFixed(1) + ' dB' : 'closed']]);
+    ui.note('NRZ, I1 channel model. σ is fixed relative to the channel\'s own c₀; the DFE leaves both unchanged. Taps up to N_b = 20 also cancel the slow tail. The burst estimate uses only c₀, c₁ and σ (other ISI ignored). With the pre-cursor tap the transmit swing is shared, so c₀ falls: compare the two cases at N_b = 20.');
+  }
+});
+</script>
+
+<div class="ex" data-title="Two numbers that limit a DFE at 106.25 GBd">
+<p><b>Propagation.</b> 20 dB channel: $c_1/c_0 = 0.178/0.294 = 0.60 \gt 0.5$. With $\sigma = c_0/10$:</p>
+$$ \begin{aligned} p &= \tfrac12\,Q\!\left(\frac{c_0 + 2c_1}{\sigma}\right) + \tfrac12\,Q\!\left(\frac{c_0 - 2c_1}{\sigma}\right)\ \text{(I2.14)} = \tfrac12 Q(22.1) + \tfrac12 Q(-2.09) = 0.491 \\[4pt] \bar L_{\mathrm{burst}} &= \frac{1}{1-p}\ \text{(I2.14)} = 1/(1 - 0.491) = 1.96 \end{aligned} $$
+<p>Runs of two on average: the case $1/(1+D)$ precoding targets ($D$ a one-UI delay). It turns each slicer error $e_k$ into a decoded error $e_k + e_{k-1}$, so inside an alternating run the errors cancel and only two remain, at entry and exit (taken up in <a data-ch-link="I4"></a>).</p>
+<p><b>Timing.</b> One UI, $T = 1/f_{\mathrm{baud}}$: $T = 1/106.25\un{GBd} = 9.41$ ps. Against $T \ge t_{\mathrm{clk\text{-}Q}} + t_{\mathrm{sum}} + t_{\mathrm{setup}}$ (I2.12), an illustrative 4 + 3 + 2 ps loop leaves $9.41 - 9 = 0.41$ ps (4 %); a 10 % slow corner gives −0.49 ps. At 53.125 GBd it has 9.8 ps to spare.</p>
+</div>
+</section>
+
+<section class="sec" id="mlse">
+<h2>MLSE: deciding sequences, not symbols</h2>
+<p class="lead">Choose the whole symbol sequence that best explains the samples, with the Viterbi algorithm on a trellis of channel states.</p>
+
+<p>For each candidate sequence, predict the noiseless samples from the target taps $h_k$ and add up the squared differences from the received samples. Each prediction depends on the current symbol and the previous $L-1$ symbols. The previous symbols define the state, and $M$ branches, one for each value of the current symbol, leave every state.</p>
+<div class="eq" data-label="Sequence cost" data-src="Säckinger (2018) App. E (MLSE with a Viterbi decoder)" data-cite="2">
+$$ \hat{\mathbf a} = \arg\min_{\mathbf a} \sum_n \Bigl|\,x_n - \sum_{k=0}^{L-1} h_k\,a_{n-k}\Bigr|^2, \qquad \text{states} = M^{L-1}, \qquad \text{branches} = M^{L} $$
+<div class="where">$x_n$ samples · $\mathbf a$ candidate symbol sequence · $h_k$ target ($L$ taps) · $M$ levels · no decision feedback, no noise gain</div>
+</div>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 260" role="img" aria-label="Trellis of a two-state NRZ 1 plus alpha D detector over four symbol periods. The state is the previous symbol, plus one or minus one. Every state connects to both states in the next period. One path, the survivor, is highlighted. Right: the expected sample for each of the four branches.">
+  <text x="16" y="30" class="t">1 + αD, NRZ: 2 states</text>
+  <text x="16" y="84" class="s">state +1</text><text x="16" y="184" class="s">state −1</text>
+  <g class="dim">
+    <line x1="100" y1="80" x2="220" y2="80"/><line x1="100" y1="80" x2="220" y2="180"/><line x1="100" y1="180" x2="220" y2="80"/><line x1="100" y1="180" x2="220" y2="180"/>
+    <line x1="220" y1="80" x2="340" y2="80"/><line x1="220" y1="80" x2="340" y2="180"/><line x1="220" y1="180" x2="340" y2="80"/><line x1="220" y1="180" x2="340" y2="180"/>
+    <line x1="340" y1="80" x2="460" y2="80"/><line x1="340" y1="80" x2="460" y2="180"/><line x1="340" y1="180" x2="460" y2="80"/><line x1="340" y1="180" x2="460" y2="180"/>
+  </g>
+  <polyline class="ctrl thick" points="100,80 220,180 340,180 460,80"/>
+  <g><circle cx="100" cy="80" r="9" class="f-surface"/><circle cx="220" cy="80" r="9" class="f-surface"/><circle cx="340" cy="80" r="9" class="f-surface"/><circle cx="460" cy="80" r="9" class="f-surface"/>
+  <circle cx="100" cy="180" r="9" class="f-surface"/><circle cx="220" cy="180" r="9" class="f-surface"/><circle cx="340" cy="180" r="9" class="f-surface"/><circle cx="460" cy="180" r="9" class="f-surface"/></g>
+  <text x="160" y="222" class="mid s">x<tspan dy="3" font-size="9">n</tspan></text><text x="280" y="222" class="mid s">x<tspan dy="3" font-size="9">n+1</tspan></text><text x="400" y="222" class="mid s">x<tspan dy="3" font-size="9">n+2</tspan></text>
+  <text x="280" y="246" class="mid s ctrl">survivor: the path with the smallest summed squared error</text>
+  <text x="520" y="60" class="t">expected sample</text>
+  <text x="520" y="86" class="s">+1 → +1 :  +1 + α</text>
+  <text x="520" y="106" class="s">−1 → +1 :  +1 − α</text>
+  <text x="520" y="126" class="s">+1 → −1 :  −1 + α</text>
+  <text x="520" y="146" class="s">−1 → −1 :  −1 − α</text>
+  <text x="520" y="180" class="s">PAM4 1 + αD:</text>
+  <text x="520" y="196" class="s">4 states, 16 branches</text>
+</svg>
+<div class="key-row"><span><i class="sw c-ctrl"></i>survivor path</span></div>
+<figcaption><b>Drawn:</b> the trellis of an NRZ $1 + \alpha D$ target, two states (+1, −1) over samples $x_n, x_{n+1}, x_{n+2}$, each branch labelled with its expected sample and the survivor path marked; the note gives the PAM4 size, 4 states and 16 branches. An FFE shapes the channel into the short target $1 + \alpha D$ ($D$ = one-UI delay); a small trellis detects it. Its size is set by the target, not the channel.</figcaption>
+</figure>
+
+<p>The error rate is set by the distance between the two closest noiseless sequences. A single symbol error $e = \pm2$ changes two consecutive samples, by $e$ and by $\alpha e$, so the squared distance is $4(1 + \alpha^2)$. A DFE cancels the second sample and decides on the first alone, with squared distance 4. The ratio is the gain.</p>
+<div class="eq key" data-label="What partial-response MLSE buys over a DFE" data-src="Shakiba, “An executive summary of the MLSE proposal,” IEEE P802.3dj, Jan. 2024 (coding gain 10 log₁₀(1+α²)) · d²_min derived">
+$$ d^2_{\min} = 4\,(1 + \alpha^2) \quad (0 \le \alpha \le 1), \qquad G = 10\log_{10}(1 + \alpha^2)\ \mathrm{dB} $$
+<div class="where">$\alpha$ target post-cursor · $d_{\min}$ smallest Euclidean distance between two noiseless sample sequences · NRZ error $e = \pm2$ · alternating events $j$ symbols long: $d^2 = 4[1 + (j-1)(1-\alpha)^2 + \alpha^2]$ · DFE: $d^2 = 4$ · high-SNR gain, at most 3 dB</div>
+</div>
+<p>Where (I2.16) comes from: at high SNR a detector's error rate is set by its smallest distance, $P \approx Q(d_{\min}/2\sigma)$. Write the distance between two noiseless $1 + \alpha D$ sample sequences in terms of the symbols where they differ, find the smallest, and compare it with the distance a DFE decides on.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ e_n = a_n - a'_n \in \{0, \pm2\}, \qquad \Delta x_n = e_n + \alpha\,e_{n-1} $$</div><div class="dw">two NRZ candidate sequences differ by an error sequence $e_n$; the target ($h_0 = 1$, $h_1 = \alpha$ in (I2.15)) is linear, so their noiseless samples differ by $e_n$ passed through the same target</div></div>
+<div class="dl"><div class="dm">$$ d^2 = \sum_n \bigl(e_n + \alpha\,e_{n-1}\bigr)^2 $$</div><div class="dw">squared Euclidean distance between the two noiseless sample sequences</div></div>
+<div class="dl"><div class="dm">$$ e_n = \pm2\,\delta_n: \quad d^2 = e^2 + \alpha^2 e^2 = 4\,(1 + \alpha^2) $$</div><div class="dw">a single symbol error changes two samples, by $e$ and by $\alpha e$</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} e_k = 2(-1)^k,\ k = 1 \dots j: \quad d^2 &amp;= 4 + (j-1)(2 - 2\alpha)^2 + 4\alpha^2 \\ &amp;= 4\,\bigl[1 + (j-1)(1-\alpha)^2 + \alpha^2\bigr] \end{aligned} $$</div><div class="dw">a $j$-symbol event: the first sample changes by $e_1$, the last by $\alpha e_j$, and the $j-1$ between by $e_k + \alpha e_{k-1}$. Alternating signs make each of these smallest, $|2 - 2\alpha|$ for $0 \le \alpha \le 1$; equal signs give $2 + 2\alpha$, and a zero inside the event adds terms</div></div>
+<div class="dl"><div class="dm">$$ d^2_{\min} = 4\,(1 + \alpha^2) $$</div><div class="dw">the extra terms $(j-1)(1-\alpha)^2$ are never negative, so the single error is the closest pair: the first part of (I2.16)</div></div>
+<div class="dl"><div class="dm">$$ d^2_{\mathrm{DFE}} = e^2 = 4 $$</div><div class="dw">a DFE subtracts $\alpha\hat a_{n-1}$ and decides on one sample, whose two hypotheses differ by $e$ alone; the energy $\alpha e$ in the next sample is discarded</div></div>
+<div class="dl"><div class="dm">$$ G = 20\log_{10}\frac{d_{\min}}{d_{\mathrm{DFE}}} = 10\log_{10}\frac{d^2_{\min}}{d^2_{\mathrm{DFE}}} = 10\log_{10}(1 + \alpha^2) $$</div><div class="dw">same noise $\sigma$ in both, $P \approx Q(d/2\sigma)$, so the distance ratio is an SNR ratio: the second part of (I2.16), at most $10\log_{10}2 = 3.01$ dB at $\alpha = 1$</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} G &= 10\log_{10}(1 + \alpha^2) = 10\log_{10}(1 + 0.85^2) \\ &= 10\log_{10}1.7225 = 2.36\ \mathrm{dB} \end{aligned} $$</div><div class="dw">check at the 802.3dj value $\alpha = 0.85$: the 2.36 dB of the figure</div></div>
+</div>
+
+<figure class="fig narrow">
+<div id="plot-mlse"></div>
+<figcaption><b>Plotted:</b> high-SNR gain of $1 + \alpha D$ MLSE over a DFE with the same post-cursor (dB) against the target post-cursor $\alpha$; the curve is $G = 10\log(1 + \alpha^2)$, the horizontal line its 3.01 dB limit at $\alpha = 1$, the dot $\alpha = 0.85$. 2.36 dB at $\alpha = 0.85$ (802.3dj contribution), before implementation penalty.</figcaption>
+</figure>
+<script>
+(function () {
+  var pts = Course.math.linspace(0, 1, 101).map(function (a) { return [a, 10 * Math.log10(1 + a * a)]; });
+  Course.plot('#plot-mlse', { w: 560, h: 280, x: { label: 'Post-cursor of the target α', min: 0, max: 1, short: 'α' }, y: { label: 'MLSE gain over DFE (dB)', min: 0, max: 3.2 },
+    series: [{ name: 'G = 10 log(1 + α²)', pts: pts, color: 7 }], marks: [{ pt: [0.85, 10 * Math.log10(1 + 0.7225)], label: 'α = 0.85: 2.36 dB', color: 2 }, { h: 3.01, label: '3.01 dB (α = 1)', left: true }] });
+})();
+</script>
+
+<div class="ex" data-title="What a 4-state PAM4 trellis costs at 106.25 GBd">
+<p>Branches $= M^{L}$ (I2.15) $= 4^2 = 16$ per symbol: $16 \times 106.25\e{9} = 1.7\e{12}$ branch metrics per second, plus $M^{L-1} = 4$ add-compare-selects per symbol, in a serial recursion like the DFE's first tap. A 5-tap PAM4 trellis ($M^L$ with $L = 5$) is 64 times larger: hence partial response.</p>
+</div>
+</section>
+
+<section class="sec" id="lms">
+<h2>Adaptation: least mean squares</h2>
+<p class="lead">The receiver learns its taps from its own error. Mean-square error is a quadratic bowl in the taps: no local minima.</p>
+
+<p>Write the error as the wanted symbol minus the FFE output and take the mean of its square. The result is quadratic in the taps, with the same $\mathbf R$ and $\mathbf p$ as the MMSE taps of the receive FFE, and setting the gradient to zero returns that solution.</p>
+<div class="eq" data-label="The cost is a bowl" data-src="Hall &amp; Heck §12.3.5 (convex error surface)" data-cite="3">
+$$ J(\mathbf w) = \mathbb E[e_n^2] = \sigma_d^2 - 2\,\mathbf w^{\mathsf T}\mathbf p + \mathbf w^{\mathsf T}\mathbf R\,\mathbf w, \qquad \nabla J = 0 \;\Rightarrow\; \mathbf R\,\mathbf w_{\mathrm{opt}} = \mathbf p, \qquad J_{\min} = \sigma_d^2 - \mathbf w_{\mathrm{opt}}^{\mathsf T}\mathbf p $$
+<div class="where">$e_n = d_n - \mathbf w^{\mathsf T}\mathbf x_n$ · $d_n$ training symbol or decision, $\sigma_d^2 = \mathbb E[d_n^2]$ · $\mathbf x_n$ the $N$ samples in the FFE</div>
+</div>
+<p>Solving $\mathbf R\,\mathbf w = \mathbf p$ directly needs the statistics of the channel. LMS instead moves the taps a small step downhill at every symbol, using the single product $e_n\,\mathbf x_n$ as a noisy estimate of the slope.</p>
+<div class="grid2">
+<div class="eq key" data-label="LMS update" data-src="Säckinger (2018) Eq. (E.2) (written there as c ← c − μ(y − z)x) · Widrow &amp; Hoff (1960)" data-cite="2">
+$$ \mathbf w \leftarrow \mathbf w + \mu\,e_n\,\mathbf x_n $$
+<div class="where">$\mu$ step size · unbiased: $\mathbb E[e\,\mathbf x] = \mathbf p - \mathbf R\mathbf w$</div>
+</div>
+<div class="eq" data-label="Sign–sign LMS" data-src="Säckinger (2018) App. E.3 · Hall &amp; Heck Eq. (12-30)" data-cite="2,3">
+$$ \mathbf w \leftarrow \mathbf w + \mu\,\mathrm{sgn}(e_n)\,\mathrm{sgn}(\mathbf x_n) $$
+<div class="where">XOR and up/down counter per tap · dithers at a floor set by $\mu$</div>
+</div>
+</div>
+<p>Where (I2.18) comes from: following Säckinger App. E.2 <a class="cite" href="#src-2">[2]</a> (after Widrow and Hoff), take a small steepest-descent step on the bowl (I2.17), then replace the mean gradient by the gradient of the squared error at the current symbol.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ \nabla J = -2\,\mathbf p + 2\,\mathbf R\,\mathbf w = -2\,\mathbb E[e_n\,\mathbf x_n] $$</div><div class="dw">gradient of (I2.17); with $e_n = d_n - \mathbf w^{\mathsf T}\mathbf x_n$, $\mathbf p = \mathbb E[d_n\mathbf x_n]$ and $\mathbf R = \mathbb E[\mathbf x_n\mathbf x_n^{\mathsf T}]$: $\mathbb E[e_n\mathbf x_n] = \mathbf p - \mathbf R\mathbf w$</div></div>
+<div class="dl"><div class="dm">$$ \mathbf w \leftarrow \mathbf w - \frac{\mu}{2}\,\nabla J = \mathbf w + \mu\,(\mathbf p - \mathbf R\,\mathbf w) $$</div><div class="dw">steepest descent: a small step against the slope (the factor ½ is absorbed into $\mu$)</div></div>
+<div class="dl"><div class="dm">$$ \nabla_{\mathbf w}\,e_n^2 = 2\,e_n\,\nabla_{\mathbf w}\,e_n = -2\,e_n\,\mathbf x_n $$</div><div class="dw">the receiver does not know $\mathbf R$ and $\mathbf p$; the instantaneous squared error has a gradient that needs only the error and the tap contents</div></div>
+<div class="dl"><div class="dm">$$ \mathbf w \leftarrow \mathbf w + \mu\,e_n\,\mathbf x_n $$</div><div class="dw">use it in place of $\nabla J$: equation (I2.18). Its mean is the steepest-descent step, so the estimate is unbiased; Säckinger's Eq. (E.2) is the same rule with error $y - z = -e_n$</div></div>
+</div>
+<p>The step size is a three-way trade. Too large and the taps diverge. Inside the stable range a larger $\mu$ leaves more excess error, because the taps keep moving around the optimum, and a smaller $\mu$ converges more slowly.</p>
+<div class="eq" data-label="Stability, noise floor and speed" data-src="Standard LMS analysis; limits re-checked by simulation here">
+$$ \begin{aligned} &0 \lt \mu \lt \frac{2}{\lambda_{\max}} \;\;(\text{mean}), \qquad \mu \lt \frac{2}{\operatorname{tr}\mathbf R} \;\;(\text{mean square, small }\mu) \\[4pt] &\frac{J_\infty}{J_{\min}} \approx 1 + \frac{\mu\operatorname{tr}\mathbf R}{2}, \qquad \tau_{\max} \ge \frac{\lambda_{\max}}{2\lambda_{\min}} = \frac{\chi}{2} \end{aligned} $$
+<div class="where">$\lambda$ eigenvalues of $\mathbf R$ · $\operatorname{tr}\mathbf R = N\,\mathbb E[x^2]$ · $J_\infty$ steady-state error · $\tau$ in symbols · spread $\chi$ sets a floor no $\mu$ beats</div>
+</div>
+
+<div class="demo" id="demo-lms"></div>
+<script>
+Course.demo('#demo-lms', {
+  title: 'LMS adaptation of a 9-tap receive FFE',
+  plots: 2,
+  controls: [
+    { key: 'f', label: 'LMS step μ as a fraction of 2/tr R', min: 0.01, max: 1, value: 0.1, log: true, fmt: function (v) { return v.toFixed(v < 0.1 ? 3 : 2); } },
+    { key: 'alg', type: 'select', label: 'Algorithm', options: [['lms', 'LMS'], ['ss', 'Sign–sign LMS']], value: 'lms' },
+    { key: 'd', label: 'Sign–sign step δ', min: 0.0002, max: 0.01, value: 0.002, log: true, fmt: function (v) { return v.toFixed(4); } },
+    { key: 'LN', label: 'Channel loss at Nyquist', min: 6, max: 20, step: 1, value: 14, unit: 'dB' },
+    { key: 'D', label: 'Reference delay Δ (which tap is main)', min: 0, max: 8, step: 1, value: 2 }
+  ],
+  render: function (v, ui) {
+    var N = 9, D = v.D, sig = 0.03, P = H2.pulse(v.LN, 0.4), c = {}, k, i, j;
+    for (k = -3; k <= P.kmax; k++) c[k] = P.c[k];
+    var R = [], p = [];
+    for (i = 0; i < N; i++) { R.push([]); for (j = 0; j < N; j++) { var s = 0, d = Math.abs(i - j); for (k = -3; k <= P.kmax; k++) { var m = c[k + d]; if (m != null) s += c[k] * m; } R[i].push(s + (i === j ? sig * sig : 0)); } p.push(c[D - i] || 0); }
+    var wo = H2.solve(R, p), Jmin = 1; for (i = 0; i < N; i++) Jmin -= wo[i] * p[i];
+    var ev = H2.eig(R), tr = 0; for (i = 0; i < N; i++) tr += R[i][i];
+    var mu = v.f * 2 / tr, rg = Course.math.rng(3), G = Course.math.gauss, ns = 8000, a = new Float64Array(ns + 60), x = new Float64Array(ns + 60);
+    for (i = 0; i < ns + 60; i++) a[i] = rg() < 0.5 ? -1 : 1;
+    for (var n = 30; n < ns + 60; n++) { var acc = 0; for (k = -3; k <= P.kmax; k++) { var q = n - k; if (q >= 0 && q < ns + 60) acc += c[k] * a[q]; } x[n] = acc + sig * G(rg); }
+    var w = new Float64Array(N), blk = 0, cnt = 0, lc = [], tr1 = [], tr2 = [], tr3 = [], div = false, tail = 0, tn = 0, t2 = null;
+    for (n = 30 + N; n < ns + 30; n++) {
+      var y = 0; for (i = 0; i < N; i++) y += w[i] * x[n - i];
+      var e = a[n - D] - y;
+      if (v.alg === 'lms') for (i = 0; i < N; i++) w[i] += mu * e * x[n - i];
+      else for (i = 0; i < N; i++) w[i] += v.d * (e > 0 ? 1 : -1) * (x[n - i] > 0 ? 1 : -1);
+      blk += e * e; cnt++;
+      if (!(Math.abs(w[D]) < 1e3)) { div = true; break; }
+      if (cnt === 40) { var ms = blk / 40, sym = n - 30 - N; lc.push([sym, 10 * Math.log10(ms)]); if (t2 == null && ms < 2 * Jmin && sym > 40) t2 = sym; tr1.push([sym, w[Math.max(D - 1, 0)]]); tr2.push([sym, w[D]]); tr3.push([sym, w[Math.min(D + 1, N - 1)]]); if (sym > ns - 2000) { tail += ms; tn++; } blk = 0; cnt = 0; }
+    }
+    var ratio = tn ? tail / tn / Jmin : NaN;
+    var ymax = Math.max(1.2, Math.ceil(Math.max(Math.abs(wo[D]), Math.abs(wo[Math.max(D - 1, 0)]), Math.abs(wo[Math.min(D + 1, N - 1)])) + 0.5));
+    ui.plot(0, { title: 'Learning curve (40-symbol averages)', x: { label: 'Symbols', min: 0, max: ns, short: 'n' }, y: { label: 'Mean-square error (dB)', min: -30, max: 6 },
+      series: [{ name: 'MSE', pts: lc, color: 1, width: 1.6 }], marks: [{ h: 10 * Math.log10(Jmin) }].concat(t2 != null ? [{ v: t2 }] : []),
+      draw: function (q) {          /* the Wiener floor, where the curve first reaches 2 J_min, and the final excess over the floor */
+        var jd = 10 * Math.log10(Jmin), fin = tn ? 10 * Math.log10(tail / tn) : jd;
+        Lbl(q, ns, jd, 'Wiener minimum J_min = ' + jd.toFixed(1).replace('-', '−') + ' dB', { bold: false, at: [[-4, 36, 'end'], [-4, 15, 'end']] });
+        if (t2 != null) Lbl(q, t2, 6, 'reaches 2 J_min after ' + t2 + ' symbols', { color: 'var(--s1)', at: [[5, 14, 'start'], [-5, 14, 'end'], [5, 30, 'start']] });
+        if (!div && tn) Lbl(q, ns, fin, 'final J = ' + ratio.toFixed(2) + ' J_min (predicted ' + (1 + mu * tr / 2).toFixed(2) + ')', { color: 'var(--s1)', at: [[-4, -12, 'end'], [-4, -26, 'end'], [-4, -40, 'end']] });
+      } });
+    var flat = function (val) { return [[0, val], [ns, val]]; };
+    ui.plot(1, { title: 'Taps around the main one', x: { label: 'Symbols', min: 0, max: ns, short: 'n' }, y: { label: 'Tap weight', min: -ymax, max: ymax },
+      series: [{ name: 'w[Δ−1]', pts: tr1, color: 4 }, { name: 'w[Δ]', pts: tr2, color: 1 }, { name: 'w[Δ+1]', pts: tr3, color: 2 },
+        { pts: flat(wo[Math.max(D - 1, 0)]), color: 4, dash: true, width: 1, hover: false }, { pts: flat(wo[D]), color: 1, dash: true, width: 1, hover: false }, { pts: flat(wo[Math.min(D + 1, N - 1)]), color: 2, dash: true, width: 1, hover: false }] });
+    ui.badge(div ? 'Diverged' : (ratio < 1.5 ? 'Converged' : 'Converged, noisy or slow'), div ? 'bad' : (ratio < 1.5 ? 'good' : 'warn'));
+    ui.readout([['Eigenvalues of R: λ_min … λ_max, spread χ', ev[0].toFixed(3) + ' … ' + ev[N - 1].toFixed(3) + ', χ = ' + (ev[N - 1] / ev[0]).toFixed(1)],
+      ['LMS step μ against its bounds 2/tr R and 2/λ_max', mu.toFixed(3) + ' · ' + (2 / tr).toFixed(2) + ' · ' + (2 / ev[N - 1]).toFixed(2)]]);
+    ui.note('NRZ training symbols through the I1 channel, white noise σ = 0.03 of the outer level, 9 taps symbol-spaced; dashed lines are the Wiener taps R⁻¹p. Slide μ up: faster, then noisier, then unstable — well before the mean bound 2/λ_max. Move Δ to 0 or 8: the loop converges cleanly to a much worse J_min. That failure looks like success.');
+  }
+});
+</script>
+
+<div class="trap"><p><b>The worst failure converges.</b> A wrong reference delay $\Delta$ settles cleanly onto a much higher $J_{\min}$. Only an independent bound (Wiener solution, channel operating margin COM) catches it.</p></div>
+
+<h3>Adaptation meets clock recovery</h3>
+<p class="lead">The clock and data recovery (CDR) loop picks the sampling phase from the cursors the equaliser is reshaping; a baud-rate Mueller–Müller <a class="cite" href="#src-6">[6]</a> detector locks where $c_1 = c_{-1}$ (<a data-ch-link="I3"></a>).</p>
+<p>Both loops respond to the same cursors $c_{\pm1}$, so at similar speeds each would disturb the other.</p>
+<div class="eq" data-label="Keep the loops apart" data-src="Säckinger (2018) App. E.3, clock recovery · Mueller &amp; Müller, IEEE Trans. Commun. 24, 516 (1976)" data-cite="2,6">
+$$ \tau_{\mathrm{adapt}} \gg \tau_{\mathrm{CDR}} \qquad (\text{lock the CDR first, then adapt slowly}) $$
+<div class="where">$\tau$ loop time constants · both loops act on $c_{\pm1}$</div>
+</div>
+</section>
+
+<section class="sec" id="chain">
+<h2>The 100G / 200G receiver, assembled</h2>
+<p class="lead">Each block takes the part of the pulse the others cannot reach cheaply.</p>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Block</th><th>Reaches</th><th>Pays in</th><th>Typical size</th></tr></thead>
+<tbody>
+<tr><td>TX FFE</td><td>pre- and first post-cursors</td><td>amplitude</td><td>5 in 802.3ck, c(−3)…c(1); dj task-force COM configs list c(−4)…c(1) (final draft table not checked); 8 in a 224 Gb/s digital-to-analogue converter (DAC) TX</td></tr>
+<tr><td>CTLE + VGA</td><td>smooth slope, long tail</td><td>noise</td><td>1 zero, 2 poles (+ a low-frequency pair)</td></tr>
+<tr><td>RX FFE</td><td>any cursor in its span</td><td>noise, power</td><td>6 pre / 24 post (802.3dj evaluation)</td></tr>
+<tr><td>DFE</td><td>post-cursors only</td><td>error runs, timing</td><td>1 tap (802.3dj reference)</td></tr>
+<tr><td>MLSE</td><td>the whole target</td><td>logic, latency</td><td>1 + αD: 4 PAM4 states</td></tr>
+</tbody></table></div>
+<p class="asof">P802.3dj COM evaluation (Lusted &amp; Mellitz, Feb. 2024); P802.3ck C3.0 comment I-50; Annex 93A; J. Kim et al., ISSCC 2021. As of 2026.</p>
+
+<div class="industry" data-title="the reference receiver for 200 Gb/s per lane">
+<p><span class="co">Broadcom</span><span class="co">Intel</span><span class="co">Samtec</span><span class="co">Huawei</span> Who set the IEEE P802.3dj reference receiver, and what it scored:</p>
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Who</th><th>Contribution</th><th>Number</th></tr></thead>
+<tbody>
+<tr><td>Broadcom (Healey &amp; Hegde)</td><td>COM reference receiver: RX FFE + 1-tap DFE, MMSE taps</td><td>adopted Jan. 2024</td></tr>
+<tr><td>Intel (Lusted), Samtec (Mellitz)</td><td>COM code; evaluated a 6-pre/24-post FFE</td><td>38.2 dB channel: COM ≈ 2.0 dB, a fail</td></tr>
+<tr><td>Huawei (Shakiba)</td><td>1 + αD MLSE coding gain</td><td>2.36 dB (α = 0.85); per-channel COM gains +0.4 to −1.1 dB from it, before implementation penalty</td></tr>
+<tr><td>ISSCC 2022 / 2024 (3 nm)</td><td>published 224 Gb/s receivers</td><td>compensate 31 dB / 40 dB</td></tr>
+</tbody></table></div>
+<p><b>The challenge:</b> a reference receiver simple enough to standardise yet close to real ADC + digital-signal-processing (DSP) serialiser/deserialisers (SerDes), because “At 200+G every dB (or even a fraction of a dB) counts” (Shakiba). <span class="asof">P802.3dj: SA ballot, Draft 3.1, July 2026; COM in Annex 178A. As of 2026.</span></p>
+</div>
+</section>
+
+<section class="sec check" id="check">
+<h2>Check yourself</h2>
+<details><summary>Taps (−0.15, 0.7, −0.15): where do long runs sit?</summary><p>Peak $\sum|c| = 1$; long runs settle at $\sum_k c(k)$ (I2.2) $= 0.4$, i.e. penalty $= 20\log_{10}\frac{\sum_k c(k)}{\sum_k |c(k)|}$ (I2.2) $= 20\log_{10}0.4 = -7.96$ dB.</p></details>
+<details><summary>$f_z = 5$ GHz, plateau from 28 GHz. Peaking and $g_m R_S$?</summary><p>Peaking $= \omega_{p1}/\omega_z$ (I2.4) $= 28/5 = 5.6$ = 15.0 dB; from $\omega_{p1}/\omega_z = 1 + g_m R_S/2$ (I2.5), $g_m R_S = 2(\omega_{p1}/\omega_z - 1) = 2(5.6 - 1) = 9.2$. The DC gain drops 15 dB; a VGA restores it.</p></details>
+<details><summary>Why can a TX FFE cancel $c_{-1}$ and a DFE cannot?</summary><p>$c_{-1}$ on sample $n$ comes from symbol $n+1$: undecided at the receiver, already known at the transmitter.</p></details>
+<details><summary>PAM4, two unrolled DFE taps: how many comparators?</summary><p>$N_{\mathrm{cmp}} = (M-1)\,M^{\,n}$ (I2.13) $= 3 \times 4^2 = 48$. Each also loads the summing node and clock tree, slowing the loop it was meant to speed up.</p></details>
+<details><summary>$\lambda_{\max} = 0.60$, $\operatorname{tr}\mathbf R = 1.70$. Bounds on μ, and a design value?</summary><p>Mean: $0 \lt \mu \lt 2/\lambda_{\max}$ (I2.20) $= 2/0.60 = 3.3$; mean square: $\mu \lt 2/\operatorname{tr}\mathbf R$ (I2.20) $= 2/1.70 = 1.18$. Misadjustment, from $J_\infty/J_{\min} \approx 1 + \mu\operatorname{tr}\mathbf R/2$ (I2.20), is $\mu\operatorname{tr}\mathbf R/2$: $\mu = 0.1$ gives $0.1 \times 1.70/2 = 8.5$ % excess error, well inside both bounds.</p></details>
+<details><summary>$1 + \alpha D$ MLSE with $\alpha = 0.5$, and with $\alpha = 1$?</summary><p>$G = 10\log_{10}(1 + \alpha^2)$ (I2.16): $10\log_{10}1.25 = 0.97$ dB; $10\log_{10}2 = 3.01$ dB.</p></details>
+<details><summary>Why keep a CTLE in front of a 30-tap digital FFE?</summary><p>One analogue stage, no clock or adaptation loop: it shortens the tail and dynamic range the ADC and FFE must handle and sharpens edges for the CDR. It cannot null single cursors.</p></details>
+</section>
+
+<section class="sec appendix" id="appendix"><h2>Appendix</h2>
+
+<h3>CTLE peaking against degeneration</h3>
+<p>The locked ratio (I2.5), $\omega_{p1}/\omega_z = 1 + g_m R_S/2$, tabulated: the degeneration $g_m R_S$ each amount of peaking needs, and the DC gain it gives up.</p>
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th class="num">Peaking</th><th class="num">ω<sub>p1</sub>/ω<sub>z</sub></th><th class="num">g<sub>m</sub>R<sub>S</sub></th><th class="num">DC gain given up</th></tr></thead>
+<tbody>
+<tr><td class="num">3 dB</td><td class="num">1.41</td><td class="num">0.83</td><td class="num">3 dB</td></tr>
+<tr><td class="num">6 dB</td><td class="num">2.00</td><td class="num">1.99</td><td class="num">6 dB</td></tr>
+<tr><td class="num">10 dB</td><td class="num">3.16</td><td class="num">4.32</td><td class="num">10 dB</td></tr>
+<tr><td class="num">14 dB</td><td class="num">5.01</td><td class="num">8.02</td><td class="num">14 dB</td></tr>
+<tr><td class="num">20 dB</td><td class="num">10.0</td><td class="num">18.0</td><td class="num">20 dB</td></tr>
+</tbody></table></div>
+
+<h3>How big a trellis gets</h3>
+<p>The trellis size of (I2.15), $M^{L-1}$ states and $M^{L}$ branches, for three target lengths: why the FFE first shortens the channel to $1 + \alpha D$.</p>
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Target</th><th class="num">L</th><th class="num">NRZ states</th><th class="num">PAM4 states</th><th class="num">PAM4 branches / symbol</th></tr></thead>
+<tbody>
+<tr><td>1 + αD (duobinary-like)</td><td class="num">2</td><td class="num">2</td><td class="num">4</td><td class="num">16</td></tr>
+<tr><td>3-tap channel</td><td class="num">3</td><td class="num">4</td><td class="num">16</td><td class="num">64</td></tr>
+<tr><td>5-tap channel</td><td class="num">5</td><td class="num">16</td><td class="num">256</td><td class="num">1 024</td></tr>
+</tbody></table></div>
+
+<h3>LMS step size in simulation</h3>
+<p>The step-size limits of (I2.20) tested by simulation on the receive FFE of the LMS demo: the loop diverges well before the mean bound $2/\lambda_{\max}$.</p>
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>μ × (tr R / 2)</th><th class="num">Diverged (of 5)</th><th class="num">J<sub>∞</sub>/J<sub>min</sub></th></tr></thead>
+<tbody>
+<tr><td>0.05</td><td class="num">0</td><td class="num">1.02–1.13 (predicted 1.05)</td></tr>
+<tr><td>0.3</td><td class="num">0</td><td class="num">1.8–2.0</td></tr>
+<tr><td>0.5</td><td class="num">1</td><td class="num">8 to 25 000</td></tr>
+<tr><td>0.6 (= 0.21 × 2/λ<sub>max</sub>)</td><td class="num">5</td><td class="num">–</td></tr>
+</tbody></table></div>
+<p class="asof">9 taps, 16 dB channel, σ = 0.03, 20 000 symbols, recomputed here; in practice μ stays below about 2/(3 tr R).</p>
+</section>
+
+<section class="sec sources" id="sources">
+<h2>Sources</h2>
+<ol class="srclist"><li id="src-1">Study notes, <a data-note="day15">Day 15</a>–<a data-note="day19">Day 19</a>. Structural results used; worked numbers recomputed on the causal I1 channel ($c_{-1}/c_0 = 0.26$ at 20 dB), since the notes used a zero-phase channel with a large pre-cursor ($c_{-1}/c_0 = 0.42$).</li><li id="src-2"><a data-book="saeckinger">Säckinger (2018)</a>, App. E: FFE/DFE (pp. 452–456), LMS Eq. (E.2), zero-forcing Eq. (E.3) (pp. 458–459), sign–sign LMS, loop unrolling (Fig. E.10), clock recovery (pp. 460–463).</li><li id="src-3"><a data-book="hallheck">Hall &amp; Heck</a>, ch. 12: CTLEs §12.2; TX equalisation and Eq. (12-22) §12.3.1; adaptation, Eq. (12-30) §12.3.5; DFE §12.4.</li><li id="src-4"><a data-book="razavi">Razavi (2012)</a> §5.2.2, Eq. (5.27), p. 140. <a data-book="bogatin">Bogatin</a>, 3rd ed., ch. 9 (equalisation rule of thumb).</li><li id="src-5">IEEE P802.3dj: Healey &amp; Hegde (Jan. 2024); Lusted &amp; Mellitz (Feb. 2024); Shakiba (Jan. 2024); Li et al., 200G KR baseline (Mar. 2024, lists the ISSCC 224 Gb/s papers); Brown, C3.1 editor's report (July 2026). IEEE 802.3 Annex 93A.</li><li id="src-6">Mueller &amp; Müller, <i>IEEE Trans. Commun.</i> 24, 516 (1976); Widrow &amp; Hoff, IRE WESCON (1960). Paper level.</li></ol>
+</section>
+
+</main>
+</body>
+</html>

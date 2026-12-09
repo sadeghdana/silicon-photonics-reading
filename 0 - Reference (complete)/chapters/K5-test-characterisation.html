@@ -1,0 +1,1070 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>K5 · Test and characterisation</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/chapters.js"></script>
+<script src="../assets/plot.js"></script>
+<script src="../assets/course.js"></script>
+</head>
+<body data-chapter="K5">
+<main>
+
+<div class="bg">
+  <dl>
+    <dt>S-parameters</dt><dd>$b = S\,a$: wave ratios at named ports, $S_{11}$ reflection, $S_{21}$ transmission, referred to an impedance $Z_0$ (usually 50 Ω). <a data-ch-link="J1"></a></dd>
+    <dt>Reflection coefficient</dt><dd>$\Gamma = (Z - Z_0)/(Z + Z_0)$; a step in impedance sends back a fraction $\Gamma$ of the wave. <a data-ch-link="J1"></a></dd>
+    <dt>Electro-optic response $m(f)$</dt><dd>Optical modulation per volt of drive versus frequency; the travelling-wave electrode rolls it off. <a data-ch-link="D4"></a></dd>
+    <dt>TDECQ and the reference receiver</dt><dd>Transmitter penalty measured through a standard filter and equaliser, not a real receiver. <a data-ch-link="I5"></a></dd>
+    <dt>Loaded and intrinsic Q</dt><dd>$1/Q_L = 1/Q_i + 1/Q_c$; $Q_i$ is set by waveguide loss. <a data-ch-link="B4"></a></dd>
+  </dl>
+</div>
+
+<div class="bigpic">
+<figure class="fig" style="border:0;padding:0;margin:0">
+<svg class="sch" viewBox="0 0 720 306" role="img" aria-label="On-wafer electro-optic measurement of a travelling-wave modulator. A VNA drives the electrode through a coaxial cable, a probe and the pads; the electrode is terminated in 50 ohms through a second probe. A CW laser feeds the modulator through a fibre and grating coupler; the modulated light leaves through a second grating coupler to a calibrated reference optical receiver whose RF output returns to VNA port 2. Three reference planes are marked: the coaxial connector, the probe tips, and the device itself.">
+  <text x="16" y="28" class="t">Calibrate to a plane, then remove what is left</text>
+  <text x="16" y="48" class="s m">electrical and optical paths each need their own reference</text>
+  <text x="420" y="24" class="s ctrl">① connector plane: coaxial calibration</text>
+  <text x="420" y="42" class="s ctrl">② probe-tip plane: on-wafer calibration</text>
+  <text x="420" y="60" class="s ctrl">③ device plane: pads de-embedded</text>
+  <!-- VNA -->
+  <rect class="box-elec" x="16" y="78" width="82" height="200" rx="6"/>
+  <text x="57" y="102" class="mid t">VNA</text>
+  <text x="57" y="146" class="mid s">port 1</text>
+  <text x="57" y="266" class="mid s">port 2</text>
+  <use href="#s-dot" x="98" y="140"/>
+  <path class="elec thick" d="M98 140 H152"/>
+  <text x="122" y="132" class="mid s">coax</text>
+  <!-- planes -->
+  <line class="ctrl dash" x1="146" y1="100" x2="146" y2="200"/><text x="146" y="94" class="mid s ctrl">①</text>
+  <line class="ctrl dash" x1="237" y1="100" x2="237" y2="200"/><text x="237" y="94" class="mid s ctrl">②</text>
+  <line class="ctrl dash" x1="299" y1="100" x2="299" y2="200"/><text x="299" y="94" class="mid s ctrl">③</text>
+  <!-- error box A -->
+  <rect class="ctrl dash" x="152" y="114" width="78" height="54" rx="4"/>
+  <text x="191" y="108" class="mid s ctrl">error box A</text>
+  <text x="191" y="137" class="mid s">probe +</text>
+  <text x="191" y="153" class="mid s">adapters</text>
+  <path class="elec thick" d="M230 140 H244"/>
+  <!-- error box B: pads -->
+  <rect class="ctrl dash" x="244" y="114" width="50" height="54" rx="4"/>
+  <text x="269" y="108" class="mid s ctrl">box B</text>
+  <rect class="m-metal" x="255" y="121" width="28" height="9"/>
+  <rect class="m-metal" x="255" y="136" width="28" height="9"/>
+  <rect class="m-metal" x="255" y="151" width="28" height="9"/>
+  <text x="269" y="184" class="mid s">pads</text>
+  <path class="elec thick" d="M294 140 H314"/>
+  <!-- DUT -->
+  <rect class="dash mute" x="304" y="112" width="186" height="140" rx="6"/>
+  <rect class="m-metal" x="314" y="134" width="166" height="12"/>
+  <text x="397" y="126" class="mid s">electrode (RF line)</text>
+  <path class="opt" d="M308 222 v16 M312 222 v16 M316 222 v16"/>
+  <path class="opt" d="M478 222 v16 M482 222 v16 M486 222 v16"/>
+  <path class="opt thick" d="M318 230 H324 V154 H470 V230 H476"/>
+  <text x="397" y="176" class="mid s opt">optical waveguide</text>
+  <text x="397" y="236" class="mid s m">grating couplers</text>
+  <text x="397" y="268" class="mid s">device under test (DUT): modulator</text>
+  <!-- termination -->
+  <path class="elec thick" d="M480 140 H500"/>
+  <rect class="ctrl dash" x="500" y="118" width="40" height="44" rx="4"/>
+  <text x="520" y="112" class="mid s ctrl">probe</text>
+  <path class="elec thick" d="M540 140 H560"/>
+  <use href="#s-res" transform="translate(560,170) rotate(90)"/>
+  <use href="#s-gnd" x="560" y="200"/>
+  <text x="574" y="174" class="s">50 Ω</text>
+  <!-- optical source and receiver -->
+  <rect class="box-opt" x="150" y="212" width="84" height="38" rx="5"/>
+  <text x="192" y="228" class="mid s">CW laser</text>
+  <text x="192" y="243" class="mid s">(LCA)</text>
+  <line class="opt thick" x1="234" y1="230" x2="304" y2="230" marker-end="url(#arr-opt)"/>
+  <text x="266" y="222" class="mid s opt">fibre</text>
+  <line class="opt thick" x1="488" y1="230" x2="594" y2="230" marker-end="url(#arr-opt)"/>
+  <text x="530" y="248" class="mid s opt">fibre</text>
+  <rect class="box-opt" x="596" y="206" width="112" height="48" rx="5"/>
+  <text x="652" y="226" class="mid s">reference O/E</text>
+  <text x="652" y="242" class="mid s">known response</text>
+  <path class="elec thick" d="M652 254 V292 H57 V280" marker-end="url(#arr-elec)"/>
+  <text x="360" y="287" class="mid s elec">RF back to port 2</text>
+</svg>
+<div class="key-row"><span><i class="sw" style="background:color-mix(in srgb, var(--c-elec) 12%, var(--surface));border-color:var(--c-elec)"></i>electrical instrument (VNA)</span><span><i class="sw" style="background:color-mix(in srgb, var(--c-opt) 12%, var(--surface));border-color:var(--c-opt)"></i>optical source or receiver</span><span><i class="sw line" style="border-top-color:var(--c-elec)"></i>RF (electrical) path</span><span><i class="sw line" style="border-top-color:var(--c-opt)"></i>light</span><span><i class="sw line" style="border-top-color:var(--c-ctrl);border-top-style:dashed"></i>reference plane, error box</span><span><i class="sw m-metal"></i>pads, electrode</span><span><i class="sw line" style="border-top:2px dashed var(--ink-3)"></i>device under test</span></div>
+<figcaption><b>Drawn:</b> on-wafer electro-optic S-parameter set-up: network-analyser ports 1 and 2, coax and probe to the modulator's RF line, laser light through grating couplers and fibre to a reference receiver and back to port 2; circled ①–③ mark the three reference planes (connector, probe tip, device), with error boxes A and B between them. Calibration moves the vector network analyser (VNA) reference to plane ① or ②; de-embedding moves it to ③. On the optical side the reference optical-to-electrical (O/E) receiver is divided out, so its response must be known. The VNA with the continuous-wave (CW) laser and the reference receiver is a lightwave component analyser (LCA, Section 5).</figcaption>
+</figure>
+<ul class="take">
+  <li><b>Every number belongs to a plane</b>Calibration and de-embedding set where a result is referred; labs disagree most often over planes.</li>
+  <li><b>Every reference is a device</b>Standards, reference photodiode, receiver filter: their errors land, unseen, in your result.</li>
+  <li><b>Never own a number from one route</b>Loss from cut-back and ring Q; impedance from TDR and $S_{11}$; bandwidth with its dB convention stated.</li>
+</ul>
+</div>
+
+<section class="sec" id="vna">
+<h2>The VNA and its error model</h2>
+<p class="lead">A VNA measures incident, reflected and transmitted waves in magnitude and phase. Everything between its receivers and the device is an "error box" that calibration measures.</p>
+
+<p>A reflection reaches the VNA by three routes: a leak that never meets the device, the path out to the device and back, and repeated bounces between the device and the port. Their sum is the measured reflection.</p>
+<div class="eq key" data-label="One-port error model (three terms)" data-src="Hall &amp; Heck Eq. (9-52), p. 398 (error box with S₁₁, S₁₂ = S₂₁, S₂₂) · term names: standard VNA usage" data-cite="2">
+$$ \Gamma_m = e_{00} + \frac{e_{10}e_{01}\,\Gamma}{1 - e_{11}\,\Gamma} $$
+<div class="where">$\Gamma_m$ reflection seen by the VNA · $\Gamma$ true reflection at the reference plane · $e_{00}$ directivity (leakage straight to the reflected-wave receiver) · $e_{11}$ source match (reflection looking back into the port) · $e_{10}e_{01}$ reflection tracking (loss and phase of the path, out and back)</div>
+</div>
+<p>Where (K5.1) comes from: following Hall &amp; Heck Eqs. (9-51)–(9-52) <a class="cite" href="#src-2">[2]</a>, write the error box as a two-port between the VNA (waves $a_0$, $b_0$) and the device (waves $b_1$ out to it, $a_1$ back from it), then close port 1 with the device reflection $\Gamma$.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ b_0 = e_{00}\,a_0 + e_{01}\,a_1, \qquad b_1 = e_{10}\,a_0 + e_{11}\,a_1 $$</div><div class="dw">the error box as a two-port: $e_{ij}$ carries a wave from port $j$ to port $i$</div></div>
+<div class="dl"><div class="dm">$$ a_1 = \Gamma\,b_1 $$</div><div class="dw">the device reflects the wave that reaches it</div></div>
+<div class="dl"><div class="dm">$$ b_1 = e_{10}\,a_0 + e_{11}\Gamma\,b_1 \;\Rightarrow\; b_1 = \frac{e_{10}\,a_0}{1 - e_{11}\Gamma} $$</div><div class="dw">put $a_1$ into the second equation and solve: the wave at the device includes every re-bounce off the port</div></div>
+<div class="dl"><div class="dm">$$ \Gamma_m = \frac{b_0}{a_0} = e_{00} + e_{01}\Gamma\,\frac{b_1}{a_0} = e_{00} + \frac{e_{10}e_{01}\,\Gamma}{1 - e_{11}\,\Gamma} $$</div><div class="dw">put $a_1 = \Gamma b_1$ and $b_1$ into the first equation: equation (K5.1)</div></div>
+<div class="dl"><div class="dm">$$ \frac{e_{10}e_{01}\,\Gamma}{1 - e_{11}\Gamma} = e_{10}e_{01}\,\Gamma\left[1 + e_{11}\Gamma + (e_{11}\Gamma)^2 + \dots\right] $$</div><div class="dw">the three routes of the text: $e_{00}$ the leak, $e_{10}\Gamma e_{01}$ once out and back, each further bounce a factor $e_{11}\Gamma$ (the series converges since $|e_{11}\Gamma| \lt 1$)</div></div>
+</div>
+
+<p>Three unknown terms need three known reflections. With the load, $\Gamma = 0$ and only $e_{00}$ remains; the short and the open then give the other two.</p>
+<div class="eq" data-label="Solving it with short, open, load" data-src="Hall &amp; Heck Eq. (9-54a–c), p. 398 · checked numerically here" data-cite="2">
+$$ e_{00} = \Gamma_{m,L}, \qquad e_{11} = \frac{2\Gamma_{m,L} - \Gamma_{m,S} - \Gamma_{m,O}}{\Gamma_{m,S} - \Gamma_{m,O}}, \qquad e_{10}e_{01} = (\Gamma_{m,L} - \Gamma_{m,S})(1 + e_{11}) $$
+<div class="where">$\Gamma_{m,S}$, $\Gamma_{m,O}$, $\Gamma_{m,L}$ measured reflections of an ideal short ($-1$), open ($+1$) and load ($0$) · for real standards their models replace −1, +1, 0</div>
+</div>
+
+</section>
+
+<section class="sec" id="cal">
+<h2>Calibrations: SOLT, TRL, LRM, SOLR</h2>
+<p class="lead">They differ in which standards must be <i>known</i>; a wrong assumption about a standard becomes an error in the device data.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 214" role="img" aria-label="Four on-wafer calibration standards in coplanar waveguide, each between two ground-signal-ground probes. Thru: a short line, reference plane in its middle. Reflect: two open stubs, one per probe. Line: a longer line. Match: a 50-ohm load at each probe.">
+  <line class="dim" x1="180" y1="14" x2="180" y2="204"/><line class="dim" x1="360" y1="14" x2="360" y2="204"/><line class="dim" x1="540" y1="14" x2="540" y2="204"/>
+  <text x="90" y="30" class="mid t">Thru</text><text x="270" y="30" class="mid t">Reflect</text><text x="450" y="30" class="mid t">Line</text><text x="630" y="30" class="mid t">Match</text>
+  <!-- Thru -->
+  <polygon class="box-elec" points="16,70 46,96 16,122"/><polygon class="box-elec" points="164,70 134,96 164,122"/>
+  <rect class="m-metal" x="50" y="80" width="80" height="6"/><rect class="m-metal" x="50" y="93" width="80" height="6"/><rect class="m-metal" x="50" y="106" width="80" height="6"/>
+  <line class="ctrl dash" x1="90" y1="62" x2="90" y2="130"/>
+  <text x="90" y="150" class="mid s">length known</text><text x="90" y="166" class="mid s">(often zero)</text><text x="90" y="182" class="mid s ctrl">plane in its middle</text>
+  <!-- Reflect -->
+  <polygon class="box-elec" points="196,70 226,96 196,122"/><polygon class="box-elec" points="344,70 314,96 344,122"/>
+  <rect class="m-metal" x="230" y="80" width="26" height="6"/><rect class="m-metal" x="230" y="93" width="26" height="6"/><rect class="m-metal" x="230" y="106" width="26" height="6"/>
+  <rect class="m-metal" x="284" y="80" width="26" height="6"/><rect class="m-metal" x="284" y="93" width="26" height="6"/><rect class="m-metal" x="284" y="106" width="26" height="6"/>
+  <text x="270" y="150" class="mid s">Γ unknown,</text><text x="270" y="166" class="mid s">same at both ports</text><text x="270" y="182" class="mid s">sign roughly known</text>
+  <!-- Line -->
+  <polygon class="box-elec" points="370,70 400,96 370,122"/><polygon class="box-elec" points="530,70 500,96 530,122"/>
+  <rect class="m-metal" x="404" y="80" width="92" height="6"/><rect class="m-metal" x="404" y="93" width="92" height="6"/><rect class="m-metal" x="404" y="106" width="92" height="6"/>
+  <text x="450" y="150" class="mid s">γ and length unknown</text><text x="450" y="166" class="mid s">its Z sets the reference</text><text x="450" y="182" class="mid s ctrl">Δφ within 20°–160°</text>
+  <!-- Match -->
+  <polygon class="box-elec" points="556,70 586,96 556,122"/><polygon class="box-elec" points="704,70 674,96 704,122"/>
+  <rect class="m-metal" x="590" y="80" width="12" height="32"/><rect class="m-metal" x="658" y="80" width="12" height="32"/>
+  <rect class="m-poly" x="604" y="92" width="14" height="8"/><rect class="m-poly" x="642" y="92" width="14" height="8"/>
+  <text x="630" y="150" class="mid s">50 Ω load at</text><text x="630" y="166" class="mid s">each port; it defines</text><text x="630" y="182" class="mid s">the reference Z</text>
+</svg>
+<div class="key-row"><span><i class="sw" style="background:color-mix(in srgb, var(--c-elec) 12%, var(--surface));border-color:var(--c-elec)"></i>GSG probe tip</span><span><i class="sw m-metal"></i>CPW metal</span><span><i class="sw m-poly"></i>load resistor</span><span><i class="sw line" style="border-top-color:var(--c-ctrl);border-top-style:dashed"></i>reference plane</span></div>
+<figcaption><b>Drawn:</b> top views of four on-wafer calibration standards in coplanar waveguide (CPW), thru, reflect, line and match, between ground–signal–ground (GSG) probes, with what must be known about each. TRL uses the first three; LRM thru, reflect and match; SOLT short, open, load and thru, all with known models.</figcaption>
+</figure>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Method</th><th>Standards</th><th>Must be known</th><th>Strength</th><th>Weakness</th></tr></thead>
+<tbody>
+<tr><td>SOLT</td><td>short, open, load, thru</td><td>all four, as models</td><td>broadband, quick</td><td>on wafer, standard models degrade at high frequency</td></tr>
+<tr><td>TRL (LRL)</td><td>thru, reflect, line</td><td>thru length; reflect sign</td><td>most accurate</td><td>band-limited; several lines; area</td></tr>
+<tr><td>LRM</td><td>thru, reflect, match</td><td>match impedance</td><td>broadband, compact</td><td>only as good as the load model</td></tr>
+<tr><td>SOLR</td><td>SOL per port + any reciprocal thru</td><td>SOL models</td><td>probes at 90°, mixed connectors</td><td>inherits SOL accuracy</td></tr>
+</tbody></table></div>
+
+<p class="lead">TRL needs no fully known standard: three connections give the error boxes, the reflect and the line's propagation factor.</p>
+<div class="eq key" data-label="TRL: the line's propagation factor" data-src="Pozar (4th ed.) Eq. (4.84), p. 201; error boxes from Eqs. (4.86)–(4.89) · after Engen &amp; Hoer (1979) · reproduced numerically here" data-cite="1,6">
+$$ e^{\gamma \ell} = \frac{L_{12}^2 + T_{12}^2 - (T_{11} - L_{11})^2 \pm \sqrt{\big[L_{12}^2 + T_{12}^2 - (T_{11} - L_{11})^2\big]^2 - 4L_{12}^2T_{12}^2}}{2L_{12}T_{12}} $$
+<div class="where">$T_{ij}$, $L_{ij}$ measured S-parameters of the thru and line connections (identical, reciprocal error boxes) · $\gamma$ propagation constant of the line · $\ell$ its extra length · the sign is chosen so that $\mathrm{Re}\,\gamma \gt 0$</div>
+</div>
+<p>Where (K5.3) comes from: following Pozar §4.5 <a class="cite" href="#src-1">[1]</a>, the thru and line flow graphs give four equations in $S_{11}$, $S_{12}$, $S_{22}$ of the error box and $e^{\gamma\ell}$; eliminating the error box leaves a quadratic in $e^{\gamma\ell}$. Here $S_{ij}$ are the (identical, reciprocal) error box, $T_{ij}$ and $L_{ij}$ the measurements.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ \begin{aligned} T_{11} &= S_{11} + \frac{S_{22}S_{12}^2}{1 - S_{22}^2}, & T_{12} &= \frac{S_{12}^2}{1 - S_{22}^2} \\ L_{11} &= S_{11} + \frac{S_{22}S_{12}^2e^{-2\gamma\ell}}{1 - S_{22}^2e^{-2\gamma\ell}}, & L_{12} &= \frac{S_{12}^2e^{-\gamma\ell}}{1 - S_{22}^2e^{-2\gamma\ell}} \end{aligned} $$</div><div class="dw">Pozar (4.80) and (4.82): reduce the thru and line flow graphs; the line adds $e^{-\gamma\ell}$ each way between the boxes</div></div>
+<div class="dl"><div class="dm">$$ T_{11} = S_{11} + S_{22}T_{12}, \qquad L_{11} = S_{11} + S_{22}L_{12}\,e^{-\gamma\ell} $$</div><div class="dw">Pozar (4.85a, b): multiply each transmission by $S_{22}$ (times $e^{-\gamma\ell}$ for the line) and subtract it from the reflection</div></div>
+<div class="dl"><div class="dm">$$ S_{22} = \frac{T_{11} - L_{11}}{T_{12} - L_{12}\,e^{-\gamma\ell}} = \frac{e^{\gamma\ell}\,(T_{11} - L_{11})}{T_{12}\,e^{\gamma\ell} - L_{12}} $$</div><div class="dw">subtract the two to remove $S_{11}$: Pozar (4.86)</div></div>
+<div class="dl"><div class="dm">$$ L_{12}\big(e^{2\gamma\ell} - S_{22}^2\big) = T_{12}\,e^{\gamma\ell}\big(1 - S_{22}^2\big) \;\Rightarrow\; S_{22}^2 = \frac{e^{\gamma\ell}\,\big(T_{12} - L_{12}\,e^{\gamma\ell}\big)}{T_{12}\,e^{\gamma\ell} - L_{12}} $$</div><div class="dw">remove $S_{12}^2 = T_{12}(1 - S_{22}^2)$ from $L_{12}$: Pozar (4.83a), solved for $S_{22}^2$</div></div>
+<div class="dl"><div class="dm">$$ e^{\gamma\ell}\,(T_{11} - L_{11})^2 = \big(T_{12} - L_{12}\,e^{\gamma\ell}\big)\big(T_{12}\,e^{\gamma\ell} - L_{12}\big) $$</div><div class="dw">set the square of the $S_{22}$ row equal to this $S_{22}^2$ and cancel $e^{\gamma\ell}/(T_{12}e^{\gamma\ell} - L_{12})$</div></div>
+<div class="dl"><div class="dm">$$ L_{12}T_{12}\,e^{2\gamma\ell} - \big[L_{12}^2 + T_{12}^2 - (T_{11} - L_{11})^2\big]\,e^{\gamma\ell} + L_{12}T_{12} = 0 $$</div><div class="dw">multiply out: a quadratic in $e^{\gamma\ell}$; its two roots have product 1, i.e. $e^{\pm\gamma\ell}$</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} e^{\gamma \ell} = \;&\frac{L_{12}^2 + T_{12}^2 - (T_{11} - L_{11})^2}{2L_{12}T_{12}} \\ &\pm \frac{\sqrt{\big[L_{12}^2 + T_{12}^2 - (T_{11} - L_{11})^2\big]^2 - 4L_{12}^2T_{12}^2}}{2L_{12}T_{12}} \end{aligned} $$</div><div class="dw">quadratic formula, written over two lines: equation (K5.3), Pozar (4.84)</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} &T_{12} = 1,\; L_{12} = e^{-\gamma\ell},\; T_{11} = L_{11} = 0 \\ &\Rightarrow\; e^{\gamma\ell} = \frac{1 + e^{-2\gamma\ell} \pm \big(1 - e^{-2\gamma\ell}\big)}{2e^{-\gamma\ell}} \\ &\Rightarrow\; e^{+\gamma\ell}\ (+), \quad e^{-\gamma\ell}\ (-) \end{aligned} $$</div><div class="dw">check with perfect error boxes ($S_{11} = S_{22} = 0$, $S_{12} = 1$): the root with $\mathrm{Re}\,\gamma \gt 0$ is the $+$ sign</div></div>
+</div>
+<p>In cascading matrices the same result is simpler. The thru and line measurements differ only by the extra line, held between the same error boxes, so $\mathbf{T}_L\mathbf{T}_T^{-1}$ has $e^{\pm\gamma\ell}$ as its eigenvalues. They must stay distinct, which is a condition on the line phase $\Delta\phi$.</p>
+<div class="eq" data-label="TRL as an eigenvalue problem, and why it is band-limited" data-src="Derived: thru T_T = XY, line T_L = X D Y in wave-cascading matrices; eigenvalues checked numerically against Pozar (4.84)" data-cite="1">
+$$ \mathbf{T}_L\,\mathbf{T}_T^{-1} = \mathbf{X}\begin{pmatrix} e^{-\gamma\ell} & 0 \\ 0 & e^{+\gamma\ell}\end{pmatrix}\mathbf{X}^{-1}, \qquad \big|e^{+j\Delta\phi} - e^{-j\Delta\phi}\big| = 2\,|\sin\Delta\phi|, \qquad \Delta\phi = \frac{2\pi f\sqrt{\varepsilon_{\mathrm{eff}}}\,\ell}{c} $$
+<div class="where">$\mathbf{T}$ wave-cascading (transfer) matrix · $\mathbf{X}$ error box A · $\Delta\phi$ line phase relative to the thru · $\varepsilon_{\mathrm{eff}}$ effective permittivity · when $\Delta\phi \to 0$ or $180°$ the two eigenvalues merge and $\mathbf{X}$ is undetermined; errors scale as $1/|\sin\Delta\phi|$ · keeping $20° \le \Delta\phi \le 160°$ bounds that factor at 2.9 and gives one line an 8 : 1 frequency span</div>
+</div>
+
+<script>
+/* freeSpot(o, cands, taken): a text mark for plot o at the first candidate spot that stays inside the plot box and
+   that no curve, dot, level line, dimension arrow or earlier label (boxes in taken) crosses; if none is clear, the one with the fewest crossings.
+   A candidate is { at: [x, y] (data), dx, dy (px), anchor, text }; the result is a { text, at, anchor, bold } mark.
+   text may be an array of lines (15 px apart): the result then carries the other lines in .more (see putSpot). */
+function freeSpot(o, cands, taken) {
+  var W = o.w || 640, H = o.h || 340, l = o.ml || 64, t = o.mt || 12, pw = W - l - (o.mr || 18), ph = H - t - 46, X = o.x, Y = o.y;
+  function f(ax, v) { return ax.log ? Math.log10(v) : v; }
+  function sx(v) { return l + (f(X, v) - f(X, X.min)) / (f(X, X.max) - f(X, X.min)) * pw; }
+  function sy(v) { return t + ph - (f(Y, v) - f(Y, Y.min)) / (f(Y, Y.max) - f(Y, Y.min)) * ph; }
+  function ix(p) { var a = f(X, X.min) + (p - l) / pw * (f(X, X.max) - f(X, X.min)); return X.log ? Math.pow(10, a) : a; }
+  function iy(p) { var a = f(Y, Y.min) + (t + ph - p) / ph * (f(Y, Y.max) - f(Y, Y.min)); return Y.log ? Math.pow(10, a) : a; }
+  function hits(b) {
+    var n = b[0] >= l && b[2] <= l + pw && b[1] >= t && b[3] <= t + ph ? 0 : 100;
+    (taken || []).forEach(function (k) { if (b[0] < k[2] && k[0] < b[2] && b[1] < k[3] && k[1] < b[3]) n += 3; });
+    (o.marks || []).forEach(function (mk) {
+      if (mk.pt) { var x = sx(mk.pt[0]), y = sy(mk.pt[1]); if (x > b[0] - 5 && x < b[2] + 5 && y > b[1] - 5 && y < b[3] + 5) n += 2; }
+      if (mk.h != null) { var yh = sy(mk.h); if (yh > b[1] && yh < b[3]) n += 1; }
+      if (mk.v != null) { var xv = sx(mk.v); if (xv > b[0] && xv < b[2]) n += 1; }
+      if (mk.dim) { var yd = sy(mk.y), xa = Math.min(sx(mk.dim[0]), sx(mk.dim[1])), xb = Math.max(sx(mk.dim[0]), sx(mk.dim[1])); if (yd > b[1] - 3 && yd < b[3] + 3 && xb > b[0] && xa < b[2]) n += 1; }
+      if (mk.vdim) { var xd = sx(mk.x), ya = Math.min(sy(mk.vdim[0]), sy(mk.vdim[1])), yb = Math.max(sy(mk.vdim[0]), sy(mk.vdim[1])); if (xd > b[0] - 3 && xd < b[2] + 3 && yb > b[1] && ya < b[3]) n += 1; }
+    });
+    (o.series || []).forEach(function (s) {
+      for (var i = 1; i < s.pts.length; i++) {
+        var a = s.pts[i - 1], c = s.pts[i]; if (!a || !c) continue;
+        var p = [sx(a[0]), sy(a[1])], q = [sx(c[0]), sy(c[1])]; if (![p[0], p[1], q[0], q[1]].every(isFinite)) continue;
+        for (var k = 0; k <= 8; k++) { var x = p[0] + (q[0] - p[0]) * k / 8, y = p[1] + (q[1] - p[1]) * k / 8; if (x > b[0] && x < b[2] && y > b[1] && y < b[3]) { n += 1; return; } }
+      }
+    });
+    return n;
+  }
+  var best = null;
+  for (var i = 0; i < cands.length; i++) {
+    var c = cands[i], L = [].concat(c.text), x = sx(c.at[0]) + (c.dx || 0), y = sy(c.at[1]) + (c.dy || 0);
+    var w = Math.max.apply(null, L.map(function (s) { return 6.9 * String(s).replace(/[_^{}]/g, '').length; }));
+    var x0 = c.anchor === 'end' ? x - w : c.anchor === 'middle' ? x - w / 2 : x, b = [x0 - 2, y - 12, x0 + w + 2, y + 4 + 15 * (L.length - 1)], n = hits(b);
+    if (!best || n < best[2]) best = [{ text: L[0], at: [ix(x), iy(y)], anchor: c.anchor || 'start', bold: true,
+      more: L.slice(1).map(function (s, k) { return { text: s, at: [ix(x), iy(y + 15 * (k + 1))], anchor: c.anchor || 'start' }; }) }, b, n];
+    if (n === 0) break;
+  }
+  if (taken && best) taken.push(best[1]);
+  if (best) best[0].hits = best[2];   /* 0 when the spot is clear */
+  return best && best[0];
+}
+/* putSpot(o, mark, style): add a placed mark (and its further lines) to plot o, with the same colour and weight */
+function putSpot(o, m, color, bold) {
+  [m].concat(m.more || []).forEach(function (k) { if (color != null) k.color = color; k.bold = bold !== false; o.marks.push(k); });
+}
+</script>
+
+<div class="ex" data-title="TRL lines for on-wafer work to 110 GHz">
+<p>CPW on silicon, quasi-static (<a data-book="detectors">Ghione Eq. (4.59)</a>): $\varepsilon_{\mathrm{eff}} \approx (\varepsilon_r + 1)/2 = (11.9 + 1)/2 = 6.45$, $\sqrt{\varepsilon_{\mathrm{eff}}} = 2.54$. The line phase (K5.4), with the angle in degrees ($2\pi \to 360°$), solved for $\ell$; put $\Delta\phi = 160°$ at 110 GHz:</p>
+$$ \Delta\phi = \frac{2\pi f\sqrt{\varepsilon_{\mathrm{eff}}}\,\ell}{c} \;\text{(K5.4)} \;\Rightarrow\; \ell_1 = \frac{\Delta\phi}{360°}\,\frac{c}{f\sqrt{\varepsilon_{\mathrm{eff}}}} = \frac{160}{360} \times \frac{3\e{8}}{110\e{9} \times 2.54} = 477\um $$
+<p>$\Delta\phi$ is proportional to $f$, so the same line falls to $20°$ at $110 \times 20/160 = 13.75\un{GHz}$. A second line $8\ell_1 = 3.82\un{mm}$ covers 1.72–13.75 GHz. Lower still, lines get centimetres long: on-wafer kits switch to a match (LRM).</p>
+</div>
+
+<figure class="fig">
+<div id="plot-trl"></div>
+<figcaption><b>Plotted:</b> error magnification $1/|\sin\Delta\phi|$ against frequency (GHz), both on log axes, for two TRL lines on silicon CPW ($\varepsilon_{\mathrm{eff}} = 6.45$): line 1, 477 µm, and line 2, 3.82 mm; horizontal line: $\Delta\phi = 20°$ or $160°$ (the usable limit); bands: the range each line covers; vertical line: 180° for line 1. Line 1 fails at 124 GHz, where it is half a wavelength.</figcaption>
+</figure>
+<script>
+(function () {
+  var c = 299792458, n = Math.sqrt(6.45), L1 = 476.9e-6, L2 = 3.8155e-3, M = Course.math;
+  function curve(L, fmax) { return M.logspace(1, fmax, 600).map(function (f) { var s = Math.abs(Math.sin(2 * Math.PI * f * 1e9 * n * L / c)); return [f, Math.min(1 / Math.max(s, 1e-6), 30)]; }); }
+  Course.plot('#plot-trl', {
+    x: { label: 'Frequency (GHz)', log: true, min: 1, max: 140, short: 'f (GHz)' }, y: { label: '1 / |sin Δφ|', log: true, min: 1, max: 30 },
+    series: [{ name: 'Line 1: 477 µm', pts: curve(L1, 140), color: 1 }, { name: 'Line 2: 3.82 mm', pts: curve(L2, 20), color: 2 }],
+    marks: [{ h: 2.92 }, { text: 'Δφ = 20° or 160°', at: [24, 3.17] }, { band: [1.72, 13.75], label: 'line 2' }, { band: [13.75, 110], label: 'line 1' }, { v: 123.75, label: '180°' }]
+  });
+})();
+</script>
+
+<div class="trap"><p><b>TRL's reference impedance is the line, not 50 Ω.</b> On lossy silicon the line's $Z_0$ is complex and frequency-dependent. Unless it is measured and the data renormalised, a perfect 50 Ω device does not show $S_{11} = 0$.</p></div>
+</section>
+
+<section class="sec" id="deembed">
+<h2>De-embedding and data quality</h2>
+<p class="lead">Calibration stops at the probe tips, so pads and fixture traces are still in the data. De-embedding removes them with dedicated structures and a model of how they connect.</p>
+
+<div class="grid2">
+<div class="eq" data-label="Cascade de-embedding" data-src="Pozar Eq. (4.90), p. 202 · Hall &amp; Heck Eq. (9-56), p. 398" data-cite="1,2">
+$$ \mathbf{D} = \mathbf{A}^{-1}\,\mathbf{M}\,\mathbf{B}'^{-1} $$
+<div class="where">ABCD matrices: $\mathbf{D}$ device, $\mathbf{M}$ measured fixture–DUT–fixture, $\mathbf{A}$ and $\mathbf{B}'$ the two fixture halves ($\mathbf{B}'$ with its ports reversed)</div>
+</div>
+<div class="eq" data-label="Open–short (pads on a die)" data-src="Pad model: shunt admittance, then series impedance (Koolen et al., Proc. BCTM 1991); matrix form derived">
+$$ \mathbf{Z}_{\mathrm{DUT}} = (\mathbf{Y}_m - \mathbf{Y}_O)^{-1} - (\mathbf{Y}_S - \mathbf{Y}_O)^{-1} $$
+<div class="where">$\mathbf{Y}_m$ measured (pads + device) · $\mathbf{Y}_O$ the pads alone (open) · $\mathbf{Y}_S$ the pads shorted at the device plane · $\mathbf{Z}_{\mathrm{DUT}}$ device · removes pad capacitance first, then lead impedance</div>
+</div>
+</div>
+
+<p>The cascade form needs the two fixture halves separately. The 2x-thru obtains them from one structure: the early part of its reflection belongs to the first half alone, and the other terms follow from the through transmission and the mirror symmetry.</p>
+<div class="eq key" data-label="2x-thru: the fixture from one measurement" data-src="IEEE P370 reference code IEEEP3702xThru.m (J. Ellison, 2021) · the algebra is Pozar's thru equations (4.80), (4.85a), (4.88)" data-cite="1">
+$$ e_{00} = \mathcal{G}_{t\lt\tau}\big\{S_{11}^{2x}\big\}, \qquad e_{11} = \frac{S_{11}^{2x} - e_{00}}{S_{21}^{2x}}, \qquad e_{01}^2 = S_{21}^{2x}\,\big(1 - e_{11}^2\big) $$
+<div class="where">$S^{2x}$ the measured 2x-thru (fixture A joined to its mirror B) · $\mathcal{G}_{t\lt\tau}$ time gate that keeps reflections arriving before $\tau$, the delay of the $S_{21}$ impulse peak (round trip through half A) · assumes the halves are mirror images ($e_{01}$ of A = $e_{10}$ of B)</div>
+</div>
+<p>Where (K5.7) comes from: the 2x-thru is Pozar's thru connection (§4.5 <a class="cite" href="#src-1">[1]</a>) with fixture A as the error box: its outer reflection $e_{00}$ plays $S_{11}$, its inner reflection $e_{11}$ plays $S_{22}$, its transmission $e_{01} = e_{10}$ plays $S_{12}$. Time separates $e_{00}$; the thru equations give the rest.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ S_{11}^{2x} = e_{00} + \frac{e_{11}\,e_{01}^2}{1 - e_{11}^2}, \qquad S_{21}^{2x} = \frac{e_{01}^2}{1 - e_{11}^2} $$</div><div class="dw">Pozar (4.80a, b) for A joined to its mirror B (B presents $e_{11}$ at the midpoint and $e_{00}$ at its outer port)</div></div>
+<div class="dl"><div class="dm">$$ S_{11}^{2x} = e_{00} + e_{01}^2\,e_{11}\left(1 + e_{11}^2 + e_{11}^4 + \dots\right) $$</div><div class="dw">expand: every term after $e_{00}$ goes to the midpoint and back, so it arrives no earlier than $\tau$, twice the delay of A, which is the delay of the $S_{21}^{2x}$ peak</div></div>
+<div class="dl"><div class="dm">$$ e_{00} = \mathcal{G}_{t\lt\tau}\big\{S_{11}^{2x}\big\} $$</div><div class="dw">keep what arrives before $\tau$: reflections inside A alone. Approximate: it holds when A's own multiple reflections have died out by $\tau$</div></div>
+<div class="dl"><div class="dm">$$ S_{11}^{2x} - e_{11}\,S_{21}^{2x} = e_{00} $$</div><div class="dw">multiply $S_{21}^{2x}$ by $e_{11}$ and subtract from $S_{11}^{2x}$: Pozar (4.85a)</div></div>
+<div class="dl"><div class="dm">$$ e_{11} = \frac{S_{11}^{2x} - e_{00}}{S_{21}^{2x}} $$</div><div class="dw">solve for $e_{11}$, with $e_{00}$ from the gate</div></div>
+<div class="dl"><div class="dm">$$ e_{01}^2 = S_{21}^{2x}\,\big(1 - e_{11}^2\big) $$</div><div class="dw">solve the $S_{21}^{2x}$ equation for $e_{01}^2$: Pozar (4.88), equation (K5.7)</div></div>
+</div>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 290" role="img" aria-label="Left: 2x-thru de-embedding. The measured 2x-thru is fixture A joined to its mirror B. Its reflection impulse response is gated before the midpoint delay to give fixture A. Then fixture-DUT-fixture is measured and the halves removed. Right: the open-short pad model, with shunt pad capacitance at each probe and series lead inductance to the device.">
+  <text x="16" y="24" class="t">2x-thru (IEEE 370)</text>
+  <text x="16" y="58" class="s m">1 · measure</text>
+  <rect class="box" x="90" y="40" width="90" height="30" rx="4"/><text x="135" y="60" class="mid s">fixture A</text>
+  <rect class="box" x="180" y="40" width="90" height="30" rx="4"/><text x="225" y="60" class="mid s">mirror B</text>
+  <line class="ctrl dash" x1="180" y1="32" x2="180" y2="78"/>
+  <text x="180" y="92" class="mid s ctrl">midpoint = device plane</text>
+  <!-- step 2: time gate on S11 of the 2x-thru -->
+  <text x="16" y="150" class="s m">2 · gate</text>
+  <text x="90" y="114" class="s">S₁₁ of the 2x-thru versus time</text>
+  <line class="dim" x1="86" y1="166" x2="338" y2="166" marker-end="url(#arr-mute)"/>
+  <text x="344" y="170" class="s m">t</text>
+  <rect class="ctrl dash" x="86" y="122" width="124" height="58" rx="3"/>
+  <text x="148" y="136" class="mid s ctrl">keep t &lt; τ → A</text>
+  <path class="elec" d="M90 166 H104 Q114 142 124 166 H160 Q170 150 180 166 H250 Q262 184 274 166 H330"/>
+  <text x="210" y="194" class="mid s ctrl">τ</text>
+  <text x="262" y="152" class="mid s m">from B: cut</text>
+  <!-- step 3 and 4 -->
+  <text x="16" y="230" class="s m">3 · measure</text>
+  <rect class="box" x="90" y="212" width="70" height="30" rx="4"/><text x="125" y="232" class="mid s">A</text>
+  <rect class="box-elec" x="160" y="212" width="70" height="30" rx="4"/><text x="195" y="232" class="mid s">DUT</text>
+  <rect class="box" x="230" y="212" width="70" height="30" rx="4"/><text x="265" y="232" class="mid s">B</text>
+  <text x="16" y="272" class="s m">4 · remove</text>
+  <text x="90" y="272" class="s">DUT = A⁻¹ · M · B⁻¹ (ABCD)</text>
+  <!-- divider -->
+  <line class="dim" x1="360" y1="14" x2="360" y2="280"/>
+  <!-- open-short circuit -->
+  <text x="376" y="24" class="t">Open–short (pads)</text>
+  <text x="376" y="44" class="s m">pad C to ground, then lead L in series</text>
+  <path class="elec" d="M384 120 H420 M480 120 H500 M570 120 H590 M650 120 H700"/>
+  <use href="#s-dot" x="400" y="120"/><use href="#s-dot" x="670" y="120"/>
+  <use href="#s-cap" transform="translate(400,150) rotate(90)"/><use href="#s-gnd" x="400" y="180"/>
+  <use href="#s-ind" x="450" y="120"/>
+  <rect class="box-elec" x="500" y="102" width="70" height="36" rx="4"/><text x="535" y="125" class="mid s">DUT</text>
+  <use href="#s-ind" x="620" y="120"/>
+  <use href="#s-cap" transform="translate(670,150) rotate(90)"/><use href="#s-gnd" x="670" y="180"/>
+  <text x="414" y="154" class="s">C<tspan dy="4" font-size="10">pad</tspan></text>
+  <text x="630" y="154" class="end s">C<tspan dy="4" font-size="10">pad</tspan></text>
+  <text x="450" y="104" class="mid s">L<tspan dy="4" font-size="10">lead</tspan></text>
+  <text x="620" y="104" class="mid s">L<tspan dy="4" font-size="10">lead</tspan></text>
+  <text x="380" y="110" class="s">P1</text><text x="704" y="110" class="end s">P2</text>
+  <text x="380" y="222" class="s">open: pads only, no device → Y<tspan dy="4" font-size="10">O</tspan></text>
+  <text x="380" y="244" class="s">short: pads shorted at the device → Y<tspan dy="4" font-size="10">S</tspan></text>
+</svg>
+<div class="key-row"><span><i class="sw" style="background:var(--surface-2);border-color:var(--ink-2)"></i>fixture half</span><span><i class="sw" style="background:color-mix(in srgb, var(--c-elec) 12%, var(--surface));border-color:var(--c-elec)"></i>device under test (DUT)</span><span><i class="sw line" style="border-top-color:var(--c-elec)"></i>signal: S₁₁ in time (left), circuit (right)</span><span><i class="sw line" style="border-top-color:var(--c-ctrl);border-top-style:dashed"></i>time gate, device plane</span></div>
+<figcaption><b>Drawn:</b> two de-embedding methods: left, 2x-thru (IEEE 370) in four steps, measure the fixture, gate its $S_{11}$ in time at the midpoint $\tau$, measure fixture + DUT, remove; right, open–short, the pad model (shunt $C_{\mathrm{pad}}$, series $L_{\mathrm{lead}}$) and its open and short dummy structures. Left: one structure, split in time; both halves must be identical. Right: open–short assumes lumped pads and leads, which fails at high frequency.</figcaption>
+</figure>
+
+<div class="eq" data-label="Is the result physical? (IEEE 370 checks)" data-src="IEEE P370 reference code qualityCheckFrequencyDomain.m (passivity threshold 1.00001) · passivity and causality: J2">
+$$ \begin{gathered} \sigma_{\max}\big(\mathbf{S}(f)\big) \le 1 \;\;\text{(passive)}, \qquad \mathbf{S}(f) = \mathbf{S}^{\mathsf T}(f) \;\;\text{(reciprocal)} \\ h(t) = 0 \;\text{ for }\; t \lt 0 \;\;\text{(causal)} \end{gathered} $$
+<div class="where">$\sigma_{\max}$ largest singular value · $\mathbf{S}^{\mathsf T}$ transpose · $h(t)$ impulse response · IEEE 370 scores each property in % (frequency domain) and in mV at a stated data rate (time domain) · <a data-ch-link="J2"></a></div>
+</div>
+
+<div class="trap"><p><b>De-embedding can manufacture gain.</b> Remove a fixture model that is slightly too lossy and a passive line shows $|S_{21}| \gt 0$ dB. Check passivity, and test the method on a known structure: a de-embedded thru must return a thru.</p></div>
+</section>
+
+<section class="sec" id="tdr">
+<h2>TDR: impedance versus distance</h2>
+<p class="lead">A time-domain reflectometer (TDR) launches a fast step and records the reflected voltage. Time is round-trip distance; voltage is impedance.</p>
+
+<div class="grid2">
+<div class="eq" data-label="Reading impedance" data-src="Bogatin §8.7, pp. 337–339 (incident plus reflected at the sampling point) · Γ: J1" data-cite="3">
+$$ \begin{gathered} \rho(t) = \frac{V_{\mathrm{refl}}(t)}{V_{\mathrm{inc}}}, \qquad x = \frac{v\,t}{2} \\ Z(x) = Z_0\,\frac{1 + \rho(t)}{1 - \rho(t)} \end{gathered} $$
+<div class="where">$\rho$ reflected fraction · $x$ distance from the launch · $v = c/\sqrt{\varepsilon_{\mathrm{eff}}}$ · $t$ round-trip time</div>
+</div>
+<div class="eq" data-label="Resolution" data-src="Derived from the round trip; TDR edges of 35–150 ps: Bogatin §8.7" data-cite="3">
+$$ \Delta x_{\min} \approx \frac{v\,t_r}{2} = \frac{c\,t_r}{2\sqrt{\varepsilon_{\mathrm{eff}}}} $$
+<div class="where">$t_r$ 10–90 % rise time of the edge at the device · a feature shorter than $\Delta x_{\min}$ shows as a shallower, wider bump</div>
+</div>
+</div>
+
+<p>The plain reading is exact only for the first step. The wave reaching the second step passes the first step twice, scaled by $(1 + r_1)$ going in and $(1 - r_1)$ coming back, so the second reflection arrives scaled by $(1 - r_1^2)$ and added to $r_1$.</p>
+<div class="eq" data-label="Masking: the second step is read through the first" data-src="Derived: voltage transmission (1 + r₁) going in, (1 − r₁) coming back; re-reflections neglected">
+$$ \rho_2^{\mathrm{seen}} = r_1 + (1 - r_1^2)\,r_2, \qquad r_k = \frac{Z_k - Z_{k-1}}{Z_k + Z_{k-1}} $$
+<div class="where">$Z_k$ impedance of section $k$ ($Z_0$ the system) · the plain $Z(x)$ formula reads every step as if it were the first; layer-peeling algorithms undo this, one step at a time</div>
+</div>
+
+<div class="demo" id="demo-tdr"></div>
+<script>
+Course.demo('#demo-tdr', {
+  title: 'TDR of a probe pad and a line — change the edge speed',
+  controls: [
+    { key: 'tr', label: 'TDR rise time at the device', min: 2, max: 40, step: 1, value: 5, unit: 'ps' },
+    { key: 'zp', label: 'Pad impedance', min: 20, max: 50, step: 1, value: 30, unit: 'Ω' },
+    { key: 'lp', label: 'Pad length', min: 50, max: 800, step: 10, value: 600, unit: 'µm' },
+    { key: 'zl', label: 'Line impedance', min: 35, max: 75, step: 1, value: 60, unit: 'Ω' }
+  ],
+  render: function (v, ui) {
+    var c = 299792458, ee = 6.45, vel = c / Math.sqrt(ee), dt = 0.1e-12, dx = vel * dt, Z0 = 50;
+    var segs = [[300e-6, 50], [v.lp * 1e-6, v.zp], [2000e-6, v.zl], [600e-6, 50]], Z = [];
+    segs.forEach(function (s) { var n = Math.max(1, Math.round(s[0] / dx)); for (var i = 0; i < n; i++) Z.push(s[1]); });
+    var N = Z.length, fw = new Float64Array(N), bw = new Float64Array(N), steps = 2 * N + 200, refl = [];
+    for (var n = 0; n < steps; n++) {
+      var nf = new Float64Array(N), nb = new Float64Array(N);
+      for (var j = 0; j <= N; j++) {
+        var zl = j === 0 ? Z0 : Z[j - 1], zr = j === N ? 50 : Z[j], r = (zr - zl) / (zr + zl);
+        var inL = j === 0 ? 1 : fw[j - 1], inR = j === N ? 0 : bw[j];
+        if (j < N) nf[j] = (1 + r) * inL - r * inR;
+        var outL = r * inL + (1 - r) * inR;
+        if (j > 0) nb[j - 1] = outL; else refl.push(outL);
+      }
+      fw = nf; bw = nb;
+    }
+    var sig = v.tr * 1e-12 / 2.563 / dt, K = Math.ceil(4 * sig), ker = [], ks = 0;
+    for (var k = -K; k <= K; k++) { var w = Math.exp(-0.5 * k * k / (sig * sig)); ker.push(w); ks += w; }
+    var meas = [], truth = [], zmin = 1e9, xmin = 0, zfirst = NaN, zfar = NaN, xpad0 = 0.3, xpad1 = 0.3 + v.lp / 1000, res = vel * v.tr * 1e-12 / 2 * 1e6, xb = xpad1 + res / 1000;
+    for (var i2 = 0; i2 < refl.length; i2++) {
+      var acc = 0; for (var k2 = -K; k2 <= K; k2++) { var idx = Math.min(Math.max(i2 - k2, 0), refl.length - 1); acc += ker[k2 + K] * (i2 - k2 < 0 ? 0 : refl[idx]); }
+      var rho = acc / ks, x = vel * i2 * dt / 2 * 1e3, z = Z0 * (1 + rho) / (1 - rho);
+      if (x <= 3.2) { meas.push([x, z]); if (x > xpad0 - 0.05 && x < xpad1 + 0.3 && z < zmin) { zmin = z; xmin = x; } if (isNaN(zfirst) && x >= xb) zfirst = z; if (isNaN(zfar) && x >= xpad1 + 1.0) zfar = z; }
+    }
+    var xs = 0; segs.forEach(function (s) { truth.push([xs * 1e3, s[1]]); xs += s[0]; truth.push([xs * 1e3, s[1]]); });
+    var r1 = (v.zp - 50) / (v.zp + 50), r2 = (v.zl - v.zp) / (v.zl + v.zp), rs = r1 + (1 - r1 * r1) * r2, zest = Z0 * (1 + rs) / (1 - rs);
+    var o = { x: { label: 'Distance from the probe tip (mm)', min: 0, max: 3.2, short: 'x (mm)' }, y: { label: 'Impedance (Ω)', min: 15, max: 80 },
+      series: [{ name: 'True Z(x)', pts: truth, color: 7, dash: true }, { name: 'TDR reading', pts: meas, color: 1, width: 2.5 }],
+      marks: [{ band: [xpad0, xpad1], label: 'pad' }] }, tk = [[64 + xpad0 / 3.2 * 558, 12, 64 + xpad1 / 3.2 * 558, 30]];
+    /* resolution: a dimension arrow from the end of the pad, near the bottom; the readings: dots on the TDR trace */
+    var xe = Math.min(xb, 3.2), rl = 'resolution v·t_r/2 = ' + res.toFixed(0) + ' µm';
+    o.marks.push({ dim: [xpad1, xe], y: 17.5 });
+    var m = freeSpot(o, [{ at: [xe, 17.5], dx: 8, dy: 4, text: rl }, { at: [xpad1, 17.5], dx: -8, dy: 4, anchor: 'end', text: rl }, { at: [(xpad1 + xe) / 2, 17.5], dy: -6, anchor: 'middle', text: rl }], tk); putSpot(o, m, null, false);
+    var pl = 'pad: deepest reading ' + zmin.toFixed(1) + ' Ω, true ' + v.zp.toFixed(0) + ' Ω';
+    o.marks.push({ pt: [xmin, zmin], color: 1 });
+    m = freeSpot(o, [{ at: [xmin, zmin], dy: 20, anchor: 'middle', text: pl }, { at: [xmin, zmin], dx: 8, dy: 20, text: pl }, { at: [xmin, zmin], dx: 10, dy: 4, text: pl }, { at: [xmin, zmin], dy: -10, anchor: 'middle', text: pl }, { at: [xmin, 70], text: pl }, { at: [xmin, 76], text: pl }, { at: [xmin, 24], dx: 10, text: pl }], tk); putSpot(o, m);
+    if (isFinite(zfirst)) {
+      var bl = ['just behind the pad: ' + zfirst.toFixed(1) + ' Ω', 'first-order estimate: ' + zest.toFixed(1) + ' Ω'];
+      o.marks.push({ pt: [xb, zfirst], color: 1 });
+      m = freeSpot(o, [{ at: [xb, zfirst], dx: 8, dy: 24, text: bl }, { at: [xb, zfirst], dx: 8, dy: 40, text: bl }, { at: [3.2, zfirst], dx: -6, dy: 24, anchor: 'end', text: bl }, { at: [3.2, zfirst], dx: -6, dy: 40, anchor: 'end', text: bl }, { at: [xb, zfirst], dx: 8, dy: -26, text: bl }, { at: [3.2, 74], dx: -6, anchor: 'end', text: bl }, { at: [3.2, 26], dx: -6, anchor: 'end', text: bl }, { at: [3.2, 35], dx: -6, anchor: 'end', text: bl }], tk); putSpot(o, m);
+    }
+    if (isFinite(zfar)) {
+      var fl = '1 mm further on: ' + zfar.toFixed(1) + ' Ω (true ' + v.zl.toFixed(0) + ' Ω)';
+      o.marks.push({ pt: [xpad1 + 1, zfar], color: 1 });
+      m = freeSpot(o, [{ at: [xpad1 + 1, zfar], dy: -12, anchor: 'middle', text: fl }, { at: [xpad1 + 1, zfar], dx: 8, dy: -12, text: fl }, { at: [xpad1 + 1, zfar], dx: -8, dy: -12, anchor: 'end', text: fl }, { at: [xpad1 + 1, zfar], dy: -26, anchor: 'middle', text: fl }, { at: [xpad1 + 1, 77], anchor: 'middle', text: fl }, { at: [3.2, 77], dx: -6, anchor: 'end', text: fl }, { at: [3.2, 40], dx: -6, anchor: 'end', text: fl }, { at: [3.2, 32], dx: -6, anchor: 'end', text: fl }, { at: [3.2, 24], dx: -6, anchor: 'end', text: fl }, { at: [xpad1 + 1, zfar], dy: 22, anchor: 'middle', text: fl }], tk); putSpot(o, m);
+    }
+    ui.plot(o);
+    ui.badge(v.lp < res ? 'Pad shorter than the resolution' : 'Pad resolved', v.lp < res ? 'warn' : 'good');
+    ui.note('Model: lossless lines on silicon CPW (ε<sub>eff</sub> = 6.45, v = 118 µm/ps), exact lattice (bounce) solution including all re-reflections, Gaussian edge of the stated 10–90 % rise time, 50 Ω source and termination, reading by the plain Z = Z₀(1+ρ)/(1−ρ). Just behind a long pad the line reads low by the masking error; re-reflections inside the pad then die away and the far line reads true. Slow the edge or shorten the pad and the pad dip itself fills in.');
+  }
+});
+</script>
+
+<div class="ex" data-title="Reading through a discontinuity">
+<p>50 Ω system, an 80 Ω section, then a 30 Ω section. The step reflections, the second step as seen through the first, and its plain reading:</p>
+$$ \begin{aligned} r_k &= \frac{Z_k - Z_{k-1}}{Z_k + Z_{k-1}} \;\text{(K5.11)}: \quad r_1 = \frac{80 - 50}{80 + 50} = 0.2308, \quad r_2 = \frac{30 - 80}{30 + 80} = -0.4545 \\ \rho_2^{\mathrm{seen}} &= r_1 + (1 - r_1^2)\,r_2 \;\text{(K5.11)} = 0.2308 + (1 - 0.0533)(-0.4545) = -0.1996 \\ Z_{\mathrm{read}} &= Z_0\,\frac{1 + \rho}{1 - \rho} \;\text{(K5.9)} = 50 \times \frac{0.8004}{1.1996} = 33.4\un{Ω} \quad(\text{true } 30\un{Ω}) \end{aligned} $$
+<p>Resolution at $t_r = 20\un{ps}$ on silicon CPW ($v = c/\sqrt{6.45} = 118\um/\mathrm{ps}$):</p>
+$$ \Delta x_{\min} \approx \frac{v\,t_r}{2} \;\text{(K5.10)} = \frac{118\um/\mathrm{ps} \times 20\un{ps}}{2} = 1.18\un{mm} $$
+<p>Longer than most on-chip discontinuities; there, fit a model to $S_{11}$ instead.</p>
+</div>
+</section>
+
+<section class="sec" id="eo">
+<h2>Electro-optic S21</h2>
+<p class="lead">A lightwave component analyser (LCA) is a VNA plus a calibrated optical source and receiver. It measures modulators (E/O) and photodiodes (O/E) as two-ports.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 250" role="img" aria-label="Two LCA configurations. Left, E/O for a modulator: VNA port 1 drives the modulator through a bias tee, a CW laser feeds it, and its light goes to a calibrated reference O/E receiver connected to port 2. Right, O/E for a photodiode: port 1 drives a calibrated reference E/O source whose light goes to the photodiode, whose current returns through a bias tee to port 2.">
+  <line class="dim" x1="360" y1="14" x2="360" y2="240"/>
+  <text x="180" y="24" class="mid t">E/O: modulator</text>
+  <text x="540" y="24" class="mid t">O/E: photodiode</text>
+  <!-- left -->
+  <rect class="box-elec" x="20" y="36" width="320" height="34" rx="5"/><text x="221" y="58" class="mid t">VNA</text>
+  <text x="150" y="58" class="mid s">port 1</text><text x="292" y="58" class="mid s">port 2</text>
+  <path class="elec thick" d="M150 70 V118" marker-end="url(#arr-elec)"/><text x="158" y="98" class="s">+ bias tee</text>
+  <rect class="box-opt" x="20" y="124" width="70" height="40" rx="5"/><text x="55" y="148" class="mid s">CW laser</text>
+  <line class="opt thick" x1="90" y1="144" x2="108" y2="144" marker-end="url(#arr-opt)"/>
+  <rect class="box-elec" x="110" y="120" width="96" height="48" rx="5"/><text x="158" y="141" class="mid s">modulator</text><text x="158" y="157" class="mid s">DUT</text>
+  <line class="opt thick" x1="206" y1="144" x2="244" y2="144" marker-end="url(#arr-opt)"/>
+  <rect class="box-opt" x="246" y="120" width="92" height="48" rx="5"/><text x="292" y="141" class="mid s">reference</text><text x="292" y="157" class="mid s">O/E (known)</text>
+  <path class="elec thick" d="M292 120 V72" marker-end="url(#arr-elec)"/>
+  <text x="180" y="196" class="mid">measured = H<tspan dy="4" font-size="10">DUT</tspan><tspan dy="-4"> · H</tspan><tspan dy="4" font-size="10">ref</tspan></text>
+  <text x="180" y="218" class="mid s">H<tspan dy="3" font-size="9">DUT</tspan><tspan dy="-3"> = ΔP / ΔI in W/A</tspan></text>
+  <!-- right -->
+  <rect class="box-elec" x="380" y="36" width="320" height="34" rx="5"/><text x="540" y="58" class="mid t">VNA</text>
+  <text x="440" y="58" class="mid s">port 1</text><text x="640" y="58" class="mid s">port 2</text>
+  <path class="elec thick" d="M440 70 V118" marker-end="url(#arr-elec)"/>
+  <rect class="box-opt" x="384" y="120" width="112" height="48" rx="5"/><text x="440" y="141" class="mid s">reference E/O</text><text x="440" y="157" class="mid s">laser + modulator</text>
+  <line class="opt thick" x1="496" y1="144" x2="540" y2="144" marker-end="url(#arr-opt)"/>
+  <use href="#s-pd" class="opt" x="576" y="144"/>
+  <path class="elec thick" d="M606 144 H640 V72" marker-end="url(#arr-elec)"/>
+  <text x="576" y="180" class="mid s">photodiode DUT</text><text x="648" y="110" class="s">+ bias tee</text>
+  <text x="540" y="210" class="mid">measured = H<tspan dy="4" font-size="10">ref</tspan><tspan dy="-4"> · H</tspan><tspan dy="4" font-size="10">DUT</tspan></text>
+  <text x="540" y="232" class="mid s">H<tspan dy="3" font-size="9">DUT</tspan><tspan dy="-3"> = ΔI / ΔP in A/W</tspan></text>
+</svg>
+<div class="key-row"><span><i class="sw" style="background:color-mix(in srgb, var(--c-elec) 12%, var(--surface));border-color:var(--c-elec)"></i>electrical instrument or device</span><span><i class="sw" style="background:color-mix(in srgb, var(--c-opt) 12%, var(--surface));border-color:var(--c-opt)"></i>optical source or receiver</span><span><i class="sw line" style="border-top-color:var(--c-elec)"></i>RF (electrical) signal</span><span><i class="sw line" style="border-top-color:var(--c-opt)"></i>light</span></div>
+<figcaption><b>Drawn:</b> two VNA set-ups: top, E/O, a modulator DUT driven from port 1 and read by a known reference O/E into port 2; bottom, O/E, a known reference E/O source lighting a photodiode DUT read into port 2; each with what is measured and what the DUT response is. Each set-up divides out a reference device: the modulator test relies on a known photodiode, the photodiode test on a known modulator.</figcaption>
+</figure>
+
+<p>The VNA sees the whole chain, so dividing by the known parts leaves the device. The dB convention then matters: the detected current follows the optical power and RF power goes as its square, so the same ratio counts twice as many electrical dB as optical dB.</p>
+<div class="grid2">
+<div class="eq" data-label="Removing the reference" data-src="Derived: responses of a cascade multiply">
+$$ H_{\mathrm{DUT}}(f) = \frac{S_{21,m}(f)}{H_{\mathrm{ref}}(f)\,H_{\mathrm{RF}}(f)} $$
+<div class="where">$H_{\mathrm{ref}}$ reference O/E or E/O · $H_{\mathrm{RF}}$ cables, bias tee, probe (the electrical error boxes) · any error in either is copied into $H_{\mathrm{DUT}}$</div>
+</div>
+<div class="eq key" data-label="Electrical and optical dB" data-src="Derived: detected RF power ∝ |ΔI|² ∝ |ΔP|²; same convention as D4">
+$$ \begin{gathered} |H|_{\mathrm{dB(e)}} = 20\log_{10}\left|\frac{H(f)}{H(0)}\right| \\ |H|_{\mathrm{dB(o)}} = 10\log_{10}\left|\frac{H(f)}{H(0)}\right| \\ \Rightarrow\; f_{3\mathrm{dB,o}} = f_{6\mathrm{dB,e}} \end{gathered} $$
+<div class="where">dB(e) electrical (RF power), dB(o) optical (modulated optical power) · the same curve gives two "3 dB bandwidths"</div>
+</div>
+</div>
+
+<div class="demo" id="demo-eo"></div>
+<script>
+Course.demo('#demo-eo', {
+  title: 'EO S21 of a travelling-wave modulator — and what the measurement adds',
+  controls: [
+    { key: 'loss', label: 'Electrode loss @ 50 GHz', min: 2, max: 12, step: 0.5, value: 6, unit: 'dB' },
+    { key: 'dn', label: 'Velocity mismatch Δn', min: 0, max: 0.6, step: 0.02, value: 0.1, fmt: function (v) { return v.toFixed(2); } },
+    { key: 'pr', label: 'Probe loss left in @ 50 GHz', min: 0, max: 3, step: 0.1, value: 1, unit: 'dB' },
+    { key: 'fpd', label: 'Reference-photodiode pole left in', min: 40, max: 1000, value: 1000, log: true, fmt: function (v) { return v >= 999 ? 'none' : v.toFixed(0) + ' GHz'; } },
+    { key: 'cv', type: 'select', label: 'Display', options: [['e', 'dB(e): 20 log'], ['o', 'dB(o): 10 log']], value: 'e' }
+  ],
+  render: function (v, ui) {
+    var c = 299792458, L = 3e-3, fRC = 100e9;
+    function m(f, meas) {
+      var a = (v.loss / 8.686 / L) * Math.sqrt(f / 50e9), ur = a * L, ui2 = 2 * Math.PI * f * v.dn / c * L;
+      var er = Math.exp(-ur) * Math.cos(ui2), ei = -Math.exp(-ur) * Math.sin(ui2), nr = 1 - er, ni = -ei, den = ur * ur + ui2 * ui2;
+      var val = Math.hypot((nr * ur + ni * ui2) / den, (ni * ur - nr * ui2) / den) / Math.sqrt(1 + Math.pow(f / fRC, 2));
+      if (meas) { val *= Math.pow(10, -v.pr * Math.sqrt(f / 50e9) / 20); if (v.fpd < 999) val /= Math.sqrt(1 + Math.pow(f / (v.fpd * 1e9), 2)); }
+      return val;
+    }
+    /* first sample below the level, then a straight-line interpolation between it and the sample before */
+    function cross(meas, lev) { var fp = 0.1e9, dp = 20 * Math.log10(m(fp, meas)); for (var f = 0.15e9; f <= 400e9; f += 0.05e9) { var d = 20 * Math.log10(m(f, meas)); if (d < lev) return (fp + (f - fp) * (dp - lev) / (dp - d)) / 1e9; fp = f; dp = d; } return NaN; }
+    var k = v.cv === 'e' ? 20 : 10, tr = [], me = [];
+    for (var i = 1; i <= 300; i++) { var f = i * 0.4e9; tr.push([f / 1e9, k * Math.log10(m(f, false))]); me.push([f / 1e9, k * Math.log10(m(f, true))]); }
+    var t3 = cross(false, -3.0103), t6 = cross(false, -6.0206), m3 = cross(true, -3.0103), m6 = cross(true, -6.0206);
+    /* each level line, and a dot where each curve crosses it with that frequency (blue: true, orange: as measured) */
+    var lv = v.cv === 'e' ? [[-3, '−3 dB(e)', t3, m3], [-6, '−6 dB(e) = −3 dB(o)', t6, m6]] : [[-1.5, '−1.5 dB(o) = −3 dB(e)', t3, m3], [-3, '−3 dB(o)', t6, m6]];
+    var o = { x: { label: 'Frequency (GHz)', min: 0, max: 120, short: 'f (GHz)' }, y: { label: v.cv === 'e' ? 'EO response (dB(e))' : 'EO response (dB(o))', min: -12, max: 1 },
+      series: [{ name: 'True modulator', pts: tr, color: 1, width: 2.5 }, { name: 'As measured', pts: me, color: 2, dash: true }], marks: [] }, tk = [];
+    lv.forEach(function (l) { o.marks.push({ h: l[0] }); [[l[2], 1], [l[3], 2]].forEach(function (q) { if (q[0] <= 120) o.marks.push({ pt: [q[0], l[0]], color: q[1] }); }); });
+    /* on-plot dots first, then any crossing beyond 120 GHz as a note at the right edge, clear of the curves */
+    [false, true].forEach(function (off) {
+      lv.forEach(function (l) {
+        [[l[2], 1], [l[3], 2]].forEach(function (q) {
+          var f = q[0], t = isFinite(f) ? f.toFixed(1) + ' GHz' : '> 400 GHz', c;
+          if (!(f <= 120) !== off) return;
+          if (!off) c = q[1] === 1 ? [{ at: [f, l[0]], dx: 8, dy: -7, text: t }, { at: [f, l[0]], dx: 8, dy: -21, text: t }, { at: [f, l[0]], dx: -8, dy: 17, anchor: 'end', text: t }, { at: [f, l[0]], dx: 8, dy: 17, text: t }]
+                               : [{ at: [f, l[0]], dx: -8, dy: 17, anchor: 'end', text: t }, { at: [f, l[0]], dx: -8, dy: 31, anchor: 'end', text: t }, { at: [f, l[0]], dx: 8, dy: -7, text: t }, { at: [f, l[0]], dx: 8, dy: 17, text: t }, { at: [f, l[0]], dx: 8, dy: -21, text: t }, { at: [f, l[0]], dx: -8, dy: -7, anchor: 'end', text: t }, { at: [f, l[0]], dy: 46, anchor: 'middle', text: t }, { at: [f, l[0]], dx: -4, dy: 60, text: t }];
+          else { t = (q[1] === 1 ? 'true: ' : 'measured: ') + l[1].split(' =')[0] + ' at ' + t + ', off the plot'; c = [-6, 16, 30, 44, 58, 72, -20].map(function (d) { return { at: [120, l[0]], dx: -6, dy: d, anchor: 'end', text: t }; }); }
+          putSpot(o, freeSpot(o, c, tk), q[1]);
+        });
+      });
+    });
+    lv.forEach(function (l) { putSpot(o, freeSpot(o, [[2, 6, 'start'], [2, 18, 'start'], [118, 6, 'end'], [118, 18, 'end'], [60, 6, 'middle'], [60, 18, 'middle']].map(function (q) { return { at: [q[0], l[0]], dy: q[1] === 6 ? -5 : 15, anchor: q[2], text: l[1] }; }), tk), null, false); });
+    ui.plot(o);
+    var err = (m3 - t3) / t3;
+    ui.badge(Math.abs(err) < 0.05 ? 'Within 5 %' : (100 * err).toFixed(0) + ' % bandwidth error', Math.abs(err) < 0.05 ? 'good' : 'bad');
+    ui.note('Model (as <a data-ch-link="D4"></a>): 3 mm travelling-wave electrode, loss ∝ √f, velocity mismatch Δn = |n<sub>µ</sub> − n<sub>g</sub>|, matched source and load, junction pole f<sub>RC</sub> = 100 GHz, small-signal response normalised to DC. "As measured" multiplies in electrical loss that was not de-embedded (∝ √f) and a reference-photodiode pole missing from the calibration file. A gently rolling response is the most sensitive to small extra losses.');
+  }
+});
+</script>
+
+<div class="ex" data-title="Three bandwidths for one modulator">
+<p>Demo defaults: true $f_{3\mathrm{dB,e}} = 36.7\un{GHz}$, $f_{6\mathrm{dB,e}} = 84.1\un{GHz}$.</p>
+<ul>
+<li>Quoted in optical dB, $f_{3\mathrm{dB,o}} = f_{6\mathrm{dB,e}}$ (K5.13): the same device is an "84 GHz modulator" — a factor 2.3, pure convention.</li>
+<li>Leave 1 dB (at 50 GHz) of probe and cable loss in the data: measured $f_{3\mathrm{dB,e}} = 24.9\un{GHz}$, −32 %.</li>
+<li>Instead, a reference photodiode with an uncorrected 70 GHz pole: $26.8\un{GHz}$.</li>
+</ul>
+<p>Each error alone is roughly three times a ±10 % correlation tolerance.</p>
+</div>
+
+<div class="trap"><p><b>The LCA circularity.</b> The modulator is measured against a reference photodiode that was itself measured on an LCA. When benches disagree, ask which reference, calibrated how and when, before debugging the modulator. (One way out, heterodyne calibration of the photodiode: appendix, (K5.A2).)</p></div>
+</section>
+
+<section class="sec" id="optical">
+<h2>Passive optical: spectra, Q and cut-back</h2>
+<p class="lead">A swept laser and a power meter, triggered together, give transmission versus wavelength. Every on-chip number comes from fitting a model to that trace.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 262" role="img" aria-label="Swept-laser test bench. A tunable laser sweeps wavelength through a polarisation controller and a fibre angled over an input grating coupler on the chip; the light passes the device and leaves through an output grating coupler into a second fibre and a power meter. A trigger line synchronises wavelength and samples. Chip cross-section: silicon substrate, buried oxide, silicon device layer with grating teeth, oxide cladding.">
+  <path class="ctrl dash" d="M71 40 V22 H645 V40"/>
+  <text x="450" y="38" class="mid s ctrl">trigger: λ ↔ sample</text>
+  <rect class="box-opt" x="16" y="40" width="110" height="50" rx="5"/><text x="71" y="62" class="mid s">tunable laser</text><text x="71" y="78" class="mid s">sweeps λ</text>
+  <line class="opt thick" x1="126" y1="65" x2="174" y2="65"/>
+  <circle class="opt thin" cx="186" cy="65" r="12"/><circle class="opt thin" cx="206" cy="65" r="12"/><circle class="opt thin" cx="226" cy="65" r="12"/>
+  <text x="206" y="100" class="mid s">polarisation controller</text>
+  <path class="opt thick" d="M238 65 H312 L322 146" marker-end="url(#arr-opt)"/>
+  <path class="opt thick" d="M512 146 L502 65 H588" marker-end="url(#arr-opt)"/>
+  <rect class="box-opt" x="590" y="40" width="112" height="50" rx="5"/><text x="646" y="62" class="mid s">power meter</text><text x="646" y="78" class="mid s">or PD + ADC</text>
+  <!-- chip cross-section -->
+  <rect class="m-sub" x="280" y="196" width="280" height="22"/>
+  <rect class="m-ox" x="280" y="152" width="280" height="44"/>
+  <rect class="m-si" x="302" y="170" width="6" height="8"/><rect class="m-si" x="312" y="170" width="6" height="8"/><rect class="m-si" x="322" y="170" width="6" height="8"/><rect class="m-si" x="332" y="170" width="6" height="8"/>
+  <rect class="m-si" x="338" y="170" width="156" height="8"/>
+  <rect class="m-si" x="494" y="170" width="6" height="8"/><rect class="m-si" x="504" y="170" width="6" height="8"/><rect class="m-si" x="514" y="170" width="6" height="8"/><rect class="m-si" x="524" y="170" width="6" height="8"/>
+  <text x="416" y="140" class="mid s">DUT (ring, MZI, spiral)</text>
+  <text x="320" y="236" class="mid s">grating coupler</text><text x="512" y="236" class="mid s">grating coupler</text>
+  <!-- left notes -->
+  <text x="16" y="150" class="s">measured:</text>
+  <text x="16" y="168" class="s">T(λ) = η<tspan dy="3" font-size="9">GC,in</tspan><tspan dy="-3">(λ) · T</tspan><tspan dy="3" font-size="9">DUT</tspan><tspan dy="-3">(λ) · η</tspan><tspan dy="3" font-size="9">GC,out</tspan><tspan dy="-3">(λ)</tspan></text>
+  <text x="16" y="192" class="s">÷ a loopback (two couplers,</text>
+  <text x="16" y="208" class="s">no device) on the same die</text>
+  <text x="16" y="236" class="s m">λ reference: gas cell or wavemeter</text>
+</svg>
+<div class="key-row"><span><i class="sw" style="background:color-mix(in srgb, var(--c-opt) 12%, var(--surface));border-color:var(--c-opt)"></i>optical instrument</span><span><i class="sw line" style="border-top-color:var(--c-opt)"></i>light</span><span><i class="sw line" style="border-top-color:var(--c-ctrl);border-top-style:dashed"></i>trigger</span><span><i class="sw m-si"></i>Si</span><span><i class="sw m-ox"></i>SiO₂ (BOX + cladding)</span><span><i class="sw m-sub"></i>Si substrate</span></div>
+<figcaption><b>Drawn:</b> passive optical test set-up: a swept tunable laser, polarisation controller, grating couplers into and out of the DUT, and a power meter triggered sample-by-sample with the wavelength; the formula gives the measured trace $T(\lambda)$. Grating couplers are polarisation-selective band-pass filters, so the raw trace is the device times two coupler responses; a loopback on the same die removes them.</figcaption>
+</figure>
+
+<h3>Ring Q from a Lorentzian fit</h3>
+<div class="eq" data-label="Fit model and loaded Q" data-src="Derived from the coupled-mode Lorentzian of B4 (Little et al. 1997)" data-cite="11">
+$$ T(\lambda) = T_{\mathrm{off}}\left[1 - \frac{1 - T_0}{1 + \big(2(\lambda - \lambda_0)/\delta\lambda\big)^2}\right], \qquad Q_L = \frac{\lambda_0}{\delta\lambda} $$
+<div class="where">$T_{\mathrm{off}}$ off-resonance level · $T_0$ normalised transmission at the dip (extinction $\mathrm{ER} = -10\log_{10}T_0$) · $\delta\lambda$ full width at half depth · $\lambda_0$ resonance</div>
+</div>
+<p>The loaded Q contains both the ring's own loss and the loss into the bus. The depth of the dip shows how unequal the two are, which is enough to split $Q_L$ into its parts but not to say which is the larger: hence the two signs.</p>
+<div class="eq key" data-label="From loaded Q and extinction to loss" data-src="Derived: √T₀ = |γᵢ − γ_c|/(γᵢ + γ_c) from B4's Lorentzian · Qᵢ → α: Chrostowski &amp; Hochberg Eq. (6.20)" data-cite="4">
+$$ Q_i = \frac{2Q_L}{1 \pm \sqrt{T_0}} \quad (+\ \text{under-},\; -\ \text{over-coupled}), \qquad \alpha = \frac{2\pi\,n_g}{Q_i\,\lambda} $$
+<div class="where">$Q_i$ intrinsic Q · $\alpha$ power loss in m⁻¹ (× 4.343/100 for dB/cm) · $\lambda$ wavelength · $n_g$ group index, from the measured free spectral range (FSR): $n_g = \lambda^2/(\mathrm{FSR}\cdot L)$, $L$ ring circumference</div>
+</div>
+<p>Where (K5.15) comes from: start from the coupled-mode Lorentzian of <a data-ch-link="B4"></a>, equation (B4.61), with decay rates $\gamma_i = \omega_0/Q_i$ (loss) and $\gamma_e = \omega_0/Q_e$ (coupling, written $Q_c$ in the Background list: $1/Q_L = 1/Q_i + 1/Q_c$). The dip depth fixes their difference, the width their sum; the loss then follows from (B4.44).</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ T_0 = \left(\frac{\gamma_i - \gamma_e}{\gamma_i + \gamma_e}\right)^2 \;\Rightarrow\; \sqrt{T_0} = \frac{|\gamma_i - \gamma_e|}{\gamma_i + \gamma_e} $$</div><div class="dw">(B4.61) at $\Delta\omega = 0$, normalised to $T_{\mathrm{off}}$; swapping $\gamma_i$ and $\gamma_e$ gives the same $T_0$, hence two answers</div></div>
+<div class="dl"><div class="dm">$$ \gamma_i + \gamma_e = \frac{\omega_0}{Q_L} $$</div><div class="dw">(B4.43) times $\omega_0$; it is also the full width of the dip in $\omega$, so $Q_L = \lambda_0/\delta\lambda$ (K5.14)</div></div>
+<div class="dl"><div class="dm">$$ \gamma_i - \gamma_e = \sqrt{T_0}\,\frac{\omega_0}{Q_L} \;\Rightarrow\; 2\gamma_i = \big(1 + \sqrt{T_0}\big)\frac{\omega_0}{Q_L} $$</div><div class="dw">under-coupled, $\gamma_e \lt \gamma_i$: multiply the first row by the second, then add the two</div></div>
+<div class="dl"><div class="dm">$$ \gamma_e - \gamma_i = \sqrt{T_0}\,\frac{\omega_0}{Q_L} \;\Rightarrow\; 2\gamma_i = \big(1 - \sqrt{T_0}\big)\frac{\omega_0}{Q_L} $$</div><div class="dw">over-coupled, $\gamma_e \gt \gamma_i$: the same, then subtract</div></div>
+<div class="dl"><div class="dm">$$ Q_i = \frac{\omega_0}{\gamma_i} = \frac{2Q_L}{1 \pm \sqrt{T_0}} $$</div><div class="dw">$+$ under-, $-$ over-coupled: first part of equation (K5.15)</div></div>
+<div class="dl"><div class="dm">$$ Q_i \approx \frac{2\pi\,n_g}{\lambda\,\alpha} \;\Rightarrow\; \alpha = \frac{2\pi\,n_g}{Q_i\,\lambda} $$</div><div class="dw">(B4.44) with $1 - a^2 \approx \alpha L$ (small loss per round trip), $\alpha$ the power loss coefficient: second part of equation (K5.15)</div></div>
+</div>
+
+<div class="demo" id="demo-ring"></div>
+<script>
+Course.demo('#demo-ring', {
+  title: 'Fit a noisy ring resonance — Q, extinction and the loss it implies',
+  controls: [
+    { key: 'Q', label: 'True loaded Q', min: 1e4, max: 2e5, value: 5e4, log: true, fmt: function (v) { return Course.fmt(v, 3); } },
+    { key: 'er', label: 'True extinction', min: 3, max: 25, step: 0.5, value: 10, unit: 'dB' },
+    { key: 'nz', label: 'Detector noise (rms, % of level)', min: 0, max: 5, step: 0.1, value: 1, unit: '%' },
+    { key: 'st', label: 'Laser sweep step', min: 0.5, max: 30, value: 2, log: true, fmt: function (v) { return v.toFixed(v < 10 ? 1 : 0); }, unit: 'pm' }
+  ],
+  render: function (v, ui) {
+    var M = Course.math, lam = 1550, ng = 4.2, fw = lam / v.Q * 1000, T0 = Math.pow(10, -v.er / 10), r = M.rng(7);
+    var half = 5 * fw, xs = [], ys = [];
+    for (var x = -half; x <= half + 1e-9; x += v.st) { var t = 0.8 * (1 + 0.02 * x / half) * (1 - (1 - T0) / (1 + Math.pow(2 * x / fw, 2))); xs.push(x); ys.push(t + 0.8 * v.nz / 100 * M.gauss(r)); }
+    function model(p, x) { return p[0] * (1 + p[1] * x / half) * (1 - p[2] / (1 + Math.pow(2 * (x - p[3]) / p[4], 2))); }
+    var imin = 0; ys.forEach(function (y, i) { if (y < ys[imin]) imin = i; });
+    var B = Math.max(ys[0], ys[ys.length - 1]), hl = (B + ys[imin]) / 2, cnt = ys.filter(function (y) { return y < hl; }).length;
+    var p = [B, 0, Math.min(0.99, 1 - ys[imin] / B), xs[imin], Math.max(cnt * v.st, v.st)], lm = 1e-3;
+    function sse(q) { var s = 0; for (var i = 0; i < xs.length; i++) { var d = ys[i] - model(q, xs[i]); s += d * d; } return s; }
+    var cur = sse(p);
+    for (var it = 0; it < 80 && xs.length >= 5; it++) {
+      var A = [], g = [0, 0, 0, 0, 0];
+      for (var a = 0; a < 5; a++) { A.push([0, 0, 0, 0, 0]); }
+      for (var i = 0; i < xs.length; i++) {
+        var f0 = model(p, xs[i]), J = [];
+        for (var k = 0; k < 5; k++) { var h = 1e-6 * (Math.abs(p[k]) + 1e-3), q = p.slice(); q[k] += h; J.push((model(q, xs[i]) - f0) / h); }
+        for (var k1 = 0; k1 < 5; k1++) { g[k1] += J[k1] * (ys[i] - f0); for (var k2 = 0; k2 < 5; k2++) A[k1][k2] += J[k1] * J[k2]; }
+      }
+      for (var d0 = 0; d0 < 5; d0++) A[d0][d0] *= (1 + lm);
+      var Mx = A.map(function (row, ii) { return row.concat([g[ii]]); });
+      for (var c0 = 0; c0 < 5; c0++) { var pv = c0; for (var r0 = c0 + 1; r0 < 5; r0++) if (Math.abs(Mx[r0][c0]) > Math.abs(Mx[pv][c0])) pv = r0; var tmp = Mx[c0]; Mx[c0] = Mx[pv]; Mx[pv] = tmp; for (var r1 = 0; r1 < 5; r1++) { if (r1 === c0 || !Mx[c0][c0]) continue; var fac = Mx[r1][c0] / Mx[c0][c0]; for (var c1 = c0; c1 < 6; c1++) Mx[r1][c1] -= fac * Mx[c0][c1]; } }
+      var dp = Mx.map(function (row, ii) { return row[5] / row[ii]; }), np = p.map(function (pp, ii) { return pp + dp[ii]; });
+      np[4] = Math.abs(np[4]); np[2] = Math.min(Math.max(np[2], 0), 1);
+      var s2 = sse(np); if (isFinite(s2) && s2 < cur) { p = np; cur = s2; lm *= 0.3; } else { lm *= 10; }
+    }
+    var QL = lam / (p[4] / 1000), T0f = Math.max(1 - p[2], 1e-6), ERf = -10 * Math.log10(T0f), sq = Math.sqrt(T0f);
+    var Qu = 2 * QL / (1 + sq), Qo = 2 * QL / (1 - sq), al = function (Qi) { return 2 * Math.PI * ng / (Qi * lam * 1e-9) * 4.343 / 100; };
+    var data = xs.map(function (x, i) { return [x, 10 * Math.log10(Math.max(ys[i] / 0.8, 1e-3))]; });
+    var fit = M.linspace(-half, half, 500).map(function (x) { return [x, 10 * Math.log10(Math.max(model(p, x) / 0.8, 1e-3))]; });
+    var o = { x: { label: 'Detuning λ − λ₀ (pm)', short: 'Δλ (pm)', min: -half, max: half }, y: { label: 'Transmission (dB, normalised)', min: -Math.max(15, 5 * Math.ceil((v.er + 4) / 5)), max: 2 },
+      series: [{ name: 'Measured', pts: data, color: 1, line: false, points: true, r: 2.2 }, { name: 'Lorentzian fit', pts: fit, color: 2, width: 1.5, opacity: 0.8 }], marks: [] }, tk = [];
+    var e = (QL - v.Q) / v.Q, yh = 10 * Math.log10(Math.max(model(p, p[3] + p[4] / 2) / 0.8, 1e-3)), ymin = 10 * Math.log10(Math.max(model(p, p[3]) / 0.8, 1e-3)), xv = Math.max(p[3] - 2.2 * p[4], -0.55 * half);
+    /* the fitted linewidth as a dimension arrow at half depth, the extinction as a vertical arrow beside the dip */
+    o.marks.push({ dim: [p[3] - p[4] / 2, p[3] + p[4] / 2], y: yh, color: 2 }, { vdim: [0, Math.max(ymin, o.y.min)], x: xv, color: 2 });
+    var ql = ['FWHM δλ = ' + p[4].toFixed(1) + ' pm', 'Q_L = λ₀/δλ = ' + Course.fmt(QL, 3) + ' (' + (e >= 0 ? '+' : '−') + Math.abs(100 * e).toFixed(1) + ' %)', (p[4] / v.st).toFixed(1) + ' sweep points per FWHM'];
+    putSpot(o, freeSpot(o, [8, 22, 36, -14].map(function (d) { return { at: [p[3] + p[4] / 2, yh], dx: 10, dy: d, text: ql }; }).concat([0.45, 0.6, 0.75].map(function (f) { return { at: [half, f * o.y.min], dx: -6, anchor: 'end', text: ql }; })), tk), 2);
+    var el = 'extinction ' + ERf.toFixed(1) + ' dB'; ymin = Math.max(ymin, o.y.min);
+    putSpot(o, freeSpot(o, [{ at: [xv, ymin / 2], dx: -8, dy: 4, anchor: 'end', text: el }, { at: [xv, ymin], dx: -8, dy: 4, anchor: 'end', text: el }, { at: [xv, ymin / 2], dx: 8, dy: 4, text: el }], tk), 2);
+    ui.plot(o);
+    ui.readout([['If under-coupled: intrinsic Q_i, loss α', Course.fmt(Qu, 3) + ', ' + al(Qu).toFixed(2) + ' dB/cm'], ['If over-coupled: intrinsic Q_i, loss α', Course.fmt(Qo, 3) + ', ' + al(Qo).toFixed(2) + ' dB/cm']]);
+    ui.badge(p[4] / v.st < 3 ? 'Step too coarse for this linewidth' : Math.abs(e) < 0.05 ? 'Fit within 5 %' : 'Fit off by > 5 %', p[4] / v.st < 3 ? 'bad' : Math.abs(e) < 0.05 ? 'good' : 'warn');
+    ui.note('Model: one Lorentzian dip at 1550 nm on a sloped coupler baseline, additive Gaussian detector noise (fixed seed), n<sub>g</sub> = 4.2. The fit is a 5-parameter Levenberg–Marquardt on linear power. The two loss values bracket the truth: the power spectrum alone cannot say which regime the ring is in (<a data-ch-link="B4"></a>).');
+  }
+});
+</script>
+
+<div class="ex" data-title="Ring as a loss meter">
+<p>Measured full width at half maximum (FWHM) $\delta\lambda = 31$ pm at 1550 nm, extinction 10 dB ($\mathrm{ER} = -10\log_{10}T_0$ (K5.14): $T_0 = 0.1$, $\sqrt{T_0} = 0.316$), $n_g = 4.2$. Loaded Q from (K5.14), intrinsic Q and loss from (K5.15):</p>
+$$ \begin{aligned} Q_L &= \frac{\lambda_0}{\delta\lambda} \;\text{(K5.14)} = \frac{1550}{0.031} = 5.0\e{4} \\ Q_i &= \frac{2Q_L}{1 \pm \sqrt{T_0}} \;\text{(K5.15)} = \frac{2 \times 5.0\e{4}}{1.316} = 7.6\e{4}\;(\text{under}) \;\;\text{or}\;\; \frac{2 \times 5.0\e{4}}{0.684} = 1.46\e{5}\;(\text{over}) \end{aligned} $$
+$$ \begin{aligned} \alpha &= \frac{2\pi\,n_g}{Q_i\,\lambda} \;\text{(K5.15)} = \frac{2\pi \times 4.2}{7.6\e{4} \times 1.55\e{-6}} = 224\un{m^{-1}} \times \frac{4.343}{100} = 9.7\un{dB/cm}\;(\text{under}) \\ &\phantom{=}\;\text{or}\;\; \frac{2\pi \times 4.2}{1.46\e{5} \times 1.55\e{-6}} = 117\un{m^{-1}} \times \frac{4.343}{100} = 5.1\un{dB/cm}\;(\text{over}) \end{aligned} $$
+<p>($4.343 = 10/\ln 10$ turns a power-loss coefficient into dB; $1/100$ turns m⁻¹ into cm⁻¹.)</p>
+<p>A factor of two in loss from one spectrum; a second gap or a cut-back decides.</p>
+</div>
+
+<h3>Cut-back</h3>
+<p>Cut-back separates the two parts of the insertion loss by their dependence on length: the couplers add a fixed amount, the waveguide an amount proportional to $L$. The slope of a straight-line fit is the loss, and the scatter about the line sets its uncertainty.</p>
+<div class="eq" data-label="Cut-back line fit" data-src="Standard least-squares straight line; loss model as F1">
+$$ \mathrm{IL}(L) = 2\eta_c + \alpha_{\mathrm{dB}}\,L, \qquad \hat\alpha = \frac{\sum (L_i - \bar L)(\mathrm{IL}_i - \overline{\mathrm{IL}})}{S_{xx}}, \qquad \sigma_{\hat\alpha} = \frac{s}{\sqrt{S_{xx}}} $$
+<div class="where">$\mathrm{IL}$ insertion loss (dB) of waveguides of length $L_i$ · $\eta_c$ loss per coupler (intercept/2) · $\alpha_{\mathrm{dB}}$ loss per length · bars: means over the $n$ lengths · $S_{xx} = \sum (L_i - \bar L)^2$ · $s$ scatter of the points about the line (coupler repeatability dominates) · 95 % interval: $\pm t_{0.975,\,n-2}\,\sigma_{\hat\alpha}$ (Student's t)</div>
+</div>
+
+<div class="demo" id="demo-cut"></div>
+<script>
+Course.demo('#demo-cut', {
+  title: 'Cut-back: fit a line, read its uncertainty',
+  controls: [
+    { key: 'a', label: 'True waveguide loss', min: 0.2, max: 5, step: 0.1, value: 1.5, unit: 'dB/cm' },
+    { key: 's', label: 'Coupler scatter (rms)', min: 0.05, max: 1, step: 0.05, value: 0.3, unit: 'dB' },
+    { key: 'n', label: 'Number of lengths', min: 3, max: 10, step: 1, value: 5 },
+    { key: 'L', label: 'Longest waveguide', min: 1, max: 10, step: 0.5, value: 4.5, unit: 'cm' },
+    { key: 'seed', label: 'Another wafer site (seed)', min: 1, max: 20, step: 1, value: 3 }
+  ],
+  render: function (v, ui) {
+    var M = Course.math, r = M.rng(v.seed), eta = 3.0, n = v.n, pts = [], tq = [0, 12.706, 4.303, 3.182, 2.776, 2.571, 2.447, 2.365, 2.306];
+    for (var i = 0; i < n; i++) { var L = 0.5 + (v.L - 0.5) * i / (n - 1); pts.push([L, 2 * eta + v.a * L + v.s * M.gauss(r)]); }
+    var mx = 0, my = 0; pts.forEach(function (p) { mx += p[0] / n; my += p[1] / n; });
+    var sxx = 0, sxy = 0; pts.forEach(function (p) { sxx += (p[0] - mx) * (p[0] - mx); sxy += (p[0] - mx) * (p[1] - my); });
+    var b = sxy / sxx, a0 = my - b * mx, ss = 0; pts.forEach(function (p) { var d = p[1] - a0 - b * p[0]; ss += d * d; });
+    var s = Math.sqrt(ss / (n - 2)), t = tq[n - 2], ci = t * s / Math.sqrt(sxx), cia = t * s * Math.sqrt(1 / n + mx * mx / sxx);
+    var line = [], up = [], lo = [];
+    for (var k = 0; k <= 60; k++) { var x = v.L * 1.05 * k / 60, y = a0 + b * x, w = t * s * Math.sqrt(1 / n + (x - mx) * (x - mx) / sxx); line.push([x, y]); up.push([x, y + w]); lo.push([x, y - w]); }
+    var ys = up.concat(lo, pts).map(function (q) { return q[1]; }), y0 = Math.floor(Math.min.apply(null, ys) - 1.5), y1 = Math.ceil(Math.max.apply(null, ys) + 1.5);
+    var o = { x: { label: 'Waveguide length (cm)', min: 0, max: v.L * 1.05, short: 'L (cm)' }, y: { label: 'Insertion loss (dB)', min: y0, max: y1 },
+      series: [{ name: 'Measured', pts: pts, color: 1, line: false, points: true }, { name: 'Fit', pts: line, color: 2 }, { name: '95 % band', pts: up, color: 2, dash: true, width: 1 }, { name: '', pts: lo, color: 2, dash: true, width: 1, hover: false }],
+      marks: [{ pt: [0, a0], color: 2 }] }, tk = [];
+    /* the slope of the fit is the loss (upper left, above the band); its intercept at L = 0 is the two couplers */
+    var sl = ['fitted slope α = ' + b.toFixed(2) + ' ± ' + ci.toFixed(2) + ' dB/cm', 'true loss ' + v.a.toFixed(2) + ' dB/cm'];
+    putSpot(o, freeSpot(o, [{ at: [0, y1], dx: 10, dy: 18, text: sl }, { at: [v.L * 1.05, y0], dx: -8, dy: -22, anchor: 'end', text: sl }], tk), 2);
+    var il = ['intercept 2η_c = ' + a0.toFixed(2) + ' dB', 'per coupler η_c = ' + (a0 / 2).toFixed(2) + ' ± ' + (cia / 2).toFixed(2) + ' dB'];
+    putSpot(o, freeSpot(o, [{ at: [0, a0], dx: 10, dy: 34, text: il }, { at: [0, y0], dx: 10, dy: -22, text: il }, { at: [v.L * 1.05, y0], dx: -8, dy: -22, anchor: 'end', text: il }], tk), 2);
+    ui.plot(o);
+    ui.readout([['±95 % interval expected from the scatter σ alone', (t * v.s / Math.sqrt(sxx)).toFixed(2) + ' dB/cm']]);
+    ui.badge(Math.abs(b - v.a) <= ci ? 'Truth inside the interval' : 'Truth outside (1 in 20 expected)', Math.abs(b - v.a) <= ci ? 'good' : 'warn');
+    ui.note('Model: lengths evenly spaced from 0.5 cm to the longest, 3.0 dB per grating coupler (assumed), Gaussian coupler scatter of the stated rms, Student-t interval with n − 2 degrees of freedom. Longer spirals and more lengths shrink the interval as 1/√S<sub>xx</sub>; low loss needs long waveguides, not more repeats.');
+  }
+});
+</script>
+
+<div class="ex" data-title="How well can five spirals measure loss?">
+<p>Lengths 0.5, 1.5, 2.5, 3.5, 4.5 cm; $S_{xx} = \sum (L_i - \bar L)^2$ (K5.16) $= 10\un{cm^2}$; coupler scatter $s = 0.3\un{dB}$. Slope uncertainty and its 95 % interval (K5.16), with $t_{0.975,3} = 3.182$ from the Student's t table for $n - 2 = 3$ degrees of freedom:</p>
+$$ \sigma_{\hat\alpha} = \frac{s}{\sqrt{S_{xx}}} \;\text{(K5.16)} = \frac{0.3}{\sqrt{10}} = 0.095\un{dB/cm}, \qquad \pm\,t_{0.975,3}\,\sigma_{\hat\alpha} = \pm\,3.182 \times 0.095 = \pm 0.30\un{dB/cm} $$
+<p>A 1 dB/cm waveguide is reported as 0.7–1.3 dB/cm. A ring reads loss in micrometres of footprint ($\alpha = 2\pi n_g/(Q_i\lambda)$ (K5.15): $Q_i = 10^5$ ↔ 7.4 dB/cm at $n_g = 4.2$, 1550 nm) but adds bend and coupler loss: when the routes disagree, suspect the couplers.</p>
+</div>
+
+<div class="trap"><p><b>Turn the laser down.</b> At milliwatt input a high-Q ring heats itself and its dip leans into a triangle (<a data-ch-link="B4"></a>): width and depth then depend on power and sweep direction. Lower the power until the fitted Q stops changing; step 3–5 times finer than the linewidth.</p></div>
+</section>
+
+<section class="sec" id="dc">
+<h2>DC: I–V, C–V and heaters</h2>
+<p class="lead">Slow measurements calibrate the parameters every fast model needs, cheaply.</p>
+
+<div class="grid2">
+<div class="eq" data-label="Doping from C–V" data-src="Derived from D2's c_j (Chrostowski &amp; Hochberg, with Eq. (6.14))" data-cite="4">
+$$ \frac{1}{c_j^2} = \frac{2\,(1/N_A + 1/N_D)}{q\,\varepsilon_0\varepsilon_s\,t_{\mathrm{rib}}^2}\,(V_{bi} + V_R) $$
+<div class="where">$c_j$ junction capacitance per length · $N_A$, $N_D$ acceptor and donor doping · $\varepsilon_s$ relative permittivity of Si · $t_{\mathrm{rib}}$ rib height · $V_{bi}$ built-in voltage · slope versus reverse bias $V_R$ gives the doping, intercept $V_{bi}$</div>
+</div>
+<div class="eq" data-label="Heater efficiency" data-src="Definitions as D6 (mW/FSR figure of merit)">
+$$ P_{2\pi} = \frac{\mathrm{FSR}}{\Delta\lambda/\Delta P}, \qquad P_\pi = \tfrac12 P_{2\pi} $$
+<div class="where">FSR free spectral range · $\Delta\lambda/\Delta P$ measured resonance or fringe shift per heater power · use the electrical power $I^2R$ at the operating point: heater resistance rises with temperature</div>
+</div>
+</div>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Measurement</th><th>Gives</th><th>Watch for</th></tr></thead>
+<tbody>
+<tr><td>Photodiode dark I–V</td><td>dark current (<a data-ch-link="E1"></a>), breakdown</td><td>setup leakage; temperature</td></tr>
+<tr><td>Photodiode I–V, lit</td><td>responsivity</td><td>needs coupler loss from the loopback</td></tr>
+<tr><td>Junction C–V</td><td>$c_j(V)$, doping, $V_{bi}$</td><td>pad capacitance: open de-embed</td></tr>
+<tr><td>Forward I–V</td><td>series resistance</td><td>contact resistance: four-wire</td></tr>
+<tr><td>Heater R + spectral shift</td><td>$P_\pi$, mW/FSR, crosstalk</td><td>R drifts with temperature; settling</td></tr>
+</tbody></table></div>
+
+<div class="ex" data-title="Heater efficiency from two spectra">
+<p>Ring with FSR 9.1 nm; at 10 mW of heater power the resonance moves 2.5 nm, so $\Delta\lambda/\Delta P = 2.5/10 = 0.25\un{nm/mW}$:</p>
+$$ P_{2\pi} = \frac{\mathrm{FSR}}{\Delta\lambda/\Delta P} \;\text{(K5.18)} = \frac{9.1}{0.25} = 36\un{mW/FSR}, \qquad P_\pi = \tfrac12 P_{2\pi} \;\text{(K5.18)} = \tfrac12 \times 36 = 18\un{mW} $$
+<p>The same figure as the book heater in <a data-ch-link="D6"></a>.</p>
+</div>
+</section>
+
+<section class="sec" id="link">
+<h2>Eyes, BER and the reference receiver</h2>
+<p class="lead">A sampling scope builds the eye through a <i>standard</i> filter; a bit-error-rate (BER) tester (BERT) counts errors.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 300" role="img" aria-label="Link test bench. Transmitter test: a pattern generator drives the device transmitter through a driver; the light passes a fibre and a variable optical attenuator into a sampling oscilloscope with an O/E converter and fourth-order Bessel-Thomson response, triggered by a clock-recovery unit. Receiver test: a stressed-eye source with inter-symbol interference, noise and sinusoidal jitter drives a reference transmitter; light passes an attenuator into the device receiver whose output goes to an error detector.">
+  <text x="16" y="24" class="t">Transmitter test</text>
+  <rect class="box-elec" x="16" y="46" width="110" height="48" rx="5"/><text x="71" y="66" class="mid s">pattern generator</text><text x="71" y="82" class="mid s">PRBS31Q · SSPRQ</text>
+  <path class="elec" d="M126 70 H146"/>
+  <use href="#s-amp" class="elec" x="180" y="70"/><text x="180" y="108" class="mid s">driver</text>
+  <path class="elec" d="M214 70 H236" marker-end="url(#arr-elec)"/>
+  <rect class="box-opt" x="238" y="46" width="94" height="48" rx="5"/><text x="285" y="66" class="mid s">DUT</text><text x="285" y="82" class="mid s">transmitter</text>
+  <line class="opt thick" x1="332" y1="70" x2="370" y2="70"/>
+  <circle class="opt" cx="386" cy="70" r="15"/><circle class="opt" cx="386" cy="70" r="9"/><text x="386" y="104" class="mid s">fibre</text>
+  <line class="opt thick" x1="401" y1="70" x2="424" y2="70"/>
+  <rect class="box-opt" x="424" y="58" width="36" height="24" rx="3"/><text x="442" y="74" class="mid s">VOA</text>
+  <line class="opt thick" x1="460" y1="70" x2="514" y2="70" marker-end="url(#arr-opt)"/>
+  <rect class="box-elec" x="516" y="36" width="190" height="78" rx="5"/>
+  <text x="611" y="54" class="mid s">sampling scope</text><text x="611" y="70" class="mid s">O/E + 4th-order Bessel–Thomson</text><text x="611" y="86" class="mid s">f₃dB = baud/2 (PAM4)</text><text x="611" y="102" class="mid s">eye · OMA · TDECQ</text>
+  <path class="opt" d="M488 70 V150 H518" marker-end="url(#arr-opt)"/>
+  <rect class="box-ctrl" x="520" y="132" width="86" height="36" rx="5"/><text x="563" y="155" class="mid s">CRU</text>
+  <path class="ctrl" d="M606 150 H660 V116" marker-end="url(#arr-ctrl)"/><text x="666" y="140" class="s ctrl">trigger</text>
+  <text x="563" y="186" class="mid s ctrl">loop corner 4 MHz (802.3bs)</text>
+  <!-- RX test -->
+  <text x="16" y="200" class="t">Receiver test</text>
+  <rect class="box-ctrl" x="16" y="216" width="150" height="48" rx="5"/><text x="91" y="236" class="mid s">stressed-eye source</text><text x="91" y="252" class="mid s">ISI · noise · SJ</text>
+  <path class="elec" d="M166 240 H194" marker-end="url(#arr-elec)"/>
+  <rect class="box-opt" x="196" y="216" width="92" height="48" rx="5"/><text x="242" y="236" class="mid s">reference</text><text x="242" y="252" class="mid s">E/O transmitter</text>
+  <line class="opt thick" x1="288" y1="240" x2="306" y2="240"/>
+  <rect class="box-opt" x="306" y="228" width="36" height="24" rx="3"/><text x="324" y="244" class="mid s">VOA</text>
+  <line class="opt thick" x1="342" y1="240" x2="378" y2="240" marker-end="url(#arr-opt)"/>
+  <rect class="box-opt" x="380" y="216" width="96" height="48" rx="5"/><text x="428" y="236" class="mid s">DUT</text><text x="428" y="252" class="mid s">receiver</text>
+  <path class="elec" d="M476 240 H504" marker-end="url(#arr-elec)"/>
+  <rect class="box-elec" x="506" y="216" width="120" height="48" rx="5"/><text x="566" y="236" class="mid s">error detector</text><text x="566" y="252" class="mid s">pre-FEC BER</text>
+  <text x="16" y="290" class="s m">the stress is calibrated first on the scope, as a stressed eye closure (SECQ)</text>
+</svg>
+<div class="key-row"><span><i class="sw" style="background:color-mix(in srgb, var(--c-elec) 12%, var(--surface));border-color:var(--c-elec)"></i>electrical instrument</span><span><i class="sw" style="background:color-mix(in srgb, var(--c-opt) 12%, var(--surface));border-color:var(--c-opt)"></i>optical part</span><span><i class="sw" style="background:color-mix(in srgb, var(--c-ctrl) 12%, var(--surface));border-color:var(--c-ctrl)"></i>clock recovery, stress source</span><span><i class="sw line" style="border-top-color:var(--c-elec)"></i>electrical signal</span><span><i class="sw line" style="border-top-color:var(--c-opt)"></i>light (fibre)</span><span><i class="sw line" style="border-top-color:var(--c-ctrl)"></i>trigger</span></div>
+<figcaption><b>Drawn:</b> two block diagrams: top, transmitter test (pattern generator, driver, DUT transmitter, fibre, VOA, sampling scope with O/E filter and CRU trigger); bottom, receiver test (stressed-eye source, reference transmitter, VOA, DUT receiver, error detector). CRU clock-recovery unit: the scope sees only jitter faster than its loop corner, as a receiver would. VOA variable optical attenuator · SJ sinusoidal jitter · ISI inter-symbol interference. TDECQ itself: <a data-ch-link="I5"></a>.</figcaption>
+</figure>
+
+<p>The scope's response shapes the eye it displays, so the standard fixes that response: the same transmitter read through a wider filter gives a lower TDECQ, by 0.6–0.9 dB in a 2017 measurement (table in the appendix).</p>
+<div class="eq" data-label="The reference receiver filter" data-src="Fourth-order Bessel polynomial (normalised to unit delay, −3 dB at ω = 2.1139, computed here: −3.010 dB) · bandwidth: IEEE 802.3 Clause 121.8.5.1, 13.28125 GHz at 26.5625 GBd (P802.3bs C3.1 comment response); 26.5625 GHz at 53.125 GBd (400G-LR4-10 MSA)">
+$$ H(s) = \frac{105}{s^4 + 10s^3 + 45s^2 + 105s + 105}, \qquad s = j\,2.1139\,\frac{f}{f_{3\mathrm{dB}}}, \qquad f_{3\mathrm{dB}} = \tfrac12 \times \text{symbol rate} $$
+<div class="where">$s$ normalised complex frequency · a fixed, near-linear-phase low-pass that every lab must reproduce (O/E converter + scope response) · −13.4 dB at $2f_{3\mathrm{dB}}$</div>
+</div>
+
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Pattern</th><th>Format</th><th>Used for</th></tr></thead>
+<tbody>
+<tr><td>PRBS31 / PRBS31Q<br><small>pseudo-random binary sequence</small></td><td>NRZ / PAM4, very long</td><td>BER counting: no short repeating structure to hide behind</td></tr>
+<tr><td>PRBS13Q</td><td>PAM4, short</td><td>level measurements: optical modulation amplitude OMA<sub>outer</sub>, extinction ratio</td></tr>
+<tr><td>SSPRQ</td><td>PAM4, ≈ 65 000 symbols</td><td>TDECQ and stressed-eye calibration: built to contain stressful runs</td></tr>
+</tbody></table></div>
+
+<div class="ex" data-title="Why nobody measures 10⁻¹⁵">
+<p>Zero errors in $N$ bits bounds the BER at 95 % confidence when $N = -\ln(1 - 0.95)/\mathrm{BER} = 3/\mathrm{BER}$ (the rule of three, (I4.2) in <a data-ch-link="I4"></a>); at bit rate $R_b$ that takes $t = N/R_b = 3/(\mathrm{BER}\,R_b)$:</p>
+$$ \begin{aligned} 10^{-12} \text{ at } 106.25\un{Gb/s}&: \; t = \frac{3}{\mathrm{BER}\,R_b} = \frac{3\e{12}}{1.0625\e{11}} = 28\un{s} \\ 10^{-15} \text{ at } 212.5\un{Gb/s}&: \; t = \frac{3}{\mathrm{BER}\,R_b} = \frac{3\e{15}}{2.125\e{11}} = 1.4\e{4}\un{s} = 3.9\un{h} \end{aligned} $$
+<p>Per lane, per temperature, per unit. Production measures the BER before forward error correction (pre-FEC, around $10^{-4}$, well under a second) and relies on the FEC model for the rest.</p>
+</div>
+</section>
+
+<section class="sec" id="wafer">
+<h2>Wafer-level test</h2>
+<p class="lead">Catch a bad die before it has paid for assembly. Optical access from above makes it possible.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 266" role="img" aria-label="Left: wafer-level test through grating couplers. A fibre array sits above two grating couplers; a GSG RF probe lands on pads beside them. Right: an edge coupler has no facet on an unsawn wafer; a deep etched trench exposes the waveguide end so a fibre can be placed in the trench.">
+  <text x="16" y="24" class="t">Grating couplers: test from above</text>
+  <text x="380" y="24" class="t">Edge couplers: no facet yet</text>
+  <line class="dim" x1="364" y1="14" x2="364" y2="258"/>
+  <!-- left -->
+  <rect class="m-glass" x="60" y="70" width="190" height="40" rx="3"/>
+  <text x="155" y="62" class="mid s">fibre array (127 µm pitch)</text>
+  <line class="opt thick" x1="96" y1="74" x2="96" y2="164" marker-end="url(#arr-opt)"/>
+  <line class="opt thick" x1="214" y1="164" x2="214" y2="74" marker-end="url(#arr-opt)"/>
+  <rect class="m-sub" x="20" y="200" width="330" height="36"/>
+  <rect class="m-ox" x="20" y="166" width="330" height="34"/>
+  <rect class="m-si" x="80" y="182" width="5" height="8"/><rect class="m-si" x="89" y="182" width="5" height="8"/><rect class="m-si" x="98" y="182" width="5" height="8"/><rect class="m-si" x="107" y="182" width="5" height="8"/>
+  <rect class="m-si" x="112" y="182" width="88" height="8"/>
+  <rect class="m-si" x="200" y="182" width="5" height="8"/><rect class="m-si" x="209" y="182" width="5" height="8"/><rect class="m-si" x="218" y="182" width="5" height="8"/><rect class="m-si" x="227" y="182" width="5" height="8"/>
+  <rect class="m-metal" x="276" y="162" width="16" height="4"/><rect class="m-metal" x="298" y="162" width="16" height="4"/><rect class="m-metal" x="320" y="162" width="16" height="4"/>
+  <polygon class="box-elec" points="282,76 336,76 306,158"/>
+  <text x="309" y="68" class="mid s">GSG probe</text>
+  <line class="dim" x1="232" y1="156" x2="276" y2="156" marker-start="url(#arr-mute)" marker-end="url(#arr-mute)"/>
+  <text x="248" y="146" class="mid s">≥ 500 µm</text>
+  <text x="300" y="187" class="mid s">pitch 50–250 µm</text>
+  <text x="185" y="254" class="mid s">wafer: test before dicing, every die</text>
+  <!-- right -->
+  <rect class="m-sub" x="380" y="200" width="150" height="36"/><rect class="m-sub" x="610" y="200" width="96" height="36"/><rect class="m-sub" x="530" y="226" width="80" height="10"/>
+  <rect class="m-ox" x="380" y="160" width="150" height="40"/><rect class="m-ox" x="610" y="160" width="96" height="40"/>
+  <polygon class="m-si" points="390,176 500,176 530,178 530,180 500,182 390,182"/>
+  <rect class="m-glass" x="548" y="168" width="62" height="22" rx="9"/>
+  <line class="opt thick" x1="604" y1="179" x2="536" y2="179" marker-end="url(#arr-opt)"/>
+  <text x="570" y="152" class="mid s">deep trench</text>
+  <text x="570" y="214" class="mid s">fibre</text>
+  <text x="440" y="152" class="mid s">taper to the facet</text>
+  <text x="543" y="254" class="mid s">the facet exists only after an etch or the saw</text>
+</svg>
+<div class="key-row"><span><i class="sw m-si"></i>Si</span><span><i class="sw m-ox"></i>SiO₂</span><span><i class="sw m-sub"></i>Si substrate</span><span><i class="sw m-metal"></i>pad metal</span><span><i class="sw m-glass"></i>fibre glass</span><span><i class="sw" style="background:color-mix(in srgb, var(--c-elec) 12%, var(--surface));border-color:var(--c-elec)"></i>GSG probe</span><span><i class="sw line" style="border-top-color:var(--c-opt)"></i>light</span></div>
+<figcaption><b>Drawn:</b> left, grating-coupler test from above: fibre array and GSG probe on an undiced wafer; right, edge coupler on an undiced die: the facet does not exist until a deep trench is etched or the wafer is sawn. Grating couplers make every die probeable from above; GSG: ground–signal–ground RF probe, pad pitch 50–250 µm. Grating couplers to RF pads: ≥ 500 µm with one probe, ≥ 1000 µm with two probes facing each other; fibre-array pitch 127 µm for automated test. Edge couplers face the dicing lane: at wafer level they need an etched trench or test-only grating couplers.</figcaption>
+</figure>
+
+<p>A reading just inside the limit may belong to a part that is truly outside it. The test limit is therefore pulled in by the measurement uncertainty, and the yield is the fraction of the process distribution that still passes.</p>
+<div class="eq" data-label="Guard-banding a test limit" data-src="Derived: normal process distribution, measurement uncertainty U subtracted from the spec limit">
+$$ \mathrm{TL} = \mathrm{USL} - U, \qquad Y = \Phi\!\left(\frac{\mathrm{TL} - \mu}{\sigma}\right), \qquad C_{pk} = \frac{\mathrm{USL} - \mu}{3\sigma} $$
+<div class="where">TL test limit · USL upper spec limit · $U$ expanded measurement uncertainty · $\mu$, $\sigma$ process mean and spread · $Y$ fraction passing · $\Phi$ normal cumulative distribution · $C_{pk}$ process capability</div>
+</div>
+
+<div class="ex" data-title="What measurement uncertainty costs">
+<p>Insertion-loss spec ≤ 3.0 dB; process $\mu = 2.4\un{dB}$, $\sigma = 0.15\un{dB}$. Capability, and the yield of a perfect test ($\mathrm{TL} = \mathrm{USL}$):</p>
+$$ \begin{aligned} C_{pk} &= \frac{\mathrm{USL} - \mu}{3\sigma} \;\text{(K5.20)} = \frac{3.0 - 2.4}{3 \times 0.15} = 1.33 \\ Y &= \Phi\!\left(\frac{\mathrm{TL} - \mu}{\sigma}\right) \;\text{(K5.20)} = \Phi\!\left(\frac{3.0 - 2.4}{0.15}\right) = \Phi(4.0) = 99.997\,\% \end{aligned} $$
+<p>Guard band $U = 0.3$ dB for probing repeatability:</p>
+$$ \begin{aligned} \mathrm{TL} &= \mathrm{USL} - U \;\text{(K5.20)} = 3.0 - 0.3 = 2.7\un{dB} \\ Y &= \Phi\!\left(\frac{\mathrm{TL} - \mu}{\sigma}\right) \;\text{(K5.20)} = \Phi\!\left(\frac{2.7 - 2.4}{0.15}\right) = \Phi(2.0) = 97.7\,\% \end{aligned} $$
+<p>2.3 % of good dies scrapped by the tester. Probing repeatability is yield.</p>
+</div>
+</section>
+
+<section class="sec" id="correlation">
+<h2>Correlation and specs</h2>
+<p class="lead">When model and measurement disagree, find out which is wrong before changing either. Work outward from what cannot be wrong.</p>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Stage</th><th>Compare</th><th class="num">Start tolerance</th><th>If it fails</th></tr></thead>
+<tbody>
+<tr><td>0 · data</td><td>passivity, reciprocity, causality of <i>both</i> files</td><td class="num">pass</td><td>cal, fit, de-embedding</td></tr>
+<tr><td>1 · bare line</td><td>delay, then $Z_0$</td><td class="num">2 %, 3 %</td><td>as-built geometry, ε</td></tr>
+<tr><td>2 · two lengths</td><td>differenced loss per mm</td><td class="num">5 %</td><td>loss model</td></tr>
+<tr><td>3 · discontinuities</td><td>return loss; resonance frequency</td><td class="num">3 dB; 5 %</td><td>launch, via, bump</td></tr>
+<tr><td>4 · loaded electrode</td><td>$n_\mu$, $\alpha$</td><td class="num">3 %, 10 %</td><td>$r_s$ (fit it), not $c_j$</td></tr>
+<tr><td>5 · electro-optic</td><td>EO bandwidth, same convention and plane</td><td class="num">10 %</td><td>reference device, dB(e)/dB(o)</td></tr>
+<tr><td>6 · end to end</td><td>eye, TDECQ, BER</td><td class="num">—</td><td>an earlier stage passed wrongly</td></tr>
+</tbody></table></div>
+<p class="lead">Tolerances: a starting template, not a standard. Residuals all of one sign mean one root cause, usually geometry.</p>
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 330" role="img" aria-label="The correlation ladder as a staircase of seven stages, from data checks at the bottom left to the end-to-end eye and BER at the top right; each step shows what is compared and the starting tolerance, and below each step the test structure on the mask that measures it. A dashed arrow from the top step back down says a failure there means an earlier stage passed wrongly.">
+  <text x="17" y="24" class="t">Climb one stage at a time</text>
+  <text x="17" y="44" class="s">each step: stage · what is compared · start tolerance</text>
+  <text x="17" y="60" class="s">fails? fix its cause from the table before climbing</text>
+  <text x="17" y="76" class="s">residuals all of one sign → one root cause, usually geometry</text>
+  <rect class="box-ctrl" x="17" y="196" width="98" height="66" rx="4"/>
+  <text x="66" y="213" class="mid">0 data</text>
+  <text x="66" y="229" class="mid s">S-file checks</text>
+  <text x="66" y="244" class="mid s m">pass</text>
+  <text x="66" y="278" class="mid s">TRL set;</text>
+  <text x="66" y="291" class="mid s">open, short</text>
+  <rect class="box" x="115" y="170" width="98" height="92" rx="4"/>
+  <text x="164" y="187" class="mid">1 bare line</text>
+  <text x="164" y="203" class="mid s">delay, Z_0</text>
+  <text x="164" y="218" class="mid s m">2 %, 3 %</text>
+  <text x="164" y="278" class="mid s">TRL lines</text>
+  <rect class="box" x="213" y="144" width="98" height="118" rx="4"/>
+  <text x="262" y="161" class="mid">2 two</text>
+  <text x="262" y="176" class="mid">lengths</text>
+  <text x="262" y="192" class="mid s">loss per mm</text>
+  <text x="262" y="207" class="mid s m">5 %</text>
+  <text x="262" y="278" class="mid s">bare electrode,</text>
+  <text x="262" y="291" class="mid s">3 lengths</text>
+  <rect class="box" x="311" y="118" width="98" height="144" rx="4"/>
+  <text x="360" y="135" class="mid">3 discon-</text>
+  <text x="360" y="150" class="mid">tinuities</text>
+  <text x="360" y="166" class="mid s">RL; resonance</text>
+  <text x="360" y="181" class="mid s m">3 dB; 5 %</text>
+  <text x="360" y="278" class="mid s">2x-thru of</text>
+  <text x="360" y="291" class="mid s">each launch</text>
+  <rect class="box" x="409" y="92" width="98" height="170" rx="4"/>
+  <text x="458" y="109" class="mid">4 loaded</text>
+  <text x="458" y="124" class="mid">electrode</text>
+  <text x="458" y="140" class="mid s">n_{µ}, α</text>
+  <text x="458" y="155" class="mid s m">3 %, 10 %</text>
+  <text x="458" y="278" class="mid s">loaded electrode</text>
+  <text x="458" y="291" class="mid s">or MZM, 2 lengths</text>
+  <rect class="box-opt" x="507" y="66" width="98" height="196" rx="4"/>
+  <text x="556" y="83" class="mid">5 electro-</text>
+  <text x="556" y="98" class="mid">optic</text>
+  <text x="556" y="114" class="mid s">EO bandwidth</text>
+  <text x="556" y="129" class="mid s m">10 %</text>
+  <text x="556" y="278" class="mid s">standalone</text>
+  <text x="556" y="291" class="mid s">photodiode</text>
+  <rect class="box" x="605" y="40" width="98" height="222" rx="4"/>
+  <text x="654" y="57" class="mid">6 end to end:</text>
+  <text x="654" y="72" class="mid">eye</text>
+  <text x="654" y="88" class="mid s">TDECQ, BER</text>
+  <text x="654" y="103" class="mid s m">—</text>
+  <text x="654" y="278" class="mid s">full link</text>
+  <path class="ctrl dash" d="M651 40 C 651 14, 420 14, 409 112" fill="none" marker-end="url(#arr-ctrl)"/>
+  <text x="560" y="14" class="mid s ctrl">stage 6 fails → an earlier stage passed wrongly</text>
+  <line x1="17" y1="306" x2="703" y2="306" marker-end="url(#arr)"/>
+  <text x="17" y="322" class="s m">test structure on the mask (table below) · left: what cannot be wrong → right: most derived result</text>
+</svg>
+<div class="key-row"><span><i class="sw" style="background:color-mix(in srgb, var(--c-ctrl) 12%, var(--surface));border-color:var(--c-ctrl)"></i>data checks (both files)</span><span><i class="sw" style="background:var(--surface-2);border-color:var(--ink-2)"></i>electrical stage</span><span><i class="sw" style="background:color-mix(in srgb, var(--c-opt) 12%, var(--surface));border-color:var(--c-opt)"></i>electro-optic stage</span><span><i class="sw line" style="border-top-color:var(--c-ctrl);border-top-style:dashed"></i>failure sends you back down</span></div>
+<figcaption><b>Drawn:</b> the correlation ladder of the table above as a staircase. Each step adds one thing to the step below it, with the comparison and the starting tolerance (a template, not a standard); under each step is the test structure of the next table that measures it. The end-to-end eye, TDECQ and BER come last because they cannot say which stage is wrong.</figcaption>
+</figure>
+
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Test structure on the mask</th><th>Calibrates</th></tr></thead>
+<tbody>
+<tr><td>TRL set: thru, reflect, 2+ lines</td><td>the calibration; line $Z_0$, $\varepsilon_{\mathrm{eff}}$</td></tr>
+<tr><td>Open, short; 2x-thru of each launch</td><td>de-embedding</td></tr>
+<tr><td>Bare electrode, no junction, 3 lengths</td><td>conductor loss, $n_\mu$ — apart from $r_s$</td></tr>
+<tr><td>Loaded electrode or Mach–Zehnder modulator (MZM), 2 lengths</td><td>$r_s$, $c_j$, EO response per length</td></tr>
+<tr><td>Standalone photodiode</td><td>responsivity, dark current, O/E bandwidth</td></tr>
+<tr><td>Spirals; rings at two gaps</td><td>loss, separated from coupling</td></tr>
+<tr><td>Grating-coupler loopbacks</td><td>coupler loss for every optical test</td></tr>
+</tbody></table></div>
+
+<div class="trap"><p><b>Fitting the end-to-end curve is not correlation:</b> it reproduces one measurement and predicts nothing. Fit only what cannot be measured (slab resistance, roughness), record every adjusted value, and state the band: "within 5 % of dB/mm to 40 GHz".</p></div>
+
+<div class="industry" data-title="testing photonics at wafer scale">
+<p><span class="co">FormFactor</span><span class="co">Keysight</span><span class="co">Physik Instrumente</span><span class="co">Teradyne</span> FormFactor's CM300xi-SiPh 300 mm prober reaches grating couplers with fibres or arrays and edge couplers through a wafer-level trench, −40 to +125 °C, quoting under 0.3 dB coupled-power repeatability over 900 measurements (Keysight instruments, PI positioning). Teradyne's Quantifi Photonics sells modular PXI lasers and power meters for parallel test.</p>
+<p><b>The challenge:</b> test time. Serial lab sweeps do not scale to co-packaged optics with many channels; vendors frame it as a parallelisation problem. <span class="asof">as of 2026</span></p>
+</div>
+
+<div class="industry" data-title="calibrating to 110 GHz and beyond">
+<p><span class="co">Keysight</span><span class="co">FormFactor</span><span class="co">IEEE 802.3</span> Keysight's N4372E LCA reaches 110 GHz; its 67 GHz N4373E quotes typical absolute EO accuracy below 0.9 dB(e) at 50 GHz. FormFactor's Infinity probes reach 145 GHz at 50–250 µm pitch. For 200 Gb/s lanes, P802.3dj TDECQ uses a 15-tap feed-forward (FFE) + 1-tap decision-feedback (DFE) reference equaliser; 2026 contributions propose closed-form (Wiener–Hopf) taps (Swenson <a class="cite" href="#src-9">[9]</a>, Nokia/Point2) and a corrected DFE normalisation (Alloin et al., Ciena).</p>
+<p><b>The challenge:</b> EO responses to 100 GHz and beyond (a 400G PAM4 lane near 200 GBd has its Nyquist frequency there), where standards, probe models and reference photodiodes are least certain — while labs must agree on TDECQ within tenths of a dB. <span class="asof">as of 2026</span></p>
+</div>
+</section>
+
+<section class="sec check" id="check">
+<h2>Check yourself</h2>
+<details><summary>Why does TRL not need to know its reflect standard?</summary><p>Thru and line alone give four equations for the error box and $e^{\gamma\ell}$, and eliminating the error box gives $e^{\gamma\ell}$ (K5.3) without the reflect (Pozar <a class="cite" href="#src-1">[1]</a> §4.5). The reflect enters only one further equation, solved last for its own reflection coefficient $\Gamma_L$. So it must only be identical at both ports, with its sign roughly known to pick the root (the $\pm$) of (K5.3).</p></details>
+<details><summary>After 2x-thru de-embedding, a passive line shows $|S_{21}| = +0.4$ dB at 60 GHz. What happened, and what do you check?</summary><p>The fixture model removed more loss than the fixture has: halves not mirror images, or a gate cutting into the device. De-embed the 2x-thru itself (it must return a zero-length thru) and compare the halves' TDR.</p></details>
+<details><summary>Lab A reports a modulator bandwidth of 38 GHz, lab B 82 GHz. Name three explanations before blaming the device.</summary><p>(1) B quotes optical dB, the 6 dB(e) point. (2) A left probe and cable loss in the data. (3) Different reference photodiodes or calibration files. Then bias and temperature.</p></details>
+<details><summary>A 1310 nm ring shows FWHM 20 pm and 6 dB extinction; $n_g = 4.4$. What loss can you quote?</summary>$$ \begin{aligned} Q_L &= \frac{\lambda_0}{\delta\lambda} \;\text{(K5.14)} = \frac{1310}{0.020} = 6.55\e{4} \\ \mathrm{ER} &= -10\log_{10}T_0 \;\text{(K5.14)} = 6\un{dB} \;\Rightarrow\; T_0 = 0.251,\; \sqrt{T_0} = 0.501 \\ Q_i &= \frac{2Q_L}{1 \pm \sqrt{T_0}} \;\text{(K5.15)} = \frac{1.31\e{5}}{1.501} = 8.7\e{4}\;(\text{under}) \;\;\text{or}\;\; \frac{1.31\e{5}}{0.499} = 2.63\e{5}\;(\text{over}) \\ \alpha &= \frac{2\pi\,n_g}{Q_i\,\lambda} \;\text{(K5.15)} = \frac{2\pi \times 4.4}{8.7\e{4} \times 1.31\e{-6}} = 242\un{m^{-1}} \times \frac{4.343}{100} = 10.5\un{dB/cm}\;(\text{under}) \\ &\phantom{=}\;\text{or}\;\; \frac{2\pi \times 4.4}{2.63\e{5} \times 1.31\e{-6}} = 80\un{m^{-1}} \times \frac{4.343}{100} = 3.5\un{dB/cm}\;(\text{over}) \end{aligned} $$
+<p>Quote the bracket, 3.5–10.5 dB/cm, until a second measurement decides.</p></details>
+<details><summary>Your TDR has a 20 ps edge at the probe tip. Can it measure a 300 µm pad on silicon CPW?</summary>$$ \Delta x_{\min} \approx \frac{v\,t_r}{2} \;\text{(K5.10)} = \frac{118\um/\mathrm{ps} \times 20\un{ps}}{2} \approx 1.2\un{mm} $$
+<p>Four times the pad: the dip is shallow and wide, and its minimum is not the pad impedance. Fit a pad model instead.</p></details>
+<details><summary>Why is TRL's short line 477 µm for a 110 GHz kit, and what happens at 124 GHz?</summary><p>Line phase in degrees, on CPW with $\sqrt{\varepsilon_{\mathrm{eff}}} = \sqrt{6.45} = 2.54$:</p>
+$$ \begin{aligned} \Delta\phi &= \frac{2\pi f\sqrt{\varepsilon_{\mathrm{eff}}}\,\ell}{c} \;\text{(K5.4)} = 360° \times \frac{110\e{9} \times 2.54 \times 477\e{-6}}{3\e{8}} = 160° \\ \text{at } 124\un{GHz}&: \quad \Delta\phi = 160° \times \frac{124}{110} = 180° \end{aligned} $$
+<p>So 477 µm puts the 160° limit at 110 GHz. At 124 GHz the line is half a wavelength: it looks like the thru, the eigenvalues merge, the calibration is undetermined.</p></details>
+</section>
+
+<section class="sec appendix" id="appendix"><h2>Appendix</h2>
+<h3>The full two-port error model</h3>
+<p>This extends Section 1 from one port to two: the one-port model (K5.1) grows into the 12-term model that SOLT and TRL calibrate. The main text does not use it.</p>
+<figure class="fig" data-num="A1">
+<svg class="sch" viewBox="0 0 720 256" role="img" aria-label="Signal-flow graph of the forward-direction two-port error model. Error box A at port 1 has directivity e00, tracking e10 and e01 and source match e11. The DUT has S11, S21, S12, S22. Error box B at port 2 has load match e22 and transmission tracking e32. A leakage path e30 goes directly from the source to the transmitted-wave receiver.">
+  <path class="dash mute" d="M60 84 Q350 10 640 84" marker-end="url(#arr-mute)"/>
+  <text x="350" y="36" class="mid s m">e₃₀ isolation (leakage)</text>
+  <line class="ctrl dash" x1="220" y1="66" x2="220" y2="214"/>
+  <line class="ctrl dash" x1="480" y1="66" x2="480" y2="214"/>
+  <!-- nodes -->
+  <circle cx="60" cy="90" r="4" class="f-ink nostroke"/><text x="48" y="94" class="end">a₀</text>
+  <circle cx="60" cy="190" r="4" class="f-ink nostroke"/><text x="48" y="194" class="end">b₀</text>
+  <circle cx="220" cy="90" r="4" class="f-ink nostroke"/>
+  <circle cx="220" cy="190" r="4" class="f-ink nostroke"/>
+  <circle cx="480" cy="90" r="4" class="f-ink nostroke"/>
+  <circle cx="480" cy="190" r="4" class="f-ink nostroke"/>
+  <circle cx="640" cy="90" r="4" class="f-ink nostroke"/><text x="652" y="94">b₃</text>
+  <!-- error box A -->
+  <line class="ctrl" x1="66" y1="90" x2="212" y2="90" marker-end="url(#arr-ctrl)"/><text x="140" y="82" class="mid ctrl">e₁₀</text>
+  <line class="ctrl" x1="214" y1="190" x2="68" y2="190" marker-end="url(#arr-ctrl)"/><text x="140" y="210" class="mid ctrl">e₀₁</text>
+  <line class="ctrl" x1="60" y1="96" x2="60" y2="182" marker-end="url(#arr-ctrl)"/><text x="72" y="144" class="ctrl">e₀₀</text>
+  <path class="ctrl" d="M214 184 Q192 140 214 98" marker-end="url(#arr-ctrl)"/><text x="190" y="144" class="end ctrl">e₁₁</text>
+  <!-- DUT -->
+  <path d="M226 98 Q248 140 226 184" marker-end="url(#arr)"/><text x="250" y="144">S₁₁</text>
+  <line x1="226" y1="90" x2="472" y2="90" marker-end="url(#arr)"/><text x="350" y="82" class="mid">S₂₁</text>
+  <line x1="474" y1="190" x2="228" y2="190" marker-end="url(#arr)"/><text x="350" y="210" class="mid">S₁₂</text>
+  <path d="M474 184 Q452 140 474 98" marker-end="url(#arr)"/><text x="450" y="144" class="end">S₂₂</text>
+  <!-- error box B -->
+  <path class="ctrl" d="M486 98 Q508 140 486 184" marker-end="url(#arr-ctrl)"/><text x="510" y="144" class="ctrl">e₂₂</text>
+  <line class="ctrl" x1="486" y1="90" x2="632" y2="90" marker-end="url(#arr-ctrl)"/><text x="560" y="82" class="mid ctrl">e₃₂</text>
+  <!-- region labels -->
+  <text x="140" y="244" class="mid s">error box A (port 1)</text>
+  <text x="350" y="244" class="mid s">DUT</text>
+  <text x="580" y="244" class="mid s">error box B (port 2)</text>
+</svg>
+<div class="key-row"><span><i class="sw line" style="border-top-color:var(--c-ctrl)"></i>error term (calibration)</span><span><i class="sw line" style="border-top-color:var(--ink)"></i>DUT S-parameter</span><span><i class="sw line" style="border-top:2px dashed var(--ink-3)"></i>leakage e₃₀</span><span><i class="sw line" style="border-top-color:var(--c-ctrl);border-top-style:dashed"></i>reference plane</span></div>
+<figcaption><b>Drawn:</b> signal-flow graph of the forward measurement: error box A (port 1, terms $e_{00}$, $e_{01}$, $e_{10}$, $e_{11}$), the DUT ($S_{11}$, $S_{21}$, $S_{12}$, $S_{22}$) and error box B (port 2, $e_{22}$, $e_{32}$), plus the leakage term $e_{30}$; incident wave $a_0$, measured waves $b_0$ and $b_3$. Forward direction: the VNA measures $b_0/a_0$ and $b_3/a_0$ through six error terms. Driving port 2 adds six more: the <b>12-term model</b>. Purple dashed lines: reference planes.</figcaption>
+</figure>
+
+<div class="eq" data-label="Forward measurements in the 12-term model" data-src="Derived by flow-graph reduction of the figure (rules of Pozar §4.5); checked numerically here" data-cite="1" data-num="A1" id="eq-A1">
+$$ S_{11m} = e_{00} + \frac{e_{10}e_{01}\,(S_{11} - e_{22}\Delta)}{1 - e_{11}S_{11} - e_{22}S_{22} + e_{11}e_{22}\Delta}, \qquad S_{21m} = e_{30} + \frac{e_{10}e_{32}\,S_{21}}{1 - e_{11}S_{11} - e_{22}S_{22} + e_{11}e_{22}\Delta} $$
+<div class="where">$\Delta = S_{11}S_{22} - S_{12}S_{21}$ · $e_{22}$ load match · $e_{10}e_{32}$ transmission tracking · $e_{30}$ isolation · correcting $S_{21}$ needs all four true $S_{ij}$</div>
+</div>
+
+<h3>Heterodyne calibration of a photodiode</h3>
+<p>This belongs to Section 5: a way out of the LCA circularity of the trap there, a reference photodiode calibrated without a reference modulator.</p>
+<p>Two co-polarised lasers on a photodiode produce a beat at their frequency difference, with a depth fixed by the two optical powers alone. Held at fixed powers, any fall in the beat amplitude with $\Delta f$ is then the photodiode's own response.</p>
+<div class="eq" data-label="Breaking the circularity: heterodyne calibration of a photodiode" data-src="Derived: square-law detection of two co-polarised lasers" data-num="A2" id="eq-A2">
+$$ i(t) = \mathcal{R}\Big[P_1 + P_2 + 2\sqrt{P_1P_2}\;\big|H_{\mathrm{PD}}(\Delta f)\big|\cos(2\pi\,\Delta f\,t + \varphi)\Big], \qquad \Delta f = |f_1 - f_2| $$
+<div class="where">$\mathcal{R}$ responsivity · $P_{1,2}$, $f_{1,2}$ powers and optical frequencies of two lasers · $\varphi$ beat phase · the beat has a known depth (100 % for $P_1 = P_2$), so $|H_{\mathrm{PD}}|$ is measured without a reference modulator</div>
+</div>
+
+<h3>How much the reference-receiver filter moves TDECQ</h3>
+<p>This belongs to Section 8: measured TDECQ of one transmitter read through reference receivers of four bandwidths, the evidence for fixing the filter (K5.19) in the standard.</p>
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Reference-receiver bandwidth (GHz)</th><th class="num">× symbol rate</th><th class="num">TDECQ, T-spaced 5-tap FFE (dB)</th><th class="num">TDECQ, T/2-spaced (dB)</th></tr></thead>
+<tbody>
+<tr><td>12.89</td><td class="num">0.50</td><td class="num">0.51</td><td class="num">0.58</td></tr>
+<tr><td>14.18</td><td class="num">0.55</td><td class="num">0.31</td><td class="num">0.33</td></tr>
+<tr><td>16.76</td><td class="num">0.65</td><td class="num">0.06</td><td class="num">0.03</td></tr>
+<tr><td>19.34</td><td class="num">0.75</td><td class="num">−0.09</td><td class="num">−0.34</td></tr>
+</tbody></table></div>
+<p class="lead">One 26 GBd four-level (PAM4) transmitter on one scope, feed-forward equaliser (FFE) in the reference receiver (Welch <a class="cite" href="#src-8">[8]</a>, Luxtera, IEEE P802.3bs SMF ad hoc, July 2017): the filter alone moves TDECQ by 0.6–0.9 dB.</p>
+</section>
+
+<section class="sec sources" id="sources">
+<h2>Sources</h2>
+<ol class="srclist"><li id="src-1"><a data-book="pozar">Pozar, <i>Microwave Engineering</i>, 4th ed.</a>, §4.5: TRL, Eqs. (4.80)–(4.90), pp. 197–202 (TRL solution reproduced numerically); 12-term model, p. 188.</li><li id="src-2"><a data-book="hallheck">Hall &amp; Heck, <i>Advanced Signal Integrity for High-Speed Digital Designs</i></a>: SOL error model, Eqs. (9-51)–(9-57), pp. 397–399.</li><li id="src-3"><a data-book="bogatin">Bogatin, <i>Signal and Power Integrity — Simplified</i></a>, §8.7 TDR, pp. 337–340.</li><li id="src-4"><a data-book="chrostowski">Chrostowski &amp; Hochberg, <i>Silicon Photonics Design</i></a>: ch. 12 (probing, fibre arrays, Fig. 12.17 layout rules); Eq. (6.20).</li><li id="src-5">IEEE Std 370-2020 (interconnect characterisation to 50 GHz) and its open reference code: <code>IEEEP3702xThru.m</code> (Ellison, 2021), <code>qualityCheckFrequencyDomain.m</code>.</li><li id="src-6">Engen &amp; Hoer, <i>IEEE Trans. MTT</i> 27, 987 (1979), via Pozar; Koolen, Geelen &amp; Versleijen, “An improved de-embedding technique for on-wafer high-frequency characterization,” Proc. BCTM (1991), pp. 188–191, open–short (not opened). Keysight Product Note 8510-8A, TRL for non-coaxial media: line phase 20°–160° from the thru, 8 : 1 span per line, line $Z_0$ sets the reference impedance. Ferrero &amp; Pisani, <i>IEEE Microw. Guided Wave Lett.</i> 2, 505 (1992): unknown-thru (SOLR). G. Ghione, “Detectors,” ch. 4 of <i>Semiconductor Devices for High-Speed Optoelectronics</i> (2009), Eq. (4.59), p. 210: quasi-static $\varepsilon_{\mathrm{eff}} \approx (\varepsilon_r + 1)/2$ of coplanar lines.</li><li id="src-7">IEEE P802.3bs C3.0–C3.3 ballot comments (2017): Bessel–Thomson reference receiver 13.28125 GHz at 26.5625 GBd (121.8.5.1); CRU corner 4 MHz, 20 dB/decade. 100G Lambda MSA 400G-LR4-10 Rev 1.0 (2020): 26.5625 GHz at 53.125 GBd; test patterns (Table 3-2). P802.3dj C3.0 comments: SSPRQ, stressed-receiver calibration.</li><li id="src-8">B. Welch (Luxtera), “TDECQ measurements vs Rx ref BW for T &amp; T/2 spaced equalizers,” IEEE P802.3bs SMF ad hoc, 25 July 2017 (welch_01a_0717_smf).</li><li id="src-9">N. L. Swenson, “MMSE calculation of reference equalizer taps for TDECQ” (2026); L. Alloin et al., “DFE normalization in TDECQ penalty computation” (2026); IEEE 802.3dj contributions.</li><li id="src-10">Product pages read November 2026: Keysight N4372E, N4373E; FormFactor CM300xi-SiPh, Infinity Probe; Quantifi Photonics (a Teradyne company).</li>
+<li id="src-11">B. E. Little et al., “Microring resonator channel dropping filters,” <i>J. Lightwave Technology</i> 15(6), 998–1005 (1997).</li></ol>
+</section>
+
+</main>
+</body>
+</html>

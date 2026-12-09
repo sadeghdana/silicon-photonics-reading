@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glossary — Silicon Photonics &amp; High-Speed Links</title>
+<link rel="stylesheet" href="assets/course.css">
+<script src="assets/chapters.js"></script>
+<script src="assets/plot.js"></script>
+<script src="assets/course.js"></script>
+<script src="assets/glossary.js"></script>
+</head>
+<body data-page="glossary">
+<main>
+<div class="hero">
+  <h1>Glossary</h1>
+  <p>Every acronym and term used in the course, with the chapter that explains it.</p>
+  <input class="filter-input" id="gf" type="search" placeholder="Filter terms…" aria-label="Filter glossary">
+  <p class="stats" id="gcount" style="font:14px var(--font-ui);color:var(--ink-3)"></p>
+</div>
+<dl class="gloss" id="gl"></dl>
+</main>
+<script>
+(function () {
+  var terms = window.GLOSSARY || [];
+  function slug(s) { return s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); }
+  function draw() {
+    var q = (document.getElementById('gf').value || '').trim().toLowerCase(), host = document.getElementById('gl'), n = 0, html = '';
+    terms.forEach(function (t) {
+      var hay = (t.t + ' ' + (t.full || '') + ' ' + t.d).toLowerCase();
+      if (q && hay.indexOf(q) < 0) return; n++;
+      var ch = t.c ? Course.chapter(t.c) : null;
+      html += '<dt id="' + slug(t.t) + '">' + esc(t.t) + '</dt><dd>' + (t.full ? '<b>' + esc(t.full) + '.</b> ' : '') + esc(t.d) + (ch ? ' <a href="' + Course.chUrl(ch) + '">' + ch.id + ' · ' + esc(ch.title) + ' →</a>' : '') + '</dd>';
+    });
+    host.innerHTML = html || '<dt></dt><dd>No terms yet — run <code>node tools/build.mjs</code> after chapters are written.</dd>';
+    document.getElementById('gcount').textContent = n + ' of ' + terms.length + ' terms';
+  }
+  document.addEventListener('DOMContentLoaded', function () {
+    draw(); document.getElementById('gf').addEventListener('input', draw);
+    if (location.hash) { var t = document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView(); }
+  });
+})();
+</script>
+</body>
+</html>

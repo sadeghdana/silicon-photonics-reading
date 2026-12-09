@@ -1,0 +1,959 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>I3 · Clock recovery and jitter</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/chapters.js"></script>
+<script src="../assets/plot.js"></script>
+<script src="../assets/course.js"></script>
+<script>
+/* Shared helpers for this chapter. Type-II loop in normalised form: u = f / f_n.
+   H = (2ζ s + 1)/(s² + 2ζ s + 1), 1 − H = s²/(s² + 2ζ s + 1), s = j u.                       */
+window.H3 = {
+  H2: function (u, z) { var a = 4 * z * z; return (a * u * u + 1) / (Math.pow(1 - u * u, 2) + a * u * u); },
+  E2: function (u, z) { return Math.pow(u, 4) / (Math.pow(1 - u * u, 2) + 4 * z * z * u * u); },
+  bw: function (z) { var b = 1 + 2 * z * z; return Math.sqrt(b + Math.sqrt(b * b + 1)); },
+  upk: function (z) { var a = 4 * z * z; return Math.sqrt((-1 + Math.sqrt(1 + 2 * a)) / a); }
+};
+</script>
+</head>
+<body data-chapter="I3">
+<main>
+
+<div class="bg">
+  <dl>
+    <dt>Unit interval (UI)</dt><dd>One symbol period: 18.82 ps at 53.125 GBd, 9.41 ps at 106.25 GBd. <a data-ch-link="I1"></a></dd>
+    <dt>Pulse response and cursors</dt><dd>One symbol's response sampled once per UI: main $c_0$, pre-cursor $c_{-1}$, post-cursor $c_1$. <a data-ch-link="I1"></a></dd>
+    <dt>Transfer function, poles, zeros</dt><dd>$H(s)$, $s$ the Laplace variable; $|H(j\omega)|$ in dB is the Bode plot; a loop $G$ closes to $G/(1+G)$. <a data-ch-link="F2"></a></dd>
+    <dt>PSD → variance</dt><dd>Variance = area under the power spectral density (PSD): $\sigma^2 = \int S(f)\,\dd f$; a filter $G$ multiplies the PSD by $|G|^2$. <a data-ch-link="F2"></a></dd>
+    <dt>Q function and BER</dt><dd>$Q(x) = \tfrac12\,\mathrm{erfc}(x/\sqrt2)$, the Gaussian tail beyond $x$ standard deviations (F2.22); the bit-error ratio of a two-level signal is $\mathrm{BER} = Q(v_{pp}/2\sigma)$ (F2.23). Inverse: $x = Q^{-1}(\mathrm{BER})$ = 3.49 at $2.4\e{-4}$, 4.75 at $10^{-6}$, 7.03 at $10^{-12}$. Check with $Q(x) \approx e^{-x^2/2}/(x\sqrt{2\pi})$: $e^{-7.03^2/2}/(7.03 \times 2.507) = 1.855\e{-11}/17.62 = 1.05\e{-12}$. <a data-ch-link="F2" data-hash="#gaussian"></a></dd>
+  </dl>
+</div>
+
+<div class="bigpic">
+<figure class="fig" style="border:0;padding:0;margin:0">
+<svg class="sch" viewBox="0 0 720 310" role="img" aria-label="Clock and data recovery loop. Top row, the circuit: data enters samplers, the phase detector compares data and edge samples, a proportional-plus-integral loop filter drives a voltage-controlled oscillator or a phase interpolator, and the recovered clock feeds back to the samplers; retimed data leaves from the samplers. Bottom row, the same loop in the phase domain: a subtractor, the detector gain, the loop filter one plus omega-z over s, and the oscillator K over s, with the output phase fed back.">
+  <!-- top row: the circuit -->
+  <text x="16" y="20" class="t">Circuit</text>
+  <text x="16" y="66" class="s">data in</text>
+  <line class="elec thick" x1="16" y1="80" x2="98" y2="80" marker-end="url(#arr-elec)"/>
+  <rect class="box-elec" x="100" y="54" width="110" height="52" rx="6"/>
+  <text x="155" y="77" class="mid">samplers</text><text x="155" y="95" class="mid s">data d, edge e</text>
+  <line class="elec" x1="210" y1="80" x2="248" y2="80" marker-end="url(#arr-elec)"/>
+  <rect class="box" x="250" y="54" width="100" height="52" rx="6"/>
+  <text x="300" y="77" class="mid">phase</text><text x="300" y="95" class="mid">detector</text>
+  <line class="ctrl" x1="350" y1="80" x2="388" y2="80" marker-end="url(#arr-ctrl)"/>
+  <rect class="box" x="390" y="54" width="110" height="52" rx="6"/>
+  <text x="445" y="77" class="mid">loop filter</text><text x="445" y="95" class="mid s">prop. + integral</text>
+  <line class="ctrl" x1="500" y1="80" x2="538" y2="80" marker-end="url(#arr-ctrl)"/>
+  <rect class="box" x="540" y="54" width="124" height="52" rx="6"/>
+  <text x="602" y="77" class="mid">VCO</text><text x="602" y="95" class="mid s">or phase interpolator</text>
+  <!-- recovered clock back to the samplers -->
+  <path class="ctrl thick" d="M664 80 H690 V140 H155 V108" marker-end="url(#arr-ctrl)"/>
+  <text x="230" y="158" class="mid s ctrl">recovered clock</text>
+  <!-- retimed data out -->
+  <path class="elec" d="M155 54 V30 H700" marker-end="url(#arr-elec)"/>
+  <text x="700" y="22" class="end s">retimed data out</text>
+  <!-- dashed correspondences -->
+  <line class="dim dash" x1="300" y1="106" x2="300" y2="208"/>
+  <line class="dim dash" x1="445" y1="106" x2="445" y2="208"/>
+  <line class="dim dash" x1="602" y1="106" x2="602" y2="208"/>
+  <!-- bottom row: phase domain -->
+  <text x="16" y="196" class="t">Phase model</text>
+  <text x="16" y="234">φ<tspan dy="4" font-size="10">in</tspan></text>
+  <line x1="40" y1="230" x2="84" y2="230" marker-end="url(#arr)"/>
+  <circle cx="100" cy="230" r="14"/>
+  <text x="100" y="235" class="mid">Σ</text>
+  <text x="80" y="222" class="s">+</text>
+  <text x="110" y="262" class="s">−</text>
+  <line x1="114" y1="230" x2="248" y2="230" marker-end="url(#arr)"/>
+  <text x="180" y="222" class="mid s">phase error</text>
+  <rect class="box" x="250" y="210" width="100" height="40" rx="6"/>
+  <text x="300" y="235" class="mid">K<tspan dy="4" font-size="10">pd</tspan></text>
+  <line x1="350" y1="230" x2="388" y2="230" marker-end="url(#arr)"/>
+  <rect class="box" x="390" y="210" width="110" height="40" rx="6"/>
+  <text x="445" y="235" class="mid">1 + ω<tspan dy="4" font-size="10">z</tspan><tspan dy="-4"> / s</tspan></text>
+  <line x1="500" y1="230" x2="538" y2="230" marker-end="url(#arr)"/>
+  <rect class="box" x="540" y="210" width="124" height="40" rx="6"/>
+  <text x="602" y="235" class="mid">K<tspan dy="4" font-size="10">vco</tspan><tspan dy="-4"> / s</tspan></text>
+  <line x1="664" y1="230" x2="704" y2="230" marker-end="url(#arr)"/>
+  <text x="704" y="222" class="end">φ<tspan dy="4" font-size="10">out</tspan></text>
+  <path class="ctrl" d="M684 230 V276 H100 V246" marker-end="url(#arr-ctrl)"/>
+  <text x="392" y="296" class="mid s">two integrators in the loop (filter + oscillator): type II, zero static phase error</text>
+</svg>
+<div class="key-row"><span><i class="sw c-elec"></i>data, retimed data</span><span><i class="sw c-ctrl"></i>error, control, recovered clock</span></div>
+<figcaption><b>Drawn:</b> top, the CDR circuit as a loop of blocks (samplers, phase detector, loop filter, VCO or phase interpolator); bottom, its phase model, $\phi_{in} - \phi_{out}$ through $K_{pd}$, $1 + \omega_z/s$ and $K_{vco}/s$. Clock and data recovery (CDR): a phase-locked loop (PLL) extracts the clock from the data edges, with a voltage-controlled oscillator (VCO) or a phase interpolator on a reference PLL.</figcaption>
+</figure>
+<ul class="take">
+  <li><b>One H, three specs</b>$H$ is jitter transfer, $1/|1-H|$ tolerance, $|1-H|^2$ shapes generation. A type-II loop peaks for every damping.</li>
+  <li><b>Bang-bang gain is $\propto 1/\sigma$</b>An early/late detector's gain is set by the input jitter, so the loop bandwidth moves with the channel.</li>
+  <li><b>Kind beats amount</b>Bounded jitter costs its peak-to-peak; Gaussian jitter costs $2Q^{-1}(\mathrm{BER})\,\sigma$ = 14.07σ at $10^{-12}$. Quote total jitter at a stated BER.</li>
+</ul>
+</div>
+
+<section class="sec" id="loop">
+<h2>The CDR is a type-II phase-locked loop</h2>
+<p class="lead">Every block acts on phase. The oscillator integrates (its control sets frequency), and the loop filter adds a second integrator.</p>
+
+<p>In the phase model of the opening figure, the signal that goes round the loop is phase. The open-loop gain is the product of the three blocks: the detector gain, the proportional-plus-integral filter and the oscillator. The oscillator contributes $1/s$ because phase is the integral of frequency.</p>
+<div class="eq" data-label="Open loop" data-src="Derived from the three blocks · loop form as in Razavi §9.5.1" data-cite="1">
+$$ G(s) = K_{pd}\left(1 + \frac{\omega_z}{s}\right)\frac{K_{vco}}{s} = \frac{K\,(s + \omega_z)}{s^2}, \qquad K = K_{pd}K_{vco} $$
+<div class="where">$K_{pd}$ phase-detector gain · $\omega_z$ loop-filter zero (integral-to-proportional ratio) · $K_{vco}$ oscillator gain (rad/s per unit control) · two poles at $s = 0$: type II</div>
+</div>
+<p>Closing the loop gives $H = G/(1+G)$, with denominator $s^2 + Ks + K\omega_z$. Writing it in the standard second-order form defines the natural frequency $\omega_n$ and the damping factor $\zeta$.</p>
+<div class="eq key" data-label="Closed loop = jitter transfer" data-src="Razavi Eq. (9.14) · map to K, ω_z derived" data-cite="1">
+$$ H(s) = \frac{\phi_{out}}{\phi_{in}} = \frac{2\zeta\omega_n s + \omega_n^2}{s^2 + 2\zeta\omega_n s + \omega_n^2}, \qquad \omega_n = \sqrt{K\omega_z}, \qquad \zeta = \tfrac12\sqrt{K/\omega_z} $$
+<div class="where">$\phi_{in}$ phase of the data edges · $\phi_{out}$ phase of the recovered clock · $\omega_n$ natural frequency (a pole location) · $\zeta$ damping factor</div>
+</div>
+<p>Where (I3.2) comes from: close the loop around the open-loop gain (I3.1), then match the denominator to the standard second-order form, as Razavi does for Eq. (9.14) <a class="cite" href="#src-1">[1]</a>. The numerator then comes out in the same two constants.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ \phi_{out} = G\,(\phi_{in} - \phi_{out}) \;\Rightarrow\; H = \frac{\phi_{out}}{\phi_{in}} = \frac{G}{1+G} $$</div><div class="dw">the loop drives the clock with the phase error $\phi_{in} - \phi_{out}$ through $G$</div></div>
+<div class="dl"><div class="dm">$$ H(s) = \frac{K(s+\omega_z)/s^2}{1 + K(s+\omega_z)/s^2} = \frac{K s + K\omega_z}{s^2 + K s + K\omega_z} $$</div><div class="dw">insert $G = K(s+\omega_z)/s^2$ from (I3.1) and multiply top and bottom by $s^2$</div></div>
+<div class="dl"><div class="dm">$$ s^2 + K s + K\omega_z \equiv s^2 + 2\zeta\omega_n s + \omega_n^2 \;\Rightarrow\; \omega_n^2 = K\omega_z, \quad 2\zeta\omega_n = K $$</div><div class="dw">match the coefficients of $s^0$ and $s^1$ to the standard form</div></div>
+<div class="dl"><div class="dm">$$ \omega_n = \sqrt{K\omega_z}, \qquad \zeta = \frac{K}{2\omega_n} = \frac{K}{2\sqrt{K\omega_z}} = \tfrac12\sqrt{K/\omega_z} $$</div><div class="dw">solve the two conditions for $\omega_n$ and $\zeta$</div></div>
+<div class="dl"><div class="dm">$$ H(s) = \frac{2\zeta\omega_n s + \omega_n^2}{s^2 + 2\zeta\omega_n s + \omega_n^2} $$</div><div class="dw">the numerator $K s + K\omega_z$ is the same pair of coefficients: equation (I3.2)</div></div>
+<div class="dl"><div class="dm">$$ \zeta = 0.707 \;\Rightarrow\; \frac{K}{\omega_z} = 4\zeta^2 = 2, \qquad \omega_n = \sqrt{K\omega_z} = \sqrt2\,\omega_z $$</div><div class="dw">check at the damping of the table below: the gain is twice the filter zero</div></div>
+</div>
+<p>The second integrator matters when the data rate differs from the free-running clock frequency by $\Delta\omega$. If the filter is a plain gain, the oscillator can only be held off frequency by a standing phase error. With an integrator in the filter, its stored value supplies the offset and the phase error settles to zero.</p>
+<div class="eq" data-label="Why type II: frequency offset" data-src="Derived (final-value theorem on 1 − H)">
+$$ \text{type I } (F = 1):\;\; \phi_{err,\infty} = \frac{\Delta\omega}{K} \qquad\qquad \text{type II}:\;\; \phi_{err,\infty} = 0 $$
+<div class="where">$\Delta\omega$ offset between data rate and free-running clock · the integrator, not a standing phase error, holds the oscillator off frequency</div>
+</div>
+
+<figure class="fig">
+<div id="plot-offset"></div>
+<figcaption><b>Plotted:</b> phase error after the data rate steps away from the free-running clock by $\Delta\omega$ at $t = 0$ (the input phase becomes a ramp $\Delta\omega\,t$), computed from the linear loop models, time in units of $1/\omega_n$ and error in units of $\Delta\omega/\omega_n$. Type II (I3.1)–(I3.2) at $\zeta = 0.707$, so $K = 2\zeta\omega_n = 1.41\,\omega_n$: the error rises to 0.46 at $t = 1.11/\omega_n$ and then decays to zero. Type I with the same $K$ and $F = 1$: the error settles at $\Delta\omega/K = 0.71\,\Delta\omega/\omega_n$ (I3.3) and stays there, a permanent offset of the sampling point from the eye centre.</figcaption>
+</figure>
+<script>
+(function () {
+  var z = Math.SQRT1_2, wd = Math.sqrt(1 - z * z), K = 2 * z, t1 = [], t2 = [];
+  for (var i = 0; i <= 300; i++) { var t = 12 * i / 300; t1.push([t, (1 - Math.exp(-K * t)) / K]); t2.push([t, Math.exp(-z * t) * Math.sin(wd * t) / wd]); }
+  var tp = Math.atan(wd / z) / wd, ep = Math.exp(-z * tp) * Math.sin(wd * tp) / wd;
+  Course.plot('#plot-offset', { h: 290, title: 'A frequency offset: type I keeps a phase error, type II removes it',
+    x: { label: 'Time ω_n t', short: 'ω_n t', min: 0, max: 12 }, y: { label: 'Phase error φ_err (units of Δω/ω_n)', short: 'φ_err', min: -0.1, max: 0.9 },
+    series: [{ name: 'type I, F = 1', pts: t1, color: 2, width: 2.5 },
+             { name: 'type II, ζ = 0.707', pts: t2, color: 1, width: 2.5 }],
+    marks: [{ h: 1 / K, label: 'type I: Δω/K = 0.71 Δω/ω_n' }, { h: 0 },
+            { pt: [tp, ep], color: 1, label: 'peak 0.46 at ω_n t = 1.11', anchor: 'start', dy: -2 },
+            { text: 'type II → 0', at: [9.2, 0.06] }] });
+})();
+</script>
+
+
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Clock source</th><th>How phase moves</th><th>Loop filter</th><th>Typical home</th></tr></thead>
+<tbody>
+<tr><td>VCO (analog PLL)</td><td>control voltage → frequency → phase</td><td>charge pump + RC</td><td>optical CDRs, retimers (Razavi ch. 9 <a class="cite" href="#src-1">[1]</a>)</td></tr>
+<tr><td>Phase interpolator (PI)</td><td>digital code rotates the phase of a clean reference clock</td><td>digital accumulator</td><td>common-clock serialiser/deserialiser (SerDes): a PLL multiplies the reference, the PI aligns its phase (Li §9.1 <a class="cite" href="#src-2">[2]</a>)</td></tr>
+</tbody></table></div>
+</section>
+
+<section class="sec" id="transfer">
+<h2>Jitter transfer: peaking and bandwidth</h2>
+<p class="lead">The zero at $-\omega_z$ lifts $|H|$ before the poles roll it off, so a type-II loop peaks for every finite $\zeta$. Its −3 dB bandwidth is two to ten times $\omega_n$.</p>
+
+<p>Setting $s = j\omega$ and normalising frequency to $\omega_n$ gives the squared magnitude of the jitter transfer. Setting its derivative with respect to $u^2$ to zero gives the peak.</p>
+<div class="eq" data-label="Peak frequency" data-src="Derived: d|H|²/dx = 0 with x = (ω/ω_n)², a = 4ζ² gives a x² + 2x − 2 = 0">
+$$ |H|^2 = \frac{4\zeta^2u^2 + 1}{(1-u^2)^2 + 4\zeta^2u^2}, \qquad \left(\frac{\omega_{pk}}{\omega_n}\right)^2 = \frac{-1 + \sqrt{1 + 8\zeta^2}}{4\zeta^2} \;\gt 0 \text{ for all } \zeta $$
+<div class="where">$u = \omega/\omega_n$ · $\omega_{pk}$ frequency of maximum $|H|$</div>
+</div>
+<p>The peak frequency is real and positive for every $\zeta$, so there is always a band in which the recovered clock carries more jitter than the input. The next two results give the −3 dB bandwidth and the peak height for large damping.</p>
+<div class="grid2">
+<div class="eq" data-label="−3 dB jitter bandwidth" data-src="Razavi Eq. (9.18)" data-cite="1">
+$$ \frac{\omega_{-3\mathrm{dB}}}{\omega_n} = \sqrt{(1+2\zeta^2) + \sqrt{(1+2\zeta^2)^2 + 1}} $$
+<div class="where">$\to 2\zeta$ for $\zeta \gg 1$ (Razavi Eq. 9.20 <a class="cite" href="#src-1">[1]</a>)</div>
+</div>
+<div class="eq" data-label="Peaking for large damping" data-src="Razavi Eq. (9.39)" data-cite="1">
+$$ \begin{gathered} J_p \approx 1 + \frac{1}{4\zeta^2} \\[4pt] 20\log_{10} J_p \approx \underbrace{\frac{20}{\ln 10}}_{8.686}\cdot\frac{1}{4\zeta^2} = \frac{2.172}{\zeta^2}\ \mathrm{dB} \end{gathered} $$
+<div class="where">$J_p$ peak of $|H|$; $J_p - 1 \approx 1/(4\zeta^2)$ is $|H|^2$ (I3.4) at $\omega_{pk}$ for $\zeta \gg 1$ · $20/\ln 10 = 8.686$ turns a small fractional excess $J_p - 1$ into dB · Razavi <a class="cite" href="#src-1">[1]</a>: $\zeta \gt 4.66$ for 0.1 dB</div>
+</div>
+</div>
+
+<p>In the table, raising $\zeta$ lowers the peaking, moves the peak down in frequency and widens the bandwidth relative to $\omega_n$. The large-damping approximation over-states the peaking at small $\zeta$.</p>
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th class="num">ζ</th><th class="num">ω<sub>pk</sub>/ω<sub>n</sub></th><th class="num">Peaking, exact</th><th class="num">2.172/ζ²</th><th class="num">ω<sub>−3dB</sub>/ω<sub>n</sub></th></tr></thead>
+<tbody>
+<tr><td class="num">0.5</td><td class="num">0.856</td><td class="num">3.33 dB</td><td class="num">8.69 dB</td><td class="num">1.82</td></tr>
+<tr><td class="num"><b>0.707</b></td><td class="num">0.786</td><td class="num"><b>2.09 dB</b></td><td class="num">4.35 dB</td><td class="num">2.06</td></tr>
+<tr><td class="num">1</td><td class="num">0.707</td><td class="num">1.25 dB</td><td class="num">2.17 dB</td><td class="num">2.48</td></tr>
+<tr><td class="num">2</td><td class="num">0.545</td><td class="num">0.40 dB</td><td class="num">0.54 dB</td><td class="num">4.25</td></tr>
+<tr><td class="num"><b>4.32</b></td><td class="num">0.388</td><td class="num"><b>0.100 dB</b></td><td class="num">0.116 dB</td><td class="num">8.76</td></tr>
+<tr><td class="num">5</td><td class="num">0.363</td><td class="num">0.076 dB</td><td class="num">0.087 dB</td><td class="num">10.10</td></tr>
+</tbody></table></div>
+
+<figure class="fig">
+<div id="plot-peaking"></div>
+<figcaption><b>Plotted:</b> jitter peaking of a type-II CDR against damping $\zeta$, log axes: exact (solid), $10\log_{10}|H|^2$ at $\omega_{pk}$ from (I3.4), and the large-damping approximation $2.172/\zeta^2$ dB (I3.6, dashed). The exact curve never reaches zero: 3.33 dB at $\zeta = 0.5$, 2.09 dB at 0.707, 0.40 dB at 2. The dashed line is the SONET limit of 0.1 dB per regenerator, met exactly at $\zeta = 4.32$; the approximation reaches it only at $\zeta = 4.66$. At small damping the approximation over-states the peaking: about twice the exact value at $\zeta = 0.707$ (4.35 against 2.09 dB), 2.6 times at $\zeta = 0.5$ (8.69 against 3.33 dB).</figcaption>
+</figure>
+<script>
+(function () {
+  function H2(u, z) { return (4 * z * z * u * u + 1) / (Math.pow(1 - u * u, 2) + 4 * z * z * u * u); }
+  function pk(z) { var u = Math.sqrt((-1 + Math.sqrt(1 + 8 * z * z)) / (4 * z * z)); return 10 * Math.log10(H2(u, z)); }
+  var ex = [], ap = [];
+  for (var i = 0; i <= 200; i++) { var z = Math.pow(10, Math.log10(0.3) + (1 - Math.log10(0.3)) * i / 200); ex.push([z, pk(z)]); ap.push([z, 2.172 / (z * z)]); }
+  Course.plot('#plot-peaking', { h: 300, title: 'Peaking falls with damping but never reaches zero',
+    x: { label: 'Damping factor ζ', short: 'ζ', min: 0.3, max: 10, log: true }, y: { label: 'Jitter peaking (dB)', short: 'peaking (dB)', min: 0.01, max: 30, log: true },
+    series: [{ name: 'exact, from |H|² at ω_pk (I3.4)', pts: ex, color: 1, width: 2.5 },
+             { name: 'approximation 2.172/ζ² (I3.6)', pts: ap, color: 2, dash: true }],
+    marks: [{ h: 0.1, label: 'SONET: 0.1 dB per regenerator', left: true },
+            { pt: [0.707, pk(0.707)], color: 1, label: 'ζ = 0.707: 2.09 dB', anchor: 'end', dy: 18 },
+            { pt: [4.32, pk(4.32)], color: 1, label: 'ζ = 4.32', anchor: 'end', dy: 18 },
+            { pt: [4.66, 0.1], color: 2, label: '4.66', anchor: 'start', dy: -2 }] });
+})();
+</script>
+
+
+
+<div class="trap"><p><b>$\zeta = 0.707$ is not "flat" here, and $\omega_n$ is not the bandwidth.</b> Maximal flatness belongs to a low-pass with no zero. A type-II CDR at 0.707 peaks 2.09 dB and its −3 dB bandwidth is $2.06\,\omega_n$: a factor-of-two trap.</p></div>
+
+<div class="ex" data-title="Ten regenerators in a chain">
+<p>$|H_{tot}| = |H|^N$, so peaking in dB adds: $20\log_{10}|H_{tot}| = N \times 20\log_{10}J_p$, with $J_p$ from $|H|^2$ at $\omega_{pk}$ (I3.4). At $\zeta = 0.707$: $10 \times 2.09 = 20.9\un{dB}$, an 11× jitter gain ($|H_{tot}| = 10^{20.9/20}$). At $\zeta = 2$: $10 \times 0.40 =$ 4.0 dB.</p>
+<p>The synchronous optical network (SONET) limit of 0.1 dB per regenerator (Razavi §9.5.1 <a class="cite" href="#src-1">[1]</a>) needs $\zeta = 4.32$ exactly, from $|H|^2$ at $\omega_{pk}$ (I3.4) (4.66 from the approximation $20\log_{10} J_p \approx 2.172/\zeta^2$ (I3.6): $\zeta = \sqrt{2.172/0.1}$); thirty stages then stay under 3 dB ($N \times 20\log_{10}J_p = 30 \times 0.1$).</p>
+</div>
+</section>
+
+<section class="sec" id="tolerance">
+<h2>Tolerance and generation: one H, three specifications</h2>
+<p class="lead">The sampler sees the residual $\phi_{in} - \phi_{out}$, which is filtered by $1-H$. Its $s^2$ makes slow wander nearly free.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 302" role="img" aria-label="Three test set-ups, each with a sketch of the response that sets it. Transfer: jittery data into a CDR, measure the jitter on the recovered clock; the jitter transfer H is a low-pass with a small peak. Tolerance: data with added sinusoidal jitter into a receiver, count errors; the largest tolerated amplitude falls at 40 dB per decade below the natural frequency down to a floor M. Generation: clean data into a CDR, the jitter that comes out was made inside; the oscillator noise is weighted by one minus H squared, a high-pass rising at 40 dB per decade.">
+  <line class="dim" x1="240" y1="12" x2="240" y2="296"/><line class="dim" x1="480" y1="12" x2="480" y2="296"/>
+  <text x="120" y="26" class="mid t">Transfer</text><text x="120" y="44" class="mid s">what you pass on</text>
+  <text x="360" y="26" class="mid t">Tolerance</text><text x="360" y="44" class="mid s">what you survive</text>
+  <text x="600" y="26" class="mid t">Generation</text><text x="600" y="44" class="mid s">what you add</text>
+  <!-- set-ups -->
+  <text x="14" y="88" class="s">jittery data</text>
+  <line class="elec" x1="14" y1="100" x2="78" y2="100" marker-end="url(#arr-elec)"/>
+  <rect class="box" x="80" y="80" width="72" height="40" rx="6"/><text x="116" y="105" class="mid">CDR</text>
+  <line class="ctrl" x1="152" y1="100" x2="226" y2="100" marker-end="url(#arr-ctrl)"/>
+  <text x="190" y="88" class="mid s">clock</text>
+  <use href="#s-vac" class="ctrl" x="290" y="100"/>
+  <text x="290" y="74" class="mid s">data + SJ(f)</text>
+  <line class="elec" x1="320" y1="100" x2="346" y2="100" marker-end="url(#arr-elec)"/>
+  <rect class="box" x="348" y="80" width="72" height="40" rx="6"/><text x="384" y="105" class="mid">RX</text>
+  <line x1="420" y1="100" x2="462" y2="100" marker-end="url(#arr)"/>
+  <text x="444" y="88" class="mid s">errors?</text>
+  <text x="494" y="88" class="s">clean data</text>
+  <line class="elec" x1="494" y1="100" x2="558" y2="100" marker-end="url(#arr-elec)"/>
+  <rect class="box" x="560" y="80" width="72" height="40" rx="6"/><text x="596" y="105" class="mid">CDR</text>
+  <line class="ctrl" x1="632" y1="100" x2="706" y2="100" marker-end="url(#arr-ctrl)"/>
+  <text x="670" y="88" class="mid s">jitter out</text>
+  <!-- sketch 1: |H| low-pass with peaking -->
+  <text x="30" y="140" class="m">|H| (dB)</text>
+  <path class="mute" d="M30 148 V226 H220"/>
+  <path class="ctrl thick" d="M30 176 H105 C120 176 128 166 138 166 C150 166 158 180 205 222"/>
+  <text x="140" y="156" class="mid s">peaking</text>
+  <text x="34" y="168" class="s">passes jitter</text>
+  <text x="220" y="240" class="end m">log f</text>
+  <!-- sketch 2: tolerance -->
+  <text x="270" y="140" class="m">A<tspan dy="3" font-size="9">tol</tspan><tspan dy="-3"> (log)</tspan></text>
+  <path class="mute" d="M270 148 V226 H460"/>
+  <path class="ctrl thick" d="M276 150 L352 210 C358 214 364 214 372 214 H460"/>
+  <line class="dim dash" x1="356" y1="148" x2="356" y2="226"/>
+  <text x="356" y="240" class="mid m">fₙ</text>
+  <text x="284" y="218" class="s">−40 dB/dec</text>
+  <text x="456" y="204" class="end s">floor M</text>
+  <!-- sketch 3: |1-H|^2 high-pass -->
+  <text x="510" y="140" class="m">|1 − H|² (dB)</text>
+  <path class="mute" d="M510 148 V226 H700"/>
+  <path class="ctrl thick" d="M520 222 L590 174 C596 170 600 168 606 168 C614 168 618 172 628 172 H700"/>
+  <line class="dim dash" x1="596" y1="148" x2="596" y2="226"/>
+  <text x="596" y="240" class="mid m">fₙ</text>
+  <text x="518" y="170" class="s">+40 dB/dec</text>
+  <text x="700" y="160" class="end s">passes VCO noise</text>
+  <!-- the formula of each -->
+  <text x="120" y="258" class="mid">|H(f)|: low-pass</text>
+  <text x="120" y="276" class="mid s">peaking adds in dB along</text>
+  <text x="120" y="292" class="mid s">a chain of regenerators</text>
+  <text x="360" y="258" class="mid">A<tspan dy="4" font-size="10">tol</tspan><tspan dy="-4"> = M / |1 − H|</tspan></text>
+  <text x="360" y="276" class="mid s">raise the sinusoidal jitter (SJ)</text>
+  <text x="360" y="292" class="mid s">until errors appear, per frequency</text>
+  <text x="600" y="258" class="mid">VCO noise × |1 − H|²</text>
+  <text x="600" y="276" class="mid s">+ bang-bang dither,</text>
+  <text x="600" y="292" class="mid s">supply and data coupling</text>
+</svg>
+<div class="key-row"><span><i class="sw c-elec"></i>data in</span><span><i class="sw c-ctrl"></i>clock, jitter and the response of each test</span></div>
+<figcaption><b>Drawn:</b> three panels, jitter transfer, tolerance and generation, each with its test set-up above a sketch against log $f$: $|H|$ (dB), low-pass with peaking; $A_{tol}$ (log), falling −40 dB/dec to a floor $M$ above $f_n$; $|1 - H|^2$ (dB), rising +40 dB/dec up to $f_n$. One loop, three questions: transfer polices regenerator chains, tolerance a receiver (RX), generation the oscillator. Transfer wants a narrow loop; tolerance and generation want a wide one.</figcaption>
+</figure>
+
+<p>The error transfer follows by subtracting the jitter transfer from one, which leaves only $s^2$ in the numerator. The sampler makes errors when the residual exceeds its margin $M$, so the tolerated input amplitude is $M$ divided by the fraction of the input that the loop fails to track.</p>
+<div class="eq key" data-label="Error transfer and jitter tolerance" data-src="Razavi Eqs. (9.50)–(9.51), margin 0.5 UI there · Li §11 (40 dB/decade tolerance)" data-cite="1,2">
+$$ 1 - H(s) = \frac{s^2}{s^2 + 2\zeta\omega_n s + \omega_n^2}, \qquad A_{tol}(\omega) = \frac{M}{|1 - H(j\omega)|} $$
+<div class="where">$A_{tol}$ largest sinusoidal-jitter amplitude that does not raise the BER · $M$ sampler margin for the residual (0.5 UI ideal; less after other jitter and setup time) · low $\omega$: $|1-H| \approx (\omega/\omega_n)^2$, so tolerance rises 40 dB/decade (type I: 20)</div>
+</div>
+<p>Where (I3.7) comes from: the sampler sees the phase difference between the data and the recovered clock, which is the part of the input the loop does not track. Following Razavi Eqs. (9.47)–(9.51) <a class="cite" href="#src-1">[1]</a>, keep its amplitude below the margin $M$ and solve for the input amplitude.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ 1 - H(s) = \frac{(s^2 + 2\zeta\omega_n s + \omega_n^2) - (2\zeta\omega_n s + \omega_n^2)}{s^2 + 2\zeta\omega_n s + \omega_n^2} = \frac{s^2}{s^2 + 2\zeta\omega_n s + \omega_n^2} $$</div><div class="dw">subtract (I3.2) from one over the common denominator: only $s^2$ is left on top</div></div>
+<div class="dl"><div class="dm">$$ \phi_{in} - \phi_{out} = \bigl[1 - H(s)\bigr]\,\phi_{in} $$</div><div class="dw">the residual phase error at the sampler, with $\phi_{out} = H\phi_{in}$</div></div>
+<div class="dl"><div class="dm">$$ \phi_{in} = A\sin\omega t \;\Rightarrow\; |\phi_{in} - \phi_{out}|_{pk} = A\,\bigl|1 - H(j\omega)\bigr| $$</div><div class="dw">sinusoidal jitter of amplitude $A$: a linear loop scales the amplitude by the magnitude at $\omega$</div></div>
+<div class="dl"><div class="dm">$$ A\,\bigl|1 - H(j\omega)\bigr| \le M \;\Rightarrow\; A_{tol}(\omega) = \frac{M}{|1 - H(j\omega)|} $$</div><div class="dw">no extra errors while the residual stays inside the margin: equation (I3.7)</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} \bigl|1 - H(j\omega)\bigr| &= \frac{u^2}{\sqrt{(1-u^2)^2 + 4\zeta^2u^2}} \;\xrightarrow{\;u \ll 1\;}\; u^2 \\ A_{tol} &\approx M\left(\frac{\omega_n}{\omega}\right)^{2} \end{aligned} $$</div><div class="dw">with $s = j\omega$ and $u = \omega/\omega_n$: a factor 100 per decade, the 40 dB/decade slope</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} \bigl|1 - H\bigr|_{u = 0.1} &= \frac{0.01}{\sqrt{0.99^2 + 2 \times 0.01}} = 0.0100 \\ A_{tol} &= \frac{M}{|1-H|} = \frac{0.5\ \mathrm{UI}}{0.0100} = 50\ \mathrm{UI} \end{aligned} $$</div><div class="dw">check at $\omega = \omega_n/10$, $\zeta = 0.707$ ($4\zeta^2 = 2$), $M = 0.5$ UI</div></div>
+</div>
+<p>Well below $\omega_n$ the loop follows the input, so large slow jitter is tolerated. Well above $\omega_n$ the loop no longer follows, $|1-H|$ tends to one and the tolerance falls to the floor $M$. The same two filters set the jitter of the recovered clock: input jitter reaches it through $H$, oscillator noise through $1-H$.</p>
+<div class="eq" data-label="Generation: two noises, filtered oppositely" data-src="Derived: S_out = |G|² S_in applied to each source (F2)">
+$$ \sigma_{\phi,out}^2 = \int |H|^2\,S_{\phi,in}\,\dd f \;+\; \int |1-H|^2\,S_{\phi,vco}\,\dd f $$
+<div class="where">$S_{\phi,in}$, $S_{\phi,vco}$ phase-noise PSDs of the input and the free-running oscillator (rad²/Hz) · a wide loop rejects VCO noise but passes input jitter</div>
+</div>
+
+<script>
+/* Lbl(c, x, y, text, o): label a point (x, y) of a plot from its draw(c) callback. The label is kept inside the plot and
+   clear of the curves, the mark lines, the dots, the bars and the texts already there. The offsets o.at ([dx, dy, anchor]
+   in px; a fourth entry true adds a leader) are tried in turn: the first free one is kept, else the least crowded.
+   o.color, o.bold (default true), o.lead (a thin leader line from the point to the label).
+   For a bar chart pass c = { svg, sx: px → px, sy, box, S: Course.svg, g: svg }. */
+window.Lbl = function (c, x, y, s, o) {
+  o = o || {};
+  var svg = c.svg, b = c.box, px = c.sx(x), py = c.sy(y);
+  function rect(r, m, v) { v = v == null ? m : v; return { x: r.x - m, y: r.y - v, w: r.width + 2 * m, h: r.height + 2 * v }; }   /* v: vertical margin */
+  if (!svg.__lbl) {
+    var L = svg.__lbl = { box: [], seg: [] };
+    svg.querySelectorAll('text, circle, rect').forEach(function (e) { if (e.closest('defs, clipPath') || e.classList.contains('band') || e.getAttribute('fill') === 'transparent' || e.hasAttribute('transform')) return; L.box.push(e.tagName === 'circle' ? rect(e.getBBox(), -1.5) : e.tagName === 'text' ? rect(e.getBBox(), 1, -3) : rect(e.getBBox(), 1)); });   /* a text box is shrunk to its glyphs' core */
+    svg.querySelectorAll('line').forEach(function (e, n) { if (e.classList.contains('grid')) return; var a = ['x1', 'y1', 'x2', 'y2'].map(function (k) { return +e.getAttribute(k); }); if (a.every(isFinite)) L.seg.push([[a[0], a[1]], [a[2], a[3]], 'l' + n]); });
+    c.g.querySelectorAll('path').forEach(function (e, id) {
+      if (e.getAttribute('stroke') === 'none') return; var q = null;
+      (e.getAttribute('d').match(/[ML][^ML]*/g) || []).forEach(function (m) { var n = m.slice(1).trim().split(/[ ,]+/).map(Number), a = [n[0], n[1]]; if (m[0] === 'L' && q) L.seg.push([q, a, 'p' + id]); q = a; });
+    });
+  }
+  var R = svg.__lbl;
+  function cross(a, d, r) {          /* does segment a→d meet rectangle r (Liang–Barsky) */
+    var t0 = 0, t1 = 1, dx = d[0] - a[0], dy = d[1] - a[1], p = [-dx, dx, -dy, dy], q = [a[0] - r.x, r.x + r.w - a[0], a[1] - r.y, r.y + r.h - a[1]];
+    for (var i = 0; i < 4; i++) { if (p[i] === 0) { if (q[i] < 0) return false; } else { var t = q[i] / p[i]; if (p[i] < 0) { if (t > t1) return false; if (t > t0) t0 = t; } else { if (t < t0) return false; if (t < t1) t1 = t; } } }
+    return true;
+  }
+  function busy(r) {                 /* how many things the box r would sit on */
+    var n = 0;
+    for (var i = 0; i < R.box.length; i++) { var p = R.box[i]; if (r.x < p.x + p.w && p.x < r.x + r.w && r.y < p.y + p.h && p.y < r.y + r.h) n += 4; }   /* text on text is worst */
+    var hit = {};                     /* a curve or line counts once, however many of its segments the box meets */
+    for (var k = 0; k < R.seg.length; k++) if (!hit[R.seg[k][2]] && cross(R.seg[k][0], R.seg[k][1], r)) { hit[R.seg[k][2]] = 1; n++; }
+    return n;
+  }
+  var t = c.S('text', { class: 'mark-text' }, svg); t.textContent = s;
+  if (o.color) t.style.fill = o.color; if (o.bold !== false) t.style.fontWeight = 600;
+  var at = o.at || [[8, -8, 'start'], [-8, -8, 'end'], [8, 17, 'start'], [-8, 17, 'end'], [8, -22, 'start'], [-8, -22, 'end'], [8, 31, 'start'], [-8, 31, 'end'],
+    [24, -8, 'start'], [-24, -8, 'end'], [30, -34, 'start', true], [-30, -34, 'end', true], [30, 45, 'start', true], [-30, 45, 'end', true]], pick = null;
+  for (var i = 0; i < at.length; i++) {
+    t.setAttribute('text-anchor', at[i][2] || 'start'); t.setAttribute('x', px + at[i][0]); t.setAttribute('y', py + at[i][1]);
+    var r = t.getBBox(), sx = Math.max(0, b.x + 3 - r.x) - Math.max(0, r.x + r.width - (b.x + b.w - 3)), sy = Math.max(0, b.y + 3 - r.y) - Math.max(0, r.y + r.height - (b.y + b.h - 3));
+    var rr = { x: r.x + sx - 3, y: r.y + sy - 2, w: r.width + 6, h: r.height + 6 };   /* a margin, and room for subscripts set later */
+    var cand = [px + at[i][0] + sx, py + at[i][1] + sy, at[i][2] || 'start', rr, at[i][3]];
+    cand.push(busy(rr));
+    if (!pick || cand[5] < pick[5]) pick = cand;    /* the first free place, else the least crowded one */
+    if (!cand[5]) break;
+  }
+  t.setAttribute('x', pick[0]); t.setAttribute('y', pick[1]); t.setAttribute('text-anchor', pick[2]);
+  R.box.push({ x: pick[3].x, y: pick[3].y + 5, w: pick[3].w, h: pick[3].h - 10 });   /* labels stacked 15 px apart do not clash */
+  if (o.lead || pick[4]) {           /* a thin leader from the point to the nearest edge of a label set further away */
+    var q = pick[3], ex = Math.max(q.x, Math.min(q.x + q.w, px)), ey = Math.max(q.y, Math.min(q.y + q.h, py)), d = Math.hypot(ex - px, ey - py);
+    if (d > 9) { var u = 5 / d, l = c.S('line', { x1: px + (ex - px) * u, y1: py + (ey - py) * u, x2: ex, y2: ey, stroke: o.color || 'var(--ink-2)', 'stroke-width': 1 }, svg); l.style.opacity = 0.8; R.seg.push([[px, py], [ex, ey], 'lead' + R.box.length]); }
+  }
+  return t;
+};
+</script>
+<div class="demo" id="demo-loop"></div>
+<script>
+Course.demo('#demo-loop', {
+  title: 'Jitter transfer and tolerance of a CDR loop',
+  plots: 2,
+  controls: [
+    { key: 'fn', label: 'Natural frequency f_n', min: 0.3, max: 100, value: 8, log: true, unit: 'MHz', fmt: function (v) { return v.toFixed(v < 10 ? 1 : 0); } },
+    { key: 'z', label: 'Damping ζ', min: 0.3, max: 10, value: 0.707, log: true, fmt: function (v) { return v.toFixed(v < 1 ? 3 : 2); } },
+    { key: 'type', type: 'select', label: 'Loop type', options: [['2', 'Type II (integrator in filter)'], ['1', 'Type I, same −3 dB bandwidth']], value: '2' },
+    { key: 'N', label: 'Cascaded regenerators N', min: 1, max: 20, step: 1, value: 1 },
+    { key: 'M', label: 'Sampler margin M', min: 0.1, max: 0.5, step: 0.01, value: 0.5, unit: 'UI' }
+  ],
+  render: function (v, ui) {
+    var M = Course.math, f = M.logspace(0.01, 1000, 500), z = v.z, two = v.type === '2';
+    var bwr = H3.bw(z), f3 = bwr * v.fn;
+    function Hm2(fr) { if (two) return H3.H2(fr / v.fn, z); var x = fr / f3; return 1 / (1 + x * x); }
+    function Em2(fr) { if (two) return H3.E2(fr / v.fn, z); var x = fr / f3; return x * x / (1 + x * x); }
+    var tr = f.map(function (fr) { return [fr, v.N * 10 * Math.log10(Hm2(fr))]; });
+    var tol = f.map(function (fr) { return [fr, 2 * v.M / Math.sqrt(Em2(fr))]; });
+    var pk = two ? 10 * Math.log10(H3.H2(H3.upk(z), z)) : 0, fpk = two ? H3.upk(z) * v.fn : NaN;
+    var ymax = Math.max(6, Math.ceil(v.N * pk + 2));
+    ui.plot(0, {
+      title: 'Jitter transfer |H|ᴺ', x: { label: 'Jitter frequency (MHz)', log: true, min: 0.01, max: 1000, short: 'f (MHz)' }, y: { label: 'Transfer (dB)', min: -30, max: ymax },
+      series: [{ name: 'transfer', pts: tr, color: 1 }],
+      marks: [{ h: 0, label: ymax > 20 ? '' : '0 dB', left: true }, { h: -3, label: '−3 dB', left: true }, { v: f3 }].concat(two ? [{ pt: [fpk, v.N * pk], color: 2 }] : []),
+      draw: function (c) {          /* the bandwidth on its line, the peaking on its dot */
+        Lbl(c, f3, -30, 'f_{−3dB} = ' + f3.toFixed(f3 < 10 ? 2 : 1) + ' MHz = ' + bwr.toFixed(2) + ' f_n', { bold: false, at: [[5, -6, 'start'], [-11, -6, 'end']] });
+        if (two) Lbl(c, fpk, v.N * pk, (v.N > 1 ? v.N + ' × ' + pk.toFixed(3) + ' = ' : '') + (v.N * pk).toFixed(2) + ' dB at ' + fpk.toFixed(fpk < 10 ? 2 : 1) + ' MHz', { color: 'var(--s2)', at: [[-8, -8, 'end'], [8, -8, 'start'], [-8, 17, 'end'], [8, 17, 'start'], [-8, -22, 'end']] });
+      }
+    });
+    var t10 = 2 * v.M / Math.sqrt(Em2(v.fn / 10));
+    ui.plot(1, {
+      title: 'Jitter tolerance (pk-pk)', x: { label: 'Jitter frequency (MHz)', log: true, min: 0.01, max: 1000, short: 'f (MHz)' }, y: { label: 'Tolerated SJ, pk-pk (UI)', log: true, min: 0.1, max: 1e5 },
+      series: [{ name: 'tolerance', pts: tol, color: 3 }],
+      marks: [{ h: 2 * v.M, label: '2M floor = ' + (2 * v.M).toFixed(2) + ' UI', left: true }, { v: v.fn, label: 'f_n' }, { pt: [v.fn / 10, 2 * v.M / Math.sqrt(Em2(v.fn / 10))], color: 3 }],
+      draw: function (c) { Lbl(c, v.fn / 10, t10, Course.fmt(t10, 3) + ' UI pk-pk at f_n/10', { color: 'var(--s3)', at: [[8, -8, 'start'], [8, 17, 'start'], [-8, 17, 'end'], [-8, -8, 'end']] }); }
+    });
+    ui.badge(two ? (pk * v.N <= 0.1 ? 'Peaking ≤ 0.1 dB' : 'Peaking ' + (pk * v.N).toFixed(2) + ' dB') : 'Type I: no peaking, 20 dB/dec', two ? (pk * v.N <= 0.1 ? 'good' : 'warn') : 'bad');
+
+    ui.note('Linear model, type II: H = (2ζs + 1)/(s² + 2ζs + 1) in units of ω<sub>n</sub>. Type I is drawn with the same −3 dB bandwidth. Tolerance = 2M/|1 − H| peak-to-peak, M = allowed residual amplitude (Razavi uses 0.5 UI). Start at ζ = 0.707 (2.09 dB peaking), raise N to see a chain, then raise ζ to about 4.3 for 0.1 dB.');
+  }
+});
+</script>
+
+</section>
+
+<section class="sec" id="bangbang">
+<h2>The bang-bang (Alexander <a class="cite" href="#src-4">[4]</a>) phase detector</h2>
+<p class="lead">Three samples per transition: data, edge, data. The edge sample tells early or late, never by how much (Alexander 1975 <a class="cite" href="#src-4">[4]</a>; Razavi §9.2.2 <a class="cite" href="#src-1">[1]</a>).</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 250" role="img" aria-label="Alexander detector on a rising data edge. Left, clock early: the edge sample is taken before the transition and equals the first data sample, so the detector outputs plus one. Right, clock late: the edge sample is taken after the transition and equals the second data sample, so the detector outputs minus one.">
+  <line class="dim" x1="360" y1="10" x2="360" y2="240"/>
+  <text x="190" y="24" class="mid t">Clock early</text>
+  <text x="540" y="24" class="mid t">Clock late</text>
+  <!-- left panel -->
+  <line class="dim dash" x1="30" y1="120" x2="330" y2="120"/><text x="30" y="113" class="s m">threshold</text>
+  <polyline class="elec thick" points="30,150 180,150 200,90 330,90"/>
+  <line class="dim" x1="95" y1="78" x2="95" y2="166"/><line class="ctrl" x1="165" y1="78" x2="165" y2="166"/><line class="dim" x1="235" y1="78" x2="235" y2="166"/>
+  <line class="mute" x1="97" y1="66" x2="163" y2="66" marker-start="url(#arr-mute)" marker-end="url(#arr-mute)"/><text x="130" y="58" class="mid s">½ UI</text>
+  <circle cx="95" cy="150" r="5" class="f-ink nostroke"/><circle cx="165" cy="150" r="5" class="f-ctrl nostroke"/><circle cx="235" cy="90" r="5" class="f-ink nostroke"/>
+  <text x="95" y="184" class="mid">d₀ = 0</text><text x="165" y="184" class="mid ctrl">e = 0</text><text x="235" y="184" class="mid">d₁ = 1</text>
+  <text x="190" y="214" class="mid">e = d₀ → early → output +1</text>
+  <text x="190" y="232" class="mid s">the loop moves the clock later</text>
+  <!-- right panel -->
+  <line class="dim dash" x1="380" y1="120" x2="690" y2="120"/>
+  <polyline class="elec thick" points="380,150 530,150 550,90 690,90"/>
+  <line class="dim" x1="495" y1="78" x2="495" y2="166"/><line class="ctrl" x1="565" y1="78" x2="565" y2="166"/><line class="dim" x1="635" y1="78" x2="635" y2="166"/>
+  <circle cx="495" cy="150" r="5" class="f-ink nostroke"/><circle cx="565" cy="90" r="5" class="f-ctrl nostroke"/><circle cx="635" cy="90" r="5" class="f-ink nostroke"/>
+  <text x="495" y="184" class="mid">d₀ = 0</text><text x="565" y="184" class="mid ctrl">e = 1</text><text x="635" y="184" class="mid">d₁ = 1</text>
+  <text x="540" y="214" class="mid">e = d₁ → late → output −1</text>
+  <text x="540" y="232" class="mid s">the loop moves the clock earlier</text>
+</svg>
+<div class="key-row"><span><i class="sw c-elec"></i>data waveform</span><span><i class="sw c-ctrl"></i>edge sample e</span></div>
+<figcaption><b>Drawn:</b> a 0 → 1 transition with the clock early (left) and late (right): data samples $d_0$, $d_1$ mid-bit, edge sample $e$ half a UI between them, and the phase-detector output each case gives. Data samples $d_0$, $d_1$ mid-bit; edge sample $e$ (violet) on the expected crossing; in lock, jitter decides it. No transition gives 0, so loop gain scales with transition density (Razavi Eqs. 9.23–9.25 <a class="cite" href="#src-1">[1]</a>).</figcaption>
+</figure>
+
+<p>A detector that only outputs $\pm1$ has no slope, so its gain is found by averaging the output over the jitter. With Gaussian jitter of rms $\sigma$ on the edges, a phase error $\phi$ makes one sign more likely than the other, and the mean output is the smooth curve in the first line below.</p>
+<div class="grid2">
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>d₀</th><th>e</th><th>d₁</th><th>Clock</th><th class="num">Out</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>0</td><td>1</td><td>early</td><td class="num">+1</td></tr>
+<tr><td>0</td><td>1</td><td>1</td><td>late</td><td class="num">−1</td></tr>
+<tr><td>1</td><td>1</td><td>0</td><td>early</td><td class="num">+1</td></tr>
+<tr><td>1</td><td>0</td><td>0</td><td>late</td><td class="num">−1</td></tr>
+<tr><td>d</td><td>–</td><td>d</td><td>no edge</td><td class="num">0</td></tr>
+</tbody></table></div>
+<div class="eq key" data-label="Bang-bang gain" data-src="Derived: slope at φ = 0 of the averaged detector output with Gaussian jitter" data-cite="11">
+$$ \begin{gathered} \mathbb{E}[\mathrm{out}](\phi) = 1 - 2Q\!\left(\tfrac{\phi}{\sigma}\right) = \mathrm{erf}\!\left(\tfrac{\phi}{\sigma\sqrt2}\right) \\ K_{bb} = \left.\frac{\dd\,\mathbb{E}[\mathrm{out}]}{\dd\phi}\right|_0 = \frac{\sqrt{2/\pi}}{\sigma} \approx \frac{0.80}{\sigma} \end{gathered} $$
+<div class="where">$\phi$ clock phase error · $\sigma$ rms jitter of the data edges plus sampler noise referred to time · $K_{bb}$ effective gain per UI of error</div>
+</div>
+</div>
+<p>Where (I3.9) comes from: on a transition, the detector output is decided by whether the edge sample lands before or after the jittered crossing. Average the $\pm1$ over the Gaussian crossing time, then take the slope at lock. Take $\phi \gt 0$ as the clock early, in UI.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ \tau \sim \mathcal{N}(0, \sigma^2), \qquad t_e = -\phi $$</div><div class="dw">$\tau$ the actual crossing time about its mean; the edge sample $e$ is taken at $t_e$, a time $\phi$ early</div></div>
+<div class="dl"><div class="dm">$$ P(+1) = P(\tau \gt -\phi) = 1 - Q\!\left(\tfrac{\phi}{\sigma}\right), \qquad P(-1) = Q\!\left(\tfrac{\phi}{\sigma}\right) $$</div><div class="dw">sample before the crossing: $e = d_0$, "early", $+1$ (table above); after it: $-1$. Gaussian symmetry and the tail $Q$ of <a data-ch-link="F2"></a> (F2.22)</div></div>
+<div class="dl"><div class="dm">$$ \mathbb{E}[\mathrm{out}](\phi) = P(+1) - P(-1) = 1 - 2Q\!\left(\tfrac{\phi}{\sigma}\right) $$</div><div class="dw">mean output per transition</div></div>
+<div class="dl"><div class="dm">$$ Q(x) = \tfrac12\,\mathrm{erfc}\!\left(\tfrac{x}{\sqrt2}\right) \;\Rightarrow\; 1 - 2Q\!\left(\tfrac{\phi}{\sigma}\right) = 1 - \mathrm{erfc}\!\left(\tfrac{\phi}{\sigma\sqrt2}\right) = \mathrm{erf}\!\left(\tfrac{\phi}{\sigma\sqrt2}\right) $$</div><div class="dw">the erfc form of $Q$ in (F2.22), and $\mathrm{erf} = 1 - \mathrm{erfc}$</div></div>
+<div class="dl"><div class="dm">$$ \frac{\dd\,\mathbb{E}[\mathrm{out}]}{\dd\phi} = -\frac{2}{\sigma}\,Q'\!\left(\tfrac{\phi}{\sigma}\right) = \frac{2}{\sigma}\,\frac{e^{-\phi^2/2\sigma^2}}{\sqrt{2\pi}} $$</div><div class="dw">chain rule; $Q'(x) = -e^{-x^2/2}/\sqrt{2\pi}$, the Gaussian density with a minus sign</div></div>
+<div class="dl"><div class="dm">$$ K_{bb} = \left.\frac{\dd\,\mathbb{E}[\mathrm{out}]}{\dd\phi}\right|_0 = \frac{2}{\sigma\sqrt{2\pi}} = \frac{\sqrt{2/\pi}}{\sigma} \approx \frac{0.80}{\sigma} $$</div><div class="dw">at lock, $\phi = 0$, the exponential is one: equation (I3.9)</div></div>
+<div class="dl"><div class="dm">$$ K_{bb} = \frac{\sqrt{2/\pi}}{\sigma} = \frac{0.798}{0.03\ \mathrm{UI}} = 26.6\ \mathrm{UI^{-1}} $$</div><div class="dw">check at the default edge jitter of the simulation below, $\sigma = 0.03$ UI</div></div>
+</div>
+
+<p>The slope of that curve at zero takes the place of $K_{pd}$ in the linear loop. More jitter spreads the step over a wider range of phase and lowers the gain. Using $D_T K_{bb}$ as the detector gain gives $\omega_n$ and $\zeta$ by the same map as for the analog loop.</p>
+<div class="eq" data-label="Digital bang-bang loop, per UI" data-src="Derived: G = D_T K_bb (K_p s + K_i)/s², same map as (I3.2)">
+$$ \omega_n = \sqrt{D_T K_{bb} K_i}, \qquad \zeta = \frac{K_p}{2}\sqrt{\frac{D_T K_{bb}}{K_i}}, \qquad \text{dither at } \sigma = 0:\; 2K_p \text{ peak-to-peak} $$
+<div class="where">$K_p$ proportional phase step (UI) · $K_i$ integral step · $D_T$ transition density (≈ 0.5) · $\omega_n$ in rad/UI · 10× more jitter: $\omega_n$ and $\zeta$ fall $\sqrt{10}$×, bandwidth 8.3× in one simulated loop</div>
+</div>
+
+<p>Both $\omega_n$ and $\zeta$ scale as $\sqrt{K_{bb}}$, so the loop dynamics depend on the jitter of the incoming signal. With no jitter the linear gain is not defined: the output is $\pm1$ on every transition and the clock phase dithers about the lock point.</p>
+<div class="demo" id="demo-bb"></div>
+<script>
+Course.demo('#demo-bb', {
+  title: 'Bang-bang CDR, simulated bit by bit at 53.125 GBd',
+  plots: 2,
+  controls: [
+    { key: 'sig', label: 'Edge jitter σ', min: 0, max: 0.1, step: 0.002, value: 0.03, unit: 'UI' },
+    { key: 'A', label: 'Sinusoidal jitter amplitude', min: 0, max: 0.3, step: 0.005, value: 0.02, unit: 'UI' },
+    { key: 'fj', label: 'Sinusoidal jitter frequency', min: 1, max: 100, value: 20, log: true, unit: 'MHz', fmt: function (v) { return v.toFixed(v < 10 ? 1 : 0); } },
+    { key: 'kp', label: 'Proportional step K_p', min: 0.5, max: 10, value: 2, log: true, unit: '× 10⁻⁴ UI', fmt: function (v) { return v.toFixed(2); } }
+  ],
+  render: function (v, ui) {
+    var M = Course.math, baud = 53.125e9, Kp = v.kp * 1e-4, Ki = 1e-8, DT = 0.5, fj = v.fj * 1e6 / baud;
+    var N = Math.min(1200000, Math.max(80000, Math.round(8 / fj))), r = M.rng(7), pv = 0, fr = 0, c = 0, s = 0, m = 0, se = 0;
+    var keep = N - Math.round(Math.min(N / 2, 3 / fj)), dec = Math.max(1, Math.round((N - keep) / 1200)), pin = [], pout = [];
+    for (var n = 0; n < N; n++) {
+      var ph = 2 * Math.PI * fj * n, xin = v.A * Math.sin(ph), b = 0;
+      if (r() < DT) { var e = xin + v.sig * M.gauss(r) - pv; b = e >= 0 ? 1 : -1; }
+      fr += Ki * b; pv += fr + Kp * b;
+      if (n >= N / 4) { c += pv * Math.cos(ph); s += pv * Math.sin(ph); m++; se += (xin - pv) * (xin - pv); }
+      if (n >= keep && (n - keep) % dec === 0) { var tn = (n - keep) / baud * 1e9; pin.push([tn, xin]); pout.push([tn, pv]); }
+    }
+    var lin = v.sig > 0, Kbb = lin ? Math.sqrt(2 / Math.PI) / v.sig : Infinity, K = DT * Kbb;
+    var wn = Math.sqrt(K * Ki), z = Kp / 2 * Math.sqrt(K / Ki), bw = wn * H3.bw(z) / (2 * Math.PI) * baud / 1e6;
+    var w = 2 * Math.PI * fj, Hl = Math.hypot(K * Ki, K * Kp * w) / Math.hypot(K * Ki - w * w, K * Kp * w);
+    var Hm = v.A > 0 ? 2 * Math.hypot(c, s) / m / v.A : NaN, span = Math.max(0.05, 1.3 * v.A + 3 * Math.sqrt(se / m));
+    ui.plot(0, {
+      title: 'Input phase and recovered clock phase', x: { label: 'Time (ns)', short: 't (ns)' }, y: { label: 'Phase (UI)', min: -span, max: 1.25 * span },
+      series: [{ name: 'input SJ', pts: pin, color: 1 }, { name: 'recovered clock', pts: pout, color: 2, width: 1.4 }],
+      draw: function (c) {          /* how well the clock follows: |H| at f_j, simulated against the linear model, and the rms error */
+        Lbl(c, pin[0][0], 1.25 * span, '|H| at f_j: ' + (isFinite(Hm) ? Hm.toFixed(2) : '–') + ' simulated, ' + (lin ? Hl.toFixed(2) : '–') + ' linear · rms error ' + (1000 * Math.sqrt(se / m)).toFixed(1) + ' mUI',
+          { at: [[4, 15, 'start'], [4, 30, 'start']] });
+      }
+    });
+    var xs = M.linspace(-0.15, 0.15, 301);
+    var sc = lin ? xs.map(function (x) { return [x, 1 - 2 * M.Q(x / v.sig)]; }) : [];
+    var tg = lin ? [[-1.2 / Kbb, -1.2], [1.2 / Kbb, 1.2]] : [];
+    ui.plot(1, {
+      title: 'Averaged detector output', x: { label: 'Clock phase error φ (UI)', short: 'φ (UI)' }, y: { label: 'Mean output', min: -1.25, max: 1.25 },
+      series: [{ name: 'no jitter: step', pts: [[-0.15, -1], [0, -1], [0, 1], [0.15, 1]], color: 8, dash: true, hover: false }, { name: 'with jitter σ', pts: sc, color: 5 }, { name: 'tangent K_bb', pts: tg, color: 4, dash: '3 4', hover: false }],
+      draw: function (c) { if (lin) Lbl(c, 0.6 / Kbb, 0.6, 'slope K_bb = 0.80/σ = ' + Kbb.toFixed(1) + ' per UI', { color: 'var(--s4)', at: [[8, 12, 'start'], [-8, -8, 'end'], [8, 26, 'start']] }); }
+    });
+    ui.badge(!lin ? 'σ = 0: limit cycle, no linear gain' : v.A <= v.sig ? 'Small signal: linear model holds' : 'Large drive: the detector saturates', !lin ? 'bad' : v.A <= v.sig ? 'good' : 'warn');
+    ui.readout([['Loop damping ζ and predicted −3 dB bandwidth', lin ? 'ζ = ' + z.toFixed(2) + ' · ' + bw.toFixed(1) + ' MHz' : '—'], ['Self-dither of the clock 2K_p', (2000 * Kp).toFixed(2) + ' mUI pk-pk']]);
+    ui.note('Each UI a transition occurs with probability 0.5; on a transition the detector outputs the sign of (input phase + Gaussian edge jitter − clock phase). Integral step K<sub>i</sub> = 10⁻⁸ UI. Right: smearing by σ turns the step into an S-curve whose slope at 0 is K<sub>bb</sub>. Raise the SJ amplitude above σ and the simulated |H| falls below the linear prediction: the loop can only slew K<sub>p</sub> per update.');
+  }
+});
+</script>
+</section>
+
+<section class="sec" id="mm">
+<h2>Baud-rate recovery: the Mueller–Müller <a class="cite" href="#src-5">[5]</a> detector</h2>
+<p class="lead">An analog-to-digital converter (ADC) receiver takes one sample per UI, with no edge sample. Mueller and Müller (1976) <a class="cite" href="#src-5">[5]</a> get timing from the data samples and the decisions.</p>
+
+<div class="eq" data-label="Mueller–Müller timing function" data-src="Mueller &amp; Müller, IEEE Trans. Commun. (1976) · expectation derived with independent symbols and correct decisions" data-cite="5">
+$$ z_k = y_k\,\hat a_{k-1} - y_{k-1}\,\hat a_k, \qquad \mathbb{E}[z_k] = \sigma_a^2\,\bigl[c_1(\tau) - c_{-1}(\tau)\bigr] $$
+<div class="where">$y_k$ sample at phase $\tau$ · $\hat a_k$ decided symbol · $\sigma_a^2$ symbol variance · $c_{\pm1}(\tau)$ first post- and pre-cursor at that phase · the loop drives $z$ to zero: lock where $c_1 = c_{-1}$</div>
+</div>
+
+<p>Each product correlates a sample with a neighbouring decision. Averaged over independent symbols, $y_k\,\hat a_{k-1}$ picks out the post-cursor and $y_{k-1}\,\hat a_k$ the pre-cursor, so the mean of $z_k$ measures their difference. That difference changes sign as the sampling phase moves across the pulse, as the dashed curve in the figure shows.</p>
+<figure class="fig">
+<div id="plot-mm"></div>
+<figcaption><b>Plotted:</b> amplitude against time, or sampling phase τ (UI): the solid curve is the pulse response $p(t)$, the dashed curve the Mueller–Müller characteristic $c_1 - c_{-1}$ at each τ; dots mark the MM lock point and the cursors $c_{-1}$, $c_0$, $c_1$ there. One UI through two one-pole filters (time constants 0.2 and 0.5 UI). $c_1 - c_{-1}$ crosses zero 0.15 UI after the peak: $c_{\pm1} = 0.13$, $c_0 = 0.72$. An equaliser that reshapes $c_{\pm1}$ moves the lock (<a data-ch-link="I2"></a>).</figcaption>
+</figure>
+<script>
+(function () {
+  var dt = 0.005, p = [], y1 = 0, y2 = 0;
+  for (var i = 0; i < 1600; i++) { var t = i * dt - 1, u = (t >= 0 && t < 1) ? 1 : 0; y1 += dt / 0.2 * (u - y1); y2 += dt / 0.5 * (y1 - y2); p.push([t, y2]); }
+  function at(t) { var i = Math.round((t + 1) / dt); return (i >= 0 && i < p.length) ? p[i][1] : 0; }
+  var pk = 0, tp = 0; p.forEach(function (a) { if (a[1] > pk) { pk = a[1]; tp = a[0]; } });
+  var D = [], lock = null;
+  for (var k = 0; k <= 700; k++) { var tau = -0.5 + k * dt; D.push([tau, at(tau + 1) - at(tau - 1)]); }
+  for (var tt = 0.3; tt < 3; tt += dt) { if (at(tt + 1) - at(tt - 1) > 0 && at(tt + dt + 1) - at(tt + dt - 1) <= 0) { lock = tt; break; } }
+  Course.plot('#plot-mm', {
+    w: 640, h: 300,
+    x: { label: 'Time, or sampling phase τ (UI)', min: -0.5, max: 3, short: 't (UI)' }, y: { label: 'Amplitude (input step = 1)', min: -0.8, max: 0.9 },
+    series: [{ name: 'pulse response p(t)', pts: p.filter(function (q) { return q[0] >= -0.5 && q[0] <= 3; }), color: 1 }, { name: 'MM characteristic c₁ − c₋₁ at τ', pts: D, color: 5, dash: true }],
+    marks: [{ h: 0 }, { pt: [lock, 0], label: 'MM lock: c₁ − c₋₁ = 0', color: 5 }, { pt: [lock, at(lock)], color: 2 }, { pt: [lock - 1, at(lock - 1)], color: 2 }, { pt: [lock + 1, at(lock + 1)], color: 2 },
+            { pt: [tp, pk], label: 'peak', color: 1, anchor: 'end' }],
+    draw: function (c) {          /* the three cursors at the lock point, with their values */
+      Lbl(c, lock, at(lock), 'c₀ = ' + at(lock).toFixed(2), { bold: false });
+      Lbl(c, lock - 1, at(lock - 1), 'c₋₁ = ' + at(lock - 1).toFixed(2), { bold: false, at: [[-8, -8, 'end'], [8, 12, 'start'], [-8, 12, 'end']] });
+      Lbl(c, lock + 1, at(lock + 1), 'c₁ = ' + at(lock + 1).toFixed(2), { bold: false });
+    }
+  });
+})();
+</script>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th></th><th>Alexander <a class="cite" href="#src-4">[4]</a> (bang-bang)</th><th>Mueller–Müller <a class="cite" href="#src-5">[5]</a> (baud-rate)</th></tr></thead>
+<tbody>
+<tr><td>Samples per UI</td><td>2 (data + edge)</td><td>1 (data only)</td></tr>
+<tr><td>Locks to</td><td>the data crossing; data sampled ½ UI later</td><td>$c_1 = c_{-1}$ on the pulse response</td></tr>
+<tr><td>Needs decisions?</td><td>no</td><td>yes: wrong decisions bias it</td></tr>
+<tr><td>Gain</td><td>$\propto 1/\sigma$ and transition density</td><td>slope of $c_1 - c_{-1}$, set by the channel and equaliser</td></tr>
+<tr><td>Home</td><td>analog / mixed-signal CDRs</td><td>ADC + digital signal processing (DSP) receivers</td></tr>
+</tbody></table></div>
+</section>
+
+<section class="sec" id="phasenoise">
+<h2>Phase noise to rms jitter</h2>
+<p class="lead">Phase noise and jitter are one quantity in two coordinates. The CDR's $|1-H|^2$ inside the integral is what makes the answer finite.</p>
+
+<p>A phase of $2\pi$ is one clock period, so dividing rms phase by $2\pi f_c$ gives rms time. A spectrum analyser shows the single-sideband level $\mathcal{L}$, which is half the one-sided phase PSD $S_\phi$.</p>
+<div class="grid2">
+<div class="eq" data-label="Phase to time" data-src="Säckinger Eq. (C.5) and §C.3" data-cite="3">
+$$ \sigma_t = \frac{\sigma_\phi}{2\pi f_c} $$
+<div class="where">$\sigma_\phi$ rms phase (rad) · $f_c$ clock frequency · $\sigma_t$ rms absolute jitter</div>
+</div>
+<div class="eq" data-label="Single-sideband convention" data-src="Li Eq. (7.37), §7.3.1" data-cite="2">
+$$ \mathcal{L}(f) = \tfrac12\,S_\phi(f) $$
+<div class="where">$\mathcal{L}$ single-sideband phase noise, what a spectrum analyser shows (dBc/Hz) · $S_\phi$ one-sided phase PSD (rad²/Hz)</div>
+</div>
+</div>
+<p>The phase variance is the area under $S_\phi = 2\mathcal{L}$. The sampler sees only the part of the oscillator noise that the loop does not correct, so the PSD is weighted by $|1-H|^2$ before integrating.</p>
+<div class="eq key" data-label="rms jitter seen by the sampler" data-src="Säckinger Eq. (C.5) with the |1 − H|² weighting (Säckinger §C.3; Razavi §9.5.2)" data-cite="3,1">
+$$ \sigma_t^2 = \left(\frac{1}{2\pi f_c}\right)^{2} \int_{0}^{f_{hi}} 2\mathcal{L}(f)\,\bigl|1 - H(f)\bigr|^2\,\dd f $$
+<div class="where">$f$ offset from the carrier · $f_{hi}$ upper limit set by the receiver bandwidth · $|1-H|^2 \approx (f/f_n)^4$ at low $f$: close-in noise is tracked out</div>
+</div>
+<p>Where (I3.14) comes from: find how the oscillator's own phase noise reaches the recovered clock inside the loop, filter its PSD by that transfer, integrate, and convert phase to time, following Säckinger Eq. (C.5) <a class="cite" href="#src-3">[3]</a>.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ \phi_{out} = \phi_{vco} + G\,(\phi_{in} - \phi_{out}) \;\Rightarrow\; \phi_{out} = \frac{G}{1+G}\,\phi_{in} + \frac{1}{1+G}\,\phi_{vco} $$</div><div class="dw">the free-running oscillator phase $\phi_{vco}$ adds at the output; the loop feeds back the error through $G$ (I3.1)</div></div>
+<div class="dl"><div class="dm">$$ \frac{1}{1+G} = 1 - \frac{G}{1+G} = 1 - H $$</div><div class="dw">so oscillator noise reaches the clock through $1-H$, the high-pass of (I3.7)</div></div>
+<div class="dl"><div class="dm">$$ S_{\phi,out}(f) = \bigl|1 - H(f)\bigr|^2\,S_{\phi,vco}(f) $$</div><div class="dw">a linear filter multiplies a PSD by its magnitude squared (<a data-ch-link="F2"></a> (F2.15)); data with no input jitter, so only this term of (I3.8) is left</div></div>
+<div class="dl"><div class="dm">$$ \sigma_\phi^2 = \int_0^{f_{hi}} S_{\phi,out}\,\dd f = \int_0^{f_{hi}} 2\mathcal{L}(f)\,\bigl|1 - H(f)\bigr|^2\,\dd f $$</div><div class="dw">variance is the area under the one-sided PSD, up to the receiver's limit $f_{hi}$; $S_\phi = 2\mathcal{L}$ from (I3.13)</div></div>
+<div class="dl"><div class="dm">$$ \sigma_t^2 = \frac{\sigma_\phi^2}{(2\pi f_c)^2} = \left(\frac{1}{2\pi f_c}\right)^{2} \int_{0}^{f_{hi}} 2\mathcal{L}(f)\,\bigl|1 - H(f)\bigr|^2\,\dd f $$</div><div class="dw">square of (I3.12): equation (I3.14)</div></div>
+<div class="dl"><div class="dm">$$ \bigl|1 - H\bigr|^2 = \frac{u^4}{(1-u^2)^2 + 4\zeta^2u^2} \;\xrightarrow{\;u \ll 1\;}\; u^4 = \left(\frac{f}{f_n}\right)^{4} $$</div><div class="dw">from (I3.7) with $u = f/f_n$: the close-in weighting quoted under the card</div></div>
+</div>
+
+<p>Below $f_n$ the weighting rises as $f^4$, which is steeper than the fall of the oscillator's close-in noise, so the low end of the integral converges. The checkpoint below leaves the weighting out, to show the convention error alone.</p>
+<div class="ex" data-title="Checkpoint: a flat −100 dB from 1 kHz to 100 MHz">
+<p>Half-rate clock for 53.125 GBd: $f_c = 26.5625\un{GHz}$. If $-100\un{dB}$ is $S_\phi$, the variance is the area under the flat PSD, $\sigma_\phi^2 = \int S_\phi\,\dd f$: $\sigma_\phi^2 = 10^{-10} \times 10^{8} = 10^{-2}\un{rad^2}$, so with $\sigma_t = \sigma_\phi/(2\pi f_c)$ (I3.12)</p>
+$$ \sigma_t = \frac{\sigma_\phi}{2\pi f_c} = \frac{0.1}{2\pi \times 26.5625\e{9}} = 0.599\un{ps} \;(0.032\un{UI}) $$
+<p>If $-100\un{dBc/Hz}$ is $\mathcal{L}$, then $S_\phi = 2\mathcal{L}$ (I3.13), $\sigma_\phi^2 = \int 2\mathcal{L}\,\dd f$ and $\sigma_t = \sigma_\phi/(2\pi f_c)$ (I3.12) $= 0.847\un{ps}$: a silent √2, 41 %. Write the convention next to the number.</p>
+</div>
+
+<div class="demo" id="demo-pn"></div>
+<script>
+Course.demo('#demo-pn', {
+  title: 'From an oscillator phase-noise plot to rms jitter',
+  plots: 2,
+  controls: [
+    { key: 'Lw', label: 'ℒ at 1 MHz (white-FM part)', min: -130, max: -90, step: 1, value: -113, unit: 'dBc/Hz' },
+    { key: 'fk', label: 'Flicker corner', min: 1e3, max: 1e7, value: 1e5, log: true, unit: 'kHz', fmt: function (v) { return (v / 1e3).toFixed(v < 1e4 ? 1 : 0); } },
+    { key: 'Lf', label: 'Noise floor', min: -160, max: -120, step: 1, value: -133, unit: 'dBc/Hz' },
+    { key: 'fn', label: 'CDR f_n (ζ = 1)', min: 0.3, max: 100, value: 4, log: true, unit: 'MHz', fmt: function (v) { return v.toFixed(v < 10 ? 1 : 0); } },
+    { key: 'fhi', label: 'Upper limit f_hi', min: 1e7, max: 2e10, value: 1e9, log: true, unit: 'MHz', fmt: function (v) { return (v / 1e6).toFixed(0); } },
+    { key: 'flo', label: 'Lower limit, unweighted', min: 1e2, max: 1e6, value: 1e3, log: true, unit: 'kHz', fmt: function (v) { return (v / 1e3).toFixed(v < 1e4 ? 1 : 0); } },
+    { key: 'fc', type: 'select', label: 'Half-rate clock', options: [['26.5625', '26.5625 GHz · 53.125 GBd'], ['53.125', '53.125 GHz · 106.25 GBd']], value: '26.5625' }
+  ],
+  render: function (v, ui) {
+    var M = Course.math, lw = Math.pow(10, v.Lw / 10), lf = Math.pow(10, v.Lf / 10), fc = +v.fc * 1e9, z = 1;
+    function parts(f) { var w = lw * 1e12 / (f * f); return [2 * w * v.fk / f, 2 * w, 2 * lf]; }
+    function W(f) { return H3.E2(f / (v.fn * 1e6), z); }
+    function integ(a, b, fun) { var n = 1500, la = Math.log(a), h = (Math.log(b) - la) / (n - 1), s = 0, prev = null; for (var i = 0; i < n; i++) { var f = Math.exp(la + h * i), g = fun(f) * f; if (prev != null) s += 0.5 * (g + prev) * h; prev = g; } return s; }
+    var sh = [0, 1, 2].map(function (k) { return integ(1e2, v.fhi, function (f) { return parts(f)[k] * W(f); }); });
+    var vw = sh[0] + sh[1] + sh[2], flo = Math.min(v.flo, v.fhi / 10);
+    var vu = integ(flo, v.fhi, function (f) { var q = parts(f); return q[0] + q[1] + q[2]; });
+    var k2 = 1 / Math.pow(2 * Math.PI * fc, 2), sw = Math.sqrt(vw * k2), su = Math.sqrt(vu * k2);
+    var fs = M.logspace(1e2, 2e10, 500), raw = [], wt = [], baud = 2 * fc;
+    fs.forEach(function (f) { var q = parts(f), S = q[0] + q[1] + q[2]; raw.push([f / 1e6, 10 * Math.log10(S / 2)]); var y = 10 * Math.log10(S * W(f) / 2); wt.push([f / 1e6, y < -200 ? NaN : y]); });
+    ui.plot(0, {
+      title: 'Phase noise, raw and as the sampler sees it', x: { label: 'Offset frequency (MHz)', log: true, min: 1e-4, max: 2e4, short: 'f (MHz)' }, y: { label: 'ℒ(f) (dBc/Hz)', min: -200, max: -40 },
+      series: [{ name: 'free-running ℒ(f)', pts: raw, color: 1 }, { name: 'ℒ(f)·|1 − H|²', pts: wt, color: 2 }],
+      marks: [{ v: v.fn, label: 'f_n' }, { v: v.fhi / 1e6, label: 'f_hi' }]
+    });
+    var cw = [], cu = [], aw = 0, au = 0, pw = null;
+    fs.forEach(function (f) { var q = parts(f), S = q[0] + q[1] + q[2], gw = S * W(f) * f, gu = S * f; if (pw) { var h = Math.log(f / pw[2]); aw += 0.5 * (gw + pw[0]) * h; if (pw[2] >= flo) au += 0.5 * (gu + pw[1]) * h; } pw = [gw, gu, f]; if (f <= v.fhi) { cw.push([f / 1e6, Math.max(Math.sqrt(aw * k2) * 1e15, 1e-3)]); if (f > flo) cu.push([f / 1e6, Math.sqrt(au * k2) * 1e15]); } });
+    ui.plot(1, {
+      title: 'Cumulative rms jitter up to f', x: { label: 'Upper integration limit (MHz)', log: true, min: 1e-4, max: 2e4, short: 'f (MHz)' }, y: { label: 'σ_t (fs)', log: true, min: 1, max: 1e5 },
+      series: [{ name: 'weighted by the CDR', pts: cw, color: 2 }, { name: 'unweighted, from the lower limit', pts: cu, color: 1, dash: true }],
+      marks: [{ v: v.fn, label: 'f_n' }, { pt: [v.fhi / 1e6, Math.max(sw * 1e15, 1e-3)], color: 2 }, { pt: [v.fhi / 1e6, su * 1e15], color: 1 }],
+      draw: function (c) {          /* the two totals at the upper limit, where the cumulative curves end */
+        var t = sw * 1e15 < 1000 ? (sw * 1e15).toFixed(1) + ' fs' : (sw * 1e12).toFixed(2) + ' ps';
+        Lbl(c, v.fhi / 1e6, Math.max(sw * 1e15, 1e-3), 'σ_t = ' + t + ' = ' + (1000 * sw * baud).toFixed(2) + ' mUI', { color: 'var(--s2)', at: [[-8, 17, 'end'], [-8, -8, 'end'], [-8, 31, 'end'], [-8, -22, 'end'], [-30, 45, 'end', true], [-30, -36, 'end', true]] });
+        Lbl(c, v.fhi / 1e6, su * 1e15, 'unweighted from ' + (flo / 1e3).toFixed(flo < 1e4 ? 1 : 0) + ' kHz: ' + (su * 1e12).toFixed(2) + ' ps', { color: 'var(--s1)', at: [[-8, -8, 'end'], [8, -8, 'start'], [-8, -22, 'end'], [-8, 17, 'end']] });
+      }
+    });
+    ui.readout([
+      ['Share of the weighted jitter: flicker / white FM / floor', (100 * sh[0] / vw).toFixed(2) + ' / ' + (100 * sh[1] / vw).toFixed(1) + ' / ' + (100 * sh[2] / vw).toFixed(1) + ' %'],
+      ['σ_t if ℒ were misread as S_φ', (sw / Math.SQRT2 * 1e15).toFixed(1) + ' fs']
+    ]);
+    ui.note('ℒ(f) = ℒ<sub>1MHz</sub>(1 MHz/f)²(1 + f<sub>corner</sub>/f) + floor; S<sub>φ</sub> = 2ℒ; CDR type II, ζ = 1. Defaults: an example oscillator (S<sub>φ</sub> = 10⁶/f³ + 10/f² + 10⁻¹³ rad²/Hz): 60 fs, 98 % from the floor. Move the lower limit: only the unweighted number moves.');
+  }
+});
+</script>
+
+<div class="trap"><p><b>The integral diverges at both ends.</b> A $1/f^3$ region diverges at the bottom: unweighted, the demo's default oscillator ($S_\phi = 10^6/f^3 + 10/f^2 + 10^{-13}$ rad²/Hz, up to $f_{hi} = 1$ GHz) gives 42 ps from 100 Hz and 4.3 ps from 1 kHz. The floor diverges at the top as $\sqrt{f_{hi}}$. The CDR fixes the bottom, the receiver bandwidth the top; a jitter number without both limits is not a measurement.</p></div>
+</section>
+
+<section class="sec" id="taxonomy">
+<h2>What kind of jitter: the family tree</h2>
+<p class="lead">Random jitter is unbounded; deterministic jitter is bounded. Their costs differ by a factor of fourteen at $10^{-12}$.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 336" role="img" aria-label="Jitter decomposition tree. Total jitter splits into random jitter, Gaussian, unbounded and uncorrelated with data, from device noise, and deterministic jitter, bounded. Deterministic jitter splits into data-dependent jitter, which is correlated with the data, and periodic and bounded uncorrelated jitter, which are not. Data-dependent jitter splits into inter-symbol interference, discrete spikes from channel loss and reflections, and duty-cycle distortion, two deltas from rise and fall asymmetry or threshold offset. Periodic jitter has an arcsine density from switching supplies and coupled clocks; bounded uncorrelated jitter a truncated Gaussian from crosstalk.">
+  <!-- groups -->
+  <rect class="dim dash" x="180" y="146" width="286" height="182" rx="8"/>
+  <rect class="dim dash" x="476" y="146" width="236" height="144" rx="8"/>
+  <text x="196" y="176" class="m">data-correlated</text>
+  <text x="594" y="280" class="mid m">not correlated with data</text>
+  <!-- edges -->
+  <path class="dim" d="M360 46 L102 86 M360 46 L470 86"/>
+  <path class="dim" d="M470 116 L330 156 M470 116 L530 156 M470 116 L650 156"/>
+  <path class="dim" d="M330 186 L260 236 M330 186 L400 236"/>
+  <!-- nodes -->
+  <rect class="box" x="320" y="16" width="80" height="30" rx="6"/><text x="360" y="36" class="mid t">TJ</text>
+  <rect class="box-ctrl" x="62" y="86" width="80" height="30" rx="6"/><text x="102" y="106" class="mid t ctrl">RJ</text>
+  <rect class="box" x="430" y="86" width="80" height="30" rx="6"/><text x="470" y="106" class="mid t">DJ</text>
+  <rect class="box" x="290" y="156" width="80" height="30" rx="6"/><text x="330" y="176" class="mid">DDJ</text>
+  <rect class="box" x="490" y="156" width="80" height="30" rx="6"/><text x="530" y="176" class="mid">PJ</text>
+  <rect class="box" x="610" y="156" width="80" height="30" rx="6"/><text x="650" y="176" class="mid">BUJ</text>
+  <rect class="box" x="220" y="236" width="80" height="30" rx="6"/><text x="260" y="256" class="mid">ISI</text>
+  <rect class="box" x="360" y="236" width="80" height="30" rx="6"/><text x="400" y="256" class="mid">DCD</text>
+  <!-- RJ -->
+  <text x="102" y="138" class="mid s ctrl">Gaussian, unbounded</text>
+  <text x="102" y="154" class="mid s">uncorrelated with data</text>
+  <text x="102" y="170" class="mid s">thermal and shot noise in</text>
+  <text x="102" y="186" class="mid s">VCO, sampler, driver</text>
+  <text x="102" y="208" class="mid s ctrl">costs 2Q⁻¹(BER)·σ</text>
+  <!-- DJ -->
+  <text x="520" y="98" class="s">bounded:</text>
+  <text x="520" y="114" class="s">costs its pk-pk</text>
+  <!-- leaves: PDF shape (violet), then cause -->
+  <text x="530" y="204" class="mid s ctrl">arcsine (one tone)</text>
+  <text x="530" y="220" class="mid s">switching supply,</text>
+  <text x="530" y="236" class="mid s">coupled clocks</text>
+  <text x="650" y="204" class="mid s ctrl">truncated Gaussian</text>
+  <text x="650" y="220" class="mid s">crosstalk from</text>
+  <text x="650" y="236" class="mid s">async aggressors</text>
+  <text x="260" y="284" class="mid s ctrl">discrete spikes</text>
+  <text x="260" y="300" class="mid s">channel loss, reflections</text>
+  <text x="260" y="316" class="mid s">moves with the equaliser</text>
+  <text x="400" y="284" class="mid s ctrl">two deltas</text>
+  <text x="400" y="300" class="mid s">rise/fall asymmetry,</text>
+  <text x="400" y="316" class="mid s">threshold offset</text>
+</svg>
+<div class="key-row"><span><i class="sw c-ctrl"></i>probability density shape and cost</span><span><i class="sw " style="background:var(--ink-3)"></i>cause</span></div>
+<figcaption><b>Drawn:</b> a tree splitting total jitter TJ into RJ and DJ, and DJ into DDJ (ISI, DCD), PJ and BUJ, grouped as data-correlated or not; each leaf gives its density shape (violet) and its cause (grey). Total jitter (TJ) = random (RJ) + deterministic (DJ); DJ = data-dependent (DDJ: inter-symbol interference ISI + duty-cycle distortion DCD), periodic (PJ), bounded uncorrelated (BUJ). Violet: the probability density (PDF) shape; grey: the cause. Li <a class="cite" href="#src-2">[2]</a> §3.1.</figcaption>
+</figure>
+
+<p>The tree sorts jitter by whether it is bounded and whether it follows the data. When the deterministic and random parts are independent, the density of their sum is the convolution of the two densities.</p>
+<div class="eq" data-label="Independent components convolve" data-src="Li §4.2, Eq. (4.7) for dual-Dirac DJ ⊛ Gaussian RJ" data-cite="2">
+$$ f_{TJ}(t) = f_{DJ}(t) \ast f_{RJ}(t), \qquad f_{RJ}(t) = \frac{1}{\sqrt{2\pi}\,\sigma}\,e^{-t^2/2\sigma^2} $$
+<div class="where">$f$ probability density of edge position · a jitter histogram is the bounded shape smeared by the Gaussian · variances add only for independent parts</div>
+</div>
+<p>The bounded part sets the width of the body of the histogram and the Gaussian part sets its tails. Only the Gaussian tails extend without limit, so the eye closes further the lower the BER at which it is measured.</p>
+</section>
+
+<section class="sec" id="dualdirac">
+<h2>Dual-Dirac: total jitter at a stated BER</h2>
+<p class="lead">Model DJ as two deltas, each smeared by the same Gaussian. Each eye edge then sits $Q^{-1}(\mathrm{BER})\,\sigma$ beyond its delta.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 312" role="img" aria-label="An eye diagram one unit interval wide. Each crossing is a pair of transition clusters separated by the deterministic jitter. Below each crossing is the jitter probability density: two Gaussian peaks. The eye width at the target BER is one unit interval minus the total jitter, which is the deterministic separation plus Q sigma on each side.">
+  <!-- eye: flat rails -->
+  <line class="elec" x1="30" y1="70" x2="690" y2="70"/><line class="elec" x1="30" y1="190" x2="690" y2="190"/>
+  <!-- left crossing, two clusters (d = ±18) -->
+  <line class="elec" x1="86" y1="190" x2="158" y2="70"/><line class="elec" x1="122" y1="190" x2="194" y2="70"/>
+  <line class="elec" x1="86" y1="70" x2="158" y2="190"/><line class="elec" x1="122" y1="70" x2="194" y2="190"/>
+  <!-- right crossing -->
+  <line class="elec" x1="526" y1="190" x2="598" y2="70"/><line class="elec" x1="562" y1="190" x2="634" y2="70"/>
+  <line class="elec" x1="526" y1="70" x2="598" y2="190"/><line class="elec" x1="562" y1="70" x2="634" y2="190"/>
+  <!-- 1 UI -->
+  <line class="mute" x1="142" y1="40" x2="578" y2="40" marker-start="url(#arr-mute)" marker-end="url(#arr-mute)"/><text x="360" y="32" class="mid s">1 UI</text>
+  <!-- eye width at BER -->
+  <line class="ctrl thick" x1="223" y1="130" x2="497" y2="130" marker-start="url(#arr-ctrl)" marker-end="url(#arr-ctrl)"/>
+  <text x="360" y="120" class="mid ctrl">eye width at BER = 1 UI − TJ</text>
+  <!-- PDFs -->
+  <line class="dim" x1="70" y1="270" x2="210" y2="270"/><line class="dim" x1="510" y1="270" x2="650" y2="270"/>
+  <path class="ctrl" d="M80 270.0 L90 269.9 L96 269.3 L100 267.7 L104 263.9 L108 256.6 L112 245.7 L116 234.0 L120 226.1 L122 225.0 L124 226.1 L128 233.8 L132 245.0 L136 254.3 L140 257.8 L144 254.3 L148 245.0 L152 233.8 L156 226.1 L158 225.0 L160 226.1 L164 234.0 L168 245.7 L172 256.6 L176 263.9 L180 267.7 L184 269.3 L190 269.9 L200 270.0"/>
+  <path class="ctrl" d="M520 270.0 L530 269.9 L536 269.3 L540 267.7 L544 263.9 L548 256.6 L552 245.7 L556 234.0 L560 226.1 L562 225.0 L564 226.1 L568 233.8 L572 245.0 L576 254.3 L580 257.8 L584 254.3 L588 245.0 L592 233.8 L596 226.1 L598 225.0 L600 226.1 L604 234.0 L608 245.7 L612 256.6 L616 263.9 L620 267.7 L624 269.3 L630 269.9 L640 270.0"/>
+  <text x="360" y="244" class="mid s">jitter PDF at each crossing = DJ ⊛ RJ</text>
+  <!-- verticals at the BER edges -->
+  <line class="dim dash" x1="223" y1="140" x2="223" y2="276"/><line class="dim dash" x1="497" y1="140" x2="497" y2="276"/>
+  <!-- dimensions -->
+  <path class="mute" d="M122 280 V288 H158 V280"/><text x="140" y="304" class="mid s">DJ<tspan dy="3" font-size="9">δδ</tspan></text>
+  <path class="mute" d="M158 280 V288 H223 V280"/><text x="196" y="304" class="mid s">Q⁻¹·σ</text>
+  <path class="mute" d="M499 280 V288 H661 V280"/><text x="580" y="304" class="mid s">TJ(BER) = DJ<tspan dy="3" font-size="9">δδ</tspan><tspan dy="-3"> + 2Q⁻¹·σ</tspan></text>
+</svg>
+<div class="key-row"><span><i class="sw c-elec"></i>data transitions of the eye</span><span><i class="sw c-ctrl"></i>jitter density at each crossing; eye width at the BER</span></div>
+<figcaption><b>Drawn:</b> one eye, 1 UI wide, with the jitter density drawn at each crossing (two peaks $\mathrm{DJ}_{\delta\delta}$ apart with Gaussian tails of width $Q^{-1}(\mathrm{BER})\,\sigma$) and the eye width left at the target BER. Each crossing carries the same twin-peaked jitter density. The eye closes from both crossings, so the Gaussian tail $Q^{-1}(\mathrm{BER})\,\sigma$ is paid twice: the 2 in $2Q^{-1}(\mathrm{BER})\,\sigma$.</figcaption>
+</figure>
+
+<div class="eq key" data-label="Total jitter, dual-Dirac model" data-src="Säckinger Eq. (C.1) · Li Eq. (5.36) and Table 5.1" data-cite="3,2">
+$$ TJ(\mathrm{BER}) = DJ_{\delta\delta} + 2\,Q^{-1}(\mathrm{BER})\,\sigma_{RJ} $$
+<div class="where">$DJ_{\delta\delta}$ separation of the two deltas (a model parameter, not the measured DJ peak-to-peak) · $\sigma_{RJ}$ rms random jitter · $Q^{-1}$ inverse Gaussian tail: 3.49 at $2.4\e{-4}$ (a pre-FEC, forward-error-correction, target), 4.75 at $10^{-6}$, 7.03 at $10^{-12}$, 7.94 at $10^{-15}$</div>
+</div>
+<p>Where (I3.16) comes from: put half the edges at each delta, smear both by the same Gaussian, and ask how far out the tails still hold a probability equal to the BER, following Säckinger's solution to Problem C.1(a) <a class="cite" href="#src-3">[3]</a>. It assumes $DJ_{\delta\delta} \gg \sigma_{RJ}$.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ f_{TJ}(t) = \tfrac12\,\frac{1}{\sigma_{RJ}}\,g\!\left(\frac{t - DJ_{\delta\delta}/2}{\sigma_{RJ}}\right) + \tfrac12\,\frac{1}{\sigma_{RJ}}\,g\!\left(\frac{t + DJ_{\delta\delta}/2}{\sigma_{RJ}}\right) $$</div><div class="dw">two deltas at $\pm DJ_{\delta\delta}/2$ convolved with the Gaussian RJ (I3.15); $g(x) = e^{-x^2/2}/\sqrt{2\pi}$ the unit Gaussian density</div></div>
+<div class="dl"><div class="dm">$$ \mathrm{BER} = \int_{|t| \gt TJ/2} f_{TJ}(t)\,\dd t \approx 2 \times \tfrac12\,Q\!\left(\frac{TJ/2 - DJ_{\delta\delta}/2}{\sigma_{RJ}}\right) $$</div><div class="dw">the probability outside $\pm TJ/2$: each outer tail belongs to the nearer delta, the far delta's tail is negligible when $DJ_{\delta\delta} \gg \sigma_{RJ}$; $Q$ from (F2.22)</div></div>
+<div class="dl"><div class="dm">$$ \frac{TJ - DJ_{\delta\delta}}{2\,\sigma_{RJ}} = Q^{-1}(\mathrm{BER}) $$</div><div class="dw">$2 \times \tfrac12 = 1$; invert $Q$</div></div>
+<div class="dl"><div class="dm">$$ TJ(\mathrm{BER}) = DJ_{\delta\delta} + 2\,Q^{-1}(\mathrm{BER})\,\sigma_{RJ} $$</div><div class="dw">solve for $TJ$: equation (I3.16)</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} TJ(10^{-12}) &= DJ_{\delta\delta} + 2\,Q^{-1}\,\sigma_{RJ} \\ &= 0.3\ \mathrm{UI} + 2 \times 7.03 \times 0.02\ \mathrm{UI} \\ &= 0.58\ \mathrm{UI} \end{aligned} $$</div><div class="dw">check with Säckinger's example: $DJ_{\delta\delta} = 0.3$ UI, $\sigma_{RJ} = 0.02$ UI; the RJ term is $14.07\,\sigma$</div></div>
+</div>
+
+<div class="demo" id="demo-dd"></div>
+<script>
+Course.demo('#demo-dd', {
+  title: 'Jitter histogram, its tail, and the dual-Dirac estimate',
+  plots: 2,
+  controls: [
+    { key: 'shape', type: 'select', label: 'Bounded jitter shape', options: [['sin', 'Sinusoidal (PJ): arcsine'], ['dd', 'Two deltas (DCD)'], ['uni', 'Uniform']], value: 'sin' },
+    { key: 'dj', label: 'DJ peak-to-peak', min: 0, max: 0.4, step: 0.005, value: 0.15, unit: 'UI' },
+    { key: 'sig', label: 'RJ σ', min: 0.002, max: 0.05, step: 0.001, value: 0.02, unit: 'UI' },
+    { key: 'ber', type: 'select', label: 'Target BER', options: [['2.4e-4', '2.4 × 10⁻⁴ (pre-FEC)'], ['1e-6', '10⁻⁶'], ['1e-12', '10⁻¹²'], ['1e-15', '10⁻¹⁵']], value: '1e-12' }
+  ],
+  render: function (v, ui) {
+    var M = Course.math, A = v.dj / 2, s = v.sig, ber = +v.ber, K = 400, xs = [], ws = [], i;
+    if (A === 0) { xs = [0]; ws = [1]; }
+    else if (v.shape === 'dd') { xs = [-A, A]; ws = [0.5, 0.5]; }
+    else { for (i = 0; i < K; i++) { var e0 = -A + 2 * A * i / K, e1 = -A + 2 * A * (i + 1) / K; xs.push(0.5 * (e0 + e1));
+      ws.push(v.shape === 'uni' ? 1 / K : (Math.asin(e1 / A) - Math.asin(e0 / A)) / Math.PI); } }
+    function tail(t) { var a = 0; for (var k = 0; k < xs.length; k++) a += ws[k] * M.Q((t - xs[k]) / s); return a; }
+    var lo = 0, hi = A + 12 * s; for (i = 0; i < 70; i++) { var mid = 0.5 * (lo + hi); if (2 * tail(mid) > ber) lo = mid; else hi = mid; }
+    var TJx = 2 * lo, TJd = v.dj + 2 * M.Qinv(ber) * s, err = 100 * (TJd - TJx) / TJx;
+    var R = A + 5 * s, pdf = M.linspace(-R, R, 301).map(function (t) { var a = 0; for (var k = 0; k < xs.length; k++) a += ws[k] * Math.exp(-Math.pow((t - xs[k]) / s, 2) / 2); return [t, a / (Math.sqrt(2 * Math.PI) * s)]; });
+    var rmsDJ = v.shape === 'dd' ? A : v.shape === 'sin' ? A / Math.SQRT2 : A / Math.sqrt(3), UIps = 18.8235, ptop = Math.max.apply(null, pdf.map(function (q) { return q[1]; }));
+    ui.plot(0, {
+      title: 'Edge-position histogram (one crossing)', x: { label: 'Edge position (UI)', min: -0.35, max: 0.35, short: 't (UI)' }, y: { label: 'Probability density (1/UI)', min: 0, max: 1.3 * ptop },
+      series: [{ name: 'DJ ⊛ RJ', pts: pdf, color: 5, area: true }],
+      marks: A > 0 ? [{ dim: [-A, A], y: 1.12 * ptop, color: 5 }] : [],
+      draw: function (c) {          /* the bounded part's width over the histogram; the total rms of both parts */
+        if (A > 0) Lbl(c, 0, 1.12 * ptop, 'DJ = ' + v.dj.toFixed(3) + ' UI pk-pk', { color: 'var(--s5)', at: [[0, -6, 'middle']] });
+        Lbl(c, 0.35, 1.3 * ptop, 'total rms ' + (1000 * Math.sqrt(s * s + rmsDJ * rmsDJ)).toFixed(1) + ' mUI', { bold: false, at: [[-4, 14, 'end'], [-4, 44, 'end']] });
+      }
+    });
+    var T = M.linspace(0, Math.max(A + 9 * s, 0.05), 300);
+    var ex = T.map(function (t) { var q = Math.min(2 * tail(t), 1); return [t, q > 1e-17 ? q : NaN]; });
+    var md = T.map(function (t) { var q = M.Q((t - A) / s); return [t, q > 1e-17 ? Math.min(q, 1) : NaN]; });
+    ui.plot(1, {
+      title: 'Both tails P(|edge| > t)', x: { label: 'Distance from the crossing centre t (UI)', short: 't (UI)' }, y: { label: 'Probability', log: true, min: 1e-16, max: 1 },
+      series: [{ name: 'exact (convolution)', pts: ex, color: 5 }, { name: 'dual-Dirac model', pts: md, color: 4, dash: true }],
+      marks: [{ h: ber, label: 'target BER, 2Q⁻¹ = ' + (2 * M.Qinv(ber)).toFixed(3), left: true }, { v: TJx / 2 }, { pt: [TJx / 2, ber], color: 5 }, { pt: [TJd / 2, ber], color: 4 }],
+      draw: function (c) {          /* where each curve meets the target: TJ/2 for the exact tails and for the dual-Dirac model */
+        Lbl(c, TJx / 2, ber, 'TJ = ' + TJx.toFixed(4) + ' UI = ' + (TJx * UIps).toFixed(2) + ' ps', { color: 'var(--s5)', at: [[-8, 17, 'end'], [8, 17, 'start'], [-8, 31, 'end']] });
+        Lbl(c, TJx / 2, ber, 'dual-Dirac: ' + TJd.toFixed(4) + ' UI', { color: 'var(--s4)', at: [[-8, 32, 'end'], [8, 32, 'start'], [-8, 46, 'end']] });
+        /* the eye width in the free space at the left (beside the vertical line there is no room for it) */
+        Lbl(c, 0, 1e-5, 'eye width 1 − TJ = ' + (1 - TJx).toFixed(3) + ' UI', { bold: false, at: [[6, 4, 'start'], [6, -26, 'start'], [6, 34, 'start'], [6, 64, 'start'], [6, -56, 'start']] });
+      }
+    });
+    ui.badge(Math.abs(err) < 1 ? 'Dual-Dirac within 1 %' : (err > 0 ? 'Dual-Dirac over-estimates by ' : 'Dual-Dirac under-estimates by ') + Math.abs(err).toFixed(1) + ' %', Math.abs(err) < 1 ? 'good' : 'warn');
+
+    ui.note('Exact: bounded shape (arcsine weights integrated per bin) convolved with the Gaussian; TJ = 2t where both tails together equal the BER (Säckinger §C.1). Formula: true DJ pk-pk and true σ. Spread-out DJ rarely sits at its extremes, so the formula errs safe (Li §5.4.3), except when DJ ≲ σ (Säckinger §C.1).');
+  }
+});
+</script>
+
+<div class="ex" data-title="What FEC does to the random-jitter bill">
+<p>An rms jitter of 0.023 UI (the 802.3ck transmitter limit below) at 53.125 GBd is $\sigma_t = \sigma_{UI} \times \mathrm{UI} = 0.023 \times 18.82\un{ps} =$ 433 fs. Its cost is the random term of $TJ = DJ_{\delta\delta} + 2\,Q^{-1}(\mathrm{BER})\,\sigma_{RJ}$ (I3.16):</p>
+$$ 2Q^{-1}(10^{-12})\,\sigma = 14.07 \times 0.023 = 0.324\un{UI} \;(6.09\un{ps}), \qquad 2Q^{-1}(2.4\e{-4})\,\sigma = 6.98 \times 0.023 = 0.161\un{UI} $$
+<p>Designing to a pre-FEC BER instead of $10^{-12}$ halves what random jitter costs; bounded jitter costs the same at both.</p>
+</div>
+</section>
+
+<section class="sec" id="budget">
+<h2>Jitter at 100G and 200G per lane</h2>
+<p class="lead">At 106.25 GBd a UI is 9.41 ps, so 100 fs is already 0.011 UI. Slope, channel loss and where the CDRs sit decide what jitter costs.</p>
+
+<p>Sampling a sine of frequency $f$ with a timing error gives an amplitude error proportional to its slope, so jitter sets a ceiling on SNR that falls as the signal frequency rises. In the other direction, voltage noise on an edge moves the crossing time by the noise divided by the slope.</p>
+<div class="grid2">
+<div class="eq" data-label="Jitter limits SNR" data-src="Derived: sampling a sine at a timing error δt gives an error 2πf·A·δt">
+$$ \mathrm{SNR}_{jit} = \frac{1}{(2\pi f\,\sigma_t)^2} \;\;\xrightarrow{\;f = f_{baud}/2\;}\;\; \frac{1}{(\pi\,\sigma_{UI})^2} $$
+<div class="where">$f$ signal frequency · $\sigma_{UI}$ rms jitter in UI · at the Nyquist tone the limit depends only on jitter in UI</div>
+</div>
+<div class="eq" data-label="Noise becomes jitter at an edge" data-src="F2 (σ_t = σ_v / slope) · Ran &amp; Dawe, IEEE 802.3ck (2022)" data-cite="7">
+$$ \sigma_t = \frac{\sigma_v}{|\dd v/\dd t|} $$
+<div class="where">$\sigma_v$ rms voltage noise at the crossing · four-level pulse-amplitude modulation (PAM4): small transitions have lower slope, so the same noise shows as more jitter</div>
+</div>
+</div>
+
+<p>A lossy channel also amplifies jitter that is already on the signal. Jitter on a clock pattern appears as sidebands around the clock fundamental. When loss rises with frequency, the lower sideband is attenuated less than the carrier, so the jitter grows relative to the carrier.</p>
+<div class="eq" data-label="Jitter amplification by a lossy channel (clock pattern)" data-src="Rao &amp; Hindi, IEEE EPEPS (2012), Eqs. (9), (22), (25), (26)" data-cite="6">
+$$ F_{SJ}(\omega) = \cosh(k\omega), \qquad F_{DCD} = \cosh\!\left(\frac{\ln 10\,|D|}{20}\right), \qquad F_{RJ} = \sqrt{\frac{5}{\ln 10\,|D|}\sinh\!\left(\frac{\ln 10\,|D|}{10}\right) + \frac12} $$
+<div class="where">$F$ output/input jitter ratio · loss model $|H| = e^{-k|\omega|}$ · $D$ loss (dB) at the clock fundamental, half the bit rate · the lower jitter sideband loses less than the carrier</div>
+</div>
+
+<figure class="fig">
+<div id="plot-amp"></div>
+<figcaption><b>Plotted:</b> jitter amplification factor against channel loss at the clock fundamental $D$ (dB), for DCD, white RJ and SJ at ¼ of the bit rate; the vertical line marks 20 dB, the horizontal line 1 (no amplification). 1010 clock pattern, loss linear in frequency (Rao &amp; Hindi Eqs. 22 <a class="cite" href="#src-6">[6]</a>, 25, 26). At 20 dB (dots), transmitter DCD arrives ×5.05, RJ ×2.43 and SJ ×1.74; equalisation undoes part of it.</figcaption>
+</figure>
+<script>
+(function () {
+  var L = Math.LN10, D = Course.math.linspace(0.01, 30, 200);
+  Course.plot('#plot-amp', {
+    w: 640, h: 300,
+    x: { label: 'Channel loss at the clock fundamental D (dB)', min: 0, max: 30, short: 'D (dB)' }, y: { label: 'Jitter amplification factor', min: 0, max: 16 },
+    series: [
+      { name: 'DCD', pts: D.map(function (d) { return [d, Math.cosh(L * d / 20)]; }), color: 2 },
+      { name: 'RJ (white)', pts: D.map(function (d) { return [d, Math.sqrt(5 / (L * d) * Math.sinh(L * d / 10) + 0.5)]; }), color: 5 },
+      { name: 'SJ at ¼ of the bit rate', pts: D.map(function (d) { return [d, Math.cosh(L * d / 40)]; }), color: 3 }
+    ],
+    marks: [{ v: 20, label: '20 dB' }, { h: 1, label: 'no amplification', left: true }, { pt: [20, Math.cosh(L)], color: 2 }, { pt: [20, Math.sqrt(5 / (L * 20) * Math.sinh(2 * L) + 0.5)], color: 5 }, { pt: [20, Math.cosh(L / 2)], color: 3 }],
+    draw: function (c) {          /* the three factors at 20 dB */
+      Lbl(c, 20, Math.cosh(L), 'DCD × ' + Math.cosh(L).toFixed(2), { color: 'var(--s2)', at: [[-8, -8, 'end'], [8, 12, 'start']] });
+      Lbl(c, 20, Math.sqrt(5 / (L * 20) * Math.sinh(2 * L) + 0.5), 'RJ × ' + Math.sqrt(5 / (L * 20) * Math.sinh(2 * L) + 0.5).toFixed(2), { color: 'var(--s5)', at: [[-8, -8, 'end'], [8, 12, 'start'], [8, -8, 'start']] });
+      Lbl(c, 20, Math.cosh(L / 2), 'SJ × ' + Math.cosh(L / 2).toFixed(2), { color: 'var(--s3)', at: [[24, 44, 'start', true], [-24, 44, 'end', true]] });   /* under the no-amplification line, where nothing is drawn */
+    }
+  });
+})();
+</script>
+
+<div class="ex" data-title="How much jitter can a PAM4 receiver afford?">
+<p>From the SNR limit at the Nyquist tone, $\mathrm{SNR}_{jit} = 1/(\pi\,\sigma_{UI})^2$ (I3.17), in dB $-20\log_{10}(\pi\,\sigma_{UI})$:</p>
+$$ \sigma = 0.023\un{UI}: \; -20\log_{10}(\pi \times 0.023) = 22.8\un{dB}, \qquad \sigma = 0.01\un{UI}: \; -20\log_{10}(\pi \times 0.01) = 30.1\un{dB} $$
+<p>Keep 433 fs (0.023 UI at 53.125 GBd) at 106.25 GBd and it is $\sigma_{UI} = \sigma_t/\mathrm{UI} = 0.433/9.41 =$ 0.046 UI: $-20\log_{10}(\pi \times 0.046) =$ 16.8 dB. Jitter does not shrink with the UI by itself.</p>
+</div>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Number</th><th class="num">UI</th><th class="num">at 53.125 GBd</th><th class="num">at 106.25 GBd</th><th>Source</th></tr></thead>
+<tbody>
+<tr><td>Transmitter JRMS (max), 100G/lane copper</td><td class="num">0.023</td><td class="num">433 fs</td><td class="num">—</td><td>802.3ck Table 162-10 (D3.x), quoted in Ran &amp; Dawe <a class="cite" href="#src-7">[7]</a> (Feb 2022)</td></tr>
+<tr><td>J3u<sub>03</sub> (max), all but 10⁻³ of the jitter, 0↔3 edges only, same table</td><td class="num">0.115</td><td class="num">2.16 ps</td><td class="num">—</td><td>same; added by comment i-156 (C3.0)</td></tr>
+<tr><td>J3u (max), all edges, same table</td><td class="num">0.125</td><td class="num">2.35 ps</td><td class="num">—</td><td>same; relaxed from 0.115 UI by comment i-156</td></tr>
+<tr><td>Channel operating margin (COM) reference transmitter σ<sub>RJ</sub></td><td class="num">0.01</td><td class="num">—</td><td class="num">94 fs</td><td>802.3dj COM configuration (Lusted &amp; Mellitz <a class="cite" href="#src-9">[9]</a>, Feb 2024); COM turns jitter into noise via the pulse slope</td></tr>
+<tr><td>COM dual-Dirac A<sub>DD</sub> (peak, so DJ<sub>δδ</sub> = 0.04 UI)</td><td class="num">0.02</td><td class="num">—</td><td class="num">188 fs</td><td>same</td></tr>
+</tbody></table></div>
+
+<h3>Retimed module or linear optics</h3>
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 240" role="img" aria-label="Two optical links from host transmitter to host receiver. Retimed: a CDR and DSP in each module cut the path into three segments, each with its own jitter budget. Linear pluggable optics: only a driver and a TIA in the modules, so the whole path from host transmitter to host receiver is one unretimed segment and every jitter source reaches the host receiver CDR.">
+  <text x="20" y="24" class="t">Retimed module: a CDR in each module DSP</text>
+  <rect class="box-elec" x="20" y="42" width="80" height="36" rx="6"/><text x="60" y="65" class="mid s">host TX</text>
+  <line class="elec thick" x1="100" y1="60" x2="218" y2="60" marker-end="url(#arr-elec)"/>
+  <rect class="box" x="220" y="42" width="100" height="36" rx="6"/><text x="270" y="65" class="mid s">CDR + DSP</text>
+  <line class="opt thick" x1="320" y1="60" x2="398" y2="60" marker-end="url(#arr-opt)"/>
+  <rect class="box" x="400" y="42" width="100" height="36" rx="6"/><text x="450" y="65" class="mid s">CDR + DSP</text>
+  <line class="elec thick" x1="500" y1="60" x2="618" y2="60" marker-end="url(#arr-elec)"/>
+  <rect class="box-elec" x="620" y="42" width="80" height="36" rx="6"/><text x="660" y="65" class="mid s">host RX CDR</text>
+  <path class="mute" d="M24 88 V96 H266 V88"/><text x="145" y="114" class="mid s">segment 1 budget</text>
+  <path class="mute" d="M274 88 V96 H446 V88"/><text x="360" y="114" class="mid s">optical segment</text>
+  <path class="mute" d="M454 88 V96 H696 V88"/><text x="575" y="114" class="mid s">segment 3 budget</text>
+  <text x="20" y="144" class="t">Linear pluggable optics (LPO): no CDR in the module</text>
+  <rect class="box-elec" x="20" y="160" width="80" height="36" rx="6"/><text x="60" y="183" class="mid s">host TX</text>
+  <line class="elec thick" x1="100" y1="178" x2="218" y2="178" marker-end="url(#arr-elec)"/>
+  <rect class="box" x="220" y="160" width="80" height="36" rx="6"/><text x="260" y="183" class="mid s">driver</text>
+  <line class="opt thick" x1="300" y1="178" x2="418" y2="178" marker-end="url(#arr-opt)"/>
+  <rect class="box" x="420" y="160" width="80" height="36" rx="6"/><text x="460" y="183" class="mid s">TIA</text>
+  <line class="elec thick" x1="500" y1="178" x2="618" y2="178" marker-end="url(#arr-elec)"/>
+  <rect class="box-elec" x="620" y="160" width="80" height="36" rx="6"/><text x="660" y="183" class="mid s">host RX CDR</text>
+  <path class="mute" d="M24 206 V214 H696 V206"/><text x="360" y="232" class="mid s">one unretimed path: every jitter source reaches the host RX CDR</text>
+</svg>
+<div class="key-row"><span><i class="sw c-elec"></i>electrical lane and the host SerDes</span><span><i class="sw c-opt"></i>optical link</span></div>
+<figcaption><b>Drawn:</b> two link chains: top, a retimed module, with a CDR and DSP in each module so the link splits into three jitter budgets; bottom, linear pluggable optics, one unretimed path from host TX through driver and TIA to the host RX CDR. A retimer ends one jitter budget and starts another: its CDR filters high-frequency input jitter (transfer) and adds its own (generation). Without it, transmitter (TX) jitter, channel amplification and driver/transimpedance-amplifier (TIA) noise (through $\sigma_v/|\dd v/\dd t|$) all reach the host CDR (<a data-ch-link="L1"></a>).</figcaption>
+</figure>
+
+
+<div class="industry" data-title="taking the CDR out of the module">
+<p><span class="co">MACOM</span><span class="co">Semtech</span><span class="co">MaxLinear</span><span class="co">Eoptolink</span> Linear pluggable optics drop the module DSP and its CDRs to save power. MACOM, Semtech and MaxLinear are named proponents; Eoptolink showed 200G-per-lane LPO without DSP or CDR at OFC 2024 (Ramachandra &amp; Rezaie <a class="cite" href="#src-10">[10]</a>).</p>
+<p><b>The challenge:</b> the host SerDes CDR must absorb a link budgeted as one segment instead of two shorter ones. <span class="asof">As of 2025.</span></p>
+</div>
+
+<div class="industry" data-title="measuring femtoseconds at 200 Gb/s per lane">
+<p><span class="co">Cisco</span><span class="co">NVIDIA</span><span class="co">Keysight</span> In IEEE 802.3ck (2022), Ran <a class="cite" href="#src-7">[7]</a> (Cisco) and Dawe (NVIDIA) summarised evidence that oscilloscope noise on low-slope PAM4 edges inflates J3u; after a 28-to-2 straw poll to factor that noise out, the limit was split into J3u<sub>03</sub> and J3u (table above). Keysight (Calvin et al. <a class="cite" href="#src-8">[8]</a>, P802.3dj, 2025) reported the same for J3u and JRMS behind lossy channels and proposed noise-resilient methods.</p>
+<p><b>The challenge:</b> the COM reference jitter (0.01–0.02 UI, 94–188 fs at 106.25 GBd) is comparable to what instrument noise creates. <span class="asof">As of 2025.</span></p>
+</div>
+</section>
+
+<section class="sec check" id="check">
+<h2>Check yourself</h2>
+<details><summary>Why does a type-II CDR peak for every damping factor?</summary><p>$H = (2\zeta\omega_n s + \omega_n^2)/(s^2 + 2\zeta\omega_n s + \omega_n^2)$ (I3.2) gives $|H|^2 - 1 = u^2(2-u^2)/[(1-u^2)^2 + 4\zeta^2u^2]$, positive for every $u \lt \sqrt2$ whatever $\zeta$: the zero at $-\omega_n/(2\zeta)$ lifts $|H|$ above 1 before the poles pull it down. The peak condition $x = (\omega_{pk}/\omega_n)^2 = (-1 + \sqrt{1+8\zeta^2})/(4\zeta^2)$ (I3.4) is positive for every finite $\zeta$; $|H|^2$ (I3.4) at that $x$ gives 2.09 dB at $\zeta = 0.707$.</p></details>
+<details><summary>A bang-bang CDR has ζ = 4 on the bench with σ = 0.01 UI. On a lossy channel σ = 0.04 UI. How does the −3 dB bandwidth change?</summary><p>$K_{bb} = \sqrt{2/\pi}/\sigma$ (I3.9) $\propto 1/\sigma$ falls 4×, so in $\omega_n = \sqrt{D_T K_{bb} K_i}$ and $\zeta = \tfrac{K_p}{2}\sqrt{D_T K_{bb}/K_i}$ (I3.10), $\omega_n \propto \sqrt{K_{bb}}$ and $\zeta \propto \sqrt{K_{bb}}$ both halve: $\zeta = 4/\sqrt4 = 2$. $\omega_{-3\mathrm{dB}}/\omega_n = \sqrt{(1+2\zeta^2) + \sqrt{(1+2\zeta^2)^2 + 1}}$ (I3.5) goes from 8.12 to 4.25. Bandwidth ratio $= (\omega_{n2}/\omega_{n1}) \times (\omega_{-3\mathrm{dB}}/\omega_n)_2/(\omega_{-3\mathrm{dB}}/\omega_n)_1 = 0.5 \times 4.25/8.12 = 0.26$: 3.8× narrower, exactly where tracking was needed.</p></details>
+<details><summary>A spectrum analyser shows −100 dBc/Hz flat from 1 kHz to 100 MHz on a 26.5625 GHz clock, and the loop corner is far below 1 kHz. What is the rms jitter?</summary><p>dBc/Hz is $\mathcal{L}$, so $S_\phi = 2\mathcal{L}$ (I3.13) $= 2\times10^{-10}$ rad²/Hz. $\sigma_\phi^2 = \int S_\phi\,\dd f = 2\e{-10} \times 10^8 = 0.02$, $\sigma_\phi = 0.141$ rad, $\sigma_t = \sigma_\phi/(2\pi f_c)$ (I3.12) $= 0.141/(2\pi \times 26.5625\e{9}) = 0.847\un{ps}$. Reading it as $S_\phi$ gives $\sigma_t = \sqrt{10^{-10}\times10^8}/(2\pi f_c) =$ 0.599 ps.</p></details>
+<details><summary>Two links both measure 600 fs rms jitter. One is pure RJ; the other is 50 fs RJ plus 1.196 ps of dual-Dirac DJ. Compare TJ at 10⁻¹².</summary><p>Second link: independent parts add in variance, and dual-Dirac DJ has rms $DJ_{\delta\delta}/2$, so rms $= \sqrt{\sigma_{RJ}^2 + (DJ_{\delta\delta}/2)^2} = \sqrt{0.05^2 + 0.598^2} = 0.600\un{ps}$. TJ $= DJ_{\delta\delta} + 2\,Q^{-1}(\mathrm{BER})\,\sigma_{RJ}$ (I3.16), $2Q^{-1}(10^{-12}) = 14.07$: pure RJ $14.07 \times 0.6 = 8.44\un{ps}$; mixed $1.196 + 14.07\times0.05 = 1.90\un{ps}$. Same rms, 4.4× different TJ.</p></details>
+<details><summary>Why can't a sampling scope just measure TJ at 10⁻¹²?</summary><p>A $10^{-12}$ tail needs well over $10^{12}$ edges; $10^7$ samples run out near $10^{-6}$, so deeper numbers are extrapolations. A bit-error-ratio tester counts directly but slowly: 100 errors at 10 Gb/s and $10^{-12}$ take $t = N_{err}/(\mathrm{BER}\cdot R_b) = 100/(10^{-12}\times10^{10}) = 10^4$ s (Säckinger §C.1 <a class="cite" href="#src-3">[3]</a>).</p></details>
+<details><summary>A feed-forward equaliser (FFE) that cancels the pre-cursor is added in front of a Mueller–Müller <a class="cite" href="#src-5">[5]</a> CDR. What happens to the sampling phase?</summary><p>MM locks where $c_1 = c_{-1}$. Cancelling $c_{-1}$ leaves $c_1 \gt c_{-1}$, so the loop moves the phase later until they match; the equaliser re-adapts at the new phase. The two loops must be designed together.</p></details>
+</section>
+
+<section class="sec appendix" id="appendix"><h2>Appendix</h2>
+
+<h3>Why dual-Dirac is a model, not a measurement</h3>
+<p class="lead">This part tests the dual-Dirac model (I3.16) against jitter whose true values are known. The split between $DJ_{\delta\delta}$ and $\sigma$ is a fit; their sum at the target BER is what survives.</p>
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Experiment</th><th>Truth</th><th>Dual-Dirac returns</th><th>Source</th></tr></thead>
+<tbody>
+<tr><td>Same DJ pk-pk 0.2 UI, σ 0.05 UI, three DJ shapes</td><td>TJ(10⁻¹²) from triangular 0.844 UI</td><td>0.926 UI: +9.7 % (rectangular +2.6 %)</td><td>Li Table 5.2</td></tr>
+<tr><td>Same TJ(10⁻¹²), σ 0.05 UI</td><td>DJ pk-pk 0.31 UI (triangular)</td><td>0.20 UI: −35 %</td><td>Li Table 5.3</td></tr>
+<tr><td>DCD ±2 ps + RJ 300 fs, Q-scale fit over Q = 2.5–4.5, BER counted per tail (with both tails summed the fit is exact)</td><td>DJ 4.000 ps, σ 300 fs, TJ(10⁻¹²) 8.162 ps</td><td>DJ 3.775 ps, σ 315.6 fs, TJ 8.215 ps (+0.6 %)</td><td>simulation, recomputed here</td></tr>
+</tbody></table></div>
+<div class="trap"><p><b>Quote TJ at a stated BER, not a fitted $DJ_{\delta\delta}$.</b> In the last row both parameters are wrong and the errors cancel: DJ 0.225 ps low, $2Q^{-1}\,\Delta\sigma$ (I3.16) $= 14.07 \times 15.6\un{fs} = 0.219\un{ps}$ high. Eq. (C.1) over-estimates spread-out DJ and can under-estimate when DJ ≲ σ (Säckinger §C.1 <a class="cite" href="#src-3">[3]</a>).</p></div>
+</section>
+
+<section class="sec sources" id="sources">
+<h2>Sources</h2>
+<ol class="srclist"><li id="src-1"><a data-book="razavi">B. Razavi, <i>Design of Integrated Circuits for Optical Communications</i>, 2nd ed. (2012)</a>, ch. 9: §9.2.2 Alexander detector (Fig. 9.28); §9.5 jitter transfer, generation and tolerance, Eqs. (9.14), (9.18), (9.20), (9.23)–(9.25), (9.39), (9.50)–(9.51); SONET 0.1 dB peaking. Checked against the text.</li><li id="src-2"><a data-book="li">M. P. Li, <i>Jitter, Noise, and Signal Integrity at High-Speed</i> (2007)</a>: §3.1 DJ components; §4.2 Eq. (4.7); §5.3 Eq. (5.36), Table 5.1; §5.4.3 Tables 5.2–5.3; §7.3.1 Eq. (7.37); §9.1; §11 tolerance.</li><li id="src-3"><a data-book="saeckinger">E. Säckinger, <i>Analysis and Design of Transimpedance Amplifiers for Optical Receivers</i> (2018)</a>, Appendix C: Eqs. (C.1), (C.5); jitter tolerance; BER test time.</li><li id="src-4">J. D. H. Alexander, "Clock recovery from random binary signals," <i>Electronics Letters</i> 11(22), 541–542 (October 1975); Razavi ch. 9 ref. [5].</li><li id="src-5">K. H. Mueller and M. Müller, "Timing recovery in digital synchronous data receivers," <i>IEEE Trans. Communications</i> 24(5), 516–531 (1976).</li><li id="src-6">F. Rao and S. Hindi, "Frequency domain analysis of jitter amplification in clock channels," IEEE EPEPS 2012, pp. 51–54, Eqs. (9), (22)–(26).</li><li id="src-7">A. Ran and P. Dawe, "Addressing J3u measurement issues," IEEE 802.3ck interim, February 2022 (ran_3ck_05b_0122); adopted in the IEEE P802.3ck C3.0 comment resolution, comments i-156 and i-171.</li><li id="src-8">J. Calvin et al. (Keysight), "P802.3dj physical layer jitter (Clause 176/179)," IEEE P802.3dj, January 2025.</li><li id="src-9">K. Lusted and R. Mellitz, "COM reference RX progress update," IEEE P802.3dj electrical ad hoc, 29 February 2024 (COM v4.3 configuration); A. Healey and R. Hegde, "Reference receiver framework for 200G/lane electrical interfaces and PHYs," IEEE P802.3dj, January 2024.</li><li id="src-10">S. Ramachandra and F. Rezaie, "Linear pluggable optics — an overview," IEEE EPS eNews, June 2025.</li><li id="src-11">Study notes, Day 20–23 (loop, bang-bang simulation, phase-noise integral, dual-Dirac fit experiment), recomputed here.</li></ol>
+</section>
+
+</main>
+</body>
+</html>

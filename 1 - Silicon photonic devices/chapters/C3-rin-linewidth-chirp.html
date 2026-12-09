@@ -1,0 +1,940 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C3 · RIN, linewidth and chirp</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/chapters.js"></script>
+<script src="../assets/plot.js"></script>
+<script src="../assets/course.js"></script>
+</head>
+<body data-chapter="C3">
+<main>
+
+<div class="bg">
+  <dl>
+    <dt>Rate equations</dt><dd>Carriers $N$ and photons $N_p$ trade through stimulated emission; spontaneous emission feeds the mode at a rate $\Gamma R'_{sp}$. <a data-ch-link="C1"></a></dd>
+    <dt>Relaxation oscillation</dt><dd>The carrier–photon pair rings at $f_R \propto \sqrt{P_0}$ with damping $\gamma$; the modulation response is $H(\omega)$. <a data-ch-link="C2"></a></dd>
+    <dt id="bg-q-ber">Noise, Q and BER</dt><dd>White noise of density $S$ (A²/Hz) in a noise bandwidth $\mathrm{BW}_n$ has variance $\sigma^2 = S\,\mathrm{BW}_n$; independent variances add. Shot noise of a current $I$ has $S = 2qI$: 1 mA in 50 GHz gives $\sigma = \sqrt{2qI\,\mathrm{BW}_n} = \sqrt{3.2\e{-22}\un{A^2/Hz}\times5\e{10}\un{Hz}} = 4.0\un{\mu A}$. A receiver adds its input-referred noise current density $i_n$ (pA/√Hz), $S = i_n^2$. The eye quality between levels $I_1$ and $I_0$ is $\mathcal{Q} = (I_1 - I_0)/(\sigma_1 + \sigma_0)$, and $\mathrm{BER} = Q(\mathcal{Q})$ with $Q(x) = \tfrac12\,\mathrm{erfc}(x/\sqrt2)$, the Gaussian tail: $10^{-12}$ at 7.03, $2.4\e{-4}$ at 3.49. $2.4\e{-4}$ is the raw BER that KP4 forward error correction (FEC) still repairs. PAM4 with three equally closed eyes has $\mathrm{BER} \approx \tfrac34 Q(x)$, so it reaches $2.4\e{-4}$ at $x = 3.41$.</dd>
+    <dt>Lorentzian resonance</dt><dd>A ring of quality factor $Q$ has a linewidth $f_0/Q$. <a data-ch-link="B4"></a></dd>
+    <dt id="bg-dispersion">Fibre dispersion $D$</dt><dd>$D = \dd(\ng/c)/\dd\lambda$ in ps/(nm·km): delay per nm of spectral width per km <a data-ch-link="B1" data-hash="#eq-39"></a>. Standard fibre (G.652) has $D \approx 0$ near 1310 nm (zero between 1300 and 1324 nm) and $D \approx 17\un{ps/(nm\cdot km)}$ at 1550 nm. Two wavelengths $\Delta\lambda$ apart arrive $\Delta\tau = |D|\,L\,\Delta\lambda$ apart: 2 km at 1550 nm with $\Delta\lambda = 0.1\un{nm}$ gives $17 \times 2 \times 0.1 = 3.4\un{ps}$.</dd>
+  </dl>
+</div>
+
+<div class="bigpic">
+<figure class="fig" style="border:0;padding:0;margin:0">
+<svg class="sch" viewBox="0 0 720 300" role="img" aria-label="Phasor diagram. The laser field is a long arrow. One spontaneously emitted photon adds a short arrow of random direction to its tip. The part along the field changes the amplitude, the part across the field changes the phase.">
+  <!-- axes -->
+  <line class="dim" x1="60" y1="262" x2="412" y2="262" marker-end="url(#arr-mute)"/>
+  <line class="dim" x1="60" y1="262" x2="60" y2="30" marker-end="url(#arr-mute)"/>
+  <text x="414" y="280" class="s m end">Re E</text>
+  <text x="70" y="36" class="s m">Im E</text>
+  <!-- field phasor and the kicked phasor -->
+  <line class="opt dash" x1="60" y1="262" x2="294" y2="87"/>
+  <line class="opt thick" x1="60" y1="262" x2="286" y2="152" marker-end="url(#arr-opt)"/>
+  <!-- the kick and its two parts -->
+  <line class="thin dash" x1="290" y1="150" x2="320.6" y2="135.1"/>
+  <line class="thin dash" x1="320.6" y1="135.1" x2="296" y2="85"/>
+  <line class="ctrl thick" x1="290" y1="150" x2="295.6" y2="90" marker-end="url(#arr-ctrl)"/>
+  <text x="296" y="50" class="mid ctrl t">one spontaneous photon</text>
+  <text x="296" y="67" class="mid s">unit length, random direction</text>
+  <text x="330" y="150" class="s">along E: amplitude</text>
+  <text x="324" y="108" class="s">across E: phase</text>
+  <!-- phase angle -->
+  <path class="ctrl thin" d="M176.9 205.1 A130 130 0 0 0 164 184"/>
+  <text x="148" y="178" class="ctrl end">Δφ</text>
+  <text x="204" y="230" class="opt t">field E</text>
+  <text x="204" y="247" class="s">|E|² scales with photon number</text>
+  <!-- right column -->
+  <text x="450" y="40" class="t">Every kick does three things</text>
+  <text x="450" y="68" class="s">1 · Along E: the power changes.</text>
+  <text x="450" y="84" class="s">Gain clamping pulls it back; it rings at f<tspan dy="3" font-size="9">R</tspan></text>
+  <text x="450" y="102" class="ctrl">→  RIN</text>
+  <text x="450" y="134" class="s">2 · Across E: the phase steps by Δφ.</text>
+  <text x="450" y="150" class="s">Nothing pulls it back: a random walk</text>
+  <text x="450" y="168" class="ctrl">→  linewidth Δν</text>
+  <text x="450" y="200" class="s">3 · The power change moves the carriers</text>
+  <text x="450" y="216" class="s">and the index: α<tspan dy="3" font-size="9">H</tspan><tspan dy="-3"> times more phase</tspan></text>
+  <text x="450" y="234" class="ctrl">→  Δν × (1 + α<tspan dy="4" font-size="10">H</tspan><tspan dy="-4">²)</tspan></text>
+  <text x="450" y="268" class="s m">Drive the current on purpose and</text>
+  <text x="450" y="284" class="s m">step 3 becomes chirp.</text>
+</svg>
+<div class="key-row"><span><i class="sw c-opt"></i>the lasing field E (solid: before, dashed: after the kick)</span><span><i class="sw c-ctrl"></i>one spontaneous photon, the phase step Δφ and what it causes</span></div>
+<figcaption><b>Drawn:</b> the lasing field E as a phasor in the complex plane (Re E across, Im E up), with one spontaneous photon added at its tip as a short vector, split into its parts along E (amplitude) and across E (phase, Δφ); the text beside it lists what each kick does. Each spontaneous photon adds a unit vector of random direction. Amplitude has a restoring force (gain clamping); phase has none.</figcaption>
+</figure>
+<ul class="take">
+  <li><b>RIN is filtered shot noise</b>Relative intensity noise (RIN) peaks at $f_R$ and falls as $P_0^{-3}$ until it meets the floor $2h\nu/P_0$.</li>
+  <li><b>Linewidth is a random walk</b>$\Delta\nu = (\Delta\nu)_{ST}\,(1+\alpha_H^2) \propto 1/P_0$, megahertz for a milliwatt-class diode laser.</li>
+  <li><b>$\alpha_H$ links them all</b>The same factor sets linewidth, chirp under modulation and sensitivity to reflections.</li>
+</ul>
+</div>
+
+<section class="sec" id="origin">
+<h2>One factor couples amplitude to phase</h2>
+<p class="lead">Carriers supply gain and also lower the refractive index, so gain and optical frequency move together. The linewidth-enhancement factor $\alpha_H$ is the exchange rate.</p>
+
+<div class="eq" data-label="Linewidth-enhancement factor" data-src="Coldren, Corzine &amp; Mašanović (2012) Eq. (5.74); Coldren writes α (Eq. (5.74), §5.3.3), Agrawal β_c (Eq. (3.3.16), §3.3.2)" data-cite="1,2">
+$$ \alpha_H \;\equiv\; -\,\frac{\dd n/\dd N}{\dd n_i/\dd N} \;=\; -\,\frac{4\pi}{\lambda}\,\frac{\dd n/\dd N}{\dd g/\dd N} \;=\; -\,\frac{4\pi}{\lambda\,a}\,\frac{\dd n}{\dd N} $$
+<div class="where">$n + j n_i$ complex refractive index of the active material · $g = 4\pi n_i/\lambda$ gain · $N$ carrier density · $a = \dd g/\dd N$ differential gain (<a data-ch-link="C1"></a>) · positive because carriers raise the gain and lower the index</div>
+</div>
+<p>The phase equation applies this definition: a carrier deviation $\delta N$ changes the gain rate by $\Gamma v_g a\,\delta N$, and $\alpha_H/2$ times that appears as a shift of the optical angular frequency $2\pi\,\Delta\nu$.</p>
+
+<div class="eq" data-label="Rate equation for the phase" data-src="Coldren (2012) Eqs. (5.75), (5.147)" data-cite="1">
+$$ \frac{\dd\phi}{\dd t} = 2\pi\,\Delta\nu(t) = \frac{\alpha_H}{2}\,\Gamma v_g\,a\,\delta N(t) \;+\; F_\phi(t) $$
+<div class="where">$\phi$ optical phase · $\Delta\nu$ deviation of the optical frequency · $\Gamma$ confinement factor · $v_g$ group velocity · $\delta N$ deviation of the carrier density from its clamped value · $F_\phi$ random (Langevin) source: spontaneous photons across the field</div>
+</div>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Quantity</th><th>Dependence on $\alpha_H$</th><th class="num">$\alpha_H = 5 \to 1$</th><th>Section</th></tr></thead>
+<tbody>
+<tr><td>RIN</td><td>none to first order</td><td class="num">unchanged</td><td><a href="#rin">RIN</a></td></tr>
+<tr><td>Linewidth $\Delta\nu$</td><td>$\propto 1 + \alpha_H^2$</td><td class="num">13 times narrower</td><td><a href="#linewidth">Linewidth</a></td></tr>
+<tr><td>Chirp under modulation</td><td>$\propto \alpha_H$</td><td class="num">5 times less</td><td><a href="#chirp">Chirp</a></td></tr>
+<tr><td>Feedback coefficient $C$</td><td>$\propto \sqrt{1 + \alpha_H^2}$</td><td class="num">3.6 times less</td><td><a href="#feedback">Feedback</a></td></tr>
+<tr><td>Critical feedback level</td><td>$\propto (1 + \alpha_H^2)/\alpha_H^4$</td><td class="num">17 dB more tolerated</td><td><a href="#feedback">Feedback</a></td></tr>
+</tbody></table></div>
+
+<p>Typical values: $\alpha_H$ = 4–6 for a diode laser, as low as 2 (Coldren <a class="cite" href="#src-1">[1]</a>); 4–8 for InGaAsP lasers and about 1 reported for strained multi-quantum-well lasers (Agrawal <a class="cite" href="#src-2">[2]</a>); lower still for quantum dots (<a data-ch-link="C5"></a>).</p>
+</section>
+
+<section class="sec" id="rin">
+<h2>RIN: definition and spectrum</h2>
+<p class="lead">RIN is the mean-square power fluctuation over the mean power squared, per hertz. The laser's own resonance shapes its spectrum.</p>
+
+<div class="eq" data-label="Relative intensity noise" data-src="Coldren (2012) Eqs. (5.109), (5.116)" data-cite="1">
+$$ \mathrm{RIN} \equiv \frac{\avg{\delta P(t)^2}}{P_0^2}, \qquad\qquad \frac{\mathrm{RIN}}{\Delta f} = \frac{2\,S_{\delta P}(\omega)}{P_0^2} \quad \left[\mathrm{Hz^{-1}},\ \text{quoted as } 10\log_{10} \text{ in dB/Hz}\right] $$
+<div class="where">$P_0$ mean output power · $\delta P$ its fluctuation · $S_{\delta P}$ double-sided spectral density of $\delta P$ · $\Delta f$ single-sided detection bandwidth · from here on "RIN" means the per-hertz quantity</div>
+</div>
+<p>The noise sources are white. They drive the same carrier–photon loop as a modulation current, so $|H(\omega)|^2$ shapes the spectrum, and the shot-noise floor adds to it.</p>
+
+<div class="eq key" data-label="RIN spectrum of a single-mode laser" data-src="Coldren (2012) Eq. (5.141), with H(ω) from Eq. (5.46); full form with the pump-noise terms: Eqs. (5.139)–(5.140)" data-cite="1">
+$$ \frac{\mathrm{RIN}}{\Delta f} = 16\pi\,(\Delta\nu)_{ST}\;\frac{1/\tau_{\Delta N}^2 + \omega^2}{\omega_R^4}\;|H(\omega)|^2 \;+\; \frac{2h\nu}{P_0}, \qquad H(\omega) = \frac{\omega_R^2}{\omega_R^2 - \omega^2 + j\omega\gamma} $$
+<div class="where">$\omega = 2\pi f$ noise (Fourier) frequency · $(\Delta\nu)_{ST} = \Gamma R'_{sp}/(4\pi N_p)$ Schawlow–Townes linewidth: the linewidth that spontaneous emission into the mode ($\Gamma R'_{sp}$ per unit volume) gives a mode of photon density $N_p$ (derived as (C3.10) in <a href="#linewidth">section 5</a>) · $\tau_{\Delta N}$ differential carrier lifetime · $\omega_R = 2\pi f_R$ relaxation resonance · $\gamma$ damping factor · $H(\omega)$ modulation response (<a data-ch-link="C2"></a>) · $h\nu$ photon energy · $2h\nu/P_0$ shot-noise floor (standard quantum limit)</div>
+</div>
+<p>Where (C3.4) comes from: following Coldren <a class="cite" href="#src-1">[1]</a> §5.5.3–5.5.4 and his Appendix 13, drive the differential rate equations (C2.3) of <a data-ch-link="C2"></a> with white Langevin noise sources instead of a current, solve them as for (C2.4), and divide the photon-density noise by $N_p^2$. The output mirror adds the shot-noise floor.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ \frac{\dd}{\dd t}\begin{bmatrix}\delta N\\ \delta N_p\end{bmatrix} = \begin{bmatrix}-\gamma_{NN} & -\gamma_{NP}\\ \gamma_{PN} & -\gamma_{PP}\end{bmatrix}\begin{bmatrix}\delta N\\ \delta N_p\end{bmatrix} + \begin{bmatrix}F_N(t)\\ F_P(t)\end{bmatrix} $$</div><div class="dw">(C2.3) at constant current ($\delta I = 0$); $F_N$, $F_P$ random carrier and photon sources, white (Coldren Eq. (5.127))</div></div>
+<div class="dl"><div class="dm">$$ N_{p1}(\omega) = \frac{H(\omega)}{\omega_R^2}\Big[(\gamma_{NN} + j\omega)\,F_P(\omega) + \gamma_{PN}\,F_N(\omega)\Big] $$</div><div class="dw">$\dd/\dd t \to j\omega$ and Cramer's rule; the determinant is $\omega_R^2 - \omega^2 + j\omega\gamma = \omega_R^2/H(\omega)$, as in the derivation of (C2.4) (Coldren Eq. (5.130))</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} S_{N_p}(\omega) = \frac{|H(\omega)|^2}{\omega_R^4}\Big[&(\gamma_{NN}^2 + \omega^2)\avg{F_PF_P} \\ &+ 2\gamma_{NN}\gamma_{PN}\avg{F_PF_N} + \gamma_{PN}^2\avg{F_NF_N}\Big] \end{aligned} $$</div><div class="dw">multiply by the complex conjugate and average; the source strengths $\avg{F_iF_j}$ are constants because the sources are white (Coldren Eq. (5.134))</div></div>
+<div class="dl"><div class="dm">$$ \avg{F_PF_P} = 2\,\Gamma R'_{sp}\,N_p = 8\pi\,(\Delta\nu)_{ST}\,N_p^2 $$</div><div class="dw">spontaneous photons entering and leaving the mode (Coldren Eq. (5.136)); $\Gamma R'_{sp} = 4\pi N_p(\Delta\nu)_{ST}$ from the definition of $(\Delta\nu)_{ST}$ in the legend of (C3.4)</div></div>
+<div class="dl"><div class="dm">$$ \frac{S_{N_p}(\omega)}{N_p^2} \approx 8\pi\,(\Delta\nu)_{ST}\;\frac{1/\tau_{\Delta N}^2 + \omega^2}{\omega_R^4}\;|H(\omega)|^2 $$</div><div class="dw">the $\omega^2$ term is the line above divided by $N_p^2$; the frequency-independent terms, with Coldren's $\avg{F_PF_N}$ and $\avg{F_NF_N}$ (A13.12)–(A13.14), form a series in $\omega_R^2$ whose lowest-power term is $1/\tau_{\Delta N}^2$ (his Eq. (A13.27)); low power, terms in $\omega_R^2$, $\omega_R^4$ dropped</div></div>
+<div class="dl"><div class="dm">$$ \frac{S_{\delta P}(\omega)}{P_0^2} = \frac{S_{N_p}(\omega)}{N_p^2} + \frac{h\nu}{P_0} $$</div><div class="dw">$P \propto N_p$; photons split randomly at the output mirror, which adds the shot noise $\avg{F_0F_0} = h\nu P_0$ (Coldren Eqs. (A13.15), (A13.18), (5.139)); its correlation with $F_P$ only changes the dropped higher-power terms</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} \frac{\mathrm{RIN}}{\Delta f} &= \frac{2\,S_{\delta P}}{P_0^2} \\ &= 16\pi\,(\Delta\nu)_{ST}\;\frac{1/\tau_{\Delta N}^2 + \omega^2}{\omega_R^4}\;|H(\omega)|^2 \;+\; \frac{2h\nu}{P_0} \end{aligned} $$</div><div class="dw">definition (C3.3) of the per-hertz RIN: equation (C3.4)</div></div>
+</div>
+<p>Two limits follow. At $\omega = \omega_R$ the response is $|H|^2 = \omega_R^2/\gamma^2$ and the $\omega^2$ term dominates, which gives the peak. Far below the resonance $|H|^2 \to 1$, and for $\omega \lt 1/\tau_{\Delta N}$ only the $1/\tau_{\Delta N}^2$ term remains.</p>
+
+<div class="grid2">
+<div class="eq" data-label="Height of the peak" data-src="Coldren (2012) Eq. (5.143)" data-cite="1">
+$$ \left.\frac{\mathrm{RIN}}{\Delta f}\right|_{\omega_R} = \frac{16\pi\,(\Delta\nu)_{ST}}{\gamma^2} $$
+<div class="where">$\gamma \approx K f_R^2 \propto P_0$ at high power, with the K-factor $K = 4\pi^2\tau_p(1 + \Gamma a_p/a)$ (C2.11) of <a data-ch-link="C2"></a> ($\tau_p$ photon lifetime, $a_p$ gain compression)</div>
+</div>
+<div class="eq" data-label="Excess noise below the resonance" data-src="Coldren (2012) Eq. (5.142), first term" data-cite="1">
+$$ \left.\frac{\mathrm{RIN}}{\Delta f}\right|_{\omega \ll \omega_R} \approx \frac{16\pi\,(\Delta\nu)_{ST}}{\omega_R^4\,\tau_{\Delta N}^2} + \text{floor} $$
+<div class="where">$(\Delta\nu)_{ST} \propto 1/P_0$ and $\omega_R^4 \propto P_0^2$: both results fall as $P_0^{-3}$</div>
+</div>
+</div>
+
+<script>
+/* PL(plot, items): writes value labels onto a drawn plot. Each item { at: [x, y], text, color, bold, dot, cand } gets a dot at
+   its point and a label beside it, at the first of several positions where the label stays inside the plot box and
+   touches no curve, no line and no other text (cand: preferred positions [dx, dy, anchor], tried first). A label set far from its dot gets a thin leader line. */
+window.PL = window.PL || function (P, items) {
+  if (!P || !P.svg) return;
+  var svg = P.svg, S = Course.svg, cr = svg.querySelector('clipPath rect'); if (!cr) return;
+  var B = { l: +cr.getAttribute('x'), t: +cr.getAttribute('y') }; B.r = B.l + +cr.getAttribute('width'); B.b = B.t + +cr.getAttribute('height');
+  var pts = [], taken = [];
+  svg.querySelectorAll('path, line').forEach(function (g) {
+    if (g.closest('defs') || g.classList.contains('grid') || g.classList.contains('frame') || g.getAttribute('visibility') === 'hidden') return;
+    if (g.getAttribute('stroke') === 'none' && g.tagName === 'path' && !g.getAttribute('fill')) return;
+    var len = 0, op = parseFloat(g.getAttribute('opacity')), w = op < 0.5 ? 0.1 : 1; try { len = g.getTotalLength(); } catch (e) { return; }
+    for (var d = 0; d <= len; d += 2) { var p = g.getPointAtLength(d); if (p.x >= B.l - 2 && p.x <= B.r + 2 && p.y >= B.t - 2 && p.y <= B.b + 2) pts.push([p.x, p.y, w]); }
+  });
+  svg.querySelectorAll('circle').forEach(function (c) { if (c.getAttribute('visibility') === 'hidden') return; var x = +c.getAttribute('cx'), y = +c.getAttribute('cy'); for (var a = 0; a < 6.3; a += 0.8) pts.push([x + 5 * Math.cos(a), y + 5 * Math.sin(a), 1]); });
+  svg.querySelectorAll('text').forEach(function (t) { if (t.closest('[transform]')) return; try { var b = t.getBBox(); if (b.width > 0) taken.push(b); } catch (e) { } });
+  var C0 = [[9, -8, 'start'], [9, 17, 'start'], [-9, -8, 'end'], [-9, 17, 'end'], [0, -13, 'middle'], [0, 24, 'middle'],
+    [16, -24, 'start'], [-16, -24, 'end'], [16, 33, 'start'], [-16, 33, 'end'], [0, -30, 'middle'], [0, 40, 'middle'],
+    [26, 5, 'start'], [-26, 5, 'end'], [0, -46, 'middle'], [0, 56, 'middle'], [40, -36, 'start'], [-40, -36, 'end'], [40, 45, 'start'], [-40, 45, 'end'], [0, -64, 'middle'], [0, 74, 'middle'], [60, -56, 'start'], [-60, -56, 'end'], [60, 65, 'start'], [-60, 65, 'end']];
+  function col(c) { return c == null ? null : typeof c === 'string' ? c : 'var(--s' + (((c - 1) % 8) + 1) + ')'; }
+  (items || []).forEach(function (it) {
+    var px = P.sx(it.at[0]), py = P.sy(it.at[1]); if (!isFinite(px) || !isFinite(py)) return;
+    var c = col(it.color);
+    if (it.dot !== false) { S('circle', { cx: px, cy: py, r: 4.5, fill: c || 'var(--ink)', stroke: 'var(--surface)', 'stroke-width': 2 }, svg); for (var a = 0; a < 6.3; a += 0.8) pts.push([px + 5 * Math.cos(a), py + 5 * Math.sin(a), 1]); }
+    if (!it.text) return;
+    var g = S('g', null, svg), t = S('text', { class: 'mark-text', x: px, y: py }, g); t.textContent = it.text;
+    if (c) t.style.fill = c; if (it.bold !== false) t.style.fontWeight = 600;
+    Course.svgSup(g);
+    var best = null, bestN = Infinity;
+    (it.cand || []).concat(C0).some(function (k) {
+      t.setAttribute('x', px + k[0]); t.setAttribute('y', py + k[1] + 4); t.setAttribute('text-anchor', k[2]);
+      var b = t.getBBox(), n = 0;
+      if (b.x < B.l + 2 || b.x + b.width > B.r - 2 || b.y < B.t + 1 || b.y + b.height > B.b - 1) return false;
+      taken.forEach(function (q) { if (b.x < q.x + q.width + 2 && q.x < b.x + b.width + 2 && b.y < q.y + q.height && q.y < b.y + b.height) n += 50; });
+      pts.forEach(function (p) { if (p[0] > b.x - 1 && p[0] < b.x + b.width + 1 && p[1] > b.y + 1 && p[1] < b.y + b.height - 1) n += p[2]; });
+      if (it.dot !== false && Math.abs(k[0]) + Math.abs(k[1]) > 30) {   // a leader would be drawn: it must not cross another label
+        var lx = Math.max(b.x, Math.min(px, b.x + b.width)), ly = Math.max(b.y + 2, Math.min(py, b.y + b.height - 2));
+        taken.forEach(function (q) { for (var u = 0.1; u < 0.95; u += 0.05) { var X = px + u * (lx - px), Y = py + u * (ly - py); if (X > q.x && X < q.x + q.width && Y > q.y && Y < q.y + q.height) { n += 30; break; } } });
+      }
+      if (n < bestN) { bestN = n; best = k; }
+      return n <= 0.3;
+    });
+    if (!best) best = C0[0];
+    t.setAttribute('x', px + best[0]); t.setAttribute('y', py + best[1] + 4); t.setAttribute('text-anchor', best[2]);
+    if (Course.rootBars) Course.rootBars(g);   // a root bar (√x) follows its text to the chosen place
+    var bb = t.getBBox(); taken.push(bb);
+    if (it.dot !== false && Math.abs(best[0]) + Math.abs(best[1]) > 30) {   // far from its dot: a thin leader to the label
+      var lx = Math.max(bb.x, Math.min(px, bb.x + bb.width)), ly = Math.max(bb.y + 2, Math.min(py, bb.y + bb.height - 2));
+      var dx = lx - px, dy = ly - py, L = Math.hypot(dx, dy) || 1;
+      S('line', { x1: px + 6 * dx / L, y1: py + 6 * dy / L, x2: lx - 2 * dx / L, y2: ly - 2 * dy / L, stroke: c || 'var(--ink-3)', 'stroke-width': 0.9, opacity: 0.7 }, svg);
+      for (var u = 0.1; u < 0.95; u += 0.04) pts.push([px + u * dx, py + u * dy, 1]);
+    }
+  });
+};
+</script>
+<div class="demo" id="demo-rin"></div>
+<script>
+(function () {
+  var q = 1.602177e-19, L = { G: 0.032, vg: 3e10 / 4.2, a0: 5.34e-16, eps: 1.5e-17, gth: 1580, tp: 2.77e-12, tdN: 1.57e-9, Rsp: 1.02e23, eta0: 0.45, etai: 0.8, Ith: 1.11e-3, hv: 1.265 * 1.602177e-19, Np1: 2.43e14 };
+  window.D3laser = function (PmW) {
+    var Np = L.Np1 * PmW, a = L.a0 / (1 + L.eps * Np), ap = L.eps * L.gth / (1 + L.eps * Np), pi = Math.PI;
+    var wR2 = L.vg * a * Np / L.tp, fR = Math.sqrt(wR2) / (2 * pi), K = 4 * pi * pi * L.tp * (1 + L.G * ap / a), g0 = 1 / L.tdN + L.G * L.Rsp / Np, gam = K * fR * fR + g0;
+    var dnST = L.G * L.Rsp / (4 * pi * Np), P0 = PmW * 1e-3, Ist = q * P0 / (L.eta0 * L.hv), I = Ist / L.etai + L.Ith;
+    var a1 = 8 * pi * dnST * P0 / L.hv / (L.tdN * L.tdN) + L.eta0 * wR2 * wR2 * (L.etai * (I + L.Ith) / Ist - 1), a2 = 8 * pi * dnST * P0 / L.hv - 2 * L.eta0 * wR2 * L.G * ap / a;
+    return { fR: fR, gam: gam, dnST: dnST, I: I, shot: 2 * L.hv / P0, tL: 2 * 250e-4 / L.vg,
+      rin: function (f) { var w = 2 * pi * f, H2 = wR2 * wR2 / (Math.pow(wR2 - w * w, 2) + w * w * gam * gam); return 2 * L.hv / P0 * ((a1 + a2 * w * w) / (wR2 * wR2) * H2 + 1); } };
+  };
+})();
+Course.demo('#demo-rin', {
+  title: 'RIN spectrum — raise the bias and watch the peak move and sink',
+  controls: [
+    { key: 'P', label: 'Output power P_0 (one facet)', min: 0.25, max: 16, value: 1, log: true, fmt: function (v) { return v.toFixed(v < 2 ? 2 : 1); }, unit: 'mW' },
+    { key: 'B', label: 'Receiver noise bandwidth', min: 0.5, max: 50, value: 1, log: true, fmt: function (v) { return v.toFixed(v < 10 ? 1 : 0); }, unit: 'GHz' },
+    { key: 'fam', type: 'toggle', label: 'Show 0.25 … 16 mW family', value: true }
+  ],
+  render: function (v, ui) {
+    var M = Course.math, l = window.D3laser(v.P), fs = M.logspace(1e7, 1e11, 420), dB = function (x) { return 10 * Math.log10(x); };
+    var cur = fs.map(function (f) { return [f / 1e9, dB(l.rin(f))]; }), fam = [];
+    if (v.fam) [0.25, 0.5, 1, 2, 4, 8, 16].forEach(function (p) { var m = window.D3laser(p); fs.forEach(function (f) { fam.push([f / 1e9, dB(m.rin(f))]); }); fam.push([NaN, NaN]); });
+    var s = 0, n = 4000, B = v.B * 1e9; for (var i = 0; i < n; i++) s += l.rin((i + 0.5) / n * B); s /= n;
+    var pk = -1e9, fpk = 1; cur.forEach(function (p) { if (p[1] > pk) { pk = p[1]; fpk = p[0]; } });
+    var avg = dB(s), fl = dB(l.shot), mn = function (x) { return x.toFixed(1).replace('-', '−'); };
+    var P = ui.plot({
+      x: { label: 'Noise frequency (GHz)', log: true, min: 0.01, max: 100, short: 'f (GHz)' }, y: { label: 'RIN (dB/Hz)', min: -175, max: -95 },
+      series: [
+        { name: 'Other powers, 0.25–16 mW (faint)', pts: fam, color: 1, opacity: 0.28, width: 1.4, hover: false },
+        { name: 'RIN at P_0', pts: cur, color: 1, width: 2.8 },
+        { name: 'Shot-noise floor 2hν/P_0', pts: [[0.01, fl], [100, fl]], color: 3, dash: true },
+        { name: 'Average in the band', pts: [[0.01, avg], [v.B, avg]], color: 2, width: 2, hover: false }
+      ],
+      marks: [{ band: [0.01, v.B], label: 'receiver band, 0–' + Course.fmt(v.B, 3) + ' GHz' }, { v: l.fR / 1e9, label: 'f_R = ' + (l.fR / 1e9).toFixed(2) + ' GHz', dy: 16 }]
+    });
+    /* the numbers where they belong: the peak, the low-frequency level, the floor and the band average */
+    PL(P, [{ at: [fpk, pk], color: 1, text: 'peak ' + mn(pk) + ' dB/Hz' },
+      { at: [0.01, dB(l.rin(1e7))], color: 1, text: '10 MHz: ' + mn(dB(l.rin(1e7))), cand: [[9, -9, 'start']] },
+      { at: [Math.sqrt(0.01 * v.B), avg], color: 2, dot: false, text: 'band average ' + mn(avg), cand: [[0, -8, 'middle'], [-70, -8, 'middle'], [70, -8, 'middle'], [-130, -8, 'middle'], [0, 17, 'middle'], [-70, 17, 'middle'], [70, 17, 'middle']] },
+      { at: [30, fl], color: 3, dot: false, text: 'shot floor ' + mn(fl), cand: [[0, 17, 'middle'], [0, -8, 'middle']] }]);
+    ui.readout([
+      ['Bias current', (l.I * 1e3).toFixed(2) + ' mA (' + (l.I / 1.11e-3).toFixed(1) + ' × threshold)'], ['Damping γ', (l.gam / 1e9).toFixed(2) + ' × 10⁹ s⁻¹'],
+      ['In the band: rms fluctuation · SNR ceiling 1/(RIN·BW_n)', (100 * Math.sqrt(s * B)).toFixed(2) + ' % · ' + (-dB(s * B)).toFixed(1) + ' dB']
+    ]);
+    ui.note('Values in dB/Hz. Model: Coldren Eq. (5.140) with the coefficients of Eq. (5.139), for his 980 nm single-quantum-well in-plane laser (Table 5.1: threshold 1.11 mA, K = 0.265 ns, (Δν)<sub>ST</sub> = 1.07 MHz at 1 mW); shot-noise-limited current source, single mode, no reflections, no 1/f noise. Per doubling of power the peak falls 6–9 dB; the low-frequency RIN falls about 7 dB at first (9 dB is the P_0⁻³ limit, not reached here because of the pump-noise term), then 3 dB once on the shot floor.');
+  }
+});
+</script>
+
+<div class="ex" data-title="Coldren's laser at 1 mW (his Example 5.5)">
+<p>At 1 mW per facet the in-plane laser of <a data-ch-link="C1"></a> has $(\Delta\nu)_{ST} = 1.07\un{MHz}$ (his Table 5.1; recomputed in the linewidth example of section 5), $f_R = 2.9\un{GHz}$ and $\gamma = 2.88\e{9}\un{s^{-1}}$:</p>
+$$ \begin{aligned} \left.\frac{\mathrm{RIN}}{\Delta f}\right|_{\mathrm{peak}} &= \frac{16\pi\,(\Delta\nu)_{ST}}{\gamma^2}\ \text{(C3.5)} = \frac{16\pi \times 1.07\e{6}}{(2.88\e{9})^2} = 6.5\e{-12}\un{Hz^{-1}} = -111.9\un{dB/Hz} \\[6pt] \text{floor} &= \frac{2h\nu}{P_0}\ \text{(C3.4)} = \frac{2 \times 2.03\e{-19}\un{J}}{1\un{mW}} = 4.1\e{-16}\un{Hz^{-1}} = -153.9\un{dB/Hz} \end{aligned} $$
+<p>The peak is 42 dB above the floor, but at 2.9 GHz. Averaged from 0 to 1 GHz the RIN is only −141 dB/Hz (the band average of the demo above at its default settings).</p>
+</div>
+
+<p>Each doubling of the power lowers the excess RIN, $\propto P_0^{-3}$ (C3.5, C3.6), by 9 dB and the shot floor $2h\nu/P_0$ (C3.4) by only 3 dB; at 1310 nm the floor is −155 dB/Hz at 1 mW and −165 dB/Hz at 10 mW.</p>
+</section>
+
+<section class="sec" id="rin-link">
+<h2>RIN in the link: RIN<sub>OMA</sub> and the limits</h2>
+<p class="lead">RIN scales with the signal: its variance grows as $I_p^2$, like the signal power, so no extra power or equaliser removes it (the noise regimes of <a data-ch-link="G3"></a> build on this). Standards limit it relative to the modulation amplitude, with a reflection applied.</p>
+
+<div class="eq" data-label="RIN at the receiver" data-src="Coldren (2012) Eqs. (5.116)–(5.117) · used again in G3" data-cite="1">
+$$ \sigma_{\mathrm{RIN}}^2 = \mathrm{RIN}\cdot I_p^2\cdot \mathrm{BW}_n, \qquad r_I = \sqrt{\mathrm{RIN}\cdot \mathrm{BW}_n}, \qquad \mathrm{SNR}_{\max} = \frac{1}{\mathrm{RIN}\cdot \mathrm{BW}_n} $$
+<div class="where">$I_p$ photocurrent · $\mathrm{BW}_n$ single-sided noise bandwidth of the receiver (<a href="#bg-q-ber">background</a>; not a bit rate) · $r_I$ rms relative fluctuation · RIN taken flat over $\mathrm{BW}_n$ (otherwise use the band average of the demo above)</div>
+</div>
+<p>The noise scales with the average power, but the receiver decides between levels separated by the OMA. Referring the RIN to the OMA gives the quantity the standards limit, and the highest $\mathcal{Q}$ the eye can reach.</p>
+
+<div class="eq" data-label="RIN referred to the modulation amplitude" data-src="Derived: noise at the average power divided by the power of a square wave of amplitude OMA (the reference used by the IEEE 802.3 clause 52.9.6 method) · Q ceilings: the background Q with an rms noise of r_I times each level (used again in G3)">
+$$ \begin{gathered} \mathrm{RIN_{OMA}} = \mathrm{RIN}\left(\frac{2P_{\mathrm{avg}}}{\mathrm{OMA}}\right)^{2} = \mathrm{RIN}\left(\frac{ER+1}{ER-1}\right)^{2} \\[8pt] \mathcal{Q}_{\max}^{\mathrm{NRZ}} = \frac{1}{\sqrt{\mathrm{RIN_{OMA}}\,\mathrm{BW}_n}}, \qquad\qquad \mathcal{Q}_{\max}^{\mathrm{PAM4,\,top}} = \frac{1}{r_I}\cdot\frac{ER-1}{5\,ER+1} \end{gathered} $$
+<div class="where">$P_{\mathrm{avg}}$ average power · OMA optical modulation amplitude $P_1 - P_0$, with $P_1$, $P_0$ the one and zero levels (here $P_0$ is not the mean power) · $ER = P_1/P_0$ extinction ratio · $\mathcal{Q}$ eye quality factor · NRZ non-return-to-zero (two levels) · PAM4 four-level pulse-amplitude modulation · the subscript in RIN<sub>17.1</sub>OMA is the optical return loss in dB applied during the test</div>
+</div>
+
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Lane</th><th>Examples</th><th class="num">RIN<sub>x</sub>OMA (max)</th><th class="num">$\sqrt{\mathrm{RIN_{OMA}}\cdot f_{\mathrm{baud}}/2}$</th><th>Read in</th></tr></thead>
+<tbody>
+<tr><td>26.56 GBd PAM4</td><td>200GBASE-DR4 / FR4 / LR4</td><td class="num">−132 dB/Hz</td><td class="num">2.9 %</td><td>IEEE 802.3-2018, as listed in Keysight's compliance-test manual</td></tr>
+<tr><td>53.125 GBd PAM4</td><td>100G-FR / LR, 400G-FR4</td><td class="num">−136 dB/Hz</td><td class="num">2.6 %</td><td>100G Lambda multi-source agreement (MSA), Rev 2.0</td></tr>
+<tr><td>106.25–113.44 GBd PAM4</td><td>200 Gb/s per lane DR / FR</td><td class="num">−139 dB/Hz</td><td class="num">2.6–2.7 %</td><td>IEEE P802.3dj baseline (Nov 2023) and a later draft, as listed in Keysight's test manual; still a draft in May 2026</td></tr>
+</tbody></table></div>
+<p>Each doubling of the symbol rate $f_{\mathrm{baud}}$ tightens the limit by 3–4 dB: the rms noise stays near 2.6–2.9 % of the modulation amplitude.</p>
+
+<div class="demo" id="demo-floor"></div>
+<script>
+Course.demo('#demo-floor', {
+  title: 'RIN-limited error floor — NRZ versus PAM4',
+  controls: [
+    { key: 'rin', label: 'Laser RIN', min: -155, max: -120, step: 0.5, value: -136, unit: 'dB/Hz' },
+    { key: 'B', label: 'Noise bandwidth BW_n', min: 5, max: 80, step: 0.5, value: 26.5, unit: 'GHz' },
+    { key: 'er', label: 'Extinction ratio ER', min: 3, max: 12, step: 0.5, value: 5, unit: 'dB' }
+  ],
+  render: function (v, ui) {
+    var M = Course.math, B = v.B * 1e9, ER = Math.pow(10, v.er / 10);
+    var fl = function (rdB) {
+      var r = Math.sqrt(Math.pow(10, rdB / 10) * B), qn = (ER - 1) / (r * (ER + 1)), qt = (ER - 1) / (r * (5 * ER + 1)), qm = (ER - 1) / (r * (3 * ER + 3)), qb = (ER - 1) / (r * (ER + 5));
+      return { r: r, qn: qn, qt: qt, nrz: Math.max(M.Q(qn), 1e-40), pam: Math.max(0.25 * (M.Q(qt) + M.Q(qm) + M.Q(qb)), 1e-40) };
+    };
+    var xs = M.linspace(-155, -120, 141), now = fl(v.rin);
+    var lim = function (key) { var lo = -190, hi = -90; for (var i = 0; i < 60; i++) { var mid = (lo + hi) / 2; if (fl(mid)[key] > 2.4e-4) hi = mid; else lo = mid; } return lo; };
+    var e = function (x) { if (x < 1e-30) return '< 10⁻³⁰'; var p = x.toExponential(1).split('e'); return p[0] + ' × 10' + Course.sup(+p[1]); };
+    var lp = lim('pam'), ln = lim('nrz'), lab = [], mn = function (x) { return x.toFixed(1).replace('-', '−'); };
+    var P = ui.plot({
+      x: { label: 'Laser RIN (dB/Hz)', min: -155, max: -120, short: 'RIN' }, y: { label: 'Bit-error ratio at unlimited power', log: true, min: 1e-15, max: 1 },
+      series: [
+        { name: 'PAM4', pts: xs.map(function (x) { return [x, Math.max(fl(x).pam, 1e-16)]; }), color: 2, width: 2.6 },
+        { name: 'NRZ', pts: xs.map(function (x) { return [x, Math.max(fl(x).nrz, 1e-16)]; }), color: 1, width: 2.6 }
+      ],
+      marks: [{ h: 2.4e-4, label: 'KP4 FEC limit 2.4 × 10⁻⁴', left: true }, { v: v.rin }]
+    });
+    /* the floors at the chosen RIN (or a note at the bottom when below the plot), and the worst RIN where each curve meets the FEC limit */
+    [['PAM4', now.pam, now.qt, 2], ['NRZ', now.nrz, now.qn, 1]].forEach(function (c) {
+      var t = c[0] + ' floor ' + e(c[1]) + ' (Q = ' + c[2].toFixed(1) + ')';
+      lab.push(c[1] > 3e-15 ? { at: [v.rin, c[1]], color: c[3], text: t } : { at: [v.rin, 3e-15], color: c[3], dot: false, text: t + ', below the plot', cand: [[c[3] === 2 ? 6 : -6, -10, c[3] === 2 ? 'start' : 'end']] });
+    });
+    if (lp > -155 && lp < -120) lab.push({ at: [lp, 2.4e-4], color: 2, text: 'PAM4 limit ' + mn(lp) + ' dB/Hz', cand: [[-9, -10, 'end']] });
+    if (ln > -155 && ln < -120) lab.push({ at: [ln, 2.4e-4], color: 1, text: 'NRZ limit ' + mn(ln) + ' dB/Hz', cand: [[-9, -10, 'end']] });
+    PL(P, lab);
+    ui.badge(now.pam > 2.4e-4 ? 'PAM4 cannot close at any power' : now.pam > 1e-6 ? 'PAM4 floor near the FEC limit' : 'Floor far below the FEC limit', now.pam > 2.4e-4 ? 'bad' : now.pam > 1e-6 ? 'warn' : 'good');
+    ui.readout([
+      ['rms fluctuation r_I', (100 * now.r).toFixed(2) + ' %'], ['Equivalent RIN_OMA', (v.rin + 20 * Math.log10((ER + 1) / (ER - 1))).toFixed(1).replace('-', '−') + ' dB/Hz']
+    ]);
+    ui.note('Assumptions: RIN only (thermal and shot noise set to zero, so this is the floor reached at high power), noise on each level proportional to that level, Gaussian statistics, equally spaced levels, optimum thresholds, Gray-coded PAM4, RIN flat over BW_n. Q: the Q ceiling of NRZ and of the top PAM4 eye. KP4: the Reed–Solomon forward error correction (FEC) of 50 Gb/s-per-lane-and-up Ethernet (I4). PAM4 top-eye Q ceiling is (5·ER + 1)/(ER + 1) times lower than NRZ.');
+  }
+});
+</script>
+
+<div class="ex" data-title="RIN of −145 dB/Hz in a 50 GHz receiver">
+<p>A laser with RIN = −145 dB/Hz into a receiver of $\mathrm{BW}_n = 50\un{GHz}$, extinction ratio $ER = 5\un{dB} = 3.16$. The rms relative noise and the SNR ceiling (C3.7), and the cap on the top PAM4 eye (C3.8):</p>
+$$ r_I = \sqrt{\mathrm{RIN}\cdot \mathrm{BW}_n}, \qquad \mathrm{SNR}_{\max} = \frac{1}{\mathrm{RIN}\cdot \mathrm{BW}_n}\ \text{(C3.7)}, \qquad \mathcal{Q}_{\max}^{\mathrm{PAM4,\,top}} = \frac{1}{r_I}\cdot\frac{ER-1}{5\,ER+1}\ \text{(C3.8)} $$
+<p>Now the numbers:</p>
+$$ \begin{gathered} r_I = \sqrt{10^{-14.5} \times 5\e{10}} = \sqrt{1.58\e{-4}} = 1.26\,\%, \qquad \mathrm{SNR}_{\max} = \frac{1}{1.58\e{-4}} = 38.0\un{dB} \\ \mathcal{Q}_{\max}^{\mathrm{PAM4,\,top}} = \frac{3.16 - 1}{0.0126 \times 16.8} = 10.2 \end{gathered} $$
+<p>Comfortable. Only the top eye is capped, so its errors are one of the three eyes of the <a href="#bg-q-ber">background</a> box's $\mathrm{BER} \approx \tfrac34 Q(x)$: $\mathrm{BER} \approx \tfrac14 Q(\mathcal{Q}_{\mathrm{top}})$, which reaches the forward-error-correction limit $2.4\e{-4}$ at $\mathcal{Q}_{\mathrm{top}} = 3.1$. The same three steps at −136 dB/Hz:</p>
+$$ \begin{gathered} r_I = \sqrt{10^{-13.6} \times 5\e{10}} = 3.5\,\%, \qquad \mathcal{Q}_{\max}^{\mathrm{PAM4,\,top}} = \frac{3.16 - 1}{0.0354 \times 16.8} = 3.63 \\ \mathrm{BER} \approx \tfrac14 Q(3.63) = 3.5\e{-5} \end{gathered} $$
+<p>An error floor only a factor of 7 under the limit. The bandwidth matters as much as the RIN: a 53.125 GBd lane needs a noise bandwidth of only about $f_{\mathrm{baud}}/2 = 26.6\un{GHz}$, which gives $r_I = \sqrt{\mathrm{RIN}\cdot\mathrm{BW}_n}$ (C3.7) $= \sqrt{10^{-13.6}\times2.66\e{10}} = 2.6\,\%$ at −136 dB/Hz, as in the table above; <a data-ch-link="G3"></a> puts the same −145 dB/Hz laser in 40 GHz ($\mathrm{SNR}_{\max} = 1/(10^{-14.5}\times4\e{10}) = 39\un{dB}$).</p>
+</div>
+
+</section>
+
+<section class="sec" id="mpn">
+<h2>Mode-partition noise</h2>
+<p class="lead">Side modes take and return power at random while the total stays quiet. Fibre dispersion, or any filter, separates the modes and exposes the fluctuation.</p>
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 232" role="img" aria-label="Left, at the laser: the main mode shows a dip in power at the same instant as the side mode shows a bump, and the total is flat. Middle: a fibre with dispersion delays the side mode. Right, after the fibre: the bump arrives later than the dip, so the total shows a dip followed by a bump.">
+  <!-- at the laser -->
+  <text x="195" y="24" class="mid t">at the laser</text>
+  <text x="195" y="50" class="mid s m">dip and bump cancel</text>
+  <text x="92" y="66" class="end s">total</text>
+  <text x="92" y="114" class="end s opt">main mode</text>
+  <text x="92" y="174" class="end s opt">side mode</text>
+  <path class="thick" d="M100 62 L290 62"/>
+  <path class="opt" d="M100 110 L180 110 L180 128 L210 128 L210 110 L290 110"/>
+  <path class="opt" d="M100 170 L180 170 L180 152 L210 152 L210 170 L290 170"/>
+  <line class="dim" x1="100" y1="206" x2="290" y2="206" marker-end="url(#arr-mute)"/>
+  <text x="290" y="224" class="end s m">time</text>
+  <!-- fibre -->
+  <line class="opt thick" x1="304" y1="112" x2="326" y2="112"/>
+  <ellipse class="opt" cx="352" cy="108" rx="26" ry="13"/>
+  <ellipse class="opt" cx="360" cy="112" rx="26" ry="13"/>
+  <ellipse class="opt" cx="368" cy="116" rx="26" ry="13"/>
+  <line class="opt thick" x1="394" y1="112" x2="420" y2="112" marker-end="url(#arr-opt)"/>
+  <text x="360" y="66" class="mid">fibre</text>
+  <text x="360" y="82" class="mid s">dispersion D, length L</text>
+  <text x="360" y="152" class="mid s">modes Δλ apart</text>
+  <text x="360" y="168" class="mid s">travel at different speeds</text>
+  <!-- after the fibre -->
+  <text x="560" y="24" class="mid t">after the fibre</text>
+  <text x="594" y="50" class="s ctrl">total now fluctuates</text>
+  <path class="ctrl thick" d="M440 62 L510 62 L510 80 L540 80 L540 62 L550 62 L550 44 L580 44 L580 62 L690 62"/>
+  <path class="opt" d="M440 110 L510 110 L510 128 L540 128 L540 110 L690 110"/>
+  <path class="opt" d="M440 170 L550 170 L550 152 L580 152 L580 170 L690 170"/>
+  <line class="thin dash" x1="510" y1="134" x2="510" y2="196"/>
+  <line class="thin dash" x1="550" y1="176" x2="550" y2="196"/>
+  <line class="thin" x1="513" y1="190" x2="547" y2="190" marker-start="url(#arr)" marker-end="url(#arr)"/>
+  <text x="558" y="194" class="s">Δt = D · L · Δλ</text>
+  <line class="dim" x1="440" y1="206" x2="690" y2="206" marker-end="url(#arr-mute)"/>
+  <text x="690" y="224" class="end s m">time</text>
+</svg>
+<div class="key-row"><span><i class="sw line"></i>total power at the laser (flat)</span><span><i class="sw c-opt"></i>main and side mode, light in the fibre</span><span><i class="sw c-ctrl"></i>total power after the fibre (fluctuating)</span></div>
+<figcaption><b>Drawn:</b> mode partition as power against time in three panels: at the laser, the main and side modes and their total; the fibre, with dispersion D and length L; after the fibre, the shifted modes and the total. At the laser the main-mode dip and the side-mode bump cancel; dispersion delays one against the other and the total power fluctuates.</figcaption>
+</figure>
+
+<div class="eq" data-label="Mode-partition noise (MPN) penalty" data-src="Agrawal (2021) Eqs. (5.4.1), (5.4.3)" data-cite="2">
+$$ \delta_{\mathrm{mpn}} = -5\log_{10}\!\left(1 - \mathcal{Q}^2 r_{\mathrm{mpn}}^2\right)\ \text{dB}, \qquad r_{\mathrm{mpn}} = \frac{k}{\sqrt2}\left\{1 - \exp\!\left[-(\pi R_b L D \sigma_\lambda)^2\right]\right\} $$
+<div class="where">$\delta_{\mathrm{mpn}}$ power penalty · $r_{\mathrm{mpn}}$ relative noise from partitioning · $k$ mode-partition coefficient, 0–1 (measured 0.6–0.8) · $R_b$ bit rate (b/s) · $L$ fibre length · $D$ dispersion · $\sigma_\lambda$ rms spectral width of the laser · negligible for $R_b L D \sigma_\lambda \lt 0.1$</div>
+</div>
+<p>The penalty depends on the product $R_b L D \sigma_\lambda$: how far dispersion pulls the modes apart compared with one bit. For a large product the exponential vanishes and $r_{\mathrm{mpn}}$ saturates at $k/\sqrt2$.</p>
+<div class="trap"><p><b>A quiet total does not mean a quiet line.</b> Partitioning is still visible at a mode-suppression ratio near 30 dB (Coldren §5.5.4 <a class="cite" href="#src-1">[1]</a>) and can raise the main-mode RIN by 20 dB or more below 1 GHz (Agrawal §3.3.3 <a class="cite" href="#src-2">[2]</a>). Hence the 30 dB side-mode suppression limit of the 200 Gb/s-per-lane baseline; comb lines: <a data-ch-link="C5"></a>.</p></div>
+</section>
+
+<section class="sec" id="linewidth">
+<h2>Linewidth: Schawlow–Townes and Henry <a class="cite" href="#src-3">[3]</a>'s factor</h2>
+<p class="lead">Spontaneous photons make the phase diffuse. In a diode laser the carrier noise they cause adds $\alpha_H^2$ times more.</p>
+
+<p>Each spontaneous photon turns the field phasor by a small random angle, smaller when the mode holds more photons. The rate of phase diffusion is therefore proportional to the spontaneous emission rate over the photon density.</p>
+
+<div class="grid2">
+<div class="eq" data-label="Modified Schawlow–Townes linewidth" data-src="Coldren (2012) Eq. (5.124)" data-cite="1">
+$$ (\Delta\nu)_{ST} = \frac{\Gamma R'_{sp}}{4\pi N_p} $$
+<div class="where">$\Gamma R'_{sp}$ spontaneous emission rate into the mode per unit volume · $N_p$ photon density</div>
+</div>
+<div class="eq key" data-label="Linewidth of a diode laser" data-src="Coldren (2012) Eq. (5.159) · Henry, IEEE J. Quantum Electron. 18, 259 (1982)" data-cite="1,3">
+$$ \Delta\nu = (\Delta\nu)_{ST}\,(1 + \alpha_H^2) $$
+<div class="where">full width at half maximum (FWHM) of the Lorentzian line · 1: spontaneous emission · $\alpha_H^2$: carrier noise</div>
+</div>
+</div>
+<p>Where (C3.11) comes from: following Coldren <a class="cite" href="#src-1">[1]</a> §5.5.5–5.5.6, take the frequency noise from the phase equation (C3.2), let the phase random-walk for longer than $1/f_R$, and read the linewidth from the rate at which the phase spreads: a line of full width $\Delta\nu$ (a Lorentzian) has a phase that spreads as $\avg{\Delta\phi(\tau)^2} = 2\pi\,\Delta\nu\,|\tau|$, shown as (C3.14) in section 6.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ 2\pi\,\Delta\nu(t) = \frac{\alpha_H}{2}\,\Gamma v_g a\,\delta N(t) + F_\phi(t) $$</div><div class="dw">(C3.2): carrier noise through $\alpha_H$, plus the phase kick of spontaneous photons</div></div>
+<div class="dl"><div class="dm">$$ S_\nu(\omega) = \left(\frac{\alpha_H\,\Gamma v_g a}{4\pi}\right)^{\!2} S_N(\omega) + \frac{\avg{F_\phi F_\phi}}{(2\pi)^2} $$</div><div class="dw">divide by $2\pi$ and form the spectral density; no cross term, because $F_\phi$ is uncorrelated with the carrier noise (Coldren Eqs. (5.149)–(5.150))</div></div>
+<div class="dl"><div class="dm">$$ \avg{F_\phi F_\phi} = \frac{\Gamma R'_{sp}}{2N_p} = 2\pi\,(\Delta\nu)_{ST}, \qquad S_N(\omega) = \frac{8\pi\,(\Delta\nu)_{ST}}{(\Gamma v_g a)^2}\,|H(\omega)|^2 $$</div><div class="dw">phase-source strength (Coldren Eq. (5.149)) with $\Gamma R'_{sp} = 4\pi N_p(\Delta\nu)_{ST}$ from (C3.10); carrier noise shaped by the resonance (Coldren Eq. (5.151))</div></div>
+<div class="dl"><div class="dm">$$ S_\nu(\omega) = \frac{(\Delta\nu)_{ST}}{2\pi}\left(1 + \alpha_H^2\,|H(\omega)|^2\right) $$</div><div class="dw">substitute: $\alpha_H^2 \cdot 8\pi/(4\pi)^2 = \alpha_H^2/2\pi$; this is (C3.13)</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} \Delta\phi(\tau) &= 2\pi\!\int_{t-\tau}^{t}\!\Delta\nu\,\dd t' \\ \avg{\Delta\phi(\tau)^2} &\approx (2\pi)^2\,S_\nu(0)\,|\tau|, \qquad |\tau| \gg 1/f_R \end{aligned} $$</div><div class="dw">the phase is the integral of the frequency; over long delays only the flat low-frequency part of $S_\nu$ counts, and white noise integrates to a variance growing as $|\tau|$ (Coldren Eq. (5.157))</div></div>
+<div class="dl"><div class="dm">$$ 2\pi\,\Delta\nu\,|\tau| = (2\pi)^2\,S_\nu(0)\,|\tau| \;\Rightarrow\; \Delta\nu = 2\pi\,S_\nu(0) $$</div><div class="dw">compare with $\avg{\Delta\phi^2} = 2\pi\Delta\nu|\tau|$ of a Lorentzian line of width $\Delta\nu$ (Coldren Eq. (5.158))</div></div>
+<div class="dl"><div class="dm">$$ \Delta\nu = 2\pi\cdot\frac{(\Delta\nu)_{ST}}{2\pi}\left(1 + \alpha_H^2\right) = (\Delta\nu)_{ST}\,(1 + \alpha_H^2) $$</div><div class="dw">$|H(0)|^2 = 1$: equation (C3.11)</div></div>
+</div>
+
+<div class="eq" data-label="Linewidth from measurable quantities" data-src="Coldren (2012) Eq. (5.160); Γg_th is the threshold modal gain" data-cite="1">
+$$ \begin{aligned} \Delta\nu &= \frac{(\Gamma v_g g_{th})^2\,\eta_0}{4\pi P_0}\; n_{sp}\,h\nu\,(1 + \alpha_H^2) \\[6pt] &= \underbrace{\frac{\big(50\un{cm^{-1}}\cdot c/4.2\big)^2 \times 0.4}{4\pi \times 1\un{mW}}\times 1.5 \times 1.5\un{eV} \times 26}_{38\un{MHz}} \\ &\qquad\times \left(\frac{4.2}{n_g}\right)^{\!2} \left(\frac{\Gamma g_{th}}{50\un{cm^{-1}}}\right)^{\!2} \frac{\eta_0}{0.4}\; \frac{n_{sp}}{1.5}\; \frac{h\nu}{1.5\un{eV}}\; \frac{1\un{mW}}{P_0}\; \frac{1 + \alpha_H^2}{26} \\[6pt] &= 38\un{MHz} \times \left(\frac{4.2}{n_g}\right)^{\!2} \left(\frac{\Gamma g_{th}}{50\un{cm^{-1}}}\right)^{\!2} \frac{\eta_0}{0.4}\; \frac{n_{sp}}{1.5}\; \frac{h\nu}{1.5\un{eV}}\; \frac{1\un{mW}}{P_0}\; \frac{1 + \alpha_H^2}{26} \end{aligned} $$
+<div class="where">$\Gamma g_{th} = \alpha_i + \alpha_m$ threshold modal gain (<a data-ch-link="C1"></a>) · $\eta_0$ optical efficiency of the facet used · $P_0$ power from that facet · $n_{sp}$ population-inversion factor, 1–2 · $n_g$ group index, $v_g = c/n_g$ · the lines below the first: the same formula, multiplied and divided by reference values ($n_g = 4.2$, $\Gamma g_{th} = 50\un{cm^{-1}}$, $\eta_0 = 0.4$, $n_{sp} = 1.5$, $h\nu = 1.5\un{eV}$, $P_0 = 1\un{mW}$, $\alpha_H = 5$ so $1 + \alpha_H^2 = 26$), so that the bracket is a fixed number: $38\un{MHz}$, the linewidth of a laser with exactly these values; the ratios then scale it to the real laser · a long, low-loss cavity has a small $\Gamma g_{th}$ and a narrow line</div>
+</div>
+<p>The frequency-noise spectrum separates the two contributions. The spontaneous term is white; the carrier term passes through the carrier–photon resonance and carries the factor $|H(\omega)|^2$.</p>
+
+<div class="eq" data-label="Frequency-noise spectrum" data-src="Coldren (2012) Eq. (5.152), double-sided" data-cite="1">
+$$ S_\nu(\omega) = \frac{(\Delta\nu)_{ST}}{2\pi}\left(1 + \alpha_H^2\,|H(\omega)|^2\right) $$
+<div class="where">$S_\nu$ spectral density of the optical-frequency fluctuation, Hz²/Hz · flat below $f_R$, peaked at $f_R$, falling to the spontaneous-emission level above it</div>
+</div>
+
+<div class="demo" id="demo-lw"></div>
+<script>
+Course.demo('#demo-lw', {
+  title: 'Linewidth versus output power',
+  controls: [
+    { key: 'al', label: 'Linewidth-enhancement factor α_H', min: 0, max: 8, step: 0.1, value: 3 },
+    { key: 'g', label: 'Threshold modal gain Γ·g_th', min: 5, max: 100, value: 50, log: true, fmt: function (v) { return v.toFixed(0); }, unit: 'cm⁻¹' },
+    { key: 'P', label: 'Output power P_0', min: 0.3, max: 100, value: 10, log: true, fmt: function (v) { return v.toFixed(v < 10 ? 1 : 0); }, unit: 'mW' },
+    { key: 'band', type: 'select', label: 'Wavelength', options: [['1310', '1310 nm'], ['1550', '1550 nm']], value: '1310' }
+  ],
+  render: function (v, ui) {
+    var M = Course.math, hv = M.h * M.c / (+v.band * 1e-9), vg = 3e10 / 4.2, eta0 = 0.4, nsp = 1.5;
+    var lw = function (P, al) { return Math.pow(vg * v.g, 2) * eta0 * nsp * hv * (1 + al * al) / (4 * Math.PI * P * 1e-3); };
+    var Ps = M.logspace(0.3, 100, 60), dn = lw(v.P, v.al), tc = 1 / (Math.PI * dn), Lc = M.c * tc / 1.468;
+    var fm = function (x) { return x >= 1e6 ? (x / 1e6).toFixed(x >= 1e7 ? 1 : 2) + ' MHz' : (x / 1e3).toFixed(0) + ' kHz'; };
+    var P = ui.plot({
+      x: { label: 'Output power P_0 (mW)', log: true, min: 0.3, max: 100, short: 'P_0 (mW)' }, y: { label: 'Linewidth Δν (MHz)', log: true, min: 0.001, max: 1000 },
+      series: [
+        { name: 'α_H = 5', pts: Ps.map(function (p) { return [p, lw(p, 5) / 1e6]; }), color: 2, dash: true },
+        { name: 'Chosen α_H', pts: Ps.map(function (p) { return [p, lw(p, v.al) / 1e6]; }), color: 1, width: 2.8 },
+        { name: 'α_H = 0 (Schawlow–Townes)', pts: Ps.map(function (p) { return [p, lw(p, 0) / 1e6]; }), color: 3, dash: true }
+      ],
+      marks: v.al > 0.3 ? [{ vdim: [lw(v.P, 0) / 1e6, dn / 1e6], x: v.P, color: 1 }] : []
+    });
+    /* the linewidth at P_0 on the chosen line; the factor 1 + α_H² as the arrow from the Schawlow–Townes line up to it */
+    var st = lw(v.P, 0) / 1e6, lab = [{ at: [v.P, dn / 1e6], color: 1, text: 'Δν = ' + fm(dn) }];
+    if (v.al > 0.3) lab.push({ at: [v.P, Math.sqrt(st * dn / 1e6)], dot: false, color: 1, text: '1 + α_H² = ' + (1 + v.al * v.al).toFixed(1), cand: [[-8, 0, 'end'], [8, 0, 'start'], [-8, -10, 'end'], [8, 12, 'start'], [-8, 12, 'end'], [8, -10, 'start']] });
+    lab.push({ at: [v.P, st], color: 3, text: '(Δν)_ST = ' + fm(st * 1e6) });
+    PL(P, lab);
+    ui.readout([
+      ['Coherence time 1/(πΔν)', tc >= 1e-6 ? (tc * 1e6).toFixed(2) + ' µs' : (tc * 1e9).toFixed(1) + ' ns'],
+      ['Coherence length in fibre', Lc >= 1000 ? (Lc / 1000).toFixed(2) + ' km' : Lc.toFixed(1) + ' m'], ['Frequency-noise floor Δν/π', Course.fmt(dn / Math.PI, 3) + ' Hz²/Hz']
+    ]);
+    ui.note('Model: Coldren Eq. (5.160) with his typical values n<sub>g</sub> = 4.2, η₀ = 0.4, n<sub>sp</sub> = 1.5; fibre group index 1.468. Slope −1 on log axes: ten times the power, one tenth of the linewidth. Real lasers stop improving at high power: Agrawal (§3.3.4) notes that the linewidth often saturates at 1–10 MHz above about 10 mW, as in his DFB laser examples. Lower Γ·g<sub>th</sub> is the external-cavity route of chapter C4.');
+  }
+});
+</script>
+
+<div class="ex" data-title="Linewidth of Coldren's in-plane laser">
+<p>Coldren <a class="cite" href="#src-1">[1]</a>'s in-plane laser: $\Gamma g_{th} = 50.6\un{cm^{-1}}$, $v_g = 7.14\e{9}\un{cm/s}$, $\eta_0 = 0.45$, $n_{sp} = 1.13$, $h\nu = 1.265\un{eV}$, $P_0 = 1\un{mW}$. The last line uses the coherence time, the time over which the laser's phase stays correlated, $\tau_{coh} = 1/(\pi\,\Delta\nu)$ (derived as (C3.14) in section 6):</p>
+$$ \begin{aligned} (\Delta\nu)_{ST} &= \frac{(\Gamma v_g g_{th})^2\,\eta_0}{4\pi P_0}\, n_{sp}\,h\nu\ \text{(C3.12 without } 1+\alpha_H^2\text{, C3.11)} \\ &= \frac{(7.14\e{9} \times 50.6)^2 \times 0.45 \times 1.13 \times 2.03\e{-19}}{4\pi \times 10^{-3}} = 1.07\un{MHz} \\[6pt] \Delta\nu\,(\alpha_H = 5) &= (\Delta\nu)_{ST}\,(1 + \alpha_H^2)\ \text{(C3.11)} = 26 \times 1.07\un{MHz} = 27.8\un{MHz} \\[6pt] \tau_{coh} &= \frac{1}{\pi\,\Delta\nu} = \frac{1}{\pi \times 27.8\un{MHz}} = 11.4\un{ns} \end{aligned} $$
+<p>The 1.07 MHz matches his Table 5.1. Since $\Delta\nu \propto 1/P_0$ (C3.12), reaching 1 MHz with this cavity takes about 28 mW, a smaller $\alpha_H$ or a longer cavity.</p>
+</div>
+
+<p>Most distributed-feedback (DFB) lasers have 5–10 MHz below 10 mW (Agrawal <a class="cite" href="#src-2">[2]</a>), and ten times the power gives one tenth of the linewidth until it saturates. The light sources of co-packaged and coherent optics are specified by the Optical Internetworking Forum (OIF) down to about 1 MHz and 500 kHz (industry box at the end of the chapter).</p>
+</section>
+
+<section class="sec" id="coherence">
+<h2>Phase noise, Lorentzian line, coherence length</h2>
+<p class="lead">A random-walking phase gives an exponentially decaying field correlation. Its Fourier transform is a Lorentzian line; its decay time is the coherence time.</p>
+
+<div class="eq" data-label="Coherence time and linewidth" data-src="Coldren (2012) Eqs. (5.153), (5.158) and footnote 8 of §5.5.6" data-cite="1">
+$$ \begin{gathered} \avg{E(t)\,E^*(t-\tau)} \propto e^{j\omega\tau}\,e^{-|\tau|/\tau_{coh}}, \qquad\qquad \Delta\nu = \frac{1}{\pi\,\tau_{coh}} \\[8pt] \avg{\Delta\phi(\tau)^2} = \frac{2|\tau|}{\tau_{coh}} = 2\pi\,\Delta\nu\,|\tau|, \qquad\qquad L_{coh} = v\,\tau_{coh} = \frac{c}{\pi\,n\,\Delta\nu} \end{gathered} $$
+<div class="where">$E$ optical field · $\omega$ its angular frequency · $\tau$ delay · $\tau_{coh}$ coherence time · $\Delta\phi(\tau)$ phase change accumulated over $\tau$ · $L_{coh}$ coherence length · $v = c/n$ speed of the light in a medium of group index $n$ (standard single-mode fibre: 1.468)</div>
+</div>
+
+<div class="eq" data-label="White frequency noise of a Lorentzian line" data-src="Coldren (2012) Eq. (5.158): Δν = 2π S_ν(0) with S_ν double-sided; the single-sided density is twice that" data-cite="1">
+$$ S_\nu^{\,(1)} = 2\,S_\nu(0) = \frac{\Delta\nu}{\pi} \qquad \left[\mathrm{Hz^2/Hz}\right] $$
+<div class="where">$S_\nu^{(1)}$ single-sided frequency-noise density, the number on a laser data sheet · check: the OIF 400ZR mask ends at $1.6\e{5}\un{Hz^2/Hz}$, "consistent with a 500 kHz" linewidth; $500\un{kHz}/\pi = 1.59\e{5}$</div>
+</div>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th class="num">Linewidth Δν</th><th class="num">Coherence time</th><th class="num">Coherence length, vacuum</th><th class="num">in fibre (group index 1.468)</th><th>Typical source</th></tr></thead>
+<tbody>
+<tr><td class="num">100 kHz</td><td class="num">3.2 µs</td><td class="num">954 m</td><td class="num">650 m</td><td>external-cavity laser (<a data-ch-link="C4"></a>)</td></tr>
+<tr><td class="num">1 MHz</td><td class="num">318 ns</td><td class="num">95 m</td><td class="num">65 m</td><td>good DFB at high power</td></tr>
+<tr><td class="num">10 MHz</td><td class="num">32 ns</td><td class="num">9.5 m</td><td class="num">6.5 m</td><td>ordinary DFB at a few mW</td></tr>
+<tr><td class="num">30 GHz</td><td class="num">11 ps</td><td class="num">3 mm</td><td class="num">2 mm</td><td>coherence collapse (<a href="#feedback">below</a>)</td></tr>
+</tbody></table></div>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 210" role="img" aria-label="Delayed self-heterodyne linewidth measurement: the laser light passes an isolator and is split; one arm goes through a long fibre delay, the other through a frequency shifter; the arms recombine on a photodiode and a spectrum analyser shows a line at the shift frequency whose width is twice the laser linewidth.">
+  <rect class="m-iiiv" x="24" y="88" width="70" height="28" rx="3"/>
+  <text x="59" y="78" class="mid">laser</text>
+  <line class="opt thick" x1="94" y1="102" x2="124" y2="102"/>
+  <rect x="124" y="86" width="52" height="32" rx="4"/>
+  <line class="opt" x1="134" y1="102" x2="164" y2="102" marker-end="url(#arr-opt)"/>
+  <text x="150" y="78" class="mid s">isolator</text>
+  <line class="opt thick" x1="176" y1="102" x2="206" y2="102"/>
+  <!-- splitter -->
+  <path class="opt thick" d="M206 102 C232 102 232 60 258 60 L300 60"/>
+  <path class="opt thick" d="M206 102 C232 102 232 146 258 146 L290 146"/>
+  <!-- delay coil -->
+  <ellipse class="opt" cx="330" cy="56" rx="30" ry="15"/>
+  <ellipse class="opt" cx="338" cy="60" rx="30" ry="15"/>
+  <ellipse class="opt" cx="346" cy="64" rx="30" ry="15"/>
+  <text x="340" y="24" class="mid">fibre delay  τ<tspan dy="4" font-size="10">d</tspan><tspan dy="-4">  ≫  τ</tspan><tspan dy="4" font-size="10">coh</tspan></text>
+  <line class="opt thick" x1="376" y1="60" x2="436" y2="60"/>
+  <!-- frequency shifter -->
+  <rect x="290" y="130" width="92" height="32" rx="4"/>
+  <text x="336" y="150" class="mid s">shift by f<tspan dy="3" font-size="9">s</tspan></text>
+  <text x="336" y="182" class="mid s">acousto-optic modulator</text>
+  <line class="opt thick" x1="382" y1="146" x2="436" y2="146"/>
+  <!-- combiner -->
+  <path class="opt thick" d="M436 60 C462 60 462 102 488 102"/>
+  <path class="opt thick" d="M436 146 C462 146 462 102 488 102"/>
+  <line class="opt thick" x1="488" y1="102" x2="530" y2="102" marker-end="url(#arr-opt)"/>
+  <!-- photodiode and analyser -->
+  <use href="#s-pd" class="elec" transform="translate(552,102) rotate(90)"/>
+  <text x="552" y="62" class="mid s elec">bias</text>
+  <path class="elec" d="M552 132 L552 150 L606 150" marker-end="url(#arr-elec)"/>
+  <rect x="610" y="96" width="92" height="84" rx="4"/>
+  <line class="dim" x1="620" y1="168" x2="692" y2="168"/>
+  <path class="ctrl thin" d="M620 166 L636 164 L646 158 L652 144 L656 116 L660 144 L666 158 L676 164 L692 166"/>
+  <text x="656" y="86" class="mid s">spectrum analyser</text>
+  <text x="656" y="198" class="mid s ctrl">line at f<tspan dy="3" font-size="9">s</tspan><tspan dy="-3">, width 2Δν</tspan></text>
+</svg>
+<div class="key-row"><span><i class="sw m-iiiv"></i>laser chip</span><span><i class="sw c-opt"></i>light</span><span><i class="sw c-elec"></i>photodiode and its current</span><span><i class="sw c-ctrl"></i>beat spectrum on the analyser</span></div>
+<figcaption><b>Drawn:</b> delayed self-heterodyne measurement (after Coldren Fig. 5.22b <a class="cite" href="#src-1">[1]</a>): the laser light passes an isolator and is split, one arm through a long fibre delay $\tau_d \gg \tau_{coh}$, the other through an acousto-optic modulator that shifts it by $f_s$; the arms recombine on a photodiode, and the spectrum analyser shows a line at $f_s$ of width 2Δν. The delayed light has lost coherence with the direct light, so the laser beats with an independent copy of itself.</figcaption>
+</figure>
+<div class="trap"><p><b>The analyser shows twice the linewidth.</b> The beat carries the phase noise of both arms, so its −3 dB width is $2\Delta\nu$ for a Lorentzian line (Coldren §5.5.6 <a class="cite" href="#src-1">[1]</a>). The delay must far exceed the coherence time: the 3.5 µs delay in the OIF co-packaging linewidth definition is barely one coherence time (3.2 µs) of a 100 kHz laser, which needs more.</p></div>
+</section>
+
+<section class="sec" id="chirp">
+<h2>Chirp: intensity modulation drags the frequency</h2>
+<p class="lead">Modulating the current moves the carrier density, and $\alpha_H$ turns that into frequency modulation. Edges give a transient shift; the power level gives a steady (adiabatic) offset.</p>
+
+<div class="eq key" data-label="Chirp of a directly modulated laser" data-src="Coldren (2012) Eq. (5.105), spontaneous-emission term dropped; fast edges only: Eq. (5.106)" data-cite="1">
+$$ \Delta\nu(t) = \frac{\alpha_H}{4\pi}\left[\;\underbrace{\frac{1}{P}\frac{\dd P}{\dd t}}_{\text{transient}} \;+\; \underbrace{\Gamma v_g\,a_p\,N_p}_{\text{adiabatic},\ \equiv\ \kappa P}\;\right] $$
+<div class="where">$P(t)$ output power · $a_p = -\partial g/\partial N_p$ gain compression · $\Gamma v_g a_p N_p \approx \gamma_{PP}$, a rate proportional to power, hundreds of MHz to a few GHz in Coldren <a class="cite" href="#src-1">[1]</a>'s examples · $\kappa$ its constant of proportionality · rising edge: blue shift · falling edge: red shift · "one" level $P_1$ sits $\kappa\,(P_1 - P_0)\,\alpha_H/4\pi$ above the "zero" level $P_0$</div>
+</div>
+<p>Where (C3.16) comes from: following Coldren <a class="cite" href="#src-1">[1]</a> §5.4.4, solve the photon rate equation of <a data-ch-link="C1"></a> (C1.9) for the excess of gain over loss, which is the carrier deviation, and turn that into a frequency shift with the phase equation (C3.2).</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ \frac{\dd N_p}{\dd t} = \Gamma v_g\,g\,N_p + \Gamma R'_{sp} - \frac{N_p}{\tau_p} $$</div><div class="dw">photon equation of (C1.9), with $\Gamma R'_{sp} = \Gamma\beta_{sp}R_{sp}$ the spontaneous emission into the mode</div></div>
+<div class="dl"><div class="dm">$$ \Gamma v_g\,g - \frac{1}{\tau_p} = \frac{1}{N_p}\frac{\dd N_p}{\dd t} - \frac{\Gamma R'_{sp}}{N_p} $$</div><div class="dw">divide by $N_p$ and solve for gain minus loss (Coldren Eq. (5.103))</div></div>
+<div class="dl"><div class="dm">$$ g = g_{th} + a\,\delta N - a_p N_p, \qquad \Gamma v_g\,g_{th} = \frac{1}{\tau_p} $$</div><div class="dw">above threshold $N$ stays near its clamped value (C1), so the first-order expansion holds even for large signals; $a_p N_p$ is the compression (Coldren Eq. (5.104))</div></div>
+<div class="dl"><div class="dm">$$ \Gamma v_g\,a\,\delta N = \frac{1}{N_p}\frac{\dd N_p}{\dd t} - \frac{\Gamma R'_{sp}}{N_p} + \Gamma v_g\,a_p N_p $$</div><div class="dw">insert the gain into the line above</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} \Delta\nu(t) &= \frac{\alpha_H}{4\pi}\,\Gamma v_g\,a\,\delta N \\ &= \frac{\alpha_H}{4\pi}\left[\frac{1}{N_p}\frac{\dd N_p}{\dd t} - \frac{\Gamma R'_{sp}}{N_p} + \Gamma v_g\,a_p N_p\right] \end{aligned} $$</div><div class="dw">(C3.2) without the noise term, divided by $2\pi$ (Coldren Eq. (5.105))</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} \frac{\Gamma R'_{sp}}{N_p} &= 4\pi\,(\Delta\nu)_{ST} \approx 1.3\e{7}\un{s^{-1}} \ll \Gamma v_g\,a_p N_p \\ \frac{1}{N_p}\frac{\dd N_p}{\dd t} &= \frac{1}{P}\frac{\dd P}{\dd t} \end{aligned} $$</div><div class="dw">by (C3.10) the spontaneous term is tiny ($(\Delta\nu)_{ST} = 1.07$ MHz at 1 mW, linewidth example above) and is dropped; $P \propto N_p$</div></div>
+<div class="dl"><div class="dm">$$ \Delta\nu(t) = \frac{\alpha_H}{4\pi}\left[\frac{1}{P}\frac{\dd P}{\dd t} + \Gamma v_g\,a_p N_p\right] $$</div><div class="dw">equation (C3.16)</div></div>
+</div>
+<p>The transient term exists only while the power changes and has opposite signs on the two edges; the adiabatic term follows the power level. For a small sinusoidal modulation the same two terms give the ratio below: the adiabatic part dominates for $\omega \lt \gamma_{PP}$, the transient part above it. The second card converts a frequency shift into a delay after the fibre.</p>
+
+<div class="grid2">
+<div class="eq" data-label="Small-signal FM-to-IM ratio" data-src="Coldren (2012) Eq. (5.78)" data-cite="1">
+$$ \frac{M}{m} = \frac{\alpha_H}{2}\sqrt{\left(\frac{\gamma_{PP}}{\omega}\right)^{2} + 1} $$
+<div class="where">$m = P_1/P_0$ intensity-modulation index, with $P_1$ here the amplitude of the sinusoidal power swing about the mean $P_0$ (not the "one" level) · $M = \nu_1/f$ frequency-modulation index at modulation frequency $f = \omega/2\pi$ · at high $f$: $M/m \to \alpha_H/2$, a direct way to measure $\alpha_H$</div>
+</div>
+<div class="eq" data-label="Chirp meets dispersion" data-src="Derived: Δλ = λ²Δν/c and the definition of D (B1)">
+$$ |\Delta\lambda| = \frac{\lambda^2}{c}\,|\Delta\nu|, \qquad \Delta t = |D|\,L\,|\Delta\lambda| $$
+<div class="where">$\Delta t$ walk-off between the shifted edge and the rest of the pulse · $L$ fibre length</div>
+</div>
+</div>
+
+<div class="demo" id="demo-chirp"></div>
+<script>
+Course.demo('#demo-chirp', {
+  title: 'Chirp of one pulse — transient and adiabatic parts',
+  plots: 2,
+  controls: [
+    { key: 'al', label: 'α_H', min: 0, max: 8, step: 0.1, value: 3 },
+    { key: 'tr', label: 'Edge time (10–90 %)', min: 5, max: 40, step: 0.5, value: 12, unit: 'ps' },
+    { key: 'er', label: 'Extinction ratio', min: 2, max: 12, step: 0.5, value: 6, unit: 'dB' },
+    { key: 'gpp', label: 'Adiabatic rate γ_PP at the one level', min: 0, max: 20, step: 0.5, value: 6, unit: '× 10⁹ s⁻¹' }
+  ],
+  render: function (v, ui) {
+    var te = v.tr / 2.1972, T = 100, r = Math.pow(10, -v.er / 10), k = v.al / (4 * Math.PI), pw = [], tot = [], trn = [], adi = [];
+    var sech2 = function (u) { var c = Math.cosh(u); return 1 / (c * c); }, mx = -1e9, mn = 1e9, tmx = 0, tmn = 0;
+    for (var i = 0; i <= 640; i++) {
+      var t = -50 + 200 * i / 640, s = 0.5 * (Math.tanh(t / te) - Math.tanh((t - T) / te)), ds = 0.5 / te * (sech2(t / te) - sech2((t - T) / te));
+      var p = r + (1 - r) * s, a = k * (1 - r) * ds / p * 1e3, b = k * v.gpp * p;       // GHz: ds in 1/ps -> ×1e3; gpp in 1e9 /s
+      pw.push([t, p]); trn.push([t, a]); adi.push([t, b]); tot.push([t, a + b]); if (a + b > mx) { mx = a + b; tmx = t; } if (a + b < mn) { mn = a + b; tmn = t; }
+    }
+    var lim = Math.max(5, Math.ceil(Math.max(mx, -mn) * 1.15 / 5) * 5);
+    ui.plot(0, { title: 'Optical power', x: { label: 'Time (ps)', min: -50, max: 150 }, y: { label: 'P / P_1', min: 0, max: 1.1 },
+      series: [{ name: 'P(t)', pts: pw, color: 1, area: true }] });
+    var dl = Math.pow(1550e-9, 2) * (mx - mn) * 1e9 / 2.998e8 * 1e9, ad = k * v.gpp * (1 - r), sp = mx - mn > 1;
+    var P1 = ui.plot(1, { title: 'Frequency shift', x: { label: 'Time (ps)', min: -50, max: 150 }, y: { label: 'Δν (GHz)', min: -lim, max: lim },
+      series: [{ name: 'Total', pts: tot, color: 5, width: 2.6 }, { name: 'Transient', pts: trn, color: 2, dash: true }, { name: 'Adiabatic', pts: adi, color: 3, dash: true }],
+      marks: [{ h: 0 }].concat(sp ? [{ vdim: [mn, mx], x: 135 }] : [], ad > 0.05 * lim ? [{ vdim: [k * v.gpp * r, k * v.gpp], x: 50, color: 3 }] : []) });
+    /* the two chirp peaks, the blue-to-red spread (arrow on the right) and the adiabatic step of the "one" level */
+    var lab = [{ at: [tmx, mx], color: 5, text: 'blue +' + mx.toFixed(1) + ' GHz' }, { at: [tmn, mn], color: 5, text: 'red ' + mn.toFixed(1).replace('-', '−') + ' GHz' }];
+    if (sp) lab.push({ at: [135, 0.5 * lim], dot: false, text: 'spread ' + (mx - mn).toFixed(1) + ' GHz = ' + dl.toFixed(3) + ' nm at 1550 nm', cand: [[-8, 0, 'end'], [-8, -16, 'end'], [-8, 16, 'end']] });
+    if (v.gpp > 0) lab.push({ at: [50, k * v.gpp], dot: false, color: 3, text: 'adiabatic step ' + ad.toFixed(2) + ' GHz', cand: [[0, -12, 'middle'], [0, -26, 'middle']] });
+    PL(P1, lab);
+    ui.readout([
+      ['Phase swept per edge, (α_H/2)·ln ER', (v.al / 2 * Math.log(1 / r)).toFixed(2) + ' rad'],
+      ['Walk-off of the two edges, 2 km at 17 ps/(nm·km)', (34 * dl).toFixed(1) + ' ps']
+    ]);
+    ui.note('Model: Coldren Eq. (5.105) applied to a prescribed power waveform with tanh edges (a real laser also overshoots and rings at f<sub>R</sub>, chapter C2). Frequency is measured from the threshold value. The two transient lobes are equal and opposite; the adiabatic term shifts the whole "one" level blue. (1/P)·dP/dt peaks low on each edge, where P is still small, so a higher extinction ratio costs chirp. The area under each lobe is fixed at (α<sub>H</sub>/4π)·ln ER, whatever the edge speed.');
+  }
+});
+</script>
+
+<div class="ex" data-title="a 12 ps edge, then 2 km of fibre">
+<p>An edge of 12 ps has $(1/P)\,\dd P/\dd t \approx 1/(12\un{ps}) = 8.3\e{10}\un{s^{-1}}$. With $\alpha_H = 3$ at 1550 nm, over $L = 2\un{km}$ of standard fibre with $D = 17\un{ps/(nm\cdot km)}$:</p>
+$$ \begin{gathered} \Delta\nu \approx \frac{\alpha_H}{4\pi}\,\frac{1}{P}\frac{\dd P}{\dd t}\ \text{(C3.16, transient)} = \frac{3}{4\pi}\times 8.3\e{10}\un{s^{-1}} = 19.9\un{GHz} \\[6pt] |\Delta\lambda| = \frac{\lambda^2}{c}\,|\Delta\nu|\ \text{(C3.18)} = \frac{(1550\un{nm})^2}{c}\times 19.9\un{GHz} = 0.16\un{nm} \\[6pt] \Delta t = |D|\,L\,|\Delta\lambda|\ \text{(C3.18)} = 17 \times 2 \times 0.16 = 5.4\un{ps} \end{gathered} $$
+<p>That is 29 % of the 18.8 ps symbol ($1/f_{\mathrm{baud}}$) at 53 GBd. The estimate takes $(1/P)\,\dd P/\dd t$ as one over the edge time. In fact it is largest low on the edge, where $P$ is still small, so the demo above, with the same $\alpha_H$ and edge time and an extinction ratio of 6 dB, peaks higher: $+29.8$ GHz.</p>
+</div>
+<div class="trap"><p><b>Chirp alone costs nothing; chirp times dispersion does.</b> A transmitter can pass back-to-back and fail after the first spool of fibre. Hence directly modulated lasers stay near the zero-dispersion wavelength of the O-band; longer links modulate outside the laser, where a push-pull Mach–Zehnder has zero chirp (<a data-ch-link="D3"></a>) and a ring modulator its own (<a data-ch-link="D5"></a>).</p></div>
+</section>
+
+<section class="sec" id="feedback">
+<h2>Optical feedback</h2>
+<p class="lead">Reflected light acts as a weak, delayed second mirror. $\alpha_H$ converts its amplitude effect into a frequency shift, so parts in a million disturb a single-mode laser.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 300" role="img" aria-label="Left: a laser cavity of length L emits towards a distant reflection; a fraction f ext of the output returns after the external round-trip time. Right: a ladder of five feedback regimes from weak to strong: single mode sensitive to phase, split line and mode hopping, a small stable window, coherence collapse, and stable external-cavity operation.">
+  <!-- left: cavity and external reflection -->
+  <text x="28" y="32" class="t">Light that comes back</text>
+  <rect class="m-iiiv" x="40" y="96" width="120" height="30" rx="2"/>
+  <text x="100" y="86" class="mid s">laser cavity, length L</text>
+  <text x="40" y="146" class="mid">r<tspan dy="4" font-size="10">1</tspan></text><text x="160" y="146" class="mid">r<tspan dy="4" font-size="10">2</tspan></text>
+  <line class="opt thick" x1="160" y1="106" x2="300" y2="106" marker-end="url(#arr-opt)"/>
+  <line class="opt dash" x1="304" y1="118" x2="170" y2="118" marker-end="url(#arr-opt)"/>
+  <line class="thick" x1="310" y1="84" x2="310" y2="138"/>
+  <text x="310" y="72" class="mid s">reflection</text>
+  <text x="235" y="96" class="mid s opt">P<tspan dy="3" font-size="9">out</tspan></text>
+  <text x="235" y="138" class="mid s opt">f<tspan dy="3" font-size="9">ext</tspan><tspan dy="-3"> · P</tspan><tspan dy="3" font-size="9">out</tspan></text>
+  <text x="28" y="178" class="s">inside:   τ<tspan dy="3" font-size="9">L</tspan><tspan dy="-3"> = 2L / v</tspan><tspan dy="3" font-size="9">g</tspan><tspan dy="-3">   (7 ps for 250 µm)</tspan></text>
+  <text x="28" y="198" class="s">outside:  τ<tspan dy="3" font-size="9">ext</tspan><tspan dy="-3">   (1 ns per 10 cm of fibre)</tspan></text>
+  <text x="28" y="218" class="s">sources: connectors, facets, the chip edge,</text>
+  <text x="28" y="234" class="s">a ring on resonance</text>
+  <text x="28" y="268" class="t ctrl">C = κ_f τ_ext √(1 + α_H^2)</text>
+  <text x="28" y="288" class="s">C &lt; 1: one mode.  C &gt; 1: several.</text>
+  <!-- right: regime ladder -->
+  <line x1="386" y1="276" x2="386" y2="34" marker-end="url(#arr)"/>
+  <text x="372" y="160" class="mid s" transform="rotate(-90 372 160)">feedback level f<tspan dy="3" font-size="9">ext</tspan></text>
+  <rect x="398" y="34" width="304" height="42" rx="3"/>
+  <rect class="f-ctrl nostroke" x="398" y="82" width="304" height="70" rx="3" style="opacity:.14"/>
+  <rect class="ctrl" x="398" y="82" width="304" height="70" rx="3"/>
+  <rect x="398" y="158" width="304" height="30" rx="3"/>
+  <rect x="398" y="194" width="304" height="38" rx="3"/>
+  <rect x="398" y="238" width="304" height="38" rx="3"/>
+  <text x="408" y="52" class="t">V</text><text x="432" y="52" class="s">stable, narrow line</text>
+  <text x="432" y="67" class="s m">deliberate strong feedback: external cavity</text>
+  <text x="408" y="102" class="t ctrl">IV</text><text x="432" y="102" class="s ctrl">coherence collapse</text>
+  <text x="432" y="119" class="s">line tens of GHz wide at any phase,</text>
+  <text x="432" y="134" class="s">RIN rises towards 1/γ</text>
+  <text x="408" y="178" class="t">III</text><text x="432" y="178" class="s">narrow single line; a small window</text>
+  <text x="408" y="212" class="t">II</text><text x="432" y="212" class="s">C &gt; 1: line splits, mode hops,</text>
+  <text x="432" y="226" class="s m">depends on the feedback phase</text>
+  <text x="408" y="256" class="t">I</text><text x="432" y="256" class="s">C &lt; 1: single mode; line narrows or</text>
+  <text x="432" y="270" class="s m">broadens with the feedback phase</text>
+</svg>
+<div class="key-row"><span><i class="sw m-iiiv"></i>laser cavity</span><span><i class="sw c-opt"></i>emitted light (solid) and returned light (dashed)</span><span><i class="sw c-ctrl"></i>feedback coefficient C and the coherence-collapse regime IV (shaded)</span></div>
+<figcaption><b>Drawn:</b> left, a laser cavity of length L (facets $r_1$, $r_2$) and a distant reflection returning a fraction $f_{ext}$ of the output; right, the five feedback regimes of Tkach and Chraplyvy <a class="cite" href="#src-4">[4]</a> (Coldren Fig. 5.31 <a class="cite" href="#src-1">[1]</a>) as a ladder in feedback level $f_{ext}$, weak (I) at the bottom to strong (V) at the top. In their experiment (one DFB laser at twice threshold) regime IV spanned about −45 dB to −10 dB, as summarised by Rogister (2001); the boundaries vary with laser and bias, and the I–II boundary moves down as the reflection moves away.</figcaption>
+</figure>
+
+<p>The feedback rate $\kappa_f$ is the returned field coupled into the cavity per round trip, divided by the round-trip time. Multiplied by the external delay and by $\sqrt{1 + \alpha_H^2}$ it gives the coefficient $C$.</p>
+
+<div class="eq" data-label="Feedback rate and feedback coefficient" data-src="Coldren (2012) Eqs. (5.180), (5.189)" data-cite="1">
+$$ \kappa_f = \frac{2C_e\sqrt{f_{ext}}}{\tau_L}, \quad C_e = \frac{t_2^2}{2r_2} = \frac{1-R_2}{2\sqrt{R_2}}, \qquad\qquad C = \kappa_f\,\tau_{ext}\,\sqrt{1 + \alpha_H^2} $$
+<div class="where">$f_{ext}$ fraction of the emitted power coupled back into the lasing mode · $\tau_L = 2L/v_g$ round-trip time of the laser cavity · $\tau_{ext}$ round-trip time to the reflection · $r_2$, $t_2$, $R_2 = r_2^2$ amplitude reflection, transmission and power reflectivity of the output mirror · $C_e$ coupling factor of a Fabry–Perot facet · $C \lt 1$: one mode per cavity mode · $C \lt 0.05$: linewidth changed by less than 10 %</div>
+</div>
+<p>The critical level compares the feedback rate with the damping. Written with $\kappa_f$, the expression below is $\kappa_f = \gamma\sqrt{1 + \alpha_H^2}/(2\alpha_H^2)$.</p>
+
+<div class="eq key" data-label="Critical feedback level (onset of coherence collapse)" data-src="Coldren (2012) Eq. (5.204)" data-cite="1">
+$$ f_{ext}\big|_{crit} = \frac{\tau_L^2}{16\,C_e^2}\,\left(K f_R^2 + \gamma_0\right)^{2}\,\frac{1 + \alpha_H^2}{\alpha_H^4} $$
+<div class="where">$K f_R^2 + \gamma_0 = \gamma$ damping factor (C2.11) of <a data-ch-link="C2"></a>, with the K-factor $K = 4\pi^2\tau_p(1 + \Gamma a_p/a)$ and the offset $\gamma_0 \approx 1/\tau_{\Delta N}$ · tolerance rises with power (through $f_R^2$), damping, cavity length and weak facet coupling, and falls steeply with $\alpha_H$</div>
+</div>
+
+<figure class="fig">
+<div id="plot-fcrit"></div>
+<figcaption><b>Plotted:</b> critical feedback level $f_{ext}$ (dB; card above) against linewidth-enhancement factor $\alpha_H$ for Coldren <a class="cite" href="#src-1">[1]</a>'s 250 µm cleaved laser (Table 5.1), at output powers $P_0$ = 1, 4 and 16 mW, with the value of each at $\alpha_H = 5$ marked; the shaded band marks $\alpha_H$ = 4 to 6, typical of a diode laser. Dashed: the 17.1 dB return loss a 400G-FR4 transmitter must tolerate; the isolator, coupling loss and laser design have to cover the gap.</figcaption>
+</figure>
+<script>
+(function () {
+  var M = Course.math, R = 0.32, Ce = (1 - R) / (2 * Math.sqrt(R)), al = M.linspace(0.6, 8, 120), ser = [];
+  [[16, 5], [4, 1], [1, 2]].forEach(function (pc) {
+    var l = window.D3laser(pc[0]);
+    ser.push({ name: 'P_0 = ' + pc[0] + ' mW', color: pc[1], width: 2.4, pts: al.map(function (a) { return [a, 10 * Math.log10(l.tL * l.tL / (16 * Ce * Ce) * l.gam * l.gam * (1 + a * a) / Math.pow(a, 4))]; }) });
+  });
+  var Pf = Course.plot('#plot-fcrit', { w: 900, h: 380,
+    x: { label: 'Linewidth-enhancement factor α_H', min: 0.5, max: 8 }, y: { label: 'Critical feedback f_ext (dB)', min: -70, max: 0 },
+    series: ser, marks: [{ h: -17.1, label: 'return loss 17.1 dB' }, { band: [4, 6], label: 'typical diode laser' }] });
+  /* the value of each curve at α_H = 5, the case of the example below */
+  PL(Pf, [[16, 5], [4, 1], [1, 2]].map(function (pc) { var l = window.D3laser(pc[0]), y = 10 * Math.log10(l.tL * l.tL / (16 * Ce * Ce) * l.gam * l.gam * 26 / 625);
+    return { at: [5, y], color: pc[1], text: y.toFixed(0).replace('-', '−') + ' dB', cand: [[9, 17, 'start'], [9, -8, 'start']] }; }));
+})();
+</script>
+
+<div class="ex" data-title="How little is too much">
+<p>Coldren <a class="cite" href="#src-1">[1]</a>'s laser: $L = 250\um$, $\tau_L = 2L/v_g = 7.0\un{ps}$, $R_2 = 0.32$ so $C_e = (1-R_2)/(2\sqrt{R_2})$ (C3.19) $= 0.60$, $\alpha_H = 5$. A reflection 10 cm down a fibre ($\tau_{ext} = 0.98\un{ns}$) returning $f_{ext} = -40\un{dB}$:</p>
+$$ \begin{gathered} \kappa_f = \frac{2C_e\sqrt{f_{ext}}}{\tau_L}\ \text{(C3.19)} = \frac{2 \times 0.60 \times 10^{-2}}{7.0\un{ps}} = 1.72\e{9}\un{s^{-1}} \\[6pt] C = \kappa_f\,\tau_{ext}\,\sqrt{1 + \alpha_H^2}\ \text{(C3.19)} = 1.72\e{9} \times 0.98\e{-9} \times \sqrt{26} = 8.6 \end{gathered} $$
+<p>With $C \propto \sqrt{f_{ext}}$ (C3.19), $C \lt 1$ needs $f_{ext}$ lower by $20\log_{10}8.6 = 18.7\un{dB}$, i.e. $f_{ext} \lt -40 - 18.7 \approx -59\un{dB}$, and $C \lt 0.05$ needs $-85\un{dB}$. Coherence collapse, with $\gamma = 2.88\e{9}\un{s^{-1}}$ at 1 mW (<a data-ch-link="C2"></a>, Coldren's Table 5.1):</p>
+$$ \begin{aligned} f_{ext}\big|_{crit} &= \frac{\tau_L^2}{16\,C_e^2}\,\gamma^{2}\,\frac{1 + \alpha_H^2}{\alpha_H^4}\ \text{(C3.20)} \\ &= \frac{(7.0\un{ps})^2}{16 \times 0.60^2} \times (2.88\e{9}\un{s^{-1}})^2 \times \frac{26}{625} = 2.9\e{-6} = -55.3\un{dB} \end{aligned} $$
+<p>At 10 mW the photon density is ten times its 1 mW value. <b>Gain compression included</b>, <b>offset $\gamma_0 \approx 1/\tau_{\Delta N}$</b>; all values from Coldren's Table 5.1:</p>
+$$ \begin{aligned} N_p &= 10 \times 2.43\e{14} = 2.43\e{15}\un{cm^{-3}} \\ a &= \frac{a_0}{1 + \varepsilon N_p}\ \text{(C2.1)} = \frac{5.34\e{-16}}{1 + 1.5\e{-17}\times2.43\e{15}} = 5.15\e{-16}\un{cm^2} \\ f_R &= \frac{1}{2\pi}\sqrt{\frac{v_g\,a\,N_p}{\tau_p}}\ \text{(C2.8)} = \frac{1}{2\pi}\sqrt{\frac{7.14\e{9}\times5.15\e{-16}\times2.43\e{15}}{2.77\e{-12}}} = 9.04\un{GHz} \end{aligned} $$
+<p>The damping grows with $f_R^2$, and the critical level grows as $f_{ext}|_{crit} \propto \gamma^2$ (C3.20):</p>
+$$ \begin{aligned} \gamma &= K f_R^2 + \gamma_0\ \text{(C2.11)} \\ &= 0.265\un{ns} \times (9.04\un{GHz})^2 + \frac{1}{1.57\un{ns}} = 21.66 + 0.64 = 22.3\un{ns^{-1}} \\ f_{ext}\big|_{crit} &= -55.3\un{dB} + 20\log_{10}\frac{22.3}{2.88} = -55.3 + 17.8 = -37.5\un{dB} \end{aligned} $$
+<p>With $\alpha_H = 1$ as well, the factor $(1 + \alpha_H^2)/\alpha_H^4$ rises from $26/625$ to 2, i.e. by $10\log_{10}(2 \times 625/26) = 16.8\un{dB}$, and collapse starts at $-37.5 + 16.8 = -20.7\un{dB}$, about −21 dB.</p>
+</div>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Defence</th><th>What it changes</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td>Optical isolator (Faraday rotator between polarisers)</td><td>cuts $f_{ext}$ by its isolation: &gt; 30 dB is the usual target (Agrawal §3.6.1 <a class="cite" href="#src-2">[2]</a>); &gt; 60 dB is often required against off-chip reflections (Coldren §5.7.4 <a class="cite" href="#src-1">[1]</a>)</td><td>magneto-optic part and lens train in the package; not a standard silicon photonics element</td></tr>
+<tr><td>Angled facets, index matching, anti-reflection coatings</td><td>less reflection at the source</td><td>process and assembly care at every interface</td></tr>
+<tr><td>Low $\alpha_H$, strong damping (quantum dots)</td><td>raises $f_{ext}|_{crit}$ as $(1+\alpha_H^2)\gamma^2/\alpha_H^4$</td><td>lower modal gain, different epitaxy (<a data-ch-link="C5"></a>)</td></tr>
+<tr><td>Higher power, longer cavity, weaker facet coupling</td><td>raises $f_R$, $\tau_L$; lowers $C_e$</td><td>current, footprint, output efficiency</td></tr>
+</tbody></table></div>
+</section>
+
+<section class="sec" id="fm-am">
+<h2>A filter edge turns phase noise into intensity noise</h2>
+<p class="lead">Any filter slope (a ring, a multiplexer edge, a pair of reflections) turns the laser's frequency jitter into power jitter. So linewidth matters even with intensity detection.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 280" role="img" aria-label="Left: transmission of a ring versus optical frequency, a Lorentzian dip. A laser line parked half-way up the side of the dip jitters in frequency. Right: the transmitted power versus time is noisy for the laser on the slope and quiet for a laser far from the resonance.">
+  <!-- axes -->
+  <line x1="60" y1="232" x2="430" y2="232" marker-end="url(#arr)"/>
+  <line x1="60" y1="232" x2="60" y2="36" marker-end="url(#arr)"/>
+  <text x="426" y="250" class="end s">optical frequency</text>
+  <text x="68" y="42" class="s">ring transmission T</text>
+  <!-- Lorentzian dip -->
+  <path class="thick" d="M70 69.2L75 69.6L80 70.0L85 70.5L90 71.1L95 71.7L100 72.3L105 73.0L110 73.8L115 74.7L120 75.7L125 76.8L130 78.0L135 79.4L140 81.0L145 82.7L150 84.8L155 87.1L160 89.7L165 92.7L170 96.2L175 100.3L180 105.1L185 110.6L190 117.1L195 124.6L200 133.3L205 143.4L210 154.7L215 167.0L220 179.8L225 192.1L230 202.7L235 209.8L240 212.4L245 209.8L250 202.7L255 192.1L260 179.8L265 167.0L270 154.7L275 143.4L280 133.3L285 124.6L290 117.1L295 110.6L300 105.1L305 100.3L310 96.2L315 92.7L320 89.7L325 87.1L330 84.8L335 82.7L340 81.0L345 79.4L350 78.0L355 76.8L360 75.7L365 74.7L370 73.8L375 73.0L380 72.3L385 71.7L390 71.1L395 70.5L400 70.0L405 69.6L410 69.2"/>
+  <line class="dim" x1="202" y1="262" x2="278" y2="262" marker-start="url(#arr-mute)" marker-end="url(#arr-mute)"/>
+  <text x="240" y="276" class="mid s m">ring linewidth f₀/Q</text>
+  <!-- laser on the slope -->
+  <line class="opt thick" x1="278" y1="232" x2="278" y2="140"/>
+  <circle class="f-opt nostroke" cx="278" cy="137" r="4.5"/>
+  <line class="ctrl" x1="262" y1="244" x2="294" y2="244" marker-start="url(#arr-ctrl)" marker-end="url(#arr-ctrl)"/>
+  <text x="256" y="248" class="end s ctrl">δν(t)</text>
+  <text x="288" y="186" class="s opt">laser on the slope</text>
+  <line class="opt thin dash" x1="284" y1="137" x2="478" y2="137"/>
+  <!-- laser far away -->
+  <line class="mute thick" x1="400" y1="232" x2="400" y2="74"/>
+  <circle cx="400" cy="70" r="4"/>
+  <line class="thin dash" x1="406" y1="70" x2="478" y2="70"/>
+  <text x="400" y="56" class="mid s m">laser off resonance</text>
+  <!-- right: output power versus time -->
+  <line x1="486" y1="232" x2="700" y2="232" marker-end="url(#arr)"/>
+  <text x="696" y="250" class="end s">time</text>
+  <text x="590" y="34" class="mid">power after the ring</text>
+  <path class="thin" transform="translate(0,70)" d="M486 0.6L492 1.6L498 -0.8L504 -1.6L510 -1.1L516 1.0L522 -1.2L528 -0.7L534 1.2L540 -0.6L546 0.5L552 1.4L558 1.8L564 0.1L570 -0.8L576 -0.2L582 -0.2L588 0.3L594 -1.0L600 1.2L606 -1.5L612 1.1L618 -1.8L624 -0.7L630 -0.2L636 0.2L642 0.4L648 0.6L654 0.9L660 -0.5L666 1.4L672 -1.8L678 -1.8L684 -0.4L690 1.5"/>
+  <text x="590" y="94" class="mid s m">flat response: quiet</text>
+  <path class="opt" transform="translate(0,137)" d="M486 -0.3L492 1.9L498 -12.3L504 -8.2L510 -1.8L516 0.2L522 -13.5L528 12.1L534 2.9L540 -2.9L546 -6.9L552 9.0L558 5.0L564 -13.5L570 -0.0L576 -8.5L582 5.5L588 -10.9L594 1.9L600 -0.4L606 -10.4L612 -14.4L618 14.1L624 15.0L630 -12.1L636 -1.8L642 14.6L648 -9.9L654 -2.6L660 1.6L666 5.5L672 -7.0L678 -10.5L684 15.5L690 -1.7"/>
+  <text x="590" y="176" class="mid s opt">on the slope: δP/P = (dT/df)/T · δν</text>
+  <text x="590" y="194" class="mid s">added RIN = slope² × Δν/π</text>
+</svg>
+<div class="key-row"><span><i class="sw line"></i>ring transmission T; power after the ring, laser off resonance</span><span><i class="sw c-opt"></i>laser parked on the slope and its noisy power</span><span><i class="sw c-ctrl"></i>frequency jitter δν(t)</span></div>
+<figcaption><b>Drawn:</b> frequency-to-intensity conversion in two panels: left, ring transmission T against optical frequency, with one laser parked on the slope (its frequency jittering by δν(t)) and one off resonance; right, the power after the ring against time for each, noisy on the slope and quiet off resonance. A ring modulator works on exactly this slope (<a data-ch-link="D5"></a>): the slope that gives modulation efficiency also demodulates the laser's phase noise.</figcaption>
+</figure>
+
+<p>For jitter that is slow compared with the ring linewidth, the transmitted power follows $T(f)$ at each instant. The relative power fluctuation is the relative slope $(1/T)\,\dd T/\dd f$ times the frequency fluctuation; squaring it and using the density $\Delta\nu/\pi$ gives the added RIN.</p>
+
+<div class="eq key" data-label="RIN added by a filter slope" data-src="Derived: quasi-static slope × single-sided white frequency noise Δν/π (card above); Lorentzian of B4. Same result as in C5">
+$$ \mathrm{RIN_{add}} = \left(\frac{1}{T}\frac{\dd T}{\dd f}\right)^{\!2}\frac{\Delta\nu}{\pi}, \qquad T(x) = \frac{x^2 + T_{\min}}{x^2 + 1}:\quad \frac{1}{T}\frac{\dd T}{\dd f} = \frac{2}{f_0/Q}\cdot\frac{2x\,(1 - T_{\min})}{(x^2 + T_{\min})(x^2 + 1)} $$
+<div class="where">$T(f)$ power transmission of the filter · $x = 2\,\delta f/(f_0/Q)$ detuning in half-linewidths · $T_{\min}$ transmission at the bottom of the dip · $f_0/Q$ ring linewidth · half-way up a deep dip ($x = 1$): $\mathrm{RIN_{add}} = 4\Delta\nu/[\pi (f_0/Q)^2]$ · valid for noise frequencies well inside the ring linewidth</div>
+</div>
+<p>Where (C3.21) comes from: for jitter slower than the ring linewidth the power follows the static transmission, so a frequency fluctuation becomes a power fluctuation through the slope; the RIN of (C3.3) and the white frequency noise of (C3.15) are then both single-sided densities.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ \delta P(t) = P_{in}\,\frac{\dd T}{\dd f}\,\delta\nu(t) \;\Rightarrow\; \frac{\delta P}{P} = \frac{1}{T}\frac{\dd T}{\dd f}\,\delta\nu $$</div><div class="dw">quasi-static: $P = P_{in}\,T(f)$ at each instant, expanded to first order in the frequency jitter $\delta\nu$</div></div>
+<div class="dl"><div class="dm">$$ \mathrm{RIN_{add}} = \frac{2\,S_{\delta P}}{P^2} = \left(\frac{1}{T}\frac{\dd T}{\dd f}\right)^{\!2} 2\,S_\nu(0) $$</div><div class="dw">(C3.3): a linear relation scales the spectral density by the square of the factor</div></div>
+<div class="dl"><div class="dm">$$ \mathrm{RIN_{add}} = \left(\frac{1}{T}\frac{\dd T}{\dd f}\right)^{\!2}\frac{\Delta\nu}{\pi} $$</div><div class="dw">$2S_\nu(0) = \Delta\nu/\pi$ (C3.15): equation (C3.21), first part</div></div>
+<div class="dl"><div class="dm">$$ \frac{\dd T}{\dd x} = \frac{2x\,(x^2 + 1) - 2x\,(x^2 + T_{\min})}{(x^2 + 1)^2} = \frac{2x\,(1 - T_{\min})}{(x^2 + 1)^2} $$</div><div class="dw">quotient rule on the Lorentzian dip $T(x) = (x^2 + T_{\min})/(x^2 + 1)$ of <a data-ch-link="B4"></a></div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} \frac{1}{T}\frac{\dd T}{\dd f} &= \frac{\dd x}{\dd f}\cdot\frac{1}{T}\frac{\dd T}{\dd x} \\ &= \frac{2}{f_0/Q}\cdot\frac{2x\,(1 - T_{\min})}{(x^2 + T_{\min})(x^2 + 1)} \end{aligned} $$</div><div class="dw">$x = 2\,\delta f/(f_0/Q)$ gives $\dd x/\dd f = 2/(f_0/Q)$; divide by $T$: equation (C3.21), second part</div></div>
+<div class="dl"><div class="dm">$$ x = 1,\ T_{\min} \to 0: \quad \frac{1}{T}\frac{\dd T}{\dd f} = \frac{2}{f_0/Q} \;\Rightarrow\; \mathrm{RIN_{add}} = \frac{4\,\Delta\nu}{\pi\,(f_0/Q)^2} $$</div><div class="dw">half-way up a deep dip, the value used in the example below</div></div>
+</div>
+
+<p>The relative slope is zero at the bottom of the dip (for a non-zero $T_{\min}$) and far from the resonance, and largest on the flanks. It scales as $1/(f_0/Q)$, so the added RIN scales as $Q^2$.</p>
+
+<div class="demo" id="demo-fmam"></div>
+<script>
+Course.demo('#demo-fmam', {
+  title: 'Laser linewidth → intensity noise on a ring slope (1310 nm)',
+  plots: 2,
+  controls: [
+    { key: 'Q', label: 'Loaded Q of the ring', min: 2000, max: 50000, value: 10000, log: true, fmt: function (v) { return String(Math.round(v / 100) * 100); } },
+    { key: 'x', label: 'Detuning (half-linewidths)', min: -4, max: 4, step: 0.05, value: 1 },
+    { key: 'dn', label: 'Laser linewidth Δν', min: 0.03, max: 30, value: 1, log: true, fmt: function (v) { return v.toFixed(v < 1 ? 2 : 1); }, unit: 'MHz' },
+    { key: 'er', label: 'Depth of the dip', min: 3, max: 30, step: 1, value: 15, unit: 'dB' }
+  ],
+  render: function (v, ui) {
+    var M = Course.math, f0 = M.c / 1310e-9, B = f0 / v.Q, T0 = Math.pow(10, -v.er / 10), dn = v.dn * 1e6;
+    var T = function (x) { return (x * x + T0) / (x * x + 1); }, sl = function (x) { return 2 / B * 2 * x * (1 - T0) / ((x * x + T0) * (x * x + 1)); };
+    var add = function (x) { return Math.max(10 * Math.log10(Math.max(sl(x) * sl(x) * dn / Math.PI, 1e-30)), -200); };
+    var xs = M.linspace(-4, 4, 401), now = add(v.x);
+    /* the ring linewidth as a dimension across the dip at its half-depth points (x = ±1), drawn above the curve */
+    var hw = B / 2e9, Th = 10 * Math.log10(T(1)), Tl = 10 * Math.log10(T(v.x)), mn = function (x) { return x.toFixed(1).replace('-', '−'); };
+    var P0 = ui.plot(0, { title: 'Ring transmission', x: { label: 'Detuning (GHz)', min: -2 * B / 1e9, max: 2 * B / 1e9 }, y: { label: 'T (dB)', min: -32, max: 8, tickMax: 0 },
+      series: [{ name: 'T', pts: xs.map(function (x) { return [x * B / 2e9, 10 * Math.log10(T(x))]; }), color: 1 },
+        { pts: [[-hw, Th], [-hw, 4.2]], color: 'var(--ink-3)', dash: '3 3', width: 1, hover: false }, { pts: [[hw, Th], [hw, 4.2]], color: 'var(--ink-3)', dash: '3 3', width: 1, hover: false }],
+      marks: [{ dim: [-hw, hw], y: 3.4, label: 'ring linewidth f₀/Q = ' + (B / 1e9).toFixed(1) + ' GHz' }] });
+    var c0 = v.x >= 0 ? [[9, 17, 'start'], [9, 33, 'start']] : [[-9, 17, 'end'], [-9, 33, 'end']];
+    PL(P0, [{ at: [v.x * hw, Tl], color: 2, text: 'laser: T = ' + mn(Tl) + ' dB', cand: c0 },
+      { at: [v.x * hw, Tl], dot: false, color: 2, text: 'slope ' + (Math.abs(sl(v.x)) * 1e9 * 100).toFixed(1) + ' %/GHz', cand: [c0[1], [c0[1][0], 49, c0[1][2]]] }]);
+    var P1 = ui.plot(1, { title: 'RIN added by the slope', x: { label: 'Detuning (GHz)', min: -2 * B / 1e9, max: 2 * B / 1e9 }, y: { label: 'Added RIN (dB/Hz)', min: -180, max: -110 },
+      series: [{ name: 'RIN added', pts: xs.map(function (x) { return [x * B / 2e9, add(x)]; }), color: 5 }],
+      marks: [{ h: -139, label: 'limit, 200 Gb/s lane: −139', left: true }] });
+    PL(P1, [{ at: [v.x * hw, Math.max(now, -180)], color: 2, text: 'added RIN ' + mn(now) + ' dB/Hz' }]);
+    ui.badge(now > -139 ? 'Phase noise alone breaks the 200G limit' : now > -149 ? 'Within 10 dB of the 200G limit' : 'Negligible', now > -139 ? 'bad' : now > -149 ? 'warn' : 'good');
+    ui.readout([
+      ['Frequency noise Δν/π', Course.fmt(dn / Math.PI, 3) + ' Hz²/Hz'], ['Linewidth for −149 dB/Hz here', Course.fmt(dn * Math.pow(10, (-149 - now) / 10) / 1e6, 2) + ' MHz']
+    ]);
+    ui.note('Slope: (1/T)·dT/df at the laser. Model: static ring (not modulated), through port T = (x² + T<sub>min</sub>)/(x² + 1), white frequency noise only, noise frequencies well inside the ring linewidth (above it the ring averages the jitter and the conversion falls). Real lasers add 1/f frequency noise. The worst points are the flanks, where a modulator is biased; added RIN scales as Q² and as Δν.');
+  }
+});
+</script>
+
+<div class="ex" data-title="a 1 MHz laser on a Q = 10 000 ring">
+<p>At 1310 nm, $f_0 = c/\lambda = 229\un{THz}$ and $f_0/Q = 22.9\un{GHz}$. Half-way up a deep dip:</p>
+$$ \mathrm{RIN_{add}} = \frac{4\Delta\nu}{\pi\,(f_0/Q)^2}\ \text{(C3.21)} = \frac{4 \times 10^{6}}{\pi\,(22.9\e{9})^2} = 2.4\e{-15}\un{Hz^{-1}} = -146\un{dB/Hz} $$
+<p>Only 7 dB under the −139 dB/Hz allowed for a 200 Gb/s lane. With $\mathrm{RIN_{add}} \propto \Delta\nu$ (C3.21), a 10 MHz laser gives −136 dB/Hz and fails on phase noise alone.</p>
+</div>
+
+<div class="industry" data-title="how quiet the light source has to be">
+<p><span class="co">IEEE 802.3</span><span class="co">100G Lambda MSA</span><span class="co">OIF</span><span class="co">CW-WDM MSA</span> Transmitter RIN tightens each generation: −132, −136, then −139 dB/Hz (table above). In co-packaged optics the laser leaves the module and gets its own line:</p>
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Agreement</th><th>Light source</th><th class="num">RIN</th><th class="num">Linewidth</th></tr></thead>
+<tbody>
+<tr><td>OIF 3.2 Tb/s co-packaged module (March 2023)</td><td>external; delivers 18.5 dBm (eight-fibre version) or 22 dBm (four-fibre version) per fibre; limits at the worst-case return loss</td><td class="num" style="white-space:nowrap">−141.5 dB/Hz</td><td class="num" style="white-space:nowrap">≤ 2 MHz*</td></tr>
+<tr><td>Continuous-wave wavelength-division-multiplexing (CW-WDM) MSA (June 2021)</td><td>per wavelength, informative example</td><td class="num" style="white-space:nowrap">−135 dB/Hz</td><td class="num" style="white-space:nowrap">20 MHz*</td></tr>
+<tr><td>OIF 400ZR (March 2020)</td><td>coherent transmitter laser; RIN averaged from 0.2 to 10 GHz; linewidth implied by the frequency-noise mask</td><td class="num" style="white-space:nowrap">−145 dB/Hz</td><td class="num" style="white-space:nowrap">≈ 500 kHz</td></tr>
+</tbody></table></div>
+<p>* Both define linewidth, after OIF-ITLA-MSA-01.3 §11.1.1.5, as the −3 dB full width of a self-heterodyne measurement with 3.5 µs delay, and call it the Lorentzian component; none says to halve the beat width. Read literally, the limit is on $2\Delta\nu$ (trap above): $\Delta\nu \le 1\un{MHz}$ and $10\un{MHz}$.</p>
+<p><span class="co">Ayar Labs</span> reports RIN below −145 dB/Hz for its SuperNova remote source built on <span class="co">Sivers Semiconductors</span> DFB arrays (<a data-ch-link="C4"></a>); <span class="co">Innolume</span> specifies −130 to −135 dB/Hz per line for its quantum-dot comb lasers (<a data-ch-link="C5"></a>).</p>
+<p><b>The shared challenge:</b> hold RIN and linewidth at 100 mW-class power, over temperature, with connector reflections between a remote laser and rings that turn every megahertz of linewidth into intensity noise. <span class="asof">Standards as dated; company figures as cited in C4 and C5, as of 2026.</span></p>
+</div>
+
+<div class="industry" data-title="lasers without an isolator">
+<p><span class="co">Quintessent</span><span class="co">Tower Semiconductor</span><span class="co">Intel</span> A laser bonded or grown on the silicon chip, as in Intel's bonded InP lasers (<a data-ch-link="C4"></a>), has no room for a magneto-optic isolator, and every grating coupler, ring and facet reflects. Quantum-dot gain is the main candidate fix: low $\alpha_H$ and strong damping raise the critical feedback level steeply (17 dB for $\alpha_H$ from 5 to 1 in the example above).</p>
+<p>Duan et al. (2019) <a class="cite" href="#src-10">[10]</a> report "reflection insensitive" quantum-dot lasers grown directly on silicon: penalty-free 10 GHz transmission, with an external modulator, under −7.4 dB of feedback. Tower Semiconductor's PH18DB platform (2023), developed with Quintessent, bonds GaAs quantum-dot lasers into a foundry silicon photonics flow (<a data-ch-link="C5"></a>).</p>
+<p><b>The shared challenge:</b> prove feedback tolerance at the reflection levels a standard allows (return-loss tolerance 15.5–17.1 dB), at every temperature and bias, for hundreds of lasers per switch. <span class="asof">As of 2026.</span></p>
+</div>
+</section>
+
+<section class="sec check" id="check">
+<h2>Check yourself</h2>
+<details><summary>Why does the RIN spectrum peak at the relaxation-resonance frequency?</summary><p>Spontaneous emission and carrier shot noise are white. They drive the same carrier–photon loop as current modulation, so the noise is shaped by $|H(\omega)|^2$, times $\omega^2$ for the dominant term. The peak height at $\omega_R$ is $16\pi(\Delta\nu)_{ST}/\gamma^2$ (C3.5).</p></details>
+<details><summary>A laser shows −140 dB/Hz at 100 MHz and 2 mW, well above its shot floor. What do you expect at 4 mW and at 8 mW?</summary><p>Excess RIN, $\left.\frac{\mathrm{RIN}}{\Delta f}\right|_{\omega \ll \omega_R} \approx \frac{16\pi\,(\Delta\nu)_{ST}}{\omega_R^4\,\tau_{\Delta N}^2}$ (C3.6), falls as $P_0^{-3}$, i.e. $-140\un{dB/Hz} - 10\log_{10}(P_0/2\un{mW})^3$: −149 dB/Hz at 4 mW and −158 dB/Hz at 8 mW, unless the floor is reached first. At 1310 nm the floor $2h\nu/P_0$ (C3.4) is −161 dB/Hz at 4 mW and −164 dB/Hz at 8 mW, so the 8 mW value is already bending: the sum (C3.4) of −158 and −164 dB/Hz is −157 dB/Hz.</p></details>
+<details><summary>Linewidth 2 MHz. Coherence time, coherence length in fibre, and single-sided frequency-noise density?</summary><p>$\tau_{coh} = 1/(\pi\,\Delta\nu)$ (C3.14) $= 1/(\pi \times 2\e{6}) = 159\un{ns}$. In fibre, $L_{coh} = v\,\tau_{coh} = (c/n)\,\tau_{coh}$ (C3.14), with the fibre's group index $n = 1.468$: $(3\e{8}/1.468) \times 159\un{ns} = 32.5\un{m}$. $S_\nu^{(1)} = \Delta\nu/\pi$ (C3.15) $= 6.4\e{5}\un{Hz^2/Hz}$.</p></details>
+<details><summary>Two lasers differ only in $\alpha_H$: 5 and 1. Compare linewidth, chirp and critical feedback level.</summary><p>Linewidth, $\Delta\nu = (\Delta\nu)_{ST}\,(1 + \alpha_H^2)$ (C3.11): $(1+25)/(1+1) = 13$ times narrower; chirp, $\Delta\nu(t) \propto \alpha_H$ (C3.16): 5 times smaller. Critical feedback, $f_{ext}|_{crit} \propto (1+\alpha_H^2)/\alpha_H^4$ (C3.20), goes from $26/625 = 0.042$ to $2$, a factor 48 or 16.8 dB more reflection tolerated. RIN is unchanged to first order.</p></details>
+<details><summary>How much optical phase does the transient chirp sweep on one rising edge, for $\alpha_H = 3$ and an extinction ratio of 6 dB? Does a faster edge change it?</summary><p>With the transient term of (C3.16), $\Delta\nu = \frac{\alpha_H}{4\pi}\frac{1}{P}\frac{\dd P}{\dd t}$: $\Delta\phi = 2\pi\int\Delta\nu\,\dd t = (\alpha_H/2)\ln(P_1/P_0)$, with $P_1/P_0 = 10^{6/10}$: $1.5 \times \ln 3.98 = 2.07\un{rad}$. The edge speed cancels: a faster edge has a larger frequency excursion for a shorter time. What changes is the spectral width, and with it the dispersion penalty.</p></details>
+<details><summary>A ring modulator's loaded Q is halved from 10 000 to 5 000. What happens to the RIN added by a 1 MHz laser at the half-way point?</summary><p>Half-way up, $\mathrm{RIN_{add}} = 4\Delta\nu/[\pi (f_0/Q)^2]$ (C3.21), so $\mathrm{RIN_{add}} \propto Q^2$: it falls by 6 dB, from −146 to −152 dB/Hz. The lower Q also costs modulation efficiency (<a data-ch-link="D5"></a>): the same slope does both jobs.</p></details>
+<details><summary>A transmitter is specified with RIN<sub>17.1</sub>OMA ≤ −136 dB/Hz. What does the 17.1 mean, and why is it there?</summary><p>The RIN is measured while 17.1 dB of optical return loss (2 % of the light) is reflected back at the transmitter. Reflections raise laser RIN: a laser quiet only behind a perfect termination would pass a bench test and fail in a real link with connectors.</p></details>
+</section>
+
+<section class="sec appendix" id="appendix"><h2>Appendix</h2>
+
+<h3>Measuring RIN</h3>
+<p>This part belongs to Section 3: how the RIN of a laser is measured, and why the shot and thermal noise of the receiver are subtracted from what the analyser shows.</p>
+<figure class="fig" data-num="A1">
+<svg class="sch" viewBox="0 0 720 274" role="img" aria-label="RIN measurement chain: a laser on a low-noise current source, an optical isolator, a variable attenuator, a reverse-biased photodiode with a 50 ohm load, a DC block, a low-noise amplifier and an electrical spectrum analyser.">
+  <!-- laser -->
+  <rect class="m-iiiv" x="36" y="74" width="84" height="32" rx="3"/>
+  <text x="78" y="62" class="mid">laser under test</text>
+  <line class="elec" x1="78" y1="150" x2="78" y2="110" marker-end="url(#arr-elec)"/>
+  <text x="78" y="166" class="mid s elec">low-noise current source</text>
+  <!-- isolator -->
+  <line class="opt thick" x1="120" y1="90" x2="168" y2="90"/>
+  <rect x="168" y="72" width="64" height="36" rx="4"/>
+  <line class="opt" x1="180" y1="90" x2="218" y2="90" marker-end="url(#arr-opt)"/>
+  <text x="200" y="62" class="mid">isolator</text>
+  <!-- attenuator -->
+  <line class="opt thick" x1="232" y1="90" x2="282" y2="90"/>
+  <rect x="282" y="72" width="64" height="36" rx="4"/>
+  <line class="thin" x1="294" y1="102" x2="334" y2="78" marker-end="url(#arr)"/>
+  <text x="314" y="62" class="mid">attenuator</text>
+  <text x="314" y="126" class="mid s">sets the photocurrent I</text>
+  <line class="opt thick" x1="346" y1="90" x2="402" y2="90" marker-end="url(#arr-opt)"/>
+  <!-- photodiode, load, DC block, amplifier -->
+  <use href="#s-pd" class="elec" transform="translate(424,90) rotate(90)"/>
+  <line class="elec" x1="424" y1="60" x2="424" y2="44"/>
+  <text x="424" y="36" class="mid s elec">bias</text>
+  <line class="elec" x1="424" y1="120" x2="424" y2="140"/>
+  <use href="#s-dot" x="424" y="140"/>
+  <use href="#s-res" class="elec" transform="translate(424,176) rotate(90)"/>
+  <use href="#s-gnd" class="elec" x="424" y="206"/>
+  <text x="440" y="180" class="s">50 Ω</text>
+  <line class="elec" x1="424" y1="140" x2="462" y2="140"/>
+  <use href="#s-cap" class="elec" x="492" y="140"/>
+  <text x="492" y="124" class="mid s">DC block</text>
+  <use href="#s-amp" class="elec" x="560" y="140"/>
+  <text x="560" y="108" class="mid s">low-noise amplifier</text>
+  <line class="elec" x1="594" y1="140" x2="622" y2="140" marker-end="url(#arr-elec)"/>
+  <!-- spectrum analyser -->
+  <rect x="626" y="100" width="76" height="80" rx="4"/>
+  <path class="ctrl thin" d="M634 164 L646 162 L654 158 L660 146 L664 124 L668 146 L674 160 L684 164 L694 165"/>
+  <text x="664" y="88" class="mid">spectrum analyser</text>
+  <text x="664" y="196" class="mid s">noise per Hz</text>
+  <!-- what is read -->
+  <text x="36" y="214" class="s m">noise current density at the photodiode (A²/Hz)</text>
+  <text x="76" y="242" class="mid">RIN · I²</text>
+  <text x="136" y="242" class="mid">+</text>
+  <text x="176" y="242" class="mid">2qI</text>
+  <text x="216" y="242" class="mid">+</text>
+  <text x="256" y="242" class="mid">i<tspan dy="4" font-size="10">n</tspan><tspan dy="-4">²</tspan></text>
+  <text x="76" y="262" class="s m mid">laser</text>
+  <text x="176" y="262" class="s m mid">shot</text>
+  <text x="256" y="262" class="s m mid">receiver thermal</text>
+</svg>
+<div class="key-row"><span><i class="sw m-iiiv"></i>laser chip</span><span><i class="sw c-opt"></i>light</span><span><i class="sw c-elec"></i>electrical</span><span><i class="sw c-ctrl"></i>noise spectrum on the analyser</span></div>
+<figcaption><b>Drawn:</b> the RIN measurement chain, left to right: laser on a low-noise current source, isolator, attenuator, biased photodiode with 50 Ω load, DC block, low-noise amplifier and spectrum analyser (red: light, blue: electrical), with the noise current density at the photodiode (A²/Hz) written as the sum of laser RIN·I², shot 2qI and receiver thermal $i_n^2$. The isolator blocks the test set's reflections; shot and thermal noise are measured separately and subtracted. Standards replace the isolator by a specified reflection.</figcaption>
+</figure>
+
+<div class="eq" data-label="What the analyser reads" data-src="Independent noise variances add (background) · exact partition-noise form for a lossy path: Coldren (2012) Eqs. (5.146a)–(5.146b)" data-cite="1" data-num="A1" id="eq-A1">
+$$ \mathrm{RIN}_{\mathrm{measured}} = \mathrm{RIN}_{\mathrm{laser}} + \frac{2q}{I} + \frac{i_n^2}{I^2} $$
+<div class="where">$I$ DC photocurrent · $q$ electron charge · $i_n$ input-referred noise current density of the receiver (<a href="#bg-q-ber">background</a>; designed for in <a data-ch-link="H2"></a>) · at $I = 1\un{mA}$ the shot term alone is −155 dB/Hz: a quiet laser needs milliamperes of photocurrent</div>
+</div>
+
+<h3>Linewidth and RIN under feedback</h3>
+<p>This part belongs to Section 8: what weak feedback (regime I of Fig C3.4) and coherence collapse (regime IV) do to the linewidth and the RIN.</p>
+<p>For weak feedback the phase of the returned light decides whether the line narrows or broadens. In coherence collapse the phase no longer matters, and linewidth and RIN rise to the limits of the second card.</p>
+
+<div class="grid2">
+<div class="eq" data-label="Linewidth with weak feedback" data-src="Coldren (2012) Eq. (5.203)" data-cite="1" data-num="A2" id="eq-A2">
+$$ \Delta\nu = \frac{\Delta\nu_0}{\left[1 + C\cos(2\beta L_p + \phi_\alpha)\right]^2} $$
+<div class="where">$\Delta\nu_0$ linewidth without feedback · $2\beta L_p$ feedback phase ($\beta$ propagation constant, $L_p$ external path length) · $\phi_\alpha = \tan^{-1}\alpha_H$ · between $\Delta\nu_0/(1+C)^2$ and $\Delta\nu_0/(1-C)^2$</div>
+</div>
+<div class="eq" data-label="Inside coherence collapse" data-src="Coldren (2012) Eqs. (5.205)–(5.206)" data-cite="1" data-num="A3" id="eq-A3">
+$$ \begin{gathered} \Delta\nu_{\max} = f_R\sqrt{1 + \alpha_H^2}\,\sqrt{\ln 4} \\[4pt] \left.\frac{\mathrm{RIN}}{\Delta f}\right|_{\max} = \frac{1}{\gamma} \end{gathered} $$
+<div class="where">$f_R = 5\un{GHz}$, $\alpha_H = 5$: 30 GHz · $\gamma = 10^{10}\un{s^{-1}}$: −100 dB/Hz</div>
+</div>
+</div>
+</section>
+
+<section class="sec sources" id="sources">
+<h2>Sources</h2>
+<ol class="srclist"><li id="src-1"><a data-book="coldren">Coldren, Corzine &amp; Mašanović, <i>Diode Lasers and Photonic Integrated Circuits</i>, 2nd ed. (2012)</a>, chapter 5: §5.3.3 Eqs. (5.74)–(5.78) (linewidth-enhancement factor, FM response); §5.4.4 Eqs. (5.105)–(5.106) (large-signal chirp); §5.5 Eqs. (5.109), (5.116)–(5.117), (5.124), (5.139)–(5.143), (5.146)–(5.153), (5.158)–(5.160), Examples 5.4–5.5, Figs. 5.19, 5.22; §5.7 Eqs. (5.180), (5.189), (5.203)–(5.206), Fig. 5.31; Table 5.1. Equation numbers were read in this edition; Γ factors were checked against the numbers of Table 5.1.</li><li id="src-2"><a data-book="agrawal">Agrawal, <i>Fiber-Optic Communication Systems</i>, 5th ed. (2021)</a>: §3.3.2–3.3.4 (β<sub>c</sub> values, RIN, linewidth, saturation at 1–10 MHz); §3.6.1 (isolators); §4.7.2 (intensity-noise penalty); §5.4.2 Eqs. (5.4.1)–(5.4.3) (mode-partition noise); §5.4.3 (reflection feedback); §5.4.5 (chirp penalty).</li><li id="src-3">C. H. Henry, “Theory of the linewidth of semiconductor lasers,” <i>IEEE J. Quantum Electronics</i> 18, 259–264 (1982).</li><li id="src-4">R. W. Tkach, A. R. Chraplyvy, “Regimes of feedback effects in 1.5-µm distributed feedback lasers,” <i>J. Lightwave Technology</i> 4, 1655 (1986); J. Helms, K. Petermann, “A simple analytic expression for the stable operation range of laser diodes with optical feedback,” <i>IEEE J. Quantum Electronics</i> 26, 833 (1990); F. Rogister, <i>Nonlinear Dynamics of Semiconductor Lasers Subject to Optical Feedback</i>, PhD thesis, Faculté Polytechnique de Mons (2001), arXiv:0909.4449, §2.6 (regime levels of the Tkach–Chraplyvy experiment: I below −70 dB, IV from −45 to −10 dB; their Fig. 1 was not read here).</li><li id="src-5">100G Lambda MSA, <i>100G-FR and 100G-LR Technical Specifications</i> Rev 2.0 and <i>400G-FR4 Technical Specification</i> Rev 2.0: RIN<sub>17.1</sub>OMA and RIN<sub>15.6</sub>OMA −136 dB/Hz; §3.9 (measurement by IEEE Std 802.3-2018 clause 52.9.6 with the stated return loss); transmitter reflectance −26 dB.</li><li id="src-6">Keysight N1095BSCA optical TX test software, methods of implementation (software 1.7.1.0): 200GBASE-DR4 RIN<sub>21.4</sub>OMA, 200GBASE-FR4 RIN<sub>17.1</sub>OMA and 200GBASE-LR4 RIN<sub>15.6</sub>OMA limits of −132 dB/Hz (IEEE Std 802.3-2018, Tables 121-6 and 122-9).</li><li id="src-7">B. Welch et al., “Baseline proposals for 200G/L PMD, 500 m and 2 km objectives,” IEEE P802.3dj Task Force, November 2023 plenary (file welch_3dj_02b_2311): RIN<sub>x</sub>OMA −139 dB/Hz, side-mode suppression 30 dB, signalling rates 106.25 and 113.4375 GBd. T. Issenhuth et al., “802.3dj C3.0 comment resolution, optical topics,” IEEE P802.3dj Task Force (May 2026): the project was still in comment resolution. Keysight N1095DJCA conformance-test manual, written to P802.3dj C2.3: −139 dB/Hz for every 200 Gb/s-per-lane single-mode PMD (RIN<sub>15.5</sub>OMA to RIN<sub>21.4</sub>OMA); the limit in the D3.x drafts was not checked here.</li><li id="src-8">OIF, <i>Implementation Agreement for a 3.2 Tb/s Co-Packaged Module</i>, OIF-Co-Packaging-3.2T-Module-01.0 (29 March 2023), §4.6 Table 7, external light source (the table prints the −141.5 dB/Hz in its Min column, read here as the limit; linewidth defined by a self-heterodyne measurement with 3.5 µs delay, Note 3, citing OIF-ITLA-MSA-01.3 §11.1.1.5, which gives the same definition without halving; transmitter return-loss tolerance 17.1 dB / 15.5 dB after IEEE 802.3cu / 802.3cd in the reflection table; the ELS row itself reads TBD, “was 17.1”); OIF, <i>Implementation Agreement 400ZR</i>, OIF-400ZR-01.0 (10 March 2020), §13 laser frequency-noise mask and RIN.</li><li id="src-9">CW-WDM MSA, <i>Technical Specifications</i> Rev 1.0 (4 June 2021): §3.3 RIN, §3.6 linewidth (self-heterodyne, 3.5 µs delay), informative Table 7-1.</li><li id="src-10">J. Duan et al., “1.3-μm reflection insensitive InAs/GaAs quantum dot lasers directly grown on silicon,” <i>IEEE Photonics Technology Letters</i> 31, 345–348 (2019).</li><li id="src-11">Ayar Labs, “An uncooled CW-WDM MSA compliant multi-wavelength laser source,” <i>Proc. SPIE</i> 12007, 120070L (2022), abstract: 8 wavelengths × 8 fibres, room temperature to 100 °C, RIN below −145 dB/Hz, linewidth below 20 MHz; Tower Semiconductor press releases on the Quintessent partnership (2 September 2021) and the PH18DB quantum-dot laser platform (2023); Sivers Photonics press release of 7 March 2023 (DFB arrays in SuperNova); Innolume comb-laser product page (innolume.com, read November 2026): individual-mode RIN −130 or −135 dB/Hz by part.</li><li id="src-12">Study notes, <a data-note="sprint1">Sprint 1 — Lasers in one day</a> (RIN budget and chirp examples; the chirp number is corrected here).</li></ol>
+</section>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,1057 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>I5 · Compliance metrics and DSP SerDes</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/chapters.js"></script>
+<script src="../assets/plot.js"></script>
+<script src="../assets/course.js"></script>
+</head>
+<body data-chapter="I5">
+<main>
+
+<div class="bg">
+  <dl>
+    <dt>Pulse response and cursors</dt><dd>Response to one isolated symbol, sampled once per unit interval (UI): $h_0$, pre-cursors $h_{-1}\dots$, post-cursors $h_1\dots$ <a data-ch-link="I1"></a></dd>
+    <dt>FFE, CTLE, DFE, MLSE</dt><dd>Feed-forward, continuous-time linear, decision-feedback equalisers; maximum-likelihood sequence estimation. They remove inter-symbol interference (ISI), never noise or crosstalk. <a data-ch-link="I2"></a></dd>
+    <dt>Jitter: RJ, DJ, dual-Dirac</dt><dd>Random jitter (RJ), Gaussian $\sigma_{RJ}$, plus deterministic jitter (DJ) as two Diracs at $\pm A_{DD}$. <a data-ch-link="I3"></a></dd>
+    <dt>Pre-FEC error ratio</dt><dd>With KP4 forward error correction (FEC) links are budgeted at a raw bit-error ratio (BER) near $10^{-4}$. <a data-ch-link="I4"></a></dd>
+    <dt>PAM4 levels, OMA, $R_{LM}$</dt><dd>Four-level pulse-amplitude modulation; outer optical modulation amplitude $P_3 - P_0$; level-mismatch ratio $R_{LM}$. <a data-ch-link="G2"></a></dd>
+  </dl>
+</div>
+
+<div class="bigpic">
+<figure class="fig" style="border:0;padding:0;margin:0">
+<svg class="sch" viewBox="0 0 720 318" role="img" aria-label="A link split into transmitter, channel and receiver. Each part has its own compliance metrics: SNDR, level mismatch and jitter for the transmitter; insertion loss, ILD, ICN and ERL for the channel; interference and jitter tolerance for the receiver. COM spans all three. Below, the optical counterpart: OMA minus TDECQ for the transmitter, loss and dispersion for the fibre, stressed sensitivity for the receiver.">
+  <text x="20" y="22" class="t">Transmitter</text>
+  <text x="270" y="22" class="t">Channel</text>
+  <text x="530" y="22" class="t">Receiver</text>
+  <!-- electrical row -->
+  <rect class="box-elec" x="20" y="36" width="150" height="50" rx="6"/>
+  <text x="95" y="57" class="mid">TX die</text><text x="95" y="74" class="mid s">FFE · DAC · driver</text>
+  <line class="elec thick" x1="170" y1="61" x2="270" y2="61"/>
+  <rect class="box" x="270" y="36" width="190" height="50" rx="6"/>
+  <text x="365" y="57" class="mid">package · board · connector</text><text x="365" y="74" class="mid s">S-parameters, + aggressors</text>
+  <line class="elec thick" x1="460" y1="61" x2="526" y2="61" marker-end="url(#arr-elec)"/>
+  <rect class="box-elec" x="530" y="36" width="170" height="50" rx="6"/>
+  <text x="615" y="57" class="mid">RX die</text><text x="615" y="74" class="mid s">CTLE · ADC · DSP · CDR</text>
+  <!-- metrics -->
+  <text x="20" y="110" class="s">SNDR ≥ 32.5 dB (noise + distortion)</text>
+  <text x="20" y="126" class="s">R<tspan dy="3" font-size="9">LM</tspan><tspan dy="-3"> ≥ 0.95 (level spacing)</tspan></text>
+  <text x="20" y="142" class="s">J3u, J<tspan dy="3" font-size="9">RMS</tspan><tspan dy="-3">, even-odd jitter</tspan></text>
+  <text x="20" y="158" class="s">ERL of the TX port</text>
+  <text x="270" y="110" class="s">insertion loss at Nyquist ≤ budget</text>
+  <text x="270" y="126" class="s">ILD, FOM<tspan dy="3" font-size="9">ILD</tspan><tspan dy="-3"> (resonances)</tspan></text>
+  <text x="270" y="142" class="s">ICN (integrated crosstalk)</text>
+  <text x="270" y="158" class="s">ERL (reflections, time-weighted)</text>
+  <text x="512" y="110" class="s">interference tolerance:</text>
+  <text x="512" y="126" class="s">  BER met at COM = 3 dB</text>
+  <text x="512" y="142" class="s">jitter tolerance (sinusoidal mask)</text>
+  <text x="512" y="158" class="s">ERL of the RX port</text>
+  <!-- COM bracket -->
+  <path class="ctrl" d="M20 178 V188 H700 V178"/>
+  <text x="360" y="208" class="mid ctrl t">COM ≥ 3 dB at DER₀</text>
+  <text x="360" y="226" class="mid s">reference TX + channel under test + reference RX, computed from S-parameters</text>
+  <!-- optical row -->
+  <line class="dim" x1="20" y1="240" x2="700" y2="240"/>
+  <text x="20" y="262" class="t opt">Optical PMD</text>
+  <text x="20" y="282" class="s">TX: OMA − TDECQ ≥ min, TDECQ ≤ max,</text>
+  <text x="20" y="298" class="s">TECQ, extinction ratio, RIN</text>
+  <line class="opt thick" x1="250" y1="276" x2="470" y2="276" marker-end="url(#arr-opt)"/>
+  <text x="360" y="266" class="mid s">fibre: loss, dispersion, reflections</text>
+  <text x="360" y="296" class="mid s">TDECQ is measured through the worst fibre</text>
+  <text x="512" y="282" class="s">RX: stressed sensitivity,</text>
+  <text x="512" y="298" class="s">tested at a specified SECQ</text>
+</svg>
+<div class="key-row"><span><i class="sw c-elec"></i>electrical link and its limits</span><span><i class="sw c-ctrl"></i>COM: the combined test</span><span><i class="sw c-opt"></i>optical PMD</span></div>
+<figcaption><b>Drawn:</b> one link split into transmitter, channel and receiver, with the electrical limits each must meet listed under it (TX: SNDR, $R_{LM}$, jitter, ERL; channel: loss, ILD, ICN, ERL; RX: COM, tolerance tests, ERL) and the optical PMD limits below. One link, three suppliers, separate limits: any compliant transmitter, channel and receiver meet the raw error ratio together. Values: Optical Internetworking Forum (OIF) Common Electrical I/O (CEI), CEI-112G-LR / CEI-224G. TX/RX transmitter/receiver · DAC, ADC digital-to-analogue, analogue-to-digital converter · DSP digital signal processing · CDR clock and data recovery · SNDR signal-to-noise-and-distortion ratio · ILD insertion-loss deviation · FOM figure of merit · ICN integrated crosstalk noise · ERL effective return loss · COM channel operating margin · DER₀ target detector error ratio · PMD physical medium dependent sublayer · TDECQ, TECQ, SECQ transmitter-and-dispersion, transmitter, stressed eye closure, quaternary · RIN relative intensity noise.</figcaption>
+</figure>
+<ul class="take">
+  <li><b>COM is an adaptation experiment written down</b>Reference devices, an equaliser search, a noise sum: $20\log_{10}(A_s/A_{ni}) \ge 3$ dB.</li>
+  <li><b>Every metric polices one party</b>SNDR, $R_{LM}$, jitter: transmitter. ILD, ICN, ERL: channel. COM: the combination.</li>
+  <li><b>Optics asks the same question</b>TDECQ: how much noise could a reference receiver still add? In silicon an ADC and DSP answer it, limited by effective number of bits (ENOB) and jitter.</li>
+</ul>
+</div>
+
+<section class="sec" id="budget">
+<h2>Compliance is a budget, not a waveform</h2>
+<p class="lead">Adaptive taps are whatever the loop converged to, so no mask can define "a good channel". Standards specify an <i>outcome</i>: a reference receiver's best margin.</p>
+
+<p>The reference receiver is judged at its sampler, where every impairment has become a voltage. The figure of merit compares the signal amplitude there with the sum of the noise variances, one term per impairment.</p>
+
+<div class="eq" data-label="The noise budget at the sampler" data-src="OIF-CEI-06.0 Appendix 25.D, Eq. (25-21) (figure of merit used to choose the equaliser setting)">
+$$ \mathrm{FOM} = 10\log_{10}\frac{A_s^2}{\sigma_{TX}^2 + \sigma_{ISI}^2 + \sigma_{J}^2 + \sigma_{XT}^2 + \sigma_{N}^2} $$
+<div class="where">FOM figure of merit · $A_s$ signal at the sampler after equalisation · $\sigma_{TX}$ transmitter noise · $\sigma_{ISI}$ residual ISI · $\sigma_J$ jitter as amplitude · $\sigma_{XT}$ crosstalk · $\sigma_N$ receiver noise · the equaliser setting with the highest FOM is kept</div>
+</div>
+
+<p>The terms are variances, so they add, and the largest one dominates the sum. Each metric in the table below sees only some of them.</p>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Metric</th><th>Polices</th><th>Catches</th><th>Blind to</th></tr></thead>
+<tbody>
+<tr><td>insertion loss (IL) at Nyquist $f_N$</td><td>channel</td><td>smooth loss</td><td>resonances, echoes</td></tr>
+<tr><td>ILD</td><td>channel</td><td>notches, ripple</td><td>transmitter</td></tr>
+<tr><td>ICN</td><td>channel</td><td>summed near-, far-end crosstalk (NEXT, FEXT)</td><td>receiver tolerance</td></tr>
+<tr><td>ERL</td><td>channel, ports</td><td>late reflections</td><td>loss, crosstalk</td></tr>
+<tr><td>SNDR</td><td>transmitter</td><td>noise + distortion</td><td>channel</td></tr>
+<tr><td>$R_{LM}$</td><td>transmitter</td><td>unequal level spacing</td><td>later compression</td></tr>
+<tr><td>J3u, $J_{RMS}$</td><td>transmitter</td><td>edge jitter</td><td>amplitude noise</td></tr>
+<tr><td>COM</td><td>all three</td><td>the adapted outcome</td><td>nonlinearity, bursts</td></tr>
+</tbody></table></div>
+<p class="lead">Clean parts with a marginal COM are an <i>interaction</i> problem: each part meets its own limit, and the combination still has little margin.</p>
+</section>
+
+<section class="sec" id="com">
+<h2>Channel operating margin (COM)</h2>
+<p class="lead">Pulse response through reference packages, best reference-receiver setting, every noise term, one dB number.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 362" role="img" aria-label="The COM reference model. Top row: transmitter FFE, transmitter package drawn as die capacitance, series inductance, a package transmission line and pad capacitance, then the channel S-parameters with NEXT and FEXT aggressors, then the receiver package. Bottom row: receiver noise filter, CTLE, ADC quantisation, receiver FFE, one-tap DFE with MLSD, and the sampler where COM is evaluated. Noise sources are injected at the transmitter, the receiver input, the ADC and the sampler.">
+  <!-- row 1: TX FFE -->
+  <rect class="box-elec" x="16" y="53" width="86" height="46" rx="5"/>
+  <text x="59" y="72" class="mid">TX FFE</text><text x="59" y="89" class="mid s">c(−3)…c(1)</text>
+  <!-- TX package: C_d, L_s, z_p, C_p -->
+  <rect class="dash mute" x="124" y="44" width="178" height="116" rx="6"/>
+  <text x="302" y="36" class="end s">TX package (reference)</text>
+  <path class="elec" d="M102 76 H158 M218 76 H226 M266 76 H310"/>
+  <use href="#s-cap" transform="translate(146,106) rotate(90)"/>
+  <use href="#s-ind" x="188" y="76"/>
+  <rect x="226" y="69" width="40" height="14"/>
+  <use href="#s-cap" transform="translate(286,106) rotate(90)"/>
+  <use href="#s-dot" x="146" y="76"/><use href="#s-dot" x="286" y="76"/>
+  <use href="#s-gnd" x="146" y="136"/><use href="#s-gnd" x="286" y="136"/>
+  <text x="164" y="110" class="s">C<tspan dy="3" font-size="9">d</tspan></text>
+  <text x="188" y="62" class="mid s">L<tspan dy="3" font-size="9">s</tspan></text>
+  <text x="246" y="62" class="mid s">z<tspan dy="3" font-size="9">p</tspan></text>
+  <text x="268" y="110" class="end s">C<tspan dy="3" font-size="9">p</tspan></text>
+  <!-- channel -->
+  <rect class="box" x="310" y="53" width="118" height="46" rx="5"/>
+  <text x="369" y="72" class="mid">channel</text><text x="369" y="89" class="mid s">S<tspan dy="3" font-size="9">DD21</tspan><tspan dy="-3">, S</tspan><tspan dy="3" font-size="9">DD11</tspan></text>
+  <line class="ctrl" x1="344" y1="124" x2="344" y2="103" marker-end="url(#arr-ctrl)"/>
+  <line class="ctrl" x1="394" y1="124" x2="394" y2="103" marker-end="url(#arr-ctrl)"/>
+  <text x="344" y="138" class="mid s ctrl">FEXT</text><text x="394" y="138" class="mid s ctrl">NEXT</text>
+  <line class="elec" x1="428" y1="76" x2="448" y2="76"/>
+  <rect class="dash mute" x="448" y="53" width="128" height="46" rx="5"/>
+  <text x="512" y="72" class="mid">RX package</text><text x="512" y="89" class="mid s">same model</text>
+  <path class="elec" d="M576 76 H702 V186 H24 V247 H34" marker-end="url(#arr-elec)"/>
+  <!-- row 2: receiver -->
+  <rect class="box-elec" x="38" y="224" width="88" height="46" rx="5"/>
+  <text x="82" y="244" class="mid">RX filter</text><text x="82" y="260" class="mid s">f<tspan dy="3" font-size="9">r</tspan><tspan dy="-3"> = 0.55 f</tspan><tspan dy="3" font-size="9">b</tspan></text>
+  <line class="elec" x1="126" y1="247" x2="144" y2="247" marker-end="url(#arr-elec)"/>
+  <rect class="box-elec" x="148" y="224" width="88" height="46" rx="5"/>
+  <text x="192" y="244" class="mid">CTLE</text><text x="192" y="260" class="mid s">g₁ −20…0 dB</text>
+  <line class="elec" x1="236" y1="247" x2="254" y2="247" marker-end="url(#arr-elec)"/>
+  <rect class="box-elec" x="258" y="224" width="80" height="46" rx="5"/>
+  <text x="298" y="244" class="mid">ADC</text><text x="298" y="260" class="mid s">N<tspan dy="3" font-size="9">qb</tspan><tspan dy="-3"> = 6 bits</tspan></text>
+  <line class="elec" x1="338" y1="247" x2="356" y2="247" marker-end="url(#arr-elec)"/>
+  <rect class="box-elec" x="360" y="224" width="100" height="46" rx="5"/>
+  <text x="410" y="244" class="mid">RX FFE</text><text x="410" y="260" class="mid s">6 pre · 8 post</text>
+  <line class="elec" x1="460" y1="247" x2="478" y2="247" marker-end="url(#arr-elec)"/>
+  <rect class="box-elec" x="482" y="224" width="104" height="46" rx="5"/>
+  <text x="534" y="244" class="mid">1-tap DFE</text><text x="534" y="260" class="mid s">+ MLSD</text>
+  <line class="elec" x1="586" y1="247" x2="604" y2="247" marker-end="url(#arr-elec)"/>
+  <rect class="box-ctrl" x="608" y="224" width="98" height="46" rx="5"/>
+  <text x="657" y="244" class="mid">sampler</text><text x="657" y="260" class="mid s">A<tspan dy="3" font-size="9">s</tspan><tspan dy="-3"> vs A</tspan><tspan dy="3" font-size="9">ni</tspan></text>
+  <!-- noise injections -->
+  <line class="ctrl" x1="59" y1="22" x2="59" y2="49" marker-end="url(#arr-ctrl)"/>
+  <text x="68" y="18" class="s ctrl">SNR<tspan dy="3" font-size="9">TX</tspan><tspan dy="-3"> 33.5 dB, R</tspan><tspan dy="3" font-size="9">LM</tspan><tspan dy="-3"> 0.95</tspan></text>
+  <line class="ctrl" x1="82" y1="302" x2="82" y2="274" marker-end="url(#arr-ctrl)"/>
+  <text x="38" y="318" class="s ctrl">η₀ = 7.5 × 10⁻⁹ V²/GHz</text>
+  <line class="ctrl" x1="298" y1="302" x2="298" y2="274" marker-end="url(#arr-ctrl)"/>
+  <text x="298" y="318" class="mid s ctrl">quantisation, clip 10⁻⁷</text>
+  <line class="ctrl" x1="657" y1="302" x2="657" y2="274" marker-end="url(#arr-ctrl)"/>
+  <text x="706" y="318" class="end s ctrl">σ<tspan dy="3" font-size="9">RJ</tspan><tspan dy="-3"> 0.01 UI, A</tspan><tspan dy="3" font-size="9">DD</tspan><tspan dy="-3"> 0.02 UI</tspan></text>
+  <text x="360" y="350" class="mid s m">pass: COM ≥ 3 dB at DER₀ = 10⁻⁴ · FFE taps, CTLE gain and DFE are searched within these limits</text>
+</svg>
+<div class="key-row"><span><i class="sw c-elec"></i>reference devices and the signal path</span><span><i class="sw c-ctrl"></i>injected noise, crosstalk and jitter; the sampler</span></div>
+<figcaption><b>Drawn:</b> the COM reference link as a block chain: TX FFE, TX package model ($C_d$, $L_s$, $z_p$, $C_p$), channel S-parameters with crosstalk, RX package, RX filter, CTLE, ADC, RX FFE, DFE + MLSD and the sampler. CEI-224G-LR reference model (OIF-CEI-06.0 Table 33-1). Everything but the channel is fixed by the specification, including ADC quantisation. Vertical arrows: injected noise and crosstalk. $C_d$, $C_p$ die and pad capacitance · $L_s$ series inductance · $z_p$ package line · NEXT, FEXT near- and far-end crosstalk · MLSD maximum-likelihood sequence detection.</figcaption>
+</figure>
+
+<p>COM puts the whole budget into one number. The signal amplitude $A_s$ is compared with $A_{ni}$, the amplitude that noise and interference together exceed only with probability $\mathrm{DER_0}$, and the ratio must be at least 3 dB.</p>
+
+<div class="eq key" data-label="Channel operating margin" data-src="OIF-CEI-06.0 Appendix 25.D, Eq. (25-20) · IEEE 802.3 Annex 93A (Annex 178A of 802.3dj for 200G lanes)" data-cite="4">
+$$ \mathrm{COM} = 20\log_{10}\frac{A_s}{A_{ni}} \;\ge\; 3\ \mathrm{dB} $$
+<div class="where">$A_{ni}$ noise-and-interference amplitude exceeded with probability $\mathrm{DER_0}$ (target detector error ratio), from the full ISI, crosstalk and noise distributions</div>
+</div>
+<p>The standard builds $A_{ni}$ from the full probability distributions. If every term is treated as Gaussian instead, $A_{ni}$ becomes a fixed multiple $k$ of the total rms noise and the budget can be worked by hand. COM then depends on the noise only through $\sigma_{\mathrm{tot}}$, so removing one term $i$ changes it by the ratio of the total variance before and after.</p>
+
+<div class="grid2">
+<div class="eq" data-label="Toy form (Gaussian, L levels)" data-src="Derived (toy model: k = 3, NRZ)" data-cite="1">
+$$ \begin{gathered} A_s = \frac{h_0}{L-1} \\ A_{ni} \approx k\,\sigma_{\mathrm{tot}}, \quad k = Q^{-1}(\mathrm{DER_0}) \end{gathered} $$
+<div class="where">$h_0$ equalised main cursor · $L$ levels · $\sigma_{\mathrm{tot}}$ root-sum-square of all terms · $Q$ Gaussian tail probability · $k = 3$ means $\mathrm{DER} \approx 1.35\times10^{-3}$</div>
+</div>
+<div class="eq" data-label="Zeroing identity: what each term costs" data-src="Derived from COM ∝ −20 log σ_tot" data-cite="1">
+$$ \Delta\mathrm{COM}_i = 10\log_{10}\frac{\sigma_{\mathrm{tot}}^2}{\sigma_{\mathrm{tot}}^2 - \sigma_i^2} $$
+<div class="where">COM gained if term $i$ were removed · a free regression test for COM code</div>
+</div>
+</div>
+<p>Three of the terms of $\sigma_{\mathrm{tot}}$ are sums of squares over the symbols that can disturb the sampled one. Residual ISI sums the cursors the DFE does not cancel, and crosstalk sums the aggressor pulse at the sampling instants. Jitter becomes a voltage through the slope of the equalised pulse.</p>
+
+<div class="eq" data-label="Three sigma terms" data-src="Derived for independent, equiprobable symbols" data-cite="1">
+$$ \sigma_{ISI}^2 = \sigma_a^2\!\sum_{m \notin \mathrm{DFE}}\! h_m^2, \qquad \sigma_{XT}^2 = \sigma_a^2\sum_m x_m^2, \qquad \sigma_J^2 = \sigma_t^2\,\sigma_a^2 \sum_m \dot p(t_s + mT)^2 $$
+<div class="where">$\sigma_a^2$ symbol variance (1 for NRZ, 5/9 for PAM4 $\pm1, \pm\tfrac13$) · $h_m$ residual cursors · $x_m$ aggressor pulse at the victim's sampling instants · $\dot p$ slope of the equalised pulse · $t_s$ sampling instant · $\sigma_t$ rms jitter · $T$ one UI</div>
+</div>
+
+<div class="demo" id="demo-com"></div>
+
+<div class="ex" data-title="the toy budget, term by term">
+<p>The toy model at the demo's defaults (NRZ, $k = 3$): no transmitter FFE, 9 dB CTLE, $h_0 = 1.368$; residual ISI $\sigma_{ISI} = 0.0095$, receiver noise $\sigma_N = 0.0186$, crosstalk $\sigma_{XT} = 0.0298$, jitter $\sigma_J = 0.0093$.</p>
+<p>Total rms noise, the root-sum-square of the terms in the denominator of (I5.1); then $\mathrm{COM} = 20\log_{10}(A_s/A_{ni})$ (I5.2) with $A_s = h_0/(L-1)$, $A_{ni} \approx k\,\sigma_{\mathrm{tot}}$ (I5.3), $L = 2$:</p>
+$$ \begin{aligned} \sigma_{\mathrm{tot}} &= \sqrt{\sigma_{ISI}^2 + \sigma_N^2 + \sigma_{XT}^2 + \sigma_J^2} = \sqrt{0.0095^2 + 0.0186^2 + 0.0298^2 + 0.0093^2} = 0.0375 \\ \mathrm{COM} &= 20\log_{10}\frac{h_0/(L-1)}{k\,\sigma_{\mathrm{tot}}} = 20\log_{10}\frac{1.368}{3\times0.0375} = 21.7\un{dB} \end{aligned} $$
+<p>Crosstalk share of the variance, $\sigma_{XT}^2/\sigma_{\mathrm{tot}}^2 = 0.0298^2/0.0375^2 = 63\,\%$: removing it adds $\Delta\mathrm{COM}_i = 10\log_{10}\big(\sigma_{\mathrm{tot}}^2/(\sigma_{\mathrm{tot}}^2 - \sigma_i^2)\big)$ (I5.4) $= 10\log_{10}(1/0.37) = 4.3$ dB. Doubling it leaves the winning setting unchanged, 4.6 dB poorer.</p>
+</div>
+
+<p>COM can also be read as an eye opening. The ratio $A_{ni}/A_s = 10^{-\mathrm{COM}/20}$ is the fraction of the signal amplitude closed by noise and interference, so one minus it is the fraction left open. VEC is that open fraction expressed in dB.</p>
+
+<div class="eq" data-label="From COM to vertical eye closure" data-src="OIF-CEI-06.0 Appendix 25.D, Eq. (25-19)">
+$$ \mathrm{VEC} = -20\log_{10}\!\left(1 - 10^{-\mathrm{COM}/20}\right) \qquad\Longleftrightarrow\qquad \frac{\text{eye height}}{A_s} = 1 - 10^{-\mathrm{COM}/20} $$
+<div class="where">COM = 3 dB leaves 29 % of $A_s$ open: VEC = 10.7 dB</div>
+</div>
+<figure class="fig"><div id="plot-vec"></div>
+<figcaption><b>Plotted:</b> vertical eye closure VEC (dB) against COM (dB), one curve VEC = −20 log₁₀(1 − 10^(−COM/20)); the horizontal line is the 12 dB VSR VEC limit, the vertical line COM 2.5 dB, the dot COM 3 dB → VEC 10.7 dB. Two readings of one eye: the 12 dB VEC limit of CEI-112G-VSR equals COM ≈ 2.5 dB.</figcaption></figure>
+
+<p>VEC rises steeply as COM falls: at low margin a small loss of COM closes a large part of the eye. The table below lists the $\mathrm{DER_0}$ and the reference receiver behind the COM limit of each interface.</p>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Interface (OIF-CEI-06.0)</th><th class="num">Baud</th><th class="num">DER₀</th><th class="num">COM min</th><th>Receiver in the reference model</th></tr></thead>
+<tbody>
+<tr><td>CEI-112G-MR (cl. 26)</td><td class="num">36–58 GBd</td><td class="num">10⁻⁶</td><td class="num">3 dB</td><td>CTLE + 14-tap DFE</td></tr>
+<tr><td>CEI-112G-LR (cl. 27)</td><td class="num">36–58 GBd</td><td class="num">10⁻⁴</td><td class="num">3 dB</td><td>CTLE + 12-tap DFE, floating taps</td></tr>
+<tr><td>CEI-224G-MR (cl. 32)</td><td class="num">72–116 GBd</td><td class="num">5 × 10⁻⁶</td><td class="num">3 dB</td><td>CTLE, ADC (N<sub>qb</sub> = 6), FFE (5 pre, 8 post, floating), 1-tap DFE</td></tr>
+<tr><td>CEI-224G-LR (cl. 33)</td><td class="num">72–116 GBd</td><td class="num">10⁻⁴</td><td class="num">3 dB</td><td>same with 6 pre-taps, plus MLSD</td></tr>
+</tbody></table></div>
+
+<div class="trap"><p><b>COM cannot be measured.</b> It combines measured S-parameters with <i>assumed</i> devices. A receiver with a weaker ADC or fewer taps than the reference can fail on a compliant channel.</p></div>
+</section>
+
+<section class="sec" id="channel">
+<h2>Channel metrics: ILD, ICN, ERL</h2>
+<p class="lead">Insertion and return loss are averages: they discard structure in frequency and arrival time.</p>
+
+<p>Two metrics recover the structure in frequency. ILD subtracts a smooth least-squares fit from the insertion loss, so only what the fit cannot follow remains. ICN weights the crosstalk with the signal spectrum and sums it over frequency to an rms voltage; the near-end and far-end parts then add as variances.</p>
+
+<div class="grid2">
+<div class="eq" data-label="Insertion-loss deviation" data-src="OIF-CEI-06.0 §12.2.1.1 (fit) and Eqs. (10-3), (10-6), (10-7)">
+$$ \begin{gathered} \mathrm{ILD}(f) = \mathrm{IL}(f) - \mathrm{IL_{fit}}(f) \\ \mathrm{IL_{fit}}(f) = \underbrace{a_0 + a_1\sqrt f + a_2 f + a_4 f^2}_{\text{least-squares fit}} \\ \mathrm{FOM_{ILD}} = \sqrt{\tfrac1N \textstyle\sum_n W(f_n)\,\mathrm{ILD}(f_n)^2} \end{gathered} $$
+<div class="where">IL in dB, positive · $a_i$ fit coefficients · $N$ frequency points $f_n$ · $W$ signal-spectrum weight · a resonance the fit cannot follow lands in ILD</div>
+</div>
+<div class="eq" data-label="Integrated crosstalk noise" data-src="OIF-CEI-06.0 §12.2.1.2, Eqs. (12-10)–(12-16)">
+$$ \begin{gathered} \sigma_{x}^2 = 2\Delta f\sum_n W(f_n)\,10^{-\mathrm{MDXT}(f_n)/10} \\ \mathrm{ICN} = \sqrt{\sigma_{nx}^2 + \sigma_{fx}^2} \end{gathered} $$
+<div class="where">$\Delta f$ frequency step · MDXT power-summed NEXT or FEXT loss, dB · $\sigma_{nx}$, $\sigma_{fx}$ NEXT and FEXT parts · $W$ includes aggressor amplitude and edge rate · mV rms</div>
+</div>
+</div>
+
+<p>Structure in arrival time needs a third metric. A single echo of amplitude $\rho$ and delay $\tau$ gives the same $|S_{11}|$ whatever the delay, so return loss cannot tell an early echo from a late one. ERL works on the echo in the time domain instead: it sums the echo samples $e_m$ that fall outside the own symbol and the DFE span.</p>
+
+<div class="eq" data-label="Why return loss is not enough" data-src="Derived (one-line proof) · ERL: OIF-CEI-06.0 Appendix 25.E, procedure IEEE 802.3 Annex 93A.5" data-cite="1,4">
+$$ S_{11}(f) = \rho\,e^{-j2\pi f\tau} \;\Rightarrow\; |S_{11}(f)| = \rho \ \text{ for every } \tau, \qquad \mathrm{ERL}_{\mathrm{toy}} = -20\log_{10}\!\Big(k\sqrt{\textstyle\sum_{m \notin \{0,\,\mathrm{DFE}\}} e_m^2}\Big) $$
+<div class="where">$\rho$, $\tau$ echo amplitude and delay: the delay lives in the phase · $e_m$ echo at the cursor instants · ERL gates the own symbol and the DFE span; larger is better</div>
+</div>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 256" role="img" 
+  <!-- axis: 70 px per UI, 0 UI at x = 80 -->
+  <line x1="40" y1="180" x2="700" y2="180" marker-end="url(#arr)"/>
+  <g class="dim"><line x1="80" y1="176" x2="80" y2="184"/><line x1="150" y1="176" x2="150" y2="184"/><line x1="220" y1="176" x2="220" y2="184"/><line x1="290" y1="176" x2="290" y2="184"/><line x1="360" y1="176" x2="360" y2="184"/><line x1="430" y1="176" x2="430" y2="184"/><line x1="500" y1="176" x2="500" y2="184"/><line x1="570" y1="176" x2="570" y2="184"/><line x1="640" y1="176" x2="640" y2="184"/></g>
+  <text x="80" y="200" class="mid s">0</text><text x="150" y="200" class="mid s">1</text><text x="220" y="200" class="mid s">2</text><text x="290" y="200" class="mid s">3</text><text x="360" y="200" class="mid s">4</text><text x="430" y="200" class="mid s">5</text><text x="500" y="200" class="mid s">6</text><text x="570" y="200" class="mid s">7</text><text x="640" y="200" class="mid s">8 UI</text>
+  <!-- DFE window, cursors m = 1…4 -->
+  <rect class="box-elec" x="115" y="70" width="280" height="108" rx="4"/>
+  <text x="255" y="98" class="mid">DFE window: m = 1…4</text>
+  <text x="255" y="116" class="mid s">gated out of ERL</text>
+  <!-- main pulse -->
+  <path class="elec thick" d="M40 180 C58 180 66 50 80 50 C94 50 100 176 116 179"/>
+  <text x="80" y="40" class="mid s">main cursor</text>
+  <!-- early echo -->
+  <path class="ctrl" d="M80 180 C92 180 95 150 101 150 C107 150 110 178 124 179"/>
+  <text x="70" y="228" class="ctrl">early echo, τ = 0.3 UI:</text>
+  <text x="70" y="244" class="s">inside its own symbol (cursor)</text>
+  <!-- late echo -->
+  <path class="ctrl thick" d="M470 180 C485 180 490 150 528 150 C566 150 571 178 586 179"/>
+  <text x="528" y="118" class="mid ctrl">late echo, τ = 6.4 UI:</text>
+  <text x="528" y="134" class="mid s">beyond the DFE, so ISI</text>
+  <text x="420" y="228" class="s">same ρ = 0.15: RL = 16.5 dB for both,</text>
+  <text x="420" y="244" class="s">eye cost 0.27 dB vs 4.26 dB</text>
+</svg>
+<div class="key-row"><span><i class="sw c-elec"></i>pulse response</span><span><i class="sw c-ctrl"></i>echoes</span></div>
+<figcaption><b>Drawn:</b> a pulse response on a time axis 0–8 UI: the main cursor, the DFE window (m = 1…4, gated out of ERL), and two echoes of the same size ρ = 0.15, one early (τ = 0.3 UI) and one late (τ = 6.4 UI). Equal return loss (RL), different damage. ERL (R. Mellitz, Samtec) prices an echo by its arrival time.</figcaption>
+</figure>
+
+<p>In the figure both echoes have the same $\rho$ and the same return loss. The early one falls inside its own symbol and is gated out, while the late one arrives beyond the DFE window and counts in full as ISI.</p>
+
+
+</section>
+
+<section class="sec" id="transmitter">
+<h2>Transmitter metrics: SNDR, level mismatch, jitter</h2>
+<p class="lead">Fit the waveform to a linear pulse: the misfit is distortion, the scatter on flat runs is noise, edge timing gives jitter.</p>
+
+<p>SNDR compares the peak of the fitted pulse with everything the linear fit does not explain: the fit error $\sigma_e$ and the noise $\sigma_n$ measured on flat runs. Jitter is specified by two numbers because the dual-Dirac model has two unknowns, $A_{DD}$ and $\sigma_{RJ}$. $J_{RMS}$ combines them as variances, while half of $J_{3u}$, a percentile range, is the Dirac offset plus $Q_{3d}$ standard deviations of the Gaussian part.</p>
+
+<div class="grid2">
+<div class="eq key" data-label="Signal-to-noise-and-distortion ratio" data-src="OIF-CEI-06.0 Eq. (27-5), CEI-112G-LR; 224G uses the summed pulse energy, Eqs. (33-5)–(33-7)">
+$$ \mathrm{SNDR} = 10\log_{10}\frac{p_{\max}^2}{\sigma_e^2 + \sigma_n^2} \;\ge\; 32.5\ \mathrm{dB} $$
+<div class="where">$p_{\max}$ peak of the fitted pulse · $\sigma_e$ fit error · $\sigma_n$ noise on runs of ≥ 6 equal symbols</div>
+</div>
+<div class="eq" data-label="Jitter from J3u and J_RMS" data-src="Dual-Dirac model; OIF-CEI-06.0 Eqs. (27-7), (27-8), Q₃d = 3.0902">
+$$ \begin{gathered} J_{RMS}^2 = A_{DD}^2 + \sigma_{RJ}^2 \\ \tfrac12 J_{3u} = A_{DD} + Q_{3d}\,\sigma_{RJ}, \quad Q(Q_{3d}) = 10^{-3} \end{gathered} $$
+<div class="where">$J_{3u}$ 0.05th to 99.95th percentile of the edge times · $J_{RMS}$ their standard deviation · CEI-112G-LR: $J_{3u} \le 0.106$ UI, $J_{RMS} \le 0.023$ UI, $R_{LM} \ge 0.95$</div>
+</div>
+</div>
+
+<div class="ex" data-title="jitter numbers into COM inputs">
+<p>At the CEI-112G-LR transmitter limits, $J_{3u} = 0.106$ UI and $J_{RMS} = 0.023$ UI. Eliminate $\sigma_{RJ}$ from the two dual-Dirac relations (I5.11), then $\sigma_{RJ} = (\tfrac12 J_{3u} - A_{DD})/Q_{3d}$ (I5.11):</p>
+$$ \begin{aligned} A_{DD} &= \frac{\tfrac12 J_{3u} + Q_{3d}\sqrt{(Q_{3d}^2+1)J_{RMS}^2 - \tfrac14 J_{3u}^2}}{Q_{3d}^2 + 1} = 0.0204\ \mathrm{UI} \\ \sigma_{RJ} &= \frac{\tfrac12 J_{3u} - A_{DD}}{Q_{3d}} = \frac{0.053 - 0.0204}{3.0902} = 0.0105\ \mathrm{UI} \end{aligned} $$
+<p>Check, $J_{RMS} = \sqrt{A_{DD}^2 + \sigma_{RJ}^2}$ (I5.11): $\sqrt{0.0204^2 + 0.0105^2} = 0.023$. These are the $A_{DD} = 0.02$ UI and $\sigma_{RJ} = 0.01$ UI of the COM table (OIF-CEI-06.0 Table 27-1).</p>
+</div>
+
+<p class="lead">Level mismatch $R_{LM}$ is worked in <a data-ch-link="G2"></a>: 5 % top-level compression gives 0.897.</p>
+</section>
+
+<section class="sec" id="c2m">
+<h2>Chip-to-module eyes: EH and VEC</h2>
+<p class="lead">Host and module are tested apart at the connector: an eye after a reference CTLE and 4-tap DFE, at $10^{-6}$.</p>
+
+<p>A PAM4 signal has three eyes, and the worst one sets the result. VEC compares each inner height $V$ with the spacing $AV$ of the two mean levels that bound that eye, and keeps the largest ratio.</p>
+
+<div class="eq" data-label="Eye height and vertical eye closure" data-src="OIF-CEI-06.0 Eq. (16-15) and §25.3.11 (CEI-112G-VSR, 10⁻⁶ contours, ±0.05 UI window)">
+$$ \mathrm{EH} = \min(V_{upp}, V_{mid}, V_{low}), \qquad \mathrm{VEC} = 20\log_{10}\max\!\left(\frac{AV_{upp}}{V_{upp}}, \frac{AV_{mid}}{V_{mid}}, \frac{AV_{low}}{V_{low}}\right) $$
+<div class="where">$V$ inner height of each eye at $10^{-6}$ · $AV$ difference of the two mean levels bounding it</div>
+</div>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>CEI-112G-VSR test point</th><th class="num">Eye height (min)</th><th class="num">VEC (max)</th><th class="num">ERL (min)</th></tr></thead>
+<tbody>
+<tr><td>Host output, TP1a</td><td class="num">10 mV</td><td class="num">12 dB</td><td class="num">8.5 dB</td></tr>
+<tr><td>Module output, near end, TP4</td><td class="num">20 mV</td><td class="num">12 dB</td><td class="num">9.0 dB</td></tr>
+<tr><td>Module output, far end</td><td class="num">15 mV</td><td class="num">12 dB</td><td class="num">—</td></tr>
+</tbody></table></div>
+<p class="lead"><span class="asof">OIF-CEI-06.0 Tables 25-1, 25-4 (2026)</span></p>
+</section>
+
+<section class="sec" id="optical">
+<h2>Optical: TDECQ, TECQ and stressed sensitivity</h2>
+<p class="lead">Worst fibre, fixed-bandwidth receiver, short reference equaliser: TDECQ is the noise penalty that receiver sees, in optical dB.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 300" role="img" aria-label="TDECQ test setup. The PAM4 transmitter sends the SSPRQ pattern through an optical splitter with a variable reflector, then through a test fibre with the specified dispersion, into an O/E converter and sampling oscilloscope with a fourth-order Bessel-Thomson response triggered by a clock recovery unit. The captured waveform is equalised by a reference FFE and analysed with histograms at 0.45 and 0.55 UI. At right, a PAM4 eye with the three thresholds and the two histogram windows.">
+  <!-- row 1 -->
+  <rect class="box-opt" x="16" y="40" width="94" height="52" rx="5"/>
+  <text x="63" y="62" class="mid">PAM4 TX</text><text x="63" y="79" class="mid s">SSPRQ pattern</text>
+  <line class="opt thick" x1="110" y1="66" x2="130" y2="66" marker-end="url(#arr-opt)"/>
+  <rect class="box-opt" x="134" y="40" width="124" height="52" rx="5"/>
+  <text x="196" y="62" class="mid">splitter</text><text x="196" y="79" class="mid s">+ variable reflector</text>
+  <line class="opt thick" x1="258" y1="66" x2="276" y2="66" marker-end="url(#arr-opt)"/>
+  <circle class="opt" cx="302" cy="66" r="22"/><circle class="opt" cx="302" cy="66" r="15"/>
+  <text x="302" y="110" class="mid s">test fibre:</text><text x="302" y="124" class="mid s">min and max dispersion</text>
+  <line class="opt thick" x1="324" y1="66" x2="344" y2="66" marker-end="url(#arr-opt)"/>
+  <rect class="box-elec" x="348" y="40" width="172" height="52" rx="5"/>
+  <text x="434" y="62" class="mid">O/E + scope</text><text x="434" y="79" class="mid s">4th-order Bessel–Thomson</text>
+  <!-- row 2 -->
+  <rect class="box-ctrl" x="369" y="140" width="130" height="46" rx="5"/>
+  <text x="434" y="160" class="mid">clock recovery</text><text x="434" y="177" class="mid s">4 MHz corner</text>
+  <line class="ctrl" x1="434" y1="140" x2="434" y2="96" marker-end="url(#arr-ctrl)"/>
+  <path class="elec" d="M520 66 H530 V252 H480" marker-end="url(#arr-elec)"/>
+  <rect class="box-elec" x="300" y="226" width="176" height="52" rx="5"/>
+  <text x="388" y="248" class="mid">reference equaliser</text><text x="388" y="265" class="mid s">T-spaced FFE, Σ taps = 1</text>
+  <line class="elec" x1="300" y1="252" x2="276" y2="252" marker-end="url(#arr-elec)"/>
+  <rect class="box-ctrl" x="16" y="226" width="256" height="52" rx="5"/>
+  <text x="144" y="248" class="mid">histograms at 0.45 and 0.55 UI</text>
+  <text x="144" y="265" class="mid s">add noise σ<tspan dy="3" font-size="9">G</tspan><tspan dy="-3"> until SER = target → TDECQ</tspan></text>
+  <text x="16" y="150" class="s">also tested: optical return loss</text>
+  <text x="16" y="166" class="s">(reflector), worst polarisation;</text>
+  <text x="16" y="182" class="s">TECQ = same test without the fibre</text>
+  <!-- eye sketch -->
+  <rect class="box" x="540" y="34" width="170" height="240" rx="4"/>
+    <path class="opt thin" d="M540 60 C556 60 574 60 590 60 H660 C676 60 694 60 710 60"/>
+    <path class="opt thin" d="M540 122 C556 122 574 60 590 60 H660 C676 60 694 122 710 122"/>
+    <path class="opt thin" d="M540 184 C556 184 574 60 590 60 H660 C676 60 694 184 710 184"/>
+    <path class="opt thin" d="M540 246 C556 246 574 60 590 60 H660 C676 60 694 246 710 246"/>
+    <path class="opt thin" d="M540 60 C556 60 574 122 590 122 H660 C676 122 694 60 710 60"/>
+    <path class="opt thin" d="M540 122 C556 122 574 122 590 122 H660 C676 122 694 122 710 122"/>
+    <path class="opt thin" d="M540 184 C556 184 574 122 590 122 H660 C676 122 694 184 710 184"/>
+    <path class="opt thin" d="M540 246 C556 246 574 122 590 122 H660 C676 122 694 246 710 246"/>
+    <path class="opt thin" d="M540 60 C556 60 574 184 590 184 H660 C676 184 694 60 710 60"/>
+    <path class="opt thin" d="M540 122 C556 122 574 184 590 184 H660 C676 184 694 122 710 122"/>
+    <path class="opt thin" d="M540 184 C556 184 574 184 590 184 H660 C676 184 694 184 710 184"/>
+    <path class="opt thin" d="M540 246 C556 246 574 184 590 184 H660 C676 184 694 246 710 246"/>
+    <path class="opt thin" d="M540 60 C556 60 574 246 590 246 H660 C676 246 694 60 710 60"/>
+    <path class="opt thin" d="M540 122 C556 122 574 246 590 246 H660 C676 246 694 122 710 122"/>
+    <path class="opt thin" d="M540 184 C556 184 574 246 590 246 H660 C676 246 694 184 710 184"/>
+    <path class="opt thin" d="M540 246 C556 246 574 246 590 246 H660 C676 246 694 246 710 246"/>
+  <line class="ctrl dash" x1="540" y1="91" x2="710" y2="91"/>
+  <line class="ctrl dash" x1="540" y1="153" x2="710" y2="153"/>
+  <line class="ctrl dash" x1="540" y1="215" x2="710" y2="215"/>
+  <rect class="box-elec" x="617" y="34" width="5" height="240" style="opacity:.6"/>
+  <rect class="box-elec" x="629" y="34" width="5" height="240" style="opacity:.6"/>
+  <text x="625" y="24" class="mid s">windows at 0.45 and 0.55 UI</text>
+  <text x="625" y="292" class="mid s ctrl">thresholds P<tspan dy="3" font-size="9">ave</tspan><tspan dy="-3">, P</tspan><tspan dy="3" font-size="9">ave</tspan><tspan dy="-3"> ± OMA/3</tspan></text>
+</svg>
+<div class="key-row"><span><i class="sw c-opt"></i>optical: transmitter, splitter, fibre, captured eye</span><span><i class="sw c-elec"></i>electrical: O/E, scope, reference equaliser</span><span><i class="sw c-ctrl"></i>clock recovery, thresholds and the TDECQ analysis</span></div>
+<figcaption><b>Drawn:</b> the TDECQ test as a block chain: PAM4 transmitter (SSPRQ), splitter and variable reflector, test fibre, O/E and scope with a Bessel–Thomson filter and clock recovery, reference FFE, then histograms in two windows at 0.45 and 0.55 UI. TDECQ setup, after IEEE 802.3 Clause 121.8.5 (P802.3bs C3.1). The worse of the two windows sets the result. SSPRQ short stress pattern random quaternary · O/E optical-to-electrical converter · SER symbol-error ratio · $P_{ave}$ average power.</figcaption>
+</figure>
+
+<p>The measurement asks how much Gaussian noise $\sigma_G$ can be added to the captured signal before the symbol-error ratio of the equalised eye reaches its target. The scope's own noise $S$ was already in the capture, so the two combine in quadrature to the tolerable noise $R$. TDECQ compares $R$ with $\mathrm{OMA_{outer}}/(6\,Q_t)$, the noise an ideal eye of the same amplitude would tolerate.</p>
+
+<div class="eq key" data-label="TDECQ" data-src="IEEE P802.3bs C3.1 (2017) Eqs. (121-11), (121-12), now IEEE 802.3 Clause 121.8.5.3 · same form in G2">
+$$ \mathrm{TDECQ} = 10\log_{10}\!\left(\frac{\mathrm{OMA_{outer}}}{6\,Q_t\,R}\right), \qquad R = \sqrt{\sigma_G^2 + S^2}, \qquad \tfrac32\,Q(Q_t) = \mathrm{SER_{target}} $$
+<div class="where">$\sigma_G$ largest added noise that keeps SER at target, equaliser re-optimised · $S$ scope noise · $Q_t = 3.414$ (SER $4.8\times10^{-4}$), $3.428$ ($4.56\times10^{-4}$, P802.3dj) · ISI-free eye: 0 dB (an ideal transmitter seen through the 13.28 GHz reference receiver reads above 0 dB) · $R$ here is the IEEE symbol for the tolerable rms noise ($\sigma_R$ in <a data-ch-link="G2"></a>), not a responsivity</div>
+</div>
+<p>Where (I5.13) comes from: apply the PAM4 symbol-error ratio of <a data-ch-link="G2"></a> (G2.8) to an ideal eye of the same $\mathrm{OMA_{outer}}$ to find the noise it would tolerate, then take its ratio to the noise $R$ this eye tolerates. The ratio is of optical powers, so it is written as 10 log.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ d = \frac{\mathrm{OMA_{outer}}}{3}, \qquad \frac{d}{2} = \frac{\mathrm{OMA_{outer}}}{6} $$</div><div class="dw">an ideal PAM4 eye has four equally spaced levels across $\mathrm{OMA_{outer}}$; the thresholds $P_{ave}$, $P_{ave} \pm \mathrm{OMA}/3$ sit midway between them</div></div>
+<div class="dl"><div class="dm">$$ \mathrm{SER} = 2\left(1 - \frac14\right) Q\!\left(\frac{d}{2\sigma}\right) = \frac32\,Q\!\left(\frac{\mathrm{OMA_{outer}}}{6\,\sigma}\right) $$</div><div class="dw">(G2.8) with $M = 4$: the two outer levels can err one way, the two inner levels two ways</div></div>
+<div class="dl"><div class="dm">$$ \frac32\,Q(Q_t) = \mathrm{SER_{target}} \;\Rightarrow\; \sigma_{\mathrm{ideal}} = \frac{\mathrm{OMA_{outer}}}{6\,Q_t} $$</div><div class="dw">the largest Gaussian noise the ideal eye can carry and still meet the target: its argument must equal $Q_t$</div></div>
+<div class="dl"><div class="dm">$$ R = \sqrt{\sigma_G^2 + S^2} $$</div><div class="dw">the measured eye already carries the scope noise $S$; the added $\sigma_G$ is independent of it, so the variances add</div></div>
+<div class="dl"><div class="dm">$$ \mathrm{TDECQ} = 10\log_{10}\frac{\sigma_{\mathrm{ideal}}}{R} = 10\log_{10}\!\left(\frac{\mathrm{OMA_{outer}}}{6\,Q_t\,R}\right) $$</div><div class="dw">the factor by which this eye's noise tolerance falls short; the signal scales linearly with optical power, so it is the extra launch power needed, in optical dB: equation (I5.13)</div></div>
+<div class="dl"><div class="dm">$$ \frac32\,Q(Q_t) = 1.5 \times Q(3.414) = 1.5 \times 3.20\times10^{-4} = 4.8\times10^{-4} $$</div><div class="dw">check of $Q_t$: the 802.3bs target SER; with $Q_t = 3.428$ the same product gives $4.56\times10^{-4}$, the P802.3dj target</div></div>
+</div>
+
+<p>The reference equaliser shapes the added noise as well as the signal, so the noise is scaled by $C_{eq}$: an equaliser with large taps pays for them in noise. TDECQ then also enters the specification subtracted from the launch power.</p>
+
+<div class="grid2">
+<div class="eq" data-label="Equaliser noise enhancement" data-src="IEEE P802.3bs C3.1 Eqs. (121-9), (121-10), with |H_eq|² per accepted C3.1 comment r01-17 · now IEEE 802.3 Clause 121.8.5.3">
+$$ \begin{gathered} C_{eq} = \sqrt{\textstyle\int N(f)\,|H_{eq}(f)|^2\,\dd f} \\ \textstyle\int N(f)\,\dd f = H_{eq}(0) = 1 \end{gathered} $$
+<div class="where">$N(f)$ normalised noise spectrum (white noise through the Bessel–Thomson filter) · $H_{eq}$ normalised frequency response of the reference equaliser (C3.1 printed $H_{eq}$; the ballot squared it) · added noise is scaled by $C_{eq}$; for white noise and a T-spaced FFE, $C_{eq} = \sqrt{\textstyle\sum w_i^2}$</div>
+</div>
+<div class="eq" data-label="The launch-power rule" data-src="IEEE 802.3 PMD tables (e.g. 400GBASE-DR4, see G1) · LPO MSA 400G-FR4-LPO Rev 1.0 (2025)">
+$$ \mathrm{OMA_{outer}} - \mathrm{TDECQ} \;\ge\; P_{\min} $$
+<div class="where">$P_{\min}$ minimum from the PMD table · a poor eye is bought back with power · TECQ: TDECQ without the fibre · receivers: stressed sensitivity at a given SECQ (<a data-ch-link="H3"></a>)</div>
+</div>
+</div>
+
+<div class="demo" id="demo-tdecq"></div>
+
+<div class="ex" data-title="a transmitter against the 400GBASE-DR4 rule">
+<p>$\mathrm{OMA_{outer}} = +0.5$ dBm, and $P[\mathrm{mW}] = 10^{P[\mathrm{dBm}]/10}$ $= 1.122$ mW, TDECQ = 2.0 dB. Solve $\mathrm{TDECQ} = 10\log_{10}\!\big(\mathrm{OMA_{outer}}/(6\,Q_t\,R)\big)$ (I5.13) for the tolerable noise $R$:</p>
+$$ R = \frac{\mathrm{OMA_{outer}}}{6\,Q_t\,10^{\mathrm{TDECQ}/10}} = \frac{1.122}{6\times3.414\times1.585} = 0.0346\ \mathrm{mW} $$
+<p>Launch-power rule, $\mathrm{OMA_{outer}} - \mathrm{TDECQ} \ge P_{\min}$ (I5.15): $+0.5 - 2.0 = -1.5$ dBm against the 400GBASE-DR4 minimum of −2.2 dBm (<a data-ch-link="G1"></a>): 0.7 dB spare.</p>
+</div>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Reference receiver</th><th>Equaliser</th><th class="num">Target SER</th><th>Source</th></tr></thead>
+<tbody>
+<tr><td>802.3bs (2017)</td><td>5-tap FFE</td><td class="num">4.8 × 10⁻⁴</td><td>C3.1 §121.8.5.4 (T/2-spaced there; T-spaced in the final text)</td></tr>
+<tr><td>100G linear-pluggable optics (LPO) multi-source agreement (MSA)</td><td>9-tap FFE</td><td class="num">4.0 × 10⁻⁴</td><td>100G-DR-LPO §9.5</td></tr>
+<tr><td>P802.3dj, 200G/lane</td><td>15-tap FFE + 1-tap DFE ($b(1) \le 0.33$)</td><td class="num">4.56 × 10⁻⁴</td><td>C2.0–C3.2 comments (#384, #721; C3.0 #221)</td></tr>
+</tbody></table></div>
+
+<div class="trap"><p><b>TDECQ is not link BER.</b> The reference equaliser is weaker than a 20–30-tap DSP, so good transmitters can fail it, while odd FFE settings can pass it and floor a real receiver (802.3dj comments, 2025–26).</p></div>
+</section>
+
+<section class="sec" id="reach">
+<h2>SerDes reach classes</h2>
+<p class="lead">OIF (Optical Internetworking Forum) CEI defines a serialiser/deserialiser (SerDes) class per channel: more loss, more equaliser, looser raw BER.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 318" role="img" aria-label="A line card in side view. An ASIC package on the board carries the switch die and an optical engine on the same substrate: the XSR channel. A trace runs to a pluggable module at the front panel: VSR. Another chip on the same board: MR. A connector at the left edge leads to a backplane: LR. Below each, its loss budget and raw BER.">
+  <!-- board -->
+  <rect class="m-org" x="40" y="160" width="600" height="16"/>
+  <text x="300" y="194" class="mid s m">host board (PCB)</text>
+  <!-- backplane connector -->
+  <rect class="m-metal" x="20" y="120" width="20" height="70"/>
+  <line class="thick" x1="12" y1="80" x2="12" y2="240"/>
+  <text x="20" y="256" class="s">backplane</text>
+  <!-- neighbour chip MR -->
+  <rect class="m-org" x="70" y="146" width="80" height="14"/>
+  <rect class="m-si" x="88" y="126" width="44" height="20"/>
+  <text x="110" y="118" class="mid s">chip</text>
+  <!-- ASIC package -->
+  <rect class="m-org" x="250" y="144" width="190" height="16"/>
+  <rect class="m-si" x="270" y="116" width="80" height="28"/>
+  <text x="310" y="108" class="mid s">switch / XPU die</text>
+  <rect class="box-opt" x="380" y="122" width="48" height="22" rx="3"/>
+  <text x="404" y="108" class="mid s">optical engine</text>
+  <circle class="m-solder" cx="260" cy="163" r="3"/><circle class="m-solder" cx="300" cy="163" r="3"/><circle class="m-solder" cx="340" cy="163" r="3"/><circle class="m-solder" cx="380" cy="163" r="3"/><circle class="m-solder" cx="430" cy="163" r="3"/>
+  <!-- front panel and module -->
+  <line class="thick" x1="640" y1="70" x2="640" y2="200"/>
+  <rect class="box" x="590" y="128" width="90" height="28" rx="3"/>
+  <text x="640" y="62" class="mid s">pluggable module</text>
+  <line class="opt thick" x1="680" y1="142" x2="712" y2="142" marker-end="url(#arr-opt)"/>
+  <!-- traces -->
+  <line class="elec thick" x1="350" y1="137" x2="380" y2="137"/>
+  <path class="elec" d="M440 168 H590"/>
+  <path class="elec" d="M250 168 H150"/>
+  <path class="elec" d="M70 168 H40"/>
+  <!-- brackets -->
+  <path class="dim" d="M350 92 V84 H380 V92"/><text x="365" y="76" class="mid t">XSR</text>
+  <path class="dim" d="M440 210 V218 H600 V210"/><text x="520" y="236" class="mid t">VSR</text>
+  <path class="dim" d="M150 210 V218 H250 V210"/><text x="200" y="236" class="mid t">MR</text>
+  <path class="dim" d="M12 270 V278 H110 V270"/><text x="61" y="296" class="mid t">LR</text>
+  <!-- annotations -->
+  <text x="420" y="22" class="s">XSR: ≤ 50 mm substrate, ≤ 8–10 dB, DC-coupled</text>
+  <text x="420" y="38" class="s">XSR+: up to 13 dB, BER 10⁻⁶ (XSR: 10⁻⁹…10⁻⁶)</text>
+  <text x="440" y="262" class="s">VSR: 16 dB (12 host + 2 connector</text>
+  <text x="440" y="278" class="s">+ 2 module), raw BER 10⁻⁶</text>
+  <text x="150" y="262" class="s">MR: 500 mm, 1 connector,</text>
+  <text x="150" y="278" class="s">20 dB, BER 10⁻⁶ (224G: 35 dB)</text>
+  <text x="130" y="306" class="s">LR: 1000 mm, 2 connectors, 28 dB, BER 10⁻⁴ (224G: 40 dB die to die)</text>
+</svg>
+<div class="key-row"><span><i class="sw m-si"></i>Si die</span><span><i class="sw m-org"></i>package substrate, PCB</span><span><i class="sw m-solder"></i>solder ball</span><span><i class="sw m-metal"></i>connector</span></div>
+<figcaption><b>Drawn:</b> a line card from switch/XPU die to backplane, with the reach classes XSR, VSR, MR and LR as spans over the parts each crosses, and each class's reach, loss and BER listed below. CEI-112G classes on one line card; loss at $f_{\mathrm{baud}}/2$ ($f_{\mathrm{baud}}$ symbol rate), ball to ball (224G: bump to bump). XSR, VSR, MR, LR extra-short, very-short, medium, long reach · XPU any processor or accelerator · PCB printed circuit board.</figcaption>
+</figure>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Class</th><th class="num">Loss</th><th class="num">Raw BER</th><th>Compliance</th><th>Energy, published</th></tr></thead>
+<tbody>
+<tr><td>112G-XSR (cl. 24) / XSR+ (cl. 28)</td><td class="num">≤ 8–10 / 13 dB</td><td class="num">10⁻⁹…10⁻⁶ / 10⁻⁶</td><td>COM ≥ 2.6 / 3 dB, no DFE</td><td>1.8 pJ/bit target (XSR+)</td></tr>
+<tr><td>112G-VSR (cl. 25)</td><td class="num">16 dB</td><td class="num">10⁻⁶</td><td>EH, VEC, ERL</td><td>—</td></tr>
+<tr><td>112G-MR (cl. 26)</td><td class="num">20 dB</td><td class="num">10⁻⁶</td><td>COM ≥ 3 dB</td><td>—</td></tr>
+<tr><td>112G-LR (cl. 27)</td><td class="num">28 dB</td><td class="num">10⁻⁴</td><td>COM ≥ 3 dB</td><td>—</td></tr>
+<tr><td>224G-LR (cl. 33)</td><td class="num">40 dB</td><td class="num">10⁻⁴</td><td>COM ≥ 3 dB, MLSD</td><td>3 pJ/bit at 40 dB (ISSCC 2024)</td></tr>
+</tbody></table></div>
+<p class="lead"><span class="asof">OIF-CEI-06.0 (Nov 2026); OIF OFC 2024 brief; Pfaff et al., ISSCC 2024. Single data points, not limits (<a data-ch-link="L2"></a>).</span></p>
+</section>
+
+<section class="sec" id="adc">
+<h2>The ADC-DSP receiver</h2>
+<p class="lead">For long reach the equaliser moves into logic: a time-interleaved ADC samples once per UI, then a long FFE, a short DFE or MLSE, and digital clock recovery.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 330" role="img" aria-label="ADC-DSP SerDes. Transmit path: DSP with FFE and precoder feeds a DAC and driver into the channel. Receive path: CTLE and variable-gain amplifier, a track-and-hold, M time-interleaved sub-ADCs, then the DSP with a long FFE, a one-tap DFE or MLSE, the slicer and FEC. A Mueller-Muller timing detector in the DSP drives a loop filter and phase interpolator that clock the track-and-hold.">
+  <!-- TX -->
+  <text x="16" y="22" class="t">Transmitter</text>
+  <rect class="box-elec" x="16" y="34" width="116" height="44" rx="5"/>
+  <text x="74" y="53" class="mid">DSP</text><text x="74" y="69" class="mid s">FFE, precoder</text>
+  <line class="elec" x1="132" y1="56" x2="156" y2="56" marker-end="url(#arr-elec)"/>
+  <rect class="box-elec" x="160" y="34" width="96" height="44" rx="5"/>
+  <text x="208" y="53" class="mid">DAC</text><text x="208" y="69" class="mid s">multi-bit</text>
+  <line class="elec" x1="256" y1="56" x2="276" y2="56"/>
+  <use href="#s-amp" x="310" y="56"/>
+  <text x="310" y="96" class="mid s">driver</text>
+  <path class="elec thick" d="M344 56 H704 V118 H26 V216 H50"/>
+  <text x="520" y="48" class="mid s">channel: 10–40 dB at Nyquist</text>
+  <!-- RX -->
+  <text x="40" y="146" class="t">Receiver</text>
+  <use href="#s-amp" x="84" y="216"/>
+  <text x="84" y="256" class="mid s">CTLE, VGA</text>
+  <line class="elec" x1="118" y1="216" x2="138" y2="216" marker-end="url(#arr-elec)"/>
+  <rect class="box-elec" x="142" y="196" width="50" height="40" rx="5"/>
+  <text x="167" y="221" class="mid">T/H</text>
+  <!-- sub ADCs -->
+  <path class="elec" d="M192 216 H206 M206 206 V226"/>
+  <rect class="box-elec" x="216" y="152" width="72" height="22" rx="3"/><text x="252" y="167" class="mid s">ADC 1</text>
+  <rect class="box-elec" x="216" y="182" width="72" height="22" rx="3"/><text x="252" y="197" class="mid s">ADC 2</text>
+  <text x="252" y="222" class="mid s">⋮</text>
+  <rect class="box-elec" x="216" y="234" width="72" height="22" rx="3"/><text x="252" y="249" class="mid s">ADC M</text>
+  <path class="elec" d="M206 163 V245 M206 163 H216 M206 193 H216 M206 245 H216"/>
+  <path class="elec" d="M288 163 H302 M288 193 H302 M288 245 H302 M302 163 V245 M302 204 H318" marker-end="url(#arr-elec)"/>
+  <text x="252" y="144" class="mid s">f<tspan dy="3" font-size="9">b</tspan><tspan dy="-3"> / M each</tspan></text>
+  <!-- DSP -->
+  <rect class="box-elec" x="322" y="178" width="96" height="52" rx="5"/>
+  <text x="370" y="200" class="mid">FFE</text><text x="370" y="217" class="mid s">20–30 taps</text>
+  <line class="elec" x1="418" y1="204" x2="436" y2="204" marker-end="url(#arr-elec)"/>
+  <rect class="box-elec" x="440" y="178" width="110" height="52" rx="5"/>
+  <text x="495" y="200" class="mid">DFE / MLSE</text><text x="495" y="217" class="mid s">1 tap, or Viterbi</text>
+  <line class="elec" x1="550" y1="204" x2="568" y2="204" marker-end="url(#arr-elec)"/>
+  <rect class="box-elec" x="572" y="178" width="132" height="52" rx="5"/>
+  <text x="638" y="200" class="mid">slicer → FEC</text><text x="638" y="217" class="mid s">KP4 decoder</text>
+  <!-- CDR loop -->
+  <rect class="box-ctrl" x="440" y="270" width="110" height="40" rx="5"/>
+  <text x="495" y="295" class="mid">MM detector</text>
+  <line class="ctrl" x1="495" y1="230" x2="495" y2="266" marker-end="url(#arr-ctrl)"/>
+  <line class="ctrl" x1="440" y1="290" x2="404" y2="290" marker-end="url(#arr-ctrl)"/>
+  <rect class="box-ctrl" x="300" y="270" width="100" height="40" rx="5"/>
+  <text x="350" y="295" class="mid">loop filter</text>
+  <line class="ctrl" x1="300" y1="290" x2="276" y2="290" marker-end="url(#arr-ctrl)"/>
+  <rect class="box-ctrl" x="146" y="270" width="126" height="40" rx="5"/>
+  <text x="209" y="295" class="mid">phase interp.</text>
+  <path class="ctrl" d="M167 270 V240" marker-end="url(#arr-ctrl)"/>
+  <text x="16" y="300" class="s ctrl">clock</text><text x="16" y="314" class="s ctrl">from PLL</text>
+  <line class="ctrl" x1="62" y1="296" x2="142" y2="296" marker-end="url(#arr-ctrl)"/>
+  <text x="580" y="270" class="s">digital: synthesised</text>
+  <text x="580" y="286" class="s">logic, parallel by M</text>
+</svg>
+<div class="key-row"><span><i class="sw c-elec"></i>signal path: DSP, converters, equalisers</span><span><i class="sw c-ctrl"></i>clock recovery loop</span></div>
+<figcaption><b>Drawn:</b> a DSP SerDes as a block chain: transmitter DSP → DAC → driver, the channel, then CTLE/VGA → track-and-hold → $M$ time-interleaved ADCs → FFE → DFE/MLSE → slicer → FEC, with the clock loop from the MM detector through the loop filter to the phase interpolator. A long DFE cannot close its loop at these rates, so MLSE takes over; a Mueller–Müller (MM) detector steers the sampling phase. VGA variable-gain amplifier · T/H track-and-hold · $M$ sub-ADCs · FEC forward error correction · PLL phase-locked loop.</figcaption>
+</figure>
+
+<p>Two effects cap the SNR an ADC can deliver. Rounding to a finite step $\Delta$ adds an error with variance $\Delta^2/12$. A clock that samples at slightly the wrong instant reads the wrong voltage, and that error grows with the slope of the signal, hence with its frequency $f$.</p>
+
+<div class="grid2">
+<div class="eq key" data-label="Quantisation noise" data-src="Uniform quantiser, standard result · R. H. Walden, IEEE JSAC 17(4), 1999 (SNR = 6.02N + 1.76 dB for a full-scale sine) · PAM4 form derived here" data-cite="9">
+$$ \begin{gathered} \sigma_q^2 = \frac{\Delta^2}{12}, \qquad \Delta = \frac{2V_{FS}}{2^{N}} \\ \mathrm{SQNR_{PAM4}} = 10\log_{10}\frac{\tfrac59\,V_{pk}^2}{\sigma_q^2} \end{gathered} $$
+<div class="where">$\Delta$ quantiser step · $N$ bits, or ENOB $= (\mathrm{SINAD} - 1.76)/6.02$ with SINAD the signal-to-noise-and-distortion ratio in dB · SQNR signal-to-quantisation-noise ratio · $V_{FS}$ full scale · $V_{pk}$ outer PAM4 level · doubling the headroom costs 6 dB</div>
+</div>
+<div class="eq key" data-label="Sampling-jitter ceiling" data-src="Standard result for a sine of frequency f · Walden (1999)" data-cite="9">
+$$ \mathrm{SNR}_j = -20\log_{10}\!\left(2\pi f\,\sigma_t\right) $$
+<div class="where">$\sigma_t$ rms clock jitter, sub-ADC skew included · $f$ up to $f_{\mathrm{baud}}/2$ · $f_{\mathrm{baud}}$ symbol rate (Bd)</div>
+</div>
+</div>
+<p>Where (I5.16) comes from: the rounding error of a fine quantiser is spread evenly over one step, so its variance is that of a uniform distribution; the signal power is the mean square of the four equally likely PAM4 levels. This is the standard uniform-quantiser result used by Walden (1999).</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ \Delta = \frac{2V_{FS}}{2^{N}} $$</div><div class="dw">$N$ bits split the input range $-V_{FS}$ to $+V_{FS}$ into $2^N$ equal steps</div></div>
+<div class="dl"><div class="dm">$$ p(e) = \frac1\Delta, \qquad -\frac\Delta2 \le e \le \frac\Delta2 $$</div><div class="dw">rounding error $e$: uniform over one step, which holds when the signal crosses many steps and is not clipped</div></div>
+<div class="dl"><div class="dm">$$ \sigma_q^2 = \int_{-\Delta/2}^{\Delta/2} e^2\,\frac{\mathrm{d}e}{\Delta} = \frac{1}{\Delta}\,\frac{2}{3}\left(\frac\Delta2\right)^3 = \frac{\Delta^2}{12} $$</div><div class="dw">variance of the uniform error (its mean is zero)</div></div>
+<div class="dl"><div class="dm">$$ \overline{v^2} = \frac14\left[2V_{pk}^2 + 2\left(\frac{V_{pk}}{3}\right)^2\right] = \frac59\,V_{pk}^2 $$</div><div class="dw">PAM4 levels $\pm V_{pk}$, $\pm V_{pk}/3$, equally likely: the $\sigma_a^2 = 5/9$ of (I5.5) scaled by $V_{pk}^2$</div></div>
+<div class="dl"><div class="dm">$$ \mathrm{SQNR_{PAM4}} = 10\log_{10}\frac{\tfrac59\,V_{pk}^2}{\sigma_q^2} $$</div><div class="dw">signal power over quantisation-noise power: equation (I5.16)</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} \Delta &= \frac{2 \times 1.5\,V_{pk}}{2^6} = 0.0469\,V_{pk} \\ \sigma_q^2 &= \frac{(0.0469\,V_{pk})^2}{12} = 1.83\times10^{-4}\,V_{pk}^2 \\ \mathrm{SQNR_{PAM4}} &= 10\log_{10}\frac{0.556}{1.83\times10^{-4}} = 34.8\ \mathrm{dB} \end{aligned} $$</div><div class="dw">check with the example below: six bits, headroom $V_{FS} = 1.5\,V_{pk}$</div></div>
+</div>
+<p>Where (I5.17) comes from: a timing error $\delta t$ reads the signal where it has moved by its slope times $\delta t$; for a sine of amplitude $A$ the mean-square slope is $(2\pi f A)^2/2$, the same factor $\tfrac12$ as its power, so $A$ cancels. Standard result for a full-scale sine, as in Walden (1999).</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ v(t) = A\sin(2\pi f t) $$</div><div class="dw">test signal at frequency $f$; its power is $A^2/2$</div></div>
+<div class="dl"><div class="dm">$$ \delta v = \frac{\mathrm{d}v}{\mathrm{d}t}\,\delta t = 2\pi f A\cos(2\pi f t)\,\delta t $$</div><div class="dw">first order in $\delta t$, valid while $2\pi f\,\sigma_t \ll 1$</div></div>
+<div class="dl"><div class="dm">$$ \overline{\delta v^2} = (2\pi f A)^2\,\overline{\cos^2}\;\sigma_t^2 = \frac{(2\pi f A)^2}{2}\,\sigma_t^2 $$</div><div class="dw">jitter independent of the signal phase: average over the sampling instants, $\overline{\cos^2} = \tfrac12$, $\overline{\delta t^2} = \sigma_t^2$</div></div>
+<div class="dl"><div class="dm">$$ \mathrm{SNR}_j = \frac{A^2/2}{(2\pi f A)^2\,\sigma_t^2/2} = \frac{1}{(2\pi f\,\sigma_t)^2} $$</div><div class="dw">signal power over jitter-noise power: the amplitude and the resolution drop out</div></div>
+<div class="dl"><div class="dm">$$ \mathrm{SNR}_j = -20\log_{10}\!\left(2\pi f\,\sigma_t\right) $$</div><div class="dw">in dB: equation (I5.17)</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} 2\pi f\,\sigma_t &= 2\pi \times 53.125\times10^{9}\ \mathrm{Hz} \times 100\times10^{-15}\ \mathrm{s} = 0.0334 \\ \mathrm{SNR}_j &= -20\log_{10}(0.0334) = 29.5\ \mathrm{dB} \end{aligned} $$</div><div class="dw">check with the example below: 100 fs at the Nyquist frequency of 106.25 GBd</div></div>
+</div>
+<p>Each extra bit halves $\Delta$ and lowers the quantisation noise by 6 dB, while the jitter ceiling does not depend on resolution at all. The noise sources are independent, so their powers add, which for a common signal is a sum of reciprocal SNRs. The lowest SNR dominates the total.</p>
+<p>The same samples also drive timing recovery. The Mueller–Müller detector forms an error from two consecutive samples and decisions; on average it is zero where the first pre-cursor and post-cursor are equal.</p>
+
+<div class="grid2">
+<div class="eq" data-label="Adding the SNRs, and the PAM4 error ratio" data-src="Independent noise powers add · PAM4 BER with Gray coding as in I4">
+$$ \begin{gathered} \frac{1}{\mathrm{SNR}} = \sum_i \frac{1}{\mathrm{SNR}_i} \\[4pt] \mathrm{BER} \approx \tfrac34\,Q\!\left(\sqrt{\mathrm{SNR}/5}\right) \end{gathered} $$
+<div class="where">levels $\pm1, \pm\tfrac13$ · BER $2.4\times10^{-4}$ needs 17.7 dB</div>
+</div>
+<div class="eq" data-label="Mueller–Müller timing error" data-src="K. H. Mueller and M. Müller, IEEE Trans. Commun. 24(5), 1976">
+$$ e_k = y_k\,\hat a_{k-1} - y_{k-1}\,\hat a_k \;\;\xrightarrow{\;\mathrm{E}\;}\;\; \propto\, h_{1} - h_{-1} $$
+<div class="where">$y_k$ sample · $\hat a_k$ decision · locks where $h_1 = h_{-1}$, one sample per UI</div>
+</div>
+</div>
+
+<div class="demo" id="demo-adc"></div>
+
+<div class="ex" data-title="how good must the ADC be at 106.25 GBd?">
+<p>$f_N = f_{\mathrm{baud}}/2 = 53.125$ GHz. Jitter ceiling, $\mathrm{SNR}_j = -20\log_{10}(2\pi f\,\sigma_t)$ (I5.17), so $\sigma_t \le 10^{-\mathrm{SNR}_j/20}/(2\pi f)$: a 30 dB ceiling needs $\sigma_t \le 10^{-1.5}/(2\pi\times53.125\e{9}) = 95\un{fs}$. Six bits at 1.5× headroom, $\mathrm{SQNR_{PAM4}} = 10\log_{10}\big(\tfrac59 V_{pk}^2/\sigma_q^2\big)$ (I5.16): SQNR 34.8 dB; with 100 fs (29.5 dB, (I5.17)) the ADC gives, by $1/\mathrm{SNR} = \sum_i 1/\mathrm{SNR}_i$ (I5.18), 28.4 dB.</p>
+$$ \begin{aligned} \mathrm{SNR_{other}} = 20\un{dB} \;\Rightarrow\; \mathrm{SNR_{total}} &= -10\log_{10}\!\left(\sum_i 10^{-\mathrm{SNR}_i/10}\right) = -10\log_{10}\!\left(10^{-2.0} + 10^{-2.84}\right) \\ &= 19.4\un{dB}, \qquad \text{ADC penalty } 20 - 19.4 = 0.6\un{dB} \end{aligned} $$
+<p>With $M = 64$ sub-ADCs each runs at $f_{\mathrm{baud}}/M = 106.25/64 =$ 1.66 GS/s; the track-and-hold still sees 53 GHz.</p>
+</div>
+
+<div class="industry" data-title="200G electrical lanes are DSP lanes">
+<p><span class="co">Intel</span><span class="co">Marvell</span> Intel's P802.3dj KR baseline (March 2024) builds on task-force choices (40 dB die to die at 53.125 GHz, DER₀ = 2 × 10⁻⁴) and cites ISSCC silicon (a 224G receiver through 31 dB with a 1.4 pJ/bit analogue front end, 2022; a 3 pJ/bit 3 nm transceiver through 40 dB, 2024). Optical-module DSP receivers likewise run 20–30-tap FFEs with a DFE and optional MLSE (a Marvell-affiliated author, P802.3dj comment #381, 2025).</p>
+<p><b>The shared challenge:</b> ADC bits and clock jitter at 100+ GS/s within a few pJ/bit, while OIF CEI-448G weighs PAM4 against PAM6 and PAM8. <span class="asof">As of 2026.</span></p>
+</div>
+</section>
+
+<section class="sec" id="ami">
+<h2>IBIS-AMI in two lines</h2>
+<p class="lead">IBIS-AMI (I/O Buffer Information Specification, Algorithmic Modeling Interface) ships a SerDes as an executable model. Its two processing entry points (<code>AMI_Close</code> only cleans up) are the two simulation methods of <a data-ch-link="I4"></a>.</p>
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Entry point</th><th>What the model returns</th><th>Simulation it enables</th><th>Can represent</th></tr></thead>
+<tbody>
+<tr><td><code>AMI_Init</code></td><td>an impulse response: "I am linear and time-invariant"</td><td>statistical, fast</td><td>fixed CTLE, FFE</td></tr>
+<tr><td><code>AMI_GetWave</code></td><td>processed waveform blocks</td><td>bit by bit, slow</td><td>adaptation, DFE, CDR, compression</td></tr>
+</tbody></table></div>
+<div class="trap"><p><b>An Init-only model of an adaptive, nonlinear receiver</b> prints confident tails and nothing flags it. Spot-check with GetWave.</p></div>
+
+<div class="industry" data-title="arguing over the reference receiver">
+<p><span class="co">Keysight</span><span class="co">Marvell</span><span class="co">Coherent</span><span class="co">Cisco</span> In P802.3dj ballots a Keysight author proposed a codeword-error-ratio TDECQ (51 : 11 straw poll for more work, July 2025; dropped May 2026); Marvell and Coherent authors argued the 15-tap reference fails good transmitters, and a 1-tap DFE (0 to 0.3) was added, its limit later 0.33 on a new normalisation; a Cisco author argued for tap limits against distorted ones.</p>
+<p><b>The shared challenge:</b> a reference receiver simple enough for every scope, yet predictive of ever stronger DSPs. <span class="asof">As of 2026.</span></p>
+</div>
+</section>
+
+<section class="sec check" id="check">
+<h2>Check yourself</h2>
+<details><summary>A channel computes COM = 3.4 dB. The crosstalk term is 40 % of $\sigma_{\mathrm{tot}}^2$. Does halving the crosstalk amplitude help more than a better CTLE?</summary><p>Crosstalk variance, $\sigma_{XT}^2 = \sigma_a^2\sum_m x_m^2$ (I5.5), falls 4× when the amplitude halves, so the total variance $\to 0.6 + 0.4/4 = 0.7$ of the total. With $\mathrm{COM} = 20\log_{10}(A_s/A_{ni})$ (I5.2) and $A_{ni} \approx k\,\sigma_{\mathrm{tot}}$ (I5.3), $\Delta\mathrm{COM} = 10\log_{10}(\sigma_{\mathrm{tot}}^2/\sigma_{\mathrm{tot,new}}^2) = 10\log_{10}(1/0.7)$: +1.5 dB. A CTLE cannot touch crosstalk.</p></details>
+<details><summary>Why does COM use DER₀ = 10⁻⁴ for CEI-224G-LR but 5 × 10⁻⁶ for MR?</summary><p>DER₀ is the raw error ratio promised to the FEC; MR assumes a lighter code. $k = Q^{-1}(\mathrm{DER_0})$ (I5.3): 3.72 versus 4.42; with $A_{ni} \approx k\,\sigma_{\mathrm{tot}}$ (I5.3), $20\log_{10}(4.42/3.72) =$ 1.5 dB of $A_{ni}$.</p></details>
+<details><summary>A host output shows VEC = 11 dB. What COM-equivalent margin is that, and does it meet CEI-112G-VSR?</summary><p>$\mathrm{VEC} = -20\log_{10}\!\left(1 - 10^{-\mathrm{COM}/20}\right)$ (I5.6), so $1 - 10^{-\mathrm{COM}/20} = 10^{-\mathrm{VEC}/20} = 10^{-11/20} = 0.282$, so $10^{-\mathrm{COM}/20} = 0.718$: COM = 2.9 dB. The CEI-112G-VSR host output allows VEC up to 12 dB: it passes, if EH ≥ 10 mV too.</p></details>
+<details><summary>Two channels have identical $|S_{11}|$ at every frequency. Can one fail ERL and the other pass?</summary><p>Yes: $|\rho e^{-j2\pi f\tau}| = \rho$ for any $\tau$ (I5.9). An echo inside the DFE window is gated; one six UI late is ISI.</p></details>
+<details><summary>A transmitter has TDECQ = 3.0 dB and OMA = −1.0 dBm. The specification is OMA − TDECQ ≥ −2.2 dBm. What can the vendor do?</summary><p>$\mathrm{OMA_{outer}} - \mathrm{TDECQ} \ge P_{\min}$ (I5.15): $-1.0 - 3.0 =$ −4.0 dBm fails by 1.8 dB: raise OMA, or recover eye (bandwidth, linearity, RIN). Switching $Q_t$ in $\mathrm{TDECQ} = 10\log_{10}\!\big(\mathrm{OMA_{outer}}/(6\,Q_t\,R)\big)$ (I5.13) from 3.414 to 3.428 moves TDECQ by at most $10\log_{10}(3.428/3.414) = 0.018$ dB (with $R$ unchanged; $R$ itself shifts a little with the new target): no escape.</p></details>
+<details><summary>An ADC has ENOB = 5 at 1× headroom. What sampling jitter keeps the jitter ceiling 6 dB above the quantisation SNR at 53 GHz?</summary><p>$\mathrm{SQNR_{PAM4}} = 10\log_{10}\big(\tfrac59 V_{pk}^2/\sigma_q^2\big)$ (I5.16) with $\Delta = 2V_{FS}/2^N = 2V_{pk}/2^5 = 0.0625\,V_{pk}$, $\sigma_q^2 = \Delta^2/12 = 3.26\e{-4}\,V_{pk}^2$: $10\log_{10}(0.556/3.26\e{-4}) = 32.3$ dB, so $\mathrm{SNR}_j \ge 38.3$ dB. From $\mathrm{SNR}_j = -20\log_{10}(2\pi f\,\sigma_t)$ (I5.17), $\sigma_t \le 10^{-\mathrm{SNR}_j/20}/(2\pi f)$: $\sigma_t \le 10^{-38.3/20}/(2\pi\times53.125\e{9}) = 36$ fs.</p></details>
+</section>
+
+<section class="sec sources" id="sources">
+<h2>Sources</h2>
+<ol class="srclist"><li id="src-1">Study notes, <a data-note="day26">Day 26</a> (toy COM; re-run: 21.69, 17.08, 21.89 dB reproduce; +6 dB loss gives 18.08 dB with a 64-UI window, 17.95 dB in the notes) and <a data-note="day27">Day 27</a>.</li><li id="src-2">OIF-CEI-06.0, <i>Common Electrical I/O</i> IA (13 Nov 2026): App. 25.D, 25.E; §12.2.1; Eqs. (10-3)–(10-7), (16-15), (27-5), (27-7), (27-8); Tables 25-1, 25-4, 26-10, 27-10, 32-1, 33-1; clauses 24–28, 32–33. Read in the document.</li><li id="src-3">OIF, CEI interoperability demo brief, OFC 2024 (1.8 pJ/bit target).</li><li id="src-4">IEEE 802.3 Annex 93A (COM, ERL), Clause 121.8.5; TDECQ read in P802.3bs C3.1 (Jan 2017), Eqs. (121-1)–(121-12).</li><li id="src-5">P802.3dj comment databases, C2.0 (Jul 2025, #1, 381, 384, 393, 430, 721), C3.0 (May 2026, §180.9.6, #221, TDECQ_CER removal), C3.1–C3.2 (2026); P802.3dj/D3.3 on the 8 Dec 2026 RevCom agenda. P802.3bs C3.1 comment r01-17 (Eq. 121-9). M. P. Li et al. (Intel), “200G/Lane KR baseline,” Mar 2024, and its ISSCC citations (Segal et al. 2022, Pfaff et al. 2024).</li><li id="src-6">LPO MSA, 100G-DR-LPO and 400G-FR4-LPO, Rev 1.0.</li><li id="src-7"><a data-book="saeckinger" data-page="460">Säckinger (2018)</a>, App. E.3 (ADC-based equalisers, interleaving).</li><li id="src-8"><a data-book="hallheck">Hall &amp; Heck (2009)</a> §11.10 (IBIS); IBIS 7.2 specification §10.2 (AMI application scenarios, function signatures).</li><li id="src-9">R. H. Walden, <i>IEEE JSAC</i> 17(4) (1999); K. H. Mueller, M. Müller, <i>IEEE Trans. Commun.</i> 24(5) (1976).</li></ol>
+</section>
+
+</main>
+
+<script>
+/* ---------- computational core: toy COM (port of toycom.py) and simplified TDECQ ---------- */
+(function () {
+  /* ---------- helpers ---------- */
+  function erfc(x) { // Numerical Recipes erfcc, |rel err| < 1.2e-7
+    var z = Math.abs(x), t = 1 / (1 + 0.5 * z);
+    var r = t * Math.exp(-z * z - 1.26551223 + t * (1.00002368 + t * (0.37409196 + t * (0.09678418 + t * (-0.18628806 + t * (0.27886807 + t * (-1.13520398 + t * (1.48851587 + t * (-0.82215223 + t * 0.17087277)))))))));
+    return x >= 0 ? r : 2 - r;
+  }
+  function Q(x) { return 0.5 * erfc(x / Math.SQRT2); }
+  function Qinv(p) { var lo = -10, hi = 40; for (var i = 0; i < 100; i++) { var m = (lo + hi) / 2; if (Q(m) > p) lo = m; else hi = m; } return (lo + hi) / 2; }
+  function erf(x) { return 1 - erfc(x); }
+
+  /* ---------- radix-2 complex FFT, in place ---------- */
+  function fft(re, im, inv) {
+    var n = re.length, i, j, k, l;
+    for (i = 1, j = 0; i < n; i++) { var bit = n >> 1; for (; j & bit; bit >>= 1) j ^= bit; j ^= bit; if (i < j) { var t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; } }
+    for (l = 2; l <= n; l <<= 1) {
+      var ang = 2 * Math.PI / l * (inv ? 1 : -1), wr = Math.cos(ang), wi = Math.sin(ang);
+      for (i = 0; i < n; i += l) {
+        var cr = 1, ci = 0;
+        for (k = 0; k < l / 2; k++) {
+          var ar = re[i + k + l / 2], ai = im[i + k + l / 2], br = ar * cr - ai * ci, bi = ar * ci + ai * cr;
+          re[i + k + l / 2] = re[i + k] - br; im[i + k + l / 2] = im[i + k] - bi; re[i + k] += br; im[i + k] += bi;
+          var ncr = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = ncr;
+        }
+      }
+    }
+    if (inv) for (i = 0; i < n; i++) { re[i] /= n; im[i] /= n; }
+  }
+
+  /* ================= toy COM ================= */
+  var OS = 32, SPAN = 32, N = 2 * SPAN * OS;           // 2048 points, 64 UI window
+  function freqs() { var f = new Float64Array(N); for (var k = 0; k < N; k++) f[k] = (k <= N / 2 ? k : k - N) * OS / N; return f; } // cycles/UI, signed
+  var F = freqs();
+  function applyH(x, Hre, Him) { // multiply spectrum of real x by H (given on signed grid), return real
+    var re = Float64Array.from(x), im = new Float64Array(N); fft(re, im, false);
+    for (var k = 0; k < N; k++) { var a = re[k] * Hre[k] - im[k] * Him[k], b = re[k] * Him[k] + im[k] * Hre[k]; re[k] = a; im[k] = b; }
+    fft(re, im, true); return re;
+  }
+  function hermit(fun) { // fun(|f|) -> [re, im] for f >= 0; conjugate for f < 0
+    var Hre = new Float64Array(N), Him = new Float64Array(N);
+    for (var k = 0; k < N; k++) { var f = F[k], h = fun(Math.abs(f)); Hre[k] = h[0]; Him[k] = f >= 0 ? h[1] : -h[1]; }
+    // Nyquist bin: keep real part only (as numpy irfft does)
+    Him[N / 2] = 0; return [Hre, Him];
+  }
+  function cdiv(a, b) { var d = b[0] * b[0] + b[1] * b[1]; return [(a[0] * b[0] + a[1] * b[1]) / d, (a[1] * b[0] - a[0] * b[1]) / d]; }
+  function cmul(a, b) { return [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]]; }
+  function pulse(fc, extraDb) {
+    var H = hermit(function (f) {
+      var d = [1, f / fc], den = cmul(d, d), h = cdiv([1, 0], den);
+      if (extraDb) { var g = Math.pow(10, -(extraDb * Math.sqrt(f / 0.5)) / 20); h = [h[0] * g, h[1] * g]; }
+      return h;
+    });
+    var imp = new Float64Array(N); imp[0] = 1;
+    var h = applyH(imp, H[0], H[1]);
+    var hr = new Float64Array(N); for (var i = 0; i < N; i++) hr[(i + N / 2) % N] = h[i];      // np.roll(h, N//2)
+    // np.convolve(h, ones(OS)/OS, 'same'): out[n] = sum_{m} h[m] * box[n - m + (OS-1)/2 ...]
+    var p = new Float64Array(N), off = Math.floor((OS - 1) / 2);
+    for (var n = 0; n < N; n++) { var s = 0; for (var j = 0; j < OS; j++) { var idx = n + off - j; if (idx >= 0 && idx < N) s += hr[idx]; } p[n] = s / OS; }
+    var mx = -1e9; for (n = 0; n < N; n++) if (p[n] > mx) mx = p[n];
+    for (n = 0; n < N; n++) p[n] /= mx;
+    return p;
+  }
+  var ctleCache = {};
+  function ctleH(boost) {
+    if (ctleCache[boost]) return ctleCache[boost];
+    var fp = 0.5, fz = fp * Math.pow(10, -boost / 20);
+    var H = hermit(function (f) { return cdiv([1, f / fz], cmul([1, f / fp], [1, f / (1.5 * fp)])); });
+    // noise gain: rms |H| over 0 <= f <= 0.75 on the rfft grid
+    var s = 0, c = 0; for (var k = 0; k <= N / 2; k++) { if (F[k] <= 0.75) { s += H[0][k] * H[0][k] + H[1][k] * H[1][k]; c++; } }
+    H.gn = Math.sqrt(s / c); ctleCache[boost] = H; return H;
+  }
+  function roll(p, sh) { var o = new Float64Array(N); for (var i = 0; i < N; i++) o[((i + sh) % N + N) % N] = p[i]; return o; }
+  function argmax(p) { var b = 0; for (var i = 1; i < N; i++) if (p[i] > p[b]) b = i; return b; }
+  function grad(p) { var q = new Float64Array(N); for (var i = 0; i < N; i++) { if (i === 0) q[i] = (p[1] - p[0]) * OS; else if (i === N - 1) q[i] = (p[N - 1] - p[N - 2]) * OS; else q[i] = (p[i + 1] - p[i - 1]) * OS / 2; } return q; }
+  var FFE_PRE = [0, -0.05, -0.10], FFE_POST = [0, -0.10, -0.20], CTLE_DB = [4, 9, 14], NDFE = 4;
+  function toycom(o) { // o: { extraDb, xt, sigT, sigN, levels(2|4), k (noise multiplier) }
+    var pch = pulse(0.5, o.extraDb || 0);
+    var pxt0 = pulse(0.5, 0), pxt = new Float64Array(N); for (var i = 0; i < N; i++) pxt[i] = pxt0[i] * 0.025 * o.xt;
+    pxt = roll(pxt, Math.floor(0.3 * OS));
+    var L = o.levels || 2, va = L === 4 ? 5 / 9 : 1, k = o.k || 3, best = null, grid = [];
+    var xc = {}; CTLE_DB.forEach(function (cb) { var H = ctleH(cb); xc[cb] = applyH(pxt, H[0], H[1]); });
+    FFE_PRE.forEach(function (wp) { FFE_POST.forEach(function (ws) {
+      var wm = 1 - Math.abs(wp) - Math.abs(ws), a = roll(pch, -OS), b = roll(pch, OS), p1 = new Float64Array(N);
+      for (var i = 0; i < N; i++) p1[i] = wp * a[i] + wm * pch[i] + ws * b[i];
+      CTLE_DB.forEach(function (cb) {
+        var H = ctleH(cb), p2 = applyH(p1, H[0], H[1]), pk = argmax(p2), h0 = p2[pk], res = [], q = grad(p2), sI = 0, sX = 0, sJ = 0;
+        for (var m = -4; m <= 12; m++) {
+          var idx = pk + OS * m; if (idx < 0 || idx >= N) continue;
+          if (m !== 0) { var r = (m >= 1 && m <= NDFE) ? 0 : p2[idx]; res.push([m, r]); sI += r * r; }
+          sX += xc[cb][idx] * xc[cb][idx]; sJ += q[idx] * q[idx];
+        }
+        var s_isi = Math.sqrt(va * sI), s_xt = Math.sqrt(va * sX), s_j = o.sigT * Math.sqrt(va * sJ), s_n = o.sigN * H.gn;
+        var s_tot = Math.sqrt(s_isi * s_isi + s_n * s_n + s_xt * s_xt + s_j * s_j);
+        var As = h0 / (L - 1), com = 20 * Math.log10(As / (k * s_tot));
+        var c = { com: com, wp: wp, ws: ws, ctle: cb, h0: h0, As: As, s_isi: s_isi, s_n: s_n, s_xt: s_xt, s_j: s_j, s_tot: s_tot, p2: p2, pk: pk, res: res };
+        grid.push(c); if (!best || com > best.com) best = c;
+      });
+    }); });
+    best.pch = pch; best.grid = grid; best.k = k;
+    return best;
+  }
+
+  /* ================= TDECQ (simplified, after IEEE 802.3 121.8.5.3) ================= */
+  function txPulse(t, bw) { // rectangular 1-UI symbol through a Gaussian filter of 3-dB bandwidth bw (in units of baud)
+    var s = Math.sqrt(Math.log(2)) / (2 * Math.PI * bw);   // impulse-response rms width (UI)
+    return 0.5 * (erf((t + 0.5) / (Math.SQRT2 * s)) - erf((t - 0.5) / (Math.SQRT2 * s)));
+  }
+  function solve(A, b) { // Gaussian elimination, small dense
+    var n = b.length, M = A.map(function (r, i) { return r.slice().concat([b[i]]); });
+    for (var c = 0; c < n; c++) {
+      var p = c; for (var r = c + 1; r < n; r++) if (Math.abs(M[r][c]) > Math.abs(M[p][c])) p = r;
+      var t = M[c]; M[c] = M[p]; M[p] = t;
+      for (r = 0; r < n; r++) if (r !== c) { var f = M[r][c] / M[c][c]; for (var k = c; k <= n; k++) M[r][k] -= f * M[c][k]; }
+    }
+    return M.map(function (r, i) { return r[n] / r[i]; });
+  }
+  // cursors h[k], k = -K..K, of the pulse sampled at offset tau (UI) from the symbol centre
+  // transmitter pulse: Gaussian (3-dB bandwidth bw, in baud) followed by an optional first-order pole (bp, in baud; 0 = none)
+  var pcache = {};
+  function txp(bw, bp) {
+    var key = bw + '|' + bp; if (pcache[key]) return pcache[key];
+    var R = 64, t0 = -6, t1 = 30, n = (t1 - t0) * R, y = new Float64Array(n + 1), prev = 0, a = bp > 0 ? Math.exp(-2 * Math.PI * bp / R) : 0;
+    for (var i = 0; i <= n; i++) { var x = txPulse(t0 + i / R, bw); prev = bp > 0 ? a * prev + (1 - a) * x : x; y[i] = prev; }
+    // a causal pole delays the pulse: re-centre on the peak so that "0 UI" is the eye centre
+    var pk = 0; for (i = 1; i <= n; i++) if (y[i] > y[pk]) pk = i;
+    var f = function (t) { var u = (t + (pk / R + t0) - t0) * R, j = Math.floor(u); if (j < 0 || j >= n) return 0; return y[j] + (u - j) * (y[j + 1] - y[j]); };
+    pcache[key] = f; return f;
+  }
+  function cursors(P, tau, K) { var h = []; for (var k = -K; k <= K; k++) h.push(P(tau + k)); return h; }
+  // MMSE T-spaced FFE with nt taps (main tap at index pre), for symbol variance va and input noise sn; taps sum to 1
+  function mmse(hs, nt, pre, sn, va) {
+    var K = (hs.length - 1) / 2, R = [], r = [];
+    function hk(k) { return Math.abs(k) <= K ? hs[k + K] : 0; }
+    for (var i = 0; i < nt; i++) { R.push([]); for (var j = 0; j < nt; j++) { var s = 0; for (var m = -K - nt; m <= K + nt; m++) s += hk(m - (i - pre)) * hk(m - (j - pre)); R[i].push(va * s + (i === j ? sn * sn : 0)); } r.push(va * hk(-(i - pre))); }
+    var w = solve(R, r), sum = w.reduce(function (a, b) { return a + b; }, 0);
+    return w.map(function (x) { return x / sum; });
+  }
+  function conv(h, w, pre) { // equalised cursor vector g[k] = sum_i w_i h[k - (i - pre)]
+    var K = (h.length - 1) / 2, n = w.length, G = [];
+    for (var k = -K - n; k <= K + n; k++) { var s = 0; for (var i = 0; i < n; i++) { var kk = k - (i - pre); if (Math.abs(kk) <= K) s += w[i] * h[kk + K]; } G.push([k, s]); }
+    return G;
+  }
+  // distribution of the sample, given equalised cursors and level set lv; returns {y: [], p: []} on a grid
+  function hist(G, lv, dy) {
+    var lo = -0.6, hi = 1.6, nb = Math.round((hi - lo) / dy);
+    var mean = lv.reduce(function (a, b) { return a + b; }, 0) / 4;
+    // ISI pdf: convolve 4-point distributions of all non-main cursors (centred on the mean level)
+    var isi = new Float64Array(nb + 1), c0 = Math.round((0 - lo) / dy); isi[c0] = 1; var g0 = 0;
+    G.forEach(function (e) {
+      if (e[0] === 0) { g0 = e[1]; return; }
+      if (Math.abs(e[1]) < 1e-5) return;
+      var sh = lv.map(function (a) { return Math.round((a - mean) * e[1] / dy); }), nw = new Float64Array(nb + 1);
+      for (var i = 0; i <= nb; i++) if (isi[i]) for (var q = 0; q < 4; q++) { var j = i + sh[q]; if (j >= 0 && j <= nb) nw[j] += 0.25 * isi[i]; }
+      isi = nw;
+    });
+    // main cursor: level a -> mean + (a - mean) * g0 ... plus the DC of the other cursors is already in "mean" since sum g = 1
+    var ys = [], ps = [];
+    for (var q = 0; q < 4; q++) { var base = mean + (lv[q] - mean) * g0; for (var i = 0; i <= nb; i++) if (isi[i] > 1e-14) { ys.push(base + (i - c0) * dy); ps.push(0.25 * isi[i]); } }
+    return { y: ys, p: ps, mean: mean };
+  }
+  function serOf(H, th, sig) { var s = 0; for (var i = 0; i < H.y.length; i++) for (var t = 0; t < 3; t++) s += H.p[i] * Q(Math.abs(H.y[i] - th[t]) / sig); return s; }
+  // TDECQ: o = { bw, comp, stx, nt (0 = no equaliser), target }
+  function tdecq(o) {
+    var lv = [0, 1 / 3 - o.comp, 2 / 3 + o.comp, 1], oma = lv[3] - lv[0], mean = (lv[0] + lv[1] + lv[2] + lv[3]) / 4;
+    var th = [mean - oma / 3, mean, mean + oma / 3], K = 12, va = 0;
+    lv.forEach(function (a) { va += (a - mean) * (a - mean) / 4; });
+    var P0 = txp(o.bw, o.bp || 0), rho = o.echo || 0, ed = o.ed || 5, P = function (t) { return (P0(t) + rho * P0(t - ed)) / (1 + rho); }, hL = cursors(P, -0.05, K), hR = cursors(P, 0.05, K), nt = o.nt, pre = nt ? Math.floor((nt - 1) / 2) : 0;
+    if (nt > 5) pre = 3; // longer FFE: 3 pre-taps
+    var Qt = Qinv(o.target / 1.5);
+    function at(sG) { // optimal taps and SER for added (pre-equaliser) noise sG
+      var w = [1], p = 0;
+      if (nt) { var hc = cursors(P, 0, K); w = mmse(hc, nt, pre, Math.sqrt(sG * sG + o.stx * o.stx), va); p = pre; }
+      var ceq = Math.sqrt(w.reduce(function (a, b) { return a + b * b; }, 0));
+      var sig = ceq * Math.sqrt(sG * sG + o.stx * o.stx);
+      var HL = hist(conv(hL, w, p), lv, 0.0025), HR = hist(conv(hR, w, p), lv, 0.0025);
+      return { ser: Math.max(serOf(HL, th, sig), serOf(HR, th, sig)), w: w, ceq: ceq };
+    }
+    var lo = 1e-5, hi = 0.5, r;
+    if (at(lo).ser > o.target) return { P: P, closed: true, oma: oma, th: th, lv: lv, Qt: Qt, at: at, pre: pre };
+    for (var i = 0; i < 40; i++) { var m = Math.sqrt(lo * hi); if (at(m).ser > o.target) hi = m; else lo = m; }
+    r = at(lo);
+    return { P: P, sG: lo, T: 10 * Math.log10(oma / (6 * Qt * lo)), w: r.w, ceq: r.ceq, oma: oma, th: th, lv: lv, Qt: Qt, at: at, pre: pre };
+  }
+
+  var api = { pulse: pulse, ctleH: ctleH, Q: Q, Qinv: Qinv, erf: erf, fft: fft, toycom: toycom, OS: OS, N: N, txPulse: txPulse, txp: txp, tdecq: tdecq, mmse: mmse, conv: conv, cursors: cursors };
+  if (typeof window !== 'undefined') window.H5 = api; else module.exports = api;
+})();
+</script>
+<script>
+/* Lbl(c, x, y, text, o): label a point (x, y) of a plot from its draw(c) callback. The label is kept inside the plot and
+   clear of the curves, the mark lines, the dots, the bars and the texts already there. The offsets o.at ([dx, dy, anchor]
+   in px; a fourth entry true adds a leader) are tried in turn: the first free one is kept, else the least crowded.
+   o.color, o.bold (default true), o.lead (a thin leader line from the point to the label).
+   For a bar chart pass c = { svg, sx: px → px, sy, box, S: Course.svg, g: svg }. */
+window.Lbl = function (c, x, y, s, o) {
+  o = o || {};
+  var svg = c.svg, b = c.box, px = c.sx(x), py = c.sy(y);
+  function rect(r, m, v) { v = v == null ? m : v; return { x: r.x - m, y: r.y - v, w: r.width + 2 * m, h: r.height + 2 * v }; }   /* v: vertical margin */
+  if (!svg.__lbl) {
+    var L = svg.__lbl = { box: [], seg: [] };
+    svg.querySelectorAll('text, circle, rect').forEach(function (e) { if (e.closest('defs, clipPath') || e.classList.contains('band') || e.getAttribute('fill') === 'transparent' || e.hasAttribute('transform')) return; L.box.push(e.tagName === 'circle' ? rect(e.getBBox(), -1.5) : e.tagName === 'text' ? rect(e.getBBox(), 1, -3) : rect(e.getBBox(), 1)); });   /* a text box is shrunk to its glyphs' core */
+    svg.querySelectorAll('line').forEach(function (e, n) { if (e.classList.contains('grid')) return; var a = ['x1', 'y1', 'x2', 'y2'].map(function (k) { return +e.getAttribute(k); }); if (a.every(isFinite)) L.seg.push([[a[0], a[1]], [a[2], a[3]], 'l' + n]); });
+    c.g.querySelectorAll('path').forEach(function (e, id) {
+      if (e.getAttribute('stroke') === 'none') return; var q = null;
+      (e.getAttribute('d').match(/[ML][^ML]*/g) || []).forEach(function (m) { var n = m.slice(1).trim().split(/[ ,]+/).map(Number), a = [n[0], n[1]]; if (m[0] === 'L' && q) L.seg.push([q, a, 'p' + id]); q = a; });
+    });
+  }
+  var R = svg.__lbl;
+  function cross(a, d, r) {          /* does segment a→d meet rectangle r (Liang–Barsky) */
+    var t0 = 0, t1 = 1, dx = d[0] - a[0], dy = d[1] - a[1], p = [-dx, dx, -dy, dy], q = [a[0] - r.x, r.x + r.w - a[0], a[1] - r.y, r.y + r.h - a[1]];
+    for (var i = 0; i < 4; i++) { if (p[i] === 0) { if (q[i] < 0) return false; } else { var t = q[i] / p[i]; if (p[i] < 0) { if (t > t1) return false; if (t > t0) t0 = t; } else { if (t < t0) return false; if (t < t1) t1 = t; } } }
+    return true;
+  }
+  function busy(r) {                 /* how many things the box r would sit on */
+    var n = 0;
+    for (var i = 0; i < R.box.length; i++) { var p = R.box[i]; if (r.x < p.x + p.w && p.x < r.x + r.w && r.y < p.y + p.h && p.y < r.y + r.h) n += 4; }   /* text on text is worst */
+    var hit = {};                     /* a curve or line counts once, however many of its segments the box meets */
+    for (var k = 0; k < R.seg.length; k++) if (!hit[R.seg[k][2]] && cross(R.seg[k][0], R.seg[k][1], r)) { hit[R.seg[k][2]] = 1; n++; }
+    return n;
+  }
+  var t = c.S('text', { class: 'mark-text' }, svg); t.textContent = s;
+  if (o.color) t.style.fill = o.color; if (o.bold !== false) t.style.fontWeight = 600;
+  var at = o.at || [[8, -8, 'start'], [-8, -8, 'end'], [8, 17, 'start'], [-8, 17, 'end'], [8, -22, 'start'], [-8, -22, 'end'], [8, 31, 'start'], [-8, 31, 'end'],
+    [24, -8, 'start'], [-24, -8, 'end'], [30, -34, 'start', true], [-30, -34, 'end', true], [30, 45, 'start', true], [-30, 45, 'end', true]], pick = null;
+  for (var i = 0; i < at.length; i++) {
+    t.setAttribute('text-anchor', at[i][2] || 'start'); t.setAttribute('x', px + at[i][0]); t.setAttribute('y', py + at[i][1]);
+    var r = t.getBBox(), sx = Math.max(0, b.x + 3 - r.x) - Math.max(0, r.x + r.width - (b.x + b.w - 3)), sy = Math.max(0, b.y + 3 - r.y) - Math.max(0, r.y + r.height - (b.y + b.h - 3));
+    var rr = { x: r.x + sx - 3, y: r.y + sy - 2, w: r.width + 6, h: r.height + 6 };   /* a margin, and room for subscripts set later */
+    var cand = [px + at[i][0] + sx, py + at[i][1] + sy, at[i][2] || 'start', rr, at[i][3]];
+    cand.push(busy(rr));
+    if (!pick || cand[5] < pick[5]) pick = cand;    /* the first free place, else the least crowded one */
+    if (!cand[5]) break;
+  }
+  t.setAttribute('x', pick[0]); t.setAttribute('y', pick[1]); t.setAttribute('text-anchor', pick[2]);
+  R.box.push({ x: pick[3].x, y: pick[3].y + 5, w: pick[3].w, h: pick[3].h - 10 });   /* labels stacked 15 px apart do not clash */
+  if (o.lead || pick[4]) {           /* a thin leader from the point to the nearest edge of a label set further away */
+    var q = pick[3], ex = Math.max(q.x, Math.min(q.x + q.w, px)), ey = Math.max(q.y, Math.min(q.y + q.h, py)), d = Math.hypot(ex - px, ey - py);
+    if (d > 9) { var u = 5 / d, l = c.S('line', { x1: px + (ex - px) * u, y1: py + (ey - py) * u, x2: ex, y2: ey, stroke: o.color || 'var(--ink-2)', 'stroke-width': 1 }, svg); l.style.opacity = 0.8; R.seg.push([[px, py], [ex, ey], 'lead' + R.box.length]); }
+  }
+  return t;
+};
+</script>
+<script>
+Course.plot('#plot-vec', {
+  w: 720, h: 300,
+  x: { label: 'COM (dB)', min: 0.5, max: 12, short: 'COM (dB)' }, y: { label: 'Vertical eye closure VEC (dB)', min: 0, max: 30 },
+  series: [{ name: 'VEC = −20 log₁₀(1 − 10^(−COM/20))', pts: (function () { var p = []; for (var c = 0.5; c <= 12.001; c += 0.05) p.push([c, -20 * Math.log10(1 - Math.pow(10, -c / 20))]); return p; })(), color: 1 }],
+  marks: [{ pt: [3, 10.69], color: 1 }, { text: 'COM 3 dB → VEC 10.7 dB', at: [3.3, 15.5] }, { h: 12, label: 'VSR VEC limit 12 dB' }, { v: 2.51, label: 'COM 2.5 dB' }]
+});
+
+Course.demo('#demo-com', {
+  title: 'Toy COM — a reference receiver, a 27-point search, a noise sum',
+  plots: 2,
+  controls: [
+    { key: 'loss', label: 'Extra channel loss at Nyquist', min: 0, max: 12, step: 0.5, value: 0, unit: 'dB' },
+    { key: 'xt', label: 'Crosstalk amplitude', min: 0, max: 3, step: 0.1, value: 1, unit: '× base' },
+    { key: 'sj', label: 'Jitter σ_t', min: 0, max: 0.04, step: 0.001, value: 0.015, unit: 'UI rms' },
+    { key: 'sn', label: 'Receiver input noise σ_n', min: 0.002, max: 0.04, step: 0.001, value: 0.012, fmt: function (v) { return v.toFixed(3); } },
+    { key: 'mode', type: 'select', label: 'Signal and margin', options: [['nrz3', 'NRZ, k = 3 (toy)'], ['pam4', 'PAM4, k = Q⁻¹(10⁻⁴) = 3.72'], ['pam4b', 'PAM4, k = Q⁻¹(10⁻⁶) = 4.75']], value: 'nrz3' }
+  ],
+  render: function (v, ui) {
+    var L = v.mode === 'nrz3' ? 2 : 4, k = v.mode === 'nrz3' ? 3 : v.mode === 'pam4' ? H5.Qinv(1e-4) : H5.Qinv(1e-6);
+    var b = H5.toycom({ extraDb: v.loss, xt: v.xt, sigT: v.sj, sigN: v.sn, levels: L, k: k }), OS = H5.OS, N = H5.N;
+    var pc = b.pch, pkc = 0; for (var i = 1; i < N; i++) if (pc[i] > pc[pkc]) pkc = i;
+    var raw = [], eq = [], res = [];
+    for (i = 0; i < N; i += 2) { var t = (i - pkc) / OS; if (t >= -4 && t <= 12) raw.push([t, pc[i]]); var te = (i - b.pk) / OS; if (te >= -4 && te <= 12) eq.push([te, b.p2[i]]); }
+    b.res.forEach(function (r) { res.push([r[0], r[1]]); });
+    var stems = []; res.forEach(function (r) { stems.push([r[0], 0], [r[0], r[1]], [NaN, NaN]); });
+    ui.plot(0, { title: 'Pulse before and after the winning setting',
+      x: { label: 'Time from the main cursor (UI)', min: -4, max: 12, short: 't (UI)' }, y: { label: 'Amplitude', min: -0.3, max: 1.6 },
+      series: [{ name: 'channel pulse', pts: raw, color: 'var(--ink-3)', dash: true }, { name: 'after TX FFE + CTLE', pts: eq, color: 1 },
+               { name: 'residual cursors (DFE zeroes m = 1…4)', pts: stems, color: 8, hover: false }, { name: '', pts: res, color: 8, line: false, points: true }],
+      marks: [{ pt: [0, b.h0], color: 1 }],
+      draw: function (c) {          /* the winning setting, and the signal amplitude it leaves */
+        var f2 = function (x) { return x.toFixed(2).replace('-', '−'); };
+        Lbl(c, 0, b.h0, 'h₀ = ' + b.h0.toFixed(3) + ', A_s = h₀/(L−1) = ' + b.As.toFixed(3), { color: 'var(--s1)', at: [[8, -6, 'start'], [8, 10, 'start'], [8, -20, 'start']] });
+        Lbl(c, 12, 0.8, 'winner: TX FFE ' + f2(b.wp) + ' / ' + f2(b.ws) + ', CTLE ' + b.ctle + ' dB', { at: [[-4, 0, 'end'], [-4, -16, 'end'], [-4, 16, 'end']] });
+      } });
+    var terms = [['ISI', b.s_isi, 1], ['noise', b.s_n, 7], ['crosstalk', b.s_xt, 8], ['jitter', b.s_j, 3]], tot2 = b.s_tot * b.s_tot;
+    var bp = ui.bars(1, { title: 'Share of the noise variance, and what removing each term buys',
+      y: { label: 'Share of the noise variance (%)', min: 0, max: 130, fmt: function (y) { return y > 100 ? '' : y.toFixed(0); } }, barWidth: 40,
+      groups: terms.map(function (tm) { var sh = 100 * tm[1] * tm[1] / tot2, d = 10 * Math.log10(tot2 / Math.max(tot2 - tm[1] * tm[1], 1e-30)); return { label: tm[0] + '\n+' + d.toFixed(2) + ' dB', value: sh.toFixed(0) + ' %', segs: [{ from: 0, to: sh, color: tm[2], name: 'σ = ' + tm[1].toFixed(4) }] }; }) });
+    /* the result over the bars (440 × 310 chart: plot box x 64–424, y 22–256): the noise sum and COM itself */
+    var cb = { svg: bp.svg, g: bp.svg, S: Course.svg, sx: function (x) { return x; }, sy: bp.sy, box: { x: 64, y: 22, w: 360, h: 234 } };
+    Lbl(cb, 420, 130, 'COM = 20 log(A_s / kσ_tot) = ' + b.com.toFixed(2) + ' dB', { color: b.com >= 3 ? 'var(--good)' : 'var(--bad)', at: [[0, 14, 'end']] });
+    Lbl(cb, 420, 130, 'σ_tot = ' + b.s_tot.toFixed(4) + ', k = ' + k.toFixed(2), { bold: false, at: [[0, 29, 'end']] });
+    Course.svgSup(bp.svg);
+    ui.badge(b.com >= 3 ? 'Pass (≥ 3 dB)' : 'Fail', b.com >= 3 ? 'good' : 'bad');
+    ui.note('A toy COM: second-order channel at 0.5/UI plus √f loss; menus TX FFE pre {0, −0.05, −0.1} × post {0, −0.1, −0.2} (tap sum 1) × CTLE {4, 9, 14} dB with its noise gain; ideal 4-tap DFE; Gaussian σ-sum, A_ni = k·σ_tot. A toy: the real procedure (Annex 93A / 178A) uses reference packages, exact distributions and DER₀. Add loss: the winner moves. Add crosstalk: only the number moves.');
+  }
+});
+
+Course.demo('#demo-tdecq', {
+  title: 'TDECQ — how much noise could the reference receiver still add?',
+  plots: 2,
+  controls: [
+    { key: 'bw', label: 'Transmitter bandwidth (Gaussian)', min: 0.35, max: 1.2, step: 0.01, value: 0.6, unit: '× baud' },
+    { key: 'bp', label: 'Slow pole (tail)', min: 0.2, max: 2, step: 0.05, value: 0.5, unit: '× baud' },
+    { key: 'echo', label: 'Reflection at 5 UI', min: 0, max: 0.15, step: 0.005, value: 0.05, fmt: function (v) { return (100 * v).toFixed(1); }, unit: '%' },
+    { key: 'comp', label: 'Inner levels pushed out (compression)', min: 0, max: 0.05, step: 0.002, value: 0.01, fmt: function (v) { return (100 * v).toFixed(1); }, unit: '% OMA' },
+    { key: 'stx', label: 'Transmitter noise', min: 0, max: 0.02, step: 0.0005, value: 0.005, fmt: function (v) { return (100 * v).toFixed(2); }, unit: '% OMA rms' },
+    { key: 'nt', type: 'select', label: 'Reference equaliser', options: [['0', 'none'], ['5', '5-tap FFE'], ['15', '15-tap FFE']], value: '5' },
+    { key: 'tg', type: 'select', label: 'Target SER', options: [['4.8e-4', '4.8 × 10⁻⁴ (802.3bs/cd)'], ['4.56e-4', '4.56 × 10⁻⁴ (P802.3dj)']], value: '4.8e-4' }
+  ],
+  render: function (v, ui) {
+    var o = { bw: v.bw, bp: v.bp, echo: v.echo, ed: 5, comp: v.comp, stx: v.stx, nt: +v.nt, target: +v.tg }, r = H5.tdecq(o), P = r.P;
+    var w = r.w || [1], pre = r.pre || 0, seq = [], s = 12345, nS = 260, R = 16;
+    for (var i = 0; i < nS; i++) { s = (s * 1103515245 + 12345) % 2147483648; seq.push(Math.floor(s / 2147483648 * 4)); }
+    var lv = r.lv, wave = new Float64Array(nS * R);
+    var rlm = (function () { var vm = (lv[0] + lv[3]) / 2, e1 = (lv[1] - vm) / (lv[0] - vm), e2 = (lv[2] - vm) / (lv[3] - vm); return Math.min(3 * e1, 3 * e2, 2 - 3 * e1, 2 - 3 * e2); })();
+    for (var n = 0; n < nS * R; n++) { var t = n / R, y = 0; for (var k = Math.max(0, Math.floor(t) - 14); k <= Math.min(nS - 1, Math.floor(t) + 6); k++) y += lv[seq[k]] * P(t - k); wave[n] = y; }
+    var eqw = new Float64Array(nS * R);
+    for (n = 0; n < nS * R; n++) { var y2 = 0; for (var j = 0; j < w.length; j++) { var m = n - (j - pre) * R; y2 += w[j] * (m >= 0 && m < nS * R ? wave[m] : 0.5); } eqw[n] = y2; }
+    var eye = [];
+    for (var u = 20; u < nS - 20; u++) { for (var q = 0; q <= 2 * R; q++) { var idx = (u * R) + q - R / 2; eye.push([q / R, eqw[idx]]); } eye.push([NaN, NaN]); }
+    var th = r.th;
+    ui.plot(0, { title: 'Equalised eye (no added noise)',
+      x: { label: 'Time (UI); eye centre at 0.5', min: 0, max: 2, short: 't (UI)' }, y: { label: 'Optical power (fraction of OMA)', min: -0.25, max: 1.25 },
+      series: [{ name: 'eye', pts: eye, color: 1, opacity: 0.18, hover: false }],
+      marks: [{ h: th[0] }, { h: th[1] }, { h: th[2] }, { band: [0.43, 0.47] }, { band: [0.53, 0.57] }],
+      draw: function (c) { Lbl(c, 2, 1.25, 'R_LM = ' + rlm.toFixed(3), { at: [[-4, 14, 'end']] }); } });
+    var sig = Course.math.logspace(0.004, 0.2, 60), real = [], ideal = [], Qt = r.Qt, M = Course.math;
+    sig.forEach(function (sg) {
+      var a = r.at(sg).ser; real.push([sg, Math.max(a, 1e-12)]);
+      ideal.push([sg, Math.max(1.5 * M.Q(r.oma / (6 * sg)), 1e-12)]);
+    });
+    var sIdeal = r.oma / (6 * Qt);
+    var mk = [{ h: o.target, label: 'target SER', left: true }, { v: sIdeal }];
+    if (!r.closed) mk.push({ v: r.sG }, { dim: [r.sG, sIdeal], y: o.target, color: 2 });
+    ui.plot(1, { title: 'SER versus added noise: the gap is TDECQ',
+      x: { label: 'Added noise σ_G (fraction of OMA, rms)', log: true, min: 0.004, max: 0.2, short: 'σ_G' }, y: { label: 'Symbol-error ratio', log: true, min: 1e-8, max: 1 },
+      series: [{ name: 'ideal PAM4 eye', pts: ideal, color: 'var(--ink-3)', dash: true }, { name: 'this transmitter', pts: real, color: 2 }], marks: mk,
+      draw: function (c) {          /* the two noise levels that reach the target, and TDECQ, the gap between them */
+        Lbl(c, sIdeal, 1, 'ideal eye: ' + (100 * sIdeal).toFixed(2) + ' %', { bold: false, at: [[5, 14, 'start'], [5, 30, 'start'], [5, 46, 'start']] });   /* short, so it fits right of its line and never reaches the σ_G line */
+        if (!r.closed) {
+          Lbl(c, r.sG, 1, 'σ_G = ' + (100 * r.sG).toFixed(2) + ' %', { bold: false, at: [[-5, 14, 'end'], [-5, 30, 'end'], [5, 30, 'start']] });
+          var dl = c.sx(r.sG) - c.sx(Math.sqrt(r.sG * sIdeal)) - 6;   /* left of the arrow, on the target line: the curve is below it there */
+          Lbl(c, Math.sqrt(r.sG * sIdeal), o.target, 'TDECQ = ' + r.T.toFixed(2) + ' dB', { color: 'var(--s2)', at: [[dl, -6, 'end'], [0, 18, 'middle'], [0, -8, 'middle']] });
+        } else Lbl(c, sIdeal, o.target, 'eye closed: no σ_G reaches the target', { color: 'var(--s2)', at: [[-5, 18, 'end'], [5, 18, 'start']] });
+      } });
+    if (r.closed) { ui.readout([]); ui.badge('Closed', 'bad'); }
+    else {
+      ui.readout([['Q_t and noise enhancement C_eq', Qt.toFixed(3) + ' · ' + r.ceq.toFixed(3)], ['Reference FFE taps main / pre / post', w.length > 1 ? w[pre].toFixed(3) + ' / ' + w[pre - 1].toFixed(3).replace('-', '−') + ' / ' + w[pre + 1].toFixed(3).replace('-', '−') : '1 (none)']]);
+      ui.badge(r.T <= 3.4 ? 'TDECQ ≤ 3.4 dB' : 'TDECQ > 3.4 dB', r.T <= 3.4 ? 'good' : 'warn');
+    }
+    ui.note('Model, simplified from IEEE 802.3 121.8.5.3: PAM4 levels {0, 1/3, 2/3, 1}·OMA with the inner pair pushed outward; Gaussian transmitter response, a first-order slow pole and one reflection; exact ISI histograms at 0.45 and 0.55 UI; MMSE T-spaced FFE (taps sum to 1) re-optimised for each noise level; white noise, so C_eq = √Σw²; scope noise S = 0. The standard optimises taps for minimum SER and adds a 1-tap DFE for 200G lanes; here the 15-tap FFE reaches the 5-UI echo, the 5-tap one cannot.');
+  }
+});
+
+Course.demo('#demo-adc', {
+  title: 'ADC resolution and clock jitter set an SNR ceiling',
+  plots: 2,
+  controls: [
+    { key: 'n', label: 'Resolution (ENOB)', min: 3, max: 9, step: 0.1, value: 6, unit: 'bits' },
+    { key: 'hr', label: 'Headroom V_FS / V_pk', min: 1, max: 3, step: 0.05, value: 1.5 },
+    { key: 'sj', label: 'Sampling jitter σ_t (incl. sub-ADC skew)', min: 10, max: 400, value: 100, log: true, fmt: function (v) { return v.toFixed(0); }, unit: 'fs' },
+    { key: 'baud', type: 'select', label: 'Lane', options: [['53.125', '53.125 GBd (100G PAM4)'], ['106.25', '106.25 GBd (200G PAM4)'], ['113.4375', '113.4375 GBd (200G, inner FEC)'], ['212.5', '212.5 GBd (400G PAM4)']], value: '106.25' },
+    { key: 'so', label: 'SNR of everything else', min: 14, max: 30, step: 0.5, value: 20, unit: 'dB' }
+  ],
+  render: function (v, ui) {
+    var M = Course.math, fN = +v.baud * 1e9 / 2, sjs = v.sj * 1e-15;
+    function sq(N, hr) { var d = 2 * hr / Math.pow(2, N); return (5 / 9) / (d * d / 12); }
+    var snrj = 1 / Math.pow(2 * Math.PI * fN * sjs, 2), so = Math.pow(10, v.so / 10);
+    var qN = sq(v.n, v.hr), adc = 1 / (1 / qN + 1 / snrj), tot = 1 / (1 / so + 1 / adc);
+    var c1 = [], c2 = [], c3 = [];
+    for (var N = 3; N <= 9.0001; N += 0.1) { var a = sq(N, v.hr), ad = 1 / (1 / a + 1 / snrj); c1.push([N, 10 * Math.log10(a)]); c2.push([N, 10 * Math.log10(ad)]); c3.push([N, 10 * Math.log10(1 / (1 / so + 1 / ad))]); }
+    ui.plot(0, { title: 'SNR versus resolution',
+      x: { label: 'ENOB (bits)', min: 3, max: 9, short: 'ENOB' }, y: { label: 'SNR (dB)', min: 10, max: 60 },
+      series: [{ name: 'quantisation only', pts: c1, color: 1, dash: true }, { name: 'ADC: quantisation + jitter', pts: c2, color: 2 }, { name: 'link total', pts: c3, color: 3 }],
+      marks: [{ h: 10 * Math.log10(snrj) }, { h: v.so, label: 'everything else ' + v.so.toFixed(1) + ' dB' },
+        { pt: [v.n, 10 * Math.log10(qN)], color: 1 }, { pt: [v.n, 10 * Math.log10(adc)], color: 2 }, { pt: [v.n, 10 * Math.log10(tot)], color: 3 }],
+      draw: function (c) {          /* the jitter ceiling on its line, clear of the rising SQNR line; the three SNRs at this resolution, on their curves */
+        Lbl(c, 9, 10 * Math.log10(snrj), 'jitter ceiling ' + (10 * Math.log10(snrj)).toFixed(1) + ' dB', { bold: false, at: [[-4, -5, 'end'], [-4, 14, 'end'], [-240, 14, 'start'], [-240, -5, 'start']] });
+        Lbl(c, v.n, 10 * Math.log10(qN), 'SQNR ' + (10 * Math.log10(qN)).toFixed(1) + ' dB', { color: 'var(--s1)', at: [[-8, -8, 'end'], [8, 17, 'start'], [-8, 17, 'end'], [8, -8, 'start']] });
+        Lbl(c, v.n, 10 * Math.log10(adc), 'ADC ' + (10 * Math.log10(adc)).toFixed(1) + ' dB', { color: 'var(--s2)', at: [[8, 4, 'start'], [-8, 4, 'end'], [8, -8, 'start'], [8, 17, 'start']] });
+        Lbl(c, v.n, 10 * Math.log10(tot), 'link ' + (10 * Math.log10(tot)).toFixed(2) + ' dB: ADC penalty ' + (v.so - 10 * Math.log10(tot)).toFixed(2) + ' dB', { color: 'var(--s3)', at: [[8, 24, 'start'], [-8, 24, 'end'], [8, 38, 'start'], [-8, 38, 'end'], [30, -50, 'start', true], [30, -70, 'start', true]] });
+      } });
+    var bp = [], snrs = M.linspace(10, 26, 120);
+    snrs.forEach(function (s) { bp.push([s, Math.max(0.75 * M.Q(Math.sqrt(Math.pow(10, s / 10) / 5)), 1e-16)]); });
+    var ber = 0.75 * M.Q(Math.sqrt(tot / 5));
+    ui.plot(1, { title: 'PAM4 BER versus total SNR',
+      x: { label: 'SNR (dB)', min: 10, max: 26, short: 'SNR (dB)' }, y: { label: 'BER', log: true, min: 1e-16, max: 1 },
+      series: [{ name: 'BER = ¾ Q(√(SNR/5))', pts: bp, color: 1 }],
+      marks: [{ h: 2.4e-4, label: 'KP4 2.4 × 10⁻⁴', left: true }, { pt: [10 * Math.log10(tot), Math.max(ber, 1e-16)], color: 3 }],
+      draw: function (c) { Lbl(c, 10 * Math.log10(tot), Math.max(ber, 1e-16), 'link: BER ' + Course.fmt(ber, 2), { color: 'var(--s3)', at: [[8, -8, 'start'], [-8, 17, 'end'], [8, 17, 'start'], [-8, -8, 'end']] }); } });
+    ui.readout([['Sub-ADC rate, M = 64', (+v.baud / 64).toFixed(2) + ' GS/s']]);
+    ui.badge(ber <= 2.4e-4 ? 'Below KP4 threshold' : 'Above KP4 threshold', ber <= 2.4e-4 ? 'good' : 'bad');
+    ui.note('Model: ideal uniform quantiser with N = ENOB bits over ±V_FS; PAM4 levels ±1, ±1/3 (mean square 5/9); jitter evaluated for a full-scale tone at the Nyquist frequency (a worst case); all noises independent and added in power. "Everything else" lumps AFE noise, residual ISI and crosstalk. Equaliser noise enhancement is not included.');
+  }
+});
+</script>
+</body>
+</html>

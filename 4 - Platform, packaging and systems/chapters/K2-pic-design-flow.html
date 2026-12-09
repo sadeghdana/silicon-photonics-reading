@@ -1,0 +1,1015 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>K2 · PIC design flow and tape-out</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/chapters.js"></script>
+<script src="../assets/plot.js"></script>
+<script src="../assets/course.js"></script>
+<script>
+/* Labels on the demo plots: each value is written where it belongs on the curve. LabelSpot tries the candidate
+   positions of a label in order and keeps the first that stays inside the plot box and clear of every curve and of the
+   labels already placed (same geometry as plot.js: margins 64 / 18 / 12 / 46, mark text 12.5 px); if none is clear,
+   the one that touches least. */
+window.LabelSpot = window.LabelSpot || function (P, curves) {
+  var W = P.w || 640, Ht = P.h || 340, l = 64, t = 12, pw = W - l - 18, ph = Ht - t - 46, taken = [], segs = [];
+  function f(v, r, lg) { return lg ? (Math.log10(v) - Math.log10(r[0])) / (Math.log10(r[1]) - Math.log10(r[0])) : (v - r[0]) / (r[1] - r[0]); }
+  function X(v) { return l + pw * f(v, P.x, P.logx); }
+  function Y(v) { return t + ph * (1 - f(v, P.y, P.logy)); }
+  function iY(py) { var u = 1 - (py - t) / ph; return P.logy ? Math.pow(10, Math.log10(P.y[0]) + u * (Math.log10(P.y[1]) - Math.log10(P.y[0]))) : P.y[0] + u * (P.y[1] - P.y[0]); }
+  function wid(s) { var n = 0; s.replace(/[_^{}]/g, '').split('').forEach(function (c) { n += /[ .,:;'|!il()\/]/.test(c) ? 3.8 : /[A-Z%ΓΩΔ=≈−+–×→≥≤µ]/.test(c) ? 8.4 : /[₀-₉⁰-⁹]/.test(c) ? 4.6 : 6.5; }); return n + 4; }
+  curves.forEach(function (pts) {
+    var prev = null;
+    pts.forEach(function (p) {
+      var q = p && isFinite(p[0]) && isFinite(p[1]) && (!P.logx || p[0] > 0) && (!P.logy || p[1] > 0) ? [X(p[0]), Y(p[1])] : null;
+      if (q && prev) segs.push([prev, q]); prev = q;
+    });
+  });
+  function cost(b) {      // 0 = clear; otherwise how badly the box is hit
+    var n = 0;
+    if (b.l < l + 2 || b.r > l + pw - 2 || b.t < t + 1 || b.b > t + ph - 1) n += 1000;
+    taken.forEach(function (o) { if (b.l < o.r + 3 && b.r > o.l - 3 && b.t < o.b + 2 && b.b > o.t - 2) n += 500; });
+    segs.forEach(function (s) {
+      var a = s[0], c = s[1];
+      if (Math.max(a[0], c[0]) < b.l - 2 || Math.min(a[0], c[0]) > b.r + 2 || Math.max(a[1], c[1]) < b.t - 2 || Math.min(a[1], c[1]) > b.b + 2) return;
+      var k = Math.max(1, Math.ceil(Math.hypot(c[0] - a[0], c[1] - a[1]) / 2));
+      for (var j = 0; j <= k; j++) { var x = a[0] + (c[0] - a[0]) * j / k, y = a[1] + (c[1] - a[1]) * j / k; if (x > b.l - 2 && x < b.r + 2 && y > b.t - 2 && y < b.b + 2) n++; }
+    });
+    return n;
+  }
+  function best(list) {   // list of [box, mark]: the first clear one, else the least hit
+    var bi = 0, bc = Infinity;
+    for (var i = 0; i < list.length; i++) { var c = cost(list[i][0]); if (c === 0) { bi = i; bc = 0; break; } if (c < bc) { bc = c; bi = i; } }
+    taken.push(list[bi][0]); list[bi][1].ok = bc === 0; return list[bi][1];
+  }
+  return {
+    X: X, Y: Y,
+    // a point with its label; cands: [anchor, dx, dy] (px, as plot.js), or [anchor, dx, dy, [x, y]] to move the point too
+    pt: function (at, label, color, cands) {
+      cands = cands || [['start', 0, 0], ['end', 0, 0], ['start', 0, 24], ['end', 0, 24], ['start', 0, -12], ['end', 0, -12]];
+      var w = wid(label);
+      return best(cands.map(function (c) {
+        var p = c[3] || at, ax = X(p[0]), ay = Y(p[1]), rt = c[0] === 'start', x0 = ax + (rt ? 8 : -8) + c[1], yb = ay - 7 + c[2];
+        return [{ l: rt ? x0 : x0 - w, r: rt ? x0 + w : x0, t: yb - 11, b: yb + 3 }, { pt: p, label: label, color: color, anchor: c[0], dx: c[1], dy: c[2] }];
+      }));
+    },
+    // a free-standing text; cands: [x, y, anchor] in data units, or [x, y, anchor, dyPx] to shift by pixels
+    text: function (label, cands, color, bold) {
+      var w = wid(label) * (bold ? 1.06 : 1);
+      return best(cands.map(function (c) {
+        var an = c[2] || 'start', x = X(c[0]), y = Y(c[1]) + (c[3] || 0), lb = an === 'start' ? x : an === 'end' ? x - w : x - w / 2;
+        return [{ l: lb, r: lb + w, t: y - 11, b: y + 3 }, { text: label, at: [c[0], iY(y)], anchor: an, color: color, bold: bold }];
+      }));
+    },
+    take: function (b) { taken.push(b); },
+    // is a text of this label at [x, y] (data units, anchor) clear of curves and placed labels?
+    clear: function (label, x, y, an, bold) { var w = wid(label) * (bold ? 1.06 : 1), px = X(x), py = Y(y), lb = an === 'end' ? px - w : an === 'middle' ? px - w / 2 : px; return cost({ l: lb, r: lb + w, t: py - 11, b: py + 3 }) === 0; },
+    iY: iY
+  };
+};
+</script>
+</head>
+<body data-chapter="K2">
+<main>
+
+<div class="bg">
+  <dl>
+    <dt>PDK, MPW, mask layers</dt><dd>Process design kit (PDK): the foundry's rules and devices · multi-project wafer (MPW): a shared run · drawn layers become the cross-section. <a data-ch-link="K1"></a></dd>
+    <dt>Resonance shift and FSR</dt><dd>$\Delta\lambda/\lambda = \Delta\neff/\ng$; free spectral range $\mathrm{FSR} = \lambda^2/(\ng L) = 9.1\un{nm}$ for $R = 10\um$ ($L = 2\pi R$, $\ng = 4.2$, 1550 nm). <a data-ch-link="B4"></a></dd>
+    <dt>Directional coupler</dt><dd>$\kappa^2 = \sin^2(\tfrac{\pi}{2}L/L_x)$; the cross-over length $L_x$ grows exponentially with the gap. <a data-ch-link="B2"></a></dd>
+    <dt>Heater efficiency</dt><dd>$\eta_h$ in nm/mW, red shift only; thermal shift $S_T \approx 70\un{pm/K}$. <a data-ch-link="D6"></a></dd>
+    <dt>Link budget</dt><dd>Laser power − every loss ≥ receiver sensitivity. <a data-ch-link="G1"></a></dd>
+  </dl>
+</div>
+
+<div class="bigpic">
+<figure class="fig" style="border:0;padding:0;margin:0">
+<svg class="sch" viewBox="0 0 720 306" role="img" aria-label="The photonic integrated circuit design flow: specification, circuit, components, layout on the top row; verification, corners and yield, tape-out gate, fabrication and test on the bottom row. Three dashed feedback loops: verification errors back to layout, insufficient corner margin back to components, and test data back to the circuit models.">
+  <!-- row 1 -->
+  <rect class="box" x="16" y="40" width="148" height="66" rx="8"/>
+  <text x="28" y="62" class="t">1 Specification</text>
+  <text x="28" y="82" class="s">link budget, rate,</text>
+  <text x="28" y="97" class="s">power, footprint</text>
+  <rect class="box" x="196" y="40" width="148" height="66" rx="8"/>
+  <text x="208" y="62" class="t">2 Circuit</text>
+  <text x="208" y="82" class="s">schematic → netlist</text>
+  <text x="208" y="97" class="s">compact models S(λ)</text>
+  <rect class="box" x="376" y="40" width="148" height="66" rx="8"/>
+  <text x="388" y="62" class="t">3 Components</text>
+  <text x="388" y="82" class="s">mode solver, EME, FDTD</text>
+  <text x="388" y="97" class="s">→ PCell + model</text>
+  <rect class="box" x="556" y="40" width="148" height="66" rx="8"/>
+  <text x="568" y="62" class="t">4 Layout</text>
+  <text x="568" y="82" class="s">PCells + routing</text>
+  <text x="568" y="97" class="s">floorplan, fill</text>
+  <line x1="164" y1="73" x2="194" y2="73" marker-end="url(#arr)"/>
+  <line x1="344" y1="73" x2="374" y2="73" marker-end="url(#arr)"/>
+  <line x1="524" y1="73" x2="554" y2="73" marker-end="url(#arr)"/>
+  <!-- down to verification -->
+  <line x1="680" y1="106" x2="680" y2="206" marker-end="url(#arr)"/>
+  <text x="688" y="160" class="s">GDS</text>
+  <!-- row 2 -->
+  <rect class="box" x="556" y="208" width="148" height="66" rx="8"/>
+  <text x="568" y="230" class="t">5 Verification</text>
+  <text x="568" y="250" class="s">DRC, LVS, density</text>
+  <text x="568" y="265" class="s">post-layout extraction</text>
+  <rect class="box" x="376" y="208" width="148" height="66" rx="8"/>
+  <text x="388" y="230" class="t">6 Corners, yield</text>
+  <text x="388" y="250" class="s">corners, Monte-Carlo</text>
+  <text x="388" y="265" class="s">tuning reach vs FSR</text>
+  <rect class="box-ctrl" x="196" y="208" width="148" height="66" rx="8"/>
+  <text x="208" y="230" class="t">7 Tape-out gate</text>
+  <text x="208" y="250" class="s">checklist with pass</text>
+  <text x="208" y="265" class="s">criteria, review, hash</text>
+  <rect class="box" x="16" y="208" width="148" height="66" rx="8"/>
+  <text x="28" y="230" class="t">8 Fab and test</text>
+  <text x="28" y="250" class="s">MPW: months per spin</text>
+  <text x="28" y="265" class="s">test structures → data</text>
+  <line x1="556" y1="241" x2="526" y2="241" marker-end="url(#arr)"/>
+  <line x1="376" y1="241" x2="346" y2="241" marker-end="url(#arr)"/>
+  <line x1="196" y1="241" x2="166" y2="241" marker-end="url(#arr)"/>
+  <!-- feedback loops -->
+  <line class="ctrl dash" x1="600" y1="208" x2="600" y2="108" marker-end="url(#arr-ctrl)"/>
+  <text x="592" y="162" class="s ctrl end">DRC / LVS errors</text>
+  <line class="ctrl dash" x1="450" y1="208" x2="450" y2="108" marker-end="url(#arr-ctrl)"/>
+  <text x="442" y="162" class="s ctrl end">margin short: resize, add tuners</text>
+  <path class="ctrl dash" d="M90 208 V140 H250 V108" fill="none" marker-end="url(#arr-ctrl)"/>
+  <text x="98" y="188" class="s ctrl">test data recalibrates models</text>
+  <!-- notes below -->
+  <text x="630" y="296" class="mid s m">sign-off on the foundry deck</text>
+  <text x="450" y="296" class="mid s m">drawn ≠ printed</text>
+  <text x="270" y="296" class="mid s m">pass criteria, not opinions</text>
+  <text x="90" y="296" class="mid s m">each loop costs a spin</text>
+</svg>
+<div class="key-row"><span><i class="sw" style="background:var(--surface-2);border-color:var(--ink-2)"></i>design step</span><span><i class="sw" style="background:color-mix(in srgb, var(--c-ctrl) 12%, var(--surface));border-color:var(--c-ctrl)"></i>the tape-out gate</span><span><i class="sw line" style="border-top-color:var(--ink)"></i>forward flow</span><span><i class="sw line" style="border-top-color:var(--c-ctrl);border-top-style:dashed"></i>feedback loop back to an earlier step</span></div>
+<figcaption><b>Drawn:</b> the eight-step PIC design flow as boxes in a clockwise loop (1 specification to 8 fab and test), with what each step produces; dashed arrows are the feedback loops back to earlier steps, labelled with their cause. The flow runs clockwise; the dashed loops are where the time goes. Loops 5→4 and 6→3 cost hours; loop 8→2 costs a fabrication spin.</figcaption>
+</figure>
+<ul class="take">
+  <li><b>Instantiate, don't draw</b>Foundry parameterised cells (PCells) come with layout, model and corners. What you draw yourself, you verify yourself.</li>
+  <li><b>Three checks, three questions</b>Design-rule check (DRC): can it be made? Layout versus schematic (LVS): is it what you meant? Corners: does it still work after the fab has moved every nanometre?</li>
+  <li><b>Tape-out is a gate, not a date</b>It opens when every checklist line meets a measurable pass criterion.</li>
+</ul>
+</div>
+
+<section class="sec" id="flow">
+<h2>The flow and what one spin costs</h2>
+<p class="lead">Photonics borrowed the electronics flow — schematic, netlist, layout, sign-off — and added optical checks to every step. The loop that hurts runs through the fab.</p>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Stage (tools: figure above)</th><th>Failure caught here</th></tr></thead>
+<tbody>
+<tr><td>1 Specification (<a data-ch-link="G1"></a>)</td><td>Budget cannot close</td></tr>
+<tr><td>2 Circuit</td><td>Wrong topology or coupling ratio</td></tr>
+<tr><td>3 Components</td><td>Works only at nominal geometry</td></tr>
+<tr><td>4 Layout → GDSII / OASIS file</td><td>Tight bends, crossings, long parallel runs</td></tr>
+<tr><td>5 Verification</td><td>Broken guide, wrong PCell parameter, fill on a guide</td></tr>
+<tr><td>6 Corners, yield</td><td>Heater cannot reach; coupler off ratio</td></tr>
+<tr><td>7 Tape-out gate</td><td>Layer-map mismatch, stale DRC deck</td></tr>
+<tr><td>8 Fab and test (<a data-ch-link="K5"></a>)</td><td>Model error — fixed only next spin</td></tr>
+</tbody></table></div>
+
+<div class="eq key" data-label="Expected time and cost to working silicon" data-src="Derived: number of spins to the first success is geometric with success probability p">
+$$ \mathbb{E}[N_{\mathrm{spin}}] = \frac{1}{p}, \qquad \mathbb{E}[T] = \frac{T_{\mathrm{cycle}}}{p}, \qquad \mathbb{E}[C] = \frac{C_{\mathrm{spin}}}{p} $$
+<div class="where">$N_{\mathrm{spin}}$ spins until the design meets spec · $p$ success probability per spin · $T_{\mathrm{cycle}}$ design-to-data time per spin · $C_{\mathrm{spin}}$ cost per spin (mask share, wafers, engineering)</div>
+</div>
+<p>Where (K2.1) comes from: each spin succeeds independently with the same probability $p$, so the first working spin is the $n$-th with probability $(1-p)^{n-1}p$ (a geometric distribution). Its mean is a power series in $1-p$; time and cost are that count times a fixed amount per spin.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ P(N_{\mathrm{spin}} = n) = (1-p)^{n-1}\,p, \qquad n = 1, 2, 3, \dots $$</div><div class="dw">$n-1$ failed spins, then a success; spins independent</div></div>
+<div class="dl"><div class="dm">$$ \mathbb{E}[N_{\mathrm{spin}}] = \sum_{n=1}^{\infty} n\,(1-p)^{n-1}\,p = p\sum_{n=1}^{\infty} n\,q^{\,n-1}, \qquad q = 1-p $$</div><div class="dw">mean of a discrete distribution; $q$ is the failure probability</div></div>
+<div class="dl"><div class="dm">$$ \sum_{n=1}^{\infty} n\,q^{\,n-1} = \frac{\dd}{\dd q}\sum_{n=0}^{\infty} q^{\,n} = \frac{\dd}{\dd q}\,\frac{1}{1-q} = \frac{1}{(1-q)^2} $$</div><div class="dw">differentiate the geometric series term by term (it converges for $0 \le q &lt; 1$)</div></div>
+<div class="dl"><div class="dm">$$ \mathbb{E}[N_{\mathrm{spin}}] = \frac{p}{(1-q)^2} = \frac{p}{p^2} = \frac{1}{p} $$</div><div class="dw">$1 - q = p$</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} T &= N_{\mathrm{spin}}\,T_{\mathrm{cycle}}, \quad C = N_{\mathrm{spin}}\,C_{\mathrm{spin}} \\ \Rightarrow\quad \mathbb{E}[T] &= \frac{T_{\mathrm{cycle}}}{p}, \quad \mathbb{E}[C] = \frac{C_{\mathrm{spin}}}{p} \end{aligned} $$</div><div class="dw">every spin costs the same time and money, and the mean is linear: equation (K2.1)</div></div>
+</div>
+
+<div class="ex" data-title="What a checklist is worth">
+<p><b>Assume an MPW cycle $T_{\mathrm{cycle}} = 6$ months</b> (<a data-ch-link="K1"></a>); expected time $\mathbb{E}[T] = T_{\mathrm{cycle}}/p$ (K2.1):</p>
+$$ p = 0.5 \;\Rightarrow\; \mathbb{E}[T] = \frac{T_{\mathrm{cycle}}}{p} = \frac{6}{0.5} = 12 \text{ months}, \qquad p = 0.8 \;\Rightarrow\; \frac{6}{0.8} = 7.5 \text{ months} $$
+<p>Raising $p$ from 0.5 to 0.8 saves 4.5 months on average; every check in this chapter exists to raise $p$.</p>
+</div>
+</section>
+
+<section class="sec" id="pdk">
+<h2>What is in a PDK</h2>
+<p class="lead">A process design kit (PDK) is the documentation and data files that describe the process. You draw polygons on its mask layers; the fab turns their overlaps into a cross-section.</p>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>PDK item</th><th>Contents</th><th>Stage</th></tr></thead>
+<tbody>
+<tr><td>Design manual</td><td>Thicknesses, etch depths, doping targets (<a data-ch-link="K1"></a>)</td><td>1, 3</td></tr>
+<tr><td>Technology file + GDS layer map</td><td>Layer names ↔ GDS numbers, display, grid</td><td>4, 7</td></tr>
+<tr><td>Cell library (fixed cells, PCells)</td><td>Couplers, splitters, modulators, photodiodes, pads — layout, symbol, ports</td><td>2, 4</td></tr>
+<tr><td>Compact models</td><td>S-parameters or fitted functions of λ, with corners</td><td>2, 6</td></tr>
+<tr><td>DRC deck</td><td>Width, spacing, enclosure, density — "hundreds of rules"</td><td>5</td></tr>
+<tr><td>LVS rules</td><td>Device and pin recognition layers (<i>devrec</i>, <i>pinrec</i>), extraction</td><td>5</td></tr>
+<tr><td>Fill rules, keep-out layers</td><td>Density windows; <i>SiKO</i>, <i>M1KO</i>: no tile here</td><td>4, 5</td></tr>
+</tbody></table></div>
+<p><span class="asof">Generic Silicon Photonics (GSiP) PDK, Chrostowski &amp; Hochberg <a class="cite" href="#src-1">[1]</a> (C&amp;H) §10.1; layer numbers from their Table 10.2.</span></p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 340" role="img" aria-label="Drawn mask layers of a rib pn phase shifter, each shown as a bar spanning the x-range of its polygon, aligned above the cross-section the fab produces from them.">
+  <text x="20" y="14" class="s m">drawn layer (GDS number) and what it does</text>
+  <text x="460" y="14" class="mid s m">polygon extent along x</text>
+  <!-- guides -->
+  <line class="dim dash" x1="440" y1="22" x2="440" y2="234"/>
+  <line class="dim dash" x1="480" y1="22" x2="480" y2="234"/>
+  <!-- rows -->
+  <text x="20" y="38" class="s">Si (1) — keep silicon</text>
+  <rect class="m-si" x="250" y="28" width="420" height="12"/>
+  <text x="20" y="58" class="s">SiEtch2 (3) — partial etch → slab</text>
+  <rect class="dash" x="250" y="48" width="190" height="12"/><rect class="dash" x="480" y="48" width="190" height="12"/>
+  <text x="20" y="78" class="s">P (21) — p-doping in the mode</text>
+  <rect class="m-p" x="330" y="68" width="130" height="12"/>
+  <text x="20" y="98" class="s">N (20) — n-doping in the mode</text>
+  <rect class="m-n" x="460" y="88" width="130" height="12"/>
+  <text x="20" y="118" class="s">Ppp (25) — p++ contact</text>
+  <rect class="m-pp" x="250" y="108" width="80" height="12"/>
+  <text x="20" y="138" class="s">Npp (24) — n++ contact</text>
+  <rect class="m-nn" x="590" y="128" width="80" height="12"/>
+  <text x="20" y="158" class="s">VC (40) — contact via</text>
+  <rect class="m-metal" x="278" y="148" width="20" height="12"/><rect class="m-metal" x="622" y="148" width="20" height="12"/>
+  <text x="20" y="178" class="s">M1 (41) — metal 1</text>
+  <rect class="m-metal" x="262" y="168" width="52" height="12"/><rect class="m-metal" x="606" y="168" width="52" height="12"/>
+  <!-- cross-section -->
+  <text x="20" y="214" class="t">Cross-section</text>
+  <text x="20" y="232" class="s m">what the overlaps become</text>
+  <rect class="m-ox" x="230" y="196" width="460" height="104"/>
+  <rect class="m-sub" x="230" y="300" width="460" height="30"/>
+  <rect class="m-pp" x="250" y="255" width="80" height="15"/>
+  <rect class="m-p" x="330" y="255" width="110" height="15"/>
+  <rect class="m-p" x="440" y="234" width="20" height="36"/>
+  <rect class="m-n" x="460" y="234" width="20" height="36"/>
+  <rect class="m-n" x="480" y="255" width="110" height="15"/>
+  <rect class="m-nn" x="590" y="255" width="80" height="15"/>
+  <rect class="m-metal" x="278" y="214" width="20" height="41"/><rect class="m-metal" x="622" y="214" width="20" height="41"/>
+  <rect class="m-metal" x="262" y="204" width="52" height="10"/><rect class="m-metal" x="606" y="204" width="52" height="10"/>
+  <ellipse class="glow" cx="460" cy="254" rx="34" ry="15"/>
+  <text x="236" y="292" class="s">BOX</text>
+  <text x="236" y="320" class="s">Si handle</text>
+  <text x="520" y="222" class="mid s">cladding</text>
+  <text x="20" y="262" class="s">rib = Si minus SiEtch2</text>
+  <text x="20" y="278" class="s">junction = P | N boundary</text>
+  <text x="20" y="294" class="s">contacts = Ppp/Npp + VC + M1</text>
+</svg>
+<div class="key-row"><span><i class="sw m-si"></i>Si (drawn)</span><span><i class="sw m-p"></i>P</span><span><i class="sw m-pp"></i>P++</span><span><i class="sw m-n"></i>N</span><span><i class="sw m-nn"></i>N++</span><span><i class="sw m-metal"></i>VC / M1</span><span><i class="sw m-ox"></i>SiO₂</span><span><i class="sw m-sub"></i>Si handle</span><span><i class="sw" style="background:none;border:1.5px dashed var(--ink)"></i>SiEtch2: the area etched to the slab</span><span><i class="sw c-opt" style="border-radius:50%"></i>optical mode</span></div>
+<figcaption><b>Drawn:</b> top, the eight drawn layers of a phase shifter as horizontal bars (GDS number and role), each bar showing the polygon's extent along $x$; bottom, the cross-section their overlaps become: rib, pn junction and contacts on BOX and handle under cladding. Eight drawn layers make one phase shifter; no layer is "the rib" — it is <i>Si</i> minus <i>SiEtch2</i>. A P polygon drawn 100 nm off moves the junction and still passes DRC.</figcaption>
+</figure>
+
+<div class="trap"><p><b>Drawn is not printed.</b> Corners round, dense and isolated lines print differently (proximity), sidewalls slope. PCells carry the foundry's corrections, your own devices do not — hence κ- and loss-extraction test structures (C&amp;H §11.1.1).</p></div>
+</section>
+
+<section class="sec" id="models">
+<h2>Compact models and circuit simulation</h2>
+<p class="lead">Finite-difference time-domain (FDTD) and mode solvers do not scale to hundreds of components. Each component is reduced once to a compact model — its S-matrix versus λ — and the circuit simulator cascades the matrices.</p>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Solver</th><th>Best for</th><th>Gives</th></tr></thead>
+<tbody>
+<tr><td>Mode solver</td><td>Straight and bent guides</td><td>$\neff(\lambda)$, $\ng$, loss, $\partial\neff/\partial w$, $\partial\neff/\partial h$</td></tr>
+<tr><td>Eigenmode expansion (EME)</td><td>Long, slowly varying: tapers, couplers</td><td>S-matrix vs device length</td></tr>
+<tr><td>3-D FDTD</td><td>Short, abrupt: gratings, Y-branches, crossings</td><td>Full $S(\lambda)$ incl. reflections, one run</td></tr>
+<tr><td>Measurement</td><td>Anything fabricated</td><td>Calibrated model — closes loop 8 → 2</td></tr>
+</tbody></table></div>
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 250" role="img" aria-label="From solver to circuit: a solver or a measurement gives an S of lambda table of 32 032 real numbers for a four-port coupler; a cubic fit reduces it to 65 numbers; a passivity test either sends the model back to be refitted or passes it into the model library; the circuit simulator loads the models and cascades the S-matrices of the components.">
+  <rect class="box" x="10" y="40" width="140" height="66" rx="8"/>
+  <text x="80" y="62" class="mid">Solver or test</text>
+  <text x="80" y="82" class="mid s">mode solver, EME, FDTD</text>
+  <text x="80" y="97" class="mid s">or a measured die</text>
+  <rect class="box" x="186" y="40" width="150" height="66" rx="8"/>
+  <text x="261" y="62" class="mid">S(λ) table</text>
+  <text x="261" y="82" class="mid s">4 × 4 entries × 1001 λ</text>
+  <text x="261" y="97" class="mid s">complex: 32 032 reals</text>
+  <rect class="box" x="372" y="40" width="140" height="66" rx="8"/>
+  <text x="442" y="62" class="mid">Cubic fit (K2.4)</text>
+  <text x="442" y="82" class="mid s">a_0 … a_3 per entry</text>
+  <text x="442" y="97" class="mid s">65 numbers</text>
+  <rect class="box-ctrl" x="548" y="40" width="162" height="66" rx="8"/>
+  <text x="629" y="62" class="mid">Passivity (K2.3)</text>
+  <text x="629" y="82" class="mid s">‖S‖₂ ≤ 1 at every ω</text>
+  <text x="629" y="97" class="mid s">S = S^T (reciprocal)</text>
+  <line x1="150" y1="73" x2="184" y2="73" marker-end="url(#arr)"/>
+  <line x1="336" y1="73" x2="370" y2="73" marker-end="url(#arr)"/>
+  <line x1="512" y1="73" x2="546" y2="73" marker-end="url(#arr)"/>
+  <path class="ctrl dash" d="M629 40 V22 H442 V38" fill="none" marker-end="url(#arr-ctrl)"/>
+  <text x="536" y="16" class="mid s ctrl">fail: enforce passivity, refit</text>
+  <line x1="629" y1="106" x2="629" y2="146" marker-end="url(#arr)"/>
+  <text x="637" y="130" class="s">pass</text>
+  <rect class="box" x="548" y="148" width="162" height="60" rx="8"/>
+  <text x="629" y="171" class="mid">Model library</text>
+  <text x="629" y="190" class="mid s">per PCell, with corners</text>
+  <line x1="548" y1="178" x2="484" y2="178" marker-end="url(#arr)"/>
+  <text x="516" y="170" class="mid s">loads</text>
+  <rect class="dash" x="20" y="140" width="462" height="76" rx="8" fill="none"/>
+  <line class="opt thick" x1="34" y1="168" x2="98" y2="168" marker-end="url(#arr-opt)"/>
+  <line class="opt" x1="98" y1="190" x2="34" y2="190" marker-end="url(#arr-opt)"/>
+  <text x="40" y="160" class="s opt">a_1</text>
+  <text x="40" y="208" class="s opt">b_1</text>
+  <rect class="box-opt" x="100" y="158" width="70" height="42" rx="4"/>
+  <text x="135" y="184" class="mid">S_1</text>
+  <line class="opt thick" x1="170" y1="168" x2="208" y2="168" marker-end="url(#arr-opt)"/>
+  <line class="opt" x1="208" y1="190" x2="170" y2="190" marker-end="url(#arr-opt)"/>
+  <rect class="box-opt" x="210" y="158" width="70" height="42" rx="4"/>
+  <text x="245" y="184" class="mid">S_2</text>
+  <line class="opt thick" x1="280" y1="168" x2="318" y2="168" marker-end="url(#arr-opt)"/>
+  <line class="opt" x1="318" y1="190" x2="280" y2="190" marker-end="url(#arr-opt)"/>
+  <rect class="box-opt" x="320" y="158" width="70" height="42" rx="4"/>
+  <text x="355" y="184" class="mid">S_3</text>
+  <line class="opt thick" x1="390" y1="168" x2="456" y2="168" marker-end="url(#arr-opt)"/>
+  <line class="opt" x1="456" y1="190" x2="390" y2="190" marker-end="url(#arr-opt)"/>
+  <text x="440" y="160" class="s opt">b_2</text>
+  <text x="440" y="208" class="s opt">a_2</text>
+  <text x="20" y="238">Circuit simulator: cascades b = S a (K2.2) per λ → IL = −20 log_10|S_21|</text>
+</svg>
+<div class="key-row"><span><i class="sw" style="background:var(--surface-2);border-color:var(--ink-2)"></i>model step</span><span><i class="sw" style="background:color-mix(in srgb, var(--c-ctrl) 12%, var(--surface));border-color:var(--c-ctrl)"></i>passivity gate</span><span><i class="sw line" style="border-top-color:var(--c-ctrl);border-top-style:dashed"></i>refit loop</span><span><i class="sw" style="background:color-mix(in srgb, var(--c-opt) 12%, var(--surface));border-color:var(--c-opt)"></i>component S-matrix</span><span><i class="sw c-opt"></i>mode amplitudes a (in), b (out)</span><span><i class="sw" style="background:none;border:1.5px dashed var(--ink)"></i>circuit simulator</span></div>
+<figcaption><b>Drawn:</b> how a component becomes a compact model. The solver's S(λ) table for a 4-port coupler (4 × 4 complex entries at 1001 wavelengths, 32 032 real numbers) is fitted by the cubic (K2.4) to 65 numbers; the passivity test (K2.3) gates entry to the library, and the circuit simulator cascades the matrices with (K2.2). Numbers: C&amp;H §9.4.3.</figcaption>
+</figure>
+
+
+<p>A compact model treats the component as a box with ports. The S-matrix relates the mode amplitudes going in to those coming out, and insertion loss and return loss are two of its entries expressed in decibels.</p>
+<div class="eq" data-label="Scattering matrix of a component" data-src="Chrostowski &amp; Hochberg Eq. (9.1) and §9.3.2" data-cite="1">
+$$ \mathbf{b} = \mathbf{S}\,\mathbf{a}, \qquad \mathrm{IL} = -20\log_{10}|S_{21}|, \qquad \mathrm{RL} = -20\log_{10}|S_{11}| $$
+<div class="where">$\mathbf{a}$ incident and $\mathbf{b}$ outgoing mode amplitudes per port · $\mathbf{S}$ complex S-matrix (amplitude and phase) · IL insertion loss · RL return loss</div>
+</div>
+<div class="eq key" data-label="Reciprocity and passivity" data-src="Reciprocity: Chrostowski &amp; Hochberg §9.3.2 · passivity norm test: their Eq. (9.3)" data-cite="1">
+$$ \mathbf{S} = \mathbf{S}^{\mathsf T}, \qquad\qquad \lVert \mathbf{S}(j\omega) \rVert_2 \le 1 \;\;\text{at every }\omega $$
+<div class="where">$\mathbf{S}^{\mathsf T}$ transpose: passive optics is reciprocal, $S_{12} = S_{21}$ · $\omega$ angular frequency · $\lVert\cdot\rVert_2$ largest singular value: the component cannot create power</div>
+</div>
+<p>Where (K2.3) comes from: take the amplitudes of (K2.2) power-normalised, so $|a_i|^2$ is the power into port $i$. Reciprocity is the Lorentz reciprocity theorem, which Chrostowski &amp; Hochberg (§9.3.2, and §2.2.4 for the general statement) invoke for any linear, time-invariant passive device; passivity is the requirement that no input comes out with more power than went in, which C&amp;H state as the norm-2 test, their Eq. (9.3).</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ \sum_i \left(a_i\,b'_i - b_i\,a'_i\right) = 0 $$</div><div class="dw">Lorentz reciprocity between any two excitations $(\mathbf a, \mathbf b)$ and $(\mathbf a', \mathbf b')$ of a device made of reciprocal materials (symmetric $\varepsilon$, no magneto-optics), the same mode at each port</div></div>
+<div class="dl"><div class="dm">$$ \mathbf a^{\mathsf T}\mathbf S\,\mathbf a' = (\mathbf S\mathbf a)^{\mathsf T}\mathbf a' = \mathbf a^{\mathsf T}\mathbf S^{\mathsf T}\mathbf a' $$</div><div class="dw">the sum in vector form, $\mathbf a^{\mathsf T}\mathbf b' = \mathbf b^{\mathsf T}\mathbf a'$, with $\mathbf b = \mathbf S\mathbf a$ from (K2.2)</div></div>
+<div class="dl"><div class="dm">$$ \mathbf S = \mathbf S^{\mathsf T}, \qquad S_{12} = S_{21} $$</div><div class="dw">holds for every $\mathbf a$ and $\mathbf a'$: first half of (K2.3)</div></div>
+<div class="dl"><div class="dm">$$ P_{\mathrm{out}} = \mathbf b^{\mathsf H}\mathbf b = \mathbf a^{\mathsf H}\mathbf S^{\mathsf H}\mathbf S\,\mathbf a \;\le\; \mathbf a^{\mathsf H}\mathbf a = P_{\mathrm{in}} $$</div><div class="dw">passive: total power out (all ports) at most the power in, for every input at each $\omega$; $\mathsf H$ is the conjugate transpose</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} \max_{\mathbf a \ne 0}\,\frac{\mathbf a^{\mathsf H}\mathbf S^{\mathsf H}\mathbf S\,\mathbf a}{\mathbf a^{\mathsf H}\mathbf a} &= \lambda_{\max}\!\left(\mathbf S^{\mathsf H}\mathbf S\right) \\ &= \sigma_{\max}^2(\mathbf S) = \lVert \mathbf S \rVert_2^2 \end{aligned} $$</div><div class="dw">the worst input is the top eigenvector of the Hermitian matrix $\mathbf S^{\mathsf H}\mathbf S$ (Rayleigh quotient); its eigenvalue is the square of the largest singular value</div></div>
+<div class="dl"><div class="dm">$$ \lVert \mathbf{S}(j\omega) \rVert_2 \le 1 $$</div><div class="dw">at every $\omega$: second half of (K2.3). Equality for a lossless device, where $\mathbf S^{\mathsf H}\mathbf S = \mathbf I$ (B4.7 in <a data-ch-link="B4"></a>)</div></div>
+</div>
+
+<p>Each S-parameter varies smoothly over the band, so it need not be stored at every wavelength point. A cubic around the band centre $\lambda_0$ replaces the table with four coefficients.</p>
+<div class="eq" data-label="Polynomial compact model" data-src="Chrostowski &amp; Hochberg Eq. (9.2)" data-cite="1">
+$$ y(\lambda) = a_0 + a_1(\lambda - \lambda_0) + a_2(\lambda-\lambda_0)^2 + a_3(\lambda-\lambda_0)^3 $$
+<div class="where">$y$ one S-parameter (magnitude or phase) · $a_i$ fitted coefficients · $\lambda_0$ centre of the band</div>
+</div>
+<p>A waveguide is the simplest case: one loss term and one phase term. The linear fit of $\neff(\lambda)$ has a slope $n_2$ that carries the dispersion, so its two coefficients together give the group index.</p>
+<div class="eq" data-label="Waveguide compact model" data-src="Linear neff(λ) fit: Chrostowski &amp; Hochberg Eq. (3.7) form · group index: their Eq. (3.5)" data-cite="1">
+$$ S_{21} = e^{-\alpha \ell/2}\, e^{-j 2\pi \neff(\lambda)\,\ell/\lambda}, \qquad \neff(\lambda) \approx n_1 + n_2(\lambda-\lambda_0), \qquad \ng = n_1 - \lambda_0 n_2 $$
+<div class="where">$\alpha$ power loss per length · $\ell$ routed length (from post-layout extraction) · $n_1$, $n_2$ fit coefficients</div>
+</div>
+
+<div class="ex" data-title="Why compact models, in numbers">
+<p>An FDTD result for a directional coupler (4 ports, complex values over 1001 wavelengths) is $4 \times 4 \times 1001 \times 2 = 32\,032$ real numbers; the cubic fit (K2.4) of the same coupler holds 65, with an error of $10^{-3}$–$10^{-4}$ on the through and cross terms (C&amp;H §9.4.3).</p>
+<p>The cost: the fit drops internal-reflection ripple — check once that the circuit does not care.</p>
+</div>
+
+<div class="trap"><p><b>A non-passive model makes a ring lase.</b> FDTD error can push $\lVert\mathbf S\rVert_2$ slightly above 1 (C&amp;H show it for a low-loss coupler); inside a resonator that becomes a nonphysical gain peak. Test passivity before a model enters the library; enforce it if needed (§9.4.4).</p></div>
+</section>
+
+<section class="sec" id="layout">
+<h2>Schematic-driven layout and routing</h2>
+<p class="lead">Schematic-driven layout instantiates the schematic's components and shows its nets as fly-lines; you place, then route. Optical routes need bends, tapers and crossings that electrical routers lack.</p>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Routing rule</th><th>Physics</th><th>Number (220 nm Si, 1550 nm)</th></tr></thead>
+<tbody>
+<tr><td>Minimum bend radius</td><td>Radiation + mode mismatch</td><td>≈ 5 µm strip (<a data-ch-link="B4"></a>); larger for rib and transverse-magnetic (TM)</td></tr>
+<tr><td>Adiabatic (Bézier) bends</td><td>Gradual curvature, no mismatch</td><td>Best 3 µm Bézier ≈ 6 µm arc in loss (C&amp;H §10.1.5)</td></tr>
+<tr><td>Wide guide for long runs</td><td>Less sidewall overlap → less loss</td><td>Taper up above a length threshold</td></tr>
+<tr><td>Crossings</td><td>Light crosses light on one layer</td><td>PDK crossing cell; count its loss</td></tr>
+<tr><td>Spacing</td><td>Parallel guides = directional coupler</td><td>Contour of gap × run length (below)</td></tr>
+</tbody></table></div>
+
+<p>Two routed guides that run side by side form an unintended directional coupler. The coupler formula gives the power that leaks to the neighbour, with the cross-over length fitted as an exponential in the gap.</p>
+<div class="eq key" data-label="Parasitic coupling between parallel guides" data-src="Chrostowski &amp; Hochberg Eqs. (4.8), (4.14) (strip) and (4.7) (rib); same fits as in B2" data-cite="1">
+$$ X = \kappa^2 = \sin^2\!\left(\frac{\pi}{2}\,\frac{L}{L_x(g)}\right), \qquad L_x^{\mathrm{strip}} = 10^{\,0.0037645\,g + 0.799434}\ \mu\mathrm{m} $$
+<div class="where">$X$ power coupled to the neighbour · $L$ parallel run length · $L_x$ cross-over length · $g$ gap in nm</div>
+</div>
+<p>Where (K2.6) comes from: two parallel guides are the directional coupler of <a data-ch-link="B2"></a>. Following Chrostowski &amp; Hochberg Eqs. (4.1)–(4.8), solve the coupled-mode equations (B2.1) with all the light launched in the aggressor, and write the coupling per length through the cross-over length (B2.2). The gap law $L_x(g)$ is a fit to mode-solver results (C&amp;H Eq. (4.14), (B2.4)) and is not derived.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ \frac{\dd a_1}{\dd z} = -j\beta a_1 - jC a_2, \qquad \frac{\dd a_2}{\dd z} = -j\beta a_2 - jC a_1 $$</div><div class="dw">identical guides, (B2.1); $a_1$ aggressor, $a_2$ victim, $C$ coupling per length</div></div>
+<div class="dl"><div class="dm">$$ a_1(z) = e^{-j\beta z}\cos(Cz), \qquad a_2(z) = -j\,e^{-j\beta z}\sin(Cz) $$</div><div class="dw">solution with $a_1(0) = 1$, $a_2(0) = 0$ (the victim starts dark); substitute to check</div></div>
+<div class="dl"><div class="dm">$$ X = \frac{|a_2(L)|^2}{|a_1(0)|^2} = \sin^2(CL) $$</div><div class="dw">power in the victim after a parallel run $L$</div></div>
+<div class="dl"><div class="dm">$$ C = \frac{\pi\,\Delta n}{\lambda}, \quad L_x = \frac{\lambda}{2\,\Delta n} \;\Rightarrow\; C = \frac{\pi}{2L_x} $$</div><div class="dw">(B2.2): $C$ and $L_x$ both come from the supermode index difference $\Delta n$</div></div>
+<div class="dl"><div class="dm">$$ X = \kappa^2 = \sin^2\!\left(\frac{\pi}{2}\,\frac{L}{L_x(g)}\right) $$</div><div class="dw">a route has no coupler S-bends ($z_{\mathrm{bend}} = 0$ in (B2.3)): equation (K2.6), with $L_x(g)$ from the strip fit</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} L_x &= 10^{\,0.0037645\,g + 0.799434}\ \mu\mathrm{m} \\ &= 10^{\,0.0037645\times800 + 0.799434}\ \mu\mathrm{m} = 6472\um \end{aligned} $$</div><div class="dw">check: strip guides at a gap $g = 800\un{nm}$</div></div>
+<div class="dl"><div class="dm">$$ X = \sin^2\!\left(\frac{\pi}{2}\,\frac{L}{L_x}\right) = \sin^2\!\left(\frac{\pi}{2}\cdot\frac{1000}{6472}\right) = 0.058 = -12.4\un{dB} $$</div><div class="dw">over a parallel run $L = 1\un{mm}$: −12 dB, the deliberate error planted in the trap of section 7</div></div>
+</div>
+
+<p>Solving this for the gap turns a crosstalk budget $X$ and a run length $L$ into a spacing rule. Because $L_x$ is exponential in $g$, the required gap grows only with the logarithm of the run length.</p>
+<div class="eq" data-label="Minimum gap for a crosstalk budget" data-src="Derived by inverting the equation above (exponential fit extrapolated beyond its fitted range)">
+$$ g_{\min}(L, X) = \frac{1}{A}\left[\log_{10}\!\frac{\pi L}{2\arcsin\sqrt{X}} - B\right] $$
+<div class="where">$A$, $B$ the fit constants ($A = 0.0037645\un{nm^{-1}}$, $B = 0.799434$ for strip) · every decade of run length costs $1/A = 266\un{nm}$ of extra gap (strip)</div>
+</div>
+
+<div class="demo" id="demo-xtalk"></div>
+<script>
+(function () {
+  var fits = { strip: [0.0037645, 0.799434], rib: [0.0026084, 0.657094] };
+  function Lx(wg, g) { /* g in µm, result in µm */
+    if (wg === 'toy') return Math.PI / (2 * 0.5 * Math.exp(-g / 0.25));
+    var f = fits[wg]; return Math.pow(10, f[0] * g * 1000 + f[1]);
+  }
+  function X(wg, g, L) { var ph = Math.PI / 2 * L / Lx(wg, g); return ph >= Math.PI / 2 ? 1 : Math.pow(Math.sin(ph), 2); }
+  function Lc(wg, g, x) { return 2 / Math.PI * Lx(wg, g) * Math.asin(Math.sqrt(x)); }
+  function gmin(wg, L, x) { var lxn = Math.PI * L / (2 * Math.asin(Math.sqrt(x)));
+    if (wg === 'toy') return -0.25 * Math.log(Math.PI / (2 * 0.5 * lxn));
+    var f = fits[wg]; return (Math.log10(lxn) - f[1]) / f[0] / 1000; }
+  var lenf = function (v) { return v < 1000 ? v.toFixed(0) + ' µm' : (v / 1000).toFixed(v < 1e4 ? 2 : 1) + ' mm'; };
+  Course.demo('#demo-xtalk', {
+    title: 'Coupling budget — gap × parallel run length',
+    controls: [
+      { key: 'wg', type: 'select', label: 'Waveguide model', options: [['strip', 'Strip 500 × 220 nm (C&H fit)'], ['rib', 'Rib, 90 nm slab (C&H fit)'], ['toy', 'Placeholder κ = 0.5·exp(−g/0.25 µm)']], value: 'strip' },
+      { key: 'g', label: 'Gap g', min: 0.2, max: 2.5, step: 0.01, value: 0.8, fmt: function (v) { return v.toFixed(2); }, unit: 'µm' },
+      { key: 'L', label: 'Parallel run L', min: 1, max: 1e5, log: true, value: 1000, fmt: lenf },
+      { key: 'X', type: 'select', label: 'Crosstalk budget', options: [['-20', '−20 dB'], ['-30', '−30 dB'], ['-40', '−40 dB'], ['-50', '−50 dB']], value: '-30' }
+    ],
+    render: function (v, ui) {
+      var gs = Course.math.linspace(0.2, 2.5, 231), bud = +v.X, levels = [-10, -30, -50];
+      if (levels.indexOf(bud) < 0) levels.push(bud);
+      var cols = { '-10': 8, '-20': 4, '-30': 2, '-40': 7, '-50': 3 };
+      var series = levels.sort(function (a, b) { return b - a; }).map(function (lv) {
+        return { name: String(lv).replace('-', '−') + ' dB' + (lv === bud ? ' (budget)' : ''), color: cols[lv], width: lv === bud ? 3.2 : 1.6, dash: lv === bud ? null : true, opacity: lv === bud ? null : 0.55, lv: lv,
+          pts: gs.map(function (g) { return [g, Lc(v.wg, g, Math.pow(10, lv / 10))]; }) };
+      });
+      var x = X(v.wg, v.g, v.L), xdb = 10 * Math.log10(Math.max(x, 1e-12)), ok = xdb <= bud;
+      var gm = gmin(v.wg, v.L, Math.pow(10, bud / 10)), Lmax = Lc(v.wg, v.g, Math.pow(10, bud / 10));
+      /* on the map: your pair, the cross-over length L_x at your gap, and two arrows to the budget line, one along L
+         (the smallest gap that meets the budget at this run) and one along g (the longest run allowed at this gap) */
+      var lx = Lx(v.wg, v.g), dG = gm > 0.2 && gm < 2.5 && Math.abs(gm - v.g) > 0.02, dL = Lmax > 1 && Lmax < 1e5 && Math.abs(Math.log10(Lmax / v.L)) > 0.06;
+      /* the faint reference contours are background, like grid lines; labels keep clear of the budget line and the arrows */
+      var LS = LabelSpot({ x: [0.2, 2.5], y: [1, 1e5], logy: true }, series.filter(function (q) { return q.lv === bud; }).map(function (q) { return q.pts; }).concat(dG ? [[[v.g, v.L], [gm, v.L]]] : [], dL ? [[[v.g, v.L], [v.g, Lmax]]] : []));
+      var mk = [];   // the corner hints step aside when your pair sits in that corner
+      if (!(v.g < 0.75 && v.L > 5e3)) mk.push({ text: 'couples more', at: [0.25, 3e4] });
+      if (!(v.g > 1.9 && v.L < 12)) mk.push({ text: 'couples less', at: [2.45, 2], anchor: 'end' });
+      LS.take({ l: 70, r: 160, t: 12 + 282 * (1 - Math.log10(3e4) / 5) - 12, b: 12 + 282 * (1 - Math.log10(3e4) / 5) + 3 });
+      LS.take({ l: 540, r: 622, t: 12 + 282 * (1 - Math.log10(2) / 5) - 12, b: 12 + 282 * (1 - Math.log10(2) / 5) + 3 });
+      var cd = [['end', 0, -4], ['start', 0, -4], ['end', 0, 24], ['start', 0, 24], ['end', 0, -18], ['start', 0, -18]];
+      var you = LS.pt([v.g, v.L], 'your pair: ' + xdb.toFixed(1).replace('-', '−') + ' dB', ok ? 6 : 7, cd.concat([['end', 0, 40], ['start', 0, 40]]));
+      if (dG) {
+        mk.push({ dim: [v.g, gm], y: v.L, color: 2 });
+        mk.push(LS.text('g_min = ' + gm.toFixed(2) + ' µm', [[(v.g + gm) / 2, v.L, 'middle', -8], [(v.g + gm) / 2, v.L, 'middle', 18], [Math.max(v.g, gm) + 0.03, v.L, 'start', 4], [Math.min(v.g, gm) - 0.03, v.L, 'end', 4], [Math.max(v.g, gm), v.L, 'end', 18], [Math.min(v.g, gm), v.L, 'start', 18], [Math.max(v.g, gm), v.L, 'end', -8], [Math.min(v.g, gm), v.L, 'start', -8]], 2, true));
+      }
+      if (dL) {
+        mk.push({ vdim: [v.L, Lmax], x: v.g, color: 2 });
+        var ym = Math.sqrt(v.L * Lmax);
+        mk.push(LS.text('L_max = ' + lenf(Lmax), [[v.g + 0.03, ym, 'start', 4], [v.g - 0.03, ym, 'end', 4], [v.g + 0.03, Lmax, 'start', 4], [v.g - 0.03, Lmax, 'end', 4], [v.g + 0.03, v.L, 'start', 18], [v.g - 0.03, v.L, 'end', 18], [v.g - 0.03, Lmax, 'end', 16], [v.g + 0.03, Lmax, 'start', 16]], 2, true));
+      }
+      if (lx > 1 && lx < 1e5) mk.push(LS.pt([v.g, lx], 'L_x(g) = ' + lenf(lx), 'var(--ink-2)', [['end', 0, 4], ['end', 0, -4], ['start', 0, -4], ['end', 0, 24], ['start', 0, 24], ['start', 0, 4]]));
+      else mk.push(LS.text('L_x(g) = ' + lenf(lx) + (lx >= 1e5 ? ', above the plot' : ''), [[2.45, 5e4, 'end'], [0.25, 5e4, 'start']]));
+      mk.push(you);
+      ui.plot({
+        x: { label: 'Gap between waveguide edges g (µm)', short: 'g (µm)', min: 0.2, max: 2.5 },
+        y: { label: 'Parallel run length L (µm)', log: true, min: 1, max: 1e5 },
+        series: series,
+        marks: mk
+      });
+      ui.badge(ok ? 'Inside the budget' : 'Violates the budget', ok ? 'good' : 'bad');
+      ui.readout([['Two neighbours at this gap (different signals)', (10 * Math.log10(Math.max(2 * x, 1e-12))).toFixed(1).replace('-', '−') + ' dB']]);
+      ui.note('Model: identical parallel guides, coupled power sin²(πL/2Lₓ), capped at 1 beyond L = Lₓ (worst-case envelope). Strip/rib: Chrostowski &amp; Hochberg exponential fits of Lₓ(g) at 1550 nm (Eqs. 4.14, 4.7), extrapolated to µm gaps; they reproduce the book\'s −50 dB over 1 cm at 1.6 µm (strip) and 2.3 µm (rib). A simple placeholder law, κ = 0.5·e^(−g/0.25 µm) µm⁻¹, decays more slowly and is more conservative. Ignored: bends, roughness scattering, detuned (unequal-width) neighbours.');
+    }
+  });
+})();
+</script>
+
+<div class="ex" data-title="A 1 mm bus next to a waveguide (strip, −30 dB)">
+<p>The minimum gap (K2.7), the coupling law $X = \sin^2(\tfrac{\pi}{2}L/L_x)$ (K2.6) solved for $g$:</p>
+$$ g_{\min} = \frac{1}{A}\left[\log_{10}\!\frac{\pi L}{2\arcsin\sqrt{X}} - B\right] $$
+<p>The numbers: $X = 10^{-3}$, so $\arcsin\sqrt{X} = 0.0316$. At $L = 1\un{mm}$ the argument of the logarithm, the cross-over length that just meets the budget, is $L_x = \pi L/(2\arcsin\sqrt{X}) = \pi \times 1000/(2 \times 0.0316) = 4.97\e{4}\um$:</p>
+$$ g_{\min} = \frac{\log_{10}(4.97\e{4}) - 0.7994}{0.0037645} = \frac{4.696 - 0.799}{0.0037645} = 1035\un{nm} $$
+<p>For a 10 µm run the same budget needs 504 nm. Compare the GSiP deck's minimum spacing, 200 nm, a lithography rule: 1 mm at 200 nm is $L/L_x = 1000/35.7 = 28$ cross-over lengths. Chrostowski &amp; Hochberg call 3 µm of strip separation safe (§10.2.4).</p>
+</div>
+
+<div class="trap"><p><b>A placeholder coupling law is not a spacing rule.</b> A simple exponential, $\kappa = 0.5\,e^{-g/0.25\,\mu\mathrm{m}}\ \mu\mathrm{m}^{-1}$ in $X = \sin^2(\kappa L)$, gives at −30 dB 1.3 µm (10 µm run) and 2.4 µm (1 mm); the strip fit (K2.7) gives 0.50 µm and 1.04 µm. Either is a placeholder until it is calibrated once against the PDK's own coupler cell.</p></div>
+</section>
+
+<section class="sec" id="floorplan">
+<h2>Floorplanning by planes</h2>
+<p class="lead">Plan the die as separate planes — optical, RF, control, thermal, test — each with its own edge. Every placement rule below is a number from an earlier chapter.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 360" role="img" aria-label="Floorplan of a four-channel ring-modulator transmitter chip. Light enters through an edge coupler on the left, passes a polarisation splitter-rotator, a bus with four rings, a tap and monitor photodiode, and exits through an edge coupler on the right. GSG RF pads line the top edge directly above the rings. Heater and monitor pads line the bottom edge. A grating-coupler test block sits bottom left. A legend on the right describes the five planes.">
+  <rect x="20" y="40" width="540" height="300" rx="4"/>
+  <text x="20" y="26" class="t">4-channel ring transmitter PIC (not to scale)</text>
+  <!-- RF corridor -->
+  <rect class="elec dash" x="196" y="46" width="308" height="82" rx="6"/>
+  <!-- RF pads + stubs -->
+  <g>
+    <rect class="m-metal" x="205" y="52" width="14" height="20"/><rect class="m-metal" x="223" y="52" width="14" height="20"/><rect class="m-metal" x="241" y="52" width="14" height="20"/>
+    <rect class="m-metal" x="285" y="52" width="14" height="20"/><rect class="m-metal" x="303" y="52" width="14" height="20"/><rect class="m-metal" x="321" y="52" width="14" height="20"/>
+    <rect class="m-metal" x="365" y="52" width="14" height="20"/><rect class="m-metal" x="383" y="52" width="14" height="20"/><rect class="m-metal" x="401" y="52" width="14" height="20"/>
+    <rect class="m-metal" x="445" y="52" width="14" height="20"/><rect class="m-metal" x="463" y="52" width="14" height="20"/><rect class="m-metal" x="481" y="52" width="14" height="20"/>
+    <line class="elec thick" x1="230" y1="72" x2="230" y2="126"/>
+    <line class="elec thick" x1="310" y1="72" x2="310" y2="126"/>
+    <line class="elec thick" x1="390" y1="72" x2="390" y2="126"/>
+    <line class="elec thick" x1="470" y1="72" x2="470" y2="126"/>
+  </g>
+  <text x="34" y="62" class="s elec">GSG pads, top edge</text>
+  <text x="34" y="77" class="s elec">stubs straight down</text>
+  <!-- rings and heaters -->
+  <circle class="opt thick" cx="230" cy="150" r="22"/><circle class="opt thick" cx="310" cy="150" r="22"/><circle class="opt thick" cx="390" cy="150" r="22"/><circle class="opt thick" cx="470" cy="150" r="22"/>
+  <circle class="heat" cx="230" cy="150" r="12"/><circle class="heat" cx="310" cy="150" r="12"/><circle class="heat" cx="390" cy="150" r="12"/><circle class="heat" cx="470" cy="150" r="12"/>
+  <!-- optical path -->
+  <polygon class="opt" points="20,172 52,176 52,180 20,184"/>
+  <line class="opt thick" x1="52" y1="178" x2="64" y2="178"/>
+  <rect class="box-opt" x="64" y="164" width="60" height="28" rx="4"/>
+  <text x="94" y="182" class="mid s">PSR</text>
+  <line class="opt thick" x1="124" y1="178" x2="498" y2="178"/>
+  <rect class="box-opt" x="498" y="164" width="30" height="28" rx="4"/>
+  <text x="513" y="182" class="mid s">tap</text>
+  <line class="opt thick" x1="528" y1="178" x2="538" y2="178"/>
+  <polygon class="opt" points="538,176 560,172 560,184 538,180"/>
+  <line class="opt" x1="513" y1="192" x2="513" y2="206"/>
+  <rect class="box" x="500" y="206" width="26" height="18" rx="3"/>
+  <text x="513" y="219" class="mid s">PD</text>
+  <text x="26" y="156" class="s opt">light in →</text>
+  <!-- ring pitch (thermal rule) -->
+  <line class="heat" x1="234" y1="204" x2="306" y2="204" marker-start="url(#arr-heat)" marker-end="url(#arr-heat)"/>
+  <text x="270" y="219" class="mid s heat">pitch</text>
+  <!-- control: heater leads to bottom pads -->
+  <line class="ctrl" x1="230" y1="162" x2="230" y2="304"/><line class="ctrl" x1="310" y1="162" x2="310" y2="304"/>
+  <line class="ctrl" x1="390" y1="162" x2="390" y2="304"/><line class="ctrl" x1="470" y1="162" x2="470" y2="304"/>
+  <line class="ctrl" x1="513" y1="224" x2="513" y2="304"/>
+  <rect class="m-metal" x="223" y="304" width="14" height="14"/><rect class="m-metal" x="303" y="304" width="14" height="14"/><rect class="m-metal" x="383" y="304" width="14" height="14"/><rect class="m-metal" x="463" y="304" width="14" height="14"/><rect class="m-metal" x="506" y="304" width="14" height="14"/>
+  <text x="300" y="334" class="s ctrl">DC pads, bottom edge</text>
+  <!-- test block -->
+  <rect class="dash" x="30" y="226" width="160" height="104" rx="6"/>
+  <polygon class="opt" points="44,316 52,300 60,316"/><polygon class="opt" points="64,316 72,300 80,316"/><polygon class="opt" points="84,316 92,300 100,316"/><polygon class="opt" points="104,316 112,300 120,316"/>
+  <polygon class="opt" points="124,316 132,300 140,316"/><polygon class="opt" points="144,316 152,300 160,316"/><polygon class="opt" points="164,316 172,300 180,316"/>
+  <path class="opt" d="M52 300 V280 H172 V300" fill="none"/>
+  <circle class="opt" cx="72" cy="252" r="10"/><path class="opt" d="M72 262 V300" fill="none"/>
+  <path class="opt" d="M112 300 V268 A14 14 0 1 1 126 254 A8 8 0 1 0 118 262" fill="none"/>
+  <text x="36" y="240" class="s">test block</text>
+  <!-- legend column -->
+  <text x="578" y="56" class="t opt">Optical</text>
+  <text x="578" y="72" class="s">EC → PSR → 4 rings →</text>
+  <text x="578" y="86" class="s">tap + PD → EC, one way,</text>
+  <text x="578" y="100" class="s">no crossings</text>
+  <text x="578" y="124" class="t elec">RF</text>
+  <text x="578" y="140" class="s">GSG row on the top edge;</text>
+  <text x="578" y="154" class="s">short stubs; no guide</text>
+  <text x="578" y="168" class="s">in the dashed corridor</text>
+  <text x="578" y="192" class="t ctrl">Control</text>
+  <text x="578" y="208" class="s">heaters and monitor PDs</text>
+  <text x="578" y="222" class="s">exit the opposite edge</text>
+  <text x="578" y="246" class="t heat">Thermal</text>
+  <text x="578" y="262" class="s">ring pitch set by the</text>
+  <text x="578" y="276" class="s">heater-crosstalk rule</text>
+  <text x="578" y="300" class="t">Test</text>
+  <text x="578" y="316" class="s">GC array, 127 µm pitch:</text>
+  <text x="578" y="330" class="s">loopback, ring Q, spiral</text>
+</svg>
+<div class="key-row"><span><i class="sw c-opt"></i>optical</span><span><i class="sw c-elec"></i>RF</span><span><i class="sw c-ctrl"></i>DC / control</span><span><i class="sw c-heat"></i>heater</span><span><i class="sw m-metal"></i>pad</span></div>
+<figcaption><b>Drawn:</b> floorplan of a 4-channel ring transmitter PIC, not to scale: light enters left and runs through edge coupler, PSR, four rings, tap and PD; GSG pads on the top edge, DC pads on the bottom edge, a test block of grating couplers; the side notes give the optical, RF, control, thermal and test rule for each region. Light flows left to right, RF drops from the top straight onto the rings, control leaves at the bottom; the test block has its own grating couplers (GC). EC edge coupler · PSR polarisation splitter-rotator · PD photodiode · GSG ground–signal–ground.</figcaption>
+</figure>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Placement rule</th><th class="num">Number</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td>GC test ports: fibre-array pitch, one orientation</td><td class="num">127 µm</td><td>Off pitch cannot be probed (C&amp;H Fig. 12.17)</td></tr>
+<tr><td>GCs to RF pads, one RF probe</td><td class="num">≥ 500 µm</td><td>Fibre-array body vs probe (C&amp;H §12.3.2)</td></tr>
+<tr><td>GCs to RF pads, two facing probes</td><td class="num">≥ 1000 µm</td><td>Same, East–West probes</td></tr>
+<tr><td>GSG pad pitch</td><td class="num">probe pitch, e.g. 150&nbsp;µm</td><td>Probe in C&amp;H Fig. 12.17</td></tr>
+<tr><td>Rings under the RF row</td><td class="num">short stubs</td><td>Unmatched stub → reflection → intersymbol interference (below)</td></tr>
+<tr><td>Ring pitch</td><td class="num">thermal rule</td><td>Heater pull on the neighbour, pm/mW (<a data-ch-link="D6"></a>)</td></tr>
+<tr><td>Electronic IC (EIC) bump map</td><td class="num">driver over its modulator</td><td>Flip-chip: the PIC pad row <i>is</i> the bump map (<a data-ch-link="K4"></a>)</td></tr>
+</tbody></table></div>
+
+<p>The stub from a pad to its ring is a short unmatched line. A reflection comes back after twice the one-way delay and lands on a later symbol. The delay is proportional to the stub length, which is why the rings sit directly under the pad row.</p>
+<div class="eq" data-label="Round-trip delay of an unmatched stub" data-src="Transmission-line delay T_D = ℓ/v_p, v_p = c/√ε_eff (see J1); round trip = 2T_D">
+$$ \tau_{\mathrm{rt}} = \frac{2\,\ell\, n_{\mathrm{RF}}}{c}, \qquad n_{\mathrm{RF}} = \sqrt{\varepsilon_{\mathrm{eff}}} $$
+<div class="where">$\ell$ stub length · $n_{\mathrm{RF}}$ RF index of the line · $\varepsilon_{\mathrm{eff}}$ effective permittivity · $c$ speed of light. 1 mm stub, $n_{\mathrm{RF}} \approx 2.7$ (unloaded line, <a data-ch-link="D4"></a>; quasi-static coplanar waveguide on Si: $n_{\mathrm{RF}} = \sqrt{\varepsilon_{\mathrm{eff}}}$, $\varepsilon_{\mathrm{eff}} \approx (\varepsilon_r+1)/2$: $\sqrt{(11.7+1)/2} = 2.5$): $\tau_{\mathrm{rt}} = 2\ell n_{\mathrm{RF}}/c \approx 17\text{–}18\un{ps}$ ≈ 2 unit intervals at 112 GBd</div>
+</div>
+</section>
+
+<section class="sec" id="drc">
+<h2>Design-rule check: what photonics adds</h2>
+<p class="lead">Minimum width, spacing and enclosure carry over from complementary metal–oxide–semiconductor (CMOS) processes. Curves, off-grid vertices and the fill paradox are what photonics adds.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 380" role="img" aria-label="Six DRC cartoons: a taper tip narrower than the minimum width; two parallel guides that pass the spacing rule but couple over a long run; a via too close to the edge of its implant; an arc snapped to a grid producing a sliver; an acute wedge at a Y-junction; and fill tiles with one tile inside the keep-out zone over a waveguide.">
+  <line class="dim" x1="240" y1="10" x2="240" y2="370"/><line class="dim" x1="480" y1="10" x2="480" y2="370"/><line class="dim" x1="10" y1="190" x2="710" y2="190"/>
+  <!-- 1 min width -->
+  <text x="20" y="30" class="t">Minimum width</text>
+  <polygon class="m-si" points="30,62 160,82 160,86 30,106"/>
+  <circle class="ctrl" cx="160" cy="84" r="9"/>
+  <text x="176" y="88" class="s ctrl">w &lt; w<tspan dy="3" font-size="9">min</tspan></text>
+  <text x="20" y="140" class="s">taper tips, grating teeth: the PCell</text>
+  <text x="20" y="155" class="s">owns this, via a waiver layer</text>
+  <!-- 2 spacing -->
+  <text x="260" y="30" class="t">Spacing ≠ coupling</text>
+  <rect class="m-si" x="270" y="62" width="190" height="8"/><rect class="m-si" x="270" y="82" width="190" height="8"/>
+  <line class="dim" x1="300" y1="70" x2="300" y2="82"/>
+  <text x="270" y="52" class="s">g ≥ s<tspan dy="3" font-size="9">min</tspan><tspan dy="-3">: passes DRC</tspan></text>
+  <line class="dim" x1="270" y1="104" x2="460" y2="104" marker-start="url(#arr-mute)" marker-end="url(#arr-mute)"/>
+  <text x="365" y="120" class="mid s">run length L: not in the rule</text>
+  <text x="260" y="140" class="s">at g = 200 nm, 1 mm of run swaps</text>
+  <text x="260" y="155" class="s">the power back and forth 14 times</text>
+  <!-- 3 enclosure -->
+  <text x="500" y="30" class="t">Enclosure</text>
+  <rect class="m-nn" x="520" y="46" width="150" height="56"/>
+  <rect class="m-metal" x="652" y="67" width="14" height="14"/>
+  <circle class="ctrl" cx="666" cy="74" r="13"/>
+  <text x="530" y="80" class="s">N++</text>
+  <text x="520" y="122" class="s ctrl">e &lt; e<tspan dy="3" font-size="9">min</tspan><tspan dy="-3">: via too near the edge</tspan></text>
+  <text x="500" y="140" class="s">via must sit ≥ e inside N++ and</text>
+  <text x="500" y="155" class="s">Si: rules between layers</text>
+  <!-- 4 curve on grid -->
+  <text x="20" y="214" class="t">Curves on a grid</text>
+  <g class="dim">
+    <circle cx="40" cy="240" r="1.4"/><circle cx="60" cy="240" r="1.4"/><circle cx="80" cy="240" r="1.4"/><circle cx="100" cy="240" r="1.4"/><circle cx="120" cy="240" r="1.4"/><circle cx="140" cy="240" r="1.4"/>
+    <circle cx="40" cy="260" r="1.4"/><circle cx="60" cy="260" r="1.4"/><circle cx="80" cy="260" r="1.4"/><circle cx="100" cy="260" r="1.4"/><circle cx="120" cy="260" r="1.4"/><circle cx="140" cy="260" r="1.4"/>
+    <circle cx="40" cy="280" r="1.4"/><circle cx="60" cy="280" r="1.4"/><circle cx="80" cy="280" r="1.4"/><circle cx="100" cy="280" r="1.4"/><circle cx="120" cy="280" r="1.4"/><circle cx="140" cy="280" r="1.4"/>
+    <circle cx="40" cy="300" r="1.4"/><circle cx="60" cy="300" r="1.4"/><circle cx="80" cy="300" r="1.4"/><circle cx="100" cy="300" r="1.4"/><circle cx="120" cy="300" r="1.4"/><circle cx="140" cy="300" r="1.4"/>
+  </g>
+  <path class="dash mute" d="M40 300 A100 100 0 0 1 140 240" fill="none"/>
+  <path class="thick" d="M40 300 L60 280 L80 260 L100 260 L120 240 L140 240" fill="none"/>
+  <polygon class="f-ctrl nostroke" points="80,260 100,260 92,256"/>
+  <circle class="ctrl" cx="92" cy="258" r="10"/>
+  <text x="156" y="262" class="s ctrl">sliver</text>
+  <text x="20" y="330" class="s">arc → polygon → vertices snap:</text>
+  <text x="20" y="345" class="s">slivers, off-grid points, notches</text>
+  <!-- 5 acute angle -->
+  <text x="260" y="214" class="t">Acute angles</text>
+  <polygon class="m-si" points="270,262 340,262 440,232 440,240 352,266 440,292 440,300 340,270 270,270"/>
+  <circle class="ctrl" cx="350" cy="266" r="10"/>
+  <text x="270" y="300" class="s ctrl">wedge &lt; 90°</text>
+  <text x="260" y="330" class="s">Y-junction and MMI gaps: resist</text>
+  <text x="260" y="345" class="s">and mask writers round the tip</text>
+  <!-- 6 fill vs keep-out -->
+  <text x="500" y="214" class="t">Fill vs keep-out</text>
+  <g>
+    <rect class="m-metal" x="510" y="230" width="10" height="10"/><rect class="m-metal" x="530" y="230" width="10" height="10"/><rect class="m-metal" x="550" y="230" width="10" height="10"/><rect class="m-metal" x="570" y="230" width="10" height="10"/><rect class="m-metal" x="590" y="230" width="10" height="10"/><rect class="m-metal" x="610" y="230" width="10" height="10"/><rect class="m-metal" x="630" y="230" width="10" height="10"/><rect class="m-metal" x="650" y="230" width="10" height="10"/><rect class="m-metal" x="670" y="230" width="10" height="10"/>
+    <rect class="m-metal" x="510" y="300" width="10" height="10"/><rect class="m-metal" x="530" y="300" width="10" height="10"/><rect class="m-metal" x="550" y="300" width="10" height="10"/><rect class="m-metal" x="570" y="300" width="10" height="10"/><rect class="m-metal" x="590" y="300" width="10" height="10"/><rect class="m-metal" x="610" y="300" width="10" height="10"/><rect class="m-metal" x="630" y="300" width="10" height="10"/><rect class="m-metal" x="650" y="300" width="10" height="10"/><rect class="m-metal" x="670" y="300" width="10" height="10"/>
+    <rect class="m-metal" x="610" y="262" width="10" height="10"/>
+  </g>
+  <rect class="dash" x="504" y="250" width="186" height="40"/>
+  <line class="opt thick" x1="504" y1="270" x2="690" y2="270"/>
+  <circle class="ctrl" cx="615" cy="267" r="11"/>
+  <text x="500" y="330" class="s">density needs tiles; a tile near a</text>
+  <text x="500" y="345" class="s">guide moves n<tspan dy="3" font-size="9">eff</tspan><tspan dy="-3"> → keep-out + density</tspan></text>
+</svg>
+<div class="key-row"><span><i class="sw m-si"></i>Si</span><span><i class="sw m-nn"></i>N++</span><span><i class="sw m-metal"></i>via / metal fill</span><span><i class="sw c-opt"></i>waveguide</span><span><i class="sw c-ctrl"></i>DRC flag</span></div>
+<figcaption><b>Drawn:</b> six DRC rule types, each a small top-view sketch with the violating feature marked: top row, minimum width, spacing (versus coupling) and enclosure; bottom row, curves snapped to a grid, acute angles, and fill versus keep-out. Top: CMOS rule types with a photonics twist. Bottom: rules that exist because waveguides curve and sit under metal. A script catches every flag here; the eye catches none.</figcaption>
+</figure>
+
+<p>A layout file holds polygons, so every bend is written as a chain of straight chords. The largest distance between chord and arc decides how many vertices a circle needs for the polygon to stay within the allowed deviation.</p>
+<div class="eq" data-label="Polygon approximation of a curve" data-src="Derived: chord-to-arc distance (sagitta) of a regular N-gon inscribed in a circle of radius R">
+$$ s = R\left(1 - \cos\frac{\pi}{N}\right) \approx \frac{\pi^2 R}{2N^2}, \qquad N \ge \pi\sqrt{\frac{R}{2 s_{\max}}} $$
+<div class="where">$s$ largest deviation of the polygon from the true arc · $R$ radius · $N$ vertices per full circle · $s_{\max}$ allowed deviation. $R = 10\um$, $s_{\max} = 0.5\un{nm}$ (half an <b>assumed 1 nm grid</b>): $N \ge \pi\sqrt{R/(2s_{\max})} = \pi\sqrt{10^4/(2\times0.5)} = 314$</div>
+</div>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Rule family</th><th>CMOS meaning</th><th>Photonics twist</th></tr></thead>
+<tbody>
+<tr><td>Width, spacing, enclosure</td><td>Printability, shorts</td><td>Spacing is also a coupling budget; taper tips need waivers (GSiP <i>DRCex</i> layer)</td></tr>
+<tr><td>Density / fill</td><td>Chemical-mechanical polishing (CMP), etch uniformity</td><td>Tiles change $\neff$: keep-out over every guide, density still passed (<a data-ch-link="K1"></a>)</td></tr>
+<tr><td>Grid and angles</td><td>Manhattan shapes on grid</td><td>Snapped curves → slivers, acute angles: grid-snapped paths + cleanup pass</td></tr>
+<tr><td>Sign-off</td><td>Foundry deck, zero errors</td><td>Zero errors <i>or</i> documented waivers, current deck</td></tr>
+</tbody></table></div>
+</section>
+
+<section class="sec" id="lvs">
+<h2>LVS and post-layout extraction</h2>
+<p class="lead">DRC cannot see a waveguide that ends 1 µm short of its port or a ring with the wrong radius. LVS extracts devices and connections from the layout into a netlist and compares it with the schematic.</p>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>LVS step</th><th>How (GSiP flow)</th><th>Error it finds</th></tr></thead>
+<tbody>
+<tr><td>Device recognition</td><td><i>devrec</i> polygon + label around each cell</td><td>Missing or wrong component</td></tr>
+<tr><td>Pin recognition</td><td><i>pinrec</i> on optical and electrical pins</td><td>Open port, swapped pins</td></tr>
+<tr><td>Parameter extraction</td><td>Geometry inside devrec (e.g. coupler gap)</td><td>Wrong PCell parameter (radius 23 vs 30 µm)</td></tr>
+<tr><td>Connectivity</td><td>Trace guides and metal between pins</td><td>Broken guide, accidental crossing</td></tr>
+<tr><td>Post-layout extraction</td><td>Routed lengths written back into the netlist</td><td>Phase and delay errors invisible in the schematic</td></tr>
+</tbody></table></div>
+<p><span class="asof">C&amp;H §10.1.5–10.1.7: the extracted netlist (Listing 10.3) adds each routed guide as a "pwg" element with its length, e.g. 727.5 µm to the output coupler.</span></p>
+
+<p>Extraction returns the routed length of every guide, so two paths that should match can be compared. Their length difference becomes a phase error through $\neff$ and a timing skew through $\ng$.</p>
+<div class="eq" data-label="Path-length matching from extraction" data-src="Derived: phase of the waveguide compact model above; group delay τ = n_g ℓ / c">
+$$ \Delta\phi = \frac{2\pi\,\neff}{\lambda}\,\Delta\ell, \qquad \Delta\tau = \frac{\ng\,\Delta\ell}{c} $$
+<div class="where">$\Delta\ell$ extracted length difference of two paths that must match (Mach–Zehnder interferometer (MZI) arms, a wavelength-division-multiplexed (WDM) channel set) · $\Delta\phi$ phase error · $\Delta\tau$ skew. $\Delta\ell = 1\um$, 1550 nm, $\neff = 2.44$: $\Delta\phi = 2\pi\neff\Delta\ell/\lambda = 2\pi\times2.44\times1/1.55 = 9.9\un{rad}$ — length matching alone never sets an MZI's bias; a phase trim does</div>
+</div>
+
+<div class="trap"><p><b>A check that has never caught anything is untested.</b> Plant one deliberate error — an open waveguide, a 1 mm bus at 0.8 µm gap (−12 dB, strip fit) — and confirm each script flags it before trusting a clean report.</p></div>
+</section>
+
+<section class="sec" id="corners">
+<h2>Corners, Monte-Carlo and yield</h2>
+<p class="lead">A corner run simulates every combination of the process extremes, conventionally ±3σ (±10 nm for thickness, width, slab). Monte-Carlo draws from the distributions instead and returns a yield.</p>
+
+<div class="eq" data-label="How many simulations" data-src="Chrostowski &amp; Hochberg §11.1.2" data-cite="1">
+$$ N_{\mathrm{sim}} = 3^{N} \;\;\text{(T, S, F per parameter)}, \qquad N_{\mathrm{sim}} = 2^{N} + 1 \;\;\text{(corners + nominal)} $$
+<div class="where">$N$ number of process parameters · T, S, F typical, slow, fast. $N = 3$: 27 or 9 · $N = 5$: 243 or 33</div>
+</div>
+<p>Each corner is a set of offsets in width and thickness. The resonance shift follows from how strongly $\neff$ depends on each dimension, and the same width offset changes the coupler gap and with it the coupling.</p>
+<div class="eq key" data-label="Corner shift of a resonance, and of a gap" data-src="Δλ: B4 resonance shift with ∂n/∂w, ∂n/∂h (K1) · gap: derived from Eq. (4.14), weak coupling κ ∝ 1/Lₓ, gap = pitch − width">
+$$ \Delta\lambda = \frac{\lambda}{\ng}\left(\frac{\partial\neff}{\partial w}\Delta w + \frac{\partial\neff}{\partial h}\Delta h\right), \qquad \frac{\kappa^2(\Delta w)}{\kappa_0^2} \approx 10^{\,2A\,\Delta w} $$
+<div class="where">$w$ width · $h$ silicon thickness · $\Delta w$, $\Delta h$ their corner offsets · $\kappa_0^2$ nominal power coupling · $A = 0.0037645\un{nm^{-1}}$ (strip). A wider line closes the gap: $\Delta w = +10\un{nm}$ raises $\kappa^2$ by 19 % ($10^{2A\Delta w} = 10^{2\times0.0037645\times10} = 1.19$)</div>
+</div>
+<p>Where (K2.12) comes from: the first half is the resonance shift (B4.73) of <a data-ch-link="B4"></a>, redone with the index changed through the two process dimensions. The second half takes the gap law (K2.6) in the weak-coupling limit, with the gap closing by as much as the line widens.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ \neff(\lambda, w, h)\,L = m\lambda $$</div><div class="dw">resonance condition (B4.34); $L$ ring circumference, order $m$ fixed while the geometry moves</div></div>
+<div class="dl"><div class="dm">$$ L\left(\frac{\partial\neff}{\partial\lambda}\Delta\lambda + \frac{\partial\neff}{\partial w}\Delta w + \frac{\partial\neff}{\partial h}\Delta h\right) = m\,\Delta\lambda $$</div><div class="dw">first-order change of both sides: moving $\lambda$ also moves $\neff$ (dispersion)</div></div>
+<div class="dl"><div class="dm">$$ \left(\neff - \lambda\frac{\partial\neff}{\partial\lambda}\right)\Delta\lambda = \lambda\left(\frac{\partial\neff}{\partial w}\Delta w + \frac{\partial\neff}{\partial h}\Delta h\right) $$</div><div class="dw">replace $m$ by $\neff L/\lambda$, multiply by $\lambda/L$, collect the $\Delta\lambda$ terms</div></div>
+<div class="dl"><div class="dm">$$ \Delta\lambda = \frac{\lambda}{\ng}\left(\frac{\partial\neff}{\partial w}\Delta w + \frac{\partial\neff}{\partial h}\Delta h\right) $$</div><div class="dw">group index $\ng = \neff - \lambda\,\dd\neff/\dd\lambda$ (B4.8): first half of (K2.12)</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} \kappa &= \sin\!\left(\frac{\pi}{2}\,\frac{L_c}{L_x}\right) \approx \frac{\pi}{2}\,\frac{L_c}{L_x} \\ \Rightarrow\quad \kappa^2 &\propto L_x^{-2} = 10^{-2(Ag + B)} \end{aligned} $$</div><div class="dw">(K2.6) with coupler length $L_c \ll L_x$ (a ring coupler crosses a few per cent); $L_x = 10^{Ag+B}$</div></div>
+<div class="dl"><div class="dm">$$ g = \Lambda - w \;\Rightarrow\; \Delta g = -\Delta w $$</div><div class="dw">the guide centres are drawn a pitch $\Lambda$ apart; a width corner moves each edge facing the gap by $\Delta w/2$</div></div>
+<div class="dl"><div class="dm">$$ \frac{\kappa^2(\Delta w)}{\kappa_0^2} \approx 10^{-2A\,\Delta g} = 10^{\,2A\,\Delta w} $$</div><div class="dw">ratio to nominal, $B$ cancels: second half of (K2.12)</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} \Delta\lambda &= \frac{\lambda}{\ng}\frac{\partial\neff}{\partial w}\Delta w = \frac{1550\times1.5\e{-3}\times10}{4.2} = 5.5\un{nm} \\ \frac{\kappa^2}{\kappa_0^2} &= 10^{\,2A\,\Delta w} = 10^{\,2\times0.0037645\times10} = 1.19 \end{aligned} $$</div><div class="dw">check, $\Delta w = +10\un{nm}$, $\Delta h = 0$, $\partial\neff/\partial w = 1.5\e{-3}\un{nm^{-1}}$, $\ng = 4.2$: the 5.5 nm and +19 % of the tables below</div></div>
+</div>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>500 × 220 nm strip, transverse-electric (TE), 1550 nm</th><th class="num">$\partial\neff/\partial(\cdot)$</th><th class="num">Ring shift, $\ng = 4.2$</th><th>Source</th></tr></thead>
+<tbody>
+<tr><td>Width</td><td class="num">1.5 × 10⁻³ nm⁻¹</td><td class="num">0.55 nm/nm</td><td>Design value used in this chapter's examples; C&amp;H Table 4.1 fit ($b_1 = 1.61\um^{-1}$): 1.6 × 10⁻³ (0.59 nm/nm); this chapter's full-vectorial mode solve: 1.6 × 10⁻³</td></tr>
+<tr><td>Thickness</td><td class="num">3.7 × 10⁻³ nm⁻¹</td><td class="num">1.37 nm/nm</td><td>Same mode solve; measured ≈ 1.6 nm/nm (Zortman 2010, <a data-ch-link="K1"></a>)</td></tr>
+<tr><td>Temperature</td><td class="num">—</td><td class="num">70 pm/K</td><td><a data-ch-link="D6"></a></td></tr>
+</tbody></table></div>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Device</th><th>Width corner ±10 nm</th><th>Design response</th></tr></thead>
+<tbody>
+<tr><td>Ring, R = 10 µm</td><td>λ ±5.5 nm (0.6 FSR); κ² +19 % / −16 % → extinction changes</td><td>Heater reach ≥ one FSR; coupling robust, not critical</td></tr>
+<tr><td>Unbalanced MZI, ΔL = 100 µm</td><td>Fringes ±5.5 nm ≈ one 5.7 nm FSR</td><td>Phase heater ≥ 2π</td></tr>
+<tr><td>Balanced MZI, 1 mm arms</td><td>Global: no shift (common mode); local arm mismatch 1 nm: 6.1 rad</td><td>Trim ≥ 2π; arms close together</td></tr>
+<tr><td>3-dB strip coupler, 200 nm gap</td><td>κ² = 57 % / 43 % (gap 190 / 210 nm)</td><td>Multimode interference (MMI) or adiabatic coupler if the split matters (<a data-ch-link="B2"></a>)</td></tr>
+</tbody></table></div>
+
+<div class="demo" id="demo-corner"></div>
+<script>
+(function () {
+  Course.demo('#demo-corner', {
+    title: 'Corner analysis — how far the spectrum fans out',
+    plots: 2,
+    controls: [
+      { key: 'dev', type: 'select', label: 'Device', options: [['ring', 'All-pass ring, R = 10 µm'], ['mzi', 'Unbalanced MZI, ΔL = 100 µm']], value: 'ring' },
+      { key: 'dw', label: 'Width corner ±Δw', min: 0, max: 20, step: 1, value: 10, unit: 'nm' },
+      { key: 'dh', label: 'Thickness corner ±Δh', min: 0, max: 20, step: 1, value: 0, unit: 'nm' },
+      { key: 'k2', label: 'Ring coupling κ₀² (nominal)', min: 0.01, max: 0.1, step: 0.001, value: 0.03, fmt: function (v) { return (100 * v).toFixed(1); }, unit: '%' }
+    ],
+    render: function (v, ui) {
+      var lam = 1550, ng = 4.2, dndw = 1.5e-3, dndh = 3.7e-3, A = 0.0037645;
+      var ring = v.dev === 'ring', L = ring ? 2 * Math.PI * 10e3 : 100e3; /* nm */
+      var FSR = lam * lam / (ng * L), loss = 1 - Math.pow(10, -20 * (L * 1e-7) / 10), a = Math.sqrt(1 - loss);
+      var shift = function (sw, sh) { return lam / ng * (dndw * sw * v.dw + dndh * sh * v.dh); };
+      var spec = function (sw, sh) {
+        var s = shift(sw, sh), k2 = Math.min(0.95, v.k2 * Math.pow(10, 2 * A * sw * v.dw)), r = Math.sqrt(1 - k2), pts = [];
+        for (var i = 0; i <= 3000; i++) {
+          var x = -12 + 24 * i / 3000, phi = 2 * Math.PI * ng * L * (x - s) / (lam * lam), T;
+          if (ring) T = (a * a - 2 * r * a * Math.cos(phi) + r * r) / (1 - 2 * r * a * Math.cos(phi) + r * r * a * a);
+          else T = Math.pow(Math.cos(phi / 2), 2);
+          pts.push([x, 10 * Math.log10(Math.max(T, 1e-5))]);
+        }
+        return { pts: pts, s: s, k2: k2, r: r };
+      };
+      var corners = [], nom = spec(0, 0), all = [], shifts = [];
+      [-1, 0, 1].forEach(function (sw) { [-1, 0, 1].forEach(function (sh) {
+        var c = spec(sw, sh); shifts.push(c.s);
+        if (sw === 0 && sh === 0) return;
+        if ((v.dw === 0 && sw !== 0) || (v.dh === 0 && sh !== 0)) return;
+        all = all.concat(c.pts); all.push([NaN, NaN]); corners.push(c);
+      }); });
+      var series = [];
+      if (all.length) series.push({ name: 'Corners', pts: all, color: 2, width: 1.4, opacity: 0.7, hover: false });
+      series.push({ name: 'Nominal', pts: nom.pts, color: 1, width: 2.6 });
+      var smax = Math.max.apply(null, shifts), smin = Math.min.apply(null, shifts), span = smax - smin;
+      var fwhm = ring ? (1 - nom.r * a) * lam * lam / (Math.PI * ng * L * Math.sqrt(nom.r * a)) : FSR / 2;
+      var tm = function (k2) { var r = Math.sqrt(1 - k2); return -10 * Math.log10(Math.max(Math.pow((a - r) / (1 - r * a), 2), 1e-5)); };
+      var kw = Math.min(0.95, v.k2 * Math.pow(10, 2 * A * v.dw)), kn = v.k2 * Math.pow(10, -2 * A * v.dw);
+      var wrap = function (x) { return x - FSR * Math.round(x / FSR); };
+      /* left: the FSR as an arrow between two nominal resonances; for the ring, each resonance dip is labelled with its
+         extinction (and κ² for the corners), the nominal one with its linewidth */
+      var m0 = [], yd = ring ? -38 : -33, fl = 'FSR = ' + FSR.toFixed(2) + ' nm';
+      if (FSR < 12) m0.push({ dim: [-FSR, 0], y: yd }, { text: fl, at: [-FSR / 2, yd + 1.2], anchor: 'middle', bold: true });
+      else m0.push({ text: fl, at: [-6, yd + 1.2], anchor: 'middle', bold: true });
+      /* the values are written in a short column under each dip they belong to (the nominal one beside its dip) */
+      function col(x, y, rows, color, an) { rows.forEach(function (t, i) { m0.push({ text: t, at: [x, y - 2.5 * i], anchor: an || 'middle', color: color }); }); }
+      if (ring) {
+        m0.push({ pt: [0, -tm(v.k2)], color: 1 });
+        col(0.5, tm(v.k2) > 20 ? -tm(v.k2) + 5.5 : -tm(v.k2) - 2.6, ['nominal', tm(v.k2).toFixed(0) + ' dB deep', 'FWHM ' + (fwhm * 1000).toFixed(0) + ' pm'], 1, 'start');
+        if (v.dw > 0) [[1, kw, 'wide'], [-1, kn, 'narrow']].forEach(function (q) {
+          var x = shift(q[0], 0); if (Math.abs(x) > 11) x = wrap(x); if (Math.abs(x) < 1.5) return;
+          m0.push({ pt: [x, -tm(q[1])], color: 2 });
+          col(x, -tm(q[1]) - 2.6, [q[2], tm(q[1]).toFixed(0) + ' dB', 'κ² ' + (100 * q[1]).toFixed(1) + ' %'], 2);
+        });
+      }
+      ui.plot(0, { title: ring ? 'Through-port spectra at the corners' : 'Bar-port spectra at the corners',
+        x: { label: 'Wavelength − 1550 nm (nm)', short: 'Δλ (nm)', min: -12, max: 12 }, y: { label: 'Transmission (dB)', min: -40, max: 2 },
+        series: series, marks: m0 });
+      var lines = [-1, 0, 1].map(function (sh, i) {
+        return { name: (sh < 0 ? '−' : sh > 0 ? '+' : '') + (sh === 0 ? 'nominal h' : v.dh + ' nm h'), color: [5, 1, 6][i], points: true,
+          pts: [[-v.dw, shift(-1, sh)], [0, shift(0, sh)], [v.dw, shift(1, sh)]] };
+      });
+      /* right: the corner spread as a vertical arrow from the lowest to the highest shift, against ±1 FSR */
+      var xm = Math.max(v.dw, 1), ym = Math.max(FSR, smax) * 1.15, xa = -0.55 * xm;
+      var S1 = LabelSpot({ w: 440, h: 310, x: [-xm, xm], y: [-ym, ym] }, (v.dh === 0 ? [lines[1]] : lines).map(function (q) { return q.pts; }).concat([[[xa, smin], [xa, smax]], [[-xm, FSR], [xm, FSR]], [[-xm, -FSR], [xm, -FSR]]]));
+      var m1 = [{ h: FSR }, { h: -FSR }];
+      m1.push(S1.text('+1 FSR = ' + FSR.toFixed(2) + ' nm', [[-0.97 * xm, FSR, 'start', -6], [0.97 * xm, FSR, 'end', -6], [-0.97 * xm, FSR, 'start', 16]]), S1.text('−1 FSR', [[-0.97 * xm, -FSR, 'start', -6], [0.97 * xm, -FSR, 'end', 16], [-0.97 * xm, -FSR, 'start', 16]]));
+      if (span > 0.05 * ym) {
+        m1.push({ vdim: [smin, smax], x: xa, color: 2 });
+        var sl = 'spread ' + span.toFixed(2) + ' nm' + (ring ? ' = ' + (span / fwhm).toFixed(0) + ' linewidths' : ' = ' + (span / FSR).toFixed(2) + ' FSR');
+        m1.push(S1.text(sl, [[xa + 0.03 * xm, (smin + smax) / 2, 'start', 4], [xa - 0.03 * xm, (smin + smax) / 2, 'end', 4], [xa + 0.03 * xm, smax, 'start', -6], [xa + 0.03 * xm, smin, 'start', 16], [xa - 0.03 * xm, smin, 'end', 16]], 2, true));
+      }
+      ui.plot(1, { title: 'Resonance shift at each corner',
+        x: { label: 'Width error Δw (nm)', short: 'Δw (nm)', min: -xm, max: xm },
+        y: { label: 'Shift Δλ (nm)', min: -ym, max: ym },
+        series: v.dh === 0 ? [lines[1]] : lines,
+        marks: m1 });
+      ui.badge(span > FSR ? 'Spread > 1 FSR: position is random' : 'Spread ' + (span / FSR).toFixed(2) + ' FSR', span > FSR ? 'bad' : 'warn');
+      ui.note('Model: Δλ = (λ/n_g)(∂n/∂w·Δw + ∂n/∂h·Δh) with ∂n/∂w = 1.5×10⁻³ nm⁻¹ (design value, table above), ∂n/∂h = 3.7×10⁻³ nm⁻¹ (full-vectorial mode solve), n_g = 4.2 fixed. Ring: loss 20 dB/cm; coupling follows the gap, κ² ∝ 10^(2AΔw) (strip fit, Eq. 4.14); thickness effect on κ ignored. Width and thickness treated as independent. Spectra repeat every FSR, so a shift larger than one FSR looks like a small one: as made, the resonance is anywhere in the FSR — add Δh and watch.');
+    }
+  });
+})();
+</script>
+
+<div class="ex" data-title="Corner arithmetic that sizes the heater">
+<p>Width corner, $\Delta w = \pm 10\un{nm}$, resonance shift (K2.12) with only the width term:</p>
+$$ \Delta\lambda = \frac{\lambda}{\ng}\frac{\partial\neff}{\partial w}\Delta w = \frac{1550 \times 1.5\e{-3} \times 10}{4.2} = 5.5\un{nm}, \qquad \frac{\Delta\lambda}{\lambda/Q} = \frac{5.5}{0.155} \approx 36 \text{ linewidths at } Q = 10^4 $$
+<p>Compare it with one FSR, 9.1 nm at $R = 10\um$, and with the thermal band, $S_T\,\Delta T$ = 80 K × 70 pm/K = 5.6 nm. The thickness corner alone, $\Delta\lambda = (\lambda/\ng)(\partial\neff/\partial h)\Delta h$ (K2.12) = 1.37 × (±10 nm) = ±13.7 nm, is more than an FSR.</p>
+<p>Passive alignment is out: the heater must reach the <i>next</i> resonance, so its specification is one FSR plus margin, not the corner.</p>
+</div>
+
+<p>Corners give the worst case; a yield needs the distribution. A ring can be locked when its as-made offset from the laser lies within the heater reach of some resonance order, so the probability is a sum of Gaussian areas, one window for each order.</p>
+<div class="eq key" data-label="Probability a ring can be locked; die yield" data-src="Derived: Gaussian offset, red-only heater, resonance orders every FSR. Range rule: D6">
+$$ \begin{aligned} P_{\mathrm{lock}} &= \sum_{k} \left[\Phi\!\left(\frac{R_{\mathrm{eff}} - k\,\mathrm{FSR} - \mu}{\sigma}\right) - \Phi\!\left(\frac{-k\,\mathrm{FSR} - \mu}{\sigma}\right)\right] \\ R_{\mathrm{eff}} &= R - S_T\,\Delta T, \qquad Y_{\mathrm{die}} = P_{\mathrm{lock}}^{\,N} \end{aligned} $$
+<div class="where">$d = \lambda_{\mathrm{laser}} - \lambda_{\mathrm{res}}$ as made: Gaussian, mean $\mu$ (designed blue bias), spread $\sigma$ · $\Phi$ standard normal cumulative distribution · $R$ heater reach · $S_T\Delta T$ headroom for ambient drift · $k$ resonance order · $N$ independent rings per die. $R_{\mathrm{eff}} \ge \mathrm{FSR} \Rightarrow P_{\mathrm{lock}} = 1$ for any $\sigma$</div>
+</div>
+<p>Where (K2.13) comes from: the heater can only move a resonance red, by anything from 0 to its reach, and any resonance order may serve the laser. So a ring locks when its as-made offset falls in one of a row of windows spaced by the FSR, and the probability is the Gaussian area inside them: the range rule of <a data-ch-link="D6"></a> with a distribution in place of a worst case.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ \lambda_{\mathrm{res},k} = \lambda_{\mathrm{res}} - k\,\mathrm{FSR}, \qquad k \in \mathbb{Z} $$</div><div class="dw">the ring's resonance orders, one every FSR (B4.9) over the small span involved</div></div>
+<div class="dl"><div class="dm">$$ R_{\mathrm{eff}} = R - S_T\,\Delta T $$</div><div class="dw">part of the reach is held back to follow ambient drift, $S_T = 70\un{pm/K}$</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} \lambda_{\mathrm{laser}} - \lambda_{\mathrm{res},k} &= d + k\,\mathrm{FSR} \in [0,\, R_{\mathrm{eff}}] \\ \Leftrightarrow\quad d &\in [-k\,\mathrm{FSR},\; R_{\mathrm{eff}} - k\,\mathrm{FSR}] \end{aligned} $$</div><div class="dw">order $k$ can be locked if the laser lies red of it by no more than the reach</div></div>
+<div class="dl"><div class="dm">$$ P\!\left(x_1 \le d \le x_2\right) = \Phi\!\left(\frac{x_2 - \mu}{\sigma}\right) - \Phi\!\left(\frac{x_1 - \mu}{\sigma}\right) $$</div><div class="dw">$d$ Gaussian with mean $\mu$ and spread $\sigma$</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} P_{\mathrm{lock}} = \sum_{k} \Bigg[&\Phi\!\left(\frac{R_{\mathrm{eff}} - k\,\mathrm{FSR} - \mu}{\sigma}\right) \\ &- \Phi\!\left(\frac{-k\,\mathrm{FSR} - \mu}{\sigma}\right)\Bigg] \end{aligned} $$</div><div class="dw">for $R_{\mathrm{eff}} &lt; \mathrm{FSR}$ the windows do not overlap, so their probabilities add</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} R_{\mathrm{eff}} \ge \mathrm{FSR} \;\Rightarrow\; &\bigcup_k\,[-k\,\mathrm{FSR},\; R_{\mathrm{eff}} - k\,\mathrm{FSR}] = \mathbb{R} \\ \Rightarrow\; &P_{\mathrm{lock}} = 1 \end{aligned} $$</div><div class="dw">the windows touch and cover every offset</div></div>
+<div class="dl"><div class="dm">$$ Y_{\mathrm{die}} = \prod_{i=1}^{N} P_{\mathrm{lock}} = P_{\mathrm{lock}}^{\,N} $$</div><div class="dw">$N$ rings with independent offsets, and every one must lock: equation (K2.13)</div></div>
+<div class="dl"><div class="dm">$$ R_{\mathrm{eff}} = R - S_T\,\Delta T = 7 - 0.070\times20 = 5.6\un{nm} $$</div><div class="dw">check with the demo's start values: $R = 7\un{nm}$, $\Delta T = 20\un{K}$, $\mu = \sigma = 3\un{nm}$, FSR = 9.1 nm, $N = 4$</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} \Phi\!\left(\frac{R_{\mathrm{eff}} - \mu}{\sigma}\right) - \Phi\!\left(\frac{-\mu}{\sigma}\right) &= \Phi(0.867) - \Phi(-1) \\ &= 0.807 - 0.159 = 0.648 \end{aligned} $$</div><div class="dw">the $k = 0$ window; $k = +1$ and $k = -1$ add 0.015 and 0.021, the rest is negligible</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} P_{\mathrm{lock}} &= 0.648 + 0.015 + 0.021 = 0.684 \\ Y_{\mathrm{die}} &= P_{\mathrm{lock}}^{\,N} = 0.684^4 = 0.22 \end{aligned} $$</div><div class="dw">the 68 % and 22 % the demo reads out</div></div>
+</div>
+
+<div class="demo" id="demo-lock"></div>
+<script>
+(function () {
+  var M = Course.math, Phi = function (x) { return 0.5 * M.erfc(-x / Math.SQRT2); };
+  function P(mu, s, R, F) { if (R >= F) return 1; if (R <= 0) return 0; var p = 0;
+    for (var k = -30; k <= 30; k++) p += Phi((R - k * F - mu) / s) - Phi((-k * F - mu) / s); return Math.min(1, Math.max(0, p)); }
+  Course.demo('#demo-lock', {
+    title: 'Tuning reach versus yield',
+    plots: 2,
+    controls: [
+      { key: 's', label: 'Process spread σ of the resonance', min: 0.2, max: 8, step: 0.1, value: 3, unit: 'nm' },
+      { key: 'mu', label: 'Designed blue bias μ', min: -5, max: 10, step: 0.1, value: 3, unit: 'nm' },
+      { key: 'R', label: 'Heater reach R', min: 0, max: 20, step: 0.1, value: 7, unit: 'nm' },
+      { key: 'F', label: 'Ring FSR', min: 4, max: 20, step: 0.1, value: 9.1, unit: 'nm' },
+      { key: 'dT', label: 'Ambient headroom ΔT', min: 0, max: 80, step: 1, value: 20, unit: 'K' },
+      { key: 'N', label: 'Rings per die N', min: 1, max: 32, step: 1, value: 4, unit: '' }
+    ],
+    render: function (v, ui) {
+      var ST = 0.070, Re = v.R - ST * v.dT, p = P(v.mu, v.s, Re, v.F), Y = Math.pow(p, v.N);
+      var xs = M.linspace(-15, 25, 801), pdf = xs.map(function (x) { return [x, Math.exp(-0.5 * Math.pow((x - v.mu) / v.s, 2)) / (v.s * Math.sqrt(2 * Math.PI))]; });
+      var marks = [];
+      if (Re > 0) for (var k = -4; k <= 4; k++) {
+        var lo = -k * v.F, hi = Math.min(Re, v.F) - k * v.F;
+        if (hi > -15 && lo < 25) marks.push({ band: [Math.max(lo, -15), Math.min(hi, 25)], color: 'var(--c-ctrl)' });
+      }
+      marks.push({ v: v.mu, label: 'μ' });
+      /* left: the usable reach as an arrow across the lockable window at d = 0, and the shaded share P_lock;
+         right: P_lock and the die yield on their curves at your reach, and the reach that locks every ring */
+      var pk = 1 / (v.s * Math.sqrt(2 * Math.PI)), ytop = 1.45 * pk, yA = 1.2 * pk, f1 = function (x) { return (100 * x).toFixed(1) + ' %'; };
+      var S0 = LabelSpot({ w: 440, h: 310, x: [-15, 25], y: [0, ytop] }, [pdf, [[v.mu, 0], [v.mu, ytop]]]);
+      S0.take({ l: 64 + 358 * (v.mu + 15) / 40 + 3, r: 64 + 358 * (v.mu + 15) / 40 + 16, t: 12, b: 28 });
+      if (Re > 0.3) {
+        marks.push({ dim: [0, Math.min(Re, v.F)], y: yA, color: 'var(--ink)' });
+        marks.push(S0.text('R − S_T·ΔT = ' + Re.toFixed(2) + ' nm', [[Math.min(Re, v.F) / 2, yA, 'middle', -8], [Math.min(Re, v.F) + 0.6, yA, 'start', 4], [-0.6, yA, 'end', 4], [Math.min(Re, v.F) / 2, yA, 'middle', 18]], 'var(--ink)', true));
+      } else marks.push(S0.text('no reach left after headroom', [[5, yA, 'middle']], 8, true));
+      marks.push(S0.text('shaded: P_lock = ' + f1(p), [[-14, 0.6 * pk, 'start'], [24, 0.6 * pk, 'end'], [-14, 0.3 * pk, 'start'], [24, 0.3 * pk, 'end']], 1, true));
+      ui.plot(0, { title: 'As-made offset d = λ_laser − λ_res (shaded: lockable)',
+        x: { label: 'Offset d (nm)', short: 'd (nm)', min: -15, max: 25 }, y: { label: 'Probability density (1/nm)', min: 0, max: ytop, tickMax: 1.05 * pk },
+        series: [{ name: 'offset distribution', pts: pdf, color: 1, area: true }], marks: marks });
+      var Rs = M.linspace(0, 25, 251), pl = Rs.map(function (r) { return [r, P(v.mu, v.s, r - ST * v.dT, v.F)]; }), dy = Rs.map(function (r) { return [r, Math.pow(P(v.mu, v.s, r - ST * v.dT, v.F), v.N)]; }), Rf = v.F + ST * v.dT;
+      var S1 = LabelSpot({ w: 440, h: 310, x: [0, 25], y: [0, 1.2] }, [pl, dy, [[Rf, 0], [Rf, 1.2]]]);
+      var cd = [['start', 0, -4], ['end', 0, -4], ['start', 0, 24], ['end', 0, 24], ['start', 0, -18], ['end', 0, -18], ['start', 0, 38], ['end', 0, 38]];
+      var mR = [{ v: Rf }, S1.pt([v.R, p], 'P_lock = ' + f1(p), 1, cd), S1.pt([v.R, Y], 'yield P^N = ' + f1(Y), 2, cd.concat(Rf > v.R ? [['start', S1.X(Rf) - S1.X(v.R) - 2, 4], ['start', S1.X(Rf) - S1.X(v.R) - 2, 18]] : []))];
+      if (Rf < 24.5) mR.push(S1.text('FSR + S_T·ΔT = ' + Rf.toFixed(2) + ' nm', [[Rf + 0.4, 1.13, 'start'], [Rf - 0.4, 1.13, 'end']]), S1.text('heater ' + (Rf / 0.25).toFixed(0) + ' mW at η = 0.25 nm/mW', [[Rf + 0.4, 1.06, 'start'], [Rf - 0.4, 1.06, 'end'], [Rf + 0.4, 0.5, 'start'], [Rf - 0.4, 0.5, 'end']]));
+      else mR.push(S1.text('all lock at FSR + S_T·ΔT = ' + Rf.toFixed(2) + ' nm (' + (Rf / 0.25).toFixed(0) + ' mW), beyond the plot', [[24.5, 1.12, 'end']]));
+      ui.plot(1, { title: 'Yield versus heater reach',
+        x: { label: 'Heater reach R (nm)', short: 'R (nm)', min: 0, max: 25 }, y: { label: 'Probability', min: 0, max: 1.2, tickMax: 1 },
+        series: [{ name: 'P_lock, one ring', pts: pl, color: 1 }, { name: 'Die yield, N rings', pts: dy, color: 2 }],
+        marks: mR });
+      ui.badge(Y > 0.99 ? 'Every ring locks' : 'Die yield ' + (100 * Y).toFixed(0) + ' %', Y > 0.99 ? 'good' : Y > 0.5 ? 'warn' : 'bad');
+      ui.note('Model: d Gaussian (mean μ, spread σ); the heater shifts the resonance red by 0…R, minus S_T·ΔT (70 pm/K) kept for ambient drift; any resonance order may serve the laser, so lockable windows repeat every FSR. Rings independent (die yield = P^N); no channel reassignment (for cyclic assignment see D6). With small σ, placement (μ) decides; with σ ≫ FSR, P_lock → R_eff/FSR whatever μ is. η = 0.25 nm/mW is the doped-heater example of D6.');
+    }
+  });
+})();
+</script>
+</section>
+
+<section class="sec" id="tapeout">
+<h2>Design for test and the tape-out gate</h2>
+<p class="lead">Test structures are layout: if they are not drawn now, they cannot be measured later. The gate is a checklist whose every line has a number or a report as its pass criterion.</p>
+
+<div class="eq" data-label="Optical power budget of a test path" data-src="Chrostowski &amp; Hochberg §12.3.1 (worked budget)" data-cite="1">
+$$ P_{\mathrm{det}} = P_{\mathrm{laser}} - \mathrm{IL}_{\mathrm{GC,in}} - \mathrm{IL}_{\mathrm{circuit}} - \mathrm{IL}_{\mathrm{GC,out}} \quad [\mathrm{dBm, dB}] $$
+<div class="where">$P_{\mathrm{det}}$ power at the detector · IL insertion losses. Book example: $P_{\mathrm{det}} = 0 - 6 - 10 - 6 = -22\un{dBm}$; detectors reach about −80 dBm at low frequency</div>
+</div>
+<figure class="fig">
+<div id="plot-testbudget"></div>
+<figcaption><b>Plotted:</b> the book's test-path budget (K2.14) as a waterfall: laser 0 dBm, input grating coupler −6 dB, circuit −10 dB, output grating coupler −6 dB, leaving −22 dBm at the detector. Dashed line: the detector floor; against a detector usable to about −80 dBm at low frequency that is 58 dB of margin (C&amp;H §12.3.1).</figcaption>
+</figure>
+<script>(function(){
+  Course.bars('#plot-testbudget', { w: 700, h: 330, ml: 60, barWidth: 52, connect: true,
+    title: 'Power along a test path (equation K2.14)',
+    y: { label: 'power (dBm)', min: -90, max: 8 },
+    legend: [{ name: 'power level', color: 1 }, { name: 'insertion loss', color: 4 }, { name: 'margin above detector floor', color: 3 }],
+    groups: [
+      { label: 'laser', value: '0 dBm', segs: [{ from: -90, to: 0, color: 1, tip: '0 dBm' }] },
+      { label: 'GC in', value: '−6 dB', segs: [{ from: 0, to: -6, color: 4, tip: '−6 dB' }] },
+      { label: 'circuit', value: '−10 dB', segs: [{ from: -6, to: -16, color: 4, tip: '−10 dB' }] },
+      { label: 'GC out', value: '−6 dB', segs: [{ from: -16, to: -22, color: 4, tip: '−6 dB' }] },
+      { label: 'detector', value: '−22 dBm', segs: [{ from: -90, to: -22, color: 1, tip: '−22 dBm' }] },
+      { label: 'margin', value: '58 dB', segs: [{ from: -80, to: -22, color: 3, tip: '58 dB' }] },
+      { label: '', segs: [] }
+    ],
+    marks: [{ h: -80, label: 'floor −80 dBm' }]
+  });
+})();</script>
+
+
+<div class="grid2">
+<div class="ex" data-title="Test structures to draw (C&amp;H §12.3; checklist block D)">
+<p>Cutback spirals (≥ 3 lengths spanning ≥ 10×) · bend loss · coupler κ vs gap · grating-coupler loopbacks · ring Q, doped and undoped · Bragg κ set · heater efficiency · thru/open RF de-embedding pads (<a data-ch-link="K5"></a>).</p>
+</div>
+<div class="ex" data-title="An MZI that tests itself">
+<p>A deliberate 100 µm arm mismatch gives fringes every $\lambda^2/(\ng\Delta L) = 1.55^2/(4.2 \times 100) \;\mathrm{µm} = 5.7\un{nm}$. Their shift with heater or bias power reads out the tuning coefficients and $\ng$ (C&amp;H §12.3).</p>
+</div>
+</div>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Block (<a data-note="tapeout">tape-out checklist</a>)</th><th>Example line</th><th>Pass criterion</th></tr></thead>
+<tbody>
+<tr><td>A Netlist, intent</td><td>Every PCell port connected or terminated</td><td>0 opens, 0 shorts</td></tr>
+<tr><td>A</td><td>Matched paths</td><td>|ΔL| below spec per pair</td></tr>
+<tr><td>B Physical rules</td><td>Spacing vs parallel run</td><td>All pairs below the −30 dB contour</td></tr>
+<tr><td>B</td><td>Fill keep-out, density</td><td>0 tiles in exclusion; density in range in every window</td></tr>
+<tr><td>B</td><td>GC test ports</td><td>Pitch = 127.000 µm, one orientation</td></tr>
+<tr><td>C Corners, tuning</td><td>Ring heater reach</td><td>≥ one FSR (9.1 nm) + 20 % margin</td></tr>
+<tr><td>C</td><td>MZI phase trim</td><td>≥ 2π at the corner</td></tr>
+<tr><td>D Test structures</td><td>Cutback, κ set, ring-Q set, RF de-embed</td><td>Present and labelled</td></tr>
+<tr><td>E Deliverables</td><td>GDS re-opened in a second tool</td><td>0 import errors</td></tr>
+<tr><td>E</td><td>DRC deck, layer map</td><td>Deck hash recorded; layer map string-equal to the submission form</td></tr>
+<tr><td>E</td><td>Review, tag</td><td>Reviewer did not draw it; GDS checksum logged</td></tr>
+</tbody></table></div>
+
+<p>The corner analysis showed that the heater must reach the next resonance. The gate states this as a pass criterion with margin, and dividing the reach by the heater efficiency gives the power the driver must supply.</p>
+<div class="eq" data-label="Heater-reach gate" data-src="Range rule: D6 (fixed assignment) · 20 % margin: the tape-out checklist above, block C">
+$$ R_{\max} \ge 1.2\,\big(\mathrm{FSR} + S_T\,\Delta T_{\mathrm{amb}}\big), \qquad P_{h,\max} = \frac{R_{\max}}{\eta_h} $$
+<div class="where">$R_{\max}$ reach at the driver's maximum heater power $P_{h,\max}$ · $\Delta T_{\mathrm{amb}}$ ambient temperature band. The checklist puts the margin on one FSR; adding the ambient band first is stricter</div>
+</div>
+
+<div class="ex" data-title="Sizing the heater driver">
+<p>FSR 9.1 nm, ambient band $S_T\,\Delta T_{\mathrm{amb}}$ = 20 K × 70 pm/K = 1.40 nm, $\eta_h = 0.25\un{nm/mW}$ (<a data-ch-link="D6"></a>); heater-reach gate (K2.15):</p>
+$$ \begin{aligned} R_{\max} &\ge 1.2\,\big(\mathrm{FSR} + S_T\,\Delta T_{\mathrm{amb}}\big) = 1.2 \times (9.10 + 1.40) = 12.6\un{nm} \\[4pt] P_{h,\max} &= \frac{R_{\max}}{\eta_h} = \frac{12.6}{0.25} = 50\un{mW}\ \text{per ring} \end{aligned} $$
+<p>Checklist form ($R_{\max} \ge 1.2\,\mathrm{FSR}$ only): 10.9 nm, 44 mW. Four rings: 200 mW of heater power at worst case — a line in the budget of <a data-ch-link="L2"></a>.</p>
+</div>
+
+<div class="industry" data-title="who builds the design flow">
+<p><span class="co">Synopsys</span><span class="co">Keysight</span><span class="co">GDSFactory</span> Synopsys completed its acquisition of Ansys on 17 July 2025, putting Ansys's Lumerical solvers beside its OptoCompiler photonic-IC platform; its product page directs RSoft device tools to Keysight, which acquired Synopsys's Optical Solutions Group. GDSFactory is an MIT-licensed Python flow (PCells, DRC, LVS, simulation plug-ins) with open PDKs such as SiEPIC EBeam (University of British Columbia) and Cornerstone.</p>
+<p><b>The challenge:</b> one database from schematic to sign-off that understands curved waveguides, optical ports and co-designed electronics, fed by compact models that carry corners (<a data-ch-link="K3"></a>). <span class="asof">As of November 2026.</span></p>
+</div>
+
+<div class="industry" data-title="the laser inside the PDK">
+<p><span class="co">OpenLight</span><span class="co">Tower Semiconductor</span> OpenLight's PDK lets customers design their own laser-integrated PICs; in March 2026 it reported first volume production orders for NewPhotonics' 800G and 1.6T laser-integrated PICs on Tower's PH18DA indium-phosphide-on-silicon process.</p>
+<p><b>The challenge:</b> lasers, amplifiers and electro-absorption modulators become PCells whose compact models must carry corners and temperature as reliably as a waveguide's — and every die needs a light-on test before packaging (<a data-ch-link="L4"></a>). <span class="asof">As of 2026.</span></p>
+</div>
+</section>
+
+<section class="sec check" id="check">
+<h2>Check yourself</h2>
+<details><summary>Your layout is DRC-clean. Name two errors that can still be in it and the check that finds each.</summary><p>A waveguide that stops short of a port, or a ring PCell with $R = 23\um$ instead of 30 µm: LVS (connectivity, parameter extraction). Two guides running 1 mm at 600 nm gap: the coupling-budget script — DRC sees only minimum spacing.</p></details>
+<details><summary>Two strip guides run 5 mm side by side. What gap keeps crosstalk below −30 dB?</summary><p>Minimum gap, $g_{\min} = \frac{1}{A}\left[\log_{10}\frac{\pi L}{2\arcsin\sqrt{X}} - B\right]$ (K2.7), with $X = 10^{-3}$, $\arcsin\sqrt{X} = 0.0316$: $L_x = \pi L/(2\arcsin\sqrt{X}) = \pi \times 5000/(2 \times 0.0316) = 2.48\e{5}\um$, $g = (\log_{10} L_x - B)/A = (\log_{10} 2.48\e{5} - 0.7994)/0.0037645 = (5.395 - 0.799)/0.0037645 \approx 1.22\um$. Five times longer than 1 mm costs only $\log_{10}5/A = 0.699/0.0037645 = 186$ nm more gap — the exponential works for you.</p></details>
+<details><summary>A balanced MZI has 2 mm arms. Local width mismatch between the arms is 0.3 nm. What phase error results, and what does the checklist demand?</summary><p>Phase error from the phase of $S_{21}$ (K2.5) with $\neff$ changed by $(\partial\neff/\partial w)\,\delta w$ over the arm length $\ell$: $\delta\phi = \frac{2\pi}{\lambda}\frac{\partial\neff}{\partial w}\,\delta w\,\ell = 2\pi \times 1.5\e{-3} \times 0.3 \times 2000/1.55 = 3.6\un{rad}$. The bias point is effectively random, so the phase trim must cover ≥ 2π at the corner (block C).</p></details>
+<details><summary>You must run corners over width, thickness, slab, doping and temperature. How many simulations for full factorial and for corners + nominal?</summary><p>$N_{\mathrm{sim}} = 3^{N}$ and $N_{\mathrm{sim}} = 2^{N} + 1$ (K2.11) with $N = 5$: $3^5 = 243$ and $2^5 + 1 = 33$. The reduced set gives the worst-case box but no yield; Monte-Carlo gives yield but needs the distributions.</p></details>
+<details><summary>σ = 0.5 nm, μ = 3 nm, reach 7 nm, FSR 9.1 nm, ambient 20 K. Why is the yield 100 % although reach &lt; FSR + band?</summary><p>$R_{\mathrm{eff}} = R - S_T\,\Delta T$ (K2.13) $= 7 - 1.40 = 5.60\un{nm}$; with $\sigma = 0.5\un{nm}$ almost every die has $d$ within 3 ± 1.5 nm, inside $[0, 5.60]$. Tight process + good placement can replace reach — only if σ is known and stays small: at σ = 8 nm the same design yields 62 % per ring.</p></details>
+<details><summary>Test path: 0 dBm laser, two grating couplers at 6 dB each, a detector usable down to −80 dBm. How much circuit loss can you still measure?</summary><p>$P_{\mathrm{det}} = P_{\mathrm{laser}} - \mathrm{IL}_{\mathrm{GC,in}} - \mathrm{IL}_{\mathrm{circuit}} - \mathrm{IL}_{\mathrm{GC,out}}$ (K2.14) $\ge -80\un{dBm}$: $0 - 12 - \mathrm{IL} \ge -80 \Rightarrow \mathrm{IL} \le 68\un{dB}$ at low frequency. The constraint for high-speed tests is the receiver, not the power meter.</p></details>
+<details><summary>Why re-open the final GDS in a tool that did not write it?</summary><p>A writer does not see its own corruption (cell-name clashes, layer/datatype mapping, polygon limits). A second reader with zero import errors is the cheapest guard against an unusable mask.</p></details>
+</section>
+
+<section class="sec appendix" id="appendix"><h2>Appendix</h2>
+<h3>Adding up crosstalk along a route</h3>
+<p>The spacing rule (K2.7) of section 4 extended from one parallel run to a whole route.</p>
+<p>A route often meets the same neighbour more than once, and it may have several neighbours. Segments beside the same neighbour add as fields; different neighbours carry unrelated signals and add as powers.</p>
+<div class="eq" data-label="Adding up crosstalk along a route" data-src="Derived: fields from one aggressor add coherently (worst case in phase); different aggressors carry independent data and add in power" data-num="A1" id="eq-A1">
+$$ X_{\mathrm{same}} \le \Big(\sum_i \sqrt{X_i}\Big)^2, \qquad\qquad X_{\mathrm{different}} = \sum_j X_j $$
+<div class="where">$X_i$ segment $i$ of the same neighbour · $X_j$ total from neighbour $j$. Two equal segments: worst case $4X$ (+6 dB); two different neighbours: $2X$ (+3 dB)</div>
+</div>
+</section>
+
+<section class="sec sources" id="sources">
+<h2>Sources</h2>
+<ol class="srclist"><li id="src-1"><a data-book="chrostowski">Chrostowski &amp; Hochberg, <i>Silicon Photonics Design</i> (2015)</a>: Ch. 9 (compact models, Eqs. 9.1–9.3, §9.4.3 coupler model size, §9.4.4 passivity); §3.2 Eqs. (3.5), (3.7); Table 4.1 (n<sub>eff</sub> vs width fit); §4.1 Eqs. (4.7), (4.8), (4.14) and Fig. 4.17 (parasitic coupling); §10.1 (GSiP PDK contents, Table 10.2 layer map, schematic-driven layout, Bézier bends, DRC example deck, LVS with devrec/pinrec, Listing 10.3); §10.2.4 (3 µm strip spacing); §11.1.1–11.1.2 (process contours, corner analysis); §12.3 (design for test, power budget, Fig. 12.17 probe geometry, review checklist). Numbers checked against the text.</li><li id="src-2">Study notes, <a data-note="sprint6">sprint 6</a> (floorplanning, layout and tape-out: corner arithmetic, placeholder coupling contour, floorplan by planes) and <a data-note="tapeout">the tape-out checklist</a>.</li><li id="src-3">Full-vectorial finite-difference (Yee-grid) mode solve (written for this chapter): 500 × 220 nm Si (n = 3.476) in SiO₂ (1.444), 1550 nm, 5–10 nm mesh with sub-cell averaging, n<sub>eff</sub> = 2.442; quadratic fit over ±40 nm (width) and ±20 nm (thickness). An earlier semi-vectorial solve gave 3.4 × 10⁻³ (thickness) and 1.4 × 10⁻³ (width).</li><li id="src-4">Synopsys press release, “Synopsys Completes Acquisition of Ansys,” 17 July 2025; Synopsys photonic-solutions product page; ansys.synopsys.com optics product list (Ansys Lumerical FDTD/MODE/INTERCONNECT beside Synopsys OptoCompiler); Keysight optical-solutions software page listing RSoft (all accessed November 2026).</li><li id="src-5">OpenLight news page (accessed November 2026): “OpenLight Receives First Volume Production Orders for NewPhotonics® 800G and 1.6T Laser-Integrated PICs”, March 2026, Tower PH18DA; OpenLight PASIC design-enablement page (customer designs with OpenLight's PDK).</li><li id="src-6">GDSFactory repository README, github.com/gdsfactory/gdsfactory (accessed November 2026).</li></ol>
+</section>
+
+</main>
+</body>
+</html>

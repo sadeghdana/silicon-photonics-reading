@@ -1,0 +1,822 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>G5 · Reaches and PMDs</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/chapters.js"></script>
+<script src="../assets/plot.js"></script>
+<script src="../assets/course.js"></script>
+</head>
+<body data-chapter="G5">
+<main>
+
+<div class="bg">
+  <dl>
+    <dt>Lane</dt><dd>One independent serial signal from one transmitter to one receiver: a fibre pair, a wavelength, or a copper pair. <a data-ch-link="G1"></a></dd>
+    <dt>PAM4 and symbol rate</dt><dd>Four levels carry 2 bits per symbol, so 53.125 GBd carries 106.25 Gb/s. <a data-ch-link="G2"></a></dd>
+    <dt>Channel insertion loss</dt><dd>Fibre plus connector and splice loss between the two module sockets, in dB. <a data-ch-link="G1"></a></dd>
+    <dt>CWDM and LAN-WDM grids</dt><dd>20 nm lanes at 1271/1291/1311/1331 nm; 800 GHz lanes near 1295–1309 nm. <a data-ch-link="G4"></a></dd>
+    <dt>FEC</dt><dd>Forward error correction: redundant bits that let the receiver fix errors; it raises the line rate above the data rate. KP4 FEC, used on PAM4 lanes, costs a factor 17/16: $R_b = R_{\mathrm{payload}}\times 17/16$, so a 100 Gb/s lane runs at $100\times17/16 = 106.25\un{Gb/s}$. <a data-ch-link="G2" data-hash="#eq-2"></a></dd>
+  </dl>
+</div>
+
+<div class="bigpic">
+<figure class="fig" style="border:0;padding:0;margin:0">
+<svg class="sch" viewBox="0 0 720 470" role="img" aria-label="Data-centre map. In the rack, servers connect to the top-of-rack switch over copper. Across the hall, racks connect to a leaf switch over active optical cables or multimode or DR optics. Leaf to spine uses DR (parallel fibre, 500 m) or FR (duplex WDM, 2 km). Between buildings, FR and LR up to 10 km. Between sites, coherent ZR over 80 to 120 km. Below, a log-distance ruler shows the maximum reach of each class.">
+  <!-- zone headers -->
+  <text x="85" y="22" class="mid t">In the rack</text>
+  <text x="255" y="22" class="mid t">Across the hall</text>
+  <text x="430" y="22" class="mid t">Halls, buildings</text>
+  <text x="620" y="22" class="mid t">Between sites</text>
+  <text x="85" y="40" class="mid m">≈ 1–3 m</text>
+  <text x="255" y="40" class="mid m">≈ 10–500 m</text>
+  <text x="430" y="40" class="mid m">≈ 0.5–10 km</text>
+  <text x="620" y="40" class="mid m">≈ 10–120 km</text>
+  <!-- zone 1: rack -->
+  <rect class="box" x="40" y="56" width="76" height="184" rx="3"/>
+  <rect class="box-elec" x="46" y="62" width="64" height="20"/>
+  <text x="78" y="76" class="mid s">ToR</text>
+  <rect class="box" x="46" y="96" width="64" height="20"/><text x="78" y="110" class="mid s">server</text>
+  <rect class="box" x="46" y="124" width="64" height="20"/><text x="78" y="138" class="mid s">server</text>
+  <rect class="box" x="46" y="152" width="64" height="20"/><text x="78" y="166" class="mid s">server</text>
+  <rect class="box" x="46" y="180" width="64" height="20"/><text x="78" y="194" class="mid s">server</text>
+  <rect class="box" x="46" y="208" width="64" height="20"/><text x="78" y="222" class="mid s">server</text>
+  <line class="elec thick" x1="130" y1="76" x2="130" y2="218"/>
+  <line class="elec" x1="110" y1="76" x2="130" y2="76"/>
+  <line class="elec" x1="110" y1="106" x2="130" y2="106"/>
+  <line class="elec" x1="110" y1="134" x2="130" y2="134"/>
+  <line class="elec" x1="110" y1="162" x2="130" y2="162"/>
+  <line class="elec" x1="110" y1="190" x2="130" y2="190"/>
+  <line class="elec" x1="110" y1="218" x2="130" y2="218"/>
+  <!-- zone 2: row of racks to leaf -->
+  <polyline style="stroke:var(--s4);stroke-width:1.6" points="110,66 150,66 205,104" fill="none"/>
+  <rect class="box" x="205" y="96" width="100" height="26"/><text x="255" y="113" class="mid s">leaf switch</text>
+  <rect class="box" x="196" y="170" width="28" height="56"/><rect class="box-elec" x="199" y="174" width="22" height="8"/>
+  <rect class="box" x="241" y="170" width="28" height="56"/><rect class="box-elec" x="244" y="174" width="22" height="8"/>
+  <rect class="box" x="286" y="170" width="28" height="56"/><rect class="box-elec" x="289" y="174" width="22" height="8"/>
+  <line style="stroke:var(--s4);stroke-width:1.2" x1="210" y1="170" x2="240" y2="122"/>
+  <line style="stroke:var(--s4);stroke-width:1.2" x1="255" y1="170" x2="255" y2="122"/>
+  <line style="stroke:var(--s4);stroke-width:1.2" x1="300" y1="170" x2="270" y2="122"/>
+  <!-- zone 3: leaf to spine, building 2 -->
+  <line style="stroke:var(--s3);stroke-width:3" x1="305" y1="104" x2="380" y2="104"/>
+  <line style="stroke:var(--s2);stroke-width:2" x1="305" y1="115" x2="380" y2="115"/>
+  <text x="342" y="97" class="mid s" style="fill:var(--s3)">DR</text>
+  <text x="342" y="131" class="mid s" style="fill:var(--s2)">FR</text>
+  <rect class="box" x="380" y="96" width="100" height="26"/><text x="430" y="113" class="mid s">spine switch</text>
+  <rect class="dash mute" x="372" y="176" width="116" height="58" rx="6" fill="none"/>
+  <text x="452" y="190" class="mid m">building 2</text>
+  <rect class="box" x="380" y="198" width="100" height="26"/><text x="430" y="215" class="mid s">spine, bldg 2</text>
+  <line style="stroke:var(--s2);stroke-width:2" x1="400" y1="122" x2="400" y2="198"/><line style="stroke:var(--s5);stroke-width:2" x1="406" y1="122" x2="406" y2="198"/>
+  <text x="394" y="152" class="end s" style="fill:var(--s2)">FR 2 km</text>
+  <text x="394" y="167" class="end s" style="fill:var(--s5)">LR 10 km</text>
+  <!-- zone 4: DCI -->
+  <line style="stroke:var(--s5);stroke-width:2" x1="480" y1="109" x2="570" y2="109"/><text x="525" y="101" class="mid s" style="fill:var(--s5)">LR</text>
+  <rect class="box" x="570" y="96" width="100" height="26"/><text x="620" y="113" class="mid s">DCI router</text>
+  <rect class="box" x="570" y="198" width="100" height="26"/><text x="620" y="215" class="mid s">data centre 2</text>
+  <line style="stroke:var(--c-opt);stroke-width:3;stroke-dasharray:6 4" x1="620" y1="122" x2="620" y2="150"/>
+  <path class="opt" d="M610 150 L630 150 L620 168 Z"/>
+  <line style="stroke:var(--c-opt);stroke-width:3;stroke-dasharray:6 4" x1="620" y1="168" x2="620" y2="198"/>
+  <text x="604" y="150" class="end s" style="fill:var(--c-opt)">ZR coherent</text>
+  <text x="604" y="164" class="end s" style="fill:var(--c-opt)">DWDM</text>
+  <text x="638" y="163" class="s">amplifier</text>
+  <!-- zone captions -->
+  <text x="85" y="258" class="mid s elec">copper DAC / AEC</text>
+  <text x="85" y="274" class="mid s">CR: 1–2 m</text>
+  <text x="255" y="258" class="mid s">AOC · <tspan style="fill:var(--s4)">SR/VR</tspan> (MMF) ~100 m</text>
+  <text x="255" y="274" class="mid s">or <tspan style="fill:var(--s3)">DR</tspan> (SMF) 500 m</text>
+  <text x="430" y="258" class="mid s">leaf–spine: <tspan style="fill:var(--s3)">DR</tspan>, <tspan style="fill:var(--s2)">FR</tspan></text>
+  <text x="430" y="274" class="mid s">campus: <tspan style="fill:var(--s2)">FR</tspan>, <tspan style="fill:var(--s5)">LR</tspan> to 10 km</text>
+  <text x="620" y="258" class="mid s"><tspan style="fill:var(--c-opt)">400ZR</tspan> · <tspan style="fill:var(--s7)">ER1</tspan> · <tspan style="fill:var(--c-opt)">ZR</tspan></text>
+  <text x="620" y="274" class="mid s">40–120 km, coherent</text>
+  <!-- reach ruler -->
+  <text x="20" y="302" class="m">Maximum reach of each class (log distance)</text>
+  <text x="20" y="324" class="s" style="fill:var(--c-elec)">CR</text><line class="elec" style="stroke-width:7" x1="80" y1="320" x2="140" y2="320"/><text x="146" y="324" class="s">1–2 m (100–200G lanes)</text>
+  <text x="20" y="341" class="s" style="fill:var(--s4)">SR / VR</text><line style="stroke:var(--s4);stroke-width:7" x1="80" y1="337" x2="310" y2="337"/><text x="316" y="341" class="s">100 m on OM4 (SR4.2: 150 m on OM5)</text>
+  <text x="20" y="358" class="s" style="fill:var(--s3)">DR</text><line style="stroke:var(--s3);stroke-width:7" x1="80" y1="354" x2="380" y2="354"/><line style="stroke:var(--s3);stroke-width:3;stroke-dasharray:6 4" x1="380" y1="354" x2="440" y2="354"/><text x="446" y="358" class="s">500 m · DR-2: 2 km</text>
+  <text x="20" y="375" class="s" style="fill:var(--s2)">FR</text><line style="stroke:var(--s2);stroke-width:7" x1="80" y1="371" x2="440" y2="371"/><text x="446" y="375" class="s">2 km (FR4-500: 500 m)</text>
+  <text x="20" y="392" class="s" style="fill:var(--s5)">LR</text><line style="stroke:var(--s5);stroke-width:7" x1="80" y1="388" x2="510" y2="388"/><text x="516" y="392" class="s">10 km</text>
+  <text x="20" y="409" class="s" style="fill:var(--s7)">ER</text><line style="stroke:var(--s7);stroke-width:7" x1="80" y1="405" x2="570" y2="405"/><text x="576" y="409" class="s">40 km</text>
+  <text x="20" y="426" class="s" style="fill:var(--c-opt)">ZR</text><line style="stroke:var(--c-opt);stroke-width:7" x1="80" y1="422" x2="618" y2="422"/><text x="624" y="426" class="s">80–120 km</text>
+  <line class="mute" x1="80" y1="438" x2="640" y2="438"/>
+  <line class="mute" x1="110" y1="438" x2="110" y2="443"/><line class="mute" x1="210" y1="438" x2="210" y2="443"/><line class="mute" x1="310" y1="438" x2="310" y2="443"/>
+  <line class="mute" x1="410" y1="438" x2="410" y2="443"/><line class="mute" x1="510" y1="438" x2="510" y2="443"/><line class="mute" x1="610" y1="438" x2="610" y2="443"/>
+  <text x="110" y="456" class="mid m">1 m</text><text x="210" y="456" class="mid m">10 m</text><text x="310" y="456" class="mid m">100 m</text>
+  <text x="410" y="456" class="mid m">1 km</text><text x="510" y="456" class="mid m">10 km</text><text x="610" y="456" class="mid m">100 km</text>
+</svg>
+<div class="key-row"><span><i class="sw" style="background:var(--c-elec)"></i>CR · copper</span><span><i class="sw" style="background:var(--s4)"></i>SR / VR · multimode</span><span><i class="sw" style="background:var(--s3)"></i>DR · parallel single-mode, 500 m</span><span><i class="sw" style="background:var(--s2)"></i>FR · duplex WDM, 2 km</span><span><i class="sw" style="background:var(--s5)"></i>LR · 10 km</span><span><i class="sw" style="background:var(--s7)"></i>ER · 40 km</span><span><i class="sw" style="background:var(--c-opt)"></i>ZR · coherent</span></div>
+<figcaption><b>Drawn:</b> where each link class lives, from the rack to a second site: a floor plan (top) and a log-distance ruler of reach (bottom), each link class in its own colour in both. Top: a typical hyperscale floor plan with top-of-rack (ToR), leaf and spine switches and a data-centre interconnect (DCI) router. Bottom: the maximum reach each class is specified for (IEEE 802.3 and Optical Internetworking Forum, OIF); header distances are typical, not standard. Abbreviations: DAC direct-attach copper cable; AEC active electrical cable; AOC active optical cable; MMF / SMF multimode / single-mode fibre; DWDM dense wavelength-division multiplexing; 400ZR, ER1, ZR coherent pluggable classes. The reach-class letters (CR, SR, VR, DR, FR, LR, ER, ZR) are spelled out in the table of Section 1, Reading a PMD name.</figcaption>
+</figure>
+<ul class="take">
+  <li><b>The name is the spec sheet</b>800GBASE-DR4 = 800 Gb/s, 500 m single-mode, 4 lanes. Letter = reach, digit = lanes.</li>
+  <li><b>Reach is a loss budget</b>500 m allows 3 dB, 2 km 4 dB, 10 km 6.3 dB — mostly connectors, not glass.</li>
+  <li><b>DR or FR is a fibre-count trade</b>Parallel fibre (DR) saves lasers and filters and can break out; WDM (FR, LR) saves fibre.</li>
+</ul>
+</div>
+
+<section class="sec" id="names">
+<h2>Reading a PMD name</h2>
+<p class="lead">A PMD (physical medium dependent sublayer) is the part of an Ethernet physical layer (PHY) that drives the medium: laser, modulator, photodiode or copper driver. Its IEEE 802.3 name encodes rate, reach and lane count.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 272" role="img" aria-label="The name 800GBASE-DR4-2 split into its parts: 800G data rate, BASE baseband, D reach class, R coding family, 4 lanes, -2 reach suffix. Below, four more names decoded.">
+  <text x="360" y="22" class="mid t">800GBASE-DR4-2, read left to right</text>
+  <text x="70" y="68" class="mid t">800G</text>
+  <text x="185" y="68" class="mid t">BASE</text>
+  <text x="242" y="68" class="mid t m">–</text>
+  <text x="300" y="68" class="mid t opt">D</text>
+  <text x="410" y="68" class="mid t">R</text>
+  <text x="520" y="68" class="mid t opt">4</text>
+  <text x="635" y="68" class="mid t opt">-2</text>
+  <path class="dim" d="M50 76 V82 H90 V76"/><path class="dim" d="M163 76 V82 H207 V76"/>
+  <path class="dim" d="M292 76 V82 H308 V76"/><path class="dim" d="M402 76 V82 H418 V76"/>
+  <path class="dim" d="M513 76 V82 H527 V76"/><path class="dim" d="M624 76 V82 H646 V76"/>
+  <text x="70" y="106" class="mid">data rate</text><text x="70" y="122" class="mid s">800 Gb/s at the MAC</text>
+  <text x="185" y="106" class="mid">baseband</text><text x="185" y="122" class="mid s">used in all names</text>
+  <text x="300" y="106" class="mid">reach class</text><text x="300" y="122" class="mid s">D = 500 m, SMF</text>
+  <text x="410" y="106" class="mid">coding family</text><text x="410" y="122" class="mid s">64B/66B-based PCS</text>
+  <text x="520" y="106" class="mid">lanes</text><text x="520" y="122" class="mid s">4 × 200 Gb/s</text>
+  <text x="635" y="106" class="mid">reach suffix</text><text x="635" y="122" class="mid s">2 km, not 500 m</text>
+  <line class="dim" x1="30" y1="140" x2="690" y2="140"/>
+  <text x="40" y="166" class="t">400GBASE-SR4.2</text><text x="220" y="166">MMF, 100 m · 4 fibre pairs, 2 wavelengths per fibre (“.2”), bidirectional</text>
+  <text x="40" y="190" class="t">400GBASE-LR4-6</text><text x="220" y="190">4 wavelengths on duplex SMF · the suffix is the reach: 6 km</text>
+  <text x="40" y="214" class="t">800GBASE-LR1</text><text x="220" y="214">one lane = one coherent wavelength (DP-16QAM) · 10 km</text>
+  <text x="40" y="238" class="t">1.6TBASE-DR8</text><text x="220" y="238">1.6 Tb/s · 8 fibre pairs of SMF · 500 m · breaks out to 8 × 200G</text>
+  <text x="40" y="262" class="t">400G-LR4-10</text><text x="220" y="262">no “BASE”: a multi-source agreement (MSA) name, not an IEEE PMD</text>
+</svg>
+<figcaption><b>Drawn:</b> the name 800GBASE-DR4-2 (top row) split into its fields, read left to right (data rate, BASE, reach class, coding family, lanes, reach suffix), with four more names decoded below and one multi-source-agreement name for contrast. The digit counts lanes. The reach letter says whether a lane is a fibre pair (DR) or a wavelength (FR, LR).</figcaption>
+</figure>
+
+<p>The name fixes three counts at once. The port rate is shared equally among the lanes. Each lane is one wavelength on one fibre pair, so the lane count is the number of fibre pairs times the wavelengths per fibre, and each pair is two fibres.</p>
+
+<div class="eq key" data-label="Rate, lanes and fibres" data-src="Derived from IEEE 802.3 PMD naming; lane and PMD definitions as in D'Ambrosia, IEEE 802.3 NEA “Ethernet for AI”, June 2026" data-cite="4">
+$$ R_{\mathrm{MAC}} = N_{\mathrm{lane}}\,R_{\mathrm{lane}}, \qquad N_{\mathrm{lane}} = N_{\mathrm{pair}}\times N_{\lambda}, \qquad N_{\mathrm{fibre}} = 2\,N_{\mathrm{pair}} $$
+<div class="where">$R_{\mathrm{MAC}}$ data rate in the name · $R_{\mathrm{lane}}$ data rate per lane (FEC excluded) · $N_{\mathrm{pair}}$ fibre pairs (one transmit, one receive fibre each) · $N_\lambda$ wavelengths per fibre<br>DR4: $4 = 4\times1$, 8 fibres · FR4: $4 = 1\times4$, 2 fibres · SR4.2: $8 = 4\times 2$, 8 fibres</div>
+</div>
+
+<div class="trap"><p><b>PMD here is not polarisation-mode dispersion.</b> In <a data-ch-link="G4"></a> PMD is a fibre impairment; in Ethernet it is the optical or electrical front end. And "DR4" and "FR4" both have 4 lanes: one uses 4 fibre pairs, the other 4 wavelengths on 1 pair.</p></div>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Letter</th><th>Read as</th><th>Medium</th><th class="num">Reach (max)</th><th>Light</th><th>Typical place</th></tr></thead>
+<tbody>
+<tr><td>CR (KR)</td><td>C: copper cable (K: backplane)</td><td>copper twinax cable (backplane)</td><td class="num">1–7 m, by lane rate</td><td>none (electrical)</td><td>in the rack</td></tr>
+<tr><td>VR / SR</td><td>very short / short reach</td><td>multimode fibre (MMF)</td><td class="num">50 / 100 m on OM4 (SR4.2: 150 m on OM5)</td><td>vertical-cavity laser (VCSEL), 850 nm band (VR: 842–948 nm; SR4.2 adds 900–918 nm)</td><td>rack to row</td></tr>
+<tr><td>DR</td><td>no official expansion; the 500 m class (informally "data-centre reach")</td><td>parallel single-mode fibre (SMF)</td><td class="num">500 m (DR-2: 2 km)</td><td>1 λ near 1310 nm</td><td>leaf–spine</td></tr>
+<tr><td>FR</td><td>no official expansion; the 2 km class (informally "far reach")</td><td>duplex SMF, WDM</td><td class="num">2 km (FR4-500: 500 m)</td><td>CWDM, 20 nm grid</td><td>leaf–spine, halls</td></tr>
+<tr><td>LR</td><td>long reach</td><td>duplex SMF</td><td class="num">10 km (LR4-6: 6 km)</td><td>1 λ, LAN-WDM, CWDM or coherent</td><td>campus</td></tr>
+<tr><td>ER</td><td>extended reach</td><td>duplex SMF</td><td class="num">40 km (ER1-20: 20 km)</td><td>LAN-WDM or coherent</td><td>metro</td></tr>
+<tr><td>ZR</td><td>no official expansion; beyond ER (80 km and more)</td><td>duplex SMF, DWDM, amplified</td><td class="num">80 km and beyond</td><td>coherent, C-band</td><td>between data centres</td></tr>
+</tbody></table></div>
+</section>
+
+<section class="sec" id="lanes">
+<h2>Lane rate, symbol rate and FEC</h2>
+<p class="lead">The name gives the data rate. The fibre carries more: FEC parity and coding overhead, divided by the bits per symbol.</p>
+
+<p>Two steps turn the rate in the name into the symbol rate on one lane. First the coding overheads multiply the data rate: 257/256 for transcoding and 544/514 for the Reed–Solomon parity. Then the line rate is split over the lanes and divided by the bits each symbol carries.</p>
+
+<div class="grid2">
+<div class="eq" data-label="Line rate with RS(544,514) FEC" data-src="Derived; nominal 425 Gb/s and 401.5625 Gb/s for 400 GbE as tabulated in OIF-400ZR-01.0 §12.5">
+$$ R_{\mathrm{line}} = R_{\mathrm{MAC}}\cdot\frac{257}{256}\cdot\frac{544}{514} $$
+<div class="where">$R_{\mathrm{line}}$ bit rate on the medium, overheads included · 257/256 transcoding overhead · 544/514 Reed–Solomon parity ("KP4") · 400G: 425 Gb/s</div>
+</div>
+<div class="eq" data-label="Symbol rate per lane" data-src="Derived; 53.125 and 25.78125 GBd as specified in the 100G Lambda and CWDM4 MSA tables">
+$$ f_{\mathrm{baud}} = \frac{R_{\mathrm{line}}/N_{\mathrm{lane}}}{\log_2 M} $$
+<div class="where">$f_{\mathrm{baud}}$ symbol rate in GBd · $M$ levels: 2 for NRZ, 4 for PAM4</div>
+</div>
+</div>
+
+<p>The second equation takes $R_{\mathrm{line}}$ from the first. With PAM4, $\log_2 M = 2$, so the symbol rate is half the line rate of the lane; with NRZ the two are equal.</p>
+
+<div class="ex" data-title="400GBASE-DR4 and 800GBASE-DR4 on the wire">
+<p>400G: $R_{\mathrm{line}} = R_{\mathrm{MAC}}\cdot\frac{257}{256}\cdot\frac{544}{514}$ (G5.2) $= 400 \times \tfrac{257}{256}\times\tfrac{544}{514} = 425\un{Gb/s}$, over 4 lanes $R_{\mathrm{line}}/N_{\mathrm{lane}} = 106.25\un{Gb/s}$ each, PAM4 $\Rightarrow f_{\mathrm{baud}} = \frac{R_{\mathrm{line}}/N_{\mathrm{lane}}}{\log_2 M}$ (G5.3) $= 106.25/2 = 53.125\un{GBd}$.</p>
+<p>800G over 4 lanes: $R_{\mathrm{line}} = 800 \times \tfrac{257}{256}\times\tfrac{544}{514} = 850\un{Gb/s}$ (G5.2), so $R_{\mathrm{line}}/N_{\mathrm{lane}} = 850/4 = 212.5\un{Gb/s}$ per lane $\Rightarrow f_{\mathrm{baud}} = \frac{R_{\mathrm{line}}/N_{\mathrm{lane}}}{\log_2 M}$ (G5.3) $= 212.5/2 = 106.25\un{GBd}$ with RS(544,514) only (copper, DR, FR4-500). An inner Hamming(128,120) FEC (Clause 177, P802.3dj drafts) in DR-2, FR4 and LR4 raises it to $113.4375\un{GBd}$, 6.8 % more: slightly above the $128/120 - 1 = 6.7\,\%$ of the Hamming parity alone.</p>
+<p>A 25G NRZ lane (100G-CWDM4) uses RS(528,514): (G5.2) with 528/514 in place of 544/514 gives $R_{\mathrm{line}} = 25 \times \tfrac{257}{256}\times\tfrac{528}{514} = 25.78125\un{Gb/s}$, and with $\log_2 M = 1$ (G5.3) the symbol rate is the same number, $25.78125\un{GBd}$.</p>
+</div>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Lane</th><th>FEC (source)</th></tr></thead>
+<tbody>
+<tr><td>25G NRZ</td><td>RS(528,514), not bypassable (CWDM4 MSA §1.7)</td></tr>
+<tr><td>100G PAM4</td><td>RS(544,514) "KP4" (100G Lambda MSA §1.6)</td></tr>
+<tr><td>200G PAM4</td><td>RS(544,514) only: copper, DR and FR4-500 (500 m); RS(544,514) + Clause 177 inner FEC: DR-2, FR4, LR4 (P802.3dj drafts, Clauses 180–183)</td></tr>
+<tr><td>Coherent</td><td>400ZR: concatenated FEC with staircase code (OIF)</td></tr>
+</tbody></table></div>
+</section>
+
+<section class="sec" id="table">
+<h2>The PMD family, 100G to 1.6T</h2>
+<p class="lead">Each row checked against IEEE 802.3 objectives, 802.3dj baselines or multi-source agreement (MSA) text. "P802.3dj" = draft standard (SA ballot completed October 2026) <span class="asof">as of November 2026</span>.</p>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>PMD</th><th>Lanes × rate</th><th>λ per fibre</th><th class="num">Fibres</th><th class="num">Reach</th><th>Defined in</th></tr></thead>
+<tbody>
+<tr><td>100GBASE-SR4</td><td>4 × 25G NRZ</td><td>1 (850 nm)</td><td class="num">8 MMF</td><td class="num">100 m</td><td>802.3bm-2015</td></tr>
+<tr><td>100G-CWDM4</td><td>4 × 25G NRZ</td><td>4 (CWDM)</td><td class="num">2</td><td class="num">2 km</td><td>CWDM4 MSA</td></tr>
+<tr><td>100GBASE-LR4</td><td>4 × 25G NRZ</td><td>4 (LAN-WDM)</td><td class="num">2</td><td class="num">10 km</td><td>802.3ba-2010</td></tr>
+<tr><td>100GBASE-DR</td><td>1 × 100G PAM4</td><td>1</td><td class="num">2</td><td class="num">500 m</td><td>802.3cd-2018</td></tr>
+<tr><td>100GBASE-FR1 / LR1</td><td>1 × 100G PAM4</td><td>1 (1304.5–1317.5 nm)</td><td class="num">2</td><td class="num">2 / 10 km</td><td>802.3cu-2021</td></tr>
+<tr><td>100GBASE-ZR</td><td>1 coherent λ</td><td>DWDM</td><td class="num">2</td><td class="num">80 km</td><td>802.3ct-2021</td></tr>
+<tr><td>400GBASE-SR8</td><td>8 × 50G PAM4</td><td>1</td><td class="num">16 MMF</td><td class="num">100 m</td><td>802.3cm-2020</td></tr>
+<tr><td>400GBASE-SR4.2</td><td>8 × 50G PAM4</td><td>2, bidirectional</td><td class="num">8 MMF</td><td class="num">100 m (OM5: 150 m)</td><td>802.3cm-2020</td></tr>
+<tr><td>400GBASE-DR4 / DR4-2</td><td>4 × 100G PAM4</td><td>1</td><td class="num">8</td><td class="num">500 m / 2 km</td><td>802.3bs-2017 / 802.3df-2024</td></tr>
+<tr><td>400GBASE-FR4 / LR4-6</td><td>4 × 100G PAM4</td><td>4 (CWDM)</td><td class="num">2</td><td class="num">2 / 6 km</td><td>802.3cu-2021</td></tr>
+<tr><td>400G-LR4-10</td><td>4 × 100G PAM4</td><td>4 (CWDM)</td><td class="num">2</td><td class="num">10 km</td><td>100G Lambda MSA</td></tr>
+<tr><td>400GBASE-FR8 / LR8</td><td>8 × 50G PAM4</td><td>8 (LAN-WDM)</td><td class="num">2</td><td class="num">2 / 10 km</td><td>802.3bs-2017</td></tr>
+<tr><td>400GBASE-ER8</td><td>8 × 50G PAM4</td><td>8 (LAN-WDM)</td><td class="num">2</td><td class="num">40 km</td><td>802.3cn-2019</td></tr>
+<tr><td>400ZR</td><td>DP-16QAM, 59.84 GBd</td><td>1 (DWDM, C-band)</td><td class="num">2</td><td class="num">≤ 120 km amplified</td><td>OIF-400ZR-01.0 (2020)</td></tr>
+<tr><td>800GBASE-VR8 / SR8</td><td>8 × 100G PAM4</td><td>1</td><td class="num">16 MMF</td><td class="num">50 / 100 m</td><td>802.3df-2024</td></tr>
+<tr><td>800GBASE-DR8 / DR8-2</td><td>8 × 100G PAM4</td><td>1</td><td class="num">16</td><td class="num">500 m / 2 km</td><td>802.3df-2024</td></tr>
+<tr><td>800GBASE-DR4 / DR4-2</td><td>4 × 200G PAM4</td><td>1</td><td class="num">8</td><td class="num">500 m / 2 km</td><td>P802.3dj</td></tr>
+<tr><td>800GBASE-FR4-500 / FR4</td><td>4 × 200G PAM4</td><td>4 (CWDM in the baseline proposals)</td><td class="num">2</td><td class="num">500 m / 2 km</td><td>P802.3dj</td></tr>
+<tr><td>800GBASE-LR4</td><td>4 × 200G PAM4</td><td>4 (LAN-WDM)</td><td class="num">2</td><td class="num">10 km</td><td>P802.3dj</td></tr>
+<tr><td>800GBASE-LR1 / ER1-20 / ER1</td><td>1 coherent λ, DP-16QAM</td><td>1</td><td class="num">2</td><td class="num">10 / 20 / 40 km</td><td>P802.3dj</td></tr>
+<tr><td>1.6TBASE-DR8 / DR8-2</td><td>8 × 200G PAM4</td><td>1</td><td class="num">16</td><td class="num">500 m / 2 km</td><td>P802.3dj</td></tr>
+</tbody></table></div>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 232" role="img" aria-label="Five lane maps. 800G-DR4: eight fibres, one wavelength each. 800G-FR4: two fibres, four wavelengths each. 800G-DR8: sixteen fibres. 400G-SR4.2: four fibres, two wavelengths each travelling in opposite directions. 800G-LR1: two fibres, one coherent wavelength.">
+  <!-- panel 1: DR4 -->
+  <text x="74" y="22" class="mid t">800G-DR4</text><text x="74" y="38" class="mid s">4 × 200G, 1 λ</text>
+  <rect class="box" x="16" y="52" width="14" height="120"/><rect class="box" x="118" y="52" width="14" height="120"/>
+  <line class="opt" x1="30" y1="60" x2="114" y2="60" marker-end="url(#arr-opt)"/><line class="opt" x1="30" y1="75" x2="114" y2="75" marker-end="url(#arr-opt)"/>
+  <line class="opt" x1="30" y1="90" x2="114" y2="90" marker-end="url(#arr-opt)"/><line class="opt" x1="30" y1="105" x2="114" y2="105" marker-end="url(#arr-opt)"/>
+  <line class="opt dash" x1="118" y1="125" x2="34" y2="125" marker-end="url(#arr-opt)"/><line class="opt dash" x1="118" y1="140" x2="34" y2="140" marker-end="url(#arr-opt)"/>
+  <line class="opt dash" x1="118" y1="155" x2="34" y2="155" marker-end="url(#arr-opt)"/><line class="opt dash" x1="118" y1="170" x2="34" y2="170" marker-end="url(#arr-opt)"/>
+  <text x="74" y="194" class="mid s">8 SMF · MPO-12</text><text x="74" y="210" class="mid m">lane = fibre pair</text>
+  <!-- panel 2: FR4 -->
+  <text x="217" y="22" class="mid t">800G-FR4</text><text x="217" y="38" class="mid s">4 × 200G, 4 λ</text>
+  <rect class="box" x="159" y="52" width="14" height="120"/><rect class="box" x="261" y="52" width="14" height="120"/>
+  <line class="opt" x1="173" y1="95" x2="257" y2="95" marker-end="url(#arr-opt)"/>
+  <line class="opt dash" x1="261" y1="135" x2="177" y2="135" marker-end="url(#arr-opt)"/>
+  <circle cx="190" cy="95" r="4" style="fill:var(--s1);stroke:none"/><circle cx="203" cy="95" r="4" style="fill:var(--s2);stroke:none"/>
+  <circle cx="216" cy="95" r="4" style="fill:var(--s3);stroke:none"/><circle cx="229" cy="95" r="4" style="fill:var(--s4);stroke:none"/>
+  <circle cx="200" cy="135" r="4" style="fill:var(--s1);stroke:none"/><circle cx="213" cy="135" r="4" style="fill:var(--s2);stroke:none"/>
+  <circle cx="226" cy="135" r="4" style="fill:var(--s3);stroke:none"/><circle cx="239" cy="135" r="4" style="fill:var(--s4);stroke:none"/>
+  <text x="217" y="194" class="mid s">2 SMF · duplex LC</text><text x="217" y="210" class="mid m">lane = wavelength</text>
+  <!-- panel 3: DR8 -->
+  <text x="360" y="22" class="mid t">800G-DR8</text><text x="360" y="38" class="mid s">8 × 100G, 1 λ</text>
+  <rect class="box" x="302" y="52" width="14" height="120"/><rect class="box" x="404" y="52" width="14" height="120"/>
+  <line class="opt thin" x1="316" y1="56" x2="404" y2="56"/><line class="opt thin" x1="316" y1="63" x2="404" y2="63"/><line class="opt thin" x1="316" y1="70" x2="404" y2="70"/><line class="opt thin" x1="316" y1="77" x2="404" y2="77"/>
+  <line class="opt thin" x1="316" y1="84" x2="404" y2="84"/><line class="opt thin" x1="316" y1="91" x2="404" y2="91"/><line class="opt thin" x1="316" y1="98" x2="404" y2="98"/><line class="opt thin" x1="316" y1="105" x2="404" y2="105"/>
+  <line class="opt thin dash" x1="316" y1="119" x2="404" y2="119"/><line class="opt thin dash" x1="316" y1="126" x2="404" y2="126"/><line class="opt thin dash" x1="316" y1="133" x2="404" y2="133"/><line class="opt thin dash" x1="316" y1="140" x2="404" y2="140"/>
+  <line class="opt thin dash" x1="316" y1="147" x2="404" y2="147"/><line class="opt thin dash" x1="316" y1="154" x2="404" y2="154"/><line class="opt thin dash" x1="316" y1="161" x2="404" y2="161"/><line class="opt thin dash" x1="316" y1="168" x2="404" y2="168"/>
+  <text x="360" y="194" class="mid s">16 SMF · MPO-16</text><text x="360" y="210" class="mid m">lane = fibre pair</text>
+  <!-- panel 4: SR4.2 -->
+  <text x="503" y="22" class="mid t">400G-SR4.2</text><text x="503" y="38" class="mid s">8 × 50G, 2 λ</text>
+  <rect class="box" x="445" y="52" width="14" height="120"/><rect class="box" x="547" y="52" width="14" height="120"/>
+  <line class="opt" x1="463" y1="72" x2="543" y2="72" marker-start="url(#arr-opt)" marker-end="url(#arr-opt)"/>
+  <line class="opt" x1="463" y1="100" x2="543" y2="100" marker-start="url(#arr-opt)" marker-end="url(#arr-opt)"/>
+  <line class="opt" x1="463" y1="128" x2="543" y2="128" marker-start="url(#arr-opt)" marker-end="url(#arr-opt)"/>
+  <line class="opt" x1="463" y1="156" x2="543" y2="156" marker-start="url(#arr-opt)" marker-end="url(#arr-opt)"/>
+  <circle cx="488" cy="72" r="4" style="fill:var(--s1);stroke:none"/><circle cx="518" cy="72" r="4" style="fill:var(--s5);stroke:none"/>
+  <circle cx="488" cy="100" r="4" style="fill:var(--s1);stroke:none"/><circle cx="518" cy="100" r="4" style="fill:var(--s5);stroke:none"/>
+  <circle cx="488" cy="128" r="4" style="fill:var(--s1);stroke:none"/><circle cx="518" cy="128" r="4" style="fill:var(--s5);stroke:none"/>
+  <circle cx="488" cy="156" r="4" style="fill:var(--s1);stroke:none"/><circle cx="518" cy="156" r="4" style="fill:var(--s5);stroke:none"/>
+  <text x="503" y="194" class="mid s">8 MMF · MPO-12</text><text x="503" y="210" class="mid m">2 λ, opposite directions</text>
+  <!-- panel 5: LR1 -->
+  <text x="646" y="22" class="mid t">800G-LR1</text><text x="646" y="38" class="mid s">1 × 800G coherent</text>
+  <rect class="box" x="588" y="52" width="14" height="120"/><rect class="box" x="690" y="52" width="14" height="120"/>
+  <text x="646" y="80" class="mid m">DP-16QAM</text>
+  <line class="opt" x1="602" y1="95" x2="686" y2="95" marker-end="url(#arr-opt)"/>
+  <line class="opt dash" x1="690" y1="135" x2="606" y2="135" marker-end="url(#arr-opt)"/>
+  <circle cx="640" cy="95" r="4" style="fill:var(--s7);stroke:none"/><circle cx="650" cy="135" r="4" style="fill:var(--s7);stroke:none"/>
+  <text x="646" y="194" class="mid s">2 SMF · duplex</text><text x="646" y="210" class="mid m">lane = coherent λ</text>
+</svg>
+<div class="key-row"><span><i class="sw" style="background:var(--c-opt)"></i>solid line: transmit · dashed: receive</span><span><i class="sw" style="background:var(--s1)"></i><i class="sw" style="background:var(--s2)"></i><i class="sw" style="background:var(--s3)"></i><i class="sw" style="background:var(--s4)"></i>dots: one colour per wavelength (four CWDM lanes)</span><span><i class="sw" style="background:var(--s1)"></i><i class="sw" style="background:var(--s5)"></i>SR4.2: two wavelengths, one each way</span><span><i class="sw" style="background:var(--s7)"></i>one coherent wavelength</span></div>
+<figcaption><b>Drawn:</b> five lane maps (800G-DR4, 800G-FR4, 800G-DR8, 400G-SR4.2, 800G-LR1) showing where the lanes go: solid lines transmit, dashed lines receive, dots are wavelengths. The four 800G links need 2 to 16 fibres. Fibre counts and connectors follow the OSFP MSA lane maps (Rev 5.22).</figcaption>
+</figure>
+</section>
+
+<section class="sec" id="parallel">
+<h2>Parallel fibre or wavelengths</h2>
+<p class="lead">DR puts one wavelength on many fibres; FR puts many wavelengths on one fibre pair. The choice moves cost between the cable plant and the module.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 330" role="img" aria-label="Connector faces. Duplex LC: one transmit and one receive ferrule. MPO-12: transmit 1 to 4, four unused positions, receive 4 to 1. MPO-16: transmit 1 to 8, receive 8 to 1. Breakout: one 800G-DR4 port fans out to four 200G-DR1 links.">
+  <!-- duplex LC -->
+  <text x="30" y="28" class="t">Duplex LC</text>
+  <rect class="dim" x="34" y="48" width="92" height="40" rx="6" fill="none"/>
+  <circle class="opt" cx="60" cy="68" r="11" fill="none"/><circle class="opt dash" cx="100" cy="68" r="11" fill="none"/>
+  <text x="60" y="106" class="mid s">Tx</text><text x="100" y="106" class="mid s">Rx</text>
+  <!-- MPO-12 -->
+  <text x="200" y="28" class="t">MPO-12 (DR4, SR4, DR4-2)</text>
+  <rect class="dim" x="196" y="50" width="252" height="36" rx="6" fill="none"/>
+  <circle class="opt" cx="208" cy="68" r="7" style="fill:var(--c-opt)"/><circle class="opt" cx="228" cy="68" r="7" style="fill:var(--c-opt)"/><circle class="opt" cx="248" cy="68" r="7" style="fill:var(--c-opt)"/><circle class="opt" cx="268" cy="68" r="7" style="fill:var(--c-opt)"/>
+  <circle class="dim" cx="288" cy="68" r="7" fill="none"/><circle class="dim" cx="308" cy="68" r="7" fill="none"/><circle class="dim" cx="328" cy="68" r="7" fill="none"/><circle class="dim" cx="348" cy="68" r="7" fill="none"/>
+  <circle class="opt" cx="368" cy="68" r="7" fill="none"/><circle class="opt" cx="388" cy="68" r="7" fill="none"/><circle class="opt" cx="408" cy="68" r="7" fill="none"/><circle class="opt" cx="428" cy="68" r="7" fill="none"/>
+  <text x="238" y="106" class="mid s">Tx 1–4</text><text x="318" y="106" class="mid m">unused</text><text x="398" y="106" class="mid s">Rx 4–1</text>
+  <text x="480" y="60" class="s">4 Tx + 4 Rx = 8 of 12 fibres lit</text>
+  <text x="480" y="78" class="s">also carries 2 × 400G-DR2 or 4 × 200G-DR1</text>
+  <!-- MPO-16 -->
+  <text x="30" y="142" class="t">MPO-16 (DR8, 1.6TBASE-DR8)</text>
+  <rect class="dim" x="26" y="162" width="332" height="36" rx="6" fill="none"/>
+  <circle class="opt" cx="38" cy="180" r="7" style="fill:var(--c-opt)"/><circle class="opt" cx="58" cy="180" r="7" style="fill:var(--c-opt)"/><circle class="opt" cx="78" cy="180" r="7" style="fill:var(--c-opt)"/><circle class="opt" cx="98" cy="180" r="7" style="fill:var(--c-opt)"/>
+  <circle class="opt" cx="118" cy="180" r="7" style="fill:var(--c-opt)"/><circle class="opt" cx="138" cy="180" r="7" style="fill:var(--c-opt)"/><circle class="opt" cx="158" cy="180" r="7" style="fill:var(--c-opt)"/><circle class="opt" cx="178" cy="180" r="7" style="fill:var(--c-opt)"/>
+  <circle class="opt" cx="198" cy="180" r="7" fill="none"/><circle class="opt" cx="218" cy="180" r="7" fill="none"/><circle class="opt" cx="238" cy="180" r="7" fill="none"/><circle class="opt" cx="258" cy="180" r="7" fill="none"/>
+  <circle class="opt" cx="278" cy="180" r="7" fill="none"/><circle class="opt" cx="298" cy="180" r="7" fill="none"/><circle class="opt" cx="318" cy="180" r="7" fill="none"/><circle class="opt" cx="338" cy="180" r="7" fill="none"/>
+  <text x="108" y="218" class="mid s">Tx 1–8</text><text x="268" y="218" class="mid s">Rx 8–1</text>
+  <text x="390" y="172" class="s">8 Tx + 8 Rx = 16 fibres, all lit</text>
+  <text x="390" y="190" class="s">alternative: two-row MPO-12, 8 + 8</text>
+  <!-- breakout -->
+  <text x="30" y="252" class="t">Breakout</text>
+  <rect class="box" x="30" y="266" width="96" height="44" rx="4"/>
+  <text x="78" y="285" class="mid s">800G-DR4</text><text x="78" y="300" class="mid s">switch port</text>
+  <line class="opt" x1="126" y1="288" x2="250" y2="262"/><line class="opt" x1="126" y1="288" x2="250" y2="281"/>
+  <line class="opt" x1="126" y1="288" x2="250" y2="300"/><line class="opt" x1="126" y1="288" x2="250" y2="319"/>
+  <rect class="box" x="250" y="256" width="36" height="12"/><rect class="box" x="250" y="275" width="36" height="12"/>
+  <rect class="box" x="250" y="294" width="36" height="12"/><rect class="box" x="250" y="313" width="36" height="12"/>
+  <text x="296" y="266" class="s">200G-DR1 → NIC 1</text><text x="296" y="285" class="s">200G-DR1 → NIC 2</text>
+  <text x="296" y="304" class="s">200G-DR1 → NIC 3</text><text x="296" y="323" class="s">200G-DR1 → NIC 4</text>
+  <text x="460" y="276" class="s">each fibre pair is a complete link,</text>
+  <text x="460" y="294" class="s">so one port feeds four servers;</text>
+  <text x="460" y="312" class="s">an FR4 port cannot split this way</text>
+</svg>
+<figcaption><b>Drawn:</b> connector faces seen from the module (lane order from the OSFP MSA, Figs. 14-44, 14-46, 14-47) for duplex LC, MPO-12 and MPO-16, with the lit fibres counted under each; filled ferrules transmit. A fourth panel shows one 800G-DR4 port broken out to four 200G-DR1 links. In 802.3dj, a single-row 12-fibre medium dependent interface (MDI) carries up to 800 Gb/s and a 16-fibre MDI up to 1.6 Tb/s, as combinations of DR1, DR2, DR4 (and DR8) PMDs.</figcaption>
+</figure>
+
+<p>The fibre count of one link scales up to a whole switch. Every port needs $2N_{\mathrm{pair}}$ fibres, and each fibre runs the full link length, so the total length of glass to install is the fibre count times $L$.</p>
+
+<div class="eq" data-label="Fibre count of a switch" data-src="Derived from Eq. G5.1">
+$$ F_{\mathrm{tot}} = P\cdot 2N_{\mathrm{pair}}, \qquad \text{fibre length} = F_{\mathrm{tot}}\,L $$
+<div class="where">$F_{\mathrm{tot}}$ fibres on the switch · $P$ number of ports · $L$ link length · DR8: $2N_{\mathrm{pair}} = 16$ · DR4: 8 · FR4, LR4, LR1: 2</div>
+</div>
+
+<div class="ex" data-title="A 64-port 800G leaf, 500 m to the spines">
+<p>Fibres $F_{\mathrm{tot}} = P\cdot 2N_{\mathrm{pair}}$ and fibre length $F_{\mathrm{tot}}\,L$ (G5.4). DR8 (100G lanes): $F_{\mathrm{tot}} = 64\times16 = 1024$ fibres, $F_{\mathrm{tot}}L = 1024\times0.5\un{km} = 512$ fibre-km. DR4 (200G lanes): $F_{\mathrm{tot}} = 64\times8 = 512$ fibres. FR4: $F_{\mathrm{tot}} = 64\times 2 = 128$ fibres, $F_{\mathrm{tot}}L = 128\times0.5\un{km} = 64$ fibre-km.</p>
+<p>FR4: 8× fewer fibres than DR8, but four wavelengths, a mux and a demux per module (<a data-ch-link="G1"></a>), and no breakout.</p>
+</div>
+
+<div class="demo" id="demo-planner"></div>
+<script>
+Course.demo('#demo-planner', {
+  title: 'Lanes × rate planner — how many lanes, fibres and wavelengths?',
+  controls: [
+    { key: 'R', type: 'select', label: 'Port rate', options: [['100', '100G'], ['200', '200G'], ['400', '400G'], ['800', '800G'], ['1600', '1.6T']], value: '800' },
+    { key: 'r', type: 'select', label: 'Lane rate', options: [['25', '25G NRZ'], ['50', '50G PAM4'], ['100', '100G PAM4'], ['200', '200G PAM4']], value: '200' },
+    { key: 'P', label: 'Ports on the switch', min: 1, max: 128, step: 1, value: 64 },
+    { key: 'L', label: 'Link length', min: 0.05, max: 2, step: 0.05, value: 0.5, fmt: function (v) { return v.toFixed(2); }, unit: 'km' }
+  ],
+  render: function (v, ui) {
+    var R = +v.R, r = +v.r, N = R / r;
+    if (N < 1 || N > 16 || N !== Math.round(N)) {
+      ui.badge('No standard combination', 'bad');
+      ui.bars(0, { title: 'Lanes = port rate ÷ lane rate = ' + (N < 1 ? 'less than 1' : N.toFixed(0)) + ': no standard combination', y: { label: 'Fibres on the switch', min: 0, max: 100 }, groups: [] });
+      ui.readout([]);
+      ui.note('Pick a lane rate no larger than the port rate. More than 16 lanes per port does not exist in IEEE 802.3.');
+      return;
+    }
+    var line = r === 25 ? 25.78125 : r * 257 / 256 * 544 / 514, M = r === 25 ? 2 : 4, B = line / Math.log2(M);
+    var fPar = 2 * N, fW = 2, totPar = v.P * fPar, totW = v.P * fW;
+    var mpo = fPar <= 2 ? 'duplex LC' : fPar <= 8 ? 'MPO-12 (8 of 12 lit)' : fPar <= 16 ? 'MPO-16 or 2-row MPO-12' : '2 × MPO-16';
+    var br = []; for (var k = 2; k <= N; k++) if (N % k === 0) br.push(k + ' × ' + (R / k >= 1000 ? (R / k / 1000) + 'T' : (R / k) + 'G'));
+    ui.badge(N + ' lanes', N <= 8 ? 'good' : 'warn');
+    /* the numbers sit on the chart: lanes and symbol rate in the title, fibre count and fibre length on each bar,
+       what one port needs (fibres, connector, wavelengths, breakout) under each bar */
+    var half = Math.ceil(br.length / 2), brl = br.length > 2 ? ['breakout ' + br.slice(0, half).join(', ') + ',', br.slice(half).join(', ')] : ['breakout ' + (br.length ? br.join(', ') : 'none')];
+    ui.bars(0, {
+      title: N + ' lanes × ' + r + 'G per port, ' + B.toFixed(r === 200 ? 2 : 3) + ' GBd per lane' + (r === 200 ? ' (113.44 with inner FEC)' : ''),
+      h: 400, mb: 92,
+      y: { label: 'Fibres on the switch', min: 0, max: Math.max(totPar, 10) * 1.15 },
+      groups: [
+        { label: ['Parallel (DR' + N + ')', fPar + ' fibres per port', mpo].concat(brl).join('\n'), value: totPar + ' fibres, ' + (totPar * v.L).toFixed(0) + ' fibre-km', segs: [{ from: 0, to: totPar, color: 'var(--c-opt)', name: 'fibres' }] },
+        { label: ['WDM duplex (FR' + N + ')', '2 fibres per port', N + ' wavelengths per fibre'].join('\n'), value: totW + ' fibres, ' + (totW * v.L).toFixed(0) + ' fibre-km', segs: [{ from: 0, to: totW, color: 3, name: 'fibres' }] }
+      ]
+    });
+    ui.readout([]);
+    ui.note('Symbol rate: R × 257/256 × 544/514 per lane, divided by 2 bits for PAM4 (25G NRZ lanes: 25.78125 GBd). WDM column assumes N distinct wavelengths on one duplex pair; whether an N-wavelength PMD exists at that lane rate is a separate question (see the PMD table). Connector choice follows the OSFP MSA lane maps.');
+  }
+});
+</script>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th></th><th>Parallel fibre (DR)</th><th>WDM duplex (FR, LR)</th></tr></thead>
+<tbody>
+<tr><td>Fibres per link</td><td>$2N$ (8 or 16)</td><td>2</td></tr>
+<tr><td>Lasers</td><td>one wavelength; one continuous-wave (CW) laser can feed several lanes</td><td>$N$ distinct wavelengths</td></tr>
+<tr><td>Optics in the module</td><td>no mux/demux</td><td>mux + demux, typically 1–2 dB each</td></tr>
+<tr><td>Breakout to lower-rate ports</td><td>yes</td><td>no</td></tr>
+<tr><td>Connector</td><td>MPO-12 / MPO-16, more ends to clean</td><td>duplex LC or similar</td></tr>
+<tr><td>Wins when</td><td>short links, radix and breakout matter</td><td>long links, fibre is scarce or must pass a switch per fibre</td></tr>
+</tbody></table></div>
+</section>
+
+<section class="sec" id="budget">
+<h2>Loss budgets: what a reach class really promises</h2>
+<p class="lead">A reach class is a channel insertion loss the modules guarantee to close. The glass is a small part of it; the rest is an allowance for connectors and splices.</p>
+
+<p>The channel loss is the sum of two parts: fibre attenuation, which grows with length, and a fixed allowance for connectors and splices, which does not.</p>
+
+<div class="eq key" data-label="Channel insertion loss" data-src="100G-FR/LR MSA Rev 2.0, Table 2-4 note a and §5.2.1; 400G-FR4 MSA §5.2.1; Welch et al., IEEE 802.3dj, Jan 2024" data-cite="5">
+$$ \mathrm{IL}_{\mathrm{ch}} = \alpha_{\mathrm{cab}}\,L + A_{\mathrm{con}} $$
+<div class="where">$\alpha_{\mathrm{cab}}$ cabled-fibre attenuation used for planning (0.5 dB/km in the 2 km MSAs) · $L$ operating distance · $A_{\mathrm{con}}$ total connection-and-splice allocation<br>2 km: $0.5\times2 + 3.0 = 4.0$ dB · 10 km: $6.3 = 10\times0.43 + 2.0$ dB (0.43 dB/km implied; the 400G-LR4-10 MSA plans 0.47)</div>
+</div>
+<p>Two results follow from this sum. Subtracting the fibre loss from the channel loss leaves the connection allowance, and dividing that by the loss of one mated pair gives the number of connections that fit. Adding the penalty allocation to the channel loss gives the power budget the module must provide between minimum launch power and receiver sensitivity.</p>
+
+<div class="grid2">
+<div class="eq" data-label="Connections the budget allows" data-src="Derived from Eq. G5.5; reproduces the MSA examples (six at 2 km, four at 10 km)">
+$$ N_{\mathrm{con}} \le \frac{\mathrm{IL}_{\mathrm{ch}} - \alpha_{\mathrm{cab}}L}{a_{\mathrm{con}}} $$
+<div class="where">$N_{\mathrm{con}}$ mated connections that fit · $a_{\mathrm{con}}$ loss per mated pair (0.5 dB in the MSA examples)</div>
+</div>
+<div class="eq key" data-label="Power budget" data-src="CWDM4 MSA Table 2-5; 100G-FR/LR MSA Table 2-4; 400G-LR4-10 MSA Table 2-5">
+$$ \mathrm{PB} = \mathrm{IL}_{\mathrm{ch}} + P_{\mathrm{alloc}} $$
+<div class="where">$\mathrm{PB}$ power budget: minimum launch minus receiver sensitivity · $P_{\mathrm{alloc}}$ allocation for penalties: transmitter and dispersion eye closure quaternary (TDECQ), dispersion, multipath interference (MPI)</div>
+</div>
+</div>
+
+<p>In the 2 km and 10 km rows of the table, the last column is the sum of the two before it. In the 100G-FR, 400G-FR4 row the connections take 3.0 dB of the 4.0 dB channel loss, and the penalty allocation is almost as large as the channel loss itself.</p>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Class</th><th class="num">Distance</th><th class="num">Connections + splices</th><th class="num">Channel IL (max)</th><th class="num">Penalties</th><th class="num">Power budget</th></tr></thead>
+<tbody>
+<tr><td>DR (400GBASE-DR4)</td><td class="num">500 m</td><td class="num">—</td><td class="num">3.0 dB</td><td class="num">—</td><td class="num">stated as OMA − TDECQ, not as a sum (<a data-ch-link="G1"></a>)</td></tr>
+<tr><td>FR4-500 (802.3dj baseline, 2024)</td><td class="num">500 m</td><td class="num">3.0 dB</td><td class="num">3.5 dB</td><td class="num">3.9 dB</td><td class="num">7.6 dB</td></tr>
+<tr><td>100G-FR, 400G-FR4</td><td class="num">2 km</td><td class="num">3.0 dB</td><td class="num">4.0 dB</td><td class="num">3.7 dB</td><td class="num">7.7 dB</td></tr>
+<tr><td>100G-CWDM4 (NRZ)</td><td class="num">2 km</td><td class="num">3.89 dB</td><td class="num">5.0 dB</td><td class="num">3.0 dB</td><td class="num">8.0 dB</td></tr>
+<tr><td>100G-LR</td><td class="num">10 km</td><td class="num">2.0 dB</td><td class="num">6.3 dB</td><td class="num">3.9 dB</td><td class="num">10.2 dB</td></tr>
+<tr><td>400G-LR4-10</td><td class="num">10 km</td><td class="num">2.0 dB</td><td class="num">6.3 dB</td><td class="num">4.7 dB</td><td class="num">11.0 dB</td></tr>
+</tbody></table></div>
+<p>FR4-500 row as printed in the baseline proposal (Welch et al., Jan 2024): its 3.5 dB channel loss is 3.0 dB of connections plus 0.25 dB of fibre, rounded up, and its 7.6 dB power budget is 0.2 dB more than 3.5 + 3.9 dB.</p>
+
+<div class="demo" id="demo-budget"></div>
+<script>
+/* Fit(plot): after a plot is drawn, move each mark label the least distance that keeps it inside the plot box and clear of
+   the curves, the mark lines, the points and the labels placed before it (so labels stay readable at any slider setting). */
+window.Fit = window.Fit || function (res, opt) {
+  opt = opt || {};
+  var svg = res && res.svg, cr = svg && svg.querySelector('clipPath rect'); if (!cr) return;
+  var B = { l: +cr.getAttribute('x') + 2, t: +cr.getAttribute('y') + 2 }; B.r = B.l + +cr.getAttribute('width') - 4; B.b = B.t + +cr.getAttribute('height') - 4;
+  var segs = [], rects = [];
+  function poly(p) { for (var i = 1; i < p.length; i++) segs.push([p[i - 1][0], p[i - 1][1], p[i][0], p[i][1]]); }
+  svg.querySelectorAll('path').forEach(function (p) {
+    var st = p.getAttribute('stroke'), fl = p.getAttribute('fill'); if (!st || st === 'none' || (fl && fl !== 'none')) return;
+    var re = /([MLVH])\s*(-?[\d.]+)(?:[ ,]+(-?[\d.]+))?/g, m, cur = [], d = p.getAttribute('d') || '';
+    while ((m = re.exec(d))) { if (m[1] === 'M') { poly(cur); cur = []; } if (m[1] === 'M' || m[1] === 'L') cur.push([+m[2], +m[3]]); }
+    poly(cur);
+  });
+  svg.querySelectorAll('line').forEach(function (l) {
+    if (l.classList.contains('grid') || l.classList.contains('rt-bar') || l.getAttribute('visibility') === 'hidden') return;
+    segs.push(['x1', 'y1', 'x2', 'y2'].map(function (k) { return +l.getAttribute(k); }));
+  });
+  svg.querySelectorAll('circle').forEach(function (c) { if (c.getAttribute('visibility') === 'hidden') return; var x = +c.getAttribute('cx'), y = +c.getAttribute('cy'); rects.push({ l: x - 5, r: x + 5, t: y - 5, b: y + 5 }); });
+  function hitSeg(q, s) {   // Liang–Barsky: does segment s cross rectangle q?
+    var x0 = s[0], y0 = s[1], dx = s[2] - x0, dy = s[3] - y0, t0 = 0, t1 = 1, P = [-dx, dx, -dy, dy], Q = [x0 - q.l, q.r - x0, y0 - q.t, q.b - y0];
+    for (var i = 0; i < 4; i++) { if (P[i] === 0) { if (Q[i] < 0) return false; } else { var r = Q[i] / P[i]; if (P[i] < 0) { if (r > t1) return false; if (r > t0) t0 = r; } else { if (r < t0) return false; if (r < t1) t1 = r; } } }
+    return true;
+  }
+  function over(a, b) { return a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b; }
+  function ring(mx, my, st) {
+    var c = []; for (var dx = -mx; dx <= mx; dx += st) for (var dy = -my; dy <= my; dy += st * 0.75) c.push([dx, dy]);
+    return c.sort(function (a, b) { return (a[0] * a[0] + 2 * a[1] * a[1]) - (b[0] * b[0] + 2 * b[1] * b[1]); });
+  }
+  var near = ring(opt.mx || 110, opt.my || 64, 4), far = ring(2 * (opt.mx || 110), 2 * (opt.my || 64), 8);
+  svg.querySelectorAll('text.mark-text').forEach(function (t) {
+    var dot = t.previousElementSibling;   // a point's label takes the point's colour, a coloured line's label the line's
+    if (opt.tint !== false && dot && !t.style.fill) { if (dot.tagName === 'circle') t.style.fill = dot.getAttribute('fill'); else if (dot.tagName === 'line' && dot.style.stroke) t.style.fill = dot.style.stroke; }
+    var bb = t.getBBox(), pad = 1.5, b0 = { l: bb.x - pad, r: bb.x + bb.width + pad, t: bb.y - 1, b: bb.y + bb.height - 1 };
+    function ok(q, curves) {
+      if (q.l < B.l || q.r > B.r || q.t < B.t - 1 || q.b > B.b) return false;
+      for (var i = 0; i < rects.length; i++) if (over(q, rects[i])) return false;
+      if (curves) for (i = 0; i < segs.length; i++) if (hitSeg(q, segs[i])) return false;
+      return true;
+    }
+    var best = null;   // nearest clear place; then a wider search; then clear of text only (opt.keep: labels left in place)
+    if (!(opt.keep && opt.keep(t))) [[near, true], [far, true], [far, false]].some(function (pass) {
+      return pass[0].some(function (c) { var q = { l: b0.l + c[0], r: b0.r + c[0], t: b0.t + c[1], b: b0.b + c[1] }; if (ok(q, pass[1])) { best = c; return true; } return false; });
+    });
+    if (!best && !(opt.keep && opt.keep(t))) best = [Math.max(B.l - b0.l, Math.min(0, B.r - b0.r)), Math.max(B.t - b0.t, Math.min(0, B.b - b0.b))];   // at least inside the box
+    if (best && (best[0] || best[1])) {
+      t.setAttribute('x', +t.getAttribute('x') + best[0]); t.setAttribute('y', +t.getAttribute('y') + best[1]);
+      t.querySelectorAll('.rt-r').forEach(function (r) { var bar = r.__bar; if (bar) ['1', '2'].forEach(function (k) { bar.setAttribute('x' + k, +bar.getAttribute('x' + k) + best[0]); bar.setAttribute('y' + k, +bar.getAttribute('y' + k) + best[1]); }); });
+    }
+    var c = best || [0, 0]; rects.push({ l: b0.l + c[0] - 2, r: b0.r + c[0] + 2, t: b0.t + c[1] - 2, b: b0.b + c[1] + 2 });
+  });
+};
+</script>
+<script>
+Course.demo('#demo-budget', {
+  title: 'Loss-budget checker — does this cable plant fit the reach class?',
+  plots: 2,
+  controls: [
+    { key: 'cls', type: 'select', label: 'Reach class', options: [['dr', 'DR, 500 m, 3.0 dB'], ['fr5', 'FR4-500, 500 m, 3.5 dB'], ['fr', 'FR, 2 km, 4.0 dB'], ['cw', 'CWDM4, 2 km, 5.0 dB'], ['lr', 'LR, 10 km, 6.3 dB']], value: 'fr' },
+    { key: 'L', label: 'Fibre length', min: 0.05, max: 10, value: 2, log: true, fmt: function (v) { return v < 1 ? v.toFixed(2) : v.toFixed(1); }, unit: 'km' },
+    { key: 'a', label: 'Cabled fibre loss', min: 0.3, max: 0.6, step: 0.01, value: 0.5, fmt: function (v) { return v.toFixed(2); }, unit: 'dB/km' },
+    { key: 'n', label: 'Mated connections', min: 0, max: 12, step: 1, value: 6 },
+    { key: 'c', label: 'Loss per connection', min: 0.1, max: 0.75, step: 0.05, value: 0.5, fmt: function (v) { return v.toFixed(2); }, unit: 'dB' },
+    { key: 's', label: 'Fusion splices (0.1 dB each)', min: 0, max: 10, step: 1, value: 0 }
+  ],
+  render: function (v, ui) {
+    var C = { dr: [3.0, 0.5], fr5: [3.5, 0.5], fr: [4.0, 2], cw: [5.0, 2], lr: [6.3, 10] }[v.cls], IL = C[0];
+    var fib = v.a * v.L, con = v.n * v.c, spl = 0.1 * v.s, tot = fib + con + spl, m = IL - tot;
+    ui.bars(0, {
+      title: 'Loss ledger',
+      y: { label: 'Loss (dB)', min: 0, max: Math.max(IL, tot) * 1.25 + 0.3 },
+      groups: [
+        { label: 'fibre', value: fib.toFixed(2), segs: [{ from: 0, to: fib, color: 'var(--c-opt)', name: 'fibre' }] },
+        { label: 'connections', value: con.toFixed(2), segs: [{ from: 0, to: con, color: 2, name: 'connections' }] },
+        { label: 'splices', value: spl.toFixed(2), segs: [{ from: 0, to: spl, color: 4, name: 'splices' }] },
+        { label: 'total', value: tot.toFixed(2), segs: [{ from: 0, to: fib, color: 'var(--c-opt)', name: 'fibre' }, { from: fib, to: fib + con, color: 2, name: 'connections' }, { from: fib + con, to: tot, color: 4, name: 'splices' }] },
+        { label: 'allowed', value: IL.toFixed(1), segs: [{ from: 0, to: IL, color: 'var(--c-ctrl)', name: 'channel IL (max)' }] }
+      ],
+      marks: [{ h: IL }]
+    });
+    var pts = [], nmax = 14;
+    for (var k = 0; k <= nmax; k++) pts.push([k, IL - (fib + k * v.c + spl)]);
+    /* on the margin plot: your margin (dot) and the connection counts that still fit (shaded from 0 to the last one) */
+    var nfit = Math.floor((IL - fib - spl) / v.c + 1e-9), mk = [{ h: 0, label: 'budget used up', left: true }];
+    if (nfit >= 1) mk.unshift({ band: [0, Math.min(nfit, nmax)], label: nfit + ' connections fit at ' + v.c.toFixed(2) + ' dB' });
+    else mk.push({ text: nfit === 0 ? 'only 0 connections fit' : 'over budget with no connection', at: [0.3, -3.4] });
+    mk.push({ pt: [v.n, Math.max(m, -4)], label: 'margin ' + (m >= 0 ? '+' : '−') + Math.abs(m).toFixed(2) + ' dB' + (m < -4 ? ', off scale' : ''), color: m >= 0 ? 6 : 8 });
+    Fit(ui.plot(1, {
+      title: 'Margin versus number of connections',
+      x: { label: 'Mated connections', min: 0, max: nmax, short: 'N' }, y: { label: 'Margin to channel IL (dB)', min: -4, max: IL + 0.5 },
+      series: [{ name: 'margin', pts: pts, color: 2, points: true }],
+      marks: mk
+    }));
+    ui.badge(v.L > C[1] + 1e-9 ? 'Longer than the class distance' : m >= 0 ? 'Fits the budget' : 'Over budget', v.L > C[1] + 1e-9 ? 'warn' : m >= 0 ? 'good' : 'bad');
+    ui.readout([]);
+    ui.note('Insertion loss only. The module also needs the penalty allocation (TDECQ, dispersion, multipath interference), which the standard has already set aside; reflections (return loss) are checked separately. 0.5 dB/km and 0.5 dB per connection are the MSA planning values; the CWDM4 MSA notes that its 5 dB may include up to 1 dB of MPI penalty.');
+  }
+});
+</script>
+
+<div class="ex" data-title="How many patch panels fit a DR link?">
+<p>Glass loss $\alpha_{\mathrm{cab}}L$ (G5.5): 500 m at <b>0.5 dB/km</b> is 0.25 dB of glass. With <b>0.5 dB connections</b> (the MSA planning values), connections that fit (G5.6):</p>
+$$ N_{\mathrm{con}} \le \frac{\mathrm{IL}_{\mathrm{ch}} - \alpha_{\mathrm{cab}}L}{a_{\mathrm{con}}} = \frac{3.0 - 0.25}{0.5} = 5.5 \;\Rightarrow\; 5 \text{ connections} $$
+<p>Same equation (G5.6) at 2 km: $(4.0 - 1.0)/0.5 = 6$; at 10 km: $(6.3-4.3)/0.5 = 4$ — the counts the MSAs quote.</p>
+</div>
+
+<div class="trap"><p><b>A reach class is not a hard distance limit.</b> A 2 km FR link with eleven patch panels fails; a 3 km FR link with two clean connections may close. Budget the loss, then check dispersion (<a data-ch-link="G4"></a>) and reflections.</p></div>
+</section>
+
+<section class="sec" id="copper">
+<h2>Copper and active cables</h2>
+<p class="lead">Inside the rack the cheapest link has no optics at all. Each lane-rate doubling shortens passive copper, so active cables and optics creep into the rack.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 350" role="img" aria-label="Four cable types, each drawn as two plugs joined by a cable. DAC: copper only, no electronics. ACC: copper with a linear redriver inside the receiving plug. AEC: copper with a retimer inside each plug. AOC: a laser in one plug, a photodiode in the other, fibre in between.">
+  <text x="248" y="24" class="mid m">plug</text><text x="430" y="24" class="mid m">cable</text><text x="612" y="24" class="mid m">plug</text>
+  <!-- DAC -->
+  <text x="20" y="66" class="t">DAC</text><text x="20" y="82" class="s">passive twinax</text>
+  <rect class="box" x="196" y="40" width="104" height="60" rx="4"/><rect class="box" x="560" y="40" width="104" height="60" rx="4"/>
+  <line class="elec" x1="180" y1="70" x2="300" y2="70"/><line class="elec thick" x1="300" y1="70" x2="560" y2="70"/><line class="elec" x1="560" y1="70" x2="680" y2="70"/>
+  <text x="430" y="58" class="mid s">copper only · loss at Nyquist sets the reach</text>
+  <!-- ACC -->
+  <text x="20" y="146" class="t">ACC</text><text x="20" y="162" class="s">active copper, redriver</text>
+  <rect class="box" x="196" y="120" width="104" height="60" rx="4"/><rect class="box" x="560" y="120" width="104" height="60" rx="4"/>
+  <line class="elec" x1="180" y1="150" x2="300" y2="150"/><line class="elec thick" x1="300" y1="150" x2="560" y2="150"/><line class="elec" x1="560" y1="150" x2="578" y2="150"/>
+  <use href="#s-amp" class="elec" x="612" y="150"/>
+  <line class="elec" x1="646" y1="150" x2="680" y2="150"/>
+  <text x="430" y="138" class="mid s">linear boost, no clock recovery</text>
+  <text x="548" y="170" class="end s m">redriver</text>
+  <!-- AEC -->
+  <text x="20" y="226" class="t">AEC</text><text x="20" y="242" class="s">active electrical, retimed</text>
+  <rect class="box" x="196" y="200" width="104" height="60" rx="4"/><rect class="box" x="560" y="200" width="104" height="60" rx="4"/>
+  <rect class="box-elec" x="210" y="217" width="76" height="26"/><text x="248" y="234" class="mid s">retimer</text>
+  <rect class="box-elec" x="574" y="217" width="76" height="26"/><text x="612" y="234" class="mid s">retimer</text>
+  <line class="elec" x1="180" y1="230" x2="210" y2="230"/><line class="elec thick" x1="286" y1="230" x2="574" y2="230"/><line class="elec" x1="650" y1="230" x2="680" y2="230"/>
+  <text x="430" y="218" class="mid s">signal regenerated at each end</text>
+  <!-- AOC -->
+  <text x="20" y="306" class="t">AOC</text><text x="20" y="322" class="s">active optical cable</text>
+  <rect class="box" x="196" y="280" width="104" height="60" rx="4"/><rect class="box" x="560" y="280" width="104" height="60" rx="4"/>
+  <line class="elec" x1="180" y1="314" x2="218" y2="314"/>
+  <use href="#s-ld" class="opt" x="248" y="314"/>
+  <line class="opt" x1="278" y1="314" x2="300" y2="314"/><line class="opt thick" x1="300" y1="314" x2="560" y2="314"/><line class="opt" x1="560" y1="314" x2="582" y2="314"/>
+  <use href="#s-pd" class="opt" x="612" y="314"/>
+  <line class="elec" x1="642" y1="314" x2="680" y2="314"/>
+  <text x="430" y="302" class="mid s">laser and photodiode sealed in the plugs</text>
+  <text x="312" y="332" class="s m">laser</text><text x="548" y="332" class="end s m">photodiode</text>
+</svg>
+<div class="key-row"><span><i class="sw" style="background:var(--c-elec)"></i>copper (electrical)</span><span><i class="sw" style="background:var(--c-opt)"></i>fibre (optical)</span></div>
+<figcaption><b>Drawn:</b> four cables, each drawn as two plugs joined by a cable, with the electronics or optics inside each plug drawn as boxes. Four rack-scale cables (Ethernet Alliance 2026 roadmap): direct-attach copper (DAC) has no electronics; active copper (ACC) adds a redriver; active electrical (AEC) adds retimers for longer copper; an active optical cable (AOC) hides an optical link inside a fixed-length cable.</figcaption>
+</figure>
+
+<p>Copper loss per metre rises with frequency. Two mechanisms add: skin-effect loss in the conductor, which grows as $\sqrt{f}$, and dielectric loss, which grows as $f$. The reach follows by evaluating this loss at the Nyquist frequency of the lane, half the symbol rate, and dividing it into the loss $A_{\max}$ that the equaliser can undo.</p>
+
+<div class="grid2">
+<div class="eq" data-label="Copper loss per metre" data-src="Bogatin, Signal and Power Integrity — Simplified, §9.12" data-cite="10">
+$$ \alpha(f) = a_c\sqrt{f} + a_d\,f $$
+<div class="where">$\alpha(f)$ cable loss at frequency $f$ · $a_c\sqrt f$ conductor (skin-effect) loss · $a_d f$ dielectric loss · both in dB/m</div>
+</div>
+<div class="eq key" data-label="Copper reach" data-src="Derived from Eq. G5.8">
+$$ L_{\max} = \frac{A_{\max}}{\alpha(f_N)}, \qquad f_N = \frac{f_{\mathrm{baud}}}{2} $$
+<div class="where">$L_{\max}$ passive copper reach · $A_{\max}$ loss the serialiser/deserialiser (SerDes) equaliser can undo · $f_N$ Nyquist frequency of the lane · $f_{\mathrm{baud}}$ symbol rate</div>
+</div>
+</div>
+<p>Where (G5.9) comes from: loss in dB adds linearly with length, and the highest frequency a symbol stream needs is its Nyquist frequency, so the reach is reached when the cable loss at $f_N$, from (G5.8), uses up the whole equaliser range.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ A(f) = \alpha(f)\,L $$</div><div class="dw">dB per metre times metres: the loss of a cable of length $L$ at frequency $f$</div></div>
+<div class="dl"><div class="dm">$$ T = \frac{1}{f_{\mathrm{baud}}}, \qquad f_N = \frac{1}{2T} = \frac{f_{\mathrm{baud}}}{2} $$</div><div class="dw">the fastest pattern changes level every symbol, a square wave of period $2T$; its fundamental is the Nyquist frequency, the lowest bandwidth that passes $f_{\mathrm{baud}}$ symbols per second without inter-symbol interference</div></div>
+<div class="dl"><div class="dm">$$ \alpha(f_N)\,L \le A_{\max} $$</div><div class="dw">the loss rises with $f$ (G5.8), so $f_N$ is the worst frequency the equaliser must restore; the link works while that loss stays within its range</div></div>
+<div class="dl"><div class="dm">$$ L_{\max} = \frac{A_{\max}}{\alpha(f_N)}, \qquad f_N = \frac{f_{\mathrm{baud}}}{2} $$</div><div class="dw">solve for $L$: equation (G5.9)</div></div>
+<div class="dl"><div class="dm">$$ \frac{L_{\max}(2f_N)}{L_{\max}(f_N)} = \frac{\alpha(f_N)}{\alpha(2f_N)} = \frac{a_c\sqrt{f_N} + a_d f_N}{\sqrt{2}\,a_c\sqrt{f_N} + 2\,a_d f_N} $$</div><div class="dw">double the symbol rate with the same $A_{\max}$: the ratio is $1/\sqrt2$ when $a_d = 0$ (skin effect only) and $1/2$ when $a_c = 0$ (dielectric only), and lies between them otherwise</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} f_N &amp;= \frac{f_{\mathrm{baud}}}{2} = \frac{53.125\ \mathrm{GBd}}{2} = 26.56\ \mathrm{GHz} \\ \frac{f_N(\mathrm{100G})}{f_N(\mathrm{25G})} &amp;= \frac{26.5625\ \mathrm{GHz}}{12.890625\ \mathrm{GHz}} = 2.06 \end{aligned} $$</div><div class="dw">check: a 100G PAM4 lane (53.125 GBd) against a 25G NRZ lane (25.78125 GBd)</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} L_{\max} &amp;= 5\ \mathrm{m}\times\frac{1}{\sqrt{2.06}} = 3.5\ \mathrm{m} \quad (a_d = 0) \\ L_{\max} &amp;= 5\ \mathrm{m}\times\frac{1}{2.06} = 2.4\ \mathrm{m} \quad (a_c = 0) \end{aligned} $$</div><div class="dw">scaling the 5 m reach of 25G copper: the IEEE objective of 2 m lies below both, because PAM4 also needs more signal-to-noise ratio than NRZ</div></div>
+</div>
+
+<p>Doubling the symbol rate doubles $f_N$. For the same $A_{\max}$ the reach then falls by a factor between $\sqrt{2}$, if skin effect dominates, and 2, if dielectric loss dominates. The plot compares these two limits with the IEEE reach objectives.</p>
+
+<figure class="fig">
+<div id="plot-copper"></div>
+<figcaption><b>Plotted:</b> passive copper reach (m) against the lane's Nyquist frequency (GHz), both on log axes; dots are the IEEE objectives (10G to 200G per lane), dashed curves the skin-effect-only (1/√f) and dielectric-only (1/f) scaling. Dashed: what pure skin-effect loss (reach falling as 1/√f) or pure dielectric loss (as 1/f) would predict from the 25G point. The 50G PAM4 point sits below both because PAM4 gives up about 9.5 dB of eye height (<a data-ch-link="G2"></a>).</figcaption>
+</figure>
+<script>
+(function () {
+  var P = [[5.15625, 7, '10G NRZ · 7 m'], [12.890625, 5, '25G NRZ · 5 m'], [13.28125, 3, '50G PAM4 · 3 m'], [26.5625, 2, '100G PAM4 · 2 m'], [53.125, 1, '200G PAM4 · 1 m']];
+  var fs = Course.math.logspace(4, 70, 60);
+  Course.plot('#plot-copper', {
+    w: 640, h: 320,
+    x: { label: 'Nyquist frequency of the lane (GHz)', log: true, min: 4, max: 70, short: 'Nyquist (GHz)' },
+    y: { label: 'Passive copper reach (m)', log: true, min: 0.5, max: 12 },
+    series: [
+      { name: 'IEEE objective', pts: P.map(function (p) { return [p[0], p[1]]; }), color: 'var(--c-elec)', points: true, line: false },
+      { name: 'skin effect only, 1/√f', pts: fs.map(function (f) { return [f, 5 * Math.sqrt(12.890625 / f)]; }), color: 3, dash: true, hover: false },
+      { name: 'dielectric only, 1/f', pts: fs.map(function (f) { return [f, 5 * 12.890625 / f]; }), color: 5, dash: true, hover: false }
+    ],
+    marks: [{ text: '10G · 7 m', at: [4.3, 5.5] }, { text: '25G · 5 m', at: [13.8, 5.8] }, { text: '50G PAM4 · 3 m', at: [9.6, 2.25] },
+            { text: '100G · 2 m', at: [24.5, 1.72], anchor: 'end' }, { text: '200G · 1 m', at: [50, 0.78], anchor: 'end' }, { text: 'f_N = 53.125 GHz', at: [50, 0.67], anchor: 'end' }]
+  });
+})();
+</script>
+
+</section>
+
+<section class="sec" id="where">
+<h2>What works at this distance?</h2>
+<p class="lead">Pick a lane rate and a distance; the bars show which media are specified to reach it. Each tier of the data-centre map uses the cheapest class that closes.</p>
+
+<div class="demo" id="demo-reach"></div>
+<script>
+(function () {
+  var ROWS = ['Copper (CR)', 'MMF (VR / SR)', 'Parallel SMF (DR)', 'Duplex WDM (FR)', 'Duplex SMF (LR)', 'Duplex SMF (ER)', 'Coherent (LR1/ER1/ZR)'];
+  // [reach in m, extension in m or 0, PMD names]; null = nothing specified
+  var D = {
+    '25':  [[5, 0, '100GBASE-CR4'], [100, 0, '100GBASE-SR4'], [500, 0, '100G-PSM4 (MSA)'], [2000, 0, '100G-CWDM4'], [1e4, 0, '100GBASE-LR4'], [4e4, 0, '100GBASE-ER4'], [8e4, 0, '100GBASE-ZR (coherent)']],
+    '50':  [[3, 0, '50/100/200GBASE-CR'], [100, 150, '400GBASE-SR8, SR4.2 (OM5: 150 m)'], [500, 0, '200GBASE-DR4'], [2000, 0, '200GBASE-FR4, 400GBASE-FR8'], [1e4, 0, '200GBASE-LR4, 400GBASE-LR8'], [4e4, 0, '200GBASE-ER4, 400GBASE-ER8'], [1.2e5, 0, '400ZR (OIF)']],
+    '100': [[2, 0, '100/200/400GBASE-CR'], [100, 50, '800GBASE-SR8, VR8 (50 m)'], [500, 2000, '400GBASE-DR4, 800GBASE-DR8, -2 variants'], [2000, 0, '100GBASE-FR1, 400GBASE-FR4'], [1e4, 0, '100GBASE-LR1, 400G-LR4-10 (MSA)'], [4e4, 0, '100G-ER1-40 (MSA)'], [1.2e5, 0, '400ZR (OIF)']],
+    '200': [[1, 0, '200G…1.6TBASE-CR'], null, [500, 2000, '800GBASE-DR4, 1.6TBASE-DR8, -2 variants'], [2000, 500, '800GBASE-FR4, FR4-500'], [1e4, 0, '800GBASE-LR4'], null, [4e4, 0, '800GBASE-LR1 / ER1-20 / ER1']]
+  };
+  Course.demo('#demo-reach', {
+    title: 'What works at this distance? — reach of each medium for one lane rate',
+    controls: [
+      { key: 'r', type: 'select', label: 'Lane rate', options: [['25', '25G NRZ (100G era)'], ['50', '50G PAM4 (400G era)'], ['100', '100G PAM4 (400G/800G)'], ['200', '200G PAM4 (800G/1.6T)']], value: '100' },
+      { key: 'd', label: 'Link distance', min: 0.5, max: 150000, value: 300, log: true, fmt: function (v) { return v < 1000 ? (v < 10 ? v.toFixed(1) : v.toFixed(0)) + ' m' : (v / 1000).toFixed(v < 1e4 ? 1 : 0) + ' km'; } }
+    ],
+    render: function (v, ui) {
+      var rows = D[v.r], series = [], ok = [];
+      rows.forEach(function (e, i) {
+        if (!e) return;
+        var y = rows.length - 1 - i, fits = v.d <= Math.max(e[0], e[1]);
+        series.push({ pts: [[0.3, y], [e[0], y]], color: fits ? (i === 0 ? 'var(--c-elec)' : 'var(--c-opt)') : 'var(--ink-3)', width: 11, hover: false, opacity: fits ? 1 : 0.45 });
+        if (e[1] > e[0]) series.push({ pts: [[e[0], y], [e[1], y]], color: fits ? 'var(--c-opt)' : 'var(--ink-3)', width: 4, dash: '4 3', hover: false, opacity: fits ? 1 : 0.45 });
+        if (fits) ok.push(e[2]);
+      });
+      var fmtd = function (m) { return m < 1000 ? m + ' m' : (m / 1000) + ' km'; };
+      /* each bar carries the PMD names that give it its reach (dark when they reach your link, grey when not) */
+      var mk = [{ v: v.d, solid: true, color: 7 }, { text: 'your link', at: [v.d * (v.d > 3e4 ? 0.87 : 1.15), -0.55], anchor: v.d > 3e4 ? 'end' : 'start', color: 'var(--s7)' }];
+      rows.forEach(function (e, i) { if (e) mk.push({ text: e[2], at: [0.36, rows.length - 1 - i + 0.36], color: v.d <= Math.max(e[0], e[1]) ? 'var(--ink)' : 'var(--ink-3)' }); });
+      ui.plot({
+        ml: 196, h: 360,
+        x: { label: 'Distance (m)', log: true, min: 0.3, max: 300000, short: 'distance', fmt: function (t) { return t >= 1000 ? (t / 1000) + ' km' : t + ' m'; } },
+        y: { label: '', min: -0.7, max: rows.length - 0.3, fmt: function () { return ''; } },
+        series: series, hover: false,
+        marks: mk,
+        draw: function (c) {
+          rows.forEach(function (e, i) {
+            var y = rows.length - 1 - i, t = c.S('text', { x: c.box.x - 8, y: c.sy(y) + 4, 'text-anchor': 'end', style: 'font-size:12px;fill:' + (e ? 'var(--ink)' : 'var(--ink-3)') }, c.svg);
+            t.textContent = ROWS[i] + ' · ' + (e ? fmtd(Math.max(e[0], e[1])) : '—');
+          });
+        }
+      });
+      ui.badge(ok.length ? ok.length + ' classes reach' : 'Nothing reaches', ok.length ? 'good' : 'bad');
+      ui.readout([]);
+      ui.note('Reaches are the IEEE 802.3 objectives (at least this far; MMF on OM4) or MSA/OIF values; dashed extensions are the -2 (2 km) variants and SR4.2 on OM5; VR (50 m) and FR4-500 lie inside the solid bars. 200G-lane multimode is still in development (P802.3ds). Coherent reach in the 25G–100G rows is that of the 100G and 400G coherent PMDs, not a per-lane figure. Real links must also pass the loss budget above.');
+    }
+  });
+})();
+</script>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Network tier</th><th class="num">Typical distance</th><th>Usual media</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td>Server or GPU to ToR; AI scale-up</td><td class="num">≤ 2–3 m</td><td>DAC, AEC (CR)</td><td>no optics: lowest cost and power</td></tr>
+<tr><td>Rack to leaf / end of row</td><td class="num">10–100 m</td><td>AOC, SR/VR (MMF), DR</td><td>short; VCSELs are cheap</td></tr>
+<tr><td>Leaf to spine; AI scale-out</td><td class="num">100 m–2 km</td><td>DR4/DR8 (breakout), FR4</td><td>radix: one port feeds many</td></tr>
+<tr><td>Hall to hall, campus</td><td class="num">2–10 km</td><td>FR4, LR4, LR1</td><td>fibre is scarce: duplex WDM</td></tr>
+<tr><td>Between data centres; scale-across</td><td class="num">10–120 km</td><td>ER, 400ZR, 800GBASE-ER1</td><td>amplified DWDM, coherent</td></tr>
+</tbody></table></div>
+</section>
+
+<section class="sec" id="modules">
+<h2>Form factors and power classes</h2>
+<p class="lead">The PMD lives in a pluggable module. Two families dominate at 400G and above, QSFP-DD (quad small form-factor pluggable, double density) and OSFP (octal SFP); both have eight electrical lanes and the same eight power classes.</p>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Module</th><th>Electrical lanes</th><th class="num">Port rate</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td>QSFP-DD / QSFP-DD800 / QSFP-DD1600</td><td>8 × 50G / 100G / 200G</td><td class="num">400G / 800G / 1.6T</td><td>cage also accepts QSFP+ modules</td></tr>
+<tr><td>OSFP / OSFP800 / OSFP1600</td><td>8 × 50G / 100G / 200G</td><td class="num">400G / 800G / 1.6T</td><td>integrated heatsink; OSFP1600 up to 42.9 W</td></tr>
+</tbody></table></div>
+
+<div class="tbl-wrap" style="max-width:460px"><table class="tbl">
+<thead><tr><th>Power class</th><th class="num">Max power, QSFP-DD and OSFP (W)</th></tr></thead>
+<tbody>
+<tr><td>1</td><td class="num">1.5</td></tr>
+<tr><td>2</td><td class="num">3.5</td></tr>
+<tr><td>3</td><td class="num">7</td></tr>
+<tr><td>4</td><td class="num">8</td></tr>
+<tr><td>5</td><td class="num">10</td></tr>
+<tr><td>6</td><td class="num">12</td></tr>
+<tr><td>7</td><td class="num">14</td></tr>
+<tr><td>8</td><td class="num">&gt; 14</td></tr>
+</tbody></table></div>
+
+<h3>Energy per bit</h3>
+<p>Dividing the module power by the data rate it carries gives the energy spent per bit. This puts modules of different port rates on one scale.</p>
+
+<div class="eq" data-label="Energy per bit of a module" data-src="Definition, see F1 and L2">
+$$ E_b = \frac{P_{\mathrm{module}}}{R_{\mathrm{MAC}}} $$
+<div class="where">$E_b$ energy per bit · $P_{\mathrm{module}}$ module power · $E_b$ in pJ/bit when $P$ is in W and $R$ in Tb/s</div>
+</div>
+<div class="ex" data-title="The OSFP1600 power ceiling">
+<p>$E_b = P_{\mathrm{module}}/R_{\mathrm{MAC}}$ (G5.10) $= 42.9\un{W}/1.6\un{Tb/s} = 26.8\un{pJ/bit}$. That is the cooling envelope the MSA allows, not a typical module; a 14 W class-7 limit at 800G is, by the same equation, $14\un{W}/0.8\un{Tb/s} = 17.5\un{pJ/bit}$. Where the watts go is in <a data-ch-link="L2"></a>.</p>
+</div>
+
+<p>A fully linear module (linear pluggable optics, LPO), with no retimer inside, draws about half the power of a retimed one (Ethernet Alliance <a class="cite" href="#src-8">[8]</a>). On the outside, the OSFP pull tab is colour-coded by reach (OSFP MSA <a class="cite" href="#src-7">[7]</a>): yellow DR (1310 nm, ≤ 500 m), green FR (≤ 2 km), blue LR (≤ 10 km), red ER (≤ 40 km), beige 850 nm SR, white 1550 nm ZR.</p>
+</section>
+
+<section class="sec" id="coherent">
+<h2>Beyond 10 km: ER and ZR</h2>
+<p class="lead">Past 10 km, intensity modulation runs out of loss budget and dispersion tolerance. Coherent PMDs send phase and two polarisations, and amplified DWDM carries them between sites (<a data-ch-link="G4"></a>).</p>
+
+<p>A coherent symbol carries $\log_2 M$ bits on each polarisation, and the two polarisations are independent channels. The line rate is therefore twice $\log_2 M$ times the symbol rate.</p>
+
+<div class="eq key" data-label="Coherent line rate" data-src="OIF-400ZR-01.0 §12.5: DP-16QAM at 59.84375 GBd, 478.75 Gb/s">
+$$ R_{\mathrm{line}} = 2\,\log_2 M \cdot f_{\mathrm{baud}} $$
+<div class="where">DP-16QAM: dual-polarisation 16-level quadrature amplitude modulation · 2 polarisations · $M = 16$ for 16QAM (4 bits per symbol per polarisation) · $f_{\mathrm{baud}}$ symbol rate</div>
+</div>
+<div class="ex" data-title="400ZR on the wire">
+<p>Coherent line rate (G5.11) with $M = 16$, and its ratio to the data rate in the name:</p>
+$$ R_{\mathrm{line}} = 2\,\log_2 M \cdot f_{\mathrm{baud}} = 2 \times 4 \times 59.84375\un{GBd} = 478.75\un{Gb/s}, \qquad \frac{R_{\mathrm{line}}}{R_{\mathrm{MAC}}} = \frac{478.75}{400} = 1.197 $$
+<p>About 20 % overhead for FEC, framing and pilots. The OIF agreement specifies amplified DWDM links of 120 km or less (100 GHz grid, 48 channels; 75 GHz optional; the IEEE ZR PMDs such as 100GBASE-ZR are 80 km) and an unamplified mode with an 11 dB loss budget.</p>
+</div>
+<figure class="fig">
+<div id="plot-coherent"></div>
+<figcaption><b>Plotted:</b> coherent line rate $R_{\mathrm{line}} = 2\log_2 M \cdot f_{\mathrm{baud}}$ (G5.11) against symbol rate for dual-polarisation QPSK ($M = 4$, 4 bits per symbol), 16QAM (8) and 64QAM (12). 400ZR sits on the 16QAM line at 59.84 GBd, 478.75 Gb/s: 1.197 × the 400 Gb/s in its name, the 19.7 % for FEC, framing and pilots. The same line rate would need 119.7 GBd on DP-QPSK or 39.9 GBd on DP-64QAM: bits per symbol buy baud, as in PAM (<a data-ch-link="G2"></a>).</figcaption>
+</figure>
+<script>
+(function () {
+  function ln(b) { return [[0, 0], [140, b * 140]]; }
+  var fz = 59.84375, R = 8 * fz;
+  Course.plot('#plot-coherent', { h: 300, title: 'Coherent line rate: bits per symbol buy baud',
+    x: { label: 'Symbol rate f_baud (GBd)', short: 'GBd', min: 0, max: 140 }, y: { label: 'Line rate R_line (Gb/s)', min: 0, max: 1000, tickMax: 800 },
+    series: [{ name: 'DP-64QAM, 12 b/symbol', pts: ln(12), color: 3, width: 2 },
+             { name: 'DP-16QAM, 8 b/symbol', pts: ln(8), color: 2, width: 2.5 },
+             { name: 'DP-QPSK, 4 b/symbol', pts: ln(4), color: 1, width: 2 }],
+    marks: [{ h: 400, label: '400 Gb/s MAC', left: true },
+            { h: R, label: '478.75 Gb/s', left: true },
+            { v: fz, label: '59.84 GBd' },
+            { vdim: [400, R], x: fz + 10, label: '+19.7 %', color: 2 },
+            { pt: [fz, R], color: 2, label: '400ZR', anchor: 'end', dx: -8, dy: -8 },
+            { pt: [R / 4, R], color: 1, label: '119.7 GBd', anchor: 'end', dx: -8, dy: -8 },
+            { pt: [R / 12, R], color: 3, label: '39.9 GBd', anchor: 'end', dx: -8, dy: -8 }] });
+})();
+</script>
+
+
+<div class="industry" data-title="who picks what, and the problem they share">
+<p><span class="co">Meta</span> reported about 4 million fibres in its inter-building pathway, which is becoming hard to extend; 650 Group modelling in the same IEEE 802.3 assessment puts a million-accelerator AI campus at 6–24 million cables and fibres, against 0.3–1.2 million for a traditional data centre. <span class="asof">as of June 2026</span></p>
+<p><span class="co">Google</span> runs its fabric through optical circuit switches, where every fibre costs a switch port, so it uses WDM transceivers with circulators to run each link bidirectionally on one fibre (Urata et al. <a class="cite" href="#src-9">[9]</a>, 2022): the FR-style choice, driven by fibre count.</p>
+<p>The AI back-end pulls the other way: the IEEE assessment marks scale-out links "break-out capable", i.e. parallel DR. <span class="co">Cisco</span><span class="co">Broadcom</span><span class="co">NVIDIA</span><span class="co">Source Photonics</span> authored the 800GBASE-FR4-500 baseline (2024); <span class="co">Coherent</span><span class="co">Huawei</span><span class="co">Lumentum</span> co-authored 800GBASE-LR4 (2023). A 400 Gb/s-per-lane study group (SMF to 500 m) was approved in March 2026. <span class="asof">as of 2026</span></p>
+<p><b>The shared challenge:</b> each lane-rate doubling shortens copper and tightens every optical budget, while the fibre plant grows faster than it can be built. IEEE is weighing bidirectional optics and multicore or hollow-core fibre.</p>
+</div>
+</section>
+
+<section class="sec check" id="check">
+<h2>Check yourself</h2>
+<details><summary>Decode 400GBASE-SR4.2: rate, medium, lanes, fibres.</summary><p>400 Gb/s; S = multimode, 100 m; $N_{\mathrm{lane}} = N_{\mathrm{pair}}\times N_{\lambda}$ (G5.1): 4 fibre pairs × 2 wavelengths = 8 lanes; $R_{\mathrm{lane}} = R_{\mathrm{MAC}}/N_{\mathrm{lane}}$ (G5.1) $= 400/8 = 50$ Gb/s; $N_{\mathrm{fibre}} = 2\,N_{\mathrm{pair}}$ (G5.1) $= 2\times4 = 8$ fibres. Each fibre carries one wavelength in each direction.</p></details>
+<details><summary>800GBASE-DR4 and 800GBASE-FR4 carry the same 800 Gb/s. List four differences.</summary><p>Fibres: 8 (MPO-12) vs 2 (duplex). Wavelengths: one vs four (CWDM). Optics: DR4 has no mux/demux; FR4 needs both. Reach: 500 m (DR4-2: 2 km) vs 2 km. Only DR4 can break out to 4 × 200G.</p></details>
+<details><summary>Compute the symbol rate of a 100 Gb/s PAM4 lane with RS(544,514) FEC.</summary><p>$R_{\mathrm{line}} = R_{\mathrm{MAC}}\cdot\frac{257}{256}\cdot\frac{544}{514}$ (G5.2) $= 100 \times \tfrac{257}{256}\times\tfrac{544}{514} = 106.25\un{Gb/s}$; $f_{\mathrm{baud}} = \frac{R_{\mathrm{line}}/N_{\mathrm{lane}}}{\log_2 M}$ (G5.3), divided by 2 bits per symbol: $106.25/2 = 53.125\un{GBd}$.</p></details>
+<details><summary>An FR link is 2 km of 0.4 dB/km fibre with 8 connections at 0.4 dB. Does it fit 4.0 dB?</summary><p>$\mathrm{IL}_{\mathrm{ch}} = \alpha_{\mathrm{cab}}\,L + A_{\mathrm{con}}$ (G5.5) $= 0.4\times2 + 8\times0.4 = 0.8 + 3.2 = 4.0\un{dB}$: exactly at the limit, zero margin. Remove one patch panel or use 0.25 dB connectors (same sum: $0.8 + 8\times0.25 = 0.8 + 2.0 = 2.8$ dB).</p></details>
+<details><summary>Passive copper reached 5 m at 25G lanes but only 1 m at 200G. Why worse than 1/√f?</summary><p>Nyquist $f_N = f_{\mathrm{baud}}/2$ (G5.9) rose ×4.1 (12.9 → 53.1 GHz). Skin effect alone, $\alpha(f) = a_c\sqrt{f}$ (G5.8 with $a_d = 0$), gives ×2 in loss, $\sqrt{4.1}\approx 2$, so $L_{\max} = A_{\max}/\alpha(f_N)$ (G5.9) halves: $5/2$ (≈ 2.5 m); dielectric loss grows as $f$ and dominates at tens of GHz, and PAM4 needs more SNR than NRZ.</p></details>
+<details><summary>How many fibres does a 32-port 1.6T switch need with 1.6TBASE-DR8, and with a hypothetical 1.6T duplex WDM PMD?</summary><p>$F_{\mathrm{tot}} = P\cdot 2N_{\mathrm{pair}}$ (G5.4). DR8: $32\times16 = 512$ fibres. Duplex WDM: $32\times2 = 64$. No 1.6T duplex WDM PMD is in P802.3dj; the June 2026 assessment lists it as a gap.</p></details>
+</section>
+
+<section class="sec appendix" id="appendix"><h2>Appendix</h2>
+
+<h3>Where the reach letters come from</h3>
+<p>This belongs to Section 1, Reading a PMD name. It is a short history of the letters in the reach-class table; the table itself is all the main text needs.</p>
+<p>IEEE 802.3 uses these letters as labels and does not spell them out. S, L and E started in 10GBASE-SR, -LR and -ER as short, long and extra-long <i>wavelength</i> (850, 1310 and 1550 nm) and are now read as short, long and extended <i>reach</i>; C marks copper cable and K a backplane.</p>
+<p>D, F and Z only name a reach class (500 m, 2 km, 80 km and beyond); "data-centre reach" and "far reach" are informal readings, and ZR began as a vendor name for 80 km 10G optics before OIF and IEEE used it for coherent classes. The final R is not "reach": it marks the 64B/66B-based coding family, as in the name decoded in Fig G5.2.</p>
+</section>
+
+<section class="sec sources" id="sources">
+<h2>Sources</h2>
+<ol class="srclist"><li id="src-1">IEEE 802.3 adopted objectives (ieee802.org/3): ba, bj, bm, bs, cd, ck, cm, cn, ct, cu, db, df, P802.3dj (Mar 2024). Approval years from the 802.3 archive; P802.3cw (400G DWDM) was withdrawn in May 2024, so 400G ZR here is OIF's.</li><li id="src-2">IEEE P802.3dj: Baseline Status Summary (Mar 2024), Key Motions (May 2024), opening report July 2026 (SA ballot); Welch et al., 800G 4λ 500 m baseline (Jan 2024); Rodes et al., 800GBASE-LR4 baseline (Nov 2023); Welch et al., 200G/L 500 m and 2 km baseline proposals (Nov 2023); Patra et al., 200G/lane IM-DD FEC baseline (Mar 2023); Wang et al., 800GBASE-ER1-20 baseline (Mar 2024); Task Force minutes and editor's report, 14 Oct 2026 (C3.3); comment resolutions on C1.4–C3.0 (Clauses 30, 180–183: inner FEC in DR-2, FR4, LR4, not in DR, FR4-500).</li><li id="src-3">Adopted baselines: King and Kolesar, 400GBASE-SR8 (802.3cm, May 2018); Ingham, 400GBASE-SR4.2, 70/100/150 m on OM3/OM4/OM5, 844–863 and 900–918 nm (802.3cm, July 2018); Murty, 800GBASE-VR8/SR8 (802.3df, Mar 2022); Chang, 400GBASE-ER8 on LAN-WDM (802.3cn, Nov 2018); Cole, 100GBASE-ER4 lane assignments (802.3ba, July 2008); Anderson et al., 500 m SMF PSM4 proposal (802.3bm, May 2013).</li><li id="src-4">J. D'Ambrosia, IEEE 802.3 NEA "Ethernet for AI" assessment, 11 June 2026 (C3.1 PMD table, MDI capacity, Meta and 650 Group data).</li><li id="src-5">CWDM4 MSA Technical Specifications Rev 1.1 (Nov 2015); 100G Lambda MSA: 100G-FR and 100G-LR Rev 2.0 and 400G-FR4 Rev 2.0 (Sept 2018), 400G-LR4-10 Rev 1.0 (Sept 2020).</li><li id="src-6">OIF, Implementation Agreement 400ZR, OIF-400ZR-01.0 (10 March 2020).</li><li id="src-7">OSFP MSA Rev 5.22 (Aug 2025): Table 15-8, §14.4 lane maps, Table 3-3 colours. QSFP-DD MSA Hardware Rev 7.1 (June 2024): §1, Table 12.</li><li id="src-8">Ethernet Alliance, 2026 Ethernet Roadmap (DAC/ACC/AEC/AOC definitions; linear pluggable optics).</li><li id="src-9">R. Urata et al., "Mission Apollo: Landing Optical Circuit Switching at Datacenter Scale," arXiv:2208.10041 (2022).</li><li id="src-10"><a data-book="bogatin">E. Bogatin, <i>Signal and Power Integrity — Simplified</i>, 3rd ed.</a>, §9.12 (attenuation with √f and f terms).</li><li id="src-11">Siemon white paper on short-reach single-mode deployments (2023): channel-loss table, cross-checked with the MSAs.</li></ol>
+</section>
+
+</main>
+</body>
+</html>

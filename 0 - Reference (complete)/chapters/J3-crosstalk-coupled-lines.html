@@ -1,0 +1,753 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>J3 · Coupled lines, crosstalk and mode conversion</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/chapters.js"></script>
+<script src="../assets/plot.js"></script>
+<script src="../assets/course.js"></script>
+<script>
+/* Labels on the demo plots: each value is written where it belongs on the curve. LabelSpot tries the candidate
+   positions of a label in order and keeps the first that stays inside the plot box and clear of every curve and of the
+   labels already placed (same geometry as plot.js: margins 64 / 18 / 12 / 46, mark text 12.5 px); if none is clear,
+   the one that touches least. */
+window.LabelSpot = window.LabelSpot || function (P, curves) {
+  var W = P.w || 640, Ht = P.h || 340, l = 64, t = 12, pw = W - l - 18, ph = Ht - t - 46, taken = [], segs = [];
+  function f(v, r, lg) { return lg ? (Math.log10(v) - Math.log10(r[0])) / (Math.log10(r[1]) - Math.log10(r[0])) : (v - r[0]) / (r[1] - r[0]); }
+  function X(v) { return l + pw * f(v, P.x, P.logx); }
+  function Y(v) { return t + ph * (1 - f(v, P.y, P.logy)); }
+  function iY(py) { var u = 1 - (py - t) / ph; return P.logy ? Math.pow(10, Math.log10(P.y[0]) + u * (Math.log10(P.y[1]) - Math.log10(P.y[0]))) : P.y[0] + u * (P.y[1] - P.y[0]); }
+  function wid(s) { var n = 0; s.replace(/[_^{}]/g, '').split('').forEach(function (c) { n += /[ .,:;'|!il()\/]/.test(c) ? 3.8 : /[A-Z%ΓΩΔ=≈−+–×→≥≤µ]/.test(c) ? 8.4 : /[₀-₉⁰-⁹]/.test(c) ? 4.6 : 6.5; }); return n + 4; }
+  curves.forEach(function (pts) {
+    var prev = null;
+    pts.forEach(function (p) {
+      var q = p && isFinite(p[0]) && isFinite(p[1]) && (!P.logx || p[0] > 0) && (!P.logy || p[1] > 0) ? [X(p[0]), Y(p[1])] : null;
+      if (q && prev) segs.push([prev, q]); prev = q;
+    });
+  });
+  function cost(b) {      // 0 = clear; otherwise how badly the box is hit
+    var n = 0;
+    if (b.l < l + 2 || b.r > l + pw - 2 || b.t < t + 1 || b.b > t + ph - 1) n += 1000;
+    taken.forEach(function (o) { if (b.l < o.r + 3 && b.r > o.l - 3 && b.t < o.b + 2 && b.b > o.t - 2) n += 500; });
+    segs.forEach(function (s) {
+      var a = s[0], c = s[1];
+      if (Math.max(a[0], c[0]) < b.l - 2 || Math.min(a[0], c[0]) > b.r + 2 || Math.max(a[1], c[1]) < b.t - 2 || Math.min(a[1], c[1]) > b.b + 2) return;
+      var k = Math.max(1, Math.ceil(Math.hypot(c[0] - a[0], c[1] - a[1]) / 2));
+      for (var j = 0; j <= k; j++) { var x = a[0] + (c[0] - a[0]) * j / k, y = a[1] + (c[1] - a[1]) * j / k; if (x > b.l - 2 && x < b.r + 2 && y > b.t - 2 && y < b.b + 2) n++; }
+    });
+    return n;
+  }
+  function best(list) {   // list of [box, mark]: the first clear one, else the least hit
+    var bi = 0, bc = Infinity;
+    for (var i = 0; i < list.length; i++) { var c = cost(list[i][0]); if (c === 0) { bi = i; bc = 0; break; } if (c < bc) { bc = c; bi = i; } }
+    taken.push(list[bi][0]); list[bi][1].ok = bc === 0; return list[bi][1];
+  }
+  return {
+    X: X, Y: Y,
+    // a point with its label; cands: [anchor, dx, dy] (px, as plot.js), or [anchor, dx, dy, [x, y]] to move the point too
+    pt: function (at, label, color, cands) {
+      cands = cands || [['start', 0, 0], ['end', 0, 0], ['start', 0, 24], ['end', 0, 24], ['start', 0, -12], ['end', 0, -12]];
+      var w = wid(label);
+      return best(cands.map(function (c) {
+        var p = c[3] || at, ax = X(p[0]), ay = Y(p[1]), rt = c[0] === 'start', x0 = ax + (rt ? 8 : -8) + c[1], yb = ay - 7 + c[2];
+        return [{ l: rt ? x0 : x0 - w, r: rt ? x0 + w : x0, t: yb - 11, b: yb + 3 }, { pt: p, label: label, color: color, anchor: c[0], dx: c[1], dy: c[2] }];
+      }));
+    },
+    // a free-standing text; cands: [x, y, anchor] in data units, or [x, y, anchor, dyPx] to shift by pixels
+    text: function (label, cands, color, bold) {
+      var w = wid(label) * (bold ? 1.06 : 1);
+      return best(cands.map(function (c) {
+        var an = c[2] || 'start', x = X(c[0]), y = Y(c[1]) + (c[3] || 0), lb = an === 'start' ? x : an === 'end' ? x - w : x - w / 2;
+        return [{ l: lb, r: lb + w, t: y - 11, b: y + 3 }, { text: label, at: [c[0], iY(y)], anchor: an, color: color, bold: bold }];
+      }));
+    },
+    take: function (b) { taken.push(b); },
+    // is a text of this label at [x, y] (data units, anchor) clear of curves and placed labels?
+    clear: function (label, x, y, an, bold) { var w = wid(label) * (bold ? 1.06 : 1), px = X(x), py = Y(y), lb = an === 'end' ? px - w : an === 'middle' ? px - w / 2 : px; return cost({ l: lb, r: lb + w, t: py - 11, b: py + 3 }) === 0; },
+    iY: iY
+  };
+};
+</script>
+</head>
+<body data-chapter="J3">
+<main>
+
+<div class="bg">
+  <dl>
+    <dt>Transmission line</dt><dd>Inductance $L$ and capacitance $C$ per metre give impedance $Z_0=\sqrt{L/C}$ and velocity $v=1/\sqrt{LC}$. <a data-ch-link="J1"></a></dd>
+    <dt>Delay and rise time</dt><dd>One-way delay $t_d=\ell/v$ (about 6 ps/mm on a board); $t_r$ is the 10–90 % edge time. <a data-ch-link="F2"></a></dd>
+    <dt>S-parameters</dt><dd>$S_{21}$ is the transmitted wave over the incident wave between two ports. <a data-ch-link="J1"></a></dd>
+    <dt>Differential signalling</dt><dd>The signal is the <i>difference</i> of two wires; anything common to both is rejected by the receiver.</dd>
+  </dl>
+</div>
+
+<div class="bigpic">
+<figure class="fig" style="border:0;padding:0;margin:0">
+<svg class="sch" viewBox="0 0 720 306" role="img" aria-label="Two parallel lines. A step on the aggressor couples through mutual capacitance and mutual inductance into the victim, sending a backward wave to the near end and a forward wave to the far end. Below: the near-end noise is a plateau lasting twice the line delay; the far-end noise is a narrow pulse arriving with the aggressor edge.">
+  <!-- lines -->
+  <line class="elec thick" x1="112" y1="61" x2="610" y2="61"/>
+  <line class="thick" x1="112" y1="121" x2="610" y2="121"/>
+  <path class="elec" d="M70 69 H86 V53 H110"/>
+  <rect class="box" x="612" y="51" width="34" height="20" rx="3"/><text x="629" y="65" class="mid s">Z₀</text>
+  <rect class="box" x="612" y="111" width="34" height="20" rx="3"/><text x="629" y="125" class="mid s">Z₀</text>
+  <rect class="box" x="76" y="111" width="34" height="20" rx="3"/><text x="93" y="125" class="mid s">Z₀</text>
+  <text x="112" y="40" class="elec t">Aggressor</text>
+  <line class="elec" x1="200" y1="36" x2="262" y2="36" marker-end="url(#arr-elec)"/>
+  <text x="270" y="40" class="s elec">step V, rise time tᵣ</text>
+  <!-- coupling elements -->
+  <use href="#s-cap" class="ctrl" transform="translate(300,91) rotate(90)"/>
+  <text x="318" y="88" class="ctrl">C<tspan dy="4" font-size="10">m</tspan></text>
+  <text x="318" y="103" class="s ctrl">injects current</text>
+  <ellipse class="ctrl dash" cx="452" cy="91" rx="15" ry="42"/>
+  <text x="474" y="88" class="ctrl">L<tspan dy="4" font-size="10">m</tspan></text>
+  <text x="474" y="103" class="s ctrl">induces voltage</text>
+  <!-- victim waves -->
+  <text x="112" y="150" class="t">Victim</text>
+  <line class="ctrl" x1="250" y1="145" x2="186" y2="145" marker-end="url(#arr-ctrl)"/>
+  <text x="258" y="149" class="s ctrl">backward wave</text>
+  <line class="ctrl" x1="500" y1="145" x2="564" y2="145" marker-end="url(#arr-ctrl)"/>
+  <text x="492" y="149" class="s ctrl end">forward wave</text>
+  <text x="93" y="104" class="mid m">near end</text>
+  <text x="629" y="146" class="mid m">far end</text>
+  <!-- near-end waveform -->
+  <text x="70" y="186" class="t">Near end (NEXT)</text>
+  <path class="mute thin" d="M70 196 V272 H330"/>
+  <polyline class="ctrl thick" points="70,272 84,272 100,228 250,228 266,272 330,272"/>
+  <text x="175" y="220" class="mid s">height ¼(K<tspan dy="3" font-size="9">L</tspan><tspan dy="-3"> + K</tspan><tspan dy="3" font-size="9">C</tspan><tspan dy="-3">)·V — no length in it</tspan></text>
+  <line class="dim" x1="88" y1="286" x2="262" y2="286" marker-start="url(#arr-mute)" marker-end="url(#arr-mute)"/>
+  <text x="175" y="301" class="mid s">lasts 2·t<tspan dy="3" font-size="9">d</tspan></text>
+  <!-- far-end waveform -->
+  <text x="400" y="186" class="t">Far end (FEXT)</text>
+  <path class="mute thin" d="M400 196 V272 M400 228 H660"/>
+  <polyline class="ctrl thick" points="400,228 560,228 573,266 586,228 660,228"/>
+  <text x="552" y="220" class="s end">arrives at t<tspan dy="3" font-size="9">d</tspan><tspan dy="-3">, about tᵣ wide</tspan></text>
+  <text x="400" y="290" class="s">peak ½(K<tspan dy="3" font-size="9">C</tspan><tspan dy="-3"> − K</tspan><tspan dy="3" font-size="9">L</tspan><tspan dy="-3">)·(t</tspan><tspan dy="3" font-size="9">d</tspan><tspan dy="-3">/tᵣ)·V — grows with length</tspan></text>
+</svg>
+<div class="key-row"><span><i class="sw line" style="border-top-color:var(--c-elec)"></i>aggressor signal</span><span><i class="sw line" style="border-top-color:var(--ink)"></i>victim line</span><span><i class="sw line" style="border-top-color:var(--c-ctrl)"></i>coupling elements and the noise they launch</span></div>
+<figcaption><b>Drawn:</b> an aggressor line (top) and a victim line (bottom), each terminated in $Z_0$ and coupled through $C_m$ and $L_m$; a step of rise time $t_r$ on the aggressor launches a backward wave to the victim's near end and a forward wave to its far end; the two boxes give the near-end (NEXT) and far-end (FEXT) noise height, timing and duration. Neighbouring lines share electric field ($C_m$) and magnetic field ($L_m$). An aggressor edge launches two noise waves on the victim: one backward to the near end, one forward with the edge.</figcaption>
+</figure>
+<ul class="take">
+  <li><b>Two couplings, two directions</b>Backward noise is the <i>sum</i> of capacitive and inductive coupling; forward noise is their <i>difference</i>.</li>
+  <li><b>FEXT is a beat between modes</b>It vanishes when even and odd modes travel at the same speed — a uniform dielectric.</li>
+  <li><b>Asymmetry leaks signal</b>1 ps of skew inside a differential pair converts −15.6 dB of the signal to common mode at 53 GHz.</li>
+</ul>
+</div>
+
+<section class="sec" id="matrices">
+<h2>Two lines: L and C become matrices</h2>
+<p class="lead">With a neighbour present, the voltage on one line depends on the current in both. The scalar telegrapher's equations keep their form; $L$ and $C$ become matrices.</p>
+
+<p>Each line still obeys the telegrapher's equations of a single line, but the neighbour adds two terms. A changing current in one line induces a voltage along the other through $L_m$, and a voltage between the lines draws charging current through $C_m$.</p>
+
+<div class="eq" data-label="Coupled telegrapher's equations (lossless pair)" data-src="Hall &amp; Heck (2009) Eqs. (4-26)–(4-31) · Paul (2007) ch. 3" data-cite="1,3">
+$$ -\frac{\partial \mathbf V}{\partial z} = \mathbf L\,\frac{\partial \mathbf I}{\partial t}, \quad -\frac{\partial \mathbf I}{\partial z} = \mathbf C\,\frac{\partial \mathbf V}{\partial t}, \qquad \mathbf L = \begin{bmatrix} L_s & L_m \\ L_m & L_s \end{bmatrix}, \quad \mathbf C = \begin{bmatrix} C_g + C_m & -C_m \\ -C_m & C_g + C_m \end{bmatrix} $$
+<div class="where">$L_s$ self-inductance · $L_m$ mutual inductance · $C_g$ capacitance of one line to ground · $C_m$ capacitance between the lines (all per metre). The diagonal of $\mathbf C$ is the <i>total</i> capacitance of a line with its neighbour grounded.</div>
+</div>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 270" role="img" aria-label="Cross-sections of a coupled microstrip pair. Even mode: both traces at plus V, field lines go only to the ground plane. Odd mode: traces at plus and minus V, field lines also run between the traces, partly through air.">
+  <text x="185" y="22" class="mid t">Even mode: +V, +V</text>
+  <text x="535" y="22" class="mid t">Odd mode: +V, −V</text>
+  <text x="185" y="46" class="mid s">no voltage between the traces: C<tspan dy="3" font-size="9">m</tspan><tspan dy="-3"> carries no charge</tspan></text>
+  <text x="535" y="46" class="mid s">2V across the gap, partly through air</text>
+  <!-- left stack -->
+  <rect class="m-org" x="40" y="130" width="290" height="70"/>
+  <rect class="m-metal" x="40" y="200" width="290" height="10"/>
+  <rect class="m-metal" x="112" y="120" width="58" height="10"/><rect class="m-metal" x="200" y="120" width="58" height="10"/>
+  <text x="104" y="129" class="end">+V</text><text x="266" y="129">+V</text>
+  <text x="48" y="110" class="m">air</text><text x="48" y="190" class="m">board</text>
+  <line class="elec thin" x1="124" y1="132" x2="124" y2="195" marker-end="url(#arr-elec)"/><line class="elec thin" x1="141" y1="132" x2="141" y2="195" marker-end="url(#arr-elec)"/><line class="elec thin" x1="158" y1="132" x2="158" y2="195" marker-end="url(#arr-elec)"/><line class="elec thin" x1="212" y1="132" x2="212" y2="195" marker-end="url(#arr-elec)"/><line class="elec thin" x1="229" y1="132" x2="229" y2="195" marker-end="url(#arr-elec)"/><line class="elec thin" x1="246" y1="132" x2="246" y2="195" marker-end="url(#arr-elec)"/>
+  <text x="185" y="236" class="mid">C = C<tspan dy="4" font-size="10">g</tspan><tspan dy="-4">   ·   L = L</tspan><tspan dy="4" font-size="10">s</tspan><tspan dy="-4"> + L</tspan><tspan dy="4" font-size="10">m</tspan></text>
+  <text x="185" y="258" class="mid s">field mostly in the board → slower, higher Z</text>
+  <!-- right stack -->
+  <rect class="m-org" x="390" y="130" width="290" height="70"/>
+  <rect class="m-metal" x="390" y="200" width="290" height="10"/>
+  <rect class="m-metal" x="462" y="120" width="58" height="10"/><rect class="m-metal" x="550" y="120" width="58" height="10"/>
+  <text x="454" y="129" class="end">+V</text><text x="616" y="129">−V</text>
+  <text x="398" y="110" class="m">air</text><text x="398" y="190" class="m">board</text>
+  <line class="elec thin" x1="472" y1="132" x2="472" y2="195" marker-end="url(#arr-elec)"/><line class="elec thin" x1="488" y1="132" x2="488" y2="195" marker-end="url(#arr-elec)"/><line class="elec thin" x1="582" y1="198" x2="582" y2="135" marker-end="url(#arr-elec)"/><line class="elec thin" x1="598" y1="198" x2="598" y2="135" marker-end="url(#arr-elec)"/>
+  <path class="elec thin" d="M506 118 C 512 92, 558 92, 564 117" marker-end="url(#arr-elec)"/>
+  <path class="elec thin" d="M488 118 C 498 62, 572 62, 582 117" marker-end="url(#arr-elec)"/>
+  <path class="elec thin" d="M508 132 C 518 160, 552 160, 561 134" marker-end="url(#arr-elec)"/>
+  <text x="535" y="236" class="mid">C = C<tspan dy="4" font-size="10">g</tspan><tspan dy="-4"> + 2C</tspan><tspan dy="4" font-size="10">m</tspan><tspan dy="-4">   ·   L = L</tspan><tspan dy="4" font-size="10">s</tspan><tspan dy="-4"> − L</tspan><tspan dy="4" font-size="10">m</tspan></text>
+  <text x="535" y="258" class="mid s">more field in air → faster, lower Z</text>
+</svg>
+<div class="key-row"><span><i class="sw m-metal"></i>copper trace / ground plane</span><span><i class="sw m-org"></i>board dielectric</span><span><i class="sw c-elec"></i>electric field lines</span></div>
+<figcaption><b>Drawn:</b> cross-sections of a symmetric microstrip pair (air above, board below) driven in the even mode (+V, +V, left) and the odd mode (+V, −V, right), with field lines; under each, the mode's $C$ and $L$ in terms of $C_g$, $C_m$, $L_s$, $L_m$, and whether it is slower or faster. The two natural patterns (modes) of a symmetric pair; each behaves like one isolated line with its own $L$ and $C$. On microstrip the odd mode puts more field in air, so the modes travel at different speeds.</figcaption>
+</figure>
+</section>
+
+<section class="sec" id="modes">
+<h2>Even and odd modes</h2>
+<p class="lead">Any excitation of the pair is a mix of the two modes. Each mode has its own impedance and velocity.</p>
+
+<p>In the even mode no charge flows through $C_m$ and the mutual flux adds to the self flux, so each line sees $C_g$ and $L_s + L_m$. In the odd mode the voltage across $C_m$ is doubled and the mutual flux opposes, giving $C_g + 2C_m$ and $L_s - L_m$. The single-line formulas $Z_0=\sqrt{L/C}$ and $v=1/\sqrt{LC}$ then give each mode's impedance and velocity.</p>
+
+<div class="eq" data-label="Modal impedance and velocity" data-src="Hall &amp; Heck (2009) Table 4-1 and Eqs. (4-36)–(4-40)" data-cite="1">
+$$ \begin{aligned} Z_{\mathrm{even}} &= \sqrt{\frac{L_s + L_m}{C_g}}, & v_{\mathrm{even}} &= \frac{1}{\sqrt{(L_s+L_m)\,C_g}} \\[4pt] Z_{\mathrm{odd}} &= \sqrt{\frac{L_s - L_m}{C_g + 2C_m}}, & v_{\mathrm{odd}} &= \frac{1}{\sqrt{(L_s-L_m)(C_g+2C_m)}} \end{aligned} $$
+<div class="where">Even: both lines driven alike · odd: driven equal and opposite.</div>
+</div>
+<div class="eq" data-label="Differential and common-mode impedance" data-src="Hall &amp; Heck (2009) Eq. (7-5a) · Bogatin (2018) Eqs. (11-14), (11-15)" data-cite="1,2">
+$$ Z_{\mathrm{diff}} = 2\,Z_{\mathrm{odd}}, \qquad Z_{\mathrm{comm}} = \tfrac12\,Z_{\mathrm{even}} $$
+<div class="where">A differential signal is a pure odd mode (two $Z_{\mathrm{odd}}$ in series); a common-mode signal is a pure even mode (two $Z_{\mathrm{even}}$ in parallel).</div>
+</div>
+
+<div class="ex" data-title="a 50 Ω microstrip pair">
+<p>$L_s = 298.35$, $L_m = 44.75\un{nH/m}$; $C_g = 119.34$, $C_m = 9.55\un{pF/m}$ (mutual over self terms: $L_m/L_s = 15$ % inductive, $C_m/(C_g + C_m) = 7.4$ % capacitive coupling).</p>
+$$ \begin{aligned} Z_{\mathrm{even}} &= \sqrt{\frac{L_s + L_m}{C_g}} \;\text{(J3.2)} = \sqrt{\frac{343.10\e{-9}}{119.34\e{-12}}} = 53.6\,\Omega \\[4pt] Z_{\mathrm{odd}} &= \sqrt{\frac{L_s - L_m}{C_g + 2C_m}} \;\text{(J3.2)} = \sqrt{\frac{253.60\e{-9}}{138.44\e{-12}}} = 42.8\,\Omega \\[4pt] Z_{\mathrm{diff}} &= 2\,Z_{\mathrm{odd}} \;\text{(J3.3)} = 85.6\,\Omega \end{aligned} $$
+$$ \begin{aligned} v_{\mathrm{even}} &= \frac{1}{\sqrt{(L_s+L_m)\,C_g}} \;\text{(J3.2)} = \frac{1}{\sqrt{343.10\e{-9}\times 119.34\e{-12}}} = 156.3\un{Mm/s} \\[4pt] v_{\mathrm{odd}} &= \frac{1}{\sqrt{(L_s-L_m)(C_g+2C_m)}} \;\text{(J3.2)} = \frac{1}{\sqrt{253.60\e{-9}\times 138.44\e{-12}}} = 168.8\un{Mm/s} \\[4pt] \text{modal skew} &= \frac{1}{v_{\mathrm{even}}} - \frac{1}{v_{\mathrm{odd}}} = 6.399 - 5.925\un{ns/m} = 0.474\un{ps/mm} \end{aligned} $$
+<p>Over 200 mm of board the modal skew is $0.474\un{ps/mm} \times 200\un{mm} = 95$ ps.</p>
+<p>At 106 GBd one unit interval, $T = 1/f_{\mathrm{baud}}$, is 9.4 ps: the two modes arrive ten symbols apart. On stripline, with one uniform dielectric, the two modes travel together and the skew is zero (section 4, (J3.9)).</p>
+</div>
+</section>
+
+<section class="sec" id="next">
+<h2>Near-end crosstalk (NEXT)</h2>
+<p class="lead">Every short piece of the coupled length sends a little noise backward. The pieces arrive spread over the round-trip time, so the near-end noise is a plateau: long, never taller.</p>
+
+<p>Take a short piece $\dd z$ of the coupled length while the aggressor edge passes it. The current injected through $C_m$ and the voltage induced through $L_m$ are both proportional to the rate of change of the aggressor voltage. Normalising the mutual terms to the self terms gives two coupling coefficients, and with them the noise launched in each direction.</p>
+
+<div class="eq" data-label="Coupling coefficients and noise per unit length" data-src="Hall &amp; Heck (2009) Eqs. (4-51), (4-55), (4-57), (4-58)" data-cite="1">
+$$ K_L \equiv \frac{L_m}{L_s}, \quad K_C \equiv \frac{C_m}{C_g + C_m}, \qquad \frac{\dd v_b}{\dd z} = \frac{K_C + K_L}{2v}\,\frac{\dd v_1}{\dd t}, \quad \frac{\dd v_f}{\dd z} = \frac{K_C - K_L}{2v}\,\frac{\dd v_1}{\dd t} $$
+<div class="where">$v_1$ aggressor voltage · $v_b$ backward (near-end) noise · $v_f$ forward (far-end) noise · $v$ velocity on the quiet line. Capacitive current splits both ways with the same sign; the inductive voltage drives the two directions with opposite signs.</div>
+</div>
+<p>The near-end noise is the sum of the backward pieces over the coupled length. A piece launched further down the line arrives later, so the sum turns the time derivative back into the aggressor waveform itself, minus a copy delayed by the round trip $2t_d$.</p>
+
+<div class="eq key" data-label="Near-end crosstalk (both lines matched)" data-src="Hall &amp; Heck (2009) Eq. (4-63) · Bogatin (2018) Eq. (10-20)" data-cite="1,2">
+$$ v_b(t) = \frac{K_L + K_C}{4}\,\Big[v_1(t) - v_1(t - 2t_d)\Big] \qquad\Rightarrow\qquad \mathrm{NEXT} = \frac{V_b}{V} = \frac14\,(K_L + K_C) $$
+<div class="where">$V$ aggressor step · $V_b$ height of the near-end plateau · $t_d$ one-way delay of the coupled length.</div>
+</div>
+<p>Where (J3.5) comes from: following Hall &amp; Heck (2009) §4.3.2, add up the backward pieces of (J3.4) from the whole coupled length, each delayed by its own round trip to the near end. <b>Weak coupling is assumed: the noise on the victim does not couple back onto the aggressor, and both lines have the same velocity $v$.</b></p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ \mathrm{d}v_b(t) = \frac{K_C + K_L}{2v}\,v_1'\!\left(t - \frac{2z}{v}\right)\mathrm{d}z $$</div><div class="dw">(J3.4) for the piece at $z$, with $v_1' = \mathrm{d}v_1/\mathrm{d}t$: the edge needs $z/v$ to reach it and the backward noise another $z/v$ to come back; the matched near end absorbs it</div></div>
+<div class="dl"><div class="dm">$$ v_b(t) = \frac{K_C + K_L}{2v}\int_0^{\ell} v_1'\!\left(t - \frac{2z}{v}\right)\mathrm{d}z $$</div><div class="dw">sum over the coupled length $\ell$: Hall &amp; Heck Eq. (4-62)</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} &u = t - \frac{2z}{v}, \qquad \mathrm{d}z = -\frac{v}{2}\,\mathrm{d}u \\ &z: 0 \to \ell \;\Leftrightarrow\; u: t \to t - 2t_d \end{aligned} $$</div><div class="dw">change of variable, with $t_d = \ell/v$ the one-way delay</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} v_b(t) &= \frac{K_C + K_L}{2v}\cdot\frac{v}{2}\int_{t-2t_d}^{t} v_1'(u)\,\mathrm{d}u \\ &= \frac{K_L + K_C}{4}\,\Big[v_1(t) - v_1(t - 2t_d)\Big] \end{aligned} $$</div><div class="dw">the integral of a derivative is the waveform itself: the left part of (J3.5)</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} &v_1(t) - v_1(t - 2t_d) = V \quad (t_r \lt t \lt 2t_d) \\ &\Rightarrow\;\; \mathrm{NEXT} = \frac{V_b}{V} = \frac14\,(K_L + K_C) \end{aligned} $$</div><div class="dw">a step of height $V$ whose edge is finished before the delayed copy arrives ($2t_d \gt t_r$): equation (J3.5)</div></div>
+<div class="dl"><div class="dm">$$ \mathrm{NEXT} = \frac14\,(K_L + K_C) = \frac14\,(0.150 + 0.074) = 5.6\,\% $$</div><div class="dw">check with the example pair: $K_L = 0.150$, $K_C = 0.074$</div></div>
+</div>
+<p>For a step, the bracket equals $V$ from the arrival of the edge until $2t_d$ later, so the plateau height depends only on the coupling coefficients. This needs the edge to finish rising before the delayed copy arrives, $2t_d \gt t_r$, which sets a minimum coupled length.</p>
+
+<div class="eq" data-label="Saturation length" data-src="Bogatin (2018) Eq. (10-17)" data-cite="2">
+$$ \ell_{\mathrm{sat}} = \tfrac12\,v\,t_r \qquad (\text{coupled length beyond which NEXT stops growing}) $$
+<div class="where">$t_r$ rise time of the aggressor edge.</div>
+</div>
+
+<div class="trap"><p><b>Which capacitance goes under $C_m$?</b> The diagonal of $\mathbf C$, $C_g + C_m$, not $C_g$. Using $C_m/C_g$ ("8 % coupling") as $K_C$ overstates it: $K_C = C_m/(C_g + C_m)$ (J3.4) $= 9.55/128.89 = 7.4$ %.</p></div>
+</section>
+
+<section class="sec" id="fext">
+<h2>Far-end crosstalk (FEXT)</h2>
+<p class="lead">Forward noise travels with the aggressor edge, so every piece arrives at the same instant and adds. It grows with length and edge speed, until it saturates.</p>
+
+<p>The forward noise per unit length has the difference $K_C - K_L$ in place of the sum. Because the forward pieces travel alongside the aggressor edge they all arrive together, so summing over the coupled length is a multiplication by $\ell$. The result is a pulse proportional to the slope of the edge, $V/t_r$, times the delay $t_d$.</p>
+
+<div class="eq key" data-label="Far-end crosstalk (short coupled length)" data-src="Hall &amp; Heck (2009) Eq. (4-60) · Bogatin (2018) Eq. (10-21)" data-cite="1,2">
+$$ \mathrm{FEXT} = \frac{V_f}{V} = \frac12\,(K_C - K_L)\,\frac{t_d}{t_r} $$
+<div class="where">$V_f$ peak of the far-end pulse · $t_d = \ell/v$ delay of the coupled section. On microstrip $K_L \gt K_C$: the pulse is opposite in sign to the aggressor edge.</div>
+</div>
+<p>Where (J3.7) comes from: following Hall &amp; Heck (2009) §4.3.2, add up the forward pieces of (J3.4). Each piece travels with the aggressor edge, so all of them reach the far end at the same instant and the sum over the length becomes a multiplication by $\ell$. This holds for weak coupling and a short coupled length, while the two modes have not yet separated (modal skew below $t_r$, see (J3.8)).</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ \mathrm{d}v_f(\ell, t) = \frac{K_C - K_L}{2v}\,v_1'\!\left(t - \frac{z}{v} - \frac{\ell - z}{v}\right)\mathrm{d}z $$</div><div class="dw">(J3.4) for the piece at $z$: the edge reaches $z$ after $z/v$, the forward noise covers the remaining $\ell - z$ at the same velocity</div></div>
+<div class="dl"><div class="dm">$$ \mathrm{d}v_f(\ell, t) = \frac{K_C - K_L}{2v}\,v_1'(t - t_d)\,\mathrm{d}z $$</div><div class="dw">$z$ cancels: every piece arrives at $t_d = \ell/v$ after the edge was launched</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} v_f(\ell, t) &= \frac{K_C - K_L}{2v}\,v_1'(t - t_d)\int_0^{\ell}\mathrm{d}z \\ &= \frac12\,(K_C - K_L)\,\frac{\ell}{v}\,v_1'(t - t_d) \end{aligned} $$</div><div class="dw">the pieces add in phase: Hall &amp; Heck Eq. (4-59)</div></div>
+<div class="dl"><div class="dm">$$ \frac{\ell}{v} = t_d, \qquad \max v_1' = \frac{V}{t_r} $$</div><div class="dw">the delay of the coupled section; a linear-ramp edge of height $V$ and rise time $t_r$</div></div>
+<div class="dl"><div class="dm">$$ \mathrm{FEXT} = \frac{V_f}{V} = \frac12\,(K_C - K_L)\,\frac{t_d}{t_r} $$</div><div class="dw">the far-end pulse lasts about $t_r$ and its peak is: equation (J3.7)</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} \mathrm{FEXT} &= \frac12\,(K_C - K_L)\,\frac{t_d}{t_r} \\ &= \frac12\,(0.0741 - 0.1500)\times\frac{310\ \mathrm{ps}}{50\ \mathrm{ps}} = -23.5\,\% \end{aligned} $$</div><div class="dw">check with the example pair: 50 mm at $v = 1/\sqrt{L_s(C_g + C_m)} = 161\ \mathrm{Mm/s}$ gives $t_d = 310$ ps; a 50 ps edge</div></div>
+</div>
+<p>This growth cannot continue without limit. The modal picture shows where it stops: a step on one line alone is half even mode plus half odd mode, and on the victim the two halves have opposite signs.</p>
+
+<div class="eq" data-label="The same thing as a beat between modes" data-src="Derived from the modal decomposition in Hall &amp; Heck (2009) §4.4 with Eqs. (4-39), (4-40)" data-cite="1">
+$$ v_f(t) = \tfrac12\,v_1(t - t_{\mathrm{even}}) - \tfrac12\,v_1(t - t_{\mathrm{odd}}), \qquad t_{\mathrm{even,odd}} = t_d\sqrt{(1 \pm K_L)(1 \mp K_C)}, \qquad |v_f| \le \tfrac12 V $$
+<div class="where">$t_{\mathrm{even}}, t_{\mathrm{odd}}$ modal delays. Driving one line launches half even, half odd: arriving together they cancel on the victim, arriving apart the difference is FEXT. Once the skew exceeds $t_r$ the pulse stays at 50 % and only widens.</div>
+</div>
+<p>While the difference between the modal delays is shorter than $t_r$, the two shifted edges overlap and leave the short pulse of the first formula. If the modes travel at the same velocity the two halves never separate, which is the case whenever a single dielectric surrounds both conductors.</p>
+
+<div class="eq key" data-label="Uniform dielectric: no far-end crosstalk" data-src="Paul (2007) Eq. (3.37a) · Hall &amp; Heck (2009) §4.3.2" data-cite="3,1">
+$$ \mathbf L\,\mathbf C = \mu\varepsilon\,\mathbf 1 \;\;\Longrightarrow\;\; K_C = K_L \;\;\Longleftrightarrow\;\; \frac{L_m}{L_s - L_m} = \frac{C_m}{C_g} \;\;\Longrightarrow\;\; v_{\mathrm{even}} = v_{\mathrm{odd}},\quad \mathrm{FEXT} = 0 $$
+<div class="where">$\mu, \varepsilon$ permeability and permittivity of the single dielectric around both conductors (stripline) · $\mathbf 1$ identity matrix.</div>
+</div>
+<p>Where (J3.9) comes from: following Paul (2007) §3.5, in a single homogeneous dielectric every TEM field, and hence every line voltage, obeys the plane-wave equation with speed $1/\sqrt{\mu\varepsilon}$. Comparing this with the wave equation that follows from (J3.1) fixes the product $\mathbf L\,\mathbf C$, and its off-diagonal element is the condition $K_C = K_L$.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ \frac{\partial^2 \mathbf V}{\partial z^2} = \mathbf L\,\mathbf C\,\frac{\partial^2 \mathbf V}{\partial t^2} $$</div><div class="dw">differentiate the first of (J3.1) with respect to $z$ and insert the second</div></div>
+<div class="dl"><div class="dm">$$ \frac{\partial^2 \mathbf V}{\partial z^2} = \mu\varepsilon\,\frac{\partial^2 \mathbf V}{\partial t^2} \;\;\Rightarrow\;\; \mathbf L\,\mathbf C = \mu\varepsilon\,\mathbf 1 $$</div><div class="dw">homogeneous medium: Paul Eqs. (3.42a) and (3.37a); it holds for any $\mathbf V$, so the matrices are equal</div></div>
+<div class="dl"><div class="dm">$$ \mathbf L\,\mathbf C = \begin{bmatrix} L_s(C_g + C_m) - L_m C_m & L_m(C_g + C_m) - L_s C_m \\ L_m(C_g + C_m) - L_s C_m & L_s(C_g + C_m) - L_m C_m \end{bmatrix} $$</div><div class="dw">multiply the two matrices of (J3.1)</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} &L_m(C_g + C_m) = L_s C_m \\ &\Rightarrow\;\; \frac{L_m}{L_s} = \frac{C_m}{C_g + C_m} \;\;\Rightarrow\;\; K_L = K_C \end{aligned} $$</div><div class="dw">the off-diagonal element of $\mu\varepsilon\,\mathbf 1$ is zero; definitions of (J3.4)</div></div>
+<div class="dl"><div class="dm">$$ L_m C_g = C_m\,(L_s - L_m) \;\;\Leftrightarrow\;\; \frac{L_m}{L_s - L_m} = \frac{C_m}{C_g} $$</div><div class="dw">the same condition with $L_m C_m$ taken from both sides</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} \frac{1}{v_{\mathrm{odd}}^2} - \frac{1}{v_{\mathrm{even}}^2} &= (L_s - L_m)(C_g + 2C_m) - (L_s + L_m)\,C_g \\ &= 2\,\big[L_s C_m - L_m(C_g + C_m)\big] = 0 \end{aligned} $$</div><div class="dw">modal velocities from (J3.2): the bracket is the off-diagonal element, which is zero</div></div>
+<div class="dl"><div class="dm">$$ v_{\mathrm{even}} = v_{\mathrm{odd}}, \qquad \mathrm{FEXT} = \frac12\,(K_C - K_L)\,\frac{t_d}{t_r} = 0 $$</div><div class="dw">with (J3.7); in (J3.8) $t_{\mathrm{even}} = t_{\mathrm{odd}}$ and the two halves cancel at all lengths: equation (J3.9)</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} &2\,\big[L_s C_m - L_m(C_g + C_m)\big] \\ &= 2\,\big[298.35\times9.55 - 44.75\times128.89\big]\times10^{-21} \\ &= -5.84\times10^{-18}\ \mathrm{s^2/m^2} \ne 0 \end{aligned} $$</div><div class="dw">check with the example microstrip (nH/m, pF/m): not homogeneous, so $K_L = 0.150 \ne K_C = 0.074$; the same number is $1/v_{\mathrm{odd}}^2 - 1/v_{\mathrm{even}}^2$ with $v_{\mathrm{odd}} = 168.8$, $v_{\mathrm{even}} = 156.3\ \mathrm{Mm/s}$</div></div>
+</div>
+
+<div class="demo" id="demo-xtalk"></div>
+<script>
+Course.demo('#demo-xtalk', {
+  title: 'Near-end and far-end crosstalk waveforms',
+  plots: 2,
+  controls: [
+    { key: 'len', label: 'Coupled length', min: 1, max: 400, value: 50, log: true, fmt: function (v) { return v.toFixed(v < 10 ? 1 : 0); }, unit: 'mm' },
+    { key: 'tr', label: 'Rise time tᵣ', min: 5, max: 200, value: 50, log: true, fmt: function (v) { return v.toFixed(0); }, unit: 'ps' },
+    { key: 'kL', label: 'Inductive coupling K_L', min: 0.01, max: 0.3, step: 0.002, value: 0.15, fmt: function (v) { return (100 * v).toFixed(1); }, unit: '%' },
+    { key: 'kC', label: 'Capacitive coupling K_C', min: 0.01, max: 0.3, step: 0.0001, value: 0.0741, fmt: function (v) { return (100 * v).toFixed(1); }, unit: '%' }
+  ],
+  render: function (v, ui) {
+    var vel = 161.26e6, Z0 = 48.11, td = v.len * 1e-3 / vel * 1e12, tr = v.tr;           // ps
+    var te = td * Math.sqrt((1 + v.kL) * (1 - v.kC)), to = td * Math.sqrt((1 - v.kL) * (1 + v.kC));
+    var ramp = function (t) { return t <= 0 ? 0 : t >= tr ? 1 : t / tr; };
+    var Kb = 0.25 * (v.kL + v.kC), tmax = Math.max(2 * td, te, to) + 2.5 * tr, ne = [], fe = [], pk = 0;
+    for (var i = 0; i <= 900; i++) {
+      var t = -0.5 * tr + (tmax + 0.5 * tr) * i / 900;
+      ne.push([t, 100 * Kb * (ramp(t) - ramp(t - 2 * td))]);
+      var f = 100 * 0.5 * (ramp(t - te) - ramp(t - to)); fe.push([t, f]); if (Math.abs(f) > Math.abs(pk)) pk = f;
+    }
+    var lin = 100 * 0.5 * (v.kC - v.kL) * td / tr, skew = te - to, lsat = 0.5 * vel * tr * 1e-12 * 1e3;
+    var same = Math.abs(v.kC - v.kL) < 0.003, x0 = -0.5 * tr, pl = 100 * Kb * Math.min(1, v.len / lsat), fm = fe.reduce(function (p, q) { return Math.abs(q[1]) > Math.abs(p[1]) ? q : p; });
+    function pc(x, d) { return (x < 0 ? '−' : '') + Math.abs(x).toFixed(d) + ' %'; }
+    /* near end: the plateau marked on the curve; its ceiling ¼(K_L + K_C) and the saturation length on the dashed line */
+    var S0 = LabelSpot({ w: 440, h: 310, x: [x0, tmax], y: [-1, 16] }, [ne, [[x0, 100 * Kb], [tmax, 100 * Kb]]]), m0 = [{ h: 100 * Kb }];
+    m0.push(S0.text('¼(K_L + K_C) = ' + (100 * Kb).toFixed(2) + ' %, reached for lengths above ½·v·tᵣ = ' + lsat.toFixed(1) + ' mm', [[x0 + 0.02 * (tmax - x0), 100 * Kb, 'start', -8], [x0 + 0.02 * (tmax - x0), 100 * Kb, 'start', 18], [x0 + 0.02 * (tmax - x0), 14, 'start']]));
+    m0.push(S0.pt([(tr + 2 * td) / 2, pl], 'NEXT plateau ' + pl.toFixed(2) + ' %', 7, [['start', 0, 26], ['end', 0, 26], ['start', 0, -8], ['end', 0, -8], ['start', 0, 42]]));
+    ui.plot(0, { title: 'Near end of the victim', x: { label: 'Time (ps)', short: 't (ps)', min: x0, max: tmax }, y: { label: 'Noise (% of aggressor step)', min: -1, max: 16 },
+      series: [{ name: 'NEXT', pts: ne, color: 7 }], marks: m0 });
+    /* far end: the even–odd skew as a dimension arrow between the two mode arrivals, the peak on the curve, and the linear
+       estimate ½(K_C − K_L)·t_d/tᵣ as a dashed line while it stays inside the ±50 % ceiling */
+    var S1 = LabelSpot({ w: 440, h: 310, x: [x0, tmax], y: [-55, 55] }, [fe, [[td, -55], [td, 55]], [[x0, 50], [tmax, 50]], [[x0, -50], [tmax, -50]]]), m1 = [{ h: 50, label: 'ceiling +50 %' }, { h: -50, label: 'ceiling −50 %' }, { v: td, label: 't_d', dy: 16 }];
+    S1.take({ l: 340, r: 422, t: 12 + 252 * 5 / 110 - 18, b: 12 + 252 * 5 / 110 }); S1.take({ l: 340, r: 422, t: 12 + 252 * 105 / 110 - 18, b: 12 + 252 * 105 / 110 });
+    S1.take({ l: 64 + 358 * (td - x0) / (tmax - x0) + 3, r: 64 + 358 * (td - x0) / (tmax - x0) + 22, t: 28, b: 44 });
+    if (!same) {
+      var sat = Math.abs(fm[1]) > 49.5, sg = fm[1] < 0 ? 1 : -1, X = function (t) { return x0 + t * (tmax - x0); };
+      if (sat) m1[fm[1] < 0 ? 1 : 0].label = 'ceiling ' + (fm[1] < 0 ? '−' : '+') + '50 %: FEXT saturated';
+      else m1.push(S1.pt(fm, 'FEXT peak ' + pc(fm[1], 1), 2, [['start', 4, sg > 0 ? 26 : -6], ['end', -4, sg > 0 ? 26 : -6], ['start', 4, sg > 0 ? 42 : -22], ['end', -4, sg > 0 ? 42 : -22]]));
+      var ll = '½(K_C − K_L)·t_d/tᵣ = ' + pc(lin, Math.abs(lin) < 48 ? 1 : 0) + (Math.abs(lin) < 48 ? '' : ', capped at 50 %');
+      if (Math.abs(lin) < 48) m1.push({ h: lin, color: 'var(--ink-3)' }, S1.text(ll, [[X(0.02), lin, 'start', lin < 0 ? 16 : -6], [X(0.02), lin, 'start', lin < 0 ? -6 : 16], [X(0.98), lin, 'end', lin < 0 ? 16 : -6], [X(0.98), lin, 'end', lin < 0 ? -6 : 16]]));
+      else m1.push(S1.text(ll, [[X(0.02), -sg * 25, 'start'], [X(0.98), -sg * 25, 'end'], [X(0.02), -sg * 12, 'start']]));
+      /* the skew sits on the side of the zero line away from the pulse */
+      var ys = sg * 9, wpx = 358 * Math.abs(skew) / (tmax - x0);
+      if (wpx >= 8) m1.push({ dim: [Math.min(te, to), Math.max(te, to)], y: ys, color: 2 });
+      m1.push(S1.text('skew |t_e − t_o| = ' + Math.abs(skew).toFixed(1) + ' ps', [[(te + to) / 2, ys, 'middle', sg > 0 ? -8 : 18], [Math.max(te, to) + 0.02 * (tmax - x0), ys, 'start', 4], [Math.min(te, to) - 0.02 * (tmax - x0), ys, 'end', 4], [(te + to) / 2, ys + sg * 10, 'middle', sg > 0 ? -8 : 18]], 2, true));
+    } else m1.push(S1.text('K_C = K_L: no FEXT', [[x0 + 0.03 * (tmax - x0), 20, 'start']], 2, true));
+    ui.plot(1, { title: 'Far end of the victim', x: { label: 'Time (ps)', short: 't (ps)', min: x0, max: tmax }, y: { label: 'Noise (% of aggressor step)', min: -55, max: 55 },
+      series: [{ name: 'FEXT', pts: fe, color: 2 }], marks: m1 });
+    ui.badge(same ? 'No FEXT: modes degenerate' : Math.abs(skew) >= tr ? 'FEXT saturated at 50 %' : 'FEXT growing with length', same ? 'good' : Math.abs(skew) >= tr ? 'bad' : 'warn');
+    ui.readout([['Mode impedances Z_even / Z_odd', (Z0 * Math.sqrt((1 + v.kL) / (1 - v.kC))).toFixed(1) + ' / ' + (Z0 * Math.sqrt((1 - v.kL) / (1 + v.kC))).toFixed(1) + ' Ω']]);
+    ui.note('Model: lossless symmetric pair, all four ends matched, linear-ramp edge, the pair of the worked example: v = 1/√(L_s(C_g + C_m)) = 161 Mm/s and Z₀ = √(L_s/(C_g + C_m)) = 48 Ω, one line with its neighbour grounded. Set <b>K_C = K_L</b> for the stripline case: FEXT disappears, NEXT gets <i>larger</i>.');
+  }
+});
+</script>
+
+<div class="ex" data-title="the same pair, 50 mm, 50 ps edge">
+<p>$K_L = L_m/L_s = 44.75/298.35 = 0.1500$, $K_C = C_m/(C_g + C_m) = 9.55/128.89 = 0.0741$ (J3.4). The velocity on the quiet line is that of one line with its neighbour grounded, from the diagonal terms of (J3.1): $v = 1/\sqrt{L_s(C_g + C_m)} = 1/\sqrt{298.35\e{-9} \times 128.89\e{-12}} = 161\un{Mm/s}$, so $t_d = \ell/v = 50\un{mm}/161\un{Mm/s} = 310\un{ps}$.</p>
+$$ \begin{aligned} \mathrm{NEXT} &= \tfrac14\,(K_L + K_C) \;\text{(J3.5)} = \tfrac14(0.150 + 0.074) = 5.6\,\% \\[4pt] \mathrm{FEXT} &= \tfrac12\,(K_C - K_L)\,\frac{t_d}{t_r} \;\text{(J3.7)} = \tfrac12(0.0741 - 0.1500)\times\frac{310}{50} = -23.5\,\% \end{aligned} $$
+<p>NEXT is saturated beyond $\ell_{\mathrm{sat}} = \tfrac12\,v\,t_r$ (J3.6) $= \tfrac12 \times 161\un{Mm/s} \times 50\un{ps} = 4.0\un{mm}$. FEXT grows 0.47 % per mm ((J3.7) with $t_d = \ell/v$) and reaches its 50 % ceiling (J3.8) at about 106 mm, where the modal skew $t_{\mathrm{even}} - t_{\mathrm{odd}}$ equals the rise time.</p>
+</div>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Lever</th><th>NEXT $\propto K_L + K_C$</th><th>FEXT $\propto (K_C - K_L)\,\ell / t_r$</th></tr></thead>
+<tbody>
+<tr><td>Shorter coupled length</td><td>no change once saturated</td><td>falls in proportion</td></tr>
+<tr><td>Slower edge</td><td>no change</td><td>falls, but the 50 % ceiling stays</td></tr>
+<tr><td>Stripline instead of microstrip</td><td>rises: 5.6 % → 7.5 % in the example, as $K_C$ rises to $K_L = 0.150$</td><td>vanishes</td></tr>
+<tr><td>More spacing / ground between</td><td>falls</td><td>falls</td></tr>
+</tbody></table></div>
+</section>
+
+<section class="sec" id="many">
+<h2>Many aggressors</h2>
+<p class="lead">A lane in a dense array has 4 to 15 neighbours. How their noise adds depends on whether their data can line up.</p>
+
+<p>Each aggressor adds its own noise voltage to the victim. If the data on the aggressors are independent, the noise powers add; if every aggressor happens to push the same way at once, the voltages add.</p>
+
+<div class="eq" data-label="Power sum versus worst case" data-src="Derived: the variance of a sum of independent ±1 data adds; the voltages add when all align">
+$$ \begin{aligned} \sigma_{\mathrm{XT}} &= \sqrt{\sum_{i=1}^{N} v_i^2}\;\;(\text{rms, independent data}), \qquad V_{\mathrm{worst}} = \sum_{i=1}^{N} |v_i| \\[4pt] \text{for equal } v_i &:\;\; 10\log_{10}N \;\text{ vs }\; 20\log_{10}N \;\text{ dB above one aggressor} \end{aligned} $$
+<div class="where">$v_i$ noise amplitude from aggressor $i$ · $N$ number of aggressors.</div>
+</div>
+<p>Which of the two to budget depends on how often full alignment occurs compared with the target error rate. Each aggressor pushes up or down with equal probability, so the chance that all $N$ agree halves with every aggressor added.</p>
+
+<div class="eq" data-label="When is the worst case reachable?" data-src="Derived: binomial statistics of N independent ±1 data">
+$$ P(\text{all } N \text{ aligned}) = 2^{\,1-N} \;\gt\; \mathrm{BER} \quad\Longleftrightarrow\quad N \;\lt\; 1 - \log_2(\mathrm{BER}) \;\approx\; 41 \;\;\text{for } 10^{-12} $$
+<div class="where">BER bit error rate. A sum of $N$ random ±1 terms cannot exceed $N$. For small $N$ full alignment is common, so the worst case <i>is</i> the limit; rms × a Gaussian $Q$ of 7 predicts more noise than can exist.</div>
+</div>
+
+<div class="demo" id="demo-many"></div>
+<script>
+Course.demo('#demo-many', {
+  title: 'How N aggressors add — rms, Gaussian estimate, exact, worst case',
+  controls: [
+    { key: 'N', label: 'Number of aggressors N', min: 1, max: 64, step: 1, value: 7, fmt: function (v) { return v.toFixed(0); } },
+    { key: 'a', label: 'Coupling per aggressor', min: 0.1, max: 5, value: 1, log: true, fmt: function (v) { return v.toFixed(2); }, unit: '%' },
+    { key: 'ber', label: 'Target error rate', min: 1e-15, max: 1e-3, value: 1e-12, log: true, fmt: function (v) { return Course.fmt(v, 2); } }
+  ],
+  render: function (v, ui) {
+    var M = Course.math, Q = M.Qinv(v.ber), lf = [0], n;
+    for (n = 1; n <= 64; n++) lf[n] = lf[n - 1] + Math.log(n);
+    /* (1 − BER) quantile of S = sum of N independent ±1: smallest s with P(S > s) ≤ BER */
+    var quant = function (N) {
+      var tail = 0, s = N;
+      for (var k = N; k >= 0; k--) { var p = Math.exp(lf[N] - lf[k] - lf[N - k] - N * Math.LN2); if (tail + p > v.ber) return 2 * k - N; tail += p; s = 2 * k - N; }
+      return s;
+    };
+    var rms = [], gau = [], ex = [], wc = [];
+    for (n = 1; n <= 64; n++) { rms.push([n, v.a * Math.sqrt(n)]); gau.push([n, v.a * Q * Math.sqrt(n)]); ex.push([n, v.a * quant(n)]); wc.push([n, v.a * n]); }
+    var N = Math.round(v.N), xN = v.a * quant(N);
+    /* the four totals at the chosen N: a dot on each curve, and the values in the curves' colours stacked beside the
+       N line, in the same top-to-bottom order as the dots, as high as the curves leave free space */
+    var mk = [{ v: N, label: 'N = ' + N }], LS = LabelSpot({ x: [1, 64], logx: true, y: [0.1, 400], logy: true }, [wc, ex, gau, rms]);
+    var vals = [['worst case N·a', v.a * N, 8], ['exact at this BER', xN, 1], ['Gaussian Q·√N·a', v.a * Q * Math.sqrt(N), 4], ['rms √N·a', v.a * Math.sqrt(N), 3]].sort(function (p, q) { return q[1] - p[1]; });
+    var spots = [], top = 294 - 42; for (var r0 = top; r0 >= 120; r0 -= 16) spots.push([N < 20, r0], [N >= 20, r0]);
+    var pick = spots.filter(function (sp) { var xt = sp[0] ? N * 1.1 : N / 1.1; return vals.every(function (q, i) { return LS.clear(q[0] + ': ' + q[1].toFixed(2) + ' %', xt, 0.1 * Math.pow(10, (sp[1] - 17 * i) / 78.3), sp[0] ? 'start' : 'end', true); }); })[0] || [N < 20, top];
+    vals.forEach(function (q, i) {
+      mk.push({ pt: [N, q[1]], color: q[2] }, { text: q[0] + ': ' + q[1].toFixed(2) + ' %', at: [pick[0] ? N * 1.1 : N / 1.1, 0.1 * Math.pow(10, (pick[1] - 17 * i) / 78.3)], anchor: pick[0] ? 'start' : 'end', color: q[2], bold: true });
+    });
+    ui.plot({ x: { label: 'Number of aggressors N', min: 1, max: 64, log: true, short: 'N' }, y: { label: 'Total crosstalk (% of victim swing)', log: true, min: 0.1, max: 400 },
+      series: [{ name: 'Worst case, all aligned (N·a)', pts: wc, color: 8 }, { name: 'Exact level exceeded with probability = BER', pts: ex, color: 1, width: 2.8 },
+               { name: 'Gaussian estimate Q·√N·a', pts: gau, color: 4, dash: true }, { name: 'rms, power sum (√N·a)', pts: rms, color: 3 }],
+      marks: mk });
+    ui.badge(Math.pow(2, 1 - N) > v.ber ? 'Worst case is reachable' : 'Statistics help', Math.pow(2, 1 - N) > v.ber ? 'bad' : 'good');
+    ui.readout([['Probability that all N are aligned, 2^(1−N)', Course.fmt(Math.pow(2, 1 - N), 2)], ['Power-sum penalty against one aggressor, 10·log₁₀N', (10 * Math.log10(N)).toFixed(1) + ' dB']]);
+    ui.note('Model: N equal aggressors with independent random two-level (NRZ) data, each contributing +a or −a. Below N ≈ 1 − log₂(BER) the exact curve sits on the worst case and the Gaussian estimate overshoots it, which is impossible.');
+  }
+});
+</script>
+
+<p>Real coupling is a transfer function of frequency, not one number per aggressor. The power sum is therefore taken at each frequency, weighted by the energy the aggressor's data has there and by what the receiver lets through, and then integrated.</p>
+
+<div class="eq" data-label="Integrated crosstalk noise (ICN): a frequency-weighted power sum" data-src="Structure of the IEEE 802.3 ICN definition (e.g. Clause 85, 40GBASE-CR4 cable assemblies); factor 2 folds the two-sided NRZ spectrum A²T sinc²(fT), T = 1/f_baud, onto f ≥ 0">
+$$ \sigma_{\mathrm{ICN}}^2 = 2\int_0^\infty \underbrace{\frac{A^2}{f_{\mathrm{baud}}}\,\mathrm{sinc}^2\!\Big(\frac{f}{f_{\mathrm{baud}}}\Big)}_{\text{aggressor spectrum}}\;\underbrace{\sum_i |H_i(f)|^2}_{\text{power sum of couplings}}\;\underbrace{|H_{\mathrm{rx}}(f)|^2}_{\text{receiver filter}}\;\dd f $$
+<div class="where">$A$ aggressor amplitude · $f_{\mathrm{baud}}$ symbol (baud) rate, Bd · $H_i$ crosstalk transfer function from aggressor $i$ · $H_{\mathrm{rx}}$ receiver bandwidth. One rms number in millivolts replaces a stack of crosstalk curves.</div>
+</div>
+
+<h3>Bump and ball fields</h3>
+<p class="lead">In a bump array the conductors share their return path. A ground bump stops being an aggressor <i>and</i> gives every remaining signal a closer return.</p>
+
+
+<p>Two effects are at work. Replacing a signal bump with a ground removes one aggressor, which gives the counting bound on the left of the card below. The grounds also carry the return current close to each signal; eliminating them from the inductance matrix gives the loop inductances and couplings on the right, and that is where almost all of the benefit comes from, as the figure under the card shows.</p>
+
+<div class="eq" data-label="Two rules for ground bumps" data-src="Derived: counting bound; Schur complement of the partial-inductance matrix with the ground bumps held at zero volts">
+$$ \underbrace{\Delta\mathrm{XT} \ge 10\log_{10}(1-g)}_{\text{floor: a fraction } g \text{ of neighbours no longer aggress}} \qquad\qquad \underbrace{\mathbf L_{\mathrm{loop}} = \mathbf L_{SS} - \mathbf L_{SG}\,\mathbf L_{GG}^{-1}\,\mathbf L_{GS}}_{\text{what actually happens: grounds carry the return}} $$
+<div class="where">$\Delta\mathrm{XT}$ crosstalk benefit of the grounds in dB (the bound is a floor on its size) · $g$ ground fraction · $\mathbf L_{SS}, \mathbf L_{SG}, \mathbf L_{GG}$ blocks of the partial-inductance matrix ($S$ signal bumps, $G$ ground bumps) · $\mathbf L_{\mathrm{loop}}$: diagonal = loop inductance, off-diagonal = coupling through the shared return.</div>
+</div>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 306" role="img" aria-label="Three five-by-five bump maps seen from above, victim in the centre: all bumps signal; a one-to-one signal-ground checkerboard; and two grounds per signal. Under each: loop inductance of the centre bump, its strongest coupling and its power-summed coupling.">
+  <text x="130" y="24" class="mid t">No grounds</text>
+  <circle class="f-elec" cx="70" cy="52" r="11"/><circle class="f-elec" cx="100" cy="52" r="11"/><circle class="f-elec" cx="130" cy="52" r="11"/><circle class="f-elec" cx="160" cy="52" r="11"/><circle class="f-elec" cx="190" cy="52" r="11"/><circle class="f-elec" cx="70" cy="82" r="11"/><circle class="f-elec" cx="100" cy="82" r="11"/><circle class="f-elec" cx="130" cy="82" r="11"/><circle class="f-elec" cx="160" cy="82" r="11"/><circle class="f-elec" cx="190" cy="82" r="11"/><circle class="f-elec" cx="70" cy="112" r="11"/><circle class="f-elec" cx="100" cy="112" r="11"/><circle class="f-ctrl" cx="130" cy="112" r="11"/><circle class="f-elec" cx="160" cy="112" r="11"/><circle class="f-elec" cx="190" cy="112" r="11"/><circle class="f-elec" cx="70" cy="142" r="11"/><circle class="f-elec" cx="100" cy="142" r="11"/><circle class="f-elec" cx="130" cy="142" r="11"/><circle class="f-elec" cx="160" cy="142" r="11"/><circle class="f-elec" cx="190" cy="142" r="11"/><circle class="f-elec" cx="70" cy="172" r="11"/><circle class="f-elec" cx="100" cy="172" r="11"/><circle class="f-elec" cx="130" cy="172" r="11"/><circle class="f-elec" cx="160" cy="172" r="11"/><circle class="f-elec" cx="190" cy="172" r="11"/>
+  <text x="130" y="208" class="mid">L = 3.18 pH</text>
+  <text x="130" y="227" class="mid s">strongest k = 0.477 (−6.4 dB)</text>
+  <text x="130" y="244" class="mid s">power-sum k = 1.45 (+3.3 dB)</text>
+  <text x="360" y="24" class="mid t">1:1 checkerboard</text>
+  <circle class="f-elec" cx="300" cy="52" r="11"/><circle class="f-soft" cx="330" cy="52" r="11"/><circle class="f-elec" cx="360" cy="52" r="11"/><circle class="f-soft" cx="390" cy="52" r="11"/><circle class="f-elec" cx="420" cy="52" r="11"/><circle class="f-soft" cx="300" cy="82" r="11"/><circle class="f-elec" cx="330" cy="82" r="11"/><circle class="f-soft" cx="360" cy="82" r="11"/><circle class="f-elec" cx="390" cy="82" r="11"/><circle class="f-soft" cx="420" cy="82" r="11"/><circle class="f-elec" cx="300" cy="112" r="11"/><circle class="f-soft" cx="330" cy="112" r="11"/><circle class="f-ctrl" cx="360" cy="112" r="11"/><circle class="f-soft" cx="390" cy="112" r="11"/><circle class="f-elec" cx="420" cy="112" r="11"/><circle class="f-soft" cx="300" cy="142" r="11"/><circle class="f-elec" cx="330" cy="142" r="11"/><circle class="f-soft" cx="360" cy="142" r="11"/><circle class="f-elec" cx="390" cy="142" r="11"/><circle class="f-soft" cx="420" cy="142" r="11"/><circle class="f-elec" cx="300" cy="172" r="11"/><circle class="f-soft" cx="330" cy="172" r="11"/><circle class="f-elec" cx="360" cy="172" r="11"/><circle class="f-soft" cx="390" cy="172" r="11"/><circle class="f-elec" cx="420" cy="172" r="11"/>
+  <text x="360" y="208" class="mid">L = 1.68 pH</text>
+  <text x="360" y="227" class="mid s">strongest k = 0.034 (−29.5 dB)</text>
+  <text x="360" y="244" class="mid s">power-sum k = 0.069 (−23.2 dB)</text>
+  <text x="590" y="24" class="mid t">Two grounds per signal</text>
+  <circle class="f-elec" cx="530" cy="52" r="11"/><circle class="f-soft" cx="560" cy="52" r="11"/><circle class="f-soft" cx="590" cy="52" r="11"/><circle class="f-elec" cx="620" cy="52" r="11"/><circle class="f-soft" cx="650" cy="52" r="11"/><circle class="f-soft" cx="530" cy="82" r="11"/><circle class="f-elec" cx="560" cy="82" r="11"/><circle class="f-soft" cx="590" cy="82" r="11"/><circle class="f-soft" cx="620" cy="82" r="11"/><circle class="f-elec" cx="650" cy="82" r="11"/><circle class="f-soft" cx="530" cy="112" r="11"/><circle class="f-soft" cx="560" cy="112" r="11"/><circle class="f-ctrl" cx="590" cy="112" r="11"/><circle class="f-soft" cx="620" cy="112" r="11"/><circle class="f-soft" cx="650" cy="112" r="11"/><circle class="f-elec" cx="530" cy="142" r="11"/><circle class="f-soft" cx="560" cy="142" r="11"/><circle class="f-soft" cx="590" cy="142" r="11"/><circle class="f-elec" cx="620" cy="142" r="11"/><circle class="f-soft" cx="650" cy="142" r="11"/><circle class="f-soft" cx="530" cy="172" r="11"/><circle class="f-elec" cx="560" cy="172" r="11"/><circle class="f-soft" cx="590" cy="172" r="11"/><circle class="f-soft" cx="620" cy="172" r="11"/><circle class="f-elec" cx="650" cy="172" r="11"/>
+  <text x="590" y="208" class="mid">L = 1.67 pH</text>
+  <text x="590" y="227" class="mid s">strongest k = 0.0055 (−45.2 dB)</text>
+  <text x="590" y="244" class="mid s">power-sum k = 0.010 (−39.9 dB)</text>
+  <!-- legends, one per panel -->
+  <line class="mute thin" x1="20" y1="258" x2="240" y2="258"/><line class="mute thin" x1="250" y1="258" x2="470" y2="258"/><line class="mute thin" x1="480" y1="258" x2="700" y2="258"/>
+  <circle class="f-ctrl" cx="30" cy="273" r="6"/><text x="42" y="277" class="s">victim</text>
+  <circle class="f-elec" cx="30" cy="293" r="6"/><text x="42" y="297" class="s">signal (aggressor)</text>
+  <circle class="f-ctrl" cx="260" cy="273" r="6"/><text x="272" y="277" class="s">victim</text><circle class="f-soft" cx="370" cy="273" r="6"/><text x="382" y="277" class="s">ground</text>
+  <circle class="f-elec" cx="260" cy="293" r="6"/><text x="272" y="297" class="s">signal (aggressor)</text>
+  <circle class="f-ctrl" cx="490" cy="273" r="6"/><text x="502" y="277" class="s">victim</text><circle class="f-soft" cx="600" cy="273" r="6"/><text x="612" y="277" class="s">ground</text>
+  <circle class="f-elec" cx="490" cy="293" r="6"/><text x="502" y="297" class="s">signal (aggressor)</text>
+</svg>
+<figcaption><b>Drawn:</b> top view of a 5 × 5 micro-bump field (40 µm pitch, 25 µm tall) in three ground patterns: no grounds, a 1:1 checkerboard, and two grounds per signal; the key marks the centre victim, signal (aggressor) and ground bumps, and under each pattern are the centre bump's inductance $L$, its strongest coupling $k = L_{ij}/L_{ii}$ and the power-summed $k$. The geometry is the bump field that <a data-ch-link="J4"></a> tabulates with real grounds; here the grounds are ideal: every ground bump is held at zero volts at both ends and eliminated with the Schur complement $\mathbf L_{\mathrm{loop}} = \mathbf L_{SS} - \mathbf L_{SG}\mathbf L_{GG}^{-1}\mathbf L_{GS}$ of (J3.13), right. J4 also forces the grounds to carry all the return current, so its values differ. A checkerboard halves $L$ and cuts the power-summed coupling by 26.5 dB; the counting floor of (J3.13), left, predicts 3 dB.</figcaption>
+</figure>
+</section>
+
+<section class="sec" id="mode-conversion">
+<h2>Mode conversion</h2>
+<p class="lead">A differential pair is described in differential and common-mode coordinates. Any asymmetry between the two wires converts one into the other.</p>
+
+<p>The receiver responds to the difference of the two wire voltages, so the pair is described by that difference and by the sum. Applying this change of variables at every port turns the ordinary S-matrix into four blocks, one for each combination of differential and common mode at input and output.</p>
+
+<div class="eq" data-label="Mixed-mode coordinates" data-src="Hall &amp; Heck (2009) §9.2.7, Eqs. (9-62), (9-66) · power-normalised form (factor 1/√2)" data-cite="1">
+$$ V_d = \frac{V_a - V_b}{\sqrt2}, \quad V_c = \frac{V_a + V_b}{\sqrt2}, \qquad \mathbf S_{\mathrm{mm}} = \mathbf M\,\mathbf S\,\mathbf M^{\mathsf T} = \begin{bmatrix} \mathbf S_{dd} & \mathbf S_{dc} \\ \mathbf S_{cd} & \mathbf S_{cc} \end{bmatrix} $$
+<div class="where">$V_a, V_b$ wire voltages · $\mathbf M$ applies this change of coordinates at every port · $S_{dd21}$ differential in → differential out (the signal) · $S_{cd21}$ differential in → common out (the leak) · $S_{dc21}$ common in → differential out (noise let in). With the $1/\sqrt2$ convention $|S_{cd21}|^2$ is the fraction of power converted.</div>
+</div>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 210" role="img" aria-label="A differential pair in which one wire is slightly longer. At the receiver the positive and negative edges arrive at different times; their sum, the common-mode voltage, shows a pulse as wide as the skew.">
+  <!-- pair -->
+  <path d="M40 60 L62 72 L40 84 Z"/>
+  <text x="34" y="46" class="s">TX</text>
+  <path class="elec thick" d="M62 66 H330"/>
+  <path class="elec thick" d="M62 78 H150 q8 0 8 8 v10 q0 8 8 8 h10 q8 0 8 -8 v-10 q0 -8 8 -8 H330"/>
+  <path d="M330 60 L352 72 L330 84 Z"/>
+  <text x="330" y="46" class="s">RX</text>
+  <text x="62" y="58" class="s elec">a (+)</text>
+  <text x="62" y="96" class="s elec">b (−)</text>
+  <text x="176" y="128" class="mid s">extra length on b</text>
+  <text x="176" y="144" class="mid s">→ extra delay Δτ</text>
+  <text x="40" y="186" class="s">1 ps ≈ 0.16 mm of trace · also: glass-weave, unequal vias</text>
+  <!-- waveforms -->
+  <path class="mute thin" d="M420 30 V190"/>
+  <text x="430" y="40" class="s">V<tspan dy="3" font-size="9">a</tspan></text>
+  <polyline class="elec" points="460,62 520,62 532,38 690,38"/>
+  <text x="430" y="92" class="s">V<tspan dy="3" font-size="9">b</tspan></text>
+  <polyline class="elec" points="460,80 560,80 572,104 690,104"/>
+  <text x="430" y="150" class="s ctrl">V<tspan dy="3" font-size="9">a</tspan><tspan dy="-3"> + V</tspan><tspan dy="3" font-size="9">b</tspan></text>
+  <polyline class="ctrl thick" points="480,160 520,160 532,136 560,136 572,160 690,160"/>
+  <line class="dim" x1="526" y1="176" x2="566" y2="176" marker-start="url(#arr-mute)" marker-end="url(#arr-mute)"/>
+  <text x="546" y="192" class="mid s">Δτ</text>
+  <text x="582" y="140" class="s ctrl">common-mode pulse</text>
+</svg>
+<div class="key-row"><span><i class="sw line" style="border-top-color:var(--c-elec)"></i>the two wires and their voltages</span><span><i class="sw line" style="border-top-color:var(--c-ctrl)"></i>common mode: their sum</span></div>
+<figcaption><b>Drawn:</b> top, a differential pair a (+), b (−) from TX to RX with extra length on b; below, the waveforms $V_a$, $V_b$ against time and their sum $V_a + V_b$, a common-mode pulse $\Delta\tau$ wide. Intra-pair skew: the two halves of the edge arrive $\Delta\tau$ apart, and for that time the missing differential signal is common mode.</figcaption>
+</figure>
+
+<p>To quantify the figure, take two identical lines whose delays differ by $\Delta\tau$ and drive them differentially. At frequency $f$ the delay difference is a phase difference $2\pi f\,\Delta\tau$ between the wires. The part of the two outputs still in antiphase is the differential signal; the part in phase is common mode.</p>
+
+<div class="eq key" data-label="Conversion from skew" data-src="Derived from two lines with delays τ ± Δτ/2">
+$$ |S_{cd21}| = \big|\sin(\pi f\,\Delta\tau)\big|, \qquad |S_{dd21}| = \big|\cos(\pi f\,\Delta\tau)\big| \quad\Rightarrow\quad \text{signal null at } f = \frac{1}{2\,\Delta\tau} $$
+<div class="where">$f$ frequency · $\Delta\tau$ intra-pair skew (delay difference between the two wires).</div>
+</div>
+<p>Where (J3.15) comes from: send a unit differential wave into two matched, lossless, uncoupled wires with delays $\tau \pm \Delta\tau/2$, and split the outputs back into differential and common parts with the coordinates of (J3.14).</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ a_a = \frac{1}{\sqrt2}, \qquad a_b = -\frac{1}{\sqrt2} $$</div><div class="dw">unit differential input, $V_d = 1$, $V_c = 0$, written on the two wires with (J3.14)</div></div>
+<div class="dl"><div class="dm">$$ b_a = \frac{1}{\sqrt2}\,e^{-j\omega(\tau + \Delta\tau/2)}, \qquad b_b = -\frac{1}{\sqrt2}\,e^{-j\omega(\tau - \Delta\tau/2)} $$</div><div class="dw">each wire only delays its wave</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} S_{dd21} &= \frac{b_a - b_b}{\sqrt2} = \tfrac12\,e^{-j\omega\tau}\left(e^{-j\omega\Delta\tau/2} + e^{j\omega\Delta\tau/2}\right) \\ &= e^{-j\omega\tau}\cos\frac{\omega\,\Delta\tau}{2} \end{aligned} $$</div><div class="dw">the differential part of the output</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} S_{cd21} &= \frac{b_a + b_b}{\sqrt2} = \tfrac12\,e^{-j\omega\tau}\left(e^{-j\omega\Delta\tau/2} - e^{j\omega\Delta\tau/2}\right) \\ &= -j\,e^{-j\omega\tau}\sin\frac{\omega\,\Delta\tau}{2} \end{aligned} $$</div><div class="dw">the common part of the output</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} \omega = 2\pi f \;\;\Rightarrow\;\; |S_{cd21}| &= \big|\sin(\pi f\,\Delta\tau)\big| \\ |S_{dd21}| &= \big|\cos(\pi f\,\Delta\tau)\big| \end{aligned} $$</div><div class="dw">magnitudes; $|S_{dd21}|^2 + |S_{cd21}|^2 = 1$, no power lost, only moved to common mode</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} &\cos(\pi f\,\Delta\tau) = 0 \\ &\Rightarrow\;\; \pi f\,\Delta\tau = \frac{\pi}{2} \;\;\Rightarrow\;\; f = \frac{1}{2\,\Delta\tau} \end{aligned} $$</div><div class="dw">first null of the signal, where the two wires are half a period apart: equation (J3.15)</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} |S_{cd21}| &= \big|\sin(\pi f\,\Delta\tau)\big| = \sin(\pi\times53.125\times10^{9}\times10^{-12}) \\ &= 0.166 = -15.6\ \mathrm{dB} \end{aligned} $$</div><div class="dw">check: 1 ps of skew at the 200G PAM4 Nyquist frequency</div></div>
+<div class="dl"><div class="dm">$$ \Delta\tau = \frac{1}{2f} = \frac{1}{2\times53.125\ \mathrm{GHz}} = 9.4\ \mathrm{ps} $$</div><div class="dw">the skew that nulls the signal at 53 GHz</div></div>
+</div>
+<p>Conversion from skew is zero at low frequency and rises with $f$. A gain mismatch behaves differently: it converts the same fraction at every frequency, so it dominates until the skew term, about $\pi f\,\Delta\tau$ for small skew, overtakes it.</p>
+
+<div class="eq" data-label="Conversion from amplitude imbalance, and where skew takes over" data-src="Derived: wire gains 1 ± ε; skew conversion ≈ πfΔτ equals ε at f_cross">
+$$ |S_{cd21}| = \epsilon \;\;(\text{gains } 1\pm\epsilon,\ \text{flat in frequency}), \qquad f_{\mathrm{cross}} = \frac{\epsilon}{\pi\,\Delta\tau} $$
+<div class="where">$\epsilon$ fractional gain mismatch between the wires · $f_{\mathrm{cross}}$ frequency above which skew converts more than imbalance.</div>
+</div>
+
+<div class="demo" id="demo-skew"></div>
+<script>
+Course.demo('#demo-skew', {
+  title: 'Skew and imbalance → mode conversion',
+  controls: [
+    { key: 'dt', label: 'Intra-pair skew Δτ', min: 0.1, max: 20, value: 1, log: true, fmt: function (v) { return v.toFixed(v < 2 ? 2 : 1); }, unit: 'ps' },
+    { key: 'eps', label: 'Amplitude imbalance ε', min: 0, max: 5, step: 0.1, value: 1, unit: '%' },
+    { key: 'ny', type: 'select', label: 'Lane (Nyquist marker)', options: [['26.5625', '100G PAM4 · 26.6 GHz'], ['53.125', '200G PAM4 · 53.1 GHz'], ['12.89', '25G NRZ · 12.9 GHz']], value: '53.125' }
+  ],
+  render: function (v, ui) {
+    var e = v.eps / 100, dt = v.dt * 1e-12, cd = [], dd = [], fny = +v.ny;
+    var S = function (fg) { var th = Math.PI * fg * 1e9 * dt, c = Math.cos(th), s = Math.sin(th); return [Math.sqrt(c * c + e * e * s * s), Math.sqrt(e * e * c * c + s * s)]; };
+    for (var i = 0; i <= 720; i++) { var f = 120 * i / 720, r = S(f); dd.push([f, 20 * Math.log10(Math.max(r[0], 1e-4))]); cd.push([f, 20 * Math.log10(Math.max(r[1], 1e-4))]); }
+    var at = S(fny), fn = 1 / (2 * dt) / 1e9, c = 20 * Math.log10(Math.max(at[1], 1e-6)), fx = e > 0 ? e / (Math.PI * dt) / 1e9 : 0;
+    /* both curves read at the Nyquist line, the skew/imbalance crossover f_cross on the S_cd21 curve, and the first
+       signal null 1/(2Δτ) as a line (or a note when it lies beyond 120 GHz) */
+    var LS = LabelSpot({ x: [0, 120], y: [-60, 10] }, [dd, cd, [[fny, -60], [fny, 10]]].concat(fn <= 120 ? [[[fn, -60], [fn, 10]]] : [])), mk = [{ v: fny, label: 'Nyquist ' + fny.toFixed(1) + ' GHz' }];
+    LS.take({ l: 64 + 558 * fny / 120 + 3, r: 64 + 558 * fny / 120 + 110, t: 12, b: 28 });
+    var cds = [['start', 0, 26], ['end', 0, 26], ['start', 0, -6], ['end', 0, -6], ['start', 0, 42], ['end', 0, 42]];
+    mk.push(LS.pt([fny, c], 'S_cd21 = ' + c.toFixed(1).replace('-', '−') + ' dB', 2, cds));
+    mk.push(LS.pt([fny, 20 * Math.log10(Math.max(at[0], 1e-4))], 'S_dd21 = ' + (20 * Math.log10(at[0]) > -0.005 ? '0.00' : (20 * Math.log10(at[0])).toFixed(2).replace('-', '−')) + ' dB', 1, [['start', 0, -6], ['end', 0, -6], ['start', 0, 26], ['end', 0, 26]]));
+    if (fx > 0.5 && fx < 110) mk.push(LS.pt([fx, 20 * Math.log10(Math.max(S(fx)[1], 1e-4))], 'f_cross = ε/(πΔτ) = ' + fx.toFixed(1) + ' GHz', 2, [['start', 0, 28], ['start', 0, 44], ['start', 0, -8], ['end', 0, -8], ['end', 0, 28]]));
+    if (fn <= 120) { mk.push({ v: fn }); mk.push(LS.text('first signal null 1/(2Δτ) = ' + fn.toFixed(1) + ' GHz', [[fn + 1.5, -50, 'start'], [fn - 1.5, -50, 'end'], [fn + 1.5, -35, 'start'], [fn - 1.5, -35, 'end'], [fn + 1.5, -56, 'start'], [fn - 1.5, -56, 'end'], [fn + 1.5, 6, 'start'], [fn - 1.5, 6, 'end']], 1)); }
+    else mk.push(LS.text('first signal null 1/(2Δτ) = ' + (fn > 999 ? 'above 1 THz' : fn.toFixed(0) + ' GHz') + ', beyond the plot', [[118, -50, 'end'], [118, -56, 'end']], 1));
+    ui.plot({ x: { label: 'Frequency (GHz)', min: 0, max: 120, short: 'f (GHz)' }, y: { label: 'Magnitude (dB)', min: -60, max: 10 },
+      series: [{ name: 'S_dd21 — differential through', pts: dd, color: 1 }, { name: 'S_cd21 — differential to common', pts: cd, color: 2 }],
+      marks: mk });
+    ui.badge(c > -20 ? 'Heavy conversion' : c > -30 ? 'Marginal' : 'Clean', c > -20 ? 'bad' : c > -30 ? 'warn' : 'good');
+    ui.readout([['Equivalent length mismatch (0.161 mm per ps)', (v.dt * 0.161).toFixed(2) + ' mm']]);
+    ui.note('Model: two uncoupled, matched, lossless lines with delays τ ± Δτ/2 and gains 1 ± ε. Skew conversion rises with frequency, imbalance is flat: hence length matching is specified in tens of microns and gain matching rarely at all.');
+  }
+});
+</script>
+
+</section>
+
+<section class="sec" id="via-stub">
+<h2>Via stubs</h2>
+<p class="lead">The unused part of a plated through-hole is an open-ended line hanging on the signal. A quarter-wavelength long, it looks like a short circuit.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 276" role="img" aria-label="Cross-section of a circuit board with a plated through-hole via. The signal enters on the top layer, runs down the barrel and leaves on an inner layer. The barrel below the exit layer is an unused open stub; back-drilling removes it.">
+  <rect class="m-org" x="150" y="40" width="380" height="200"/>
+  <rect class="m-metal" x="150" y="100" width="146" height="4"/><rect class="m-metal" x="384" y="100" width="146" height="4"/>
+  <rect class="m-metal" x="150" y="170" width="146" height="4"/><rect class="m-metal" x="384" y="170" width="146" height="4"/>
+  <rect class="m-metal" x="150" y="210" width="146" height="4"/><rect class="m-metal" x="384" y="210" width="146" height="4"/>
+  <rect class="m-metal" x="328" y="40" width="24" height="200"/>
+  <path class="elec thick" d="M156 34 H340 V134 H520" marker-end="url(#arr-elec)"/>
+  <text x="156" y="22" class="s elec">signal in (top layer)</text>
+  <text x="518" y="124" class="s elec end">signal out (inner layer)</text>
+  <rect class="ctrl dash" x="320" y="144" width="40" height="102" rx="4"/>
+  <line class="dim" x1="310" y1="140" x2="310" y2="238" marker-start="url(#arr-mute)" marker-end="url(#arr-mute)"/>
+  <text x="304" y="158" class="end s">ℓ</text>
+  <line class="ctrl thin" x1="360" y1="190" x2="536" y2="190"/>
+  <text x="542" y="186" class="ctrl">open stub, length ℓ</text>
+  <text x="542" y="204" class="s">open end → looks like a</text>
+  <text x="542" y="218" class="s">short when ℓ = λ/4</text>
+  <text x="340" y="266" class="s ctrl mid">back-drill removes this part of the barrel</text>
+  <path class="dim" d="M144 102 H136 V212 H144 M136 172 H144"/>
+  <text x="128" y="154" class="s end">ground /</text>
+  <text x="128" y="168" class="s end">power planes</text>
+  <text x="362" y="66" class="s">via barrel</text>
+</svg>
+<div class="key-row"><span><i class="sw m-org"></i>board dielectric</span><span><i class="sw m-metal"></i>copper (planes, via barrel)</span><span><i class="sw c-elec"></i>signal path</span><span><i class="sw c-ctrl"></i>stub / back-drill</span></div>
+<figcaption><b>Drawn:</b> cross-section of a through-board via: the signal enters on the top layer and leaves on an inner layer; horizontal bars are ground / power planes; the barrel below the exit layer (length $\ell$) is an open stub, the part back-drilling removes. Only the barrel between the entry and exit layers carries signal. The rest is a stub: an open-circuited line in parallel with the signal path.</figcaption>
+</figure>
+
+<p>An open-ended line reflects the wave back to its entrance. When the stub is a quarter-wavelength long the round trip is half a wavelength, so the reflected wave returns in antiphase and cancels the voltage at the junction. Seen from the signal path, the open end has become a short circuit.</p>
+
+<div class="eq key" data-label="Stub resonance" data-src="Quarter-wave impedance inversion (Pozar (2012) ch. 2) · via stubs: Hall &amp; Heck (2009) §10.3" data-cite="4,1">
+$$ Z_{\mathrm{in}} = \frac{Z_0^2}{Z_L}\Big|_{\ell = \lambda/4} \to 0 \;\text{ for an open end} \qquad\Rightarrow\qquad f_{\mathrm{res}} = \frac{(2n-1)\,c}{4\,\ell_{\mathrm{stub}}\sqrt{\varepsilon_{\mathrm{eff}}}}, \quad n = 1, 2, \dots $$
+<div class="where">$Z_L$ load at the far end of the stub (infinite for an open) · $\lambda$ wavelength in the board · $c$ speed of light · $\varepsilon_{\mathrm{eff}}$ effective permittivity around the barrel · $\ell_{\mathrm{stub}}$ stub length.</div>
+</div>
+<p>Where (J3.17) comes from: following Pozar (2012) §2.3, take the input impedance of a lossless line of length $\ell$ ending in a load $Z_L$, make the load an open circuit, and ask at which frequencies the input becomes a short.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ Z_{\mathrm{in}} = Z_0\,\frac{Z_L + jZ_0\tan\beta\ell}{Z_0 + jZ_L\tan\beta\ell} $$</div><div class="dw">Pozar Eq. (2.44): line of impedance $Z_0$ and phase constant $\beta$</div></div>
+<div class="dl"><div class="dm">$$ \beta\ell = \frac{\pi}{2}\;(\ell = \lambda/4):\quad \tan\beta\ell \to \infty \;\;\Rightarrow\;\; Z_{\mathrm{in}} = \frac{Z_0^2}{Z_L} $$</div><div class="dw">divide numerator and denominator by $\tan\beta\ell$: the quarter-wave inversion, Pozar Eq. (2.48)</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} Z_L \to \infty: \quad Z_{\mathrm{in}} &= -jZ_0\cot\beta\ell \\ &= 0 \quad\text{for}\quad \beta\ell = (2n-1)\,\frac{\pi}{2} \end{aligned} $$</div><div class="dw">open end, Pozar Eq. (2.46c): the stub shorts the signal path at every odd quarter wavelength</div></div>
+<div class="dl"><div class="dm">$$ \beta = \frac{2\pi f\sqrt{\varepsilon_{\mathrm{eff}}}}{c} $$</div><div class="dw">the wave around the barrel travels at $c/\sqrt{\varepsilon_{\mathrm{eff}}}$</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} &\frac{2\pi f\sqrt{\varepsilon_{\mathrm{eff}}}}{c}\,\ell_{\mathrm{stub}} = (2n-1)\,\frac{\pi}{2} \\ &\Rightarrow\;\; f_{\mathrm{res}} = \frac{(2n-1)\,c}{4\,\ell_{\mathrm{stub}}\sqrt{\varepsilon_{\mathrm{eff}}}} \end{aligned} $$</div><div class="dw">solve for $f$: equation (J3.17)</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} f_{\mathrm{res}} &= \frac{c}{4\,\ell_{\mathrm{stub}}\sqrt{\varepsilon_{\mathrm{eff}}}} = \frac{2.998\times10^{8}\ \mathrm{m/s}}{4\times0.76\times10^{-3}\ \mathrm{m}\times\sqrt{3.5}} \\ &= 52.7\ \mathrm{GHz} \end{aligned} $$</div><div class="dw">check with the table below: a 0.76 mm stub, $n = 1$</div></div>
+</div>
+<div class="eq" data-label="Depth of the null" data-src="Derived: shunt admittance Y on a matched line gives S21 = 2/(2 + Y·Z0); open lossy stub Y = Y0·tanh(γℓ)">
+$$ S_{21}(f_{\mathrm{res}}) = \frac{2}{2 + \coth(\alpha\ell)} \approx 2\,\alpha\ell \qquad (\alpha \text{ stub attenuation, Np/m}) $$
+<div class="where">The stub's own loss limits the null, so it is broad (low $Q$). No equaliser recovers it: a null is information that never arrived.</div>
+</div>
+
+<div class="demo" id="demo-stub"></div>
+<script>
+Course.demo('#demo-stub', {
+  title: 'Via stub → notch in the channel',
+  controls: [
+    { key: 'L', label: 'Stub length', min: 0.05, max: 3, value: 1.0, log: true, fmt: function (v) { return v.toFixed(2); }, unit: 'mm' },
+    { key: 'er', label: 'Effective permittivity ε_eff', min: 2.5, max: 4.5, step: 0.1, value: 3.5 },
+    { key: 'a', label: 'Stub loss at 20 GHz', min: 5, max: 100, value: 20, log: true, fmt: function (v) { return v.toFixed(0); }, unit: 'dB/m' },
+    { key: 'ny', type: 'select', label: 'Lane (Nyquist marker)', options: [['26.5625', '100G PAM4 · 26.6 GHz'], ['53.125', '200G PAM4 · 53.1 GHz']], value: '53.125' }
+  ],
+  render: function (v, ui) {
+    var M = Course.math, c0 = 299792458, len = v.L * 1e-3, fny = +v.ny, pts = [];
+    var s21 = function (f) {                      /* f in Hz */
+      var al = (v.a / 8.686) * Math.sqrt(Math.max(f, 1) / 20e9) * len, bl = 2 * Math.PI * f * Math.sqrt(v.er) / c0 * len;
+      var e2 = M.cexpz([2 * al, 2 * bl]), th = M.cdiv([e2[0] - 1, e2[1]], [e2[0] + 1, e2[1]]);   /* tanh(γℓ) */
+      return 2 / M.cabs([2 + th[0], th[1]]);
+    };
+    var fq = c0 / (4 * len * Math.sqrt(v.er));
+    for (var i = 1; i <= 1400; i++) { var f = 140e9 * i / 1400; if (fq > f - 1e8 && fq <= f) pts.push([fq / 1e9, 20 * Math.log10(s21(fq))]); pts.push([f / 1e9, 20 * Math.log10(s21(f))]); }
+    var fr = c0 / (4 * len * Math.sqrt(v.er)), depth = 20 * Math.log10(s21(fr)), ln = 20 * Math.log10(s21(fny * 1e9)), fg = fr / 1e9;
+    /* the quarter-wave resonance on its line with its ratio to Nyquist, the null depth at its bottom, the loss at Nyquist on the curve */
+    var LS = LabelSpot({ x: [0, 140], y: [-55, 10] }, [pts, [[fny, -55], [fny, 10]], [[fg, -55], [fg, 10]]]), mk = [{ v: fny, label: 'Nyquist' }];
+    LS.take({ l: 64 + 558 * fny / 140 + (fny < 100 ? 3 : -50), r: 64 + 558 * fny / 140 + (fny < 100 ? 50 : -3), t: 12, b: 28 });
+    if (fg <= 140) {
+      /* f_res and its ratio to Nyquist as two stacked lines beside the f_res line (left or right of it), clear of the
+         curve, the Nyquist line and each other; failing that, one combined line wherever it fits best */
+      var fl = 'λ/4: f_res = ' + fg.toFixed(1) + ' GHz', rl = '= ' + (fg / fny).toFixed(2) + ' × Nyquist', pair = null;
+      var np = LS.pt([fg, Math.max(depth, -54)], 'null ' + depth.toFixed(1).replace('-', '−') + ' dB', 1, [['end', -2, 4], ['start', 2, 4], ['end', -2, -10], ['start', 2, -10]]);
+      [-14, -20, -26, -32, -8, -38, 4].some(function (y) {
+        return [[fg - 3, 'end'], [fg + 3, 'start']].some(function (c) {
+          if (LS.clear(fl, c[0], y, c[1]) && LS.clear(rl, c[0], y - 5.5, c[1])) { pair = [LS.text(fl, [[c[0], y, c[1]]]), LS.text(rl, [[c[0], y - 5.5, c[1]]])]; return true; }
+          return false;
+        });
+      });
+      if (!pair) { var cx = []; [4, -8, -20, -32, -44].forEach(function (y) { cx.push([fg - 1.5, y, 'end'], [fg + 1.5, y, 'start'], [fny + 1.5, y, 'start']); }); pair = [LS.text(fl + ' ' + rl, cx)]; }
+      mk.push.apply(mk, [{ v: fg }].concat(pair, [np]));
+    } else mk.push(LS.text('λ/4 resonance f_res = ' + fg.toFixed(0) + ' GHz = ' + (fg / fny).toFixed(2) + ' × Nyquist, beyond the plot', [[138, -50, 'end']]));
+    mk.push(LS.pt([fny, ln], (ln > -0.005 ? '0.00' : ln.toFixed(2).replace('-', '−')) + ' dB at Nyquist', 1, [['start', 0, -6], ['end', 0, -6], ['start', 0, 26], ['end', 0, 26], ['start', 0, 42], ['end', 0, 42]]));
+    ui.plot({ x: { label: 'Frequency (GHz)', min: 0, max: 140, short: 'f (GHz)' }, y: { label: '|S21| (dB)', min: -55, max: 10 },
+      series: [{ name: 'S21 of the via', pts: pts, color: 1 }], marks: mk });
+    ui.badge(fr / 1e9 <= fny ? 'Notch inside the band' : fr / 1e9 < 3 * fny ? 'Notch too close' : 'Clear: f_res > 3 × Nyquist', fr / 1e9 <= fny ? 'bad' : fr / 1e9 < 3 * fny ? 'warn' : 'good');
+    ui.note('Model: an open stub with the same 50 Ω impedance as the matched through-line, conductor loss proportional to √f. A 2.5 mm board with the signal leaving on an inner layer easily leaves 2 mm of stub: a 41 dB null at 20 GHz.');
+  }
+});
+</script>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th class="num">Stub length (ε<sub>eff</sub> = 3.5)</th><th class="num">First resonance</th><th>Inside a 53 GHz band?</th><th class="num">Null depth</th></tr></thead>
+<tbody>
+<tr><td class="num">0.25 mm (good back-drill)</td><td class="num">160 GHz</td><td>no — 3 × Nyquist</td><td class="num">−50 dB</td></tr>
+<tr><td class="num">0.50 mm</td><td class="num">80 GHz</td><td>no, but close</td><td class="num">−47 dB</td></tr>
+<tr><td class="num">0.76 mm</td><td class="num">52.7 GHz</td><td>yes — on Nyquist</td><td class="num">−45 dB</td></tr>
+<tr><td class="num">2.0 mm</td><td class="num">20 GHz</td><td>yes — mid-band</td><td class="num">−41 dB</td></tr>
+</tbody></table></div>
+
+<div class="trap"><p><b>Unequal stubs convert modes.</b> The two vias of a pair never get the same back-drill depth, so near resonance their transmissions differ: 10 µm of stub mismatch gives about −24 dB of $S_{cd21}$ (0.25 mm against 0.26 mm stubs at the 160 GHz resonance of the shorter one, with the stub model of the demo above). Back-drill tolerance is a mode-conversion specification as well as a loss specification.</p></div>
+</section>
+
+<section class="sec" id="engine">
+<h2>Inside an optical engine</h2>
+<p class="lead">A transceiver puts a volt-level driver output micrometres from the microamp-level input of a transimpedance amplifier (TIA). The isolation needed is far larger than between two equal lanes.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 296" role="img" aria-label="Side view of an electronic chip bumped onto a photonic chip. The transmitter driver output bump carries about one volt of swing into the modulator; the receiver input bump carries tens of microamps from the photodiode into the TIA. Stray capacitance between the two nodes, the shared ground bump and the shared supply couple the transmitter into the receiver.">
+  <text x="200" y="22" class="mid elec">TX: ≈ 1 V swing, tens of mA</text>
+  <text x="520" y="22" class="mid elec">RX: ≈ 50 µA signal, µA of noise</text>
+  <!-- chips -->
+  <rect class="m-sub" x="90" y="36" width="550" height="70"/>
+  <rect class="m-si" x="90" y="170" width="550" height="56"/>
+  <text x="82" y="68" class="s end">electronic</text><text x="82" y="82" class="s end">IC</text>
+  <text x="82" y="194" class="s end">photonic</text><text x="82" y="208" class="s end">IC</text>
+  <!-- driver, TIA -->
+  <path d="M150 66 L176 78 L150 90 Z"/><text x="144" y="82" class="s end">driver</text>
+  <path d="M544 66 L570 78 L544 90 Z"/><text x="578" y="82" class="s">TIA</text>
+  <path class="elec" d="M176 78 H200 V108"/><path class="elec" d="M520 108 V78 H544"/>
+  <!-- bumps -->
+  <circle class="m-solder" cx="200" cy="138" r="30"/><circle class="m-solder" cx="360" cy="138" r="30"/><circle class="m-solder" cx="520" cy="138" r="30"/>
+  <text x="200" y="142" class="mid">TX out</text><text x="360" y="142" class="mid">GND</text><text x="520" y="142" class="mid">RX in</text>
+  <!-- photonic devices -->
+  <line class="elec" x1="200" y1="168" x2="200" y2="186"/><line class="elec" x1="520" y1="168" x2="520" y2="186"/>
+  <rect class="box-opt" x="150" y="186" width="100" height="24" rx="4"/><text x="200" y="202" class="mid s">modulator</text>
+  <rect class="m-ge" x="470" y="186" width="100" height="24" rx="4"/><text x="520" y="202" class="mid s">photodiode</text>
+  <line class="opt thick" x1="92" y1="198" x2="144" y2="198" marker-end="url(#arr-opt)"/>
+  <line class="opt thick" x1="250" y1="198" x2="330" y2="198" marker-end="url(#arr-opt)"/>
+  <line class="opt thick" x1="638" y1="198" x2="576" y2="198" marker-end="url(#arr-opt)"/>
+  <text x="92" y="244" class="s opt">laser light in</text>
+  <text x="290" y="244" class="s opt mid">modulated light out</text>
+  <text x="638" y="244" class="s opt end">received light in</text>
+  <!-- coupling paths -->
+  <path class="ctrl dash" d="M163 71 V52 H557 V71"/>
+  <text x="360" y="47" class="mid s ctrl">③ shared supply</text>
+  <line class="ctrl dash" x1="200" y1="94" x2="330" y2="94"/><use href="#s-cap" class="ctrl" x="360" y="94"/><line class="ctrl dash" x1="390" y1="94" x2="520" y2="94"/>
+  <text x="360" y="76" class="mid s ctrl">① stray capacitance</text>
+  <line class="ctrl dash" x1="234" y1="146" x2="324" y2="146" marker-end="url(#arr-ctrl)"/>
+  <line class="ctrl dash" x1="486" y1="146" x2="396" y2="146" marker-end="url(#arr-ctrl)"/>
+  <text x="280" y="134" class="mid s ctrl">② return</text><text x="440" y="134" class="mid s ctrl">② return</text>
+  <text x="360" y="270" class="mid s ctrl">① i = C·dV/dt, node to node   ·   ② shared ground inductance: v = L·dI/dt</text>
+  <text x="360" y="288" class="mid s ctrl">③ supply ripple through the TIA's finite power-supply rejection ratio (PSRR)</text>
+</svg>
+<div class="key-row"><span><i class="sw m-sub"></i>electronic IC (EIC) silicon</span><span><i class="sw m-si"></i>photonic IC (PIC) silicon</span><span><i class="sw m-solder"></i>micro-bump</span><span><i class="sw m-ge"></i>Ge photodiode</span><span><i class="sw c-elec"></i>electrical signal</span><span><i class="sw c-opt"></i>light</span><span><i class="sw c-ctrl"></i>coupling path</span></div>
+<figcaption><b>Drawn:</b> block diagram of a co-packaged engine: the electronic IC (driver, TIA) beside the photonic IC (modulator, photodiode, light in and out), with the three transmit-to-receive coupling paths numbered ① stray capacitance, ② shared ground return, ③ shared supply; the key at the bottom gives each path's equation. Transmit-to-receive crosstalk in a co-packaged engine: the aggressor current (tens of mA) is hundreds of times the victim's signal (≈ 50 µA), so paths that are negligible between equal lanes dominate. Return-path and supply coupling: <a data-ch-link="J4"></a>.</figcaption>
+</figure>
+
+<p>Of the three paths in the figure, the first is the easiest to estimate. A capacitor passes a current proportional to the rate of change of the voltage across it, and for a sinusoidal driver swing that rate is $2\pi f$ times the amplitude.</p>
+
+<div class="eq" data-label="Current injected through a stray capacitance" data-src="Derived: i = C·dV/dt for a sinusoid of amplitude V">
+$$ i_{\mathrm{XT}} = 2\pi f\,C_c\,V_{\mathrm{agg}} $$
+<div class="where">$i_{\mathrm{XT}}$ current injected into the receiver input · $C_c$ stray capacitance from driver node to receiver node · $V_{\mathrm{agg}}$ driver swing amplitude · $f$ frequency.</div>
+</div>
+<div class="ex" data-title="how small must the stray capacitance be?">
+<p>Driver node swing 1 V at 50 GHz; TIA input-referred noise about 2 µA rms (<a data-ch-link="H2"></a>). Keep injected crosstalk at 1 µA:</p>
+$$ C_c = \frac{i_{\mathrm{XT}}}{2\pi f\,V_{\mathrm{agg}}} \;\text{(J3.19)} = \frac{1\e{-6}}{2\pi \times 50\e{9} \times 1} = 3.2\un{aF} $$
+<p>A few attofarads, a thousand times less than a bump's own capacitance: hence differential routing, ground bumps between transmit (TX) and receive (RX), and physically separated blocks.</p>
+</div>
+
+<div class="industry" data-title="crosstalk as lane rates double">
+<p><span class="co">OIF</span><span class="co">IEEE 802.3</span> Electrical-interface standards budget crosstalk as integrated noise, not as a peak number. The Optical Internetworking Forum's Common Electrical I/O (CEI) long-reach loss budgets grew from 25 dB at 12.5 GHz (CEI-25G) to 28 dB at 28 GHz (CEI-112G); its 2022 CEI-224G framework left the 224G figure open (set since in OIF-CEI-06.0, November 2026: <a data-ch-link="L5"></a>). Its CEI-224G-Linear project (launched May 2024) covers the retimer-less interfaces of linear pluggable and co-packaged optics, where no digital signal processor (DSP) in the module hides crosstalk.</p>
+<p><b>The shared challenge:</b> every doubling of lane rate doubles the frequency at which a given skew, stub or bump pattern hurts, while I/O density keeps rising. In 448G discussions, bump-field crosstalk and mode conversion are named as first-order limits. <span class="asof">As of 2025–2026.</span></p>
+</div>
+</section>
+
+<section class="sec check" id="check">
+<h2>Check yourself</h2>
+<details><summary>Why does near-end crosstalk not grow with coupled length, while far-end crosstalk does?</summary><p>$\mathrm{NEXT} = \tfrac14(K_L + K_C)$ (J3.5) contains no length: backward contributions from position $z$ arrive at $t = 2z/v$, spread over $2t_d$, so a longer line makes the plateau longer, not taller. $\mathrm{FEXT} = \tfrac12(K_C - K_L)\,t_d/t_r$ (J3.7) with $t_d = \ell/v$: forward contributions travel with the aggressor edge and all arrive at $t_d$, so they add in proportion to length, until the even–odd skew exceeds the rise time and the pulse stops at the 50 % ceiling, $|v_f| \le \tfrac12 V$ (J3.8).</p></details>
+<details><summary>A pair has $L_s = 300$, $L_m = 30\un{nH/m}$, $C_g = 100$, $C_m = 8\un{pF/m}$. Find $Z_{\mathrm{diff}}$, NEXT, and the sign of FEXT.</summary><p>$Z_{\mathrm{odd}} = \sqrt{(L_s - L_m)/(C_g + 2C_m)}$ (J3.2) $= \sqrt{270\e{-9}/116\e{-12}} = 48.2\,\Omega$, so $Z_{\mathrm{diff}} = 2\,Z_{\mathrm{odd}}$ (J3.3) $= 96.5\,\Omega$. $K_L = L_m/L_s = 0.100$, $K_C = C_m/(C_g + C_m) = 8/108 = 0.074$ (J3.4). NEXT $= \tfrac14\,(K_L + K_C)$ (J3.5) $= \tfrac14(0.174) = 4.4$ %. FEXT $= \tfrac12\,(K_C - K_L)\,t_d/t_r$ (J3.7) with $K_C - K_L \lt 0$: the far-end pulse is opposite in sign to the aggressor edge (inductive coupling dominates, as on any microstrip).</p></details>
+<details><summary>Moving a bus from microstrip to stripline removed the far-end crosstalk but near-end crosstalk went up. Why?</summary><p>A uniform dielectric forces $K_C = K_L$ (J3.9): starting from $K_L \gt K_C$, the capacitive coefficient rose to meet the inductive one. FEXT depends on the difference (now zero), NEXT on the sum (now larger). Only less coupling (spacing, ground between lines) lowers both.</p></details>
+<details><summary>How much intra-pair skew gives −20 dB of mode conversion at 53 GHz?</summary><p>$|S_{cd21}| = |\sin(\pi f\,\Delta\tau)|$ (J3.15) $= 0.1 \Rightarrow \Delta\tau = \arcsin(0.1)/(\pi \times 53\e{9}) = 0.60\un{ps}$. At the trace velocity $v = 161$ Mm/s of the example pair (0.161 mm per ps), that is $0.60 \times 0.161 = 0.097$ mm, about 0.1 mm of trace.</p></details>
+<details><summary>A via leaves a 1.2 mm stub in a board with $\varepsilon_{\mathrm{eff}} = 3.5$. Is that acceptable for a 100G PAM4 lane (26.6 GHz Nyquist)?</summary><p>$f_{\mathrm{res}} = c/(4\,\ell_{\mathrm{stub}}\sqrt{\varepsilon_{\mathrm{eff}}})$ (J3.17, $n = 1$) $= 3\e{8}/(4 \times 1.2\e{-3} \times \sqrt{3.5}) = 33.4\un{GHz}$, only 1.26 × Nyquist. The depth of the null (J3.18), $S_{21} \approx 2\alpha\ell$, with the demo's stub loss of 20 dB/m at 20 GHz rising as $\sqrt f$ (<b>assumed</b>; $\alpha = (20/8.686)\sqrt{33.4/20} = 2.97$ Np/m), is $2 \times 2.97 \times 1.2\e{-3} = 7.1\e{-3}$, i.e. −43 dB; the skirt of that null reaches into the band (−5.2 dB at 26.6 GHz in the demo). Not acceptable; back-drill to ≤ 0.5 mm (80 GHz, 3 × Nyquist).</p></details>
+<details><summary>Seven neighbours each couple 1 % into a victim. What do you budget for a bit error rate of 10⁻¹²?</summary><p>The rms (power sum), $\sigma_{\mathrm{XT}} = \sqrt{\sum_i v_i^2}$ (J3.10), is $\sqrt{7} \times 1\,\% = 2.65$ %, but all seven align with probability $P = 2^{\,1-N}$ (J3.11) $= 2^{-6} = 1.6$ %, far more often than $10^{-12}$: budget the worst case, $V_{\mathrm{worst}} = \sum_i |v_i|$ (J3.10) $=$ 7 %. The Gaussian estimate, with $Q = 7.03$ for $10^{-12}$, is $Q\,\sigma_{\mathrm{XT}} = 7.03 \times 2.65 = 18.6$ %: impossible, since the sum cannot exceed 7 %.</p></details>
+</section>
+
+<section class="sec sources" id="sources">
+<h2>Sources</h2>
+<ol class="srclist"><li id="src-1"><a data-book="hallheck">S. H. Hall and H. L. Heck, <i>Advanced Signal Integrity for High-Speed Digital Designs</i> (Wiley, 2009)</a>: ch. 4 Crosstalk — Table 4-1, Eqs. (4-26)–(4-40) coupled lines and modes, (4-46)–(4-64) coupled noise; Eq. (7-5a) differential impedance; §9.2.7 multimode S-parameters; §10.3 vias. Equation numbers quoted in this chapter were read in this edition.</li><li id="src-2"><a data-book="bogatin">E. Bogatin, <i>Signal and Power Integrity — Simplified</i>, 3rd ed. (2018)</a>: ch. 10 Eqs. (10-17), (10-20)–(10-22) saturation length, NEXT and FEXT; ch. 11 Eqs. (11-14), (11-15).</li><li id="src-3"><a data-book="paul">C. R. Paul, <i>Analysis of Multiconductor Transmission Lines</i>, 2nd ed. (2007)</a>: ch. 3, Eq. (3.37a) $\mathbf{LC} = \mu\varepsilon\mathbf 1$ for a homogeneous medium.</li><li id="src-4"><a data-book="pozar">D. M. Pozar, <i>Microwave Engineering</i>, 4th ed. (2012)</a>, ch. 2 — the quarter-wave transformer.</li><li id="src-5">Study notes, <a data-note="day7">Day 7</a> (modes, degeneracy theorem), <a data-note="day8">Day 8</a> (NEXT/FEXT, two regimes), <a data-note="day9">Day 9</a> (multi-aggressor statistics, ICN), <a data-note="day10">Day 10</a> (mode conversion, via stubs). Worked numbers here were recomputed from them.</li><li id="src-6">IEEE Std 802.3, Clause 85 (integrated crosstalk noise for cable assemblies) — cited for the structure of ICN only.</li><li id="src-7">OIF, <i>Next Generation CEI-224G Framework</i>, OIF-FD-CEI-224G-01.0 (Feb. 2022), Table 1 (CEI-LR loss budgets; 224G listed as TBD); CEI-224G project announcements (2024–2025).</li></ol>
+</section>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,666 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>D4 · Travelling-wave electrodes</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/chapters.js"></script>
+<script src="../assets/plot.js"></script>
+<script src="../assets/course.js"></script>
+</head>
+<body data-chapter="D4">
+<main>
+
+<div class="bg">
+  <dl>
+    <dt id="bg-s21">Transmission line and $S_{21}$</dt><dd>Voltage travels along a line with inductance $L$ and capacitance $C$ per length as a wave: impedance $Z_0=\sqrt{L/C}$, speed $1/\sqrt{LC} = c/n_\mu$; a voltage decaying as $e^{-\alpha z}$ ($\alpha$ in Np/m) has lost $8.686\,\alpha z$ dB after a length $z$. <a data-ch-link="D3" data-hash="#bg-transmission-line"></a> A two-port's transmission $S_{21}$ is the wave leaving port 2 over the wave incident on port 1; insertion loss $\mathrm{IL}(f) = -20\log_{10}|S_{21}(f)|$ dB. Example: $|S_{21}| = 0.5$ gives $\mathrm{IL} = -20\log_{10}0.5 = 6.0$ dB.</dd>
+    <dt>pn phase shifter</dt><dd>Reverse-biased junction in the waveguide: capacitance $c_j$ per length, series resistance $r_s$, efficiency $V_\pi L$. <a data-ch-link="D2"></a></dd>
+    <dt>Mach–Zehnder modulator (MZM)</dt><dd>Two phase shifters in an interferometer; $V_\pi$ is the voltage for full on–off swing. <a data-ch-link="D3"></a></dd>
+    <dt>Group index $\ng$</dt><dd>A light <i>pulse</i> travels at $c/\ng$; $\ng \approx 4.2$ in a 500 × 220 nm silicon strip, about 3.85 in the 90 nm-slab rib of <a data-ch-link="D2"></a>; the design point here keeps 4.2. <a data-ch-link="B1"></a></dd>
+    <dt>Electrical vs optical dB</dt><dd>Photocurrent follows optical power, so modulation responses are plotted as $20\log_{10}|H|$, dB(e): 3 dB electrical = 1.5 dB optical. <a data-ch-link="C2" data-hash="#bg-low-pass"></a></dd>
+  </dl>
+</div>
+
+<script>
+/* Shared loaded-line model for this chapter.
+   p: Z (loaded impedance, ohm), nmu (RF index), cj (F/m), rs (ohm*m), k (dB/mm/sqrt(GHz) conductor loss),
+      L (m), ng, ZS, ZT (ohm).  Returns complex quantities as [re, im]. */
+window.TW = (function () {
+  var M = Course.math, c = M.c;
+  function line(f, p) {
+    var w = 2 * Math.PI * f, L0 = p.Z * p.nmu / c, Ct = p.nmu / (c * p.Z), C0 = Math.max(Ct - p.cj, 0.02 * Ct);
+    var ac = p.k * Math.sqrt(f / 1e9) * 1e3 / 8.686;                   /* conductor loss, Np/m */
+    var Zs = [2 * p.Z * ac, w * L0];                                    /* series R + jwL per metre */
+    var Yj = M.cdiv([0, w * p.cj], [1, w * p.rs * p.cj]);               /* junction branch: rs in series with cj */
+    var Y = M.cadd([0, w * C0], Yj);
+    return { g: M.csqrt(M.cmul(Zs, Y)), Zc: M.csqrt(M.cdiv(Zs, Y)) };
+  }
+  function avg(f, p) {                    /* trip-averaged junction voltage per volt of source */
+    if (f < 1) return [p.ZT / (p.ZT + p.ZS), 0];
+    var w = 2 * Math.PI * f, l = line(f, p), g = l.g, Zc = l.Zc, bo = w * p.ng / c, L = p.L;
+    var GL = M.cdiv(M.csub([p.ZT, 0], Zc), M.cadd([p.ZT, 0], Zc)), GS = M.cdiv(M.csub([p.ZS, 0], Zc), M.cadd([p.ZS, 0], Zc));
+    var e2 = M.cexpz([-2 * g[0] * L, -2 * g[1] * L]);
+    var V0 = M.cdiv(M.cdiv(Zc, M.cadd(Zc, [p.ZS, 0])), M.csub([1, 0], M.cmul(M.cmul(GS, GL), e2)));
+    var up = [g[0] * L, (g[1] - bo) * L], F = M.cdiv(M.csub([1, 0], M.cexpz([-up[0], -up[1]])), up);
+    var um = [g[0] * L, (g[1] + bo) * L], B = M.cdiv(M.csub(M.cexpz(um), [1, 0]), um);
+    var tot = M.cadd(F, M.cmul(M.cmul(GL, e2), B));
+    return M.cmul(M.cmul(V0, tot), M.cdiv([1, 0], [1, w * p.rs * p.cj]));
+  }
+  function m(f, p) { return M.cabs(avg(f, p)) / M.cabs(avg(0, p)); }
+  function alpha(f, p) {                  /* Np/m: conductor, junction */
+    var w = 2 * Math.PI * f, G = w * w * p.rs * p.cj * p.cj / (1 + Math.pow(w * p.rs * p.cj, 2));
+    return [p.k * Math.sqrt(f / 1e9) * 1e3 / 8.686, G * p.Z / 2];
+  }
+  function f3(fn) {                       /* first -3 dB(e) crossing, 0.5–200 GHz */
+    var fs = M.logspace(5e8, 2e11, 260), prev = fn(fs[0]);
+    for (var i = 1; i < fs.length; i++) { var v = fn(fs[i]); if (v < Math.SQRT1_2) { var t = (prev - Math.SQRT1_2) / (prev - v); return fs[i - 1] * Math.pow(fs[i] / fs[i - 1], t); } prev = v; }
+    return Infinity;
+  }
+  function s11(f, p) {
+    var l = line(f, p), GL = M.cdiv(M.csub([p.ZT, 0], l.Zc), M.cadd([p.ZT, 0], l.Zc)), e2 = M.cexpz([-2 * l.g[0] * p.L, -2 * l.g[1] * p.L]);
+    var x = M.cmul(GL, e2), Zin = M.cmul(l.Zc, M.cdiv(M.cadd([1, 0], x), M.csub([1, 0], x)));
+    return M.cabs(M.cdiv(M.csub(Zin, [p.ZS, 0]), M.cadd(Zin, [p.ZS, 0])));
+  }
+  return { line: line, m: m, alpha: alpha, f3: f3, s11: s11 };
+})();
+</script>
+
+<div class="bigpic">
+<figure class="fig" style="border:0;padding:0;margin:0">
+<svg class="sch" viewBox="0 0 720 326" role="img" aria-label="Top view of a travelling-wave Mach–Zehnder modulator. The radio-frequency drive wave runs along the electrode in the same direction as the light in the waveguide beneath it, from the driver to a termination resistor.">
+  <!-- electrodes -->
+  <rect class="m-metal" x="150" y="96" width="420" height="18"/>
+  <rect class="m-metal" x="150" y="232" width="420" height="18"/>
+  <text x="160" y="109" class="s">S (signal)</text><text x="160" y="245" class="s">G (ground)</text>
+  <!-- optical path -->
+  <path class="opt thick" d="M10 173 H96 C122 173 128 140 152 140 H568 C592 140 598 173 624 173 H700" marker-end="url(#arr-opt)"/>
+  <path class="opt thick" d="M96 173 C122 173 128 206 152 206 H568 C592 206 598 173 624 173"/>
+  <ellipse class="glow" cx="300" cy="140" rx="26" ry="9"/>
+  <ellipse class="glow" cx="300" cy="206" rx="26" ry="9"/>
+  <text x="12" y="162" class="s opt">CW laser in</text>
+  <text x="640" y="162" class="s opt">light out</text>
+  <!-- RF wave above the signal rail -->
+  <g transform="translate(0,14)"><path class="elec" d="M160 62.0 L164 59.5 L168 57.3 L172 55.4 L176 53.9 L180 53.0 L184 52.6 L188 52.8 L192 53.6 L196 55.0 L200 56.7 L204 58.7 L208 60.9 L212 63.1 L216 65.2 L220 67.1 L224 68.6 L228 69.6 L232 70.2 L236 70.3 L240 69.8 L244 68.8 L248 67.5 L252 65.8 L256 64.0 L260 62.0 L264 60.1 L268 58.3 L272 56.8 L276 55.7 L280 55.0 L284 54.7 L288 54.9 L292 55.5 L296 56.5 L300 57.9 L304 59.4 L308 61.1 L312 62.9 L316 64.5 L320 65.9 L324 67.1 L328 67.9 L332 68.4 L336 68.4 L340 68.1 L344 67.3 L348 66.3 L352 65.0 L356 63.5 L360 62.0 L364 60.5 L368 59.1 L372 58.0 L376 57.1 L380 56.5 L384 56.3 L388 56.4 L392 56.9 L396 57.7 L400 58.8 L404 60.0 L408 61.3 L412 62.7 L416 63.9 L420 65.1 L424 66.0 L428 66.6 L432 67.0 L436 67.0 L440 66.7 L444 66.2 L448 65.3 L452 64.3 L456 63.2 L460 62.0 L464 60.8 L468 59.8 L472 58.9 L476 58.2 L480 57.7 L484 57.6 L488 57.7 L492 58.1 L496 58.7 L500 59.5 L504 60.4 L508 61.5 L512 62.5 L516 63.5 L520 64.4 L524 65.1 L528 65.6 L532 65.9 L536 65.9 L540 65.7 L544 65.2 L548 64.6 L552 63.8 L556 62.9 L560 62.0"/></g>
+  <line class="ctrl dash thin" x1="300" y1="60" x2="300" y2="222"/>
+  <!-- velocity arrows -->
+  <line class="elec" x1="300" y1="44" x2="390" y2="44" marker-end="url(#arr-elec)"/>
+  <text x="300" y="34" class="s elec">RF wave: speed c / n<tspan dy="3" font-size="9">µ</tspan><tspan dy="-3">, decays as e</tspan><tspan dy="-5" font-size="9">−αz</tspan></text>
+  <line class="opt" x1="400" y1="170" x2="490" y2="170" marker-end="url(#arr-opt)"/>
+  <text x="400" y="188" class="s opt">light pulse: speed c / n<tspan dy="3" font-size="9">g</tspan></text>
+  <text x="258" y="176" class="s ctrl end">this photon rides</text>
+  <text x="258" y="190" class="s ctrl end">this piece of voltage</text>
+  <line class="ctrl thin" x1="266" y1="166" x2="290" y2="149" marker-end="url(#arr-ctrl)"/>
+  <!-- driver -->
+  <use href="#s-amp" x="76" y="66" class="elec"/>
+  <path class="elec" d="M110 66 H140 V105 H150"/>
+  <text x="44" y="36" class="s elec">driver</text>
+  <!-- termination -->
+  <path class="elec" d="M570 105 H590 V66 H604"/>
+  <use href="#s-res" x="634" y="66" class="elec"/>
+  <path class="elec" d="M664 66 H680 V78"/><use href="#s-gnd" x="680" y="78" class="elec"/>
+  <text x="634" y="48" class="mid s elec">termination Z<tspan dy="3" font-size="9">T</tspan></text>
+  <!-- length -->
+  <line class="dim" x1="150" y1="272" x2="570" y2="272" marker-start="url(#arr-mute)" marker-end="url(#arr-mute)"/>
+  <text x="360" y="292" class="mid s">interaction length L (millimetres)</text>
+  <text x="360" y="314" class="mid m">each junction sees only the local piece of the wave — the total capacitance is never charged at once</text>
+</svg>
+<div class="key-row"><span><i class="sw m-metal"></i>signal (S) and ground (G) electrodes</span><span><i class="sw c-opt"></i>light: the two arms and a light pulse</span><span><i class="sw line" style="border-top-color:var(--c-elec)"></i>RF drive: driver, wave and termination</span><span><i class="sw line" style="border-top:2px dashed var(--c-ctrl)"></i>a photon and the piece of voltage it rides with</span></div>
+<figcaption><b>Drawn:</b> top view of the modulator: gold strips are the signal (S) and ground (G) electrodes, red paths the two optical arms carrying the light left to right, the blue trace the drive wave running from the driver to the termination $Z_T$ and decaying as it goes, and the dashed line ties one photon to the piece of voltage it rides with. Travelling-wave Mach–Zehnder modulator (TW-MZM): the radio-frequency (RF) drive wave runs along the electrode beside the continuous-wave (CW) light, and each photon collects phase from the piece of voltage travelling with it.</figcaption>
+</figure>
+<ul class="take">
+  <li><b>Make the drive a wave</b>Driven as one capacitor, a 4.4 mm junction is a 4 GHz device. On a line, its capacitance becomes part of $Z$ and $n_\mu$.</li>
+  <li><b>Three limits, three scalings</b>Walk-off $\propto 1/L$ · RF loss, "6.4 dB rule" (the EO 3 dB point is where the line has lost 6.4 dB) · junction $r_sc_j$, independent of $L$.</li>
+  <li><b>In silicon the junction is the loss</b>Its series resistance attenuates the RF wave $\propto f^2$; that, not the metal, usually sets the bandwidth.</li>
+</ul>
+</div>
+
+<section class="sec" id="lumped">
+<h2>Why a lumped electrode fails</h2>
+<p class="lead">A silicon phase shifter is weak, so it is millimetres long and a large capacitor. Charged through the driver's resistance it is slow, and shortening it only trades bandwidth for drive voltage.</p>
+
+<p>Treat the whole junction as one capacitor $c_jL$ charged through the driver resistance $R$: an RC low-pass. The same length also sets the drive voltage, because the efficiency $V_\pi L$ is fixed by the junction.</p>
+
+<div class="eq" data-label="Lumped-drive bandwidth" data-src="RC low-pass">
+$$ f_{\mathrm{lumped}} = \frac{1}{2\pi R\,c_j L}, \qquad V_\pi = \frac{V_\pi L}{L} \qquad\Longrightarrow\qquad \frac{f_{\mathrm{lumped}}}{V_\pi}\;=\;\frac{1}{2\pi R\,c_j\,(V_\pi L)}=\text{constant} $$
+<div class="where">$R$ driver source resistance · $c_j$ junction capacitance per length · $L$ electrode length · $V_\pi L$ phase-shifter efficiency (V·cm), fixed by the junction · bandwidth and $V_\pi$ both scale as $1/L$</div>
+</div>
+
+<p>Length cancels in the ratio, so no choice of $L$ improves bandwidth and drive voltage together. The lumped picture also has a limit of its own: it assumes the whole electrode sits at one voltage at any instant, which holds only while the electrode is much shorter than the drive wavelength on it.</p>
+
+<div class="eq" data-label="When is the electrode 'long'?" data-src="Derived: guided RF wavelength">
+$$ \lambda_{\mathrm{RF}} = \frac{c}{n_\mu f} \qquad\text{lumped only if}\quad L \lesssim \lambda_{\mathrm{RF}}/10 $$
+<div class="where">$\lambda_{\mathrm{RF}}$ drive wavelength on the electrode · $f$ drive frequency · $n_\mu$ RF (microwave) index of the electrode, about 4 when loaded by the junction</div>
+</div>
+
+<div class="ex" data-title="4.4 mm of junction on a 50 Ω driver">
+<p>The design junction of <a data-ch-link="D2"></a>, $c_j = 0.19\un{pF/mm}$, over $L = 4.4\un{mm}$: its capacitance is $C = c_jL = 0.19 \times 4.4 = 0.84\un{pF}$.</p>
+$$ f_{\mathrm{lumped}} = \frac{1}{2\pi R\,c_j L}\;\text{(D4.1)}\; = \frac{1}{2\pi \times 50 \times 0.84\e{-12}} = 3.8\un{GHz} $$
+<p>At 50 GHz and $n_\mu = 4.4$, $\lambda_{\mathrm{RF}} = c/(n_\mu f)$ (D4.2) $= 1.36\un{mm}$: the electrode is more than three wavelengths long, so it must be designed as a line.</p>
+</div>
+</section>
+
+<section class="sec" id="loaded-line">
+<h2>The electrode is a loaded transmission line</h2>
+<p class="lead">Hang the junction everywhere along a bare metal line of inductance $L_0$ and capacitance $C_0$ per length. Its capacitance adds to $C_0$, so the line gets slower and its impedance drops, together.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 250" role="img" aria-label="Equivalent circuit of one short section of the loaded line: series resistance and inductance of the metal, shunt capacitance of the bare line, and a shunt branch with the junction series resistance in series with the junction capacitance.">
+  <rect class="dash mute" x="82" y="30" width="418" height="200" rx="10"/>
+  <text x="96" y="48" class="m">one unit cell, length Δz ≪ RF wavelength</text>
+  <!-- rails -->
+  <path d="M30 80 H100 M160 80 H190 M250 80 H640" marker-end="url(#arr)"/>
+  <path d="M30 210 H640"/>
+  <use href="#s-res" x="130" y="80"/><use href="#s-ind" x="220" y="80"/>
+  <text x="130" y="66" class="mid s">R(f)·Δz</text><text x="220" y="62" class="mid s">L<tspan dy="3" font-size="9">0</tspan><tspan dy="-3">·Δz</tspan></text>
+  <!-- C0 -->
+  <use href="#s-cap" transform="translate(310,145) rotate(90)"/>
+  <path d="M310 80 V115 M310 175 V210"/>
+  <text x="326" y="149" class="s">C<tspan dy="3" font-size="9">0</tspan><tspan dy="-3">·Δz</tspan></text>
+  <!-- junction branch -->
+  <use href="#s-res" class="elec" transform="translate(430,112) rotate(90)"/>
+  <use href="#s-cap" class="elec" transform="translate(430,172) rotate(90)"/>
+  <path class="elec" d="M430 80 V82 M430 202 V210"/>
+  <text x="446" y="116" class="s elec">r<tspan dy="3" font-size="9">s</tspan><tspan dy="-3"> / Δz</tspan></text>
+  <text x="446" y="176" class="s elec">c<tspan dy="3" font-size="9">j</tspan><tspan dy="-3">·Δz</tspan></text>
+  <use href="#s-dot" x="310" y="80"/><use href="#s-dot" x="430" y="80"/><use href="#s-dot" x="310" y="210"/><use href="#s-dot" x="430" y="210"/>
+  <!-- vj -->
+  <line class="ctrl thin" x1="408" y1="150" x2="408" y2="196" marker-start="url(#arr-ctrl)" marker-end="url(#arr-ctrl)"/>
+  <text x="402" y="178" class="s ctrl end">v<tspan dy="3" font-size="9">j</tspan></text>
+  <text x="26" y="70" class="s">signal</text><text x="26" y="200" class="s">ground</text>
+  <text x="648" y="70" class="s end">next cell …</text>
+  <!-- notes right -->
+  <text x="520" y="120" class="s">bare metal line: L<tspan dy="3" font-size="9">0</tspan><tspan dy="-3">, C</tspan><tspan dy="3" font-size="9">0</tspan></text>
+  <text x="520" y="140" class="s elec">junction: r<tspan dy="3" font-size="9">s</tspan><tspan dy="-3"> in series with c</tspan><tspan dy="3" font-size="9">j</tspan></text>
+  <text x="520" y="164" class="s ctrl">only v<tspan dy="3" font-size="9">j</tspan><tspan dy="-3">, the voltage on</tspan></text>
+  <text x="520" y="180" class="s ctrl">the capacitor, moves carriers</text>
+</svg>
+<div class="key-row"><span><i class="sw line" style="border-top-color:var(--ink)"></i><bdi>bare metal line: R, L<sub>0</sub>, C<sub>0</sub></bdi></span><span><i class="sw line" style="border-top-color:var(--c-elec)"></i><bdi>junction branch: r<sub>s</sub> in series with c<sub>j</sub></bdi></span><span><i class="sw c-ctrl"></i><bdi>junction voltage v<sub>j</sub></bdi></span></div>
+<figcaption><b>Drawn:</b> the circuit of one short section $\Delta z$ of the loaded line between signal and ground: series $R\Delta z$ and $L_0\Delta z$ of the metal, shunt $C_0\Delta z$ of the bare line, and the junction branch $r_s/\Delta z$ in series with $c_j\Delta z$, whose capacitor voltage is $v_j$. One unit cell: the bare line gives $R$, $L_0$, $C_0$; the pn junction adds a series $r_s$–$c_j$ branch. It sets the loaded $Z$ and $n_\mu$, adds RF loss in $r_s$, and low-pass filters the line voltage down to $v_j$.</figcaption>
+</figure>
+
+<p>Well below $f_{RC}$ the series resistance $r_s$ has little effect on the speed and impedance of the line, and the junction acts as extra shunt capacitance $c_j$. The lossless-line results, impedance $\sqrt{L/C}$ and speed $1/\sqrt{LC}$, then apply with $C_0 + c_j$ in place of $C_0$.</p>
+
+<div class="eq key" data-label="Loaded impedance and RF index" data-src="Low-loss line results (Pozar, Microwave Engineering 4e, Eqs. 2.85b and 2.86) with shunt capacitance C₀ + c_j; valid well below f_RC" data-cite="1">
+$$ Z = \sqrt{\frac{L_0}{C_0 + c_j}}, \qquad\qquad n_\mu = c\sqrt{L_0\,(C_0 + c_j)} $$
+<div class="where">$L_0$, $C_0$ inductance and capacitance per length of the unloaded metal line · $c_j$ junction capacitance per length seen by the line · $Z$ loaded impedance · the RF wave travels at $c/n_\mu$</div>
+</div>
+<p>Where (D4.3) comes from: following Pozar <a class="cite" href="#src-1">[1]</a> §2.7, write the series impedance and shunt admittance of one unit cell of the figure, take the general line results for $\gamma$ and $Z$, and drop the small loss terms; below $f_{RC}$ the junction branch is then just extra capacitance.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ Y_{\mathrm{sh}} = j\omega C_0 + \frac{j\omega c_j}{1 + j\omega r_s c_j} \;\simeq\; j\omega\,(C_0 + c_j) $$</div><div class="dw">shunt admittance per length: bare line in parallel with the $r_s$–$c_j$ branch; for $\omega r_sc_j \ll 1$ ($f \ll f_{RC}$) the branch is just $c_j$</div></div>
+<div class="dl"><div class="dm">$$ \gamma = \alpha + j\beta = \sqrt{(R + j\omega L_0)(G + j\omega(C_0 + c_j))} $$</div><div class="dw">propagation constant of a line, Pozar Eq. (2.82), with series $R + j\omega L_0$ and shunt $G + j\omega(C_0 + c_j)$</div></div>
+<div class="dl"><div class="dm">$$ Z = \sqrt{\frac{R + j\omega L_0}{G + j\omega(C_0 + c_j)}} $$</div><div class="dw">characteristic impedance: ratio of voltage to current of one travelling wave, Pozar Eq. (2.86)</div></div>
+<div class="dl"><div class="dm">$$ \beta \simeq \omega\sqrt{L_0\,(C_0 + c_j)}, \qquad Z \simeq \sqrt{\frac{L_0}{C_0 + c_j}} $$</div><div class="dw">low loss, $R \ll \omega L_0$ and $G \ll \omega(C_0 + c_j)$: Pozar Eqs. (2.85b) and (2.86)</div></div>
+<div class="dl"><div class="dm">$$ \frac{\omega}{\beta} = \frac{c}{n_\mu} \;\Rightarrow\; n_\mu = \frac{c\,\beta}{\omega} $$</div><div class="dw">the RF wave travels at $c/n_\mu$ (definition of $n_\mu$)</div></div>
+<div class="dl"><div class="dm">$$ Z = \sqrt{\frac{L_0}{C_0 + c_j}}, \qquad n_\mu = c\sqrt{L_0\,(C_0 + c_j)} $$</div><div class="dw">substitute $\beta$: equation (D4.3)</div></div>
+</div>
+
+<p>One added capacitance moves both quantities: $Z$ falls and $n_\mu$ rises by the same factor $\sqrt{(C_0 + c_j)/C_0}$. The unloaded line must therefore start with a higher impedance and a faster wave than the targets, as in the example.</p>
+
+<div class="ex" data-title="Loading an 80 Ω line">
+<p><b>Assumed unloaded line: $Z_u = 80\,\Omega$, $n_u = 2.70$.</b> Inverting $Z_u = \sqrt{L_0/C_0}$ and $n_u = c\sqrt{L_0C_0}$: $L_0 = Z_u n_u/c = 80 \times 2.70/2.998\e{8} = 0.72\un{nH/mm}$ and $C_0 = n_u/(cZ_u) = 2.70/(2.998\e{8} \times 80) = 0.113\un{pF/mm}$. Add $c_j = 0.19\un{pF/mm}$:</p>
+<p>With $C_0 + c_j = 0.113 + 0.19 = 0.303\un{pF/mm}$, both parts of (D4.3):</p>
+$$ \begin{gathered} Z = \sqrt{\frac{L_0}{C_0 + c_j}} = \sqrt{\frac{0.72\e{-6}\un{H/m}}{0.303\e{-9}\un{F/m}}} = 48.8\,\Omega \\[4pt] n_\mu = c\sqrt{L_0(C_0+c_j)} = 2.998\e{8}\un{m/s} \times \sqrt{0.72\e{-6} \times 0.303\e{-9}}\un{s/m} = 4.43 \quad (\text{target } \ng = 4.2) \end{gathered} $$
+<p>The junction is also the knob that slows the RF wave to the speed of the light.</p>
+</div>
+
+<div class="demo" id="demo-loading"></div>
+<script>
+Course.demo('#demo-loading', {
+  title: 'Loaded-line calculator — one load, two consequences',
+  plots: 2,
+  controls: [
+    { key: 'Zu', label: 'Unloaded impedance Z_u', min: 40, max: 130, step: 1, value: 80, unit: 'Ω' },
+    { key: 'nu', label: 'Unloaded RF index n_u', min: 1.8, max: 3.6, step: 0.05, value: 2.7 },
+    { key: 'cj', label: 'Junction load c_j', min: 0.02, max: 0.5, step: 0.01, value: 0.19, unit: 'pF/mm' }
+  ],
+  render: function (v, ui) {
+    var c = Course.math.c, L0 = v.Zu * v.nu / c, C0 = v.nu / (c * v.Zu), ng = 4.2;
+    var zs = [], ns = [];
+    for (var x = 0; x <= 0.5001; x += 0.005) { var Ct = C0 + x * 1e-9; zs.push([x, Math.sqrt(L0 / Ct)]); ns.push([x, c * Math.sqrt(L0 * Ct)]); }
+    var Z = Math.sqrt(L0 / (C0 + v.cj * 1e-9)), nm = c * Math.sqrt(L0 * (C0 + v.cj * 1e-9)), dn = nm - ng;
+    /* left: the unloaded line (c_j = 0) carries L₀ and C₀, above the falling curve; y runs to 150 Ω to leave room */
+    ui.plot(0, { title: 'Loaded impedance', x: { label: 'Junction load c_j (pF/mm)', min: 0, max: 0.5, short: 'c_j' }, y: { label: 'Z (Ω)', min: 0, max: 150, tickMax: 130 },
+      series: [{ name: 'Z', pts: zs, color: 1 }], marks: [{ h: 50, label: '50 Ω' }, { pt: [v.cj, Z], label: 'Z = ' + Z.toFixed(1) + ' Ω', color: 1 }, { pt: [0, v.Zu], color: 1 },
+        { text: 'unloaded: Z_u = ' + v.Zu.toFixed(0) + ' Ω, so L₀ = ' + (L0 * 1e6).toFixed(2) + ' nH/mm', at: [0.012, v.Zu + 15] }, { text: 'and C₀ = ' + (C0 * 1e9).toFixed(3) + ' pF/mm', at: [0.012, v.Zu + 6] }] });
+    /* right: the mismatch as an arrow from n_g to n_µ at the present load; its numbers sit in the bottom-right corner, below the rising curve */
+    var cx = C0 * 1e9 * (Math.pow(ng / v.nu, 2) - 1), ed = v.cj > 0.12;   /* where the curve crosses n_g: the n_g label goes to the right end unless the crossing is there */
+    ui.plot(1, { title: 'RF index against the optical group index', x: { label: 'Junction load c_j (pF/mm)', min: 0, max: 0.5, short: 'c_j' }, y: { label: 'RF index n_{µ}', min: 1.5, max: 7 },
+      series: [{ name: 'n_{µ}', pts: ns, color: 2 }], marks: [{ h: ng, label: 'optical n_g = 4.2', left: cx > 0.35 }, { pt: [v.cj, nm], label: 'n_{µ} = ' + nm.toFixed(2), color: 2, anchor: ed ? 'end' : 'start', dy: ed ? 0 : 20 },
+        { vdim: [ng, nm], x: v.cj, color: 2, ends: Math.abs(dn) > 0.05 },
+        { text: 'n_{µ} − n_g = ' + (dn >= 0 ? '+' : '−') + Math.abs(dn).toFixed(2) + ' (arrow)', at: [0.49, 2.35], anchor: 'end', color: 2 },
+        { text: 'walk-off limit × length = ' + (Math.abs(dn) < 0.01 ? '> 10 000' : (0.443 * c / Math.abs(dn) / 1e6).toFixed(0)) + ' GHz·mm', at: [0.49, 1.8], anchor: 'end' }] });
+    ui.badge(Math.abs(dn) < 0.25 ? 'Velocity matched' : dn > 0 ? 'RF too slow' : 'RF too fast', Math.abs(dn) < 0.25 ? 'good' : 'warn');
+    ui.note('Lossless-line model: Z = (L₀/(C₀+c_j))<sup>1/2</sup>, n_{µ} = c·(L₀(C₀+c_j))<sup>1/2</sup>; badge = |n_{µ} − n_g| below 0.25. Design runs this backwards: the junction fixes c_j, and the metal geometry (L₀, C₀) is chosen to land n_{µ} on n_g with Z near what the driver wants. c_j falls with reverse bias, so both curves move with the operating point.');
+  }
+});
+</script>
+
+<p>The capacitance the line sees depends on how the junctions are connected to it. The cross-section below shows the usual series push-pull connection, with its equivalent circuit underneath.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 396" role="img" aria-label="Cross-section of a series push-pull silicon modulator: two rib waveguides with pn junctions back to back, signal and ground metal on the outer n-type contacts, and a DC bias on the shared p-type contact. Below it, the equivalent circuit: two series resistance–capacitance branches in series between signal and ground.">
+  <rect class="m-ox" x="40" y="50" width="640" height="182"/>
+  <rect class="m-sub" x="40" y="232" width="640" height="30"/>
+  <text x="52" y="252" class="s">silicon substrate</text>
+  <text x="52" y="222" class="s">buried oxide</text>
+  <!-- silicon layer: slab y176-192, ribs y150-192 -->
+  <rect class="m-nn" x="90" y="176" width="70" height="16"/>
+  <rect class="m-n" x="160" y="176" width="80" height="16"/><rect class="m-n" x="210" y="150" width="30" height="26"/>
+  <rect class="m-p" x="240" y="150" width="30" height="26"/><rect class="m-p" x="240" y="176" width="80" height="16"/>
+  <rect class="m-pp" x="320" y="176" width="80" height="16"/>
+  <rect class="m-p" x="400" y="176" width="80" height="16"/><rect class="m-p" x="450" y="150" width="30" height="26"/>
+  <rect class="m-n" x="480" y="150" width="30" height="26"/><rect class="m-n" x="480" y="176" width="80" height="16"/>
+  <rect class="m-nn" x="560" y="176" width="70" height="16"/>
+  <ellipse class="glow" cx="240" cy="172" rx="40" ry="20"/><ellipse class="glow" cx="480" cy="172" rx="40" ry="20"/>
+  <!-- vias + metals -->
+  <rect class="m-metal" x="118" y="100" width="14" height="76"/><rect class="m-metal" x="80" y="70" width="90" height="30"/>
+  <rect class="m-metal" x="588" y="100" width="14" height="76"/><rect class="m-metal" x="550" y="70" width="90" height="30"/>
+  <rect class="m-metal" x="354" y="132" width="12" height="44"/><rect class="m-metal" x="336" y="116" width="48" height="16"/>
+  <text x="125" y="90" class="mid t">S</text><text x="595" y="90" class="mid t">G</text>
+  <text x="360" y="108" class="mid s">DC bias</text>
+  <!-- RF field -->
+  <path class="elec dash thin" d="M170 76 C290 26 430 26 550 76"/>
+  <text x="360" y="26" class="mid s elec">RF voltage between S and G</text>
+  <!-- labels -->
+  <text x="125" y="206" class="mid s">n++</text><text x="185" y="206" class="mid s">n</text><text x="295" y="206" class="mid s">p</text>
+  <text x="360" y="206" class="mid s">p++</text><text x="425" y="206" class="mid s">p</text><text x="535" y="206" class="mid s">n</text><text x="595" y="206" class="mid s">n++</text>
+  <text x="240" y="222" class="mid s">arm 1: phase +Δφ</text>
+  <text x="480" y="222" class="mid s">arm 2: phase −Δφ</text>
+  <line class="dim" x1="240" y1="134" x2="240" y2="146" marker-end="url(#arr-mute)"/>
+  <line class="dim" x1="480" y1="134" x2="480" y2="146" marker-end="url(#arr-mute)"/>
+  <text x="240" y="128" class="mid s">junction 1</text><text x="480" y="128" class="mid s">junction 2</text>
+  <!-- equivalent circuit -->
+  <text x="40" y="290" class="s m">what the RF line sees:</text>
+  <path class="elec" d="M125 330 H170 M230 330 H250 M310 330 H410 M470 330 H490 M550 330 H595"/>
+  <use href="#s-res" x="200" y="330" class="elec"/><use href="#s-cap" x="280" y="330" class="elec"/>
+  <use href="#s-cap" x="440" y="330" class="elec"/><use href="#s-res" x="520" y="330" class="elec"/>
+  <use href="#s-dot" x="125" y="330"/><use href="#s-dot" x="595" y="330"/><use href="#s-dot" x="360" y="330"/>
+  <text x="125" y="316" class="mid t">S</text><text x="595" y="316" class="mid t">G</text>
+  <text x="200" y="312" class="mid s elec">r<tspan dy="3" font-size="9">s</tspan></text><text x="280" y="306" class="mid s elec">c<tspan dy="3" font-size="9">j</tspan></text>
+  <text x="440" y="306" class="mid s elec">c<tspan dy="3" font-size="9">j</tspan></text><text x="520" y="312" class="mid s elec">r<tspan dy="3" font-size="9">s</tspan></text>
+  <text x="360" y="350" class="mid m">DC bias node</text>
+  <text x="280" y="350" class="mid m">junction 1</text><text x="440" y="350" class="mid m">junction 2</text>
+  <text x="360" y="382" class="mid s elec">two junctions in series:  load on the line c<tspan dy="3" font-size="9">j</tspan><tspan dy="-3"> / 2,  resistance 2·r</tspan><tspan dy="3" font-size="9">s</tspan><tspan dy="-3">,  product r</tspan><tspan dy="3" font-size="9">s</tspan><tspan dy="-3">·c</tspan><tspan dy="3" font-size="9">j</tspan><tspan dy="-3"> unchanged</tspan></text>
+</svg>
+<div class="key-row"><span><i class="sw m-metal"></i>metal electrode and via</span><span><i class="sw m-ox"></i>SiO₂</span><span><i class="sw m-n"></i>n</span><span><i class="sw m-nn"></i>n++ contact</span><span><i class="sw m-p"></i>p</span><span><i class="sw m-pp"></i>p++ contact</span><span><i class="sw m-sub"></i>Si substrate</span><span><i class="sw c-opt"></i>optical mode</span></div>
+<figcaption><b>Drawn:</b> top, the cross-section: substrate, buried oxide and two rib waveguides doped n++/n/p/p++/p/n/n++ from left to right, with S and G metal on the outer n++ contacts and the DC bias on the shared p++ centre; bottom, the circuit the RF line sees, two $r_s$–$c_j$ branches in series between S and G. Series push-pull, the usual silicon arrangement: one RF wave between S and G drives two back-to-back junctions, so the arms get opposite phase shifts.</figcaption>
+</figure>
+
+<p>Two equal capacitors in series give half the capacitance, and two equal resistors in series give twice the resistance. The product $r_sc_j$ is therefore the same as for one junction, and so is $f_{RC}$.</p>
+
+<div class="trap"><p><b>"$c_j$" here is the load the line sees, not always one junction.</b> With series push-pull it is half the single-junction capacitance and the resistance doubles. This chapter's numbers ($c_j = 0.19$ pF/mm, $r_s = 10$ Ω·mm, $V_\pi = 3$ V per output) are for one arm of a dual drive, one line per junction; the same junctions in series push-pull would load the line with 0.095 pF/mm and 20 Ω·mm (on the 80 Ω line: 58.9 Ω, $n_\mu = 3.67$) at $V_\pi = 6$ V. It is also $c_j(V)$: $Z$ and $n_\mu$ shift with reverse bias and, slightly, with the signal itself.</p></div>
+</section>
+
+<section class="sec" id="loss">
+<h2>RF loss: metal and junction</h2>
+<p class="lead">The wave weakens as it travels, by two mechanisms with different frequency laws: skin effect in the metal, and current forced through the junction's series resistance.</p>
+
+<p>Start from the general result for a low-loss line. Series resistance $R$ dissipates power through the line current and shunt conductance $G$ through the line voltage; when both are small their contributions to $\alpha$ simply add.</p>
+
+<div class="eq" data-label="Attenuation of a low-loss line" data-src="Pozar, Microwave Engineering 4e, Eq. (2.85a)" data-cite="1">
+$$ \alpha \simeq \frac12\left(\frac{R}{Z} + G\,Z\right) \qquad [\mathrm{Np/m}], \qquad 1\un{Np} = 8.686\un{dB} $$
+<div class="where">$\alpha$ voltage attenuation, $V \propto e^{-\alpha z}$ · $R$ conductor series resistance per length (Ω/m) · $G$ shunt conductance per length (S/m) · $Z$ line impedance · Np neper</div>
+</div>
+
+<p>On the silicon electrode each term has a clear origin. $R$ is the skin-effect resistance of the metal, which rises as $\sqrt f$, so the first term is written $k\sqrt f$. $G$ is the real part of the admittance of the $r_s$–$c_j$ branch: the current that charges the capacitor has to pass through $r_s$ and heats it.</p>
+
+<div class="eq key" data-label="The two loss terms of a silicon electrode" data-src="Derived: skin-effect R ∝ √f; G is the real part of the admittance of the r_s–c_j branch">
+$$ \alpha(f) = \underbrace{k\sqrt{f}}_{\text{metal, skin effect}} \;+\; \underbrace{\frac{Z}{2}\,\frac{\omega^2 r_s c_j^2}{1 + (\omega r_s c_j)^2}}_{\text{junction series resistance}}, \qquad \omega = 2\pi f $$
+<div class="where">$k$ conductor-loss coefficient, <b>assumed here: 0.13 dB/(mm·√GHz)</b> · $r_s$ junction series resistance × length (Ω·mm) · $c_j$ junction capacitance per length · the junction term grows as $f^2$ until $f_{RC} = 1/(2\pi r_sc_j)$</div>
+</div>
+<p>Where (D4.5) comes from: put each loss mechanism into the low-loss attenuation (D4.4). The metal gives the series resistance $R$; the junction branch of the unit cell gives the shunt conductance $G$, its admittance's real part.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ R(f) \propto R_s = \sqrt{\frac{\omega\mu_0}{2\sigma}} \;\propto\; \sqrt{f} $$</div><div class="dw">skin effect: the current flows in a depth $\delta = \sqrt{2/(\omega\mu_0\sigma)}$, so the surface resistance $R_s = 1/(\sigma\delta)$ grows as $\sqrt f$ ($\sigma$ metal conductivity)</div></div>
+<div class="dl"><div class="dm">$$ \frac{R}{2Z} \equiv k\sqrt{f} $$</div><div class="dw">first term of (D4.4); $k$ collects the metal geometry, conductivity and $Z$</div></div>
+<div class="dl"><div class="dm">$$ Y_j = \frac{1}{r_s + \dfrac{1}{j\omega c_j}} = \frac{j\omega c_j}{1 + j\omega r_s c_j} $$</div><div class="dw">admittance per length of the junction branch: $r_s$ in series with $c_j$</div></div>
+<div class="dl"><div class="dm">$$ Y_j = \frac{j\omega c_j\,(1 - j\omega r_s c_j)}{1 + (\omega r_s c_j)^2} = \frac{\omega^2 r_s c_j^2 + j\omega c_j}{1 + (\omega r_s c_j)^2} $$</div><div class="dw">multiply top and bottom by the conjugate $1 - j\omega r_sc_j$</div></div>
+<div class="dl"><div class="dm">$$ G = \operatorname{Re} Y_j = \frac{\omega^2 r_s c_j^2}{1 + (\omega r_s c_j)^2} $$</div><div class="dw">the real part is the conductance: power lost in $r_s$ by the current charging $c_j$</div></div>
+<div class="dl"><div class="dm">$$ \frac{G\,Z}{2} = \frac{Z}{2}\,\frac{\omega^2 r_s c_j^2}{1 + (\omega r_s c_j)^2} $$</div><div class="dw">second term of (D4.4)</div></div>
+<div class="dl"><div class="dm">$$ \alpha(f) = k\sqrt{f} + \frac{Z}{2}\,\frac{\omega^2 r_s c_j^2}{1 + (\omega r_s c_j)^2} $$</div><div class="dw">add the two terms: equation (D4.5); for $\omega r_sc_j \ll 1$ the junction term is $\tfrac{Z}{2}\omega^2 r_sc_j^2 \propto f^2$</div></div>
+</div>
+
+<p>Below $f_{RC}$ the denominator of the junction term is close to one, so that term grows as $f^2$, much faster than the $\sqrt f$ of the metal. The two dashed curves in the plot therefore cross, and above the crossing the junction is the larger loss. The junction term is proportional to $r_sc_j^2$, which is why the caption names that product.</p>
+
+<figure class="fig narrow">
+<div id="plot-loss"></div>
+<figcaption><b>Plotted:</b> RF loss per millimetre (dB/mm, log) against frequency (GHz, log) for the chapter's design ($Z = 48.8$ Ω, $c_j = 0.19$ pF/mm, $r_s = 10$ Ω·mm, $k = 0.13$): solid is the total, dashed are the metal part (rising as $\sqrt f$) and the junction part (rising as $f^2$ below $f_{RC}$); the vertical mark is $f_{RC} = 84$ GHz and the dot is where the two parts are equal, 12.5 GHz. Above it the junction is the larger loss: lower $r_sc_j^2$ helps, better metal does not.</figcaption>
+</figure>
+<script>
+(function () {
+  var p = { Z: 48.8, cj: 0.19e-9, rs: 0.010, k: 0.13 }, fs = Course.math.logspace(1e9, 1e11, 120), db = 8.686e-3;
+  /* where the junction term overtakes the metal term (bisection): 12.5 GHz */
+  var lo = 1e9, hi = 1e11; for (var i = 0; i < 60; i++) { var mid = Math.sqrt(lo * hi), q = TW.alpha(mid, p); if (q[1] > q[0]) hi = mid; else lo = mid; }
+  var fx = Math.sqrt(lo * hi), ax = TW.alpha(fx, p)[0] * db;
+  Course.plot('#plot-loss', { w: 560, h: 310,
+    x: { label: 'Frequency (GHz)', log: true, min: 1, max: 100, short: 'f (GHz)' }, y: { label: 'RF loss (dB/mm)', log: true, min: 0.01, max: 20 },
+    series: [
+      { name: 'Total', pts: fs.map(function (f) { var a = TW.alpha(f, p); return [f / 1e9, (a[0] + a[1]) * db]; }), color: 1, width: 2.6 },
+      { name: 'Metal, rises as √f', pts: fs.map(function (f) { return [f / 1e9, TW.alpha(f, p)[0] * db]; }), color: 2, dash: true },
+      { name: 'Junction, rises as f² below f_RC', pts: fs.map(function (f) { return [f / 1e9, TW.alpha(f, p)[1] * db]; }), color: 3, dash: true }
+    ], marks: [{ v: 83.8, label: 'f_RC = 84 GHz', dy: 150 }, { pt: [fx / 1e9, ax], color: 'var(--ink)', label: 'junction = metal at ' + (fx / 1e9).toFixed(1) + ' GHz', anchor: 'start', dx: 6, dy: 18 }] });
+})();
+</script>
+
+<div class="ex" data-title="Which loss is bigger at 50 GHz?">
+<p>The junction term of (D4.5), $\alpha_j = \frac{Z}{2}\,\frac{\omega^2 r_s c_j^2}{1 + (\omega r_s c_j)^2} = \frac{Z}{2}\,G$, with $\omega = 2\pi f$, $r_s = 10\,\Omega\,\mathrm{mm}$, $c_j = 0.19\un{pF/mm}$ and $Z = 48.8\,\Omega$. First the two products: $\omega c_j = 2\pi(50\e{9})(1.9\e{-10}\un{F/m}) = 59.7\un{S/m}$ and $\omega r_sc_j = 59.7 \times 0.010 = 0.597$.</p>
+$$ G = \frac{\omega c_j\,(\omega r_sc_j)}{1+(\omega r_sc_j)^2} = \frac{59.7 \times 0.597}{1 + 0.597^2} = 26.3\un{S/m}, \qquad \alpha_j = \frac{GZ}{2} = \frac{26.3 \times 48.8}{2} = 641\un{Np/m} = 5.6\un{dB/mm} $$
+<p>Metal, $\alpha_{\mathrm{metal}} = k\sqrt f$ (D4.5): $0.13\sqrt{50} = 0.92\un{dB/mm}$. The junction's loss is six times the metal's.</p>
+</div>
+</section>
+
+<section class="sec" id="response">
+<h2>The modulation response m(f)</h2>
+<p class="lead">Sit on a photon moving at $c/\ng$ while the drive wave moves at $c/n_\mu$ and decays as $e^{-\alpha z}$. The phase the photon collects is the average of the voltage it meets along the way.</p>
+
+<p>At position $z$ the photon meets a drive voltage that has been attenuated by $e^{-\alpha z}$ and has slipped in phase by $\Delta\beta z$ relative to the photon, because the two travel at different speeds. Adding these contributions over the length $L$ gives the phase collected.</p>
+
+<div class="eq" data-label="Voltage seen by a co-moving photon" data-src="Derived. Circuit model of the loaded silicon electrode: Yu &amp; Bogaerts, J. Lightwave Technol. 30, 1602 (2012)" data-cite="2">
+$$ \Delta\phi \;\propto\; \int_0^L e^{-\alpha z}\,e^{-j\Delta\beta z}\,\dd z, \qquad \Delta\beta = \frac{\omega\,(n_\mu - \ng)}{c} $$
+<div class="where">$\Delta\phi$ optical phase collected · $z$ position along the electrode of length $L$ · $\Delta\beta$ phase slip per metre between RF wave and light pulse · $\ng$, not $\neff$: the pulse envelope must keep step</div>
+</div>
+
+<p>The integrand is a single exponential, so with $u = (\alpha + j\Delta\beta)L$ the integral is $L\,(1 - e^{-u})/u$; dividing by its value at DC, $L$, leaves the first factor below. The second factor is a separate effect: the line voltage divides between $r_s$ and $c_j$, and only the part across the capacitor, $v_j$, moves carriers.</p>
+
+<div class="eq key" data-label="Travelling-wave modulation response" data-src="Derived by evaluating the integral and normalising to DC; matched source and load">
+$$ \begin{aligned} m(f) &= \left|\frac{1 - e^{-u}}{u}\right| \times \frac{1}{\sqrt{1 + (f/f_{RC})^2}} \\[4pt] u &= \big(\alpha(f) + j\,\Delta\beta(f)\big)\,L, \qquad f_{RC} = \frac{1}{2\pi r_s c_j} \end{aligned} $$
+<div class="where">$m$ phase modulation at $f$ relative to DC · first factor: average over the trip · second factor: divider from line voltage to junction voltage $v_j$ · $\alpha$ in Np/m</div>
+</div>
+<p>Where (D4.7) comes from: evaluate the integral (D4.6) in closed form and divide by its DC value, then multiply by the voltage divider of the $r_s$–$c_j$ branch, which is the same in every unit cell and so comes out of the integral. Source and load are matched, so only the forward wave is present.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ \Delta\phi \;\propto\; \int_0^L e^{-(\alpha + j\Delta\beta)\,z}\,\mathrm{d}z $$</div><div class="dw">(D4.6) with the two exponentials combined</div></div>
+<div class="dl"><div class="dm">$$ \int_0^L e^{-(\alpha + j\Delta\beta)\,z}\,\mathrm{d}z = \frac{1 - e^{-(\alpha + j\Delta\beta)L}}{\alpha + j\Delta\beta} $$</div><div class="dw">integral of a single exponential</div></div>
+<div class="dl"><div class="dm">$$ = L\,\frac{1 - e^{-u}}{u}, \qquad u = (\alpha + j\Delta\beta)\,L $$</div><div class="dw">multiply top and bottom by $L$</div></div>
+<div class="dl"><div class="dm">$$ \lim_{u\to 0}\frac{1 - e^{-u}}{u} = 1 \;\Rightarrow\; \Delta\phi(0) \propto L $$</div><div class="dw">at DC $\alpha = 0$ and $\Delta\beta = 0$: every point of the electrode contributes fully</div></div>
+<div class="dl"><div class="dm">$$ \frac{v_j}{v} = \frac{1/(j\omega c_j)}{r_s + 1/(j\omega c_j)} = \frac{1}{1 + j\omega r_s c_j} $$</div><div class="dw">divider from line voltage $v$ to junction voltage $v_j$; only $v_j$ moves carriers</div></div>
+<div class="dl"><div class="dm">$$ \left|\frac{v_j}{v}\right| = \frac{1}{\sqrt{1 + (f/f_{RC})^2}}, \qquad f_{RC} = \frac{1}{2\pi r_s c_j} $$</div><div class="dw">magnitude, with $\omega r_sc_j = f/f_{RC}$</div></div>
+<div class="dl"><div class="dm">$$ m(f) = \left|\frac{1 - e^{-u}}{u}\right| \times \frac{1}{\sqrt{1 + (f/f_{RC})^2}} $$</div><div class="dw">ratio of $|\Delta\phi(f)|$ to $\Delta\phi(0)$, times the divider: equation (D4.7)</div></div>
+</div>
+
+<p>Each limit can be isolated by switching the others off, which is what the table does. Without loss, $u$ is purely imaginary and the first factor reduces to a sinc in $\Delta\beta L/2$; the sinc falls to $1/\sqrt2$ at $\Delta\beta L/2 = 1.392$, which with $\Delta\beta = 2\pi f(n_\mu - \ng)/c$ gives the walk-off frequency of the table, $f_{\mathrm{wo}} = (1.392/\pi)\,c/(L|n_\mu - \ng|) = 0.443\,c/(L|n_\mu - \ng|)$. With matched velocities, $u$ is real and the factor is the average of a decaying exponential.</p>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Limit, acting alone</th><th>Response</th><th>3 dB frequency</th><th>Scaling with length</th></tr></thead>
+<tbody>
+<tr><td style="white-space:nowrap">Velocity walk-off ($\alpha = 0$)</td><td>$m = \left|\dfrac{\sin(\Delta\beta L/2)}{\Delta\beta L/2}\right|$</td><td>$f_{\mathrm{wo}} = \dfrac{0.443\,c}{L\,|n_\mu - \ng|}$</td><td>$\propto 1/L$</td></tr>
+<tr><td style="white-space:nowrap">RF loss ($\Delta\beta = 0$)</td><td>$m = \dfrac{1 - e^{-\alpha L}}{\alpha L}$</td><td>where $\alpha L = 0.74\un{Np}$ $= 6.4\un{dB}$</td><td>metal ($\sqrt f$): $\propto 1/L^2$<br>junction ($f^2$): $\propto 1/\sqrt L$</td></tr>
+<tr><td style="white-space:nowrap">Junction RC</td><td>$m = \dfrac{1}{\sqrt{1+(f/f_{RC})^2}}$</td><td>$f_{RC} = \dfrac{1}{2\pi r_sc_j}$</td><td>none</td></tr>
+</tbody></table></div>
+
+<div class="eq key" data-label="The 6.4 dB rule" data-src="Derived: solve (1 − e^{−x})/x = 1/√2 → x = 0.738">
+$$ \frac{1 - e^{-\alpha L}}{\alpha L} = \frac{1}{\sqrt2} \;\Longrightarrow\; \alpha L = 0.738\un{Np} = 6.4\un{dB} $$
+<div class="where">$\alpha L$ one-way electrode loss · the electro-optic (EO) 3 dB frequency of a velocity-matched modulator is where it reaches 6.4 dB</div>
+</div>
+<p>Where (D4.8) comes from: with $\Delta\beta = 0$ and no RC limit, (D4.7) is $(1 - e^{-x})/x$ with $x = \alpha L$. Setting it to $1/\sqrt2$ gives an equation with no algebraic solution, so a series expansion gives a first guess and Newton's method refines it.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ g(x) = 1 - e^{-x} - \frac{x}{\sqrt2} = 0, \qquad x = \alpha L $$</div><div class="dw">multiply $(1 - e^{-x})/x = 1/\sqrt2$ by $x$</div></div>
+<div class="dl"><div class="dm">$$ \frac{1 - e^{-x}}{x} \simeq 1 - \frac{x}{2} + \frac{x^2}{6} = \frac{1}{\sqrt2} \;\Rightarrow\; x_0 = 0.798 $$</div><div class="dw">first guess from the Taylor series of $e^{-x}$ to $x^3$ (smaller root of the quadratic)</div></div>
+<div class="dl"><div class="dm">$$ x_{n+1} = x_n - \frac{g(x_n)}{g'(x_n)}, \qquad g'(x) = e^{-x} - \frac{1}{\sqrt2} $$</div><div class="dw">Newton's method</div></div>
+<div class="dl"><div class="dm">$$ x_1 = 0.798 - \frac{-0.01450}{-0.2569} = 0.7416 $$</div><div class="dw">first step</div></div>
+<div class="dl"><div class="dm">$$ x_2 = 0.7416 - \frac{-0.00074}{-0.2308} = 0.7384 $$</div><div class="dw">second step; the next correction is about $10^{-5}$, so $x = 0.738$</div></div>
+<div class="dl"><div class="dm">$$ \alpha L = 0.738\ \mathrm{Np} \times 8.686\ \mathrm{dB/Np} = 6.4\ \mathrm{dB} $$</div><div class="dw">convert with $1\ \mathrm{Np} = 8.686$ dB (D4.4): equation (D4.8)</div></div>
+</div>
+
+<p>How the 3 dB frequency then moves with length depends on the frequency law of $\alpha$. Holding $\alpha L$ fixed with $\alpha \propto \sqrt f$ gives $f \propto 1/L^2$; with $\alpha \propto f^2$ it gives $f \propto 1/\sqrt L$. These are the two scalings in the table.</p>
+
+<div class="trap"><p><b>Which 3 dB?</b> Photocurrent is proportional to $m$, so EO response is plotted as $20\log_{10} m$, electrical dB after the photodiode (dBe). The usual "3 dB EO bandwidth" is where $m = 1/\sqrt2$ (3 dBe); an "optical 3 dB" bandwidth is where $m = 1/2$ (6 dBe), always a higher frequency. Ask which definition a paper uses.</p></div>
+
+<p>In the demo the three dashed curves are the limits acting alone and the solid curve is the full line model. Note which dashed curve lies closest to the solid one, and how the right-hand plot trades bandwidth against $V_\pi$ as the length changes.</p>
+
+<div class="demo" id="demo-mf"></div>
+<script>
+Course.demo('#demo-mf', {
+  title: 'Electro-optic response of a travelling-wave modulator, and what length costs',
+  plots: 2,
+  controls: [
+    { key: 'L', label: 'Electrode length L', min: 0.5, max: 8, step: 0.1, value: 4.4, unit: 'mm' },
+    { key: 'nmu', label: 'RF index n_{µ}', min: 3.0, max: 6.0, step: 0.01, value: 4.43 },
+    { key: 'k', label: 'Metal k', min: 0.02, max: 0.4, step: 0.01, value: 0.13, unit: 'dB/(mm·√GHz)' },
+    { key: 'rs', label: 'Junction r_s', min: 1, max: 20, step: 0.5, value: 10, unit: 'Ω·mm' },
+    { key: 'ZT', label: 'Termination Z_T', min: 20, max: 80, step: 0.2, value: 48.8, unit: 'Ω' }
+  ],
+  render: function (v, ui) {
+    var M = Course.math, c = M.c, ng = 4.2, VpiL = 13.25;                         /* V·mm, dual drive, per output */
+    var p = { Z: 48.8, nmu: v.nmu, cj: 0.19e-9, rs: v.rs * 1e-3, k: v.k, L: v.L * 1e-3, ng: ng, ZS: 48.8, ZT: v.ZT };
+    var fs = M.logspace(1e9, 1e11, 140), dn = v.nmu - ng, fRC = 1 / (2 * Math.PI * p.rs * p.cj);
+    var wo = function (f) { var x = Math.PI * f * dn * p.L / c; return Math.abs(x) < 1e-6 ? 1 : Math.abs(Math.sin(x) / x); };
+    var lo = function (f) { var a = TW.alpha(f, p), x = (a[0] + a[1]) * p.L; return (1 - Math.exp(-x)) / x; };
+    var rc = function (f) { return 1 / Math.sqrt(1 + Math.pow(f / fRC, 2)); };
+    var full = function (f) { return TW.m(f, p); };
+    var dB = function (fn) { return fs.map(function (f) { return [f / 1e9, 20 * Math.log10(Math.max(fn(f), 1e-4))]; }); };
+    var f3 = TW.f3(full), fwo = Math.abs(dn) < 1e-3 ? Infinity : 0.443 * c / (p.L * Math.abs(dn)), flo = TW.f3(lo);
+    var G = function (x) { return isFinite(x) && x < 2e11 ? (x / 1e9).toFixed(1) + ' GHz' : '> 200 GHz'; };
+    /* each curve's −3 dBe crossing is a dot on the −3 dBe line; the values are listed, in the curves' colours, in the band above 0 dBe */
+    var lim = [['full line model: f₃dB = ', f3, 1], ['walk-off only (n_{µ} − n_g = ' + (dn >= 0 ? '+' : '−') + Math.abs(dn).toFixed(2) + '): ', fwo, 2], ['RF loss only (6.4 dB): ', flo, 3], ['junction RC only: f_RC = ', fRC, 4]], mk0 = [{ h: -3, label: '−3 dBe', left: true }];
+    lim.forEach(function (q, j) { if (isFinite(q[1]) && q[1] <= 1e11) mk0.push({ pt: [q[1] / 1e9, -3], color: q[2] }); mk0.push({ text: q[0] + G(q[1]) + (q[1] > 1e11 && q[1] < 2e11 ? ', off the plot' : ''), at: [1.07, 8.7 - 1.45 * j], color: q[2] }); });
+    ui.plot(0, { title: 'EO response at this length',
+      x: { label: 'Frequency (GHz)', log: true, min: 1, max: 100, short: 'f (GHz)' }, y: { label: 'EO response 20·log m (dBe)', min: -12, max: 9.5, tickMax: 4 },
+      series: [{ name: 'Full line model', pts: dB(full), color: 1, width: 2.8 }, { name: 'Walk-off only', pts: dB(wo), color: 2, dash: true },
+               { name: 'RF loss only', pts: dB(lo), color: 3, dash: true }, { name: 'Junction RC only', pts: dB(rc), color: 4, dash: true }],
+      marks: mk0 });
+    var tr = [], lab = [];
+    [0.5, 0.7, 1, 1.4, 2, 2.8, 4, 5.6, 8].forEach(function (Lm) {
+      var q = { Z: p.Z, nmu: p.nmu, cj: p.cj, rs: p.rs, k: p.k, L: Lm * 1e-3, ng: ng, ZS: 48.8, ZT: v.ZT }, f = TW.f3(function (x) { return TW.m(x, q); });
+      tr.push([VpiL / Lm, Math.min(f, 2e11) / 1e9]);
+      if ((Lm === 1 || Lm === 2 || Lm === 4 || Lm === 8) && Math.abs(Math.log(Lm / v.L)) > 0.4) lab.push({ pt: [VpiL / Lm, Math.min(f, 2e11) / 1e9], label: 'L = ' + Lm + ' mm', color: 7, anchor: 'start', dy: 20 });
+    });
+    /* this design: two lines below-right of its dot (free: the curve rises to the right), or above-left near the right edge */
+    var Vp = VpiL / v.L, fb = Math.min(f3, 2e11) / 1e9, rt = Vp <= 6, ds = [['this design', 1], ['V_π = ' + Vp.toFixed(2) + ' V, f₃dB = ' + G(f3), 1]];
+    var px = function (d) { return Math.pow(10, -d / 157); };   /* pixels down → factor on the log axis (157 px per decade) */
+    ui.plot(1, { title: 'Bandwidth against drive voltage as length changes',
+      x: { label: 'V_π, per output (V)', log: true, min: 1.5, max: 30, short: 'V_π (V)' }, y: { label: 'EO 3 dB bandwidth (GHz)', log: true, min: 5, max: 200 },
+      series: [{ name: 'length sweep', pts: tr, color: 7 }],
+      marks: lab.concat([{ pt: [Vp, fb], color: 1 }], ds.map(function (q, j) { return { text: q[0], at: [Vp * (rt ? 1.07 : 0.935), fb * px(rt ? 14 + 14 * j : -22 + 14 * j)], anchor: rt ? 'start' : 'end', color: q[1] }; })) });
+    var bind = Math.min(fwo, flo, fRC), who = bind === fRC ? 'junction RC' : bind === flo ? 'RF loss' : 'walk-off';
+    ui.badge('Nearest limit: ' + who, who === 'walk-off' ? 'warn' : '');
+    ui.note('Model: uniform loaded line, Z = 48.8 Ω, c_j = 0.19 pF/mm, optical n_g = 4.2, source 48.8 Ω, metal loss k·f<sup>1/2</sup>, junction as a series r_s–c_j branch (it attenuates the wave and divides the voltage), reflections included. V_π = 13.25 V·mm / L (dual-drive push-pull, per output, from 2.65 V·cm per arm). Double the length: the walk-off limit halves, the metal-loss limit quarters, f_RC stays put.');
+  }
+});
+</script>
+
+<div class="ex" data-title="The 4.4 mm design, limit by limit">
+<p>The loaded line of the example above ($n_\mu = 4.43$, so $n_\mu - \ng = 4.43 - 4.2 = 0.23$), $k = 0.13\un{dB/(mm\,\sqrt{GHz})}$, and the junction $r_s = 10\,\Omega\,\mathrm{mm}$, $c_j = 0.19\un{pF/mm}$, which give $f_{RC} = 84\un{GHz}$ (86 GHz in <a data-ch-link="D2"></a>, which keeps $c_j$ unrounded). The three limits one at a time; the walk-off constant $0.443 = 1.392/\pi$ is where the sinc of the table falls to $1/\sqrt2$:</p>
+$$ \begin{aligned} f_{\mathrm{wo}} &= \frac{0.443\,c}{L\,|n_\mu - \ng|}\;\text{(table)}\; = \frac{0.443 \times 3\e{8}}{4.4\e{-3} \times 0.23} = 131\un{GHz} \\ f_{\mathrm{metal}} &= \left(\frac{6.4\ \text{dB}}{kL}\right)^{2}\;\text{(}k\sqrt f\,L = 6.4\ \text{dB: D4.5, D4.8)}\; = \left(\frac{6.4}{0.13 \times 4.4}\right)^{2} = 125\un{GHz} \\ f_{RC} &= \frac{1}{2\pi r_s c_j}\;\text{(D4.7)}\; = 84\un{GHz} \end{aligned} $$
+<p>Those suggest a 50 GHz-class device, but with the junction RF loss added the total reaches 6.4 dB already at <b>18 GHz</b>; the full line model gives $f_{3\mathrm{dB}} = 17\un{GHz}$.</p>
+<p>With the rib's own $\ng \approx 3.85$ instead of 4.2: $n_\mu - \ng = 0.58$, $f_{\mathrm{wo}} = 0.443c/(L|n_\mu-\ng|) = 52\un{GHz}$, full model 16 GHz. Loss still binds.</p>
+<p>Routes to 35–40 GHz: a shorter electrode (2 mm: 27.5 GHz with this junction), a lower $r_s$, a lower $c_j$ at higher reverse bias, or deliberate under-termination (next section).</p>
+</div>
+</section>
+
+<section class="sec" id="termination">
+<h2>Driver, termination and reflections</h2>
+<p class="lead">If the termination at the end of the line does not match, part of the wave returns, travelling against the light, and reaches the driver one round trip later.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 210" role="img" aria-label="Driver modelled as a voltage source with source impedance, feeding the loaded electrode line, ended by a termination resistor. A reflected wave returns from the termination.">
+  <use href="#s-vac" transform="translate(70,125) rotate(90)"/>
+  <path d="M70 95 V70 H110 M170 70 H210 M70 155 V180 H580"/>
+  <use href="#s-res" x="140" y="70"/>
+  <rect class="box-elec" x="210" y="56" width="310" height="28" rx="4"/>
+  <text x="365" y="75" class="mid">loaded electrode:  Z,  n<tspan dy="3" font-size="9">µ</tspan><tspan dy="-3">,  α(f),  length L</tspan></text>
+  <path d="M520 70 H580 V95 M580 155 V180"/>
+  <use href="#s-res" transform="translate(580,125) rotate(90)"/>
+  <use href="#s-gnd" x="340" y="180"/>
+  <text x="46" y="129" class="end">v<tspan dy="3" font-size="9">s</tspan></text>
+  <text x="140" y="54" class="mid">Z<tspan dy="3" font-size="9">S</tspan></text>
+  <text x="596" y="122">Z<tspan dy="3" font-size="9">T</tspan></text>
+  <text x="596" y="140" class="m">termination</text>
+  <rect class="dash mute" x="16" y="38" width="182" height="130" rx="8"/>
+  <text x="24" y="30" class="m">driver</text>
+  <line class="elec" x1="230" y1="104" x2="500" y2="104" marker-end="url(#arr-elec)"/>
+  <text x="365" y="120" class="mid s elec">forward wave: v<tspan dy="3" font-size="9">s</tspan><tspan dy="-3">·Z / (Z + Z</tspan><tspan dy="3" font-size="9">S</tspan><tspan dy="-3">) = v</tspan><tspan dy="3" font-size="9">s</tspan><tspan dy="-3"> / 2 when matched</tspan></text>
+  <line class="ctrl" x1="500" y1="140" x2="230" y2="140" marker-end="url(#arr-ctrl)"/>
+  <text x="365" y="156" class="mid s ctrl">reflected wave: Γ<tspan dy="3" font-size="9">L</tspan><tspan dy="-3"> × forward, runs against the light</tspan></text>
+  <text x="140" y="96" class="mid m">back-termination</text>
+</svg>
+<div class="key-row"><span><i class="sw line" style="border-top-color:var(--ink)"></i><bdi>driver source, back-termination Z<sub>S</sub> and termination Z<sub>T</sub></bdi></span><span><i class="sw line" style="border-top-color:var(--c-elec)"></i>loaded electrode and forward wave</span><span><i class="sw line" style="border-top-color:var(--c-ctrl)"></i>reflected wave</span></div>
+<figcaption><b>Drawn:</b> the drive circuit: the driver as a source $v_s$ with source impedance $Z_S$ (dashed box), the loaded electrode ($Z$, $n_\mu$, $\alpha(f)$, length $L$) and the termination $Z_T$ to ground; the blue arrow is the forward wave, the purple arrow the wave reflected from the far end. Matching both ends removes reflections and costs half the source voltage; a mismatched far end changes the low-frequency swing and adds echoes.</figcaption>
+</figure>
+
+<p>Three quantities describe this circuit. The reflection coefficient gives the size of the returning wave, the round-trip time gives the delay of its echo, and the divider at the source gives how much voltage is launched in the first place.</p>
+
+<div class="grid2">
+<div class="eq" data-label="Reflection at the termination" data-src="Pozar, Microwave Engineering 4e, §2.3" data-cite="1">
+$$ \Gamma_L = \frac{Z_T - Z}{Z_T + Z} $$
+<div class="where">$\Gamma_L$ reflected / forward voltage at the far end · $Z_T$ termination impedance (not the receiver amplifier's transimpedance, also written $Z_T$, which comes in <a data-ch-link="H1"></a>)</div>
+</div>
+<div class="eq" data-label="Echo delay" data-src="Derived: there and back at c/n_µ">
+$$ t_{\mathrm{rt}} = \frac{2\,n_\mu L}{c} $$
+<div class="where">$t_{\mathrm{rt}}$ round-trip time of an echo</div>
+</div>
+</div>
+<div class="eq" data-label="Voltage launched on the line" data-src="Voltage divider between source and line impedance">
+$$ V^{+} = v_s\,\frac{Z}{Z + Z_S} \;\;\xrightarrow{\;Z_S = Z\;}\;\; \frac{v_s}{2} \qquad (-6\un{dB}\text{: the price of back-termination}) $$
+<div class="where">$V^{+}$ forward wave · $v_s$ open-circuit driver voltage · $Z_S$ driver source (back-termination) impedance</div>
+</div>
+
+<p>With $Z_T = Z$ the reflection coefficient is zero and there is no echo. With $Z_S = Z$ a wave that does return is absorbed at the driver, but only half of $v_s$ reaches the line.</p>
+
+<div class="ex" data-title="Round trip in unit intervals">
+<p>$L = 4.4\un{mm}$, $n_\mu = 4.43$, symbol rate 53.125 GBd, so one unit interval (UI), $1/(\text{symbol rate})$, is 18.8 ps:</p>
+$$ t_{\mathrm{rt}} = \frac{2\,n_\mu L}{c}\;\text{(D4.10)}\; = \frac{2 \times 4.43 \times 4.4\e{-3}}{3\e{8}} = 130\un{ps} = 6.9\un{UI} $$
+<p>The echo is inter-symbol interference made inside the transmitter. With both ends matched, $V^{+} = v_s/2$ (D4.11), so a $V_\pi$ of 3 V per output (dual drive) needs a 6 V<sub>pp</sub> open-circuit source, so real links under-drive the modulator and accept a lower extinction ratio (<a data-ch-link="D3"></a>).</p>
+</div>
+
+<p>The demo compares a line matched at both ends with one whose $Z_S$ and $Z_T$ are set by the sliders. In the left plot, look for the lower low-frequency level and the flatter roll-off of an under-terminated line; the right plot shows the reflection the driver then sees.</p>
+
+<div class="demo" id="demo-term"></div>
+<script>
+Course.demo('#demo-term', {
+  title: 'Termination: mismatch buys peaking and costs echoes',
+  plots: 2,
+  controls: [
+    { key: 'ZT', label: 'Termination Z_T', min: 15, max: 100, step: 0.2, value: 35, unit: 'Ω' },
+    { key: 'ZS', label: 'Driver impedance Z_S', min: 15, max: 100, step: 0.2, value: 48.8, unit: 'Ω' },
+    { key: 'L', label: 'Electrode length', min: 1, max: 8, step: 0.1, value: 3, unit: 'mm' },
+    { key: 'baud', type: 'select', label: 'Symbol rate', options: [['53.125', '53.125 GBd (100G)'], ['106.25', '106.25 GBd (200G)']], value: '53.125' }
+  ],
+  render: function (v, ui) {
+    var M = Course.math, base = { Z: 48.8, nmu: 4.43, cj: 0.19e-9, rs: 0.006, k: 0.13, L: v.L * 1e-3, ng: 4.2 };
+    var pm = Object.assign({ ZS: 48.8, ZT: 48.8 }, base), pu = Object.assign({ ZS: v.ZS, ZT: v.ZT }, base);
+    var fs = M.logspace(1e9, 1e11, 160);
+    var dc = (v.ZT / (v.ZT + v.ZS)) / 0.5;                                    /* DC junction voltage relative to matched */
+    var curve = function (p, ref) { return fs.map(function (f) { return [f / 1e9, 20 * Math.log10(Math.max(TW.m(f, p) * ref, 1e-4))]; }); };
+    var GL = (v.ZT - 48.8) / (v.ZT + 48.8), trt = 2 * 4.43 * v.L * 1e-3 / M.c, f3m = TW.f3(function (f) { return TW.m(f, pm); }), f3u = TW.f3(function (f) { return TW.m(f, pu); });
+    /* left: the low-frequency step is an arrow at 1 GHz; the −3 dB points are dots (yours: 3 dB below its own low-frequency level);
+       the numbers sit in the band above 6 dBe, which no curve reaches (largest level +4.8 dB plus under 1 dB of peaking) */
+    var lf = 20 * Math.log10(dc), sg = function (x) { return (x >= 0 ? '+' : '−') + Math.abs(x).toFixed(1); };
+    var G = function (f) { return isFinite(f) && f < 2e11 ? (f / 1e9).toFixed(1) + ' GHz' : 'above 200 GHz'; };
+    var mk = [{ h: -3, label: '−3 dBe' }, { text: 'low-frequency level ' + sg(lf) + ' dB vs matched (arrow)', at: [1.07, 9.5], color: 2 },
+      { text: 'matched: f₃dB = ' + G(f3m) + ' (blue dot)', at: [1.07, 8.1], color: 1 }, { text: 'yours: f₃dB = ' + G(f3u) + ', from its own level', at: [1.07, 6.7], color: 2 }];
+    if (Math.abs(lf) > 0.3) mk.push({ vdim: [0, lf], x: 1.1, color: 2, ends: false });
+    if (f3m < 1e11) mk.push({ pt: [f3m / 1e9, -3], color: 1 });
+    if (isFinite(f3u) && f3u < 1e11 && lf - 3 > -14) mk.push({ pt: [f3u / 1e9, lf - 3], color: 2 });
+    ui.plot(0, { title: 'EO response, referred to the matched DC value',
+      x: { label: 'Frequency (GHz)', log: true, min: 1, max: 100, short: 'f (GHz)' }, y: { label: 'EO response (dBe)', min: -14, max: 10.5, tickMax: 6 },
+      series: [{ name: 'Matched both ends (48.8 Ω)', pts: curve(pm, 1), color: 1 }, { name: 'Your Z_S, Z_T', pts: curve(pu, dc), color: 2 }], marks: mk });
+    ui.plot(1, { title: 'Reflection seen by the driver',
+      x: { label: 'Frequency (GHz)', log: true, min: 1, max: 100, short: 'f (GHz)' }, y: { label: '|S11| (dB)', min: -40, max: 0 },
+      series: [{ name: '|S11|', pts: fs.map(function (f) { return [f / 1e9, 20 * Math.log10(Math.max(TW.s11(f, pu), 1e-3))]; }), color: 2 }], marks: [{ h: -10, label: '−10 dB', left: true }] });
+    ui.readout([['Reflection coefficient at the termination Γ = (Z<sub>T</sub> − Z)/(Z<sub>T</sub> + Z)', (GL >= 0 ? '+' : '−') + Math.abs(GL).toFixed(2)],
+      ['Echo delay, one round trip 2n<sub>µ</sub>L/c', (trt * 1e12).toFixed(0) + ' ps = ' + (trt * (+v.baud) * 1e9).toFixed(1) + ' UI']]);
+    ui.note('Same line model as above (Z = 48.8 Ω, n_{µ} = 4.43) with r_s = 6 Ω·mm. A termination below the line impedance lowers the low-frequency response, while at high frequency the reflected wave, running against the light, averages out: the curve is flatter and the −3 dB point moves out, a standard trick in silicon TW-MZMs. The price is the right-hand plot: energy returning to the driver, and echoes one round trip late.');
+  }
+});
+</script>
+
+<div class="trap"><p><b>No matching network will save a 30 Ω electrode on a 50 Ω driver.</b> The signal band runs from near DC to tens of GHz (50–60 GHz at 200G per lane); matching networks are narrow-band. Re-design the line (more $L_0$: narrower or slotted signal metal) or build the driver for the impedance the junction gives.</p></div>
+</section>
+
+<section class="sec" id="beyond">
+<h2>Beyond the plain line</h2>
+<p class="lead">When loading cannot satisfy velocity, impedance and loss at once, the electrode is restructured, or cut into pieces.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 268" role="img" aria-label="Segmented modulator: the long electrode is replaced by short lumped segments, each with its own small driver, fed from a delay line whose delays follow the light.">
+  <!-- delay line -->
+  <text x="40" y="40" class="s ctrl">data in</text>
+  <text x="400" y="22" class="mid s ctrl">each delay τ = n<tspan dy="3" font-size="9">g</tspan><tspan dy="-3">·pitch / c, the light's transit time from one segment to the next</tspan></text>
+  <path class="ctrl" d="M40 50 H170 M210 50 H330 M370 50 H490 M530 50 H590"/>
+  <rect class="box-ctrl" x="170" y="38" width="40" height="24" rx="4"/><rect class="box-ctrl" x="330" y="38" width="40" height="24" rx="4"/><rect class="box-ctrl" x="490" y="38" width="40" height="24" rx="4"/>
+  <text x="190" y="55" class="mid">τ</text><text x="350" y="55" class="mid">τ</text><text x="510" y="55" class="mid">τ</text>
+  <!-- drivers -->
+  <path class="ctrl" d="M110 50 V70 M270 50 V70 M430 50 V70 M590 50 V70"/>
+  <use href="#s-amp" class="elec" transform="translate(110,104) rotate(90)"/><use href="#s-amp" class="elec" transform="translate(270,104) rotate(90)"/>
+  <use href="#s-amp" class="elec" transform="translate(430,104) rotate(90)"/><use href="#s-amp" class="elec" transform="translate(590,104) rotate(90)"/>
+  <use href="#s-dot" x="110" y="50"/><use href="#s-dot" x="270" y="50"/><use href="#s-dot" x="430" y="50"/><use href="#s-dot" x="590" y="50"/>
+  <text x="142" y="108" class="s elec">driver</text>
+  <!-- segments -->
+  <rect class="m-metal" x="65" y="138" width="90" height="16"/><rect class="m-metal" x="225" y="138" width="90" height="16"/>
+  <rect class="m-metal" x="385" y="138" width="90" height="16"/><rect class="m-metal" x="545" y="138" width="90" height="16"/>
+  <!-- waveguide -->
+  <line class="opt thick" x1="20" y1="172" x2="696" y2="172" marker-end="url(#arr-opt)"/>
+  <text x="20" y="192" class="s opt">light</text>
+  <text x="110" y="192" class="mid s">segment 1</text><text x="270" y="192" class="mid s">segment 2</text><text x="430" y="192" class="mid s">segment 3</text><text x="590" y="192" class="mid s">segment N</text>
+  <line class="dim" x1="110" y1="212" x2="270" y2="212" marker-start="url(#arr-mute)" marker-end="url(#arr-mute)"/>
+  <text x="190" y="228" class="mid s">pitch</text>
+  <text x="360" y="254" class="mid m">each segment is a short lumped capacitor with a small-swing driver; timing, not a wave, keeps step with the light</text>
+</svg>
+<div class="key-row"><span><i class="sw line" style="border-top-color:var(--c-ctrl)"></i>data path and its delays τ</span><span><i class="sw line" style="border-top-color:var(--c-elec)"></i>segment drivers</span><span><i class="sw m-metal"></i>electrode segments</span><span><i class="sw c-opt"></i>light</span></div>
+<figcaption><b>Drawn:</b> top view of a segmented modulator: the data input runs down a chain of delays $\tau$, and each tap drives its own small driver and short electrode segment (1 to N, one pitch apart) along the waveguide carrying the light. Segmented (distributed-driver) modulator: no line loss and no 50 Ω termination burning power; the velocity match is re-created by delaying each driver, at the cost of clock distribution and many drivers next to the photonics.</figcaption>
+</figure>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Technique</th><th>What it changes</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td>Slow-wave (T-rail) electrode</td><td>Metal pattern adds inductance/capacitance: tunes $n_\mu$ and $Z$ separately from the junction</td><td>More metal loss; layout complexity</td></tr>
+<tr><td>Higher reverse bias</td><td>Lowers $c_j$: raises $Z$, lowers junction loss, raises $f_{RC}$</td><td>Higher $V_\pi L$ (each volt sweeps less)</td></tr>
+<tr><td>Lower slab resistance (doping, closer contacts)</td><td>Lowers $r_s$: less junction loss, higher $f_{RC}$</td><td>More optical loss</td></tr>
+<tr><td>Under-termination ($Z_T \lt Z$)</td><td>Response peaking, wider 3 dB bandwidth</td><td>Reflections, lower low-frequency swing</td></tr>
+<tr><td>Substrate removal / undercut</td><td>Less substrate capacitance and loss; raises RF velocity</td><td>Process step, mechanical fragility</td></tr>
+<tr><td>Segmented electrode, distributed driver</td><td>Timed lumped segments replace the line</td><td>Driver count, clock skew control, heat near the waveguides</td></tr>
+</tbody></table></div>
+
+<p>The electrical transmission through the electrode is not the electro-optic response. The electrical wave at the far end has suffered the full loss $\alpha L$, whereas the light responds to the average voltage along the line, which is larger. The two expressions below make the difference explicit.</p>
+
+<div class="eq" data-label="Electrical S21 versus electro-optic S21" data-src="Derived from the loss-only response; compare the 6.4 dB rule">
+$$ |S_{21}^{\mathrm{EE}}|_{\mathrm{dB}} = -8.686\,\alpha L \qquad\text{while}\qquad |S_{21}^{\mathrm{EO}}|_{\mathrm{dB}} = 20\log_{10}\frac{1-e^{-\alpha L}}{\alpha L} $$
+<div class="where">$S_{21}^{\mathrm{EE}}$ electrical transmission through the electrode · $S_{21}^{\mathrm{EO}}$ electro-optic response · the light averages the voltage along the line: 6.4 dB of electrical loss is 3 dB of EO response · measurement: <a data-ch-link="K5"></a></div>
+</div>
+
+<div class="industry" data-title="silicon MZMs at 200G per lane">
+<p><span class="co">GlobalFoundries</span><span class="co">imec</span> The travelling-wave silicon MZM is the workhorse of 100G-per-lane pluggables and is being pushed to 200G per lane (≈ 106–113 GBd, wanting 50–60 GHz).</p>
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Reported</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td>GlobalFoundries, 300 mm monolithic CMOS silicon photonics, push-pull MZM, Optical Fiber Communication Conference (OFC) 2026</td><td>60 GHz electro-optic bandwidth; 200 Gb/s PAM4 (O-band) with a 7-tap FFE</td></tr>
+<tr><td>Slow-light photonic-crystal MZM with a built-in electro-optic equaliser, 320 µm long (Kawahara et al., 2026)</td><td>180 Gb/s 4-level pulse-amplitude modulation (PAM4) without DSP; 200 Gb/s with an 11-tap digital equaliser</td></tr>
+</tbody></table></div>
+<p><b>The shared challenge:</b> the junction that gives the phase shift also sets the RF loss, so more bandwidth means shorter electrodes and more drive voltage — against drivers whose available swing shrinks as the symbol rate rises. Ways out: the options above, a resonant or slow-light structure (<a data-ch-link="D5"></a>), or a material with no junction (<a data-ch-link="D7"></a>), where $m(f)$ with metal loss only is the whole story. <span class="asof">as of 2026</span></p>
+</div>
+</section>
+
+<section class="sec check" id="check">
+<h2>Check yourself</h2>
+<details><summary>Why does shortening a lumped modulator not buy bandwidth "for free"?</summary><p>$f_{\mathrm{lumped}} = 1/(2\pi R c_j L)$ and $V_\pi = V_\pi L/L$ (D4.1) both rise as $1/L$. The ratio $f_{\mathrm{lumped}}/V_\pi$ is fixed by $R$, $c_j$ and $V_\pi L$: halving the length doubles both the bandwidth and the drive voltage.</p></details>
+<details><summary>An unloaded line has $Z_u = 90$ Ω and $n_u = 2.5$. The junction adds 0.22 pF/mm. What are the loaded impedance and RF index?</summary><p>Invert the unloaded line, $Z_u = \sqrt{L_0/C_0}$ and $n_u = c\sqrt{L_0C_0}$, then load it with (D4.3):</p>
+$$ \begin{gathered} L_0 = \frac{Z_u n_u}{c} = \frac{90 \times 2.5}{2.998\e{8}} = 0.750\un{nH/mm}, \qquad C_0 = \frac{n_u}{c\,Z_u} = \frac{2.5}{2.998\e{8} \times 90} = 0.0926\un{pF/mm} \\[4pt] Z = \sqrt{\frac{L_0}{C_0 + c_j}} = \sqrt{\frac{0.750\e{-6}\un{H/m}}{(0.0926 + 0.22)\e{-9}\un{F/m}}} = 49.0\,\Omega \\[4pt] n_\mu = c\sqrt{L_0\,(C_0 + c_j)} = 2.998\e{8} \times \sqrt{0.750\e{-6} \times 0.3126\e{-9}} = 4.59 \end{gathered} $$
+<p>The loaded line is slightly slower than the light ($\ng = 4.2$).</p></details>
+<details><summary>For that line, what is the walk-off-limited bandwidth of a 3 mm modulator?</summary><p>The walk-off limit of the table, $f_{\mathrm{wo}} = 0.443\,c/(L|n_\mu-\ng|)$, where $0.443 = 1.392/\pi$ is the point where the sinc falls to $1/\sqrt2$. With $n_\mu - \ng = 4.592 - 4.2 = 0.392$: $f_{\mathrm{wo}} = 0.443 \times 3\e{8}/(3\e{-3} \times 0.392) = 113$ GHz. Walk-off is rarely what binds a silicon modulator.</p></details>
+<details><summary>A velocity-matched electrode has total RF loss 0.5 dB/mm at 10 GHz, rising as $f^2$ (junction-dominated). What is the EO 3 dB bandwidth at $L = 3$ mm? What if the length doubles?</summary><p>The 6.4 dB rule (D4.8): the bandwidth is where $\alpha L = 6.4$ dB, i.e. 6.4/3 = 2.133 dB/mm at 3 mm. With $\alpha \propto f^2$, $f = f_0\sqrt{\alpha/\alpha_0}$: $f = 10\un{GHz}\times\sqrt{2.133/0.5} = 20.7$ GHz. At 6 mm the target is 6.4/6 = 1.067 dB/mm: $f = 10\un{GHz}\times\sqrt{1.067/0.5} = 14.6$ GHz. With $f^2$ loss the bandwidth falls only as $1/\sqrt L$, gentler than the $1/L^2$ of metal-limited lines.</p></details>
+<details><summary>A paper reports "3 dB EO bandwidth 60 GHz" and another "6 dB EO bandwidth 60 GHz". Which device is faster?</summary><p>In electrical dB, the first reaches $m = 1/\sqrt2$ at 60 GHz and the second only $m = 1/2$ there, so the first is faster. "3 dB optical" is the same statement as "6 dB electrical": always check the definition.</p></details>
+<details><summary>Your electrode came out at 30 Ω and the driver is a 50 Ω design. What happens?</summary><p>At the driver output, (D4.9) with the line as the load on the driver, $\Gamma = (Z - Z_S)/(Z + Z_S) = (30-50)/(30+50) = -0.25$; the launched voltage is $V^{+} = v_s\,Z/(Z + Z_S)$ (D4.11) $= v_s \cdot 30/80 = 0.375v_s$ instead of $0.5v_s$ (−2.5 dB). A far-end reflection returns after $t_{\mathrm{rt}} = 2n_\mu L/c$ (D4.10) and is re-reflected by the mismatched source: multi-UI echoes. Raise $L_0$ or build the driver for 30 Ω.</p></details>
+</section>
+
+<section class="sec appendix" id="appendix"><h2>Appendix</h2>
+<h3>What to ask a 3-D field solver for</h3>
+<p class="lead">The loaded-line model of the main text, (D4.3) and (D4.5), needs the bare metal line's $L_0$, $C_0$ and $\alpha(f)$. They come from an electromagnetic solve (HFSS or similar): ask for the unloaded line, then add the junction as a circuit element.</p>
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Output</th><th>Sanity check before believing it</th></tr></thead>
+<tbody>
+<tr><td>$R(f), L(f), G(f), C(f)$ per length of the <i>unloaded</i> electrode</td><td>Low-frequency $C$ within ±30 % of a parallel-plate / coplanar hand estimate</td></tr>
+<tr><td>$\alpha(f)$</td><td>Slope $\propto\sqrt f$ once the skin depth (≈ 0.3 µm in Cu, 0.37 µm in Al at 50 GHz) is below the metal thickness; flat or linear means the mesh does not resolve it</td></tr>
+<tr><td>$Z(f)$, $n_\mu(f)$</td><td>Loaded values from the formula reproduce the measured S-parameters of a test line</td></tr>
+<tr><td>Cascaded line + $r_s$–$c_j(V)$ model</td><td>Its S21 follows $m(f)$; doubling $L$ moves the three limits by their three laws</td></tr>
+</tbody></table></div>
+</section>
+
+<section class="sec sources" id="sources">
+<h2>Sources</h2>
+<ol class="srclist"><li id="src-1"><a data-book="pozar">D. M. Pozar, <i>Microwave Engineering</i>, 4th ed.</a>, §2.1–2.3 and §2.7: propagation constant, reflection coefficient, low-loss approximations Eqs. (2.82)–(2.86), checked in the book text.</li><li id="src-2">H. Yu and W. Bogaerts, "An equivalent circuit model of the traveling wave electrode for carrier-depletion-based silicon optical modulators," <i>J. Lightwave Technology</i> 30(11), 1602–1609 (2012).</li><li id="src-3">D. Patel et al., "Design, analysis, and transmission system performance of a 41 GHz silicon photonic modulator," <i>Optics Express</i> 23(11), 14263–14287 (2015) — slow-wave series push-pull design, 4 mm, 41 GHz at 4 V reverse bias.</li><li id="src-4"><a data-book="chrostowski">Chrostowski &amp; Hochberg, <i>Silicon Photonics Design</i></a>, §6.2 (pn-junction phase shifter, small-signal response) for $r_s$, $c_j$ and the RC limit; Fig. 3.21b for the group index of the 90 nm-slab rib (3.8–3.9 at 1550 nm, simulated and measured).</li><li id="src-5">M. Gong et al. (GlobalFoundries), "A 60 GHz EO bandwidth Mach-Zehnder modulator for 200G/λ O-band datacom in 300-mm monolithic CMOS silicon photonics foundry," OFC 2026, paper W1A.2, doi:10.1364/OFC.2026.W1A.2; K. Kawahara, T. Tsuchizawa, N. Yamamoto, Y. Maegami, K. Yamada, N. Nishiyama, T. Baba, "Reduced-DSP 200G/λ low-voltage slow-light silicon modulator enabled by built-in EO equalizer," <i>Nature Communications</i> (2026), doi:10.1038/s41467-026-78128-1; imec, "Scaling optical interconnects for the AI era" (imec-int.com, 9 Nov 2026).</li></ol>
+</section>
+
+</main>
+</body>
+</html>

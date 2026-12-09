@@ -1,0 +1,17 @@
+window.GLOSSARY.push(
+  { t: 'Linewidth-enhancement factor', full: 'α_H (Henry factor)', d: 'Ratio of the carrier-induced change of the real index to that of the imaginary index, α_H = −(4π/λ)(dn/dN)/(dg/dN). It multiplies the laser linewidth by (1 + α_H²), sets the chirp under modulation and the sensitivity to reflections. Typically 4–6 in diode lasers, lower in strained quantum wells and quantum dots.', c: 'C3' },
+  { t: 'Schawlow–Townes linewidth', full: '(Δν)_ST', d: 'Linewidth caused by spontaneous emission alone: (Δν)_ST = Γ·R′_sp/(4π·N_p), inversely proportional to the output power. A diode laser is wider by the factor (1 + α_H²).', c: 'C3' },
+  { t: 'Laser linewidth', full: 'Δν', d: 'Full width at half maximum of the Lorentzian optical spectrum of a single-mode laser: Δν = (Δν)_ST·(1 + α_H²) ∝ 1/P₀. Megahertz for a DFB laser at a few milliwatts, about 100 kHz for an external-cavity laser.', c: 'C3' },
+  { t: 'Coherence time', full: 'τ_coh', d: 'Decay time of the field autocorrelation, τ_coh = 1/(π·Δν). After a delay τ the phase has wandered by an rms value √(2τ/τ_coh).', c: 'C3' },
+  { t: 'Coherence length', full: 'L_coh', d: 'Distance light travels in one coherence time: L_coh = c/(π·n·Δν). About 65 m of fibre for a 1 MHz laser.', c: 'C3' },
+  { t: 'Frequency noise', full: 'S_ν', d: 'Spectral density of the fluctuation of the optical frequency, in Hz²/Hz. A Lorentzian line of width Δν has a white single-sided density Δν/π.', c: 'C3' },
+  { t: 'Standard quantum limit', full: 'Shot-noise floor of a laser', d: 'Lowest RIN of a laser fed by a shot-noise-limited current: 2hν/P₀, −155 dB/Hz at 1 mW and 1310 nm, falling 3 dB per doubling of power.', c: 'C3' },
+  { t: 'RIN peak', full: '', d: 'Maximum of the RIN spectrum at the relaxation-resonance frequency f_R, of height 16π(Δν)_ST/γ². It falls about 9 dB per doubling of the output power.', c: 'C3' },
+  { t: 'Transient chirp', full: '', d: 'Frequency shift of a directly modulated laser during an edge: Δν = (α_H/4π)·(1/P)·dP/dt. Blue on the rising edge, red on the falling edge.', c: 'C3' },
+  { t: 'Adiabatic chirp', full: '', d: 'Frequency offset of a directly modulated laser that follows the power level itself, Δν = (α_H/4π)·Γ·v_g·a_p·N_p ∝ P, caused by gain compression.', c: 'C3' },
+  { t: 'Optical feedback', full: '', d: 'Light reflected back into a laser cavity. Its strength is the fraction f_ext of the output power that re-enters the lasing mode; −60 dB can already disturb a single-mode laser.', c: 'C3' },
+  { t: 'Feedback coefficient', full: 'C', d: 'C = κ_f·τ_ext·√(1 + α_H²), with κ_f the feedback rate and τ_ext the external round-trip time. C < 1: one mode; C > 1: several external-cavity modes, line splitting and mode hops.', c: 'C3' },
+  { t: 'Coherence collapse', full: 'Feedback regime IV', d: 'State of a laser under moderate optical feedback in which the line broadens to tens of gigahertz and the RIN rises towards 1/γ, whatever the feedback phase.', c: 'C3' },
+  { t: 'Optical isolator', full: '', d: 'Component that passes light in one direction and blocks the return, built from a Faraday rotator between polarisers. It protects a laser from reflections; it has no standard silicon-photonics equivalent.', c: 'C3' },
+  { t: 'Self-heterodyne measurement', full: 'Delayed self-heterodyne linewidth measurement', d: 'Linewidth measurement that beats the laser with a copy of itself delayed by more than the coherence time and shifted in frequency. The beat line is 2Δν wide.', c: 'C3' }
+);

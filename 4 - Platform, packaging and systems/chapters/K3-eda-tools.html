@@ -1,0 +1,906 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>K3 · Design tools across the stack</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/chapters.js"></script>
+<script src="../assets/plot.js"></script>
+<script src="../assets/course.js"></script>
+<script>
+/* Labels on the demo plots: each value is written where it belongs on the curve. LabelSpot tries the candidate
+   positions of a label in order and keeps the first that stays inside the plot box and clear of every curve and of the
+   labels already placed (same geometry as plot.js: margins 64 / 18 / 12 / 46, mark text 12.5 px); if none is clear,
+   the one that touches least. */
+window.LabelSpot = window.LabelSpot || function (P, curves) {
+  var W = P.w || 640, Ht = P.h || 340, l = 64, t = 12, pw = W - l - 18, ph = Ht - t - 46, taken = [], segs = [];
+  function f(v, r, lg) { return lg ? (Math.log10(v) - Math.log10(r[0])) / (Math.log10(r[1]) - Math.log10(r[0])) : (v - r[0]) / (r[1] - r[0]); }
+  function X(v) { return l + pw * f(v, P.x, P.logx); }
+  function Y(v) { return t + ph * (1 - f(v, P.y, P.logy)); }
+  function iY(py) { var u = 1 - (py - t) / ph; return P.logy ? Math.pow(10, Math.log10(P.y[0]) + u * (Math.log10(P.y[1]) - Math.log10(P.y[0]))) : P.y[0] + u * (P.y[1] - P.y[0]); }
+  function wid(s) { var n = 0; s.replace(/[_^{}]/g, '').split('').forEach(function (c) { n += /[ .,:;'|!il()\/]/.test(c) ? 3.8 : /[A-Z%ΓΩΔ=≈−+–×→≥≤µ]/.test(c) ? 8.4 : /[₀-₉⁰-⁹]/.test(c) ? 4.6 : 6.5; }); return n + 4; }
+  curves.forEach(function (pts) {
+    var prev = null;
+    pts.forEach(function (p) {
+      var q = p && isFinite(p[0]) && isFinite(p[1]) && (!P.logx || p[0] > 0) && (!P.logy || p[1] > 0) ? [X(p[0]), Y(p[1])] : null;
+      if (q && prev) segs.push([prev, q]); prev = q;
+    });
+  });
+  function cost(b) {      // 0 = clear; otherwise how badly the box is hit
+    var n = 0;
+    if (b.l < l + 2 || b.r > l + pw - 2 || b.t < t + 1 || b.b > t + ph - 1) n += 1000;
+    taken.forEach(function (o) { if (b.l < o.r + 3 && b.r > o.l - 3 && b.t < o.b + 2 && b.b > o.t - 2) n += 500; });
+    segs.forEach(function (s) {
+      var a = s[0], c = s[1];
+      if (Math.max(a[0], c[0]) < b.l - 2 || Math.min(a[0], c[0]) > b.r + 2 || Math.max(a[1], c[1]) < b.t - 2 || Math.min(a[1], c[1]) > b.b + 2) return;
+      var k = Math.max(1, Math.ceil(Math.hypot(c[0] - a[0], c[1] - a[1]) / 2));
+      for (var j = 0; j <= k; j++) { var x = a[0] + (c[0] - a[0]) * j / k, y = a[1] + (c[1] - a[1]) * j / k; if (x > b.l - 2 && x < b.r + 2 && y > b.t - 2 && y < b.b + 2) n++; }
+    });
+    return n;
+  }
+  function best(list) {   // list of [box, mark]: the first clear one, else the least hit
+    var bi = 0, bc = Infinity;
+    for (var i = 0; i < list.length; i++) { var c = cost(list[i][0]); if (c === 0) { bi = i; bc = 0; break; } if (c < bc) { bc = c; bi = i; } }
+    taken.push(list[bi][0]); list[bi][1].ok = bc === 0; return list[bi][1];
+  }
+  return {
+    X: X, Y: Y,
+    // a point with its label; cands: [anchor, dx, dy] (px, as plot.js), or [anchor, dx, dy, [x, y]] to move the point too
+    pt: function (at, label, color, cands) {
+      cands = cands || [['start', 0, 0], ['end', 0, 0], ['start', 0, 24], ['end', 0, 24], ['start', 0, -12], ['end', 0, -12]];
+      var w = wid(label);
+      return best(cands.map(function (c) {
+        var p = c[3] || at, ax = X(p[0]), ay = Y(p[1]), rt = c[0] === 'start', x0 = ax + (rt ? 8 : -8) + c[1], yb = ay - 7 + c[2];
+        return [{ l: rt ? x0 : x0 - w, r: rt ? x0 + w : x0, t: yb - 11, b: yb + 3 }, { pt: p, label: label, color: color, anchor: c[0], dx: c[1], dy: c[2] }];
+      }));
+    },
+    // a free-standing text; cands: [x, y, anchor] in data units, or [x, y, anchor, dyPx] to shift by pixels
+    text: function (label, cands, color, bold) {
+      var w = wid(label) * (bold ? 1.06 : 1);
+      return best(cands.map(function (c) {
+        var an = c[2] || 'start', x = X(c[0]), y = Y(c[1]) + (c[3] || 0), lb = an === 'start' ? x : an === 'end' ? x - w : x - w / 2;
+        return [{ l: lb, r: lb + w, t: y - 11, b: y + 3 }, { text: label, at: [c[0], iY(y)], anchor: an, color: color, bold: bold }];
+      }));
+    },
+    take: function (b) { taken.push(b); },
+    // is a text of this label at [x, y] (data units, anchor) clear of curves and placed labels?
+    clear: function (label, x, y, an, bold) { var w = wid(label) * (bold ? 1.06 : 1), px = X(x), py = Y(y), lb = an === 'end' ? px - w : an === 'middle' ? px - w / 2 : px; return cost({ l: lb, r: lb + w, t: py - 11, b: py + 3 }) === 0; },
+    iY: iY
+  };
+};
+</script>
+<style>
+  pre.code { background: var(--surface-2); border: 1px solid var(--rule); border-radius: 8px; padding: 12px 14px; margin: 14px 0; font: 12px/1.5 var(--font-mono); overflow-x: auto; white-space: pre; color: var(--ink); }
+  pre.code .cm { color: var(--ink-3); }
+</style>
+</head>
+<body data-chapter="K3">
+<main>
+
+<div class="bg">
+  <dl>
+    <dt>PDK and compact model</dt><dd>The foundry's process design kit (PDK) carries layers, rules, device cells and a fast model of each device. <a data-ch-link="K2"></a></dd>
+    <dt>S-parameters</dt><dd>$b = S\,a$: outgoing waves from incoming ones, per frequency. Electrical and optical ports use the same algebra. <a data-ch-link="J1"></a></dd>
+    <dt>All-pass ring</dt><dd>$T(\phi) = (a^2 - 2ra\cos\phi + r^2)/(1 - 2ra\cos\phi + r^2a^2)$; it drifts ≈ 70 pm/K. <a data-ch-link="B4"></a></dd>
+    <dt>Feed-forward equaliser (FFE)</dt><dd>A short FIR filter on the received samples: $y[n] = \sum_k c_k\,x[n-k]$. <a data-ch-link="I2"></a></dd>
+    <dt>Flip-flop</dt><dd>A one-bit memory that copies its input D to its output Q on each rising clock edge. Digital logic is combinational gates between flip-flops.</dd>
+  </dl>
+</div>
+
+<div class="bigpic">
+<figure class="fig" style="border:0;padding:0;margin:0">
+<svg class="sch" viewBox="0 0 720 330" role="img" aria-label="Cross-section of one co-packaged optical engine on a package substrate: a SerDes DSP die, an electronic IC stacked on a photonic IC, and a fibre block. Numbered callouts show which of four design flows draws each part: digital RTL-to-GDS for the DSP, analogue/RF for the EIC, photonic for the PIC, and package/SI/thermal for the substrate and fibre. A line at the bottom lists the files that cross between the flows.">
+  <text x="20" y="30" class="t">One engine, four design flows</text>
+  <text x="20" y="48" class="s">Each part is drawn, simulated and signed off in its own tool chain.</text>
+  <!-- substrate -->
+  <rect class="m-org" x="30" y="200" width="370" height="34"/>
+  <path class="elec thick" d="M198 200 V214 H252 V200"/>
+  <text x="330" y="226" class="mid s">package substrate</text>
+  <!-- DSP -->
+  <rect class="m-si" x="60" y="140" width="150" height="44"/>
+  <text x="135" y="166" class="mid">SerDes DSP / ASIC</text>
+  <circle class="m-solder" cx="72" cy="192" r="5"/><circle class="m-solder" cx="90" cy="192" r="5"/><circle class="m-solder" cx="108" cy="192" r="5"/><circle class="m-solder" cx="126" cy="192" r="5"/><circle class="m-solder" cx="144" cy="192" r="5"/><circle class="m-solder" cx="162" cy="192" r="5"/><circle class="m-solder" cx="180" cy="192" r="5"/><circle class="m-solder" cx="198" cy="192" r="5"/>
+  <!-- PIC + EIC -->
+  <rect class="m-si" x="236" y="162" width="144" height="22"/>
+  <text x="356" y="177" class="mid s">PIC</text>
+  <rect class="m-si" x="250" y="134" width="80" height="20"/>
+  <text x="290" y="148" class="mid s">EIC</text>
+  <rect class="m-metal" x="258" y="154" width="5" height="8"/><rect class="m-metal" x="274" y="154" width="5" height="8"/><rect class="m-metal" x="290" y="154" width="5" height="8"/><rect class="m-metal" x="306" y="154" width="5" height="8"/><rect class="m-metal" x="320" y="154" width="5" height="8"/>
+  <circle class="m-solder" cx="252" cy="192" r="5"/><circle class="m-solder" cx="276" cy="192" r="5"/><circle class="m-solder" cx="300" cy="192" r="5"/><circle class="m-solder" cx="324" cy="192" r="5"/><circle class="m-solder" cx="348" cy="192" r="5"/><circle class="m-solder" cx="372" cy="192" r="5"/>
+  <!-- fibre -->
+  <rect class="m-glass" x="380" y="162" width="20" height="22"/>
+  <line class="opt thick" x1="400" y1="173" x2="424" y2="173" marker-end="url(#arr-opt)"/>
+  <!-- callouts -->
+  <circle cx="135" cy="122" r="9" class="f-surface"/><text x="135" y="126" class="mid s">1</text>
+  <circle cx="290" cy="118" r="9" class="f-surface"/><text x="290" y="122" class="mid s">2</text>
+  <circle cx="356" cy="146" r="9" class="f-surface"/><text x="356" y="150" class="mid s">3</text>
+  <circle cx="54" cy="217" r="9" class="f-surface"/><text x="54" y="221" class="mid s">4</text>
+  <!-- right column -->
+  <text x="440" y="84" class="t">1 · Digital RTL → GDS</text>
+  <text x="440" y="102" class="s">DSP: equalisers, clock recovery, FEC logic</text>
+  <text x="440" y="118" class="m">Fusion Compiler · Innovus · PrimeTime</text>
+  <text x="440" y="146" class="t">2 · Analogue / RF IC</text>
+  <text x="440" y="164" class="s">EIC: drivers, TIAs, bias and heater DACs</text>
+  <text x="440" y="180" class="m">Virtuoso · Spectre · Calibre</text>
+  <text x="440" y="208" class="t">3 · Photonic</text>
+  <text x="440" y="226" class="s">PIC: modulators, photodiodes, couplers, WDM</text>
+  <text x="440" y="242" class="m">Lumerical · INTERCONNECT · IPKISS · GDSFactory</text>
+  <text x="440" y="270" class="t">4 · Package, SI and thermal</text>
+  <text x="440" y="288" class="s">substrate, bumps, channels, fibre, cold plate</text>
+  <text x="440" y="304" class="m">ADS · Sigrity · HFSS · Celsius · COMSOL</text>
+  <!-- hand-offs -->
+  <text x="20" y="276" class="t">What crosses between them</text>
+  <text x="20" y="296" class="s">GDS / OASIS · LEF / DEF · Liberty</text>
+  <text x="20" y="312" class="s">Verilog-A / CML · Touchstone · IBIS-AMI</text>
+  <text x="20" y="328" class="s">bump map · power and temperature maps</text>
+</svg>
+<div class="key-row"><span><i class="sw m-si"></i>silicon die</span><span><i class="sw m-org"></i>organic substrate</span><span><i class="sw m-solder"></i>solder bump</span><span><i class="sw m-metal"></i>copper pillar</span><span><i class="sw m-glass"></i>fibre block</span><span><i class="sw c-elec"></i>electrical</span><span><i class="sw c-opt"></i>optical</span></div>
+<figcaption><b>Drawn:</b> left, a co-packaged engine (package substrate with SerDes DSP / ASIC, EIC and PIC) with its parts numbered 1–4; right, the four matching design flows with their main tools; bottom, the file formats that cross between them. A co-packaged engine is four designs that must agree, each with its own simulator, sign-off and files. DSP = digital signal processor; SerDes = serialiser/deserialiser; EIC / PIC = electronic / photonic IC; TIA = transimpedance amplifier; DAC = digital-to-analogue converter; FEC = forward error correction; SI = signal integrity.</figcaption>
+</figure>
+<ul class="take">
+  <li><b>Fidelity costs time</b>3D finite-difference time-domain (FDTD) work ∝ Δx⁻⁴; circuits run on compact models fitted to a few such runs.</li>
+  <li><b>Digital is closed by timing</b>Register-transfer-level (RTL) code → gates → placed, routed cells; static timing passes or fails every path.</li>
+  <li><b>Co-packaging is about hand-offs</b>Compact models, S-parameters, abstracts and maps carry each team's physics into the next team's simulator.</li>
+</ul>
+</div>
+
+<section class="sec" id="fidelity">
+<h2>The fidelity ladder</h2>
+<p class="lead">Field solvers for one device, fitted models for a circuit, behavioural models for a system: each rung is orders of magnitude faster.</p>
+
+<p>FDTD stores the fields on a grid and steps them forward in time, so its work is the number of cells times the number of time steps. The stability limit ties the time step to the mesh step, so a finer mesh costs twice: more cells and more steps.</p>
+
+<div class="eq" data-label="Cost of a 3D FDTD run" data-src="Derived from the Courant stability limit of a uniform 3D Yee grid · scaling (time ∝ 1/x⁴), mesh (20–25 nm in Si) and t = L/v_g from Chrostowski &amp; Hochberg §2.2.1" data-cite="1">
+$$ \begin{gathered} N_{\mathrm{cells}} = \frac{L_x L_y L_z}{\Delta x^3}, \qquad \Delta t \le \frac{\Delta x}{c\sqrt3}, \qquad N_{\mathrm{steps}} = \frac{t_{\mathrm{sim}}}{\Delta t} \\[4pt] \Rightarrow\;\; \text{work} \propto N_{\mathrm{cells}}\,N_{\mathrm{steps}} \propto \Delta x^{-4} \end{gathered} $$
+<div class="where">$L_x, L_y, L_z$ simulation box · $\Delta x$ cubic mesh step · $\Delta t$ time step · $c$ vacuum light speed · $t_{\mathrm{sim}} \approx L\,\ng/c$: one transit of a device of length $L$ ($\ng$ group index) · in 2D, work $\propto \Delta x^{-3}$</div>
+</div>
+
+<div class="ex" data-title="One directional coupler in 3D FDTD">
+<p>Box $20 \times 4 \times 2\um$, mesh $\Delta x = 22\un{nm}$ (Chrostowski <a class="cite" href="#src-1">[1]</a>'s 14–18 points per wavelength in silicon), with the cost relations (K3.1):</p>
+$$ \begin{aligned} N_{\mathrm{cells}} &= \frac{L_x L_y L_z}{\Delta x^3} = \frac{20\um}{22\un{nm}} \times \frac{4\um}{22\un{nm}} \times \frac{2\um}{22\un{nm}} = 909 \times 182 \times 91 = 1.5\e{7} \\[4pt] \Delta t &= \frac{\Delta x}{c\sqrt3} = \frac{22\un{nm}}{c\sqrt3} = 0.042\un{fs}, \qquad t_{\mathrm{sim}} = \frac{L\,\ng}{c} = \frac{20\um \times 4.2}{c} = 280\un{fs} \\[4pt] N_{\mathrm{steps}} &= \frac{t_{\mathrm{sim}}}{\Delta t} = \frac{280\un{fs}}{0.042\un{fs}} \approx 6\,600 \;\Rightarrow\; N_{\mathrm{cells}}\,N_{\mathrm{steps}} \approx 1.5\e{7} \times 6\,600 \approx 10^{11}\ \text{cell updates} \end{aligned} $$
+<p>Memory: six field arrays in single precision (4 bytes each), $6 \times 4\un{B} \times N_{\mathrm{cells}} = 24\un{B} \times 1.5\e{7} \approx 360\un{MB}$.</p>
+<p>Halve the mesh: work $\propto \Delta x^{-4}$ (K3.1), $2^4 = 16$× longer. A 200-device circuit is simulated from fitted S-matrices instead.</p>
+</div>
+
+<figure class="fig">
+<div id="plot-mesh"></div>
+<figcaption><b>Plotted:</b> FDTD run time, relative to the 22 nm mesh, against mesh step $\Delta x$ (nm), both on log axes, for 3D FDTD ($\propto \Delta x^{-4}$, solid) and 2D FDTD ($\propto \Delta x^{-3}$, dashed); band: Chrostowski &amp; Hochberg's <a class="cite" href="#src-1">[1]</a> 20–25 nm for Si; horizontal line: the 22 nm reference. Mode solvers and eigenmode expansion (EME) have no time axis, so they handle long structures.</figcaption>
+</figure>
+<script>
+Course.plot('#plot-mesh', {
+  h: 300,
+  x: { label: 'Mesh step Δx (nm)', min: 10, max: 50, log: true, short: 'Δx (nm)' },
+  y: { label: 'Run time relative to 22 nm', min: 0.03, max: 30, log: true },
+  series: [
+    { name: '3D FDTD (∝ Δx⁻⁴)', pts: Course.math.logspace(10, 50, 60).map(function (x) { return [x, Math.pow(22 / x, 4)]; }), color: 1 },
+    { name: '2D FDTD (∝ Δx⁻³)', pts: Course.math.logspace(10, 50, 60).map(function (x) { return [x, Math.pow(22 / x, 3)]; }), color: 3, dash: true }
+  ],
+  marks: [{ band: [20, 25], label: 'Si: 20–25 nm' }, { h: 1, label: '22 nm reference', left: true }]
+});
+</script>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Rung</th><th>Solves</th><th>Good for</th></tr></thead>
+<tbody>
+<tr><td>3D FDTD</td><td>Maxwell in time, whole volume</td><td>gratings, Y-branches, crossings</td></tr>
+<tr><td>Mode solver / EME</td><td>cross-section eigenmodes, then propagation</td><td>$\neff$, $\ng$, long tapers, MMIs</td></tr>
+<tr><td>Device physics</td><td>carriers, heat, coupled to optics</td><td>phase shifters, photodiodes, heaters</td></tr>
+<tr><td>Circuit</td><td>connected S-matrices or time-domain blocks</td><td>rings, MZIs, WDM, eyes</td></tr>
+</tbody></table></div>
+</section>
+
+<section class="sec" id="photonic">
+<h2>The photonic flow</h2>
+<p class="lead">Component design produces S-parameters; fitting turns them into compact models; the circuit is simulated from those models and then drawn as layout.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 236" role="img" aria-label="Photonic design flow as a swim-lane of five steps: component simulation, compact model, circuit simulation, layout, verification. Under each step, the file it hands on and the tools commonly used. Dashed feedback loops run from circuit back to component, and from verification back to layout.">
+  <!-- feedback loops -->
+  <path class="ctrl dash" d="M360 86 V50 H76 V86" marker-end="url(#arr-ctrl)"/>
+  <text x="218" y="42" class="mid s ctrl">circuit misses spec: redesign device</text>
+  <path class="ctrl dash" d="M644 86 V62 H502 V86" marker-end="url(#arr-ctrl)"/>
+  <text x="573" y="54" class="mid s ctrl">fix violations</text>
+  <!-- steps -->
+  <rect class="box-opt" x="14" y="86" width="124" height="46" rx="6"/>
+  <text x="76" y="105" class="mid">Component</text><text x="76" y="122" class="mid s">FDTD · EME · mode</text>
+  <rect class="box-opt" x="156" y="86" width="124" height="46" rx="6"/>
+  <text x="218" y="105" class="mid">Compact model</text><text x="218" y="122" class="mid s">fit S(λ), n(λ, T)</text>
+  <rect class="box-opt" x="298" y="86" width="124" height="46" rx="6"/>
+  <text x="360" y="105" class="mid">Circuit</text><text x="360" y="122" class="mid s">spectra · eyes</text>
+  <rect class="box-opt" x="440" y="86" width="124" height="46" rx="6"/>
+  <text x="502" y="105" class="mid">Layout</text><text x="502" y="122" class="mid s">PCells · routing</text>
+  <rect class="box-opt" x="582" y="86" width="124" height="46" rx="6"/>
+  <text x="644" y="105" class="mid">Verification</text><text x="644" y="122" class="mid s">DRC · LVS</text>
+  <line x1="138" y1="109" x2="154" y2="109" marker-end="url(#arr)"/>
+  <line x1="280" y1="109" x2="296" y2="109" marker-end="url(#arr)"/>
+  <line x1="422" y1="109" x2="438" y2="109" marker-end="url(#arr)"/>
+  <line x1="564" y1="109" x2="580" y2="109" marker-end="url(#arr)"/>
+  <!-- artefacts -->
+  <text x="76" y="152" class="mid s">S-params, n(λ)</text>
+  <text x="218" y="152" class="mid s">CML · Verilog-A</text>
+  <text x="360" y="152" class="mid s">netlist + results</text>
+  <text x="502" y="152" class="mid s">GDS / OASIS</text>
+  <text x="644" y="152" class="mid s">clean GDS</text>
+  <!-- tools -->
+  <text x="76" y="174" class="mid m">Lumerical FDTD, MODE</text><text x="76" y="190" class="mid m">Tidy3D</text><text x="76" y="206" class="mid m">RSoft (Keysight)</text><text x="76" y="222" class="mid m">FIMMWAVE · FIMMPROP</text>
+  <text x="218" y="174" class="mid m">CML Compiler</text><text x="218" y="190" class="mid m">Python / MATLAB fits</text><text x="218" y="206" class="mid m">measured test sites</text>
+  <text x="360" y="174" class="mid m">INTERCONNECT</text><text x="360" y="190" class="mid m">OptSim · PICWave</text><text x="360" y="206" class="mid m">SAX · Simphony</text>
+  <text x="502" y="174" class="mid m">Virtuoso</text><text x="502" y="190" class="mid m">OptoCompiler</text><text x="502" y="206" class="mid m">IPKISS · GDSFactory</text><text x="502" y="222" class="mid m">L-Edit</text>
+  <text x="644" y="174" class="mid m">Calibre</text><text x="644" y="190" class="mid m">KLayout DRC</text><text x="644" y="206" class="mid m">Irys DRC (Luceda)</text>
+</svg>
+<div class="key-row"><span><i class="sw" style="background:color-mix(in srgb, var(--c-opt) 12%, var(--surface));border-color:var(--c-opt)"></i>photonic design step</span><span><i class="sw line" style="border-top-color:var(--ink)"></i>hand-on to the next step</span><span><i class="sw line" style="border-top-color:var(--c-ctrl);border-top-style:dashed"></i>feedback loop</span></div>
+<figcaption><b>Drawn:</b> the photonic design flow as a row of steps, left to right (component, compact model, circuit, layout, verification), with feedback arrows above. Under each step, the file it hands on, then (grey) common tools. CML = compact-model library; GDS(II) = the mask-layout stream format, OASIS its compact successor; PCell = parametrised layout cell; DRC / LVS = design-rule check / layout versus schematic.</figcaption>
+</figure>
+
+<p>The component step hands on an S-matrix: at each wavelength it gives the outgoing field amplitudes at the ports in terms of the incoming ones. Insertion loss and return loss are computed from two of its entries, expressed in decibels.</p>
+
+<div class="eq" data-label="S-matrix of an optical component" data-src="Chrostowski &amp; Hochberg Eq. (9.1), §9.3.2" data-cite="1">
+$$ \begin{pmatrix} b_1 \\ b_2 \end{pmatrix} = \begin{pmatrix} S_{11} &amp; S_{12} \\ S_{21} &amp; S_{22} \end{pmatrix} \begin{pmatrix} a_1 \\ a_2 \end{pmatrix}, \qquad \mathrm{IL} = -20\log_{10}|S_{21}|, \quad \mathrm{RL} = -20\log_{10}|S_{11}| $$
+<div class="where">$a_i$, $b_i$ incident, outgoing complex field amplitudes at port $i$ · IL insertion loss, RL return loss (dB) · passive, reciprocal: $S_{12} = S_{21}$ · tabulated versus λ, phase kept</div>
+</div>
+
+<p>A plain waveguide does not need a table. Its effective index varies smoothly, so a straight-line fit in wavelength plus a linear temperature term is enough, and the slope in wavelength is fixed by the group index and the effective index.</p>
+
+<div class="eq" data-label="Waveguide compact model" data-src="Chrostowski &amp; Hochberg §3.2.10, Eq. (3.7) (first-order Taylor fit) · slope rewritten with n_g = n_eff − λ dn_eff/dλ (derived)" data-cite="1">
+$$ \neff(\lambda, T) \approx n_0 - (\ng - n_0)\,\frac{\lambda - \lambda_0}{\lambda_0} + \frac{\dd\neff}{\dd T}\,(T - T_0) $$
+<div class="where">$n_0$ effective index at $\lambda_0$ · $\ng$ group index · $T_0$ reference temperature · three numbers from one mode-solver run<br>Check: the book's rib fit $\neff = 2.57 - 0.85(\lambda[\mu\mathrm{m}] - 1.55)$ gives $\ng = \neff - \lambda\,\dd\neff/\dd\lambda = 2.57 + 1.55 \times 0.85 = 3.89$, matching its simulated $\ng$ curve.</div>
+</div>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Vendor</th><th>Photonic products</th><th>Note <span class="asof">as of 2026</span></th></tr></thead>
+<tbody>
+<tr><td>Synopsys</td><td>Lumerical (FDTD, MODE, INTERCONNECT, CML Compiler), OptoCompiler, OptSim</td><td>via Ansys, closed 17 July 2025</td></tr>
+<tr><td>Keysight</td><td>RSoft device tools, ADS</td><td>RSoft from Synopsys' Optical Solutions Group</td></tr>
+<tr><td>Cadence</td><td>Virtuoso layout and schematic, Spectre</td><td>partner links: Luceda, Lumerical</td></tr>
+<tr><td>Siemens EDA</td><td>Calibre verification, L-Edit (Tanner)</td><td>IPKISS PCells export to L-Edit</td></tr>
+<tr><td>Luceda Photonics</td><td>IPKISS, Irys DRC, AWG Designer</td><td>links for Cadence, Siemens, Lumerical</td></tr>
+<tr><td>Photon Design</td><td>FIMMWAVE, FIMMPROP, PICWave, OmniSim, Harold</td><td>mode, EME, PIC time domain</td></tr>
+<tr><td>Flexcompute</td><td>Tidy3D</td><td>GPU-native FDTD, mode, EME</td></tr>
+<tr><td>Open source</td><td>GDSFactory (MIT), KLayout, SAX (Apache-2.0), Simphony (MIT), MEEP</td><td>Python-first</td></tr>
+</tbody></table></div>
+</section>
+
+<section class="sec" id="compact">
+<h2>Compact models: what the circuit simulator runs</h2>
+<p class="lead">A closed-form function of λ, T and V with a few fitted parameters: the ring below is all a circuit simulator evaluates per wavelength point.</p>
+
+<p>The ring model is built on the waveguide model. The fitted $\neff(\lambda, T)$ sets the round-trip phase $\phi$, the loss sets the round-trip amplitude $a$ and the coupler sets $r$; these three go into the all-pass transmission.</p>
+
+<div class="eq key" data-label="Ring compact model" data-src="All-pass transmission: Bogaerts et al. 2012 §2 (see B4) · n_eff(λ, T) from the waveguide compact model above · loss conversion derived" data-cite="6">
+$$ \begin{gathered} \phi(\lambda, T) = \frac{2\pi\,\neff(\lambda, T)\,L}{\lambda}, \qquad a = 10^{-\alpha_{\mathrm{dB}}L/20}, \qquad r = \sqrt{1-\kappa^2} \\[4pt] T_{\mathrm{thru}}(\lambda, T) = \frac{a^2 - 2ra\cos\phi + r^2}{1 - 2ra\cos\phi + (ra)^2} \end{gathered} $$
+<div class="where">$L = 2\pi R$ ring length · $\alpha_{\mathrm{dB}}$ propagation loss in dB per unit length · $a$ round-trip field amplitude · $\kappa^2$ power coupling · $r$ self-coupling · seven parameters: $R, n_0, \ng, \dd\neff/\dd T, \alpha_{\mathrm{dB}}, \kappa^2, \lambda_0$</div>
+</div>
+
+<p>Where (K3.4) comes from: the all-pass ring is solved once in <a data-ch-link="B4"></a>, following Bogaerts et al. <a class="cite" href="#src-6">[6]</a>; here its field ratio (B4.21) is written with a real self-coupling $r$, its squared magnitude is taken, and the loss in dB is turned into the round-trip amplitude with (B4.2).</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ \phi = \beta L = \frac{2\pi\,\neff(\lambda, T)\,L}{\lambda} $$</div><div class="dw">round-trip phase of the mode, $\beta = 2\pi\neff/\lambda$ from (B4.1), with $\neff(\lambda, T)$ taken from the waveguide compact model (K3.3)</div></div>
+<div class="dl"><div class="dm">$$ a = e^{-\alpha_p L/2} = \exp\!\Big(-\frac{\ln 10}{20}\,\alpha_{\mathrm{dB}}L\Big) = 10^{-\alpha_{\mathrm{dB}}L/20} $$</div><div class="dw">field amplitude after one round trip, with $\alpha_p = (\ln 10/10)\,\alpha_{\mathrm{dB}}$ from (B4.2); $e^{-x\ln 10} = 10^{-x}$</div></div>
+<div class="dl"><div class="dm">$$ r^2 + \kappa^2 = 1 \;\Rightarrow\; r = \sqrt{1 - \kappa^2} $$</div><div class="dw">lossless coupler, (B4.13): the power not coupled across stays in the guide; the reference plane is chosen so that $r$ is real ($t = t^* = r$)</div></div>
+<div class="dl"><div class="dm">$$ \frac{E_{t1}}{E_{i1}} = \frac{r - a\,e^{-j\phi}}{1 - r a\,e^{-j\phi}} $$</div><div class="dw">through-port field ratio (B4.21) with $t = t^* = r$</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} \big|r - a\,e^{-j\phi}\big|^2 &amp;= (r - a\cos\phi)^2 + (a\sin\phi)^2 \\ &amp;= a^2 - 2ra\cos\phi + r^2 \end{aligned} $$</div><div class="dw">numerator: $e^{-j\phi} = \cos\phi - j\sin\phi$, real part squared plus imaginary part squared, $\cos^2\phi + \sin^2\phi = 1$</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} \big|1 - ra\,e^{-j\phi}\big|^2 &amp;= (1 - ra\cos\phi)^2 + (ra\sin\phi)^2 \\ &amp;= 1 - 2ra\cos\phi + (ra)^2 \end{aligned} $$</div><div class="dw">denominator: the same steps with $a$ replaced by $ra$ and $r$ by 1</div></div>
+<div class="dl"><div class="dm">$$ T_{\mathrm{thru}}(\lambda, T) = \left|\frac{E_{t1}}{E_{i1}}\right|^2 = \frac{a^2 - 2ra\cos\phi + r^2}{1 - 2ra\cos\phi + (ra)^2} $$</div><div class="dw">power transmission is the squared magnitude of the field ratio; $\phi$ carries the $\lambda$ and $T$ dependence: equation (K3.4) (the same as (B4.27))</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} a &amp;= 10^{-\alpha_{\mathrm{dB}}L/20} = 10^{-(10\ \mathrm{dB/cm})(62.83\ \mu\mathrm{m})/20} = 0.9928 \\ r &amp;= \sqrt{1 - \kappa^2} = \sqrt{0.975} = 0.9874 \\ T_{\mathrm{thru}}(\cos\phi = 1) &amp;= \frac{(r - a)^2}{(1 - ra)^2} = \frac{(0.9874 - 0.9928)^2}{(1 - 0.9803)^2} = 0.074 \end{aligned} $$</div><div class="dw">check with the code's values ($R = 10\ \mu$m, so $L = 2\pi R = 62.83\ \mu$m, 10 dB/cm, $\kappa^2 = 2.5\,\%$): on resonance the through port drops to 7.4 % ($-11.3$ dB), slightly over-coupled since $r &lt; a$ (the coupler lets out more than the ring loses per round trip)</div></div>
+</div>
+
+<div class="demo" id="demo-ring"></div>
+<script>
+Course.demo('#demo-ring', {
+  title: 'A ring compact model, evaluated — with the chip warming under it',
+  plots: 2,
+  controls: [
+    { key: 'dT', label: 'Temperature change ΔT', min: -4, max: 4, step: 0.05, value: 0.5, unit: 'K' },
+    { key: 'k2', label: 'Power coupling κ²', min: 0.003, max: 0.2, value: 0.025, log: true, fmt: function (v) { return (100 * v).toFixed(v < 0.1 ? 1 : 0); }, unit: '%' },
+    { key: 'adb', label: 'Waveguide loss α', min: 1, max: 60, value: 10, log: true, fmt: function (v) { return v.toFixed(v < 10 ? 1 : 0); }, unit: 'dB/cm' },
+    { key: 'R', label: 'Radius R', min: 4, max: 20, step: 0.5, value: 10, unit: 'µm' }
+  ],
+  render: function (v, ui) {
+    var n0 = 2.44, ng = 4.2, l0 = 1550e-9, dndT = 1.9e-4;
+    var L = 2 * Math.PI * v.R * 1e-6, m = Math.round(n0 * L / l0), den = m + (ng - n0) * L / l0;
+    var lc = ng * L / den, lh = (ng + dndT * v.dT) * L / den;
+    var a = Math.sqrt(Math.pow(10, -v.adb * L * 100 / 10)), r = Math.sqrt(1 - v.k2);
+    function T(lam, dT) {
+      var ne = n0 - (ng - n0) * (lam - l0) / l0 + dndT * dT, phi = 2 * Math.PI * ne * L / lam, c = Math.cos(phi);
+      return (a * a - 2 * r * a * c + r * r) / (1 - 2 * r * a * c + r * r * a * a);
+    }
+    var FSR = lc * lc / (ng * L), FWHM = (1 - r * a) * lc * lc / (Math.PI * ng * L * Math.sqrt(r * a));
+    var span = Math.min(Math.max(10 * FWHM, 0.25e-9), 0.45 * FSR), cold = [], hot = [];
+    for (var i = 0; i <= 900; i++) {
+      var lam = lc - span + 2 * span * i / 900, x = (lam - lc) * 1e12;
+      cold.push([x, 10 * Math.log10(Math.max(T(lam, 0), 1e-5))]);
+      hot.push([x, 10 * Math.log10(Math.max(T(lam, v.dT), 1e-5))]);
+    }
+    var Tl = T(lc, v.dT), Tmin = Math.pow((a - r) / (1 - r * a), 2), shift = (lh - lc) * 1e12, fw = FWHM * 1e12, sp = span * 1e12;
+    var ext = -10 * Math.log10(Math.max(Tmin, 1e-5)), yh = 10 * Math.log10((1 + Tmin) / 2), tl = 10 * Math.log10(Math.max(Tl, 1e-5));
+    /* left: the FWHM as an arrow across the cold dip at half depth, the depth of the cold dip at its bottom, and the
+       thermal shift as an arrow from the cold dip (the laser) to the warm one, under both */
+    var LS = LabelSpot({ w: 440, h: 310, x: [-sp, sp], y: [-35, 5] }, [cold, hot, [[0, -35], [0, 5]]]), mk = [{ v: 0, label: 'laser' }];
+    LS.take({ l: 64 + 179 + 3, r: 64 + 179 + 40, t: 12, b: 28 });
+    mk.push({ dim: [-fw / 2, fw / 2], y: yh, color: 1 }, LS.text('FWHM = ' + fw.toFixed(0) + ' pm, Q = ' + Course.fmt(lc / FWHM, 3), [[-fw / 2 - 0.02 * sp, yh, 'end', 4], [-fw / 2 - 0.02 * sp, yh, 'end', -8], [-fw / 2 - 0.02 * sp, yh, 'end', 16]], 1, true));
+    mk.push({ pt: [0, -ext], color: 1 }, LS.text('cold dip ' + ext.toFixed(1) + ' dB deep', [[-0.03 * sp, -ext, 'end', 4], [-0.03 * sp, -ext, 'end', 16], [0.03 * sp, -ext, 'start', 18]], 1));
+    var ys = -Math.min(ext + 3.5, 32);
+    if (Math.abs(shift) > 0.02 * sp) {
+      mk.push({ dim: [Math.min(0, shift), Math.max(0, shift)], y: ys, color: 2 });
+      mk.push(LS.text('shift ' + shift.toFixed(0).replace('-', '−') + ' pm = ' + (shift / fw).toFixed(2).replace('-', '−') + ' FWHM', [[Math.max(0, shift) + 0.03 * sp, ys, 'start', 4], [Math.min(0, shift) - 0.03 * sp, ys, 'end', 4], [shift / 2, ys, 'middle', 18]], 2, true));
+    }
+    ui.plot(0, {
+      title: 'Through port around the laser line',
+      x: { label: 'λ − λ_laser (pm)', short: 'Δλ (pm)', min: -sp, max: sp }, y: { label: 'Transmission (dB)', min: -35, max: 5 },
+      series: [{ name: 'cold (ΔT = 0)', pts: cold, color: 1, dash: true }, { name: 'warmed by ΔT', pts: hot, color: 2 }],
+      marks: mk
+    });
+    var sweep = [];
+    for (var k = 0; k <= 400; k++) { var t = -4 + 8 * k / 400; sweep.push([t, 10 * Math.log10(Math.max(T(lc, t), 1e-5))]); }
+    var S1 = LabelSpot({ w: 440, h: 310, x: [-4, 4], y: [-35, 5] }, [sweep]);
+    ui.plot(1, {
+      title: 'What the laser line sees as the chip warms',
+      x: { label: 'Temperature change ΔT (K)', short: 'ΔT (K)', min: -4, max: 4 }, y: { label: 'Transmission at laser (dB)', min: -35, max: 5 },
+      series: [{ name: 'T at laser', pts: sweep, color: 2 }],
+      marks: [S1.pt([v.dT, tl], 'now: ' + (tl > -0.05 ? '0.0' : tl.toFixed(1).replace('-', '−')) + ' dB', 2, [['start', 4, 24], ['end', -4, 24], ['start', 4, -6], ['end', -4, -6], ['start', 4, 40], ['end', -4, 40]])]
+    });
+    ui.readout([['Free spectral range FSR', (FSR * 1e9).toFixed(2) + ' nm']]);
+    var rel = Math.abs(shift) / (FWHM * 1e12);
+    ui.badge(rel < 0.25 ? 'On resonance' : rel < 1 ? 'Drifting' : 'Lost the laser', rel < 0.25 ? 'good' : rel < 1 ? 'warn' : 'bad');
+    ui.note('Exactly the compact model above: n₀ = 2.44, n_g = 4.2, dn_eff/dT = 1.9×10⁻⁴ K⁻¹ (≈ 70 pm/K, as in B4), λ₀ = 1550 nm; laser fixed at the cold resonance nearest 1550 nm. No heater, self-heating or carrier effects. Half a kelvin moves this Q ≈ 27 000 ring by 0.6 linewidths.');
+  }
+});
+</script>
+
+</section>
+
+<section class="sec" id="analogue">
+<h2>The analogue and RF IC flow</h2>
+<p class="lead">Drivers, transimpedance amplifiers (TIAs) and bias circuits are drawn transistor by transistor. Extracted R, C and L decide the bandwidth, so sign-off is post-layout.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 230" role="img" aria-label="Analogue and RF IC design flow as a swim-lane of six steps: schematic, pre-layout simulation, layout, DRC and LVS, extraction, post-layout simulation. Under each step, the file it produces and typical tools. Dashed loops return from post-layout simulation to layout and to schematic.">
+  <path class="ctrl dash" d="M672 86 V30 H66 V86" marker-end="url(#arr-ctrl)"/>
+  <text x="360" y="22" class="mid s ctrl">or re-design the circuit</text>
+  <path class="ctrl dash" d="M626 86 V62 H298 V86" marker-end="url(#arr-ctrl)"/>
+  <text x="462" y="54" class="mid s ctrl">parasitics too large: re-layout</text>
+  <rect class="box-elec" x="14" y="86" width="104" height="46" rx="6"/><text x="66" y="105" class="mid">Schematic</text><text x="66" y="122" class="mid s">PDK devices</text>
+  <rect class="box-elec" x="130" y="86" width="104" height="46" rx="6"/><text x="182" y="105" class="mid">Pre-layout</text><text x="182" y="122" class="mid s">corners · MC</text>
+  <rect class="box-elec" x="246" y="86" width="104" height="46" rx="6"/><text x="298" y="105" class="mid">Layout</text><text x="298" y="122" class="mid s">matching · RF</text>
+  <rect class="box-elec" x="362" y="86" width="104" height="46" rx="6"/><text x="414" y="105" class="mid">DRC / LVS</text><text x="414" y="122" class="mid s">rules · netlist</text>
+  <rect class="box-elec" x="478" y="86" width="104" height="46" rx="6"/><text x="530" y="105" class="mid">Extraction</text><text x="530" y="122" class="mid s">R, C, L, EM</text>
+  <rect class="box-elec" x="594" y="86" width="104" height="46" rx="6"/><text x="646" y="105" class="mid">Post-layout</text><text x="646" y="122" class="mid s">same testbench</text>
+  <line x1="118" y1="109" x2="128" y2="109" marker-end="url(#arr)"/>
+  <line x1="234" y1="109" x2="244" y2="109" marker-end="url(#arr)"/>
+  <line x1="350" y1="109" x2="360" y2="109" marker-end="url(#arr)"/>
+  <line x1="466" y1="109" x2="476" y2="109" marker-end="url(#arr)"/>
+  <line x1="582" y1="109" x2="592" y2="109" marker-end="url(#arr)"/>
+  <text x="66" y="152" class="mid s">netlist</text>
+  <text x="182" y="152" class="mid s">waveforms</text>
+  <text x="298" y="152" class="mid s">GDS</text>
+  <text x="414" y="152" class="mid s">LVS report</text>
+  <text x="530" y="152" class="mid s">RC netlist</text>
+  <text x="646" y="152" class="mid s">sign-off sims</text>
+  <text x="66" y="174" class="mid m">Virtuoso</text><text x="66" y="190" class="mid m">Custom Compiler</text>
+  <text x="182" y="174" class="mid m">Spectre</text><text x="182" y="190" class="mid m">PrimeSim</text><text x="182" y="206" class="mid m">ADS</text>
+  <text x="298" y="174" class="mid m">Virtuoso</text><text x="298" y="190" class="mid m">Custom Compiler</text>
+  <text x="414" y="174" class="mid m">Calibre</text><text x="414" y="190" class="mid m">Pegasus</text><text x="414" y="206" class="mid m">IC Validator</text>
+  <text x="530" y="174" class="mid m">Quantus · StarRC</text><text x="530" y="190" class="mid m">Calibre</text><text x="530" y="206" class="mid m">EM: Clarity, HFSS</text>
+  <text x="646" y="174" class="mid m">Spectre</text><text x="646" y="190" class="mid m">PrimeSim</text>
+</svg>
+<div class="key-row"><span><i class="sw" style="background:color-mix(in srgb, var(--c-elec) 12%, var(--surface));border-color:var(--c-elec)"></i>analogue / RF design step</span><span><i class="sw line" style="border-top-color:var(--ink)"></i>hand-on to the next step</span><span><i class="sw line" style="border-top-color:var(--c-ctrl);border-top-style:dashed"></i>feedback loop</span></div>
+<figcaption><b>Drawn:</b> the analogue/RF design flow as a row of steps, left to right (schematic, pre-layout, layout, DRC / LVS, extraction, post-layout), with the file each hands on, common tools below, and feedback arrows above. MC = Monte Carlo. Extraction turns metal into an RC netlist; electromagnetic (EM) solvers handle inductors, pads and lines.</figcaption>
+</figure>
+
+<p>Extraction replaces each wire by resistors and capacitors. The Elmore <a class="cite" href="#src-5">[5]</a> delay is a single time constant for such a network: each capacitance is multiplied by the total resistance between it and the driver, and the products are summed.</p>
+
+<div class="eq" data-label="Elmore delay" data-src="W. C. Elmore, J. Appl. Phys. 19, 55 (1948) · distributed-wire form derived (sum over a ladder of infinitely many segments)" data-cite="5">
+$$ \tau_{\mathrm{E}} = \sum_{i} C_i \!\!\sum_{k\,\in\,\mathrm{path}(i)}\!\! R_k \qquad\xrightarrow{\ \text{driver + uniform wire + load}\ }\qquad \tau_{\mathrm{E}} = R_d\,(C_w + C_L) + R_w\!\left(\frac{C_w}{2} + C_L\right) $$
+<div class="where">$C_i$ capacitance at node $i$ · $R_k$ resistances between the driver and node $i$ · $R_d$ driver output resistance · $R_w = r\ell$, $C_w = c\ell$ wire resistance and capacitance for length $\ell$ · $C_L$ load · for a single RC the 50 % delay is $0.69\,\tau$</div>
+</div>
+
+<p>For a driver, a uniform wire and a load, the driver resistance charges all the capacitance, while the wire resistance charges the load and only half of the wire's own capacitance, because that capacitance is spread along the wire.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 210" role="img" aria-label="A driver with output resistance R_d drives an extracted wire, drawn as three series resistors each followed by a capacitor to ground, ending in a load capacitance C_L at the receiver.">
+  <!-- source -->
+  <use href="#s-vsrc" transform="translate(50,110) rotate(-90)"/>
+  <path d="M50 80 V70 H100 M50 140 V150"/>
+  <use href="#s-gnd" x="50" y="150"/>
+  <text x="72" y="114" class="s">driver</text>
+  <use href="#s-res" x="130" y="70"/>
+  <text x="130" y="52" class="mid">R<tspan dy="4" font-size="10">d</tspan></text>
+  <!-- wire box -->
+  <rect class="dash mute" x="178" y="38" width="352" height="128" rx="8"/>
+  <text x="354" y="30" class="mid s">extracted wire: three RC segments</text>
+  <path d="M160 70 H190"/>
+  <use href="#s-res" x="220" y="70"/><text x="220" y="56" class="mid s">R<tspan dy="3" font-size="9">w</tspan><tspan dy="-3">/3</tspan></text>
+  <path d="M250 70 H290"/>
+  <use href="#s-res" x="320" y="70"/><text x="320" y="56" class="mid s">R<tspan dy="3" font-size="9">w</tspan><tspan dy="-3">/3</tspan></text>
+  <path d="M350 70 H390"/>
+  <use href="#s-res" x="420" y="70"/><text x="420" y="56" class="mid s">R<tspan dy="3" font-size="9">w</tspan><tspan dy="-3">/3</tspan></text>
+  <path d="M450 70 H560"/>
+  <!-- caps -->
+  <path d="M270 70 V80 M370 70 V80 M470 70 V80 M560 70 V80"/>
+  <use href="#s-cap" transform="translate(270,110) rotate(90)"/><use href="#s-cap" transform="translate(370,110) rotate(90)"/><use href="#s-cap" transform="translate(470,110) rotate(90)"/><use href="#s-cap" transform="translate(560,110) rotate(90)"/>
+  <path d="M270 140 V150 M370 140 V150 M470 140 V150 M560 140 V150"/>
+  <use href="#s-gnd" x="270" y="150"/><use href="#s-gnd" x="370" y="150"/><use href="#s-gnd" x="470" y="150"/><use href="#s-gnd" x="560" y="150"/>
+  <text x="290" y="114" class="s">C<tspan dy="3" font-size="9">w</tspan><tspan dy="-3">/3</tspan></text>
+  <text x="390" y="114" class="s">C<tspan dy="3" font-size="9">w</tspan><tspan dy="-3">/3</tspan></text>
+  <text x="490" y="114" class="s">C<tspan dy="3" font-size="9">w</tspan><tspan dy="-3">/3</tspan></text>
+  <text x="580" y="114">C<tspan dy="4" font-size="10">L</tspan></text>
+  <use href="#s-dot" x="270" y="70"/><use href="#s-dot" x="370" y="70"/><use href="#s-dot" x="470" y="70"/>
+  <line x1="560" y1="70" x2="610" y2="70" marker-end="url(#arr)"/>
+  <text x="618" y="66" class="s">receiver</text><text x="618" y="82" class="s">input</text>
+  <text x="20" y="196" class="s">Each capacitor charges through every resistor between it and the driver: far nodes pay for the whole wire.</text>
+</svg>
+<figcaption><b>Drawn:</b> circuit of a driver (resistance $R_d$) feeding a receiver input $C_L$ through an extracted wire split into three RC segments ($R_w/3$, $C_w/3$). More segments converge on the distributed (Elmore <a class="cite" href="#src-5">[5]</a>) result; three are within 6 % here.</figcaption>
+</figure>
+
+<div class="ex" data-title="A 0.5 mm on-chip route">
+<p><b>Assumed (illustrative) values: $R_d = 200\,\Omega$, $r = 0.2\,\Omega/\mu\mathrm{m}$, $c = 0.2\un{fF/\mu m}$, $\ell = 500\um$, $C_L = 20\un{fF}$.</b> Then $R_w = r\ell = 100\,\Omega$, $C_w = c\ell = 100\un{fF}$, and the driver-wire-load Elmore delay (K3.5):</p>
+$$ \tau_{\mathrm{E}} = R_d\,(C_w + C_L) + R_w\!\left(\frac{C_w}{2} + C_L\right) = 200 \times 120\un{fF} + 100 \times (50 + 20)\un{fF} = 24 + 7 = 31\un{ps} $$
+<p>Three-segment ladder of the figure, the left form of (K3.5) summed over its three nodes: 32.7 ps. One unit interval (UI) at 106 GBd, $\mathrm{UI} = 1/(\text{symbol rate}) = 1/(106\e{9}\un{Bd})$, is 9.4 ps, so $\tau_{\mathrm{E}} \approx 3.3$ UI (50 % delay $0.69\,\tau_{\mathrm{E}} \approx 21\un{ps}$, over two): the "line" is a low-pass filter.</p>
+</div>
+</section>
+
+<section class="sec" id="digital">
+<h2>The digital flow: RTL to GDS</h2>
+<p class="lead">Logic is written as RTL code, mapped to standard cells by synthesis, then placed and routed by tools. Nobody draws a transistor.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 300" role="img" aria-label="Digital RTL-to-GDS flow in two rows of five steps. Row one: specification and bit-true model, RTL, verification, synthesis, design for test. Row two: floorplan, placement and clock tree, routing, sign-off, physical verification. Under each step, its output file and typical tools. A dashed ECO loop runs from sign-off back to synthesis.">
+  <!-- row 1 -->
+  <rect class="box" x="14" y="24" width="124" height="44" rx="6"/><text x="76" y="42" class="mid">Spec + model</text><text x="76" y="59" class="mid s">bit-true C / Python</text>
+  <rect class="box" x="156" y="24" width="124" height="44" rx="6"/><text x="218" y="42" class="mid">RTL</text><text x="218" y="59" class="mid s">SystemVerilog</text>
+  <rect class="box" x="298" y="24" width="124" height="44" rx="6"/><text x="360" y="42" class="mid">Verification</text><text x="360" y="59" class="mid s">simulation · formal</text>
+  <rect class="box" x="440" y="24" width="124" height="44" rx="6"/><text x="502" y="42" class="mid">Synthesis</text><text x="502" y="59" class="mid s">RTL → gates</text>
+  <rect class="box" x="582" y="24" width="124" height="44" rx="6"/><text x="644" y="42" class="mid">DFT</text><text x="644" y="59" class="mid s">scan chains · BIST</text>
+  <line x1="138" y1="46" x2="154" y2="46" marker-end="url(#arr)"/><line x1="280" y1="46" x2="296" y2="46" marker-end="url(#arr)"/><line x1="422" y1="46" x2="438" y2="46" marker-end="url(#arr)"/><line x1="564" y1="46" x2="580" y2="46" marker-end="url(#arr)"/>
+  <text x="76" y="86" class="mid s">golden vectors</text><text x="218" y="86" class="mid s">.sv files</text><text x="360" y="86" class="mid s">coverage report</text><text x="502" y="86" class="mid s">netlist + SDC</text><text x="644" y="86" class="mid s">scan netlist</text>
+  <text x="76" y="104" class="mid m">MATLAB · Python</text>
+  <text x="218" y="104" class="mid m">lint: VC SpyGlass</text><text x="218" y="120" class="mid m">Verilator</text>
+  <text x="360" y="104" class="mid m">VCS · Xcelium</text><text x="360" y="120" class="mid m">Questa · Jasper</text>
+  <text x="502" y="104" class="mid m">Fusion Compiler</text><text x="502" y="120" class="mid m">Design Compiler</text><text x="502" y="136" class="mid m">Genus · Yosys</text>
+  <text x="644" y="104" class="mid m">TestMAX · Modus</text><text x="644" y="120" class="mid m">Tessent</text>
+  <!-- snake connector -->
+  <path d="M706 46 H714 V158 H6 V198 H12" marker-end="url(#arr)"/>
+  <!-- ECO loop -->
+  <path class="ctrl dash" d="M556 176 V70" marker-end="url(#arr-ctrl)"/>
+  <text x="562" y="150" class="s ctrl">ECO</text>
+  <!-- row 2 -->
+  <rect class="box" x="14" y="176" width="124" height="44" rx="6"/><text x="76" y="194" class="mid">Floorplan</text><text x="76" y="211" class="mid s">macros · power grid</text>
+  <rect class="box" x="156" y="176" width="124" height="44" rx="6"/><text x="218" y="194" class="mid">Place + CTS</text><text x="218" y="211" class="mid s">cells · clock tree</text>
+  <rect class="box" x="298" y="176" width="124" height="44" rx="6"/><text x="360" y="194" class="mid">Route</text><text x="360" y="211" class="mid s">metal layers</text>
+  <rect class="box" x="440" y="176" width="124" height="44" rx="6"/><text x="502" y="194" class="mid">Sign-off</text><text x="502" y="211" class="mid s">STA · IR · EM</text>
+  <rect class="box" x="582" y="176" width="124" height="44" rx="6"/><text x="644" y="194" class="mid">Physical verif.</text><text x="644" y="211" class="mid s">DRC · LVS</text>
+  <line x1="138" y1="198" x2="154" y2="198" marker-end="url(#arr)"/><line x1="280" y1="198" x2="296" y2="198" marker-end="url(#arr)"/><line x1="422" y1="198" x2="438" y2="198" marker-end="url(#arr)"/><line x1="564" y1="198" x2="580" y2="198" marker-end="url(#arr)"/>
+  <text x="76" y="238" class="mid s">floorplan DEF</text><text x="218" y="238" class="mid s">placed DEF</text><text x="360" y="238" class="mid s">routed DEF</text><text x="502" y="238" class="mid s">timing, IR reports</text><text x="644" y="238" class="mid s">GDS / OASIS</text>
+  <text x="76" y="256" class="mid m">Fusion Compiler</text><text x="76" y="272" class="mid m">Innovus · OpenROAD</text>
+  <text x="218" y="256" class="mid m">Fusion Compiler</text><text x="218" y="272" class="mid m">Innovus · OpenROAD</text>
+  <text x="360" y="256" class="mid m">Fusion Compiler</text><text x="360" y="272" class="mid m">Innovus · OpenROAD</text>
+  <text x="502" y="256" class="mid m">PrimeTime · Tempus</text><text x="502" y="272" class="mid m">StarRC · Quantus</text><text x="502" y="288" class="mid m">Voltus · RedHawk-SC</text>
+  <text x="644" y="256" class="mid m">IC Validator</text><text x="644" y="272" class="mid m">Calibre · Pegasus</text>
+</svg>
+<div class="key-row"><span><i class="sw" style="background:var(--surface-2);border-color:var(--ink-2)"></i>digital design step</span><span><i class="sw line" style="border-top-color:var(--ink)"></i>hand-on to the next step</span><span><i class="sw line" style="border-top-color:var(--c-ctrl);border-top-style:dashed"></i>ECO loop</span></div>
+<figcaption><b>Drawn:</b> the digital design flow in two rows of steps, front end (spec to DFT) and back end (floorplan to physical verification), with the file each hands on, common tools below, and an ECO loop. SDC = timing constraints; DEF = placed-and-routed design file; CTS = clock-tree synthesis; DFT = design for test (scan, built-in self-test BIST); IR = supply drop; EM = electromigration; ECO = engineering change order (a netlist patch); STA = static timing analysis.</figcaption>
+</figure>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 260" role="img" aria-label="Four panels left to right: a few lines of RTL code; the gate netlist synthesised from it, with flip-flops, two multipliers and an adder; the same cells placed in rows of standard cells; and the rows after routing with horizontal and vertical metal and vias.">
+  <text x="70" y="18" class="mid t">RTL</text><text x="264" y="18" class="mid t">Gate netlist</text><text x="458" y="18" class="mid t">Placed cells</text><text x="652" y="18" class="mid t">Routed</text>
+  <rect class="box" x="4" y="30" width="132" height="222" rx="6"/>
+  <rect class="box" x="198" y="30" width="132" height="222" rx="6"/>
+  <rect class="box" x="392" y="30" width="132" height="222" rx="6"/>
+  <rect class="box" x="586" y="30" width="132" height="222" rx="6"/>
+  <line x1="138" y1="110" x2="194" y2="110" marker-end="url(#arr)"/><text x="167" y="102" class="mid s">synth</text>
+  <line x1="332" y1="110" x2="388" y2="110" marker-end="url(#arr)"/><text x="361" y="102" class="mid s">place</text>
+  <line x1="526" y1="110" x2="582" y2="110" marker-end="url(#arr)"/><text x="555" y="102" class="mid s">route</text>
+  <!-- panel 1: code -->
+  <g style="font-family:var(--font-mono)">
+  <text x="14" y="60" class="s">always<tspan>_ff</tspan></text>
+  <text x="14" y="78" class="s"> @(posedge clk)</text>
+  <text x="14" y="96" class="s">  x1 &lt;= x0;</text>
+  <text x="14" y="114" class="s">  y &lt;= c0*x0</text>
+  <text x="14" y="132" class="s">     + c1*x1;</text>
+  </g>
+  <text x="70" y="176" class="mid m">what it does</text>
+  <!-- panel 2: gates -->
+  <text x="204" y="68" class="s">x₀</text>
+  <path d="M198 75 H240 M210 75 V145 H214"/><use href="#s-dot" x="210" y="75"/>
+  <rect x="214" y="128" width="20" height="34" rx="2"/><text x="224" y="149" class="mid s">FF</text><text x="224" y="176" class="mid s">x₁</text>
+  <path d="M234 145 H240"/>
+  <circle cx="250" cy="75" r="10"/><text x="250" y="79" class="mid s">×</text>
+  <circle cx="250" cy="145" r="10"/><text x="250" y="149" class="mid s">×</text>
+  <path d="M250 44 V65 M250 176 V155"/>
+  <text x="258" y="50" class="s">c₀</text><text x="258" y="180" class="s">c₁</text>
+  <circle cx="276" cy="110" r="10"/><text x="276" y="114" class="mid s">+</text>
+  <path d="M260 75 H268 V102 M260 145 H268 V118 M286 110 H296"/>
+  <rect x="296" y="93" width="20" height="34" rx="2"/><text x="306" y="114" class="mid s">FF</text><text x="306" y="86" class="mid s">y</text>
+  <line x1="316" y1="110" x2="328" y2="110" marker-end="url(#arr)"/>
+  <!-- panel 3: placed rows -->
+  <g>
+  <line class="dim" x1="398" y1="44" x2="518" y2="44"/><line class="dim" x1="398" y1="74" x2="518" y2="74"/><line class="dim" x1="398" y1="104" x2="518" y2="104"/><line class="dim" x1="398" y1="134" x2="518" y2="134"/><line class="dim" x1="398" y1="164" x2="518" y2="164"/>
+  <rect class="box" x="400" y="46" width="18" height="26"/><rect class="f-accent" x="420" y="46" width="30" height="26"/><rect class="box" x="452" y="46" width="14" height="26"/><rect class="box" x="468" y="46" width="22" height="26"/><rect class="box" x="492" y="46" width="24" height="26"/>
+  <rect class="box" x="400" y="76" width="26" height="26"/><rect class="box" x="428" y="76" width="12" height="26"/><rect class="f-accent" x="442" y="76" width="36" height="26"/><rect class="box" x="480" y="76" width="16" height="26"/><rect class="box" x="498" y="76" width="18" height="26"/>
+  <rect class="box" x="400" y="106" width="14" height="26"/><rect class="f-accent" x="416" y="106" width="30" height="26"/><rect class="box" x="448" y="106" width="20" height="26"/><rect class="f-accent" x="470" y="106" width="30" height="26"/><rect class="box" x="502" y="106" width="14" height="26"/>
+  <rect class="box" x="400" y="136" width="22" height="26"/><rect class="box" x="424" y="136" width="18" height="26"/><rect class="box" x="444" y="136" width="26" height="26"/><rect class="box" x="472" y="136" width="14" height="26"/><rect class="box" x="488" y="136" width="28" height="26"/>
+  </g>
+  <text x="458" y="182" class="mid m">rows of std cells</text>
+  <!-- panel 4: routed -->
+  <g>
+  <rect class="box" x="594" y="46" width="18" height="26"/><rect class="f-accent" x="614" y="46" width="30" height="26"/><rect class="box" x="646" y="46" width="14" height="26"/><rect class="box" x="662" y="46" width="22" height="26"/><rect class="box" x="686" y="46" width="24" height="26"/>
+  <rect class="box" x="594" y="76" width="26" height="26"/><rect class="box" x="622" y="76" width="12" height="26"/><rect class="f-accent" x="636" y="76" width="36" height="26"/><rect class="box" x="674" y="76" width="16" height="26"/><rect class="box" x="692" y="76" width="18" height="26"/>
+  <rect class="box" x="594" y="106" width="14" height="26"/><rect class="f-accent" x="610" y="106" width="30" height="26"/><rect class="box" x="642" y="106" width="20" height="26"/><rect class="f-accent" x="664" y="106" width="30" height="26"/><rect class="box" x="696" y="106" width="14" height="26"/>
+  <rect class="box" x="594" y="136" width="22" height="26"/><rect class="box" x="618" y="136" width="18" height="26"/><rect class="box" x="638" y="136" width="26" height="26"/><rect class="box" x="666" y="136" width="14" height="26"/><rect class="box" x="682" y="136" width="28" height="26"/>
+  <path class="elec" d="M629 59 V89 H654 M654 89 V119 H625 M654 119 H679"/>
+  <path class="elec thick" d="M600 74 H708 M600 104 H708"/>
+  <rect class="f-ink nostroke" x="627" y="57" width="4" height="4"/><rect class="f-ink nostroke" x="652" y="87" width="4" height="4"/><rect class="f-ink nostroke" x="623" y="117" width="4" height="4"/><rect class="f-ink nostroke" x="677" y="117" width="4" height="4"/>
+  </g>
+  <text x="652" y="182" class="mid m">metal + vias</text>
+  <!-- legends, one per panel -->
+  <line class="mute thin" x1="400" y1="194" x2="516" y2="194"/><line class="mute thin" x1="594" y1="194" x2="710" y2="194"/>
+  <rect class="f-accent" x="400" y="201" width="14" height="10"/><text x="421" y="209" class="s">cells of this path</text>
+  <rect class="f-accent" x="594" y="201" width="14" height="10"/><text x="615" y="209" class="s">cells of this path</text>
+  <line class="elec" x1="594" y1="224" x2="608" y2="224"/><text x="615" y="227" class="s">signal routes (thin)</text>
+  <line class="elec thick" x1="594" y1="241" x2="608" y2="241"/><text x="615" y="244" class="s">power rails (thick)</text>
+</svg>
+<figcaption><b>Drawn:</b> two FFE taps at four stages, left to right: RTL code, gate netlist (flip-flops, multipliers, adder), placed cells in standard-cell rows, and routed metal (thin signal routes, thick power rails). Code → library cells (FF = flip-flop) → rows of standard-height cells → metal. Timing is re-checked after each step with better wire estimates.</figcaption>
+</figure>
+
+<h3>What the SerDes DSP team writes</h3>
+<p class="lead">A 200 Gb/s electrical lane (four-level pulse-amplitude modulation, PAM4) runs at 106.25 GBd, far above any logic clock, so the DSP handles many samples per clock.</p>
+
+<p>The logic cannot be clocked at the symbol rate, so each clock cycle must process several symbols side by side. The number of parallel copies is the ratio of the two rates, and every copy needs one multiplier per tap.</p>
+
+<div class="eq" data-label="Parallelism of a DSP datapath" data-src="Derived (samples per second ÷ clock edges per second)">
+$$ P = \frac{R_s}{f_{\mathrm{clk}}}, \qquad N_{\mathrm{mult}} = P \times N_{\mathrm{taps}} $$
+<div class="where">$R_s$ symbol rate · $f_{\mathrm{clk}}$ DSP clock · $P$ samples handled per clock (parallel lanes) · $N_{\mathrm{taps}}$ FFE taps · $N_{\mathrm{mult}}$ multipliers working every clock</div>
+</div>
+
+<pre class="code no-tex"><span class="cm">// 3-tap feed-forward equaliser, one sample per clock (illustrative)</span>
+module ffe3 #(
+  parameter int W  = 8,                         <span class="cm">// ADC sample width</span>
+  parameter int CW = 8                          <span class="cm">// coefficient width</span>
+)(
+  input  logic                    clk, rst_n,
+  input  logic signed [W-1:0]     x_in,         <span class="cm">// newest sample, x[n+1]</span>
+  input  logic signed [CW-1:0]    c_pre, c_main, c_post,
+  output logic signed [W+CW+1:0]  y_out         <span class="cm">// y[n], registered</span>
+);
+  logic signed [W-1:0] x0, x1, x2;              <span class="cm">// delay line: x[n+1], x[n], x[n-1]</span>
+  always_ff @(posedge clk or negedge rst_n) begin
+    if (!rst_n) begin
+      x0 &lt;= '0;  x1 &lt;= '0;  x2 &lt;= '0;  y_out &lt;= '0;
+    end else begin
+      x0 &lt;= x_in;  x1 &lt;= x0;  x2 &lt;= x1;
+      y_out &lt;= c_pre*x0 + c_main*x1 + c_post*x2; <span class="cm">// y[n] = c(-1)x[n+1] + c(0)x[n] + c(+1)x[n-1]</span>
+    end
+  end
+endmodule</pre>
+
+<div class="ex" data-title="How wide is the FFE of a 200G lane?">
+<p>$R_s = 106.25\un{GBd}$, $f_{\mathrm{clk}} = 1.66\un{GHz}$ (chosen so that $P$ is a power of two). With (K3.6):</p>
+$$ P = \frac{R_s}{f_{\mathrm{clk}}} = \frac{106.25\e{9}}{1.66\e{9}} = 64, \qquad N_{\mathrm{mult}} = P \times N_{\mathrm{taps}} = 64 \times 3 = 192 \text{ multipliers every clock} $$
+<p>The module above is one of 64 copies. A faster clock means fewer copies but less time per path: static timing settles that trade.</p>
+</div>
+</section>
+
+<section class="sec" id="timing">
+<h2>Static timing and power</h2>
+<p class="lead">STA checks every flip-flop-to-flip-flop path without simulating data: arrive before the next edge (setup), do not change too soon after it (hold).</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 216" role="img" aria-label="Timing diagram for one register-to-register path. A launch flip-flop is clocked at time zero; data leaves after the clock-to-Q delay, crosses the logic, and must arrive one setup time before the next capture edge, which may be shifted by clock skew. The remaining margin is the setup slack.">
+  <!-- launch and capture clocks -->
+  <text x="20" y="44" class="s">launch clk</text>
+  <path d="M100 56 H130 V30 H260 V56 H400 V30 H530 V56 H560"/>
+  <text x="20" y="96" class="s">capture clk</text>
+  <path d="M100 108 H112 V82 H242 V108 H382 V82 H512 V108 H560"/>
+  <line class="dim dash" x1="130" y1="22" x2="130" y2="190"/>
+  <line class="dim dash" x1="382" y1="22" x2="382" y2="190"/>
+  <line class="dim dash" x1="400" y1="22" x2="400" y2="74"/>
+  <!-- period and skew -->
+  <line class="mute" x1="130" y1="19" x2="400" y2="19" marker-start="url(#arr-mute)" marker-end="url(#arr-mute)"/>
+  <text x="265" y="11" class="mid s">T<tspan dy="2" font-size="9">clk</tspan></text>
+  <line class="mute" x1="400" y1="68" x2="384" y2="68" marker-end="url(#arr-mute)"/>
+  <text x="408" y="72" class="s">t<tspan dy="3" font-size="9">skew</tspan><tspan dy="-3"> &lt; 0 (capture early)</tspan></text>
+  <!-- data bar -->
+  <rect class="box" x="130" y="130" width="40" height="22"/><text x="150" y="145" class="mid s">t<tspan dy="3" font-size="9">cq</tspan></text>
+  <rect class="box-elec" x="170" y="130" width="140" height="22"/><text x="240" y="145" class="mid s">logic, max path</text>
+  <rect class="box" x="310" y="130" width="22" height="22"/><text x="321" y="145" class="mid s">su</text>
+  <rect class="box-ctrl" x="332" y="130" width="22" height="22"/><text x="343" y="145" class="mid s">unc</text>
+  <rect class="dash mute" x="354" y="130" width="28" height="22"/>
+  <text x="368" y="172" class="mid s">slack</text>
+  <line class="mute" x1="354" y1="160" x2="382" y2="160"/>
+  <text x="130" y="204" class="mid s m">launch edge</text>
+  <text x="382" y="204" class="mid s m">capture edge</text>
+  <text x="576" y="132" class="s">su = setup time</text>
+  <text x="576" y="150" class="s">unc = jitter + margin</text>
+  <text x="576" y="168" class="s">skew = capture − launch</text>
+  <text x="576" y="186" class="s">(clock arrival times)</text>
+</svg>
+<figcaption><b>Drawn:</b> timing diagram of one register-to-register path: launch and capture clocks against time over one period $T_{\mathrm{clk}}$, with the bar below split into clock-to-Q $t_{cq}$, the maximum logic delay, setup (su), uncertainty (unc) and the remaining slack. Data must settle a setup time before the capture edge, and an early capture clock (negative skew) steals from the period. The hold check uses the same edge, so the period drops out.</figcaption>
+</figure>
+
+<p>Setup slack is the time the clock gives minus the time the data needs. The clock gives one period, shifted by the skew; the data needs the clock-to-Q delay, the slowest logic path, the setup time and the uncertainty.</p>
+
+<div class="eq key" data-label="Setup slack" data-src="Setup condition with skew and jitter: Li (2008) §7.1.2.1, written as slack (skew here = capture − launch; Li defines it as launch − capture)" data-cite="4">
+$$ S_{\mathrm{su}} = \big(T_{\mathrm{clk}} + t_{\mathrm{skew}}\big) - \big(t_{cq} + t_{\mathrm{logic}}^{\max} + t_{\mathrm{su}} + t_{\mathrm{unc}}\big) \ge 0 $$
+<div class="where">$T_{\mathrm{clk}}$ clock period · $t_{\mathrm{skew}}$ capture minus launch clock arrival · $t_{cq}$ clock-to-Q delay · $t_{\mathrm{logic}}^{\max}$ slowest logic path · $t_{\mathrm{su}}$ setup time · $t_{\mathrm{unc}}$ jitter and margin</div>
+</div>
+<p>The hold check uses the fastest path instead of the slowest: new data must not reach the capturing flip-flop until its hold time has passed after the same clock edge arrives there, so a late capture clock (positive skew) makes hold harder.</p>
+
+<div class="eq" data-label="Hold slack" data-src="Hold condition: Li (2008) §7.1.2.1, written as slack" data-cite="4">
+$$ S_{\mathrm{h}} = \big(t_{cq} + t_{\mathrm{logic}}^{\min}\big) - \big(t_{\mathrm{hold}} + t_{\mathrm{skew}}\big) \ge 0 $$
+<div class="where">$t_{\mathrm{logic}}^{\min}$ fastest logic path · $t_{\mathrm{hold}}$ hold time · no $T_{\mathrm{clk}}$: a hold failure cannot be fixed by slowing the clock</div>
+</div>
+<p>Setting the setup slack to zero and solving for $T_{\mathrm{clk}}$ gives the shortest period the path allows; its inverse is the maximum clock frequency.</p>
+
+<div class="eq" data-label="Maximum clock frequency" data-src="Derived from the setup slack (set S_su = 0)">
+$$ f_{\max} = \frac{1}{t_{cq} + t_{\mathrm{logic}}^{\max} + t_{\mathrm{su}} + t_{\mathrm{unc}} - t_{\mathrm{skew}}} $$
+<div class="where">The worst path anywhere in the design sets $f_{\max}$; STA reports it as the path with the most negative slack</div>
+</div>
+
+<div class="demo" id="demo-sta"></div>
+<script>
+Course.demo('#demo-sta', {
+  title: 'Static-timing slack of one register-to-register path',
+  plots: 2,
+  controls: [
+    { key: 'f', label: 'Clock frequency', min: 0.5, max: 3, step: 0.01, value: 1.66, unit: 'GHz' },
+    { key: 'tcq', label: 'Clock-to-Q t_cq', min: 15, max: 100, step: 1, value: 45, unit: 'ps' },
+    { key: 'n', label: 'Logic depth (gates)', min: 2, max: 40, step: 1, value: 18 },
+    { key: 'tg', label: 'Delay per gate', min: 8, max: 50, step: 1, value: 24, unit: 'ps' },
+    { key: 'tsu', label: 'Setup time', min: 5, max: 60, step: 1, value: 30, unit: 'ps' },
+    { key: 'skew', label: 'Skew (capture − launch)', min: -60, max: 60, step: 1, value: -10, unit: 'ps' },
+    { key: 'unc', label: 'Jitter + margin', min: 0, max: 60, step: 1, value: 25, unit: 'ps' },
+    { key: 'th', label: 'Hold time', min: 0, max: 60, step: 1, value: 15, unit: 'ps' },
+    { key: 'nmin', label: 'Shortest path (gates)', min: 0, max: 6, step: 1, value: 1 }
+  ],
+  render: function (v, ui) {
+    var T = 1000 / v.f, logic = v.n * v.tg, arr = v.tcq + logic + v.tsu + v.unc, req = T + v.skew;
+    var su = req - arr, ho = v.tcq + v.nmin * v.tg - v.th - v.skew, fmax = 1000 / (arr - v.skew);
+    ui.bars(0, {
+      title: 'Budget for this path (ps)', y: { label: 'Time (ps)', min: Math.min(0, su * 1.1), max: Math.max(req, arr) * 1.15 },
+      legend: [{ name: 't_cq', color: 1 }, { name: 'logic', color: 2 }, { name: 'setup', color: 3 }, { name: 'jitter + margin', color: 7 }, { name: 'period + skew', color: 4 }, { name: su >= 0 ? 'slack (met)' : 'slack (violated)', color: su >= 0 ? 6 : 8 }],
+      groups: [
+        { label: 'Data\nneeds', value: arr.toFixed(0), segs: [{ from: 0, to: v.tcq, color: 1, name: 't_cq ' }, { from: v.tcq, to: v.tcq + logic, color: 2, name: 'logic ' }, { from: v.tcq + logic, to: v.tcq + logic + v.tsu, color: 3, name: 'setup ' }, { from: v.tcq + logic + v.tsu, to: arr, color: 7, name: 'jitter + margin ' }] },
+        { label: 'Clock\ngives', value: req.toFixed(0), segs: [{ from: 0, to: req, color: 4, name: 'T + skew ' }] },
+        { label: 'Setup\nslack', value: su.toFixed(0), segs: [{ from: 0, to: su, color: su >= 0 ? 6 : 8, name: 'slack ' }] }
+      ]
+    });
+    var pts = [];
+    for (var i = 0; i <= 250; i++) { var f = 0.5 + 2.5 * i / 250; pts.push([f, 1000 / f + v.skew - arr]); }
+    /* the operating point with its period and slack on the curve; f_max where the slack crosses zero */
+    var inF = fmax >= 0.5 && fmax <= 3, LS = LabelSpot({ w: 440, h: 310, x: [0.5, 3], y: [-400, 1600] }, [pts, [[0.5, 0], [3, 0]]].concat(inF ? [[[fmax, -400], [fmax, 1600]]] : []));
+    var mk = [{ h: 0 }], sl = function (x) { return (x < 0 ? '−' : '') + Math.abs(x).toFixed(1); };
+    mk.push(LS.text('slack = 0', [[0.53, 0, 'start', -6], [0.53, 0, 'start', 16], [2.97, 0, 'end', 16]]));
+    if (inF) mk.push({ v: fmax }, LS.text('f_max = ' + fmax.toFixed(3) + ' GHz', [[fmax + 0.04, 1450, 'start'], [fmax - 0.04, 1450, 'end'], [fmax + 0.04, -300, 'start'], [fmax - 0.04, -300, 'end']]));
+    else mk.push(LS.text(fmax > 0 ? 'f_max = ' + fmax.toFixed(3) + ' GHz, outside the plot' : 'no f_max: setup is met at any frequency', [[2.97, 1450, 'end'], [0.53, -300, 'start'], [2.97, -300, 'end']]));
+    mk.push(LS.pt([v.f, Math.max(-390, Math.min(1590, su))], 'now: setup slack ' + sl(su) + ' ps', 2, [['start', 0, -6], ['start', 0, 24], ['end', 0, -6], ['end', 0, 24], ['end', 0, 30], ['start', 0, 30], ['start', 0, 40], ['end', 0, 40], ['start', 0, -22], ['end', 0, -22]]));
+    ui.plot(1, {
+      title: 'Setup slack versus clock frequency',
+      x: { label: 'Clock frequency (GHz)', min: 0.5, max: 3, short: 'f (GHz)' }, y: { label: 'Setup slack (ps)', min: -400, max: 1600 },
+      series: [{ name: 'setup slack', pts: pts, color: 1 }],
+      marks: mk
+    });
+    ui.readout([['Clock period T = 1/f', T.toFixed(1) + ' ps'], ['Hold slack (the same at every frequency)', ho.toFixed(1) + ' ps'], ['Samples per clock at 106.25 GBd', (106.25 / v.f).toFixed(1)]]);
+    var ok = su >= 0 && ho >= 0;
+    ui.badge(ok ? 'Timing met' : (su < 0 && ho < 0 ? 'Setup and hold fail' : su < 0 ? 'Setup violation' : 'Hold violation'), ok ? 'good' : 'bad');
+    ui.note('One path, fixed gate delay, one corner; real STA checks millions of paths at several process-voltage-temperature corners with extracted wire delays. Raise the skew: setup slack grows, hold slack shrinks by the same amount. Skew +60 ps with a 0-gate shortest path: hold fails at every frequency.');
+  }
+});
+</script>
+
+<div class="ex" data-title="Closing one DSP path at 1.66 GHz">
+<p>$T_{\mathrm{clk}} = 1/f_{\mathrm{clk}} = 602.4\un{ps}$; $t_{cq} = 45$, 18 gates × 24 ps = 432, $t_{\mathrm{su}} = 30$, $t_{\mathrm{unc}} = 25$, $t_{\mathrm{skew}} = -10\un{ps}$ (<b>illustrative values</b>):</p>
+<p>Setup slack (K3.7) and maximum clock frequency (K3.9):</p>
+$$ \begin{gathered} S_{\mathrm{su}} = \big(T_{\mathrm{clk}} + t_{\mathrm{skew}}\big) - \big(t_{cq} + t_{\mathrm{logic}}^{\max} + t_{\mathrm{su}} + t_{\mathrm{unc}}\big) = (602.4 - 10) - (45 + 432 + 30 + 25) = 60.4\un{ps} \\[4pt] f_{\max} = \frac{1}{t_{cq} + t_{\mathrm{logic}}^{\max} + t_{\mathrm{su}} + t_{\mathrm{unc}} - t_{\mathrm{skew}}} = \frac{1}{542\un{ps}} = 1.845\un{GHz} \end{gathered} $$
+<p>Hold slack (K3.8), one-gate shortest path, $t_{\mathrm{hold}} = 15\un{ps}$:</p>
+$$ S_{\mathrm{h}} = \big(t_{cq} + t_{\mathrm{logic}}^{\min}\big) - \big(t_{\mathrm{hold}} + t_{\mathrm{skew}}\big) = (45 + 24) - (15 - 10) = 64\un{ps} $$
+<p>Both met. Three more gates (72 ps added to $t_{\mathrm{logic}}^{\max}$ in (K3.7)) and setup fails by 12 ps; the usual fix is a pipeline register, costing a clock of latency.</p>
+</div>
+
+<div class="trap"><p><b>A hold violation does not care about the clock period.</b> Slowing the clock in the lab fixes setup failures only. Hold is fixed with delay cells on the short path, and checked at the fast corner.</p></div>
+
+<p>Each time a node rises, the supply delivers an energy $C\,V_{DD}^2$, and all of it is eventually dissipated. Multiplying by the number of such transitions per second gives the switching power.</p>
+
+<div class="eq key" data-label="Dynamic (switching) power" data-src="Derived: each 0→1 transition draws C·V_DD² from the supply, ½CV² stored (Hall &amp; Heck Eq. (2-77)) and ½CV² lost in the charging path; the stored half is lost on discharge" data-cite="3">
+$$ P_{\mathrm{dyn}} = \alpha\,C\,V_{DD}^2\,f_{\mathrm{clk}} $$
+<div class="where">$\alpha$ activity factor: fraction of clock cycles in which a node makes a 0→1 transition · $C$ switched capacitance (gates + wires) · $V_{DD}$ supply voltage · leakage power is additional</div>
+</div>
+
+<p>Where (K3.10) comes from: follow one node through a 0→1 and a 1→0 transition, with the node a capacitance $C$ charged from $V_{DD}$ through the pull-up transistor and emptied to ground through the pull-down; the energy stored in a capacitor is Hall and Heck's Eq. (2-77) <a class="cite" href="#src-3">[3]</a>.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ Q = C\,V_{DD} $$</div><div class="dw">charge that flows from the supply during one 0→1 transition, the node ending at $V_{DD}$</div></div>
+<div class="dl"><div class="dm">$$ E_{\mathrm{supply}} = \int V_{DD}\,i\,\dd t = V_{DD}\,Q = C\,V_{DD}^2 $$</div><div class="dw">the supply holds its voltage fixed, so its energy is $V_{DD}$ times the charge it delivers</div></div>
+<div class="dl"><div class="dm">$$ E_C = \int_0^{Q} \frac{q}{C}\,\dd q = \frac{Q^2}{2C} = \tfrac12\,C\,V_{DD}^2 $$</div><div class="dw">energy stored on the node: moving charge $\dd q$ against the voltage $q/C$ already there, Hall and Heck Eq. (2-77)</div></div>
+<div class="dl"><div class="dm">$$ E_{\mathrm{up}} = E_{\mathrm{supply}} - E_C = \tfrac12\,C\,V_{DD}^2 $$</div><div class="dw">the rest is heat in the pull-up; the resistance of the path does not appear, it only sets how fast the node charges</div></div>
+<div class="dl"><div class="dm">$$ E_{\mathrm{down}} = E_C = \tfrac12\,C\,V_{DD}^2 $$</div><div class="dw">on the 1→0 transition the supply delivers nothing and the stored energy is dissipated in the pull-down</div></div>
+<div class="dl"><div class="dm">$$ E_{\mathrm{up}} + E_{\mathrm{down}} = C\,V_{DD}^2 $$</div><div class="dw">energy dissipated per 0→1 transition (with the 1→0 that must follow it before the next rise)</div></div>
+<div class="dl"><div class="dm">$$ P_{\mathrm{dyn}} = \big(\alpha\,f_{\mathrm{clk}}\big)\,C\,V_{DD}^2 = \alpha\,C\,V_{DD}^2\,f_{\mathrm{clk}} $$</div><div class="dw">the node rises in a fraction $\alpha$ of the $f_{\mathrm{clk}}$ cycles per second; summing over all nodes, $C$ becomes the total switched capacitance: equation (K3.10)</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} C\,V_{DD}^2 &amp;= 50\ \mathrm{pF} \times (0.75\ \mathrm{V})^2 = 28.1\ \mathrm{pJ} \\ \alpha f_{\mathrm{clk}} &amp;= 0.15 \times 1.66\ \mathrm{GHz} = 2.49\times 10^{8}\ \mathrm{s^{-1}} \\ P_{\mathrm{dyn}} &amp;= \alpha\,C\,V_{DD}^2\,f_{\mathrm{clk}} = 28.1\ \mathrm{pJ} \times 2.49\times 10^{8}\ \mathrm{s^{-1}} = 7.0\ \mathrm{mW} \end{aligned} $$</div><div class="dw">check with the equaliser example below: energy per rise times rises per second</div></div>
+</div>
+
+<div class="ex" data-title="Power of an equaliser block">
+<p><b>Assumed: total switched capacitance 50 pF, $\alpha = 0.15$, $V_{DD} = 0.75\un{V}$, $f_{\mathrm{clk}} = 1.66\un{GHz}$</b>:</p>
+<p>Dynamic power (K3.10):</p>
+$$ P_{\mathrm{dyn}} = \alpha\,C\,V_{DD}^2\,f_{\mathrm{clk}} = 0.15 \times 50\un{pF} \times (0.75\un{V})^2 \times 1.66\un{GHz} = 7.0\un{mW} $$
+<p>At 0.65 V, with $P_{\mathrm{dyn}} \propto V_{DD}^2$ (K3.10): $7.0 \times (0.65/0.75)^2 = 5.3\un{mW}$, 25 % less, but every gate is slower and the 60 ps of slack may vanish.</p>
+</div>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Step</th><th>Synopsys</th><th>Cadence</th><th>Siemens EDA</th><th>Open source</th></tr></thead>
+<tbody>
+<tr><td>RTL simulation, lint, formal</td><td>VCS, VC SpyGlass, VC Formal</td><td>Xcelium, Jasper</td><td>Questa</td><td>Verilator</td></tr>
+<tr><td>Synthesis</td><td>Design Compiler, Fusion Compiler</td><td>Genus</td><td>—</td><td>Yosys</td></tr>
+<tr><td>Design for test</td><td>TestMAX</td><td>Modus</td><td>Tessent</td><td>—</td></tr>
+<tr><td>Place and route</td><td>Fusion Compiler, IC Compiler II</td><td>Innovus</td><td>—</td><td>OpenROAD</td></tr>
+<tr><td>Extraction, timing</td><td>StarRC, PrimeTime</td><td>Quantus, Tempus</td><td>Calibre (extraction)</td><td>OpenSTA</td></tr>
+<tr><td>Power and IR drop</td><td>PrimePower, RedHawk-SC</td><td>Voltus</td><td>mPower</td><td>—</td></tr>
+<tr><td>Equivalence</td><td>Formality</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><td>Physical verification</td><td>IC Validator</td><td>Pegasus</td><td>Calibre</td><td>KLayout, Netgen</td></tr>
+</tbody></table></div>
+<p class="lead">Vendor pages <span class="asof">as of 2026</span>; a dash means not checked, not absent.</p>
+</section>
+
+<section class="sec" id="system">
+<h2>System, signal integrity, package and thermal</h2>
+<p class="lead">The package team owns everything between dies: channels, bumps, the power network and heat.</p>
+
+<p>A current step drawn through the impedance of the power network produces a voltage step on the supply. Keeping that step inside the allowed ripple sets an upper limit on the impedance.</p>
+
+<div class="eq key" data-label="Target impedance of a power network" data-src="Bogatin, Signal and Power Integrity — Simplified, 3rd ed., Eqs. (13-5) and (13-8), §13.4" data-cite="2">
+$$ Z_{\mathrm{target}} \lt \frac{V_{DD}\times \mathrm{ripple}}{I_{\mathrm{transient}}} \;\approx\; \frac{2\,V_{DD}^2 \times \mathrm{ripple}}{P_{\max}} $$
+<div class="where">$Z_{\mathrm{target}}$ largest allowed power-distribution-network (PDN) impedance, up to a few times the clock frequency · ripple allowed fraction · $I_{\mathrm{transient}}$ worst-case current step, if unknown half the maximum current $P_{\max}/V_{DD}$ · $V_{DD}$ supply</div>
+</div>
+
+<div class="ex" data-title="The DSP core rail">
+<p><b>$V_{DD} = 0.75\un{V}$, 5 % ripple, $P_{\max} = 20\un{W}$ (assumed).</b> Bogatin <a class="cite" href="#src-2">[2]</a>'s estimate $I_{\mathrm{transient}} \approx \tfrac12 P_{\max}/V_{DD} = \tfrac12 \times 20/0.75 = 13.3\un{A}$:</p>
+<p>Target impedance (K3.11):</p>
+$$ Z_{\mathrm{target}} \lt \frac{V_{DD}\times \mathrm{ripple}}{I_{\mathrm{transient}}} = \frac{0.75 \times 0.05}{13.3} = 2.8\,\mathrm{m}\Omega $$
+<p>Bogatin <a class="cite" href="#src-2">[2]</a>'s 1 V, 1 W example, through $2\,V_{DD}^2 \times \mathrm{ripple}/P_{\max}$ (K3.11), gives 0.1 Ω. Here milliohms must hold from DC to hundreds of MHz, shared by regulator, board, package and on-die capacitance.</p>
+</div>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Task</th><th>What comes out</th><th>Typical tools <span class="asof">as of 2026</span></th></tr></thead>
+<tbody>
+<tr><td>3D EM of bumps, vias, connectors</td><td>Touchstone .sNp</td><td>HFSS (Synopsys), CST (Dassault), Clarity (Cadence)</td></tr>
+<tr><td>Package and board layout, signal / power integrity (SI/PI)</td><td>channel models, PDN impedance</td><td>Allegro, Sigrity (Cadence), ADS (Keysight), HyperLynx (Siemens)</td></tr>
+<tr><td>Link compliance</td><td>channel operating margin</td><td>IEEE 802.3 COM code; IBIS-AMI simulators (ADS)</td></tr>
+<tr><td>Thermal</td><td>temperature maps</td><td>Celsius (Cadence), COMSOL</td></tr>
+<tr><td>Multi-die planning</td><td>bump maps, die abstracts</td><td>3DIC Compiler (Synopsys), Innovator3D IC (Siemens)</td></tr>
+</tbody></table></div>
+<p class="lead">COM (channel operating margin): reference MATLAB code from IEEE 802.3 projects. IBIS-AMI (I/O buffer information specification, algorithmic modelling interface) wraps a SerDes equaliser as an executable model, so the link is simulated without the netlist (<a data-ch-link="I5"></a>).</p>
+</section>
+
+<section class="sec" id="meet">
+<h2>Where the flows meet</h2>
+<p class="lead">In co-packaged optics (CPO), three teams in three tool chains share one substrate and one cold plate. The interfaces are files.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 330" role="img" aria-label="Meeting-points diagram. Three team boxes in a row: photonic PIC team, analogue EIC team and digital DSP team, above a package, SI and thermal team that spans the width. Arrows between neighbours and to the package team are labelled with the files that cross: compact models, drive and pad data, LEF and Liberty abstracts, DAC codes and clocks, fibre keep-outs, temperature maps, bump maps, Touchstone channels, IBIS-AMI models, power maps and PDN impedance.">
+  <rect class="box-opt" x="10" y="40" width="150" height="74" rx="8"/>
+  <text x="85" y="64" class="mid t">PIC team</text><text x="85" y="84" class="mid s">Lumerical · IPKISS</text><text x="85" y="100" class="mid s">GDSFactory · Virtuoso</text>
+  <rect class="box-elec" x="285" y="40" width="150" height="74" rx="8"/>
+  <text x="360" y="64" class="mid t">EIC team</text><text x="360" y="84" class="mid s">Virtuoso · Spectre</text><text x="360" y="100" class="mid s">Calibre · Quantus</text>
+  <rect class="box" x="560" y="40" width="150" height="74" rx="8"/>
+  <text x="635" y="64" class="mid t">DSP team</text><text x="635" y="84" class="mid s">Fusion Compiler · Innovus</text><text x="635" y="100" class="mid s">PrimeTime · Tempus</text>
+  <!-- horizontal hand-offs -->
+  <line class="opt" x1="160" y1="62" x2="283" y2="62" marker-end="url(#arr-opt)"/>
+  <text x="222" y="54" class="mid s">Verilog-A / CML</text>
+  <line class="elec" x1="285" y1="94" x2="162" y2="94" marker-end="url(#arr-elec)"/>
+  <text x="222" y="110" class="mid s">swing, bias, pads</text>
+  <line x1="435" y1="62" x2="558" y2="62" marker-end="url(#arr)"/>
+  <text x="497" y="54" class="mid s">LEF · Liberty</text>
+  <line x1="560" y1="94" x2="437" y2="94" marker-end="url(#arr)"/>
+  <text x="497" y="110" class="mid s">DAC codes · clocks</text>
+  <!-- package bar -->
+  <rect class="box" x="10" y="232" width="700" height="52" rx="8"/>
+  <text x="360" y="254" class="mid t">Package, SI/PI and thermal team</text>
+  <text x="360" y="272" class="mid s">ADS · Sigrity · HFSS · Clarity · Celsius · COMSOL · COM</text>
+  <!-- vertical hand-offs -->
+  <line x1="85" y1="116" x2="85" y2="230" marker-start="url(#arr)" marker-end="url(#arr)"/>
+  <text x="95" y="142" class="s">↓ fibre attach, keep-outs</text>
+  <text x="95" y="160" class="s">↑ temperature map</text>
+  <line x1="360" y1="116" x2="360" y2="230" marker-start="url(#arr)" marker-end="url(#arr)"/>
+  <text x="370" y="198" class="s">↓ bump map, IBIS-AMI</text>
+  <text x="370" y="216" class="s">↑ Touchstone channels</text>
+  <line x1="635" y1="116" x2="635" y2="230" marker-start="url(#arr)" marker-end="url(#arr)"/>
+  <text x="625" y="142" class="end s">bump and power maps ↓</text>
+  <text x="625" y="160" class="end s">PDN impedance, droop ↑</text>
+  <text x="360" y="312" class="mid s">Every die leaves as GDS / OASIS for its foundry; the substrate goes to the package house.</text>
+</svg>
+<div class="key-row"><span><i class="sw" style="background:color-mix(in srgb, var(--c-opt) 12%, var(--surface));border-color:var(--c-opt)"></i>photonic (PIC) team</span><span><i class="sw" style="background:color-mix(in srgb, var(--c-elec) 12%, var(--surface));border-color:var(--c-elec)"></i>electronic (EIC) team</span><span><i class="sw" style="background:var(--surface-2);border-color:var(--ink-2)"></i>digital and package teams</span><span><i class="sw line" style="border-top-color:var(--c-opt)"></i>photonic model to the EIC</span><span><i class="sw line" style="border-top-color:var(--c-elec)"></i>electrical drive to the PIC</span><span><i class="sw line" style="border-top-color:var(--ink)"></i>other files</span></div>
+<figcaption><b>Drawn:</b> the PIC, EIC and DSP teams (top, with their tools) and the package, SI/PI and thermal team (bottom); arrows between them are the files they exchange, labelled. Each arrow is a file with an owner and a version; most integration bugs are a stale one. LEF = block outline and pins; Liberty (.lib) = cell timing and power tables.</figcaption>
+</figure>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Format</th><th>Carries</th><th>Made by</th><th>Used by</th></tr></thead>
+<tbody>
+<tr><td>GDSII / OASIS</td><td>mask polygons by layer</td><td>every layout tool</td><td>foundry, DRC/LVS, package team</td></tr>
+<tr><td>LEF / DEF</td><td>block abstract / placed design</td><td>analogue and digital layout</td><td>place and route, 3D planning</td></tr>
+<tr><td>Liberty (.lib)</td><td>cell delay, setup/hold, power tables</td><td>library characterisation</td><td>synthesis, STA, power</td></tr>
+<tr><td>Verilog-A / CML</td><td>compact models with corners</td><td>photonic and device teams</td><td>circuit and EO co-simulation</td></tr>
+<tr><td>Touchstone .sNp</td><td>N-port S-parameters versus frequency</td><td>EM solvers, VNA measurements</td><td>circuit and channel simulation</td></tr>
+<tr><td>IBIS / IBIS-AMI</td><td>buffer behaviour + executable equaliser model</td><td>SerDes vendor</td><td>system SI, COM-style margin</td></tr>
+</tbody></table></div>
+<p class="lead">IBIS and Touchstone are maintained by the IBIS Open Forum (latest: IBIS 8.0, Touchstone 2.1) <span class="asof">as of 2026</span>.</p>
+
+<h3>The multi-physics chain</h3>
+<p class="lead">DSP power becomes heat, heat shifts every ring, the shift becomes a bit-error-ratio (BER) penalty.</p>
+<div class="eq" data-label="Temperature that moves a ring by one linewidth" data-src="Resonance shift dλ/dT = (λ/n_g)·dn_eff/dT: Bogaerts 2012 §2 and Chrostowski &amp; Hochberg Eq. (4.52), §4.5.5 · ratio derived" data-cite="6,1">
+$$ \Delta T_{\mathrm{FWHM}} = \frac{\mathrm{FWHM}}{\dd\lambda_{\mathrm{res}}/\dd T} = \frac{\ng\,\mathrm{FWHM}}{\lambda\;\dd\neff/\dd T} $$
+<div class="where">FWHM ring linewidth (full width at half maximum) · $\dd\lambda_{\mathrm{res}}/\dd T \approx 70\un{pm/K}$ for a silicon strip ring · $Q = 10^4$ at 1550 nm: $\mathrm{FWHM} = \lambda/Q = 155\un{pm}$, so $\Delta T_{\mathrm{FWHM}} = \mathrm{FWHM}/(\dd\lambda_{\mathrm{res}}/\dd T) = 2.2\un{K}$</div>
+</div>
+<p>The first form divides the linewidth by the resonance drift per kelvin; the second writes that drift in terms of $\ng$ and $\dd\neff/\dd T$.</p>
+
+<p class="lead">A few kelvin from a DSP load step moves every ring by more than a linewidth (<a data-ch-link="D6"></a>), so the thermal model, the ring compact model and the link simulation must share one temperature map.</p>
+</section>
+
+<section class="sec" id="roles">
+<h2>Who uses what</h2>
+<p class="lead">Most engineers live in one flow and read the files of the others.</p>
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Role</th><th>Lives in</th><th>Delivers</th><th>Needs from others</th></tr></thead>
+<tbody>
+<tr><td>Photonic component</td><td>FDTD, mode/EME, Python</td><td>S-parameters, compact models</td><td>corners, test-site data</td></tr>
+<tr><td>Photonic circuit + layout</td><td>INTERCONNECT or SAX; IPKISS, GDSFactory, Virtuoso</td><td>PIC GDS, link budget</td><td>driver swing, bump and temperature maps</td></tr>
+<tr><td>Analogue / RF IC</td><td>Virtuoso, Spectre, EM</td><td>EIC GDS, LEF/Liberty, IBIS-AMI</td><td>photonic Verilog-A, Touchstone</td></tr>
+<tr><td>DSP / digital</td><td>MATLAB, SystemVerilog, VCS or Xcelium</td><td>verified RTL, SDC</td><td>front-end behaviour, FEC targets</td></tr>
+<tr><td>Physical design</td><td>Fusion Compiler or Innovus; PrimeTime or Tempus</td><td>timing-clean GDS</td><td>Liberty, LEF, power targets</td></tr>
+<tr><td>SI / PI / package</td><td>ADS, Sigrity, HFSS, Allegro</td><td>Touchstone, PDN impedance, bump map</td><td>die outlines, current profiles</td></tr>
+<tr><td>Thermal</td><td>Celsius, COMSOL</td><td>temperature maps</td><td>power maps</td></tr>
+</tbody></table></div>
+
+<div class="industry" data-title="vendors, consolidation and co-simulation">
+<p><span class="co">Synopsys</span><span class="co">Keysight</span><span class="co">Cadence</span><span class="co">Siemens EDA</span><span class="co">Luceda Photonics</span> Synopsys closed its Ansys acquisition on 17 July 2025: Lumerical, HFSS and RedHawk-SC now sit beside OptoCompiler and PrimeTime; RSoft went to Keysight with Synopsys' Optical Solutions Group (completed 17 October 2025). In 2026 R1, OptoCompiler users can pick INTERCONNECT as the photonic simulator in PrimeWave; CML Compiler emits photonic Verilog-A that loads into Virtuoso for corners and Monte Carlo; Luceda links IPKISS into Cadence and Siemens L-Edit.</p>
+<p><b>The shared challenge:</b> one statistical model both photonic and electrical simulators trust, so a corner means the same in both; electro-optic transient co-simulation fast enough for eyes and BER; DRC of curved geometry with decks written for Manhattan CMOS. <span class="asof">as of 2026</span></p>
+</div>
+
+<div class="industry" data-title="foundry ecosystems and the open-source flow">
+<p><span class="co">GlobalFoundries</span><span class="co">GDSFactory</span><span class="co">KLayout</span><span class="co">OpenROAD</span> GlobalFoundries lists Cadence, Keysight, Siemens, Star IC and Synopsys as silicon-photonics design partners. An open flow runs alongside it: GDSFactory (MIT, on KLayout's C++ engine; foundry PDKs under NDA via its paid GDSFactory+ tier), SAX and Simphony for circuits, KLayout 0.30.14 (22 November 2026) for viewing and DRC scripts, OpenROAD for digital RTL to GDSII. The electronics-first choice is old: Luxtera put photonic Verilog-A models inside Cadence (Chrostowski &amp; Hochberg §2.6 <a class="cite" href="#src-1">[1]</a>).</p>
+<p><b>The shared challenge:</b> sign-off a foundry accepts from a flow it did not write the deck for, and open PDK models that match the commercial ones. <span class="asof">as of 2026</span></p>
+</div>
+</section>
+
+<section class="sec check" id="check">
+<h2>Check yourself</h2>
+<details><summary>Your FDTD of a grating coupler takes 3 h at a 25 nm mesh. Convergence asks for 12.5 nm. How long, and how much memory?</summary><p>Run time $\propto$ work $\propto \Delta x^{-4}$ (K3.1): $3\un{h} \times 2^4 = 48\un{h}$. Memory $\propto$ cells, $N_{\mathrm{cells}} = L_x L_y L_z/\Delta x^3$ (K3.1), so $\propto \Delta x^{-3}$: 8× more. Do convergence once on a small piece.</p></details>
+<details><summary>A path has −40 ps setup slack at 1.66 GHz and the clock cannot change. Name three fixes and what each costs.</summary><p>(1) Pipeline register mid-path: one clock more latency, more flip-flops. (2) Faster or restructured logic (upsized cells, shallower adder tree): more power and area. (3) Useful skew, capture clock 40 ps later: this path's hold slack and the next path's setup slack each lose 40 ps.</p></details>
+<details><summary>The lab finds a bit error that disappears when the clock is slowed by 10 %. Setup or hold?</summary><p>Setup. Hold slack $S_{\mathrm{h}} = (t_{cq} + t_{\mathrm{logic}}^{\min}) - (t_{\mathrm{hold}} + t_{\mathrm{skew}})$ (K3.8) contains no period.</p></details>
+<details><summary>What must a ring compact model carry for a CPO thermal co-simulation, and why $\ng$ and not only $\neff$?</summary><p>$n_0$, $\ng$, $\dd\neff/\dd T$, loss, coupling, radius (and $\Delta\neff(V)$ for a modulator). $\ng$ sets the FSR, $\mathrm{FSR} = \lambda^2/(\ng L)$ (<a data-ch-link="B4"></a>): without it the next resonance lands in the wrong place and the heater range is mis-sized. $\dd\neff/\dd T$ couples the model to the temperature map.</p></details>
+<details><summary>Target impedance of a 0.9 V rail, 3 % ripple, 10 A transient?</summary><p>$Z_{\mathrm{target}} \lt V_{DD}\times \mathrm{ripple}/I_{\mathrm{transient}}$ (K3.11) $= 0.9 \times 0.03 / 10 = 2.7\,\mathrm{m}\Omega$, held up to a few times the clock frequency.</p></details>
+<details><summary>The package team sends <code>channel.s4p</code>. What is it and who uses it?</summary><p>A Touchstone file: 4-port S-parameters (a differential pair, two ports per end) versus frequency. The SerDes team simulates it with their driver and receiver in Spectre or ADS, or in an IBIS-AMI/COM flow, to check margin.</p></details>
+<details><summary>The DSP clock is raised from 1.66 to 2.0 GHz. What happens to the FFE?</summary><p>$P = R_s/f_{\mathrm{clk}}$ (K3.6) $= 106.25/2.0 \approx 53$: about 17 % fewer copies, but each path has $T_{\mathrm{clk}} = 1/f_{\mathrm{clk}} =$ 500 ps instead of 602 ps, so more pipelining or faster cells. Power $P_{\mathrm{dyn}} = \alpha\,C\,V_{DD}^2\,f_{\mathrm{clk}}$ (K3.10) summed over copies: fewer copies × higher $f$, so roughly unchanged; area falls.</p></details>
+</section>
+
+<section class="sec appendix" id="appendix"><h2>Appendix</h2>
+<h3>The ring model as Verilog-A pseudo-code</h3>
+<p>The ring compact model (K3.4) of section 3, written in the Verilog-A style of an electronic circuit simulator.</p>
+<pre class="code no-tex"><span class="cm">// Verilog-A-style pseudo-code (not compilable): all-pass ring, frequency domain</span>
+module ring_ap(in, thru);
+  parameter real R       = 10e-6;   <span class="cm">// radius, m</span>
+  parameter real n0      = 2.44;    <span class="cm">// effective index at lambda0</span>
+  parameter real ng      = 4.2;     <span class="cm">// group index</span>
+  parameter real lambda0 = 1550e-9;
+  parameter real kappa2  = 0.025;   <span class="cm">// power coupling (gap)</span>
+  parameter real alpha   = 10;      <span class="cm">// loss, dB/cm</span>
+  parameter real dndT    = 1.9e-4;  <span class="cm">// thermo-optic, 1/K</span>
+  analog begin
+    L    = 2*PI*R;
+    neff = n0 - (ng - n0)*(lambda - lambda0)/lambda0 + dndT*(T - T0);
+    phi  = 2*PI*neff*L/lambda;
+    a    = pow(10, -alpha*100*L/20);
+    r    = sqrt(1 - kappa2);
+    E(thru) &lt;+ E(in) * (r - a*exp(-j*phi)) / (1 - r*a*exp(-j*phi));  <span class="cm">// (K3.4) before |.|²</span>
+  end
+endmodule</pre>
+<div class="trap"><p><b>Verilog-A has no complex numbers and no wavelength axis.</b> The pseudo-code is the physics, not a working module: photonic Verilog-A libraries carry the field on several real-valued nodes, vendor-specifically. A model fitted at one corner but used at another fails silently.</p></div>
+</section>
+
+<section class="sec sources" id="sources">
+<h2>Sources</h2>
+<ol class="srclist"><li id="src-1"><a data-book="chrostowski">Chrostowski &amp; Hochberg, <i>Silicon Photonics Design</i></a>: §2.2.1 3D FDTD (run time ∝ 1/x⁴, 14–18 points per wavelength, 20–25 nm in Si, $t = L/v_g$); §2.5–2.6 thermal and photonic circuit modelling (Luxtera's Verilog-A approach in Cadence); §3.2.10 Eq. (3.7) waveguide compact model; §4.5.5 Eq. (4.52) thermal shift of a resonance; §9.1–9.3 compact models and Eq. (9.1) S-matrix; ch. 10 tools. Read in the text.</li><li id="src-2">E. Bogatin, <i>Signal and Power Integrity — Simplified</i>, 3rd ed., §13.4 Eqs. (13-4)–(13-10), target impedance. Read in the text.</li><li id="src-3">S. H. Hall, H. L. Heck, <i>Advanced Signal Integrity for High-Speed Digital Designs</i>, Eq. (2-77), energy stored in a capacitor.</li><li id="src-4">M. P. Li, <i>Jitter, Noise, and Signal Integrity at High-Speed</i>, §7.1.2.1, setup and hold conditions with clock skew and jitter (equations cited at section level).</li><li id="src-5">W. C. Elmore, “The transient response of damped linear networks with particular regard to wideband amplifiers,” <i>J. Appl. Phys.</i> 19, 55 (1948).</li><li id="src-6">W. Bogaerts et al., “Silicon microring resonators,” <i>Laser &amp; Photonics Reviews</i> 6(1), 47–73 (2012) — the ring model (see <a data-ch-link="B4"></a>).</li><li id="src-7">Web pages read November 2026: Synopsys release “Synopsys Completes Acquisition of Ansys” (17 July 2025); Synopsys photonic, implementation, verification and custom-design pages; Lumerical FDTD, INTERCONNECT and CML Compiler pages, and Ansys Optics “Photonic Verilog-A model port configuration standard” (each optical port a bus of four real lines, real and imaginary amplitude of two modes, repeated per wavelength channel); Keysight release “Keysight Completes Acquisition of Synopsys’ Optical Solutions Group and Ansys’ PowerArtist” (17 October 2025); Keysight optical-solutions and ADS pages; Siemens EDA product pages; Luceda, Photon Design, Flexcompute, CST, COMSOL and GlobalFoundries pages; gdsfactory docs, klayout.de, openroad.org; GitHub (SAX, Simphony, Yosys, Verilator); cadence.com product pages (Virtuoso, Spectre, Genus, Innovus, Tempus, Voltus, Quantus, Modus, Pegasus, Xcelium, Jasper, Sigrity, Clarity, Celsius, Allegro); Cadence LEF/DEF Language Reference (LEF = library: layers, vias, sites, macros; DEF = design at any layout stage, placement and routing); Synopsys TAP-in page (Liberty: timing, noise, power and test models; SDC: design constraints).</li><li id="src-8">Standards: IEEE Std 1800-2023 (SystemVerilog, published 28 Feb 2024); Accellera Verilog-AMS 2023; IBIS Open Forum (IBIS 8.0, Touchstone 2.1); IEEE P802.3ck tools page (COM reference code, versions to 3.70).</li></ol>
+</section>
+
+</main>
+</body>
+</html>

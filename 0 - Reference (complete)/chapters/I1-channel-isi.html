@@ -1,0 +1,798 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>I1 · Channel, pulse response and ISI</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/chapters.js"></script>
+<script src="../assets/plot.js"></script>
+<script src="../assets/course.js"></script>
+<script>
+/* Shared channel model for this chapter. Normalised units: x = f / baud, t in unit intervals (UI).
+   Loss in dB: LN * [ s*sqrt(x/0.5) + (1-s)*(x/0.5) ]  (LN = loss at Nyquist, s = skin-effect share).
+   Phase is the causal partner of each loss term, so the pulse has a fast edge and a long tail.     */
+window.H1 = (function () {
+  var K = Math.LN10 / 20;
+  function spectrum(LN, s, o) {
+    o = o || {}; var Nf = o.Nf || 420, xmax = o.xmax || 3, dx = xmax / Nf, xs = [], re = [], im = [];
+    for (var i = 0; i < Nf; i++) {
+      var x = (i + 0.5) * dx, as = K * LN * s * Math.sqrt(x / 0.5), ad = K * LN * (1 - s) * (x / 0.5);
+      var mag = Math.exp(-as - ad) * Math.exp(-0.3466 * x * x);            /* channel x Gaussian TX edge, 3 dB at 1.0 x baud */
+      var ph = -as + (2 / Math.PI) * ad * Math.log(x / 20);                /* skin: phase = loss; dielectric: log dispersion */
+      var sinc = Math.sin(Math.PI * x) / (Math.PI * x);                    /* rectangular symbol of one UI */
+      var a = mag * sinc * Math.cos(ph), b = mag * sinc * Math.sin(ph);
+      if (o.g1 && o.g2) {                                                  /* two discontinuities, one-way delay tau (UI) */
+        var g = o.g1 * o.g2, th = -4 * Math.PI * x * o.tau, dr = 1 - g * Math.cos(th), di = -g * Math.sin(th), d2 = dr * dr + di * di, k = 1 - g;
+        var a2 = k * (a * dr + b * di) / d2, b2 = k * (b * dr - a * di) / d2; a = a2; b = b2;
+      }
+      xs.push(x); re.push(a); im.push(b);
+    }
+    return { x: xs, re: re, im: im, dx: dx };
+  }
+  function pulse(LN, s, o) {
+    o = o || {}; var os = o.os || 16, pre = o.pre || 5, post = o.post || 15, S = spectrum(LN, s, o), t = [], p = [];
+    for (var j = -pre * os; j <= post * os; j++) {
+      var tt = j / os, acc = 0, w = 2 * Math.PI * tt;
+      for (var i = 0; i < S.x.length; i++) { var th = w * S.x[i]; acc += S.re[i] * Math.cos(th) - S.im[i] * Math.sin(th); }
+      t.push(tt); p.push(2 * acc * S.dx);
+    }
+    var im = 0; for (j = 1; j < p.length; j++) if (p[j] > p[im]) im = j;
+    var c = {}, kmin = -Math.floor(im / os), kmax = Math.floor((p.length - 1 - im) / os), sum = 0, isi = 0, preS = 0, postS = 0;
+    for (var k = kmin; k <= kmax; k++) { c[k] = p[im + k * os]; sum += c[k]; if (k !== 0) { isi += Math.abs(c[k]); if (k < 0) preS += Math.abs(c[k]); else postS += Math.abs(c[k]); } }
+    var tail = Math.max(0, 1 - sum);                                       /* DC gain is 1: what the window misses is slow tail */
+    return { t: t, p: p, os: os, im: im, c: c, kmin: kmin, kmax: kmax, c0: c[0], isi: isi + tail, pre: preS, post: postS + tail, G: sum + tail };
+  }
+  function lossdB(LN, s, x) { return LN * (s * Math.sqrt(x / 0.5) + (1 - s) * (x / 0.5)); }
+  return { spectrum: spectrum, pulse: pulse, lossdB: lossdB };
+})();
+</script>
+</head>
+<body data-chapter="I1">
+<main>
+
+<div class="bg">
+  <dl>
+    <dt>Insertion loss, S21</dt><dd>How much smaller a sine wave is after the channel, in dB, versus frequency: $\mathrm{IL}(f) = -20\log_{10}|S_{21}(f)|$ dB, so $|S_{21}| = 0.5$ is 6.0 dB. <a data-ch-link="D4" data-hash="#bg-s21"></a></dd>
+    <dt>Impulse response h(t)</dt><dd>The channel's output for an infinitely short input; the Fourier partner of the transfer function $H(f)$. <a data-ch-link="F2"></a></dd>
+    <dt>Baud, UI, Nyquist</dt><dd>Symbols per second; one symbol period $T$ = 1 unit interval (UI); Nyquist frequency $f_N$ = baud/2. <a data-ch-link="F1"></a></dd>
+    <dt>NRZ and PAM4</dt><dd>Non-return-to-zero and 4-level pulse-amplitude modulation: two or four levels per symbol (1 or 2 bits). <a data-ch-link="G2"></a></dd>
+  </dl>
+</div>
+
+<div class="bigpic">
+<figure class="fig" style="border:0;padding:0;margin:0">
+<svg class="sch" viewBox="0 0 720 300" role="img" aria-label="An electrical link from a transmitter die through its package, board and connector, a copper cable, and the mirror-image path to the receiver die. The 2023 802.3dj baseline copper budget allots 11.5 dB to each host and 17 dB to the cable: 40 dB die to die at 53.125 GHz. A clean one-bit pulse enters; a pulse one hundred times smaller and many unit intervals wide arrives.">
+  <!-- pulses -->
+  <line class="dim" x1="40" y1="82" x2="200" y2="82"/>
+  <polyline class="elec thick" points="40,82 92,82 92,36 122,36 122,82 200,82"/>
+  <text x="40" y="24" class="s">in: one bit, 1 UI wide</text>
+  <line class="dim" x1="520" y1="82" x2="700" y2="82"/>
+  <path class="elec thick" d="M520 82 C566 82 580 71 594 71 C616 71 634 80 700 81"/>
+  <text x="700" y="24" class="s end">out: 100× smaller at Nyquist,</text>
+  <text x="700" y="40" class="s end">smeared over many UI</text>
+  <!-- boards -->
+  <rect class="m-org" x="20" y="188" width="270" height="16"/>
+  <rect class="m-org" x="430" y="188" width="270" height="16"/>
+  <!-- packages -->
+  <rect class="m-org" x="66" y="152" width="110" height="12"/>
+  <rect class="m-org" x="544" y="152" width="110" height="12"/>
+  <!-- BGA balls -->
+  <circle class="m-solder" cx="82" cy="176" r="9"/><circle class="m-solder" cx="108" cy="176" r="9"/><circle class="m-solder" cx="134" cy="176" r="9"/><circle class="m-solder" cx="160" cy="176" r="9"/>
+  <circle class="m-solder" cx="560" cy="176" r="9"/><circle class="m-solder" cx="586" cy="176" r="9"/><circle class="m-solder" cx="612" cy="176" r="9"/><circle class="m-solder" cx="638" cy="176" r="9"/>
+  <!-- dies and bumps -->
+  <rect class="m-si" x="88" y="124" width="66" height="16"/>
+  <rect class="m-si" x="566" y="124" width="66" height="16"/>
+  <circle class="m-solder" cx="98" cy="146" r="4.5"/><circle class="m-solder" cx="114" cy="146" r="4.5"/><circle class="m-solder" cx="130" cy="146" r="4.5"/><circle class="m-solder" cx="144" cy="146" r="4.5"/>
+  <circle class="m-solder" cx="576" cy="146" r="4.5"/><circle class="m-solder" cx="590" cy="146" r="4.5"/><circle class="m-solder" cx="606" cy="146" r="4.5"/><circle class="m-solder" cx="622" cy="146" r="4.5"/>
+  <!-- connectors -->
+  <rect class="m-poly" x="240" y="168" width="50" height="20"/>
+  <rect class="m-poly" x="430" y="168" width="50" height="20"/>
+  <!-- signal path -->
+  <path class="elec thick" d="M144 142 V158 H160 V186 H240"/>
+  <path class="elec thick" d="M290 178 C335 104 385 104 430 178"/>
+  <path class="elec thick" d="M480 186 H560 V158 H576 V142"/>
+  <!-- labels -->
+  <text x="121" y="116" class="mid s">TX die</text>
+  <text x="599" y="116" class="mid s">RX die</text>
+  <text x="58" y="162" class="s end">package</text>
+  <text x="662" y="162" class="s">package</text>
+  <text x="208" y="134" class="mid s">board trace</text>
+  <line class="dim" x1="208" y1="140" x2="208" y2="182"/>
+  <text x="265" y="160" class="mid s">connector</text>
+  <text x="455" y="160" class="mid s">connector</text>
+  <text x="360" y="110" class="mid s">twin-axial cable</text>
+  <!-- budget brackets -->
+  <path class="dim" d="M144 214 V222 H290 V214"/>
+  <text x="217" y="238" class="mid">host 11.5 dB</text>
+  <path class="dim" d="M294 214 V222 H426 V214"/>
+  <text x="360" y="238" class="mid">cable 17 dB</text>
+  <path class="dim" d="M430 214 V222 H576 V214"/>
+  <text x="503" y="238" class="mid">host 11.5 dB</text>
+  <path class="dim" d="M144 254 V262 H576 V254"/>
+  <text x="360" y="282" class="mid t">die to die: 40 dB at 53.125 GHz, the Nyquist frequency of 106.25 GBd</text>
+</svg>
+<div class="key-row"><span><i class="sw m-si"></i>silicon die</span><span><i class="sw m-solder"></i>solder bump / ball</span><span><i class="sw m-org"></i>package substrate and board</span><span><i class="sw m-poly"></i>connector</span><span><i class="sw c-elec"></i>signal path</span></div>
+<figcaption><b>Drawn:</b> the electrical channel as a chain from TX die to RX die (package, board trace, connector, twin-axial cable, connector, board trace, package) with the loss budget of each segment written under it, and one transmitted bit shown going in and coming out. The electrical channel is everything between the transmitter (TX) and receiver (RX) dies. The numbers are the baseline loss budget the IEEE 802.3dj task force adopted in 2023 for 200 Gb/s-per-lane copper-cable links (cable = cable assembly; host = die bump to connector). Later drafts keep the 40 dB die-to-die limit but divide it into host and cable-assembly classes; 40 dB is a factor of 100 in voltage.</figcaption>
+</figure>
+<ul class="take">
+  <li><b>One number first</b>Loss at the Nyquist frequency names the channel and decides how much equalisation it needs.</li>
+  <li><b>One bit, many samples</b>The channel's answer to a single bit (the pulse response), sampled once per UI, gives the cursors.</li>
+  <li><b>The eye is arithmetic</b>Inter-symbol interference (ISI) closes the eye unless the main cursor beats the sum of all the others: $c_0 \gt G/2$ for NRZ.</li>
+</ul>
+</div>
+
+<section class="sec" id="loss">
+<h2>The channel is a low-pass filter</h2>
+<p class="lead">Copper loses more at higher frequency: skin effect grows as $\sqrt f$, dielectric loss as $f$. Those two terms fit almost any smooth channel.</p>
+
+<p>A lossy line attenuates each sine wave by a number of decibels that grows with frequency. The fit below writes that attenuation as a sum of three terms, one per loss mechanism, and then converts decibels to a voltage ratio.</p>
+<div class="eq key" data-label="Insertion-loss fit" data-src="Standard loss fit · the fitted insertion loss of OIF-CEI-04.0 §12.2.1.1, eq. (12-1), uses these terms (in f/f_b) plus one in f²" data-cite="1">
+$$ \alpha(f)\,[\mathrm{dB}] = a_0 + a_1\sqrt{f} + a_2\,f, \qquad\qquad |H(f)| = 10^{-\alpha(f)/20} $$
+<div class="where">$a_0$ frequency-independent loss (DC resistance, mismatch) · $a_1\sqrt f$ conductor (skin-effect) loss · $a_2 f$ dielectric loss · $|H|$ voltage transfer, $|S_{21}|$</div>
+</div>
+<p>The fit gives the loss at every frequency. To name a channel with one number, the loss is quoted at the highest fundamental frequency the data contains, which is set by the symbol rate and not by the bit rate.</p>
+<div class="eq" data-label="Nyquist frequency" data-src="Definition">
+$$ f_N = \frac{f_{\mathrm{baud}}}{2} = \frac{R_b}{2\log_2 M} $$
+<div class="where">$f_{\mathrm{baud}}$ symbol (baud) rate · $R_b$ bit rate · $M$ number of levels (2 for NRZ, 4 for PAM4) · the pattern 1010… is a tone at $f_N$, the highest fundamental in the data · 53.125 GBd (100G PAM4): $f_N$ = 26.56 GHz; 106.25 GBd (200G PAM4): 53.125 GHz</div>
+</div>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 262" role="img" aria-label="A loss axis from 0 to 45 dB at Nyquist. Extra-short-reach links inside a package sit at 6 to 13 dB, chip-to-module at 16 dB, mid-reach near 20 dB, long-reach backplanes at 28 dB, and 200 gigabit per lane copper cable and backplane links at 40 dB.">
+  <line x1="60" y1="150" x2="690" y2="150" marker-end="url(#arr)"/>
+  <g class="dim"><line x1="60" y1="144" x2="60" y2="156"/><line x1="200" y1="144" x2="200" y2="156"/><line x1="340" y1="144" x2="340" y2="156"/><line x1="480" y1="144" x2="480" y2="156"/><line x1="620" y1="144" x2="620" y2="156"/></g>
+  <text x="60" y="172" class="mid s">0</text><text x="200" y="172" class="mid s">10</text><text x="340" y="172" class="mid s">20</text><text x="480" y="172" class="mid s">30</text><text x="620" y="172" class="mid s">40 dB</text>
+  <text x="60" y="188" class="mid s m">÷1</text><text x="200" y="188" class="mid s m">÷3.2</text><text x="340" y="188" class="mid s m">÷10</text><text x="480" y="188" class="mid s m">÷32</text><text x="620" y="188" class="mid s m">÷100 in voltage</text>
+  <text x="360" y="210" class="mid">insertion loss at the Nyquist frequency</text>
+  <!-- XSR 6-10, XSR+ to 13 -->
+  <rect class="box-elec" x="144" y="122" width="98" height="20" rx="4"/>
+  <text x="193" y="112" class="mid t">XSR / XSR+</text>
+  <text x="193" y="76" class="mid s">die to die, die to</text><text x="193" y="92" class="mid s">optical engine, ≤ 5 cm</text>
+  <!-- VSR 16 -->
+  <rect class="box-elec" x="278" y="122" width="12" height="20" rx="3"/>
+  <text x="284" y="112" class="mid t">VSR</text>
+  <text x="284" y="24" class="mid s">chip to</text><text x="284" y="40" class="mid s">pluggable module</text>
+  <line class="dim" x1="284" y1="48" x2="284" y2="96"/>
+  <!-- MR 20 -->
+  <rect class="box-elec" x="334" y="122" width="12" height="20" rx="3"/>
+  <text x="340" y="112" class="mid t">MR</text>
+  <text x="352" y="76" class="mid s">chip to chip</text><text x="352" y="92" class="mid s">on a board</text>
+  <!-- LR 28 -->
+  <rect class="box-elec" x="446" y="122" width="12" height="20" rx="3"/>
+  <text x="452" y="112" class="mid t">LR</text>
+  <text x="452" y="76" class="mid s">backplane,</text><text x="452" y="92" class="mid s">copper cable</text>
+  <!-- 200G 40 -->
+  <rect class="box-ctrl" x="614" y="122" width="12" height="20" rx="3"/>
+  <text x="620" y="112" class="mid t">200G KR/CR</text>
+  <text x="620" y="76" class="mid s">backplane and cable</text><text x="620" y="92" class="mid s">at 106.25 GBd</text>
+  <!-- equaliser arrow -->
+  <line class="ctrl" x1="150" y1="232" x2="640" y2="232" marker-end="url(#arr-ctrl)"/>
+  <text x="150" y="250" class="s ctrl">a little CTLE</text>
+  <text x="640" y="250" class="s ctrl end">CTLE + ADC + long FFE + DFE or MLSE + strong FEC</text>
+</svg>
+<div class="key-row"><span><i class="sw c-elec"></i>100 Gb/s-per-lane classes (Nyquist ≈ 26.6–28 GHz)</span><span><i class="sw c-ctrl"></i>200 Gb/s-per-lane copper budget (Nyquist 53.125 GHz); the equaliser the loss calls for</span></div>
+<figcaption><b>Drawn:</b> SerDes reach classes (XSR to LR, and 200G KR/CR) placed along one axis, insertion loss at the Nyquist frequency from 0 to 40 dB (÷1 to ÷100 in voltage), each with the equaliser it needs. Serialiser/deserialiser (SerDes) reach classes, placed by the loss they must equalise. Blue: the 100 Gb/s-per-lane generation (Nyquist ≈ 26.6–28 GHz); violet: the 200 Gb/s-per-lane copper budget (Nyquist 53.125 GHz). More loss means more equaliser and more power per bit (<a data-ch-link="L1"></a>). Budgets: OIF CEI-112G <a class="cite" href="#src-7">[7]</a> and IEEE P802.3dj <a class="cite" href="#src-6">[6]</a>; the document behind each class is listed in the appendix.<br>Abbreviations: XSR extra short reach · VSR very short reach · MR medium reach · LR long reach · KR / CR the IEEE names for backplane and copper-cable links · CTLE continuous-time linear equaliser · ADC analogue-to-digital converter · FFE feed-forward equaliser · DFE decision-feedback equaliser · MLSE maximum-likelihood sequence estimation · FEC forward error correction (<a data-ch-link="I2"></a>, <a data-ch-link="I4"></a>).</figcaption>
+</figure>
+</section>
+
+<section class="sec" id="capacity">
+<h2>How much can a lossy channel carry?</h2>
+<p class="lead">Loss and noise set a capacity: a hard upper bound on bits per second. Every equaliser, modulation format and code is an attempt to approach it.</p>
+
+<p>Each narrow slice of frequency acts as a small channel of its own, with its own signal-to-noise ratio (SNR). The capacity is the sum over all slices, and the channel loss enters through $|H(f)|^2$ in the SNR.</p>
+<div class="eq" data-label="Shannon capacity of a channel that is not flat" data-src="Shannon (1948)" data-cite="3,1">
+$$ C = \int_0^{\infty} \log_2\!\bigl(1 + \mathrm{SNR}(f)\bigr)\,\dd f, \qquad \mathrm{SNR}(f) = \frac{P(f)\,|H(f)|^2}{N_0} $$
+<div class="where">$C$ capacity in bit/s · $P(f)$ transmit power spectral density · $|H(f)|^2 = 10^{-\alpha(f)/10}$ power transfer · $N_0$ noise power spectral density at the receiver</div>
+</div>
+<p>Where the loss is high, $|H(f)|^2$ is small and that slice adds little to the integral. The transmitter is free to choose how its power is spread over frequency, and the next result gives the best choice.</p>
+<p class="lead">The best $P(f)$ under a total-power limit:</p>
+<div class="eq" data-label="Water-filling" data-src="Cover &amp; Thomas, Elements of Information Theory, ch. 9 (parallel Gaussian channels)" data-cite="1">
+$$ P(f) = \left[\,\mu - \frac{N_0}{|H(f)|^2}\,\right]^{+}, \qquad \int_0^\infty P(f)\,\dd f = P_{\mathrm{tot}} $$
+<div class="where">$[\,\cdot\,]^+$ means "or zero if negative" · $\mu$ the water level: one constant, the same at every frequency, chosen so that $\int P\,\dd f = P_{\mathrm{tot}}$ (the height the poured water settles at) · $N_0/|H|^2$ the "bowl": low where the channel is good</div>
+</div>
+
+<p>The power at each frequency is the depth of water above the bowl $N_0/|H|^2$. Frequencies where the channel is good get the most power, and frequencies where the bowl rises above the water level $\mu$ get none. In the demo, more loss makes the bowl rise sooner and the band that is used becomes narrower.</p>
+<div class="ex" data-title="Two frequencies: how the budget sets μ">
+<p>Bowl heights $N_0/|H|^2 = 1$ and $3$ (same units as $P$). With $P_{\mathrm{tot}} = 4$, fill both: $(\mu - 1) + (\mu - 3) = 4$, so $\mu = 4$, $P_1 = 3$, $P_2 = 1$; the better frequency gets more. With $P_{\mathrm{tot}} = 1$, filling both would give $\mu = 2.5$, below the second bowl (3), so only the first is filled: $\mu - 1 = 1$, $\mu = 2$, $P_1 = 1$, $P_2 = 0$. You do not choose $\mu$; the budget does (it is the Lagrange multiplier of the power limit).</p>
+</div>
+<script>
+/* Lbl(c, x, y, text, o): label a point (x, y) of a plot from its draw(c) callback. The label is kept inside the plot and
+   clear of the curves, the mark lines, the dots, the bars and the texts already there. The offsets o.at ([dx, dy, anchor]
+   in px; a fourth entry true adds a leader) are tried in turn: the first free one is kept, else the least crowded.
+   o.color, o.bold (default true), o.lead (a thin leader line from the point to the label).
+   For a bar chart pass c = { svg, sx: px → px, sy, box, S: Course.svg, g: svg }. */
+window.Lbl = function (c, x, y, s, o) {
+  o = o || {};
+  var svg = c.svg, b = c.box, px = c.sx(x), py = c.sy(y);
+  function rect(r, m, v) { v = v == null ? m : v; return { x: r.x - m, y: r.y - v, w: r.width + 2 * m, h: r.height + 2 * v }; }   /* v: vertical margin */
+  if (!svg.__lbl) {
+    var L = svg.__lbl = { box: [], seg: [] };
+    svg.querySelectorAll('text, circle, rect').forEach(function (e) { if (e.closest('defs, clipPath') || e.classList.contains('band') || e.getAttribute('fill') === 'transparent' || e.hasAttribute('transform')) return; L.box.push(e.tagName === 'circle' ? rect(e.getBBox(), -1.5) : e.tagName === 'text' ? rect(e.getBBox(), 1, -3) : rect(e.getBBox(), 1)); });   /* a text box is shrunk to its glyphs' core */
+    svg.querySelectorAll('line').forEach(function (e, n) { if (e.classList.contains('grid')) return; var a = ['x1', 'y1', 'x2', 'y2'].map(function (k) { return +e.getAttribute(k); }); if (a.every(isFinite)) L.seg.push([[a[0], a[1]], [a[2], a[3]], 'l' + n]); });
+    c.g.querySelectorAll('path').forEach(function (e, id) {
+      if (e.getAttribute('stroke') === 'none') return; var q = null;
+      (e.getAttribute('d').match(/[ML][^ML]*/g) || []).forEach(function (m) { var n = m.slice(1).trim().split(/[ ,]+/).map(Number), a = [n[0], n[1]]; if (m[0] === 'L' && q) L.seg.push([q, a, 'p' + id]); q = a; });
+    });
+  }
+  var R = svg.__lbl;
+  function cross(a, d, r) {          /* does segment a→d meet rectangle r (Liang–Barsky) */
+    var t0 = 0, t1 = 1, dx = d[0] - a[0], dy = d[1] - a[1], p = [-dx, dx, -dy, dy], q = [a[0] - r.x, r.x + r.w - a[0], a[1] - r.y, r.y + r.h - a[1]];
+    for (var i = 0; i < 4; i++) { if (p[i] === 0) { if (q[i] < 0) return false; } else { var t = q[i] / p[i]; if (p[i] < 0) { if (t > t1) return false; if (t > t0) t0 = t; } else { if (t < t0) return false; if (t < t1) t1 = t; } } }
+    return true;
+  }
+  function busy(r) {                 /* how many things the box r would sit on */
+    var n = 0;
+    for (var i = 0; i < R.box.length; i++) { var p = R.box[i]; if (r.x < p.x + p.w && p.x < r.x + r.w && r.y < p.y + p.h && p.y < r.y + r.h) n += 4; }   /* text on text is worst */
+    var hit = {};                     /* a curve or line counts once, however many of its segments the box meets */
+    for (var k = 0; k < R.seg.length; k++) if (!hit[R.seg[k][2]] && cross(R.seg[k][0], R.seg[k][1], r)) { hit[R.seg[k][2]] = 1; n++; }
+    return n;
+  }
+  var t = c.S('text', { class: 'mark-text' }, svg); t.textContent = s;
+  if (o.color) t.style.fill = o.color; if (o.bold !== false) t.style.fontWeight = 600;
+  var at = o.at || [[8, -8, 'start'], [-8, -8, 'end'], [8, 17, 'start'], [-8, 17, 'end'], [8, -22, 'start'], [-8, -22, 'end'], [8, 31, 'start'], [-8, 31, 'end'],
+    [24, -8, 'start'], [-24, -8, 'end'], [30, -34, 'start', true], [-30, -34, 'end', true], [30, 45, 'start', true], [-30, 45, 'end', true]], pick = null;
+  for (var i = 0; i < at.length; i++) {
+    t.setAttribute('text-anchor', at[i][2] || 'start'); t.setAttribute('x', px + at[i][0]); t.setAttribute('y', py + at[i][1]);
+    var r = t.getBBox(), sx = Math.max(0, b.x + 3 - r.x) - Math.max(0, r.x + r.width - (b.x + b.w - 3)), sy = Math.max(0, b.y + 3 - r.y) - Math.max(0, r.y + r.height - (b.y + b.h - 3));
+    var rr = { x: r.x + sx - 3, y: r.y + sy - 2, w: r.width + 6, h: r.height + 6 };   /* a margin, and room for subscripts set later */
+    var cand = [px + at[i][0] + sx, py + at[i][1] + sy, at[i][2] || 'start', rr, at[i][3]];
+    cand.push(busy(rr));
+    if (!pick || cand[5] < pick[5]) pick = cand;    /* the first free place, else the least crowded one */
+    if (!cand[5]) break;
+  }
+  t.setAttribute('x', pick[0]); t.setAttribute('y', pick[1]); t.setAttribute('text-anchor', pick[2]);
+  R.box.push({ x: pick[3].x, y: pick[3].y + 5, w: pick[3].w, h: pick[3].h - 10 });   /* labels stacked 15 px apart do not clash */
+  if (o.lead || pick[4]) {           /* a thin leader from the point to the nearest edge of a label set further away */
+    var q = pick[3], ex = Math.max(q.x, Math.min(q.x + q.w, px)), ey = Math.max(q.y, Math.min(q.y + q.h, py)), d = Math.hypot(ex - px, ey - py);
+    if (d > 9) { var u = 5 / d, l = c.S('line', { x1: px + (ex - px) * u, y1: py + (ey - py) * u, x2: ex, y2: ey, stroke: o.color || 'var(--ink-2)', 'stroke-width': 1 }, svg); l.style.opacity = 0.8; R.seg.push([[px, py], [ex, ey], 'lead' + R.box.length]); }
+  }
+  return t;
+};
+</script>
+<div class="demo" id="demo-water"></div>
+<script>
+Course.demo('#demo-water', {
+  title: 'Water-filling — where should the transmit power go?',
+  controls: [
+    { key: 'L', label: 'Loss at 100 GHz', min: 10, max: 50, step: 1, value: 30, unit: 'dB' },
+    { key: 'snr', label: 'SNR₀ (lossless-channel SNR)', min: 10, max: 45, step: 1, value: 30, unit: 'dB' }
+  ],
+  render: function (v, ui) {
+    var F = 600, N = 1500, df = F / N, k = v.L / 30.0, s0 = Math.pow(10, v.snr / 10), g = [], fs = [], Cflat = 0;
+    for (var i = 0; i < N; i++) { var f = (i + 0.5) * df, a = k * (0.7089 * Math.sqrt(f) + 0.2291 * f), h2 = Math.pow(10, -a / 10); fs.push(f); g.push(1 / (s0 * h2)); Cflat += Math.log2(1 + s0 * h2) * df; }
+    var lo = 0, hi = 1e9;
+    for (var it = 0; it < 120; it++) { var mu = (lo + hi) / 2, sum = 0; for (i = 0; i < N; i++) sum += Math.max(0, mu - g[i]) * df; if (sum > F) hi = mu; else lo = mu; }
+    mu = (lo + hi) / 2; var Cw = 0, fmax = 0, bowl = [], water = [];
+    for (i = 0; i < N; i++) { var P = Math.max(0, mu - g[i]); if (P > 0) { Cw += Math.log2(1 + P / g[i]) * df; fmax = fs[i]; } if (fs[i] <= Math.min(F, 2.2 * Math.max(fmax, 40))) { bowl.push([fs[i], g[i]]); } }
+    for (i = 0; i < N; i++) if (fs[i] <= fmax) water.push([fs[i], mu]);
+    var xm = Math.min(F, Math.max(60, 1.8 * fmax));
+    ui.plot({
+      x: { label: 'Frequency (GHz)', min: 0, max: xm, short: 'f (GHz)' }, y: { label: 'Bowl N₀/|H|² and water level μ (relative)', min: 0, max: 2.2 * mu },
+      series: [{ name: 'Water surface μ (power is the depth below it)', pts: water, color: 1, area: true, width: 2.5 }, { name: 'Bowl N₀/|H|²', pts: bowl, color: 2, width: 2.5 }],
+      marks: [{ v: fmax, label: 'band used: 0–' + fmax.toFixed(0) + ' GHz' }],
+      draw: function (c) {          /* the two capacities, written in the water */
+        Lbl(c, 0, mu, 'water-filled: C = ' + Cw.toFixed(0) + ' Gb/s', { color: 'var(--s1)', at: [[8, 20, 'start'], [8, 36, 'start']] });
+        Lbl(c, 0, mu, 'flat over 600 GHz: ' + Cflat.toFixed(0) + ' Gb/s, so shaping gains +' + (100 * (Cw / Cflat - 1)).toFixed(0) + ' %', { bold: false, at: [[8, 37, 'start'], [8, 53, 'start']] });
+      }
+    });
+    ui.note('Channel shape: the fit (I1.1) with α(f) = 0.7089√f + 0.2291f dB (f in GHz), scaled to the chosen loss at 100 GHz. Same total power for both capacities; SNR₀ is the SNR a lossless channel would give with that power spread flat over 600 GHz; the bowl and water level are in units of that flat power density. At 30 dB / 30 dB: 498 Gb/s with flat power, 736 Gb/s with water-filling, band 0–128 GHz. The optimum <b>refuses</b> to spend power where the bowl rises above the water.');
+  }
+});
+</script>
+</section>
+
+<section class="sec" id="pam">
+<h2>Why a lossy channel prefers PAM4</h2>
+<p class="lead">$M$ levels in the same swing shrink each eye by $M-1$, but at the same bit rate PAM4 halves the Nyquist frequency and so sees less loss. Which effect wins depends on the <i>shape</i> of the loss curve.</p>
+
+<div class="grid2">
+<div class="eq" data-label="Amplitude penalty of PAM-M" data-src="Derived · see G2" data-cite="1">
+$$ \begin{aligned} \text{penalty} &= 20\log_{10}(M-1) \\ &= 9.54\un{dB}\ \text{for PAM4} \end{aligned} $$
+<div class="where">$M$ levels in a fixed swing leave $M-1$ eyes, each $1/(M-1)$ as high</div>
+</div>
+<div class="eq key" data-label="PAM4 beats NRZ when" data-src="Derived: eye heights compared at each format's Nyquist frequency" data-cite="1">
+$$ \alpha(f_N) - \alpha(f_N/2) \;\gt\; 20\log_{10}3 = 9.54\un{dB} $$
+<div class="where">$f_N$ the NRZ Nyquist frequency for the bit rate · PAM4 runs at $f_N/2$ · left side: loss of the top octave</div>
+</div>
+</div>
+<p>Where (I1.6) comes from: compare the two eyes in decibels. To first order each eye is its level spacing times the channel gain at its own Nyquist frequency, where the fastest pattern (1010…) sits; this holds before equalisation, or when both formats are equalised alike and noise is ignored.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ f_{N,\mathrm{PAM4}} = \frac{R_b}{2\log_2 4} = \frac{f_N}{2} $$</div><div class="dw">(I1.2) at the same bit rate: PAM4 sends half as many symbols per second, so its Nyquist frequency is half that of NRZ</div></div>
+<div class="dl"><div class="dm">$$ \mathrm{EH}_{\mathrm{NRZ}} \propto 2\,|H(f_N)|, \qquad \mathrm{EH}_{\mathrm{PAM4}} \propto \frac{2}{3}\,|H(f_N/2)| $$</div><div class="dw">same swing $\pm1$: NRZ has one eye of height 2, PAM4 three eyes each $\tfrac23$ high (the $1/(M-1)$ of (I1.5)); each scaled by $|H|$ at its own Nyquist frequency</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} 20\log_{10}\mathrm{EH}_{\mathrm{NRZ}} &= C - \alpha(f_N) \\ 20\log_{10}\mathrm{EH}_{\mathrm{PAM4}} &= C - \alpha(f_N/2) - 20\log_{10}3 \end{aligned} $$</div><div class="dw">take decibels with $|H| = 10^{-\alpha/20}$ from (I1.1); $C$ is the common constant $20\log_{10}2$</div></div>
+<div class="dl"><div class="dm">$$ C - \alpha(f_N/2) - 20\log_{10}3 \;\gt\; C - \alpha(f_N) $$</div><div class="dw">PAM4 wins when its eye is the larger one</div></div>
+<div class="dl"><div class="dm">$$ \alpha(f_N) - \alpha(f_N/2) \;\gt\; 20\log_{10}3 = 9.54\un{dB} $$</div><div class="dw">cancel $C$ and collect the losses; the right side is (I1.5) with $M = 4$: equation (I1.6)</div></div>
+</div>
+
+<p>PAM4 wins when the loss it avoids, that of the octave from $f_N/2$ to $f_N$, is larger than its amplitude penalty. For a power-law loss, $\alpha(f_N/2) = 2^{-p}\,\alpha(f_N)$, so the condition becomes a threshold on the loss at $f_N$ alone.</p>
+<div class="eq" data-label="Break-even for a power-law loss" data-src="Derived from (I1.6) with α ∝ fᵖ; values recomputed" data-cite="1">
+$$ \begin{aligned} \alpha(f_N) \;&\gt\; \frac{20\log_{10}3}{1 - 2^{-p}} = \frac{9.54}{1 - 2^{-p}}\ \mathrm{dB} \\[4pt] p = \tfrac12\ (\text{skin}):\ &32.6\un{dB}, \qquad p = 1\ (\text{dielectric}):\ 19.1\un{dB} \end{aligned} $$
+<div class="where">$p$ loss exponent · the steeper the channel, the sooner PAM4 wins</div>
+</div>
+
+<p>A dielectric-dominated channel ($p = 1$) has half of its decibels in the top octave, so the threshold is low. A skin-effect channel has a smaller share there and needs more total loss before PAM4 pays. The example uses a channel with both terms.</p>
+<div class="ex" data-title="200 Gb/s on a channel with 30 dB at 100 GHz">
+<p>Insertion-loss fit, $\alpha(f) = a_0 + a_1\sqrt{f} + a_2\,f$ (I1.1), here <b>an assumed channel $\alpha(f) = 0.7089\sqrt f + 0.2291 f$ dB</b> ($f$ in GHz). Nyquist frequency, $f_N = R_b/(2\log_2 M)$ (I1.2): NRZ needs $f_N = 200/2 = 100$ GHz and sees 30.0 dB. PAM4 needs $200/4 = 50$ GHz and sees $\alpha(50) = 0.7089\sqrt{50} + 0.2291 \times 50 = 16.5$ dB, plus the amplitude penalty $20\log_{10}(M-1)$ (I1.5) $= 20\log_{10}3 = 9.5$ dB:</p>
+$$ \underbrace{30.0}_{\text{NRZ}} \quad\text{against}\quad \underbrace{\alpha(f_N/2) + 20\log_{10}(M-1) = 16.5 + 9.5 = 26.0}_{\text{PAM4}} \qquad\Rightarrow\qquad \text{PAM4 is ahead by } 4.0\un{dB} $$
+<p>Check with the rule $\alpha(f_N) - \alpha(f_N/2) \gt 9.54$ dB (I1.6): the top octave loses $30.0 - 16.5 = 13.5$ dB, 4.0 dB more than 9.54 dB. PAM6 (27.3 dB) and PAM8 (28.6 dB), each the loss at its own Nyquist frequency $R_b/(2\log_2 M)$ (I1.2) plus $20\log_{10}(M-1)$, are worse here, and need more linearity than this argument counts.</p>
+</div>
+<figure class="fig">
+<div id="plot-pamloss"></div>
+<figcaption><b>Plotted:</b> the assumed channel of the example, $\alpha(f) = 0.7089\sqrt f + 0.2291 f$ dB ($f$ in GHz, (I1.1)), with the two budgets at 200 Gb/s: NRZ sees the loss at its Nyquist frequency, 30.0 dB at 100 GHz; PAM4 sees 16.5 dB at 50 GHz plus its amplitude penalty $20\log_{10}3 = 9.5$ dB (I1.5), 26.0 dB in all. The top octave, 50 → 100 GHz, costs 13.5 dB, more than the 9.54 dB of (I1.6): PAM4 is ahead by 4.0 dB.</figcaption>
+</figure>
+<script>
+(function () {
+  function a(f) { return 0.7089 * Math.sqrt(f) + 0.2291 * f; }
+  var pts = []; for (var f = 0; f <= 140.01; f += 1) pts.push([f, a(f)]);
+  Course.plot('#plot-pamloss', { h: 300, title: 'Where the decibels go: NRZ against PAM4 at 200 Gb/s',
+    x: { label: 'Frequency f (GHz)', short: 'f (GHz)', min: 0, max: 140 }, y: { label: 'Loss (dB)', min: 0, max: 36 },
+    series: [{ name: 'channel loss α(f)', pts: pts, color: 1, width: 2.5 }],
+    marks: [{ pt: [100, a(100)], color: 2, label: 'NRZ: 30.0 dB at f_N = 100 GHz', anchor: 'end', dx: -8, dy: -8 },
+            { pt: [50, a(50)], color: 4, label: 'PAM4: 16.5 dB at 50 GHz', anchor: 'end', dx: -8, dy: -8 },
+            { vdim: [a(50), a(50) + 9.54], x: 50, label: '+9.5 dB penalty', color: 4 },
+            { h: a(50) + 9.54, label: 'PAM4 total 26.0 dB', left: true },
+            { vdim: [a(50), a(100)], x: 106, label: 'top octave 13.5 dB', color: 2 }] });
+})();
+</script>
+
+</section>
+
+<section class="sec" id="pulse">
+<h2>The single-bit (pulse) response</h2>
+<p class="lead">A transmitter holds a level for one UI, so one isolated bit arrives as the impulse response smeared by that rectangle. Equalisers act on this object.</p>
+
+<p>The transmitted bit is a rectangle one UI wide and the channel is linear. Its output is therefore the convolution of the impulse response with that rectangle, which in frequency is the product of the two spectra.</p>
+<div class="eq" data-label="Pulse response" data-src="Hall &amp; Heck §13.5.1" data-cite="1,2">
+$$ p(t) = \bigl(h * \mathrm{rect}_T\bigr)(t) = \int_0^T h(t-s)\,\dd s, \qquad\qquad P(f) = H(f)\cdot T\,\mathrm{sinc}(fT)\,e^{-j\pi fT} $$
+<div class="where">$h(t)$ channel impulse response · $P(f)$ spectrum of $p(t)$ (not the power density of (I1.3)) · $T = 1/f_{\mathrm{baud}}$ one unit interval · $\mathrm{sinc}(x) = \sin(\pi x)/(\pi x)$ · the rectangle is itself a low-pass with nulls at multiples of the baud rate</div>
+</div>
+<p>The sinc factor depends only on the symbol period. Evaluating it at $f_N = 1/(2T)$, where $fT = \tfrac12$, gives the loss the rectangle adds on top of the channel.</p>
+<div class="eq" data-label="The rectangle's droop at Nyquist" data-src="Derived: sinc(½) = 2/π" data-cite="1">
+$$ 20\log_{10}\bigl|\mathrm{sinc}(\tfrac12)\bigr| = 20\log_{10}\frac{2}{\pi} = -3.92\un{dB} $$
+<div class="where">A property of the modulation, not of the copper. On a perfect channel it causes no ISI (a rectangle sampled mid-UI is zero at every other sampling instant); on a band-limited channel the equaliser sees it as part of the loss.</div>
+</div>
+
+<p>In the time domain the receiver looks at $p(t)$ only once per UI. The figure below names those samples: the largest is the main cursor, those before it are pre-cursors and those after it are post-cursors.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 280" role="img" aria-label="Anatomy of a pulse response. A rectangular bit one unit interval wide is sent. The received pulse is lower and wider. Sampling it once per unit interval gives a main cursor c0 at the peak, a small pre-cursor c minus 1 before it and a slowly decaying series of post-cursors c1, c2, c3 after it.">
+  <!-- axis -->
+  <line x1="50" y1="210" x2="690" y2="210" marker-end="url(#arr)"/>
+  <text x="690" y="232" class="end s">time (UI)</text>
+  <g class="dim"><line x1="120" y1="206" x2="120" y2="214"/><line x1="180" y1="206" x2="180" y2="214"/><line x1="240" y1="206" x2="240" y2="214"/><line x1="300" y1="206" x2="300" y2="214"/><line x1="360" y1="206" x2="360" y2="214"/><line x1="420" y1="206" x2="420" y2="214"/><line x1="480" y1="206" x2="480" y2="214"/><line x1="540" y1="206" x2="540" y2="214"/><line x1="600" y1="206" x2="600" y2="214"/></g>
+  <text x="120" y="232" class="mid s">−3</text><text x="180" y="232" class="mid s">−2</text><text x="240" y="232" class="mid s">−1</text><text x="300" y="232" class="mid s">0</text><text x="360" y="232" class="mid s">+1</text><text x="420" y="232" class="mid s">+2</text><text x="480" y="232" class="mid s">+3</text><text x="540" y="232" class="mid s">+4</text><text x="600" y="232" class="mid s">+5</text>
+  <!-- transmitted rectangle (delayed for comparison) -->
+  <polyline class="dash mute" points="60,210 270,210 270,40 330,40 330,210"/>
+  <text x="262" y="36" class="end s">transmitted bit: 1 UI, full swing</text>
+  <!-- sample stems -->
+  <g class="dim"><line x1="240" y1="178" x2="240" y2="210"/><line x1="300" y1="82" x2="300" y2="210"/><line x1="360" y1="146" x2="360" y2="210"/><line x1="420" y1="180" x2="420" y2="210"/><line x1="480" y1="193" x2="480" y2="210"/><line x1="540" y1="200" x2="540" y2="210"/></g>
+  <!-- received pulse -->
+  <path class="elec thick" d="M60 210 C150 210 205 204 240 178 C272 154 280 82 300 82 C325 82 336 128 360 146 C388 166 400 174 420 180 C440 186 460 190 480 193 C500 196 520 198 540 200 C580 203 620 206 680 208"/>
+  <!-- sample dots -->
+  <circle cx="180" cy="207" r="4" class="f-elec nostroke"/>
+  <circle cx="240" cy="178" r="4.5" class="f-elec nostroke"/>
+  <circle cx="300" cy="82" r="5.5" class="f-ctrl nostroke"/>
+  <circle cx="360" cy="146" r="4.5" class="f-elec nostroke"/>
+  <circle cx="420" cy="180" r="4.5" class="f-elec nostroke"/>
+  <circle cx="480" cy="193" r="4.5" class="f-elec nostroke"/>
+  <circle cx="540" cy="200" r="4.5" class="f-elec nostroke"/>
+  <!-- labels -->
+  <text x="344" y="72" class="t ctrl">c₀  main cursor</text>
+  <text x="344" y="90" class="s">the only wanted sample</text>
+  <text x="180" y="194" class="mid">c₋₂</text>
+  <text x="230" y="168" class="end">c₋₁</text>
+  <text x="372" y="140">c₁</text>
+  <text x="430" y="172">c₂</text>
+  <text x="488" y="184">c₃</text>
+  <text x="548" y="190">c₄ …</text>
+  <!-- brackets -->
+  <path class="dim" d="M150 246 V252 H260 V246"/>
+  <text x="205" y="270" class="mid s">pre-cursors: from bits not yet received</text>
+  <path class="dim" d="M340 246 V252 H640 V246"/>
+  <text x="490" y="270" class="mid s">post-cursors: from bits already decided</text>
+</svg>
+<div class="key-row"><span><i class="sw c-elec"></i>received pulse p(t) and its cursors</span><span><i class="sw c-ctrl"></i>main cursor c₀</span></div>
+<figcaption><b>Drawn:</b> a received pulse against time (UI, −3 to +5), sampled once per UI; the tall sample at 0 is the main cursor $c_0$, those before it the pre-cursors $c_{-2}, c_{-1}$, those after it the post-cursors $c_1, c_2, \dots$. Sampled once per UI at the receiver's sampling phase, the pulse response becomes a short list of numbers. Everything except $c_0$ is energy from this bit landing on its neighbours: ISI.</figcaption>
+</figure>
+
+<div class="demo" id="demo-chan"></div>
+<script>
+Course.demo('#demo-chan', {
+  title: 'Channel builder — from loss to pulse response',
+  plots: 2,
+  controls: [
+    { key: 'LN', label: 'Loss at Nyquist', min: 0, max: 40, step: 0.5, value: 20, unit: 'dB' },
+    { key: 's', label: 'Skin-effect share of that loss', min: 0, max: 1, step: 0.05, value: 0.4, fmt: function (v) { return (100 * v).toFixed(0); }, unit: '%' },
+    { key: 'baud', type: 'select', label: 'Symbol rate', options: [['26.5625', '26.5625 GBd'], ['53.125', '53.125 GBd'], ['106.25', '106.25 GBd']], value: '53.125' },
+    { key: 'fmt', type: 'select', label: 'Format (for the eye verdict)', options: [['2', 'NRZ'], ['4', 'PAM4']], value: '2' }
+  ],
+  render: function (v, ui) {
+    var baud = +v.baud, M = +v.fmt, P = H1.pulse(v.LN, v.s), ch = [], tot = [];
+    for (var i = 1; i <= 150; i++) { var x = i / 100, a = H1.lossdB(v.LN, v.s, x), sc = Math.abs(Math.sin(Math.PI * x) / (Math.PI * x)); ch.push([x * baud, -a]); tot.push([x * baud, -a + 20 * Math.log10(Math.max(sc, 1e-4))]); }
+    ui.plot(0, { title: 'Frequency domain',
+      x: { label: 'Frequency (GHz)', min: 0, max: 1.5 * baud, short: 'f (GHz)' }, y: { label: 'Magnitude (dB)', min: -70, max: 2 },
+      series: [{ name: 'Channel |H|', pts: ch, color: 1 }, { name: 'Channel × rectangular bit', pts: tot, color: 2, dash: true }],
+      marks: [{ v: baud / 2, label: 'Nyquist ' + (baud / 2).toFixed(2) + ' GHz' }] });
+    var t0 = P.t[P.im], curve = [], dots = [], rect = [[-0.5, 0], [-0.5, 1], [0.5, 1], [0.5, 0]];
+    for (i = 0; i < P.t.length; i++) { var tt = P.t[i] - t0; if (tt >= -4 && tt <= 9) curve.push([tt, P.p[i]]); }
+    for (var k = Math.max(P.kmin, -4); k <= Math.min(P.kmax, 9); k++) dots.push([k, P.c[k]]);
+    ui.plot(1, { title: 'Time domain: pulse response and its cursors',
+      x: { label: 'Time from the main cursor (UI)', min: -4, max: 9, short: 't (UI)' }, y: { label: 'Amplitude (fraction of TX swing)', min: -0.24, max: 1.05, fmt: function (y) { return y < -1e-9 ? '' : y.toFixed(1); } },
+      series: [{ name: 'Transmitted bit (shifted)', pts: rect, color: 'var(--ink-3)', dash: true, hover: false }, { name: 'Pulse response p(t)', pts: curve, color: 1 }, { name: 'Cursors cₖ', pts: dots, color: 2, line: false, points: true }],
+      marks: [{ dim: [-4, -0.5], y: -0.1, color: 4 }, { dim: [0.5, 9], y: -0.1, color: 2 }],
+      draw: function (c) {
+        /* the main cursor and its two neighbours on their dots; under the axis the sums of the pre- and post-cursors */
+        Lbl(c, 0, P.c0, 'c₀ = ' + P.c0.toFixed(3), { at: [[8, -6, 'start'], [10, 8, 'start'], [-8, -6, 'end']] });
+        if (P.c[-1] != null) Lbl(c, -1, P.c[-1], 'c₋₁ = ' + (P.c[-1] / P.c0).toFixed(3) + ' c₀', { color: 'var(--s2)', at: [[-8, -8, 'end'], [-8, -24, 'end', true], [8, -24, 'start', true]] });
+        if (P.c[1] != null) Lbl(c, 1, P.c[1], 'c₁ = ' + (P.c[1] / P.c0).toFixed(3) + ' c₀', { color: 'var(--s2)' });
+        Lbl(c, -2.25, -0.1, 'Σ pre = ' + P.pre.toFixed(3), { color: 'var(--s4)', at: [[0, 15, 'middle']] });
+        Lbl(c, 4.75, -0.1, 'Σ post = ' + P.post.toFixed(3), { color: 'var(--s2)', at: [[0, 15, 'middle']] });
+      } });
+    var open = P.c0 - (M - 1) * P.isi;
+    ui.badge(open > 0 ? 'Eye open without equalisation' : 'Eye closed — needs equalisation', open > 0 ? 'good' : 'bad');
+    ui.readout([['Worst-case eye, fraction of ideal', (open > 0 ? '' : '−') + Math.abs(open).toFixed(2)]]);   /* c₀/G is the c₀ label on the plot: the model's G is 1 */
+    ui.note('Model: loss = L_N·[s·√(f/f_N) + (1−s)·(f/f_N)] dB with the causal phase that belongs to each term, a rectangular bit, and a Gaussian transmitter edge (3 dB at 1.0 × f_baud). No reflections, so every cursor is positive and the DC gain G = 1. Causality gives a fast leading edge (small pre-cursors) and a long tail (many post-cursors). Amplitudes are fractions of the transmit swing.');
+  }
+});
+</script>
+</section>
+
+<section class="sec" id="isi">
+<h2>Cursors and inter-symbol interference</h2>
+<p class="lead">Every received sample is the wanted symbol times $c_0$ plus a weighted sum of its neighbours: inter-symbol interference (ISI). Which neighbours matters as much as how much.</p>
+
+<p>The link is linear, so a stream of symbols produces a sum of pulse responses, one per symbol, each shifted by a whole number of UI and scaled by its symbol value. Sampling that sum once per UI gives the expression below.</p>
+<div class="eq key" data-label="Received sample" data-src="Superposition of pulse responses: Hall &amp; Heck §13.5.1" data-cite="2,1">
+$$ y_n = \underbrace{a_n\,c_0}_{\text{signal}} + \underbrace{\sum_{k\neq 0} a_{n-k}\,c_k}_{\text{ISI}} + \underbrace{w_n}_{\text{noise, crosstalk}}, \qquad c_k = p(t_s + kT) $$
+<div class="where">$a_n$ transmitted symbol ($\pm1$ for NRZ; $\pm1, \pm\tfrac13$ for PAM4) · $c_k$ cursor $k$ · $t_s$ sampling phase · $k \gt 0$ post-cursor (from the earlier symbol $a_{n-k}$) · $k \lt 0$ pre-cursor (from a later symbol)</div>
+</div>
+<p>Where (I1.10) comes from: write the symbol stream as a sum of shifted rectangles, push each through the linear channel to get a shifted pulse response (superposition, following Hall &amp; Heck §13.5.1, eqs. (13-39) and (13-40)), then sample once per UI.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ x(t) = \sum_m a_m\,\mathrm{rect}_T(t - mT) $$</div><div class="dw">symbol $a_m$ is held for one UI starting at $t = mT$</div></div>
+<div class="dl"><div class="dm">$$ y(t) = \sum_m a_m\,p(t - mT) + w(t) $$</div><div class="dw">the channel is linear and time-invariant: each shifted rectangle gives the pulse response (I1.8) shifted by the same $mT$ and scaled by $a_m$; noise and crosstalk add at the receiver</div></div>
+<div class="dl"><div class="dm">$$ y_n \equiv y(t_s + nT) = \sum_m a_m\,p\bigl(t_s + (n-m)T\bigr) + w_n $$</div><div class="dw">the receiver samples once per UI, at phase $t_s$ within the UI</div></div>
+<div class="dl"><div class="dm">$$ y_n = \sum_k a_{n-k}\,p(t_s + kT) + w_n = \sum_k a_{n-k}\,c_k + w_n $$</div><div class="dw">relabel by the distance $k = n - m$ between the sent and the decided symbol, and name the samples $c_k = p(t_s + kT)$</div></div>
+<div class="dl"><div class="dm">$$ y_n = a_n\,c_0 + \sum_{k\neq0} a_{n-k}\,c_k + w_n $$</div><div class="dw">take the $k = 0$ term out of the sum: equation (I1.10)</div></div>
+</div>
+
+
+<p>Only the first term carries the symbol being decided. The ISI term is fixed by the cursors and the neighbouring data, and the figure below separates it by which side of the decision the neighbour lies on.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 250" role="img" aria-label="Time line of symbols n minus 2 to n plus 2. The decision is made on symbol n. Energy from earlier symbols arrives as post-cursor interference; those symbols are already decided, so a decision-feedback equaliser can subtract it. Energy from later symbols arrives as pre-cursor interference; they are not yet decided, so only a feed-forward filter can reduce it.">
+  <text x="60" y="26" class="t elec">Post-cursor ISI</text>
+  <text x="60" y="44" class="s">from symbols already decided:</text>
+  <text x="60" y="60" class="s">a feedback equaliser subtracts it</text>
+  <text x="60" y="76" class="s">exactly, with no added noise.</text>
+  <text x="664" y="26" class="t heat end">Pre-cursor ISI</text>
+  <text x="664" y="44" class="s end">from symbols not yet decided:</text>
+  <text x="664" y="60" class="s end">only a feed-forward filter reaches it,</text>
+  <text x="664" y="76" class="s end">and that filter amplifies noise.</text>
+  <g transform="translate(0,30)">
+  <line x1="60" y1="170" x2="670" y2="170" marker-end="url(#arr)"/>
+  <text x="670" y="190" class="end s">time</text>
+  <g class="dim"><line x1="140" y1="164" x2="140" y2="176"/><line x1="250" y1="164" x2="250" y2="176"/><line x1="360" y1="164" x2="360" y2="176"/><line x1="470" y1="164" x2="470" y2="176"/><line x1="580" y1="164" x2="580" y2="176"/></g>
+  <text x="140" y="194" class="mid">n − 2</text><text x="250" y="194" class="mid">n − 1</text><text x="360" y="194" class="mid t">n</text><text x="470" y="194" class="mid">n + 1</text><text x="580" y="194" class="mid">n + 2</text>
+  <text x="360" y="212" class="mid s ctrl">decision made here</text>
+  <circle cx="360" cy="170" r="5" class="f-ctrl nostroke"/>
+  <path class="elec" d="M250 150 C280 96 330 96 354 156" marker-end="url(#arr-elec)"/>
+  <path class="elec" d="M140 150 C200 50 320 60 350 150" marker-end="url(#arr-elec)"/>
+  <path class="heat" d="M470 150 C440 96 390 96 366 156" marker-end="url(#arr-heat)"/>
+  <path class="heat" d="M580 150 C520 50 400 60 370 150" marker-end="url(#arr-heat)"/>
+  <text x="250" y="70" class="mid elec">× c₂</text>
+  <text x="300" y="136" class="mid elec">× c₁</text>
+  <text x="420" y="136" class="mid heat">× c₋₁</text>
+  <text x="470" y="70" class="mid heat">× c₋₂</text>
+  </g>
+</svg>
+<div class="key-row"><span><i class="sw c-elec"></i>post-cursor ISI, from decided symbols</span><span><i class="sw c-heat"></i>pre-cursor ISI, from undecided symbols</span><span><i class="sw c-ctrl"></i>the sample being decided</span></div>
+<figcaption><b>Drawn:</b> a row of symbols $n-2 \dots n+2$ with the decision made at $n$; arrows carry each neighbour into sample $n$ weighted by its cursor ($\times c_2, c_1$ from the decided side, $\times c_{-1}, c_{-2}$ from the undecided side). Each neighbour reaches sample $n$ weighted by its cursor. The two halves of the cursor list need different machinery, which shapes every receiver architecture in <a data-ch-link="I2"></a>.</figcaption>
+</figure>
+
+<p>If the neighbouring symbols are random and independent, the ISI sum can be treated as one more noise source. Its variance is the sum of the variances of its terms, each a cursor squared times the variance of the symbol alphabet.</p>
+<div class="eq" data-label="ISI treated as noise" data-src="Derived: variance of a sum of independent symbols">
+$$ \sigma_{\mathrm{ISI}}^2 = \sigma_a^2 \sum_{k\neq 0} c_k^2, \qquad \sigma_a^2 = \frac{M+1}{3(M-1)} \;\;\bigl(1\ \text{for NRZ},\ \tfrac59\ \text{for PAM4}\bigr) $$
+<div class="where">$\sigma_a^2$ variance of the symbol alphabet with outer levels $\pm1$ · statistical methods such as channel operating margin (COM) start from this root-mean-square (rms) view but keep the full distribution of the sum (<a data-ch-link="I5"></a>) · the next section is the worst-case view</div>
+</div>
+</section>
+
+<section class="sec" id="eye">
+<h2>Worst-case eye: peak distortion analysis</h2>
+<p class="lead">Assume the worst data pattern: every interfering symbol at full amplitude, pushing the wrong way. What is left of the gap between adjacent levels is the eye height.</p>
+
+<p>After the channel, adjacent levels sit $2c_0/(M-1)$ apart. In the worst pattern the neighbours push the upper level down and the lower level up, each by $\sum|c_k|$, so the gap shrinks by twice that sum.</p>
+<div class="eq key" data-label="Peak-distortion eye height" data-src="Hall &amp; Heck §13.5.2 (worst-case bit patterns); PAM-M form derived" data-cite="2,1">
+$$ \mathrm{EH} = 2\left(\frac{c_0}{M-1} - \sum_{k\neq 0} |c_k|\right) $$
+<div class="where">Outer levels at $\pm1$ before the channel · adjacent levels sit $2c_0/(M-1)$ apart after it · each neighbour can move the sample by at most $\pm|c_k|$ · NRZ: $2(c_0 - \sum|c_k|)$ · PAM4: $2(c_0/3 - \sum|c_k|)$</div>
+</div>
+<p>Where (I1.12) comes from: following Hall &amp; Heck §13.5.2, the worst-case pattern drives every interfering symbol against the decision; the eye is the gap between the lowest sample of the upper level and the highest sample of the lower level. Written here for symbols with outer levels $\pm1$ and $M$ levels.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ a \in \Bigl\{-1,\; -1 + \tfrac{2}{M-1},\; \dots,\; +1\Bigr\}, \qquad \Delta a = \frac{2}{M-1} $$</div><div class="dw">$M$ equally spaced levels between $-1$ and $+1$ leave $M-1$ gaps</div></div>
+<div class="dl"><div class="dm">$$ \Delta y = c_0\,\Delta a = \frac{2c_0}{M-1} $$</div><div class="dw">without ISI and noise, two adjacent symbols differ by this at the sampler: the first term of (I1.10)</div></div>
+<div class="dl"><div class="dm">$$ \Bigl|\sum_{k\neq0} a_{n-k}\,c_k\Bigr| \;\le\; \sum_{k\neq0} |a_{n-k}|\,|c_k| \;\le\; \sum_{k\neq0} |c_k| $$</div><div class="dw">triangle inequality and $|a| \le 1$; the bound is reached by the pattern $a_{n-k} = \mp\,\mathrm{sgn}(c_k)$, every neighbour at an outer level pushing the wrong way</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} y_{\mathrm{upper,\,min}} &= c_0\,a^{+} - \sum_{k\neq0}|c_k| \\ y_{\mathrm{lower,\,max}} &= c_0\,a^{-} + \sum_{k\neq0}|c_k| \end{aligned} $$</div><div class="dw">$a^{\pm}$ two adjacent levels; the neighbours do not depend on the decided symbol, so the upper level can be pushed down and the lower one up by the full sum</div></div>
+<div class="dl"><div class="dm">$$ \mathrm{EH} = y_{\mathrm{upper,\,min}} - y_{\mathrm{lower,\,max}} = \frac{2c_0}{M-1} - 2\sum_{k\neq0}|c_k| $$</div><div class="dw">subtract, with $a^{+} - a^{-} = \Delta a$</div></div>
+<div class="dl"><div class="dm">$$ \mathrm{EH} = 2\left(\frac{c_0}{M-1} - \sum_{k\neq 0} |c_k|\right) $$</div><div class="dw">take out the factor 2: equation (I1.12); $M = 2$ gives Hall &amp; Heck's NRZ case</div></div>
+</div>
+
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 250" role="img" aria-label="Level budget at the sampling instant. For NRZ two levels at plus and minus c0 are each smeared by plus or minus the sum of the other cursors; the eye is what remains between them. For PAM4 four levels are spaced two thirds of c0 apart, with the same smear, so the three eyes close three times sooner.">
+  <text x="170" y="22" class="mid t">NRZ</text>
+  <text x="530" y="22" class="mid t">PAM4, same cursors</text>
+  <!-- NRZ levels -->
+  <line class="dim" x1="60" y1="130" x2="300" y2="130"/>
+  <rect class="box-elec" x="90" y="40" width="120" height="50" rx="3"/>
+  <rect class="box-elec" x="90" y="170" width="120" height="50" rx="3"/>
+  <line class="elec thick" x1="90" y1="65" x2="210" y2="65"/><line class="elec thick" x1="90" y1="195" x2="210" y2="195"/>
+  <text x="82" y="69" class="end">+c₀</text><text x="82" y="199" class="end">−c₀</text><text x="52" y="134" class="end s">0</text>
+  <line class="ctrl" x1="240" y1="92" x2="240" y2="168" marker-start="url(#arr-ctrl)" marker-end="url(#arr-ctrl)"/>
+  <text x="250" y="126" class="ctrl">eye height</text>
+  <text x="250" y="142" class="s ctrl">2(c₀ − Σ|c<tspan dy="3" font-size="9">k</tspan><tspan dy="-3">|</tspan>)</text>
+  <line class="dim" x1="224" y1="42" x2="224" y2="88" marker-start="url(#arr-mute)" marker-end="url(#arr-mute)"/>
+  <text x="232" y="60" class="s">± Σ|c<tspan dy="3" font-size="9">k</tspan><tspan dy="-3">|</tspan></text>
+  <!-- PAM4 levels: spacing 2c0/3 ; smear same half-height 25 -->
+  <line class="dim" x1="420" y1="130" x2="660" y2="130"/>
+  <rect class="box-elec" x="450" y="40" width="120" height="50" rx="3"/>
+  <rect class="box-elec" x="450" y="83" width="120" height="50" rx="3" opacity="0.75"/>
+  <rect class="box-elec" x="450" y="127" width="120" height="50" rx="3" opacity="0.75"/>
+  <rect class="box-elec" x="450" y="170" width="120" height="50" rx="3"/>
+  <rect x="450" y="83" width="120" height="7" style="fill:var(--bad);opacity:.45;stroke:none"/><rect x="450" y="127" width="120" height="6" style="fill:var(--bad);opacity:.45;stroke:none"/><rect x="450" y="170" width="120" height="7" style="fill:var(--bad);opacity:.45;stroke:none"/>
+  <line class="elec thick" x1="450" y1="65" x2="570" y2="65"/><line class="elec thick" x1="450" y1="108" x2="570" y2="108"/><line class="elec thick" x1="450" y1="152" x2="570" y2="152"/><line class="elec thick" x1="450" y1="195" x2="570" y2="195"/>
+  <text x="442" y="69" class="end">+c₀</text><text x="442" y="112" class="end">+c₀/3</text><text x="442" y="156" class="end">−c₀/3</text><text x="442" y="199" class="end">−c₀</text>
+  <text x="584" y="104" style="fill:var(--bad)">bands overlap (red):</text>
+  <text x="584" y="120" class="s" style="fill:var(--bad)">all three eyes closed</text>
+  <text x="584" y="150" class="s">open only if</text>
+  <text x="584" y="166" class="s">c₀/3 &gt; Σ|c<tspan dy="3" font-size="9">k</tspan><tspan dy="-3">|</tspan></text>
+</svg>
+<div class="key-row"><span><i class="sw c-elec"></i><bdi>level and its ISI band ±Σ|c<sub>k</sub>|</bdi></span><span><i class="sw c-ctrl"></i>eye height</span><span><i class="sw " style="background:var(--bad);opacity:.45"></i>bands overlap: eye closed</span></div>
+<figcaption><b>Drawn:</b> the received sample levels for NRZ (left, $\pm c_0$) and for PAM4 with the same cursors (right, $\pm c_0$, $\pm c_0/3$), each level with its ISI band; red marks where the PAM4 bands overlap. The same interference band (blue boxes, half-height $\sum|c_k|$) sits on every level. With four levels in the same swing the bands meet three times sooner: the 9.54 dB penalty seen as geometry.</figcaption>
+</figure>
+
+<p class="lead">If no cursor is negative (a plain lossy channel without reflections), $\sum_{k\ne0}|c_k| = G - c_0$, where $G = \sum_k c_k$ is the DC gain: what a long run of identical bits settles to.</p>
+<p>Substituting this sum into the eye height removes the individual cursors; only $c_0$ and $G$ remain.</p>
+<div class="eq key" data-label="The eye identity" data-src="Derived from (I1.12) for non-negative cursors; PAM-M condition derived the same way" data-cite="1">
+$$ \begin{aligned} \mathrm{EH}_{\mathrm{NRZ}} &= 2\,(2c_0 - G) \\[4pt] \text{eye open} &\iff c_0 \gt \frac{G}{2} \;\;(\text{NRZ}), \qquad c_0 \gt \frac{M-1}{M}\,G \;\;(\text{PAM-}M) \end{aligned} $$
+<div class="where">$G$ is independent of the sampling phase, so the phase that maximises the eye is the phase that maximises $c_0$ · they differ only if some cursor is negative (reflections, ringing)</div>
+</div>
+<p>Where (I1.13) comes from: the cursors of a long run of identical symbols add up to the DC gain, so when none is negative the ISI sum is $G - c_0$; put that into (I1.12) and ask when the eye height is positive.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ a_m = +1\ \forall m \;\Rightarrow\; y_n = \sum_k c_k \equiv G $$</div><div class="dw">a long run of the top level in (I1.10), without noise: every cursor adds</div></div>
+<div class="dl"><div class="dm">$$ \sum_k p(t_s + kT) = \sum_k \int_0^T h(t_s + kT - s)\,\dd s = \int_{-\infty}^{\infty} h(u)\,\dd u = H(0) $$</div><div class="dw">from (I1.8): the windows of length $T$ tile the time axis once, so $G$ is the DC gain and does not depend on $t_s$</div></div>
+<div class="dl"><div class="dm">$$ c_k \ge 0\ \forall k \;\Rightarrow\; \sum_{k\neq0} |c_k| = \sum_{k\neq0} c_k = G - c_0 $$</div><div class="dw">no negative cursor (no reflections or ringing)</div></div>
+<div class="dl"><div class="dm">$$ \mathrm{EH} = 2\left(\frac{c_0}{M-1} - G + c_0\right) = 2\left(\frac{M}{M-1}\,c_0 - G\right) $$</div><div class="dw">substitute into (I1.12)</div></div>
+<div class="dl"><div class="dm">$$ \mathrm{EH}_{\mathrm{NRZ}} = 2\,(2c_0 - G) $$</div><div class="dw">$M = 2$: first line of (I1.13)</div></div>
+<div class="dl"><div class="dm">$$ \mathrm{EH} \gt 0 \iff c_0 \gt \frac{M-1}{M}\,G $$</div><div class="dw">the eye is open when the bracket is positive; $M = 2$ gives $c_0 \gt G/2$: equation (I1.13)</div></div>
+<div class="dl"><div class="dm">$$ M = 4:\quad c_0 \gt \tfrac34\,G $$</div><div class="dw">PAM4: the main cursor must hold three quarters of the DC gain</div></div>
+</div>
+
+
+<p>The eye is open when the main cursor holds more than half of the DC gain for NRZ, and more than three quarters of it for PAM4. In the demo, compare the peak-distortion eye height with the smallest eye seen in the random run: the run never shows an eye smaller than the bound.</p>
+<div class="demo" id="demo-eye"></div>
+<script>
+Course.demo('#demo-eye', {
+  title: 'From cursors to the eye',
+  plots: 2,
+  controls: [
+    { key: 'LN', label: 'Loss at Nyquist', min: 0, max: 30, step: 0.5, value: 8, unit: 'dB' },
+    { key: 's', label: 'Skin-effect share', min: 0, max: 1, step: 0.05, value: 0.4, fmt: function (v) { return (100 * v).toFixed(0); }, unit: '%' },
+    { key: 'fmt', type: 'select', label: 'Format', options: [['2', 'NRZ'], ['4', 'PAM4']], value: '2' }
+  ],
+  render: function (v, ui) {
+    var M = +v.fmt, P = H1.pulse(v.LN, v.s, { pre: 4, post: 14 }), os = P.os, N = 360, r = Course.math.rng(11), a = [], y = new Float64Array((N + 22) * os), i, j;
+    var lev = M === 2 ? [-1, 1] : [-1, -1 / 3, 1 / 3, 1];
+    for (i = 0; i < N; i++) { a.push(Math.floor(r() * M)); for (j = 0; j < P.p.length; j++) y[i * os + j] += lev[a[i]] * P.p[j]; }
+    var eye = [], lo = [], hi = []; for (i = 0; i < M; i++) { lo.push(Infinity); hi.push(-Infinity); }
+    for (i = 16; i < N - 2; i++) {
+      var c = i * os + P.im; lo[a[i]] = Math.min(lo[a[i]], y[c]); hi[a[i]] = Math.max(hi[a[i]], y[c]);
+      for (j = -os; j <= os; j++) eye.push([j / os, y[c + j]]); eye.push([NaN, NaN]);
+    }
+    var seen = Infinity, iw = 0; for (i = 0; i < M - 1; i++) if (lo[i + 1] - hi[i] < seen) { seen = lo[i + 1] - hi[i]; iw = i; }
+    var pda = 2 * (P.c0 / (M - 1) - P.isi), marks = [{ v: 0, label: 'sample' }];
+    /* on the eye: the peak-distortion bound around the middle eye (left of the sampling line) and the smallest eye of this
+       run (right of it), as arrows with their heights */
+    if (pda > 0) marks.push({ vdim: [-pda / 2, pda / 2], x: -0.12, color: 2 });
+    if (seen > 0) marks.push({ vdim: [hi[iw], lo[iw + 1]], x: 0.12, color: 7 });
+    ui.plot(0, { title: 'Eye diagram: ' + (N - 18) + ' random symbols, no noise', legend: false,
+      x: { label: 'Time (UI)', min: -1, max: 1 }, y: { label: 'Amplitude (fraction of TX swing ÷ 2)', min: -1.15, max: 1.15 },
+      series: [{ pts: eye, color: 1, width: 1, opacity: 0.22, hover: false }], marks: marks,
+      draw: function (c) {
+        Lbl(c, -0.12, 0, pda > 0 ? 'worst case ' + pda.toFixed(3) : 'worst case closed (' + pda.toFixed(3) + ')', { color: 'var(--s2)', at: [[-7, 4, 'end'], [-7, -14, 'end'], [-7, 22, 'end']] });
+        Lbl(c, 0.12, seen > 0 ? (hi[iw] + lo[iw + 1]) / 2 : 0, seen > 0 ? 'seen ' + seen.toFixed(3) : 'closed in this run', { color: 'var(--s7)', at: [[7, 4, 'start'], [7, -14, 'start'], [7, 22, 'start']] });
+      } });
+    var groups = []; for (var k = -3; k <= 8; k++) if (P.c[k] != null) groups.push({ label: (k > 0 ? '+' : '') + k, segs: [{ from: 0, to: P.c[k], color: k === 0 ? 7 : (k < 0 ? 4 : 1), name: k === 0 ? 'main cursor' : (k < 0 ? 'pre-cursor' : 'post-cursor') }], value: k === 0 ? 'c₀ = ' + P.c[k].toFixed(3) : Math.abs(P.c[k]) >= 0.02 ? P.c[k].toFixed(2) : null });
+    var need = (M - 1) / M * P.G, bp = ui.bars(1, { title: 'Cursors cₖ (k in UI from the main cursor)', y: { label: 'Cursor value', min: 0, max: 1.05 }, groups: groups, barWidth: 20, marks: [{ h: need }],
+      legend: [{ name: 'main cursor', color: 7 }, { name: 'pre-cursor', color: 4 }, { name: 'post-cursor', color: 1 }] });
+    /* the bar chart is 440 × 310: plot box x 64–424, y 22–256 */
+    var cb = { svg: bp.svg, g: bp.svg, S: Course.svg, sx: function (x) { return x; }, sy: bp.sy, box: { x: 64, y: 22, w: 360, h: 234 } };
+    Lbl(cb, 420, need, 'need c₀ > ' + need.toFixed(2), { bold: false, at: [[0, -5, 'end'], [0, 14, 'end'], [-352, -5, 'start']] });
+    Lbl(cb, 420, 1.05, 'Σ|cₖ|, k ≠ 0 = ' + P.isi.toFixed(3), { color: 'var(--s1)', at: [[0, 16, 'end'], [0, 32, 'end'], [0, 48, 'end']] });
+    Course.svgSup(bp.svg);
+    ui.badge(pda > 0 ? 'Worst-case eye open' : 'Worst-case eye closed', pda > 0 ? 'good' : 'bad');
+    ui.readout([['Ideal eye height (no ISI)', (2 / (M - 1)).toFixed(3)]]);
+    ui.note('Same channel model as above; amplitudes relative to outer levels ±1. The eye seen in a few hundred symbols is always at least as open as the peak-distortion bound: the worst pattern needs every interfering symbol to line up. Switch to PAM4 and the eye closes at less than half the loss.');
+  }
+});
+</script>
+
+<div class="ex" data-title="Is this eye open?">
+<p>The channel of the channel-builder demo above at its default settings, <b>20 dB at Nyquist with 40 % skin effect</b>, has $c_0 = 0.294$ (written on its pulse-response plot) and $G = 1$ (no reflections, so every cursor is positive). Eye-open condition (I1.13): NRZ needs $c_0 \gt G/2 = 0.5$; PAM4 needs $c_0 \gt \frac{M-1}{M}\,G = 0.75$:</p>
+$$ \mathrm{EH}_{\mathrm{NRZ}} = 2\,(2c_0 - G)\ \text{(I1.13)} = 2\,(2 \times 0.294 - 1) = -0.82 \;\;(\text{closed}), \qquad \sum_{k\ne 0}|c_k| = G - c_0 = 1 - 0.294 = 0.706 $$
+<p>The main cursor carries less than a third of the pulse; equalisation has to move the rest back, or cancel it.</p>
+</div>
+
+<div class="trap"><p><b>An eye diagram does not contain the events that decide the link.</b> To see an event of probability $p$ takes about $1/p$ symbols: $10^{12}$ UI lasts $t = N/f_{\mathrm{baud}} = 10^{12}/53.125\e{9} =$ 18.8 s of data at 53.125 GBd, and a scope captures perhaps $10^6$ waveforms.</p><p>Conversely, the worst-case bound is exact at $10^{-12}$ for up to about 40 significant cursors ($2^{-40} \approx 10^{-12}$, NRZ) but pessimistic at today's pre-FEC error rates (for a typical lossy channel, by about 1.2 dB at $10^{-4}$), which is why compliance moved to statistical methods (<a data-ch-link="I5"></a>).</p></div>
+</section>
+
+<section class="sec" id="reflections">
+<h2>Reflections: echoes in the tail</h2>
+<p class="lead">Two impedance discontinuities (a via and a connector, a bump and a ball) trap a little energy between them. It arrives late, as a small copy of the pulse, far out among the post-cursors.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 270" role="img" aria-label="A transmission line with two impedance discontinuities separated by a one-way delay tau. Most of the signal passes straight through. A small part reflects at the second discontinuity, reflects again at the first, and arrives two tau later with amplitude gamma one times gamma two.">
+  <!-- where the turns happen -->
+  <line class="dim dash" x1="243" y1="58" x2="243" y2="156"/>
+  <line class="dim dash" x1="483" y1="30" x2="483" y2="156"/>
+  <!-- echo path: forward, back, forward -->
+  <path class="ctrl" d="M60 40 H483 C502 40 502 68 483 68 H243 C224 68 224 96 243 96 H660" marker-end="url(#arr-ctrl)"/>
+  <text x="60" y="30" class="s ctrl">echo path</text>
+  <text x="363" y="60" class="mid s ctrl">← reflected at Γ₂</text>
+  <text x="363" y="88" class="mid s ctrl">reflected again at Γ₁ →</text>
+  <text x="664" y="88" class="end s ctrl">× Γ₁Γ₂, late by 2τ</text>
+  <!-- main path -->
+  <path class="elec" d="M60 134 H660" marker-end="url(#arr-elec)"/>
+  <text x="60" y="124" class="s elec">main signal: straight through</text>
+  <!-- the line -->
+  <line class="elec thick" x1="40" y1="176" x2="680" y2="176"/>
+  <rect class="box" x="230" y="158" width="26" height="36" rx="3"/>
+  <rect class="box" x="470" y="158" width="26" height="36" rx="3"/>
+  <text x="48" y="166" class="s">Z₀</text><text x="363" y="166" class="mid s">Z₀</text><text x="672" y="166" class="end s">Z₀</text>
+  <text x="243" y="212" class="mid">Γ₁</text><text x="483" y="212" class="mid">Γ₂</text>
+  <text x="243" y="228" class="mid s">e.g. via</text><text x="483" y="228" class="mid s">e.g. connector</text>
+  <line class="dim" x1="262" y1="244" x2="464" y2="244" marker-start="url(#arr-mute)" marker-end="url(#arr-mute)"/>
+  <text x="363" y="262" class="mid s">length ℓ = v·τ, one-way delay τ</text>
+</svg>
+<div class="key-row"><span><i class="sw c-elec"></i>main signal</span><span><i class="sw c-ctrl"></i>echo, reflected at Γ₂ and again at Γ₁</span></div>
+<figcaption><b>Drawn:</b> a line of impedance $Z_0$ with two discontinuities $\Gamma_1$ (e.g. a via) and $\Gamma_2$ (e.g. a connector) a length $\ell$ apart; the straight arrow is the main signal, the folded arrow the echo reflected at $\Gamma_2$ and then at $\Gamma_1$. The echo makes a round trip between the discontinuities before continuing. In frequency the two paths beat: the insertion loss ripples.</figcaption>
+</figure>
+
+<div class="eq" data-label="Reflection coefficient of an impedance step" data-src="Pozar ch. 2 (terminated lossless line) · see J1" data-cite="8">
+$$ \Gamma = \frac{Z - Z_0}{Z + Z_0} $$
+<div class="where">$Z_0$ line impedance · $Z$ impedance seen at the discontinuity</div>
+</div>
+<p>The echo reflects once at each discontinuity, so its amplitude relative to the main signal is the product of the two coefficients, and it crosses the section two extra times. Adding this delayed copy to the main signal makes the two alternately add and cancel as frequency changes, which is the ripple in the right-hand card.</p>
+<div class="grid2">
+<div class="eq" data-label="Echo" data-src="Derived: first term of the multiple-reflection series (lossless section)">
+$$ \begin{aligned} \frac{\text{echo}}{\text{main}} &= \Gamma_1\Gamma_2 \\[4pt] \text{delay} &= 2\tau = \frac{2\ell}{v} \end{aligned} $$
+<div class="where">$\tau$ one-way delay between the discontinuities · $\ell$ their separation · $v$ propagation velocity, $c/\sqrt{\varepsilon_{\mathrm{eff}}}$</div>
+</div>
+<div class="eq" data-label="Ripple in the insertion loss" data-src="Derived from |1 − Γ₁Γ₂ e^{−j4πfτ}|">
+$$ \begin{aligned} \Delta f_{\mathrm{ripple}} &= \frac{1}{2\tau} = \frac{v}{2\ell} \\[4pt] \text{peak-to-peak} &= 20\log_{10}\frac{1 + \Gamma_1\Gamma_2}{1 - \Gamma_1\Gamma_2} \end{aligned} $$
+<div class="where">$\Delta f_{\mathrm{ripple}}$ spacing of the ripple maxima in $|S_{21}|$</div>
+</div>
+</div>
+
+<p>A longer section gives a later echo and a more closely spaced ripple; larger reflections give a deeper one. In the demo, the mark at $2\tau$ shows where the echo lands among the post-cursors.</p>
+<div class="demo" id="demo-refl"></div>
+<script>
+Course.demo('#demo-refl', {
+  title: 'A reflection and its echo',
+  plots: 2,
+  controls: [
+    { key: 'g', label: 'Reflection at each discontinuity |Γ|', min: 0, max: 0.4, step: 0.01, value: 0.2 },
+    { key: 'tau', label: 'One-way delay between them', min: 0.5, max: 4.5, step: 0.1, value: 2.5, unit: 'UI' },
+    { key: 'LN', label: 'Channel loss at Nyquist', min: 0, max: 30, step: 0.5, value: 10, unit: 'dB' }
+  ],
+  render: function (v, ui) {
+    var baud = 53.125, o = { g1: v.g, g2: v.g, tau: v.tau, pre: 4, post: 15 }, P = H1.pulse(v.LN, 0.4, o), P0 = H1.pulse(v.LN, 0.4, { pre: 4, post: 15 });
+    var g = v.g * v.g, S = [], S0 = [];
+    for (var i = 1; i <= 120; i++) { var x = i / 100, th = -4 * Math.PI * x * v.tau, mag = (1 - g) / Math.hypot(1 - g * Math.cos(th), g * Math.sin(th)), a = H1.lossdB(v.LN, 0.4, x); S0.push([x * baud, -a]); S.push([x * baud, -a + 20 * Math.log10(mag)]); }
+    /* the ripple repeats every 1/2τ (in GHz: baud/2τ), with maxima at f = 0, 1/2τ, 2/2τ ...: a dimension arrow over the
+       first period, labelled with the period and the peak-to-peak ripple */
+    var per = baud / (2 * v.tau), pp = 20 * Math.log10((1 + g) / (1 - g)), m0 = [{ v: baud / 2, label: 'Nyquist', dy: 30 }];
+    var ylo = Math.min.apply(null, S.concat(S0).map(function (q) { return q[1]; })) - 1, ytop = 0.2 * -ylo / 0.8, yd = 0.55 * ytop;   /* 0 dB sits 20 % below the top */
+    if (g > 0 && per <= 1.2 * baud) m0.push({ dim: [0, per], y: yd, color: 1 });
+    ui.plot(0, { title: 'Insertion loss', x: { label: 'Frequency (GHz)', min: 0, max: 1.2 * baud, short: 'f (GHz)' }, y: { label: '|S21| (dB)', min: ylo, max: ytop, tickMax: 0 },
+      series: [{ name: 'With reflections', pts: S, color: 1 }, { name: 'Smooth channel', pts: S0, color: 2, dash: true }], marks: m0,
+      draw: function (c) { if (g > 0) {
+        Lbl(c, 0, yd, 'ripple: ' + per.toFixed(1) + ' GHz', { color: 'var(--s1)', at: [[4, -6, 'start']] });
+        Lbl(c, 0, yd, pp.toFixed(2) + ' dB p-p', { color: 'var(--s1)', at: [[4, 15, 'start']] }); } } });
+    var t0 = P0.t[P0.im], c1 = [], c0 = [], dots = [];
+    for (i = 0; i < P.t.length; i++) { var tt = P.t[i] - t0; if (tt >= -3 && tt <= 13) { c1.push([tt, P.p[i]]); c0.push([tt, P0.p[i]]); } }
+    for (var k = -3; k <= 13; k++) { var idx = P0.im + k * P.os; if (idx >= 0 && idx < P.p.length) dots.push([k, P.p[idx]]); }
+    var ymax = Math.max(0.12, 0.45 * P0.c0);
+    ui.plot(1, { title: 'Pulse response, zoomed on the tail', x: { label: 'Time from the main cursor (UI)', min: -3, max: 13, short: 't (UI)' }, y: { label: 'Amplitude', min: -0.02, max: ymax },
+      series: [{ name: 'With reflections', pts: c1, color: 1 }, { name: 'Smooth channel', pts: c0, color: 2, dash: true }, { name: 'Cursors', pts: dots, color: 1, line: false, points: true, r: 3.2 }],
+      marks: [{ v: 2 * v.tau, label: 'echo at 2τ = ' + (2 * v.tau).toFixed(1) + ' UI' }],
+      draw: function (c) {          /* the echo's size, under the echo line's own label */
+        if (g > 0) {
+          Lbl(c, 2 * v.tau, ymax, 'Γ₁Γ₂ = ' + (100 * g).toFixed(1) + ' % (' + (20 * Math.log10(g)).toFixed(0).replace('-', '−') + ' dB)', { color: 'var(--s1)', at: [[5, 30, 'start'], [-5, 30, 'end']] });
+          Lbl(c, 2 * v.tau, ymax, '= ' + (100 * 3 * g).toFixed(0) + ' % of a PAM4 eye', { color: 'var(--s1)', at: [[5, 46, 'start'], [-5, 46, 'end']] });
+        }
+      } });
+    ui.note('Two equal discontinuities with a lossless section between them, on top of the smooth channel (40 % skin effect); unit DC gain. The echo is small against the main cursor but large against a PAM4 eye, which is only 2c₀/3 high, and it lands many UI out, beyond the reach of a short DFE.');
+  }
+});
+</script>
+
+<div class="ex" data-title="A via and a connector, 10 mm apart">
+<p>Each presents $|\Gamma| = |Z - Z_0|/(Z + Z_0)$ (I1.14) $= 25/125 = 0.2$ (a 75 Ω feature on a 50 Ω line; a 33 Ω one gives $17/83 = 0.2$ too). Board velocity $v = c/\sqrt{\varepsilon_{\mathrm{eff}}}$ (I1.15) $= c/\sqrt{3.5} = 1.6\e{8}$ m/s, so $\tau = \ell/v = 10\un{mm}/v = 62\un{ps}$.</p>
+$$ \begin{aligned} \frac{\text{echo}}{\text{main}} &= |\Gamma_1\Gamma_2|\ \text{(I1.15)} = 0.04 \;(-28\un{dB}) \\[4pt] \text{delay} &= 2\tau = \frac{2\ell}{v}\ \text{(I1.15)} = 125\un{ps};\quad 2\tau f_{\mathrm{baud}} = 6.6\un{UI}\ \text{at}\ 53.125\un{GBd} \\[4pt] \Delta f_{\mathrm{ripple}} &= \frac{1}{2\tau}\ \text{(I1.16)} = 8.0\un{GHz} \end{aligned} $$
+<p>By the peak-distortion eye height (I1.12), a cursor of $0.04\,c_0$ closes a PAM4 eye of $2c_0/3$ by $2 \times 0.04\,c_0$: $0.08/0.667 = 12$ %, sitting on post-cursor 6 or 7. The compliance metrics effective return loss (ERL) and insertion-loss deviation (ILD) exist to catch this (<a data-ch-link="I5"></a>).</p>
+</div>
+
+<div class="trap"><p><b>Loss at Nyquist is not the whole channel.</b> Two channels with the same 28 dB can differ by decibels of margin: smooth loss is cheap to equalise, while echoes need a tap at every delay where they land. Always look at the pulse response, not only at $|S_{21}|$.</p></div>
+</section>
+
+<section class="sec" id="nyquist">
+<h2>The zero-ISI target</h2>
+<p class="lead">ISI vanishes if the pulse is zero at every sampling instant but its own. That is a condition on the spectrum, and the target every equaliser aims the channel at.</p>
+
+<p>Written for the sampled pulse, the requirement is one at the main cursor and zero at all the others. Sampling in time once per $T$ corresponds to folding the spectrum at multiples of $1/T$, which gives the equivalent condition on the right.</p>
+<div class="eq" data-label="Nyquist's criterion for zero ISI" data-src="Nyquist (1928) · Proakis &amp; Salehi, Digital Communications, ch. 9" data-cite="4">
+$$ p(kT) = \begin{cases} 1 & k = 0 \\ 0 & k \neq 0 \end{cases} \qquad\Longleftrightarrow\qquad \sum_{m=-\infty}^{\infty} P\!\left(f - \frac{m}{T}\right) = T $$
+<div class="where">The spectrum, folded at multiples of the baud rate, must add up flat. The narrowest spectrum that can do it is a brick wall of width $f_N = 1/(2T)$.</div>
+</div>
+<p>The brick-wall spectrum meets the condition with the least bandwidth, and is the $\beta = 0$ member of the family below. A larger $\beta$ also meets it, using more bandwidth in exchange for a pulse that decays faster.</p>
+<div class="eq" data-label="Raised-cosine pulse" data-src="Proakis &amp; Salehi ch. 9 · Säckinger (2018) §4.9 (raised-cosine filtering)" data-cite="4,5">
+$$ p(t) = \mathrm{sinc}\!\left(\frac{t}{T}\right)\frac{\cos(\pi\beta t/T)}{1 - (2\beta t/T)^2}, \qquad \text{bandwidth} = \frac{1+\beta}{2T} $$
+<div class="where">$\beta$ roll-off factor, 0 to 1 · $\beta = 0$: minimum bandwidth, slow $1/t$ tails, no tolerance to timing error · $\beta = 1$: twice the bandwidth, fast decay, wide horizontal eye</div>
+</div>
+
+<figure class="fig narrow">
+<div id="plot-rc"></div>
+<figcaption><b>Plotted:</b> raised-cosine pulse $p(t)$ against time (UI) for roll-off factors β = 0, 0.5 and 1; dots are the sampling instants at integer UI. All pass through zero at every non-zero integer UI (dots), so neighbours do not interfere at the sampling instant; away from it they do, which is why timing matters (<a data-ch-link="I3"></a>).</figcaption>
+</figure>
+<script>
+(function () {
+  function rc(t, b) { if (Math.abs(t) < 1e-9) return 1; var s = Math.sin(Math.PI * t) / (Math.PI * t), d = 1 - 4 * b * b * t * t; if (Math.abs(d) < 1e-6) return s * Math.PI / 4; return s * Math.cos(Math.PI * b * t) / d; }
+  var ts = Course.math.linspace(-4, 4, 641), dots = []; for (var k = -4; k <= 4; k++) dots.push([k, k === 0 ? 1 : 0]);
+  Course.plot('#plot-rc', { w: 560, h: 300,
+    x: { label: 'Time (UI)', min: -4, max: 4 }, y: { label: 'p(t)', min: -0.3, max: 1.1 },
+    series: [{ name: 'β = 0', pts: ts.map(function (t) { return [t, rc(t, 0)]; }), color: 1 }, { name: 'β = 0.5', pts: ts.map(function (t) { return [t, rc(t, 0.5)]; }), color: 2 }, { name: 'β = 1', pts: ts.map(function (t) { return [t, rc(t, 1)]; }), color: 3 },
+      { name: 'sampling instants', pts: dots, color: 'var(--ink)', line: false, points: true, r: 3.2, hover: false }] });
+})();
+</script>
+
+<div class="industry" data-title="the channel at 200 Gb/s per lane">
+<p><span class="co">Broadcom</span><span class="co">Marvell</span><span class="co">Synopsys</span><span class="co">Cadence</span> build the SerDes that must close a 40 dB channel at 106.25 GBd; <span class="co">Samtec</span><span class="co">Molex</span><span class="co">Amphenol</span><span class="co">TE Connectivity</span> build the connectors and twin-axial "fly-over" cables that replace lossy board traces.</p>
+<p><b>The shared challenge:</b> board loss per unit length nearly doubles each time the Nyquist frequency doubles, so the trace length that fits a given budget keeps shrinking. The responses all change the channel rather than fight it: cables over the board, retimers mid-way, linear and co-packaged optics that cut the electrical path to a few centimetres (<a data-ch-link="L1"></a>). <span class="asof">As of 2026.</span></p>
+</div>
+</section>
+
+<section class="sec check" id="check">
+<h2>Check yourself</h2>
+<details><summary>A 106.25 GBd PAM4 lane carries how many bits per second, and where is its Nyquist frequency?</summary><p>Bit rate, $R_b = f_{\mathrm{baud}}\log_2 M$ (from (I1.2)): two bits per symbol, $106.25 \times 2 =$ 212.5 Gb/s on the wire (200 Gb/s of payload plus coding overhead). Nyquist frequency, $f_N = f_{\mathrm{baud}}/2$ (I1.2) = 106.25/2 = 53.125 GHz.</p></details>
+<details><summary>A channel loses 24 dB at 28 GHz and 13 dB at 14 GHz. For 56 Gb/s, should the link use NRZ or PAM4?</summary><p>Nyquist frequency, $f_N = R_b/(2\log_2 M)$ (I1.2): NRZ would have $f_N$ = 56/2 = 28 GHz, PAM4 56/4 = 14 GHz. Break-even rule, $\alpha(f_N) - \alpha(f_N/2) \gt 9.54$ dB (I1.6): the top octave loses 24 − 13 = 11 dB, more than 9.54 dB, so PAM4 comes out ahead — by $11 - 9.54 \approx$ 1.5 dB before counting its extra linearity cost.</p></details>
+<details><summary>A pulse response has cursors c₋₁ = 0.05, c₀ = 0.55, c₁ = 0.20, c₂ = 0.10, c₃ = 0.05 (all others zero). Is the NRZ eye open? The PAM4 eye?</summary><p>$\sum_{k\ne0}|c_k| = 0.05 + 0.20 + 0.10 + 0.05 = 0.40$. Peak-distortion eye height, $\mathrm{EH} = 2\bigl(c_0/(M-1) - \sum_{k\ne0}|c_k|\bigr)$ (I1.12). NRZ: EH = 2(0.55 − 0.40) = 0.30, open (and, from (I1.13) with $G = \sum_k c_k$, $c_0 = 0.55 \gt G/2 = 0.475$). PAM4: 2(0.55/3 − 0.40) = −0.43, closed; by (I1.13), $c_0 \gt \frac{M-1}{M}\,G$, it would need $c_0 \gt \tfrac34 G = 0.71$.</p></details>
+<details><summary>Why can a decision-feedback equaliser remove post-cursor ISI but not pre-cursor ISI?</summary><p>Post-cursor ISI on sample $n$ comes from symbols $n-1, n-2, \dots$, already decided: multiply each decision by its known cursor and subtract. Pre-cursor ISI comes from symbols $n+1, \dots$, not yet decided, so there is nothing to feed back; it needs a feed-forward filter on the waveform itself.</p></details>
+<details><summary>An insertion-loss curve shows ripple with a 5 GHz period. How far apart are the two discontinuities, if $\varepsilon_{\mathrm{eff}} = 3.5$?</summary><p>Ripple spacing, $\Delta f_{\mathrm{ripple}} = v/(2\ell)$ (I1.16), with $v = c/\sqrt{\varepsilon_{\mathrm{eff}}}$ (I1.15), so $\ell = v/(2\Delta f) = (3\e{8}/\sqrt{3.5})/(2 \times 5\e{9}) = 16$ mm.</p></details>
+<details><summary>Why is the spectrum of a rectangular bit 3.92 dB down at Nyquist, and does that cost anything on a perfect channel?</summary><p>Its spectrum is $T\,\mathrm{sinc}(fT)$ (I1.8), and at $f_N$, $fT = \tfrac12$: $20\log_{10}\bigl|\mathrm{sinc}(\tfrac12)\bigr|$ (I1.9), with $\mathrm{sinc}(\tfrac12) = 2/\pi = 0.637$, which is −3.92 dB. At $f_N$ the bit's spectrum is that factor below its value at DC. On a perfect channel it costs nothing: the rectangle sampled mid-UI has zero ISI. Once the channel removes the content above $f_N$, the droop adds to the loss the equaliser must correct.</p></details>
+</section>
+
+<section class="sec appendix" id="appendix"><h2>Appendix</h2>
+
+<h3>Reach classes and where their budgets come from</h3>
+<p>The reach classes of Fig I1.2 as a list, with the standard or task-force document each loss budget comes from.</p>
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Class</th><th>Where</th><th class="num">Loss at Nyquist</th><th>Source</th></tr></thead>
+<tbody>
+<tr><td>XSR, XSR+ (extra short reach)</td><td>die to die, die to optical engine in one package</td><td class="num">6–10 dB; up to 13 dB (XSR+)</td><td>Optical Internetworking Forum (OIF) CEI-112G-XSR / XSR+ (bump to bump) <a class="cite" href="#src-7">[7]</a></td></tr>
+<tr><td>VSR / C2M (very short reach, chip to module)</td><td>switch chip to pluggable module</td><td class="num">16 dB</td><td>OIF CEI-112G-VSR, IEEE 802.3ck C2M (ball to ball) <a class="cite" href="#src-7">[7]</a></td></tr>
+<tr><td>MR (medium reach)</td><td>chip to chip across a board</td><td class="num">≈ 20 dB</td><td>OIF CEI-112G-MR target <a class="cite" href="#src-7">[7]</a></td></tr>
+<tr><td>LR (long reach)</td><td>backplane, passive copper cable</td><td class="num">28 dB</td><td>OIF CEI-112G-LR target <a class="cite" href="#src-7">[7]</a></td></tr>
+<tr><td>200G KR / CR</td><td>backplane and copper cable at 106.25 GBd</td><td class="num">40 dB</td><td>IEEE P802.3dj adopted limit (die to die, at 53.125 GHz) <a class="cite" href="#src-6">[6]</a></td></tr>
+</tbody></table></div>
+<p class="lead"><span class="asof">CEI = Common Electrical I/O. Budgets as published by OIF and in IEEE 802.3dj task-force material, checked 2026.</span></p>
+</section>
+
+<section class="sec sources" id="sources">
+<h2>Sources</h2>
+<ol class="srclist"><li id="src-1"><a data-note="day13">Study notes, Day 13</a> (capacity, water-filling, the PAM4 break-even condition) and <a data-note="day14">Day 14</a> (pulse response, cursor table, the eye identity, how pessimistic peak distortion is). Numbers quoted from them were recomputed here.</li><li id="src-2"><a data-book="hallheck">Hall &amp; Heck, <i>Advanced Signal Integrity for High-Speed Digital Designs</i></a>, §13.5 "Peak distortion analysis methods" (§13.5.1 superposition and the pulse response; §13.5.2 worst-case bit patterns and data eyes).</li><li id="src-3">C. E. Shannon, “A mathematical theory of communication,” <i>Bell System Technical Journal</i> 27 (1948); T. M. Cover and J. A. Thomas, <i>Elements of Information Theory</i>, chapter on the Gaussian channel (water-filling).</li><li id="src-4">J. G. Proakis and M. Salehi, <i>Digital Communications</i>, 5th ed., chapter 9 (band-limited channels, Nyquist criterion, raised cosine, peak distortion). Cited at chapter level.</li><li id="src-5"><a data-book="saeckinger">Säckinger (2018)</a> §4.8–4.9 (ISI, bandwidth and raised-cosine filtering in receivers).</li><li id="src-6">IEEE 802.3 Annex 93A (channel operating margin). Fitted insertion loss $a_0 + a_1\sqrt{f/f_b} + a_2 f/f_b + a_4 (f/f_b)^2$ (the standard’s $f_b$ is $f_{\mathrm{baud}}$, the symbol rate): <a href="https://www.oiforum.com/wp-content/uploads/2019/01/OIF-CEI-04.0.pdf" target="_blank">OIF-CEI-04.0</a> §12.2.1.1, eq. (12-1). IEEE P802.3dj task-force contributions on the 200 Gb/s-per-lane copper budget: 40 dB die-to-die at 53.125 GHz, 11.5 dB host, 17 dB cable assembly in the 2023 baseline (<a href="https://www.ieee802.org/3/dj/public/23_11/diminico_3dj_01_2311.pdf" target="_blank">diminico_3dj_01_2311</a>, <a href="https://www.ieee802.org/3/dj/public/24_03/lim_3dj_01a_2403.pdf" target="_blank">lim_3dj_01a_2403</a>); the 2025 drafts re-divide the same 40 dB into three host classes and four cable-assembly classes (<a href="https://www.ieee802.org/3/dj/public/25_09/heck_3dj_02a_2509.pdf" target="_blank">heck_3dj_02a_2509</a>). The IEEE P802.3dj task force was still meeting in October 2026 (<a href="https://www.ieee802.org/3/dj/public/index.html" target="_blank">task-force page</a>); check IEEE SA for the approval status.</li><li id="src-7">OIF Common Electrical I/O: CEI-112G-XSR 6–10 dB, CEI-112G-MR 20 dB and CEI-112G-LR 28 dB targets at 28 GHz (<a href="https://www.oiforum.com/wp-content/uploads/00311c-OIF-112G-OFC-slides_ofc20_presentation.pdf" target="_blank">OIF 112G update, OFC 2020</a>); CEI-112G-XSR+ up to 13 dB bump-to-bump at Nyquist (<a href="https://www.oiforum.com/oif-unveils-cei-112g-xsr-pam4-extended-extra-short-reach-implementation-agreement-paving-the-way-for-advanced-interconnectivity/" target="_blank">OIF announcement, January 2024</a>); 16 dB ball-to-ball VSR / C2M reference (<a href="https://www.oiforum.com/wp-content/uploads/OIF-EEI-112G-RTLR-01.0.pdf" target="_blank">OIF-EEI-112G-RTLR-01.0</a>).</li>
+<li id="src-8"><a data-book="pozar">D. M. Pozar, <i>Microwave Engineering</i>, 4th ed. (2012)</a>, Eq. (12.3a).</li></ol>
+</section>
+
+</main>
+</body>
+</html>

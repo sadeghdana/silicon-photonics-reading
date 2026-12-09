@@ -1,0 +1,874 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E2 · Avalanche photodiodes</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/chapters.js"></script>
+<script src="../assets/plot.js"></script>
+<script src="../assets/course.js"></script>
+</head>
+<body data-chapter="E2">
+<main>
+
+<div class="bg">
+  <dl>
+    <dt>PIN photodiode</dt><dd>p-type / intrinsic / n-type junction. One absorbed photon gives at most one electron: $I_p = \mathcal{R}\,P$, with $\mathcal{R} \le 1.06$ A/W at 1310 nm. <a data-ch-link="E1"></a></dd>
+    <dt id="bg-receiver-noise">Shot noise and the thermal-limited receiver</dt><dd>Independent noise variances add. The photocurrent and dark current carry shot noise $\sigma_s^2 = 2q(I_p + I_d)\,\mathrm{BW}_n$ in a noise bandwidth $\mathrm{BW}_n$; the amplifier after the photodiode adds $\sigma_T^2 = i_n^2\,\mathrm{BW}_n$ from its input-referred noise current density $i_n$, and $\sigma_T$ does not depend on the light. <a data-ch-link="C3" data-hash="#bg-q-ber"></a> With this chapter's numbers, $I_p = 8\un{\mu A}$ in $\mathrm{BW}_n = 40$ GHz ($I_d$ neglected): $\sigma_s = \sqrt{2qI_p\,\mathrm{BW}_n} = \sqrt{2\times1.6\e{-19}\times8\e{-6}\times4\e{10}} = 0.32\un{\mu A}$, against $\sigma_T = i_n\sqrt{\mathrm{BW}_n} = 9\un{pA/\sqrt{Hz}}\times\sqrt{4\e{10}\un{Hz}} = 1.8\un{\mu A}$. Near sensitivity the amplifier noise dominates: the receiver is thermal-limited.</dd>
+    <dt>Impact ionisation</dt><dd>Above a few $10^5$ V/cm a carrier gains enough energy between collisions to free a new electron–hole pair. <a data-ch-link="A3"></a></dd>
+    <dt id="bg-q-factor">Q factor</dt><dd>Eye opening over noise, $\mathcal{Q} = (I_1 - I_0)/(\sigma_1 + \sigma_0)$; bit-error ratio (BER) $= \tfrac12\mathrm{erfc}(\mathcal{Q}/\sqrt2)$, $10^{-12}$ at $\mathcal{Q} = 7.03$. <a data-ch-link="C3" data-hash="#bg-q-ber"></a></dd>
+  </dl>
+</div>
+
+<div class="bigpic">
+<figure class="fig" style="border:0;padding:0;margin:0">
+<svg class="sch" viewBox="0 0 720 384" role="img" aria-label="Layer stack of a germanium-on-silicon avalanche photodiode drawn left to right: p-plus germanium contact, intrinsic germanium absorber, thin p-type silicon charge layer, intrinsic silicon multiplication layer, n-plus silicon contact. Underneath, on the same horizontal scale, the electric field: low in the germanium, stepping up through the charge layer to a high value in the silicon.">
+  <text x="40" y="20" class="t">Separate absorption, charge and multiplication (SACM): the stack and its field</text>
+  <!-- job labels -->
+  <text x="244" y="58" class="mid s">① absorb the light (Ge)</text>
+  <text x="399" y="42" class="mid s">② step the field</text>
+  <text x="484" y="58" class="mid s">③ multiply (Si)</text>
+  <!-- stack -->
+  <rect class="m-metal" x="40" y="66" width="24" height="70"/>
+  <rect class="m-pp" x="64" y="66" width="40" height="70"/>
+  <rect class="m-ge" x="104" y="66" width="280" height="70"/>
+  <rect class="m-p" x="384" y="66" width="30" height="70"/>
+  <rect class="m-si" x="414" y="66" width="140" height="70"/>
+  <rect class="m-nn" x="554" y="66" width="40" height="70"/>
+  <rect class="m-metal" x="594" y="66" width="24" height="70"/>
+  <text x="52" y="58" class="mid s">−</text><text x="606" y="58" class="mid s">+</text>
+  <text x="84" y="128" class="mid s">p⁺</text>
+  <text x="244" y="128" class="mid s">intrinsic Ge</text>
+  <text x="399" y="128" class="mid s">p</text>
+  <text x="484" y="128" class="mid s">intrinsic Si</text>
+  <text x="574" y="128" class="mid s">n⁺</text>
+  <!-- photon and primary pair -->
+  <line class="opt thick" x1="134" y1="36" x2="156" y2="82" marker-end="url(#arr-opt)"/>
+  <text x="124" y="40" class="s end opt">photon</text>
+  <circle cx="168" cy="92" r="5" class="f-elec nostroke"/><circle cx="152" cy="92" r="5" class="f-surface elec"/>
+  <line class="elec" x1="176" y1="92" x2="374" y2="92" marker-end="url(#arr-elec)"/>
+  <line class="elec" x1="144" y1="92" x2="114" y2="92" marker-end="url(#arr-elec)"/>
+  <text x="270" y="84" class="mid s elec">one electron drifts to the silicon</text>
+  <!-- avalanche fan in the silicon -->
+  <path class="elec" d="M418 92 H446 M446 92 L478 80 H546 M446 92 L478 104 H546 M478 80 L510 72 H546 M478 104 L510 112 H546 M446 92 H546"/>
+  <circle cx="446" cy="92" r="3" class="f-elec nostroke"/><circle cx="478" cy="80" r="3" class="f-elec nostroke"/><circle cx="478" cy="104" r="3" class="f-elec nostroke"/>
+  <text x="630" y="88" class="s elec">M electrons</text>
+  <text x="630" y="104" class="s elec">leave</text>
+  <!-- alignment guides -->
+  <line class="dim dash" x1="104" y1="136" x2="104" y2="340"/><line class="dim dash" x1="384" y1="136" x2="384" y2="340"/>
+  <line class="dim dash" x1="414" y1="136" x2="414" y2="340"/><line class="dim dash" x1="554" y1="136" x2="554" y2="340"/>
+  <!-- field axes -->
+  <line x1="64" y1="340" x2="64" y2="166" marker-end="url(#arr)"/>
+  <line x1="64" y1="340" x2="640" y2="340"/>
+  <text x="56" y="176" class="s end">|E|</text>
+  <text x="56" y="344" class="s end">0</text>
+  <!-- field profile -->
+  <path class="elec thick" d="M64 340 H102 L106 312 H384 L414 200 H552 L558 340 H640"/>
+  <text x="244" y="286" class="mid s">low field: carriers drift,</text>
+  <text x="244" y="302" class="mid s">nothing ionises (Ge kept below ≈ 100 kV/cm)</text>
+  <text x="484" y="176" class="mid s">high field: ionisation</text>
+  <text x="484" y="191" class="mid s">(Si, ≈ 300 kV/cm and up)</text>
+  <text x="374" y="246" class="s end">step set by the charge-layer dose:</text>
+  <text x="374" y="262" class="s end">ΔE = q·N·w / ε</text>
+  <!-- layer names under the axis -->
+  <text x="84" y="358" class="mid s m">contact</text>
+  <text x="244" y="358" class="mid s m">absorber</text>
+  <text x="399" y="358" class="mid s m">charge</text>
+  <text x="484" y="358" class="mid s m">multiplier</text>
+  <text x="574" y="358" class="mid s m">contact</text>
+  <text x="640" y="376" class="s end m">distance through the stack →</text>
+</svg>
+<div class="key-row"><span><i class="sw m-ge"></i>intrinsic Ge</span><span><i class="sw m-pp"></i>p⁺ Ge</span><span><i class="sw m-p"></i>p-Si charge layer</span><span><i class="sw m-si"></i>intrinsic Si</span><span><i class="sw m-nn"></i>n⁺ Si</span><span><i class="sw m-metal"></i>metal</span><span><i class="sw c-opt"></i>light</span><span><i class="sw c-elec"></i>carriers / field</span></div>
+<figcaption><b>Drawn:</b> the separate-absorption-charge-multiplication (SACM) stack and its field: top, the layer stack from left to right (p⁺ Ge contact, intrinsic Ge absorber, thin p-Si charge layer, intrinsic Si multiplier, n⁺ Si contact), where a photon makes one electron that leaves as $M$; below, on the same distance axis, the field $|E|$: low in the Ge, stepping up through the charge layer, high in the Si; ① to ③ number the three jobs. An avalanche photodiode (APD) is a PIN photodiode with a high-field layer in series: germanium absorbs at a field too low to ionise, a thin doped charge layer steps the field up, silicon multiplies each photo-electron into $M$ electrons.</figcaption>
+</figure>
+<ul class="take">
+  <li><b>Gain before the amplifier</b>$I = M\,\mathcal{R}\,P$. The amplifier noise $\sigma_T$ is not multiplied, so a thermal-limited receiver gains up to $M^2$ in signal-to-noise ratio (SNR).</li>
+  <li><b>The gain is noisy</b>Shot noise grows as $M^2 F$, with $F = kM + (1-k)(2 - 1/M)$. Small $k$ (one carrier type ionising) is quiet and fast.</li>
+  <li><b>So there is an optimum</b>$M_{\mathrm{opt}} \approx (\sigma_T^2 / k\,q\,I_p\,\mathrm{BW}_n)^{1/3}$: large for weak light, 1 for strong light.</li>
+</ul>
+</div>
+
+<section class="sec" id="why-gain">
+<h2>Why put gain inside the detector</h2>
+<p class="lead">At the sensitivity limit a PIN receiver loses to its own amplifier, not to the light. Multiply the photocurrent first and that fixed noise matters $M$ times less.</p>
+
+<div class="eq key" data-label="APD photocurrent and responsivity" data-src="Agrawal (2021) Eqs. (4.2.8), (4.4.16) · Säckinger (2018) Eq. (3.11)" data-cite="1,2">
+$$ I_{\mathrm{APD}} = M\,\mathcal{R}\,P, \qquad \mathcal{R}_{\mathrm{APD}} \equiv M\,\mathcal{R} = M\,\eta\,\frac{q}{h\nu} $$
+<div class="where">$M$ avalanche gain (multiplication factor), an <i>average</i> · $\mathcal{R}$ responsivity without gain, as in <a data-ch-link="E1"></a> · $P$ optical power · $I_p = \mathcal{R}P$ primary photocurrent · $\eta$ quantum efficiency · $q$ electron charge · $h\nu$ photon energy</div>
+</div>
+
+<p>The gain multiplies the photocurrent, so the responsivity is $M$ times that of the PIN photodiode. The noise model below shows where each noise source sits relative to that gain.</p>
+<figure class="fig">
+<svg class="sch" viewBox="0 30 720 226" role="img" aria-label="Noise model of an APD receiver. Inside a dashed box labelled APD: a signal current source M times R times P, a shot-noise current source of density 2 q M squared F times the primary current, and the diode capacitance. Outside the box: the amplifier noise current source, which is not multiplied, and a noiseless transimpedance amplifier.">
+  <rect class="dash mute" x="24" y="44" width="388" height="200" rx="10"/>
+  <text x="36" y="62" class="m">APD: signal and shot noise both carry the gain</text>
+  <text x="428" y="240" class="m">amplifier: noise added after the gain</text>
+  <!-- rails -->
+  <path d="M110 90 H590 M110 216 H490"/>
+  <!-- signal source -->
+  <use href="#s-isrc" class="opt" transform="translate(110,153) rotate(-90)"/>
+  <path d="M110 90 V123 M110 183 V216"/>
+  <text x="88" y="150" class="end opt">M·ℛ·P</text>
+  <text x="88" y="166" class="s end opt">signal</text>
+  <!-- shot noise source -->
+  <use href="#s-isrc" class="ctrl" transform="translate(236,153) rotate(-90)"/>
+  <path d="M236 90 V123 M236 183 V216"/>
+  <text x="258" y="142" class="s ctrl">shot noise</text>
+  <text x="258" y="158" class="s ctrl">2q·M²F·(ℛP + I<tspan dy="3" font-size="9">d</tspan><tspan dy="-3">)</tspan></text>
+  <text x="258" y="174" class="s ctrl">per Hz</text>
+  <!-- capacitance -->
+  <use href="#s-cap" transform="translate(382,153) rotate(90)"/>
+  <path d="M382 90 V123 M382 183 V216"/>
+  <text x="362" y="140" class="end">C<tspan dy="4" font-size="10">D</tspan></text>
+  <!-- TIA noise -->
+  <use href="#s-isrc" class="ctrl" transform="translate(490,153) rotate(-90)"/>
+  <path d="M490 90 V123 M490 183 V216"/>
+  <text x="512" y="150" class="ctrl">σ<tspan dy="4" font-size="10">T</tspan></text>
+  <text x="512" y="170" class="s ctrl">not multiplied: × 1</text>
+  <text x="632" y="140" class="mid s">SNR × M²</text>
+  <text x="632" y="155" class="mid s">while σ<tspan dy="3" font-size="9">T</tspan><tspan dy="-3"> dominates</tspan></text>
+  <!-- noiseless TIA -->
+  <rect class="box" x="590" y="64" width="84" height="52" rx="6"/>
+  <text x="632" y="85" class="mid s">noiseless</text>
+  <text x="632" y="103" class="mid">Z<tspan dy="4" font-size="10">T</tspan><tspan dy="-4">(f)</tspan></text>
+  <line x1="674" y1="90" x2="704" y2="90" marker-end="url(#arr)"/>
+  <text x="110" y="236" class="mid s opt">current × M, power × M²</text>
+  <text x="236" y="236" class="mid s ctrl" dx="14">power × M²F</text>
+  <use href="#s-gnd" x="300" y="216"/>
+  <use href="#s-dot" x="236" y="90"/><use href="#s-dot" x="382" y="90"/><use href="#s-dot" x="490" y="90"/>
+  <use href="#s-dot" x="236" y="216"/><use href="#s-dot" x="300" y="216"/><use href="#s-dot" x="382" y="216"/>
+</svg>
+<div class="key-row"><span><i class="sw c-opt"></i>signal source (light)</span><span><i class="sw c-ctrl"></i>noise sources</span><span><i class="sw line"></i>circuit</span><span><i class="sw line" style="border-top-color:var(--ink-3);border-top-style:dashed"></i>APD boundary</span></div>
+<figcaption><b>Drawn:</b> the noise model of an APD receiver: inside the dashed APD box, the signal source $M\mathcal{R}P$, the shot-noise source $2qM^2F(\mathcal{R}P + I_d)$ per Hz ($F \ge 1$, the excess noise factor of the takeaways above: the extra noise of a random gain, derived in section 5) and the capacitance $C_D$; outside it, the amplifier noise $\sigma_T$ (not multiplied) and a noiseless TIA $Z_T(f)$. Written beside each source: how the gain scales it (signal current $\times M$, signal power $\times M^2$, shot-noise power $\times M^2F$, amplifier noise $\times 1$), so the SNR grows as $M^2$ while $\sigma_T$ dominates. A photodiode followed by a transimpedance amplifier (TIA), the receiver of the <a href="#bg-receiver-noise">background</a> (designed in <a data-ch-link="H2"></a>, Course 2), with one change: signal and shot noise are born before the gain, the TIA noise $\sigma_T$ after it. Gain helps exactly as long as $\sigma_T$ is the larger noise.</figcaption>
+</figure>
+
+</section>
+
+<section class="sec" id="multiplication">
+<h2>Impact ionisation and the multiplication factor</h2>
+<p class="lead">Two numbers describe the multiplication layer: the pairs created per unit length by an electron, $\alpha_e$, and by a hole, $\alpha_h$. Their ratio $k$ decides almost everything.</p>
+
+<p>Follow the electron and hole currents across the layer. Every ionisation, by either carrier, adds one electron and one hole, so the electron current grows along $x$ by exactly the amount the hole current falls, and their sum stays constant.</p>
+<div class="eq" data-label="Carrier currents in the multiplication layer" data-src="Agrawal (2021) Eqs. (4.2.3)–(4.2.5) · “Detectors” chapter Eqs. (4.60)–(4.61)" data-cite="1">
+$$ \frac{\dd i_e}{\dd x} = \alpha_e\,i_e + \alpha_h\,i_h, \qquad -\frac{\dd i_h}{\dd x} = \alpha_e\,i_e + \alpha_h\,i_h, \qquad i_e(x) + i_h(x) = I = \text{const} $$
+<div class="where">$i_e$, $i_h$ electron and hole currents at position $x$ · $I$ total current ·$\alpha_e$, $\alpha_h$ impact-ionisation coefficients, pairs per unit length (also written $\alpha$, $\beta$; $\alpha_h$, lower-case h for holes, is not the linewidth-enhancement factor $\alpha_H$ of <a data-ch-link="C3"></a>); both rise steeply with field · order of $10^4$ cm⁻¹ at 2–4 × 10⁵ V/cm (Agrawal §4.2.3 <a class="cite" href="#src-1">[1]</a>)</div>
+</div>
+<p>Solving these across a layer of width $W$ in a uniform field, with electrons injected, gives the gain. It depends on two quantities only: the number of ionisations per electron transit, $\alpha_e W$, and the ratio $k$.</p>
+<div class="eq" data-label="Multiplication factor, electrons injected, uniform field" data-src="Agrawal (2021) Eq. (4.2.7) · “Detectors” chapter Eqs. (4.71), (4.73)" data-cite="1">
+$$ M = \frac{1-k}{e^{-(1-k)\,\alpha_e W} - k}, \qquad k = \frac{\alpha_h}{\alpha_e} \qquad\Longrightarrow\qquad M = \begin{cases} e^{\alpha_e W} &amp; k = 0 \\[3pt] \dfrac{1}{1 - \alpha_e W} &amp; k = 1 \end{cases} $$
+<div class="where">$W$ width of the multiplication layer · $k$ ionisation ratio, defined as weaker ÷ stronger carrier so that $0 \le k \le 1$ (Agrawal <a class="cite" href="#src-1">[1]</a>'s $k_A$) · the stronger carrier is the one injected</div>
+</div>
+<p>The gain becomes infinite where the denominator of this expression reaches zero. Setting it to zero gives the value of $\alpha_e W$ at breakdown.</p>
+<div class="eq" data-label="Avalanche breakdown: M → ∞" data-src="Derived from the denominator of Agrawal Eq. (4.2.7); k = 1 case: “Detectors” chapter Eq. (4.70)" data-cite="1">
+$$ \alpha_e W\big|_{\mathrm{br}} = \frac{\ln(1/k)}{1-k} \;\;\xrightarrow{\;k \to 1\;}\;\; 1, \qquad\qquad k = 0:\ \text{no breakdown, } M \text{ just grows as } e^{\alpha_e W} $$
+<div class="where">Breakdown needs feedback: holes drifting back must restart the chain. With $k = 0$ there is no feedback and no runaway.</div>
+</div>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 318" role="img" aria-label="Two space-time diagrams of an avalanche in the multiplication layer. Left, k equals zero: the injected electron moves right and ionises twice; the holes created drift left without ionising, so the chain ends after one pass with three electrons out. Right, k equals one: holes drifting back also ionise and launch new electrons, so the chain keeps restarting and lasts many transit times.">
+  <text x="200" y="20" class="mid t">k = 0: only electrons ionise</text>
+  <text x="540" y="20" class="mid t">k = 1: holes ionise too</text>
+  <text x="200" y="38" class="mid s">one pass, then it is over</text>
+  <text x="540" y="38" class="mid s">every hole can restart the chain</text>
+  <!-- frames: the multiplication layer, time runs downward -->
+  <rect class="dim" x="70" y="56" width="260" height="210"/>
+  <rect class="dim" x="410" y="56" width="260" height="210"/>
+  <line class="dim" x1="42" y1="80" x2="42" y2="240" marker-end="url(#arr-mute)"/>
+  <text x="36" y="72" class="s mid m">time</text>
+  <text x="200" y="284" class="mid s m">position across the multiplication layer, 0 → W</text>
+  <text x="540" y="284" class="mid s m">position across the multiplication layer, 0 → W</text>
+  <!-- LEFT: k = 0 -->
+  <path class="elec" d="M70 80 L330 132 M150 96 L158 108 L330 142.4 M250 126.4 L258 138.4 L330 152.8"/>
+  <path class="elec dash" d="M150 96 L70 112 M250 126.4 L70 162.4"/>
+  <use href="#s-dot" x="150" y="96"/><use href="#s-dot" x="250" y="126.4"/>
+  <text x="96" y="76" class="s elec">electron in</text>
+  <text x="200" y="196" class="mid s">holes (dashed) drift back to the left</text>
+  <text x="200" y="212" class="mid s">and leave without ionising</text>
+  <text x="200" y="250" class="mid s">this time: 3 electrons out</text>
+  <!-- RIGHT: k = 1 -->
+  <path class="elec" d="M410 80 L670 132 M500 98 L508 110 L670 142.4 M450 108 L670 152 M600 138 L608 150 L670 162.4 M520 154 L670 184 M630 176 L638 188 L670 194.4 M480 206 L670 244 M590 228 L598 240 L670 254.4"/>
+  <path class="elec dash" d="M500 98 L410 116 M450 108 L442 120 L410 126.4 M600 138 L410 176 M520 154 L512 166 L410 186.4 M630 176 L410 220 M480 206 L472 218 L410 230.4 M590 228 L420 262"/>
+  <use href="#s-dot" x="500" y="98"/><use href="#s-dot" x="450" y="108"/><use href="#s-dot" x="600" y="138"/><use href="#s-dot" x="520" y="154"/><use href="#s-dot" x="630" y="176"/><use href="#s-dot" x="480" y="206"/><use href="#s-dot" x="590" y="228"/>
+  <text x="436" y="76" class="s elec">electron in</text>
+  <text x="200" y="304" class="mid s">Short, and nearly the same size every time: F ≤ 2.</text>
+  <text x="540" y="304" class="mid s">Long, and its size is a lottery: F = M. Here 8 out, still going.</text>
+</svg>
+<div class="key-row"><span><i class="sw c-elec"></i>electron path (solid) · hole path (dashed)</span><span>● ionisation event: one new electron–hole pair</span></div>
+<figcaption><b>Drawn:</b> one avalanche in space and time, as two diagrams with position across the multiplication layer (0 to $W$) running right and time running down: left $k = 0$, right $k = 1$; solid lines are electrons moving right, dashed lines holes moving left, and each branch point is an ionisation. With $k = 0$ the chain ends after one electron transit and one hole transit; with $k = 1$ returning holes re-seed it, so the same mean gain is slow (many transits) and noisy (its size varies from photon to photon).</figcaption>
+</figure>
+
+<figure class="fig narrow">
+<div id="plot-maw"></div>
+<figcaption><b>Plotted:</b> multiplication $M$ (log) against $\alpha_e W$, the ionisations per electron transit, for $k$ = 0, 0.1, 0.5 and 1; the horizontal line marks $M = 10$. At $k = 0$ gain never diverges; as $k \to 1$ the curve turns vertical, so a small change in field (bias, temperature) is a large change in gain.</figcaption>
+</figure>
+<script>
+(function () {
+  var Mg = function (a, k) { var m = k === 1 ? 1 / (1 - a) : (1 - k) / (Math.exp(-(1 - k) * a) - k); return m > 0 && m < 400 ? m : NaN; };
+  var xs = Course.math.linspace(0, 4, 801), mk = function (k) { var seen = false; return xs.map(function (a) { var m = Mg(a, k); if (isNaN(m)) seen = true; return [a, seen ? NaN : m]; }); };
+  Course.plot('#plot-maw', {
+    w: 560, h: 320,
+    x: { label: 'αₑ·W  (ionisations per electron transit)', min: 0, max: 4, short: 'αₑ·W' }, y: { label: 'Multiplication M', log: true, min: 1, max: 100 },
+    series: [{ name: 'k = 0', pts: mk(0), color: 1 }, { name: 'k = 0.1', pts: mk(0.1), color: 3 }, { name: 'k = 0.5', pts: mk(0.5), color: 2 }, { name: 'k = 1', pts: mk(1), color: 8 }],
+    marks: [{ h: 10, label: 'M = 10', left: true }]
+  });
+})();
+</script>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>$k$</th><th class="num">$\alpha_e W$ for $M = 10$</th><th class="num">$\alpha_e W$ at breakdown</th><th class="num">% change in $M$ per 1 % change in $\alpha_e W$, at $M = 10$</th></tr></thead>
+<tbody>
+<tr><td>0</td><td class="num">2.30</td><td class="num">none</td><td class="num">2.3</td></tr>
+<tr><td>0.1</td><td class="num">1.85</td><td class="num">2.56</td><td class="num">3.5</td></tr>
+<tr><td>0.5</td><td class="num">1.20</td><td class="num">1.39</td><td class="num">6.6</td></tr>
+<tr><td>1</td><td class="num">0.90</td><td class="num">1.00</td><td class="num">9.0</td></tr>
+</tbody></table></div>
+
+<div class="trap"><p><b>Check which way $k$ is defined.</b> This chapter (with Agrawal and Säckinger <a class="cite" href="#src-2">[2]</a>) uses weaker ÷ stronger, so $k \le 1$ and small is good. Chrostowski &amp; Hochberg Eq. (7.11) <a class="cite" href="#src-4">[4]</a> prints $k = \alpha_e/\alpha_h$; the “Detectors” chapter uses $k_{hn} = \alpha_h/\alpha_n$, which exceeds 1 in InP, where holes ionise more.</p></div>
+</section>
+
+<section class="sec" id="sacm">
+<h2>The SACM structure: germanium absorbs, silicon multiplies</h2>
+<p class="lead">Germanium absorbs 1310 and 1550 nm but multiplies noisily ($k$ near 1); silicon is transparent but multiplies with electrons almost alone. A separate-absorption-charge-multiplication (SACM) diode gives each material its own job.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 330" role="img" aria-label="Cross-section of a normal-incidence germanium-on-silicon SACM avalanche photodiode mesa. From the top: ring metal contact, p-plus germanium, one micrometre of intrinsic germanium, a thin p-type silicon charge layer, half a micrometre of intrinsic silicon, n-plus silicon with side contacts, silicon substrate. Light enters from the top.">
+  <rect class="m-sub" x="50" y="276" width="350" height="38"/>
+  <rect class="m-nn" x="50" y="250" width="350" height="26"/>
+  <rect class="m-si" x="135" y="198" width="180" height="52"/>
+  <rect class="m-p" x="135" y="186" width="180" height="12"/>
+  <rect class="m-ge" x="135" y="86" width="180" height="100"/>
+  <rect class="m-pp" x="135" y="74" width="180" height="12"/>
+  <rect class="m-metal" x="135" y="54" width="38" height="20"/><rect class="m-metal" x="277" y="54" width="38" height="20"/>
+  <rect class="m-metal" x="62" y="226" width="44" height="24"/><rect class="m-metal" x="344" y="226" width="44" height="24"/>
+  <line class="opt thick" x1="225" y1="14" x2="225" y2="66" marker-end="url(#arr-opt)"/>
+  <text x="236" y="30" class="s opt">light</text>
+  <path class="glow" d="M190 88 H260 L240 184 H210 Z"/>
+  <text x="84" y="48" class="mid s">−V</text>
+  <line class="dim" x1="98" y1="48" x2="130" y2="60" marker-end="url(#arr-mute)"/>
+  <!-- thickness dimensions -->
+  <line class="dim" x1="120" y1="89" x2="120" y2="183" marker-start="url(#arr-mute)" marker-end="url(#arr-mute)"/>
+  <text x="112" y="140" class="s end">1 µm</text>
+  <line class="dim" x1="120" y1="201" x2="120" y2="247" marker-start="url(#arr-mute)" marker-end="url(#arr-mute)"/>
+  <text x="112" y="222" class="s end">0.5 µm</text>
+  <!-- annotations -->
+  <line class="dim" x1="424" y1="80" x2="320" y2="80" marker-end="url(#arr-mute)"/>
+  <text x="430" y="84" class="s">p⁺ Ge contact</text>
+  <line class="dim" x1="424" y1="130" x2="320" y2="130" marker-end="url(#arr-mute)"/>
+  <text x="430" y="126" class="s">intrinsic Ge: absorbs the light.</text>
+  <text x="430" y="142" class="s">Field low: drift, no ionisation.</text>
+  <line class="dim" x1="424" y1="192" x2="320" y2="192" marker-end="url(#arr-mute)"/>
+  <text x="430" y="180" class="s">p-Si charge layer: its dose</text>
+  <text x="430" y="196" class="s">sets the field step.</text>
+  <line class="dim" x1="424" y1="214" x2="320" y2="214" marker-end="url(#arr-mute)"/>
+  <text x="430" y="218" class="s">intrinsic Si: multiplies.</text>
+  <text x="430" y="234" class="s">Effective k = 0.09 (measured).</text>
+  <line class="dim" x1="424" y1="264" x2="404" y2="264" marker-end="url(#arr-mute)"/>
+  <text x="430" y="268" class="s">n⁺ Si contact (+V)</text>
+  <line class="dim" x1="424" y1="296" x2="404" y2="296" marker-end="url(#arr-mute)"/>
+  <text x="430" y="300" class="s">Si substrate</text>
+</svg>
+<div class="key-row"><span><i class="sw m-ge"></i>intrinsic Ge</span><span><i class="sw m-pp"></i>p⁺ Ge</span><span><i class="sw m-p"></i>p-Si charge</span><span><i class="sw m-si"></i>intrinsic Si</span><span><i class="sw m-nn"></i>n⁺ Si</span><span><i class="sw m-sub"></i>Si substrate</span><span><i class="sw m-metal"></i>metal</span><span><i class="sw c-opt"></i>light</span></div>
+<figcaption><b>Drawn:</b> cross-section of a normal-incidence Ge/Si SACM mesa, light entering from the top; from the top down: ring metal contact ($-V$), p⁺ Ge, 1 µm of intrinsic Ge, a thin p-Si charge layer, 0.5 µm of intrinsic Si, n⁺ Si with side contacts ($+V$) and the Si substrate, each layer labelled with its job. The germanium/silicon APD of Kang et al. <a class="cite" href="#src-6">[6]</a> (Intel, 2009), layer order as in Säckinger Fig. 3.26 <a class="cite" href="#src-2">[2]</a>, all made with CMOS-compatible (complementary metal-oxide-semiconductor) processes. Waveguide-fed versions feed the same stack from the side (<a data-ch-link="E1"></a>).</figcaption>
+</figure>
+
+<p>The charge layer is fully depleted, so by Gauss's law its fixed charge per unit area, $q N_c w_c$, changes the field by a set amount between the silicon and the germanium. Read the other way, the wanted field step fixes the dose.</p>
+<div class="eq" data-label="Field step across the charge layer" data-src="Gauss's law for a fully depleted layer; the same relation is used for the charge-region design in Chrostowski &amp; Hochberg Eq. (7.17)" data-cite="4">
+$$ \Delta E = E_{\mathrm{mult}} - E_{\mathrm{abs}} = \frac{q\,N_c\,w_c}{\varepsilon_0\varepsilon_s} \qquad\Longleftrightarrow\qquad N_c\,w_c = \frac{\varepsilon_0\varepsilon_s\,\Delta E}{q} $$
+<div class="where">$q$ electron charge · $N_c$ acceptor doping of the charge layer · $w_c$ its thickness · $N_c w_c$ dose in cm⁻² · $\varepsilon_0\varepsilon_s$ permittivity, $\varepsilon_s = 11.7$ for Si · $E_{\mathrm{mult}}$, $E_{\mathrm{abs}}$ fields in the multiplication and absorption layers · one permittivity assumed throughout; at a real Ge/Si interface $\varepsilon E$ is continuous, so the field inside the germanium ($\varepsilon_s \approx 16$) is lower by 11.7/16</div>
+</div>
+
+<div class="ex" data-title="Charge-layer dose and bias voltage">
+<p>Design fields after Chrostowski &amp; Hochberg §7.3.3 <a class="cite" href="#src-4">[4]</a> (Table 7.3, approximate): 300 kV/cm in the silicon, 50 kV/cm in the germanium. Layers as in the figure; charge layer assumed 0.1 µm.</p>
+$$ N_c w_c = \frac{\varepsilon_0\varepsilon_s\,\Delta E}{q} \;\;(\text{E2.5}) = \frac{11.7 \times 8.85\e{-14}\un{F/cm} \times 2.5\e{5}\un{V/cm}}{1.6\e{-19}\un{C}} = 1.6\e{12}\un{cm^{-2}} $$
+<p>That dose is, for example, $1.6\e{17}\un{cm^{-3}} \times 0.1\um$. The bias is the sum of field × thickness over the layers, with 1 kV/cm × 1 µm = 0.1 V; across the charge layer the field ramps from 50 to 300 kV/cm, so its mean, 175 kV/cm, is used there:</p>
+$$ V \approx \textstyle\sum_i E_i\,t_i = \underbrace{50 \times 1}_{\text{Ge}} + \underbrace{175 \times 0.1}_{\text{charge}} + \underbrace{300 \times 0.5}_{\text{Si}} \;\;[\mathrm{kV/cm}\times\mu\mathrm{m}] = 5 + 1.75 + 15 \approx 22\un{V} $$
+<p>A dose 20 % too low leaves $E_{\mathrm{abs}} = E_{\mathrm{mult}} - \Delta E$ (E2.5) $=$ 300 kV/cm − 0.8 × 250 = 100 kV/cm in the germanium, the approximate breakdown field of Table 7.3; too high, and the germanium is not depleted when the silicon breaks down. The dose tolerance is tight.</p>
+<p>Table 7.3's 300 kV/cm suits thick layers. For a uniform field across 0.5 µm of silicon the ionisation integral reaches 1 at 370–410 kV/cm (local model, Grant and van Overstraeten–de Man coefficients), which raises the dose to $2.1$–$2.3\e{12}\un{cm^{-2}}$ and the bias to 26–28 V.</p>
+</div>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Multiplication material</th><th class="num">$k$</th><th>Absorber it pairs with</th><th>Source of the value</th></tr></thead>
+<tbody>
+<tr><td><b>Silicon</b></td><td class="num">0.02–0.05</td><td>Si itself (≤ 1.1 µm), or Ge on top</td><td>Agrawal Table 4.2 <a class="cite" href="#src-1">[1]</a> · Säckinger <a class="cite" href="#src-2">[2]</a> §3.2</td></tr>
+<tr><td><b>Ge/Si SACM</b>, measured effective</td><td class="num">0.09</td><td>Ge, 1310 nm</td><td>Kang et al. 2009 <a class="cite" href="#src-6">[6]</a></td></tr>
+<tr><td>InAlAs</td><td class="num">0.3–0.4</td><td>InGaAs</td><td>Säckinger <a class="cite" href="#src-2">[2]</a> §3.2</td></tr>
+<tr><td>InP</td><td class="num">0.4–0.5</td><td>InGaAs</td><td>Säckinger <a class="cite" href="#src-2">[2]</a> §3.2</td></tr>
+<tr><td>InGaAs APD (as a whole)</td><td class="num">0.5–0.7</td><td>—</td><td>Agrawal Table <a class="cite" href="#src-1">[1]</a> 4.2</td></tr>
+<tr><td>Germanium</td><td class="num">0.7–1.0</td><td>Ge itself</td><td>Agrawal Table <a class="cite" href="#src-1">[1]</a> 4.2</td></tr>
+</tbody></table></div>
+<p>Here silicon beats the III-V (group III–V compound: InP, InGaAs, InAlAs) materials: its multiplier is the quietest at telecom wavelengths, and it comes with the platform.</p>
+</section>
+
+<section class="sec" id="bias">
+<h2>Gain versus bias, and temperature</h2>
+<p class="lead">$\alpha_e$ and $\alpha_h$ rise steeply with field, so $M$ takes off as the bias nears the breakdown voltage $V_{\mathrm{br}}$. Heat shortens the carriers' free path between phonon collisions, ionisation slows (Säckinger §3.2 <a class="cite" href="#src-2">[2]</a>), so $V_{\mathrm{br}}$ rises with temperature.</p>
+
+<div class="eq" data-label="Empirical gain–voltage curve (Miller form)" data-src="Empirical relation conventionally attributed to S. L. Miller, “Avalanche breakdown in germanium”, Phys. Rev. 99, 1234 (1955), in its usual textbook form (the 1955 paper itself not checked); not printed in the books on disk. The “Detectors” chapter §4.11.1 prints a variant fit, [1 − (V − R_s·I)/V_br]^(−n). Sensitivity derived here from the form shown">
+$$ M \approx \left[1 - \left(\frac{V - R_s I}{V_{\mathrm{br}}}\right)^{n}\right]^{-1} \qquad\Longrightarrow\qquad \frac{\dd M/M}{\dd V/V} = n\,(M - 1) \quad (R_s I \to 0) $$
+<div class="where">$V$ applied reverse bias · $V_{\mathrm{br}}$ breakdown voltage · $n$ fitted exponent, device-specific · $R_s$ series resistance · $I = M \mathcal{R} P$ diode current</div>
+</div>
+<p>The sensitivity on the right says that a 1 % change in bias changes the gain by $n(M-1)$ %: the higher the gain, the more tightly the bias must be held. The bias enters only as the ratio $V/V_{\mathrm{br}}$, so a rise of $V_{\mathrm{br}}$ with temperature acts like a fall in bias.</p>
+<div class="eq" data-label="Breakdown voltage against temperature" data-src="Coefficients: Säckinger (2018) §3.2 (InGaAs/InP, about 0.2 %/°C) and §3.4 (Ge/Si of Kang et al., 0.05 %/°C)" data-cite="2,6">
+$$ V_{\mathrm{br}}(T) = V_{\mathrm{br}}(T_0)\,\bigl[1 + \gamma\,(T - T_0)\bigr], \qquad \gamma \approx \begin{cases} 0.2\ \%/^{\circ}\mathrm{C} &amp; \text{InGaAs/InP} \\ 0.05\ \%/^{\circ}\mathrm{C} &amp; \text{Ge/Si} \end{cases} $$
+<div class="where">$T$ temperature · $T_0$ reference temperature ·$\gamma$ relative temperature coefficient · to hold $M$ constant the bias must track: $\dd V/\dd T = \gamma V$</div>
+</div>
+
+<div class="demo" id="demo-mv"></div>
+<script>
+/* plotLabels(ctx, series, list, avoid): write numbers onto a plot (call it from draw(ctx)). Each label goes next to
+   its point, at the first spot where it crosses no curve, no other label and stays inside the plot box.
+   list item: { at: [x, y] or [[x, y], ...] (tried in turn), text ('\n' = new line), color: 1..8 | css,
+                dot: true (draw the point), dirs: 'ne nw se sw e w n s' (order tried) }
+   avoid: [{ v: x }, { h: y }, { seg: [x1, y1, x2, y2] }] lines the labels must not cross besides the curves. */
+window.plotLabels = window.plotLabels || function (ctx, series, list, avoid) {
+  var B = ctx.box, segs = [], used = [];
+  function px(p) { return [ctx.sx(p[0]), ctx.sy(p[1])]; }
+  (series || []).forEach(function (s) {
+    if (!s || !s.pts || s.line === false) return; var q = null;
+    s.pts.forEach(function (p) { var P = p ? px(p) : null; if (!P || !isFinite(P[0]) || !isFinite(P[1])) { q = null; return; } if (q) segs.push([q[0], q[1], P[0], P[1]]); q = P; });
+  });
+  (avoid || []).forEach(function (a) {
+    if (a.v != null) segs.push([ctx.sx(a.v), B.y, ctx.sx(a.v), B.y + B.h]);
+    if (a.h != null) segs.push([B.x, ctx.sy(a.h), B.x + B.w, ctx.sy(a.h)]);
+    if (a.seg) { var p1 = px([a.seg[0], a.seg[1]]), p2 = px([a.seg[2], a.seg[3]]); segs.push([p1[0], p1[1], p2[0], p2[1]]); }
+  });
+  function cross(r, s) {                    // does segment s touch rectangle r (Liang-Barsky)
+    var x0 = s[0], y0 = s[1], dx = s[2] - x0, dy = s[3] - y0, t0 = 0, t1 = 1, P = [-dx, dx, -dy, dy], Q = [x0 - r.l, r.r - x0, y0 - r.t, r.b - y0];
+    for (var i = 0; i < 4; i++) {
+      if (P[i] === 0) { if (Q[i] < 0) return false; continue; }
+      var t = Q[i] / P[i];
+      if (P[i] < 0) { if (t > t1) return false; if (t > t0) t0 = t; } else { if (t < t0) return false; if (t < t1) t1 = t; }
+    }
+    return true;
+  }
+  function cost(r) {
+    var n = 0;
+    if (r.l < B.x + 2 || r.r > B.x + B.w - 2 || r.t < B.y + 1 || r.b > B.y + B.h - 1) n += 1000;
+    segs.forEach(function (s) { if (cross(r, s)) n++; });
+    used.forEach(function (u) { if (r.l < u.r && r.r > u.l && r.t < u.b && r.b > u.t) n += 100; });
+    return n;
+  }
+  (list || []).forEach(function (L) { if (L && L.dot && typeof L.at[0] === 'number') { var A = px(L.at); used.push({ l: A[0] - 6, r: A[0] + 6, t: A[1] - 6, b: A[1] + 6 }); } });
+  function col(c) { return c == null ? null : typeof c === 'string' ? c : 'var(--s' + c + ')'; }
+  (list || []).forEach(function (L) {
+    if (!L) return;
+    var ats = typeof L.at[0] === 'number' ? [L.at] : L.at, lines = String(L.text).split('\n'), lh = 16;
+    var t = ctx.S('text', { class: 'mark-text' }, ctx.svg), w = 0; t.style.fontWeight = 600;   // bold before measuring, so the width is right
+    var spans = lines.map(function (s) { var e = ctx.S('tspan', {}, t); e.textContent = s; return e; });
+    spans.forEach(function (e, i) { var x = 0; try { x = e.getComputedTextLength(); } catch (er) { } w = Math.max(w, x || 6.6 * lines[i].length); });
+    var h = lh * lines.length - 2, best = null, dirs = (L.dirs || 'ne nw se sw e w n s').split(' '), gaps = L.gaps || [6, 12, 20, 32, 48, 70, 95, 125];
+    for (var gi = 0; gi < gaps.length && !(best && best.n === 0); gi++) for (var ai = 0; ai < ats.length && !(best && best.n === 0); ai++) {
+      var A = px(ats[ai]); if (!isFinite(A[0]) || !isFinite(A[1])) continue;
+      for (var di = 0; di < dirs.length; di++) {
+        var d = dirs[di], g = gaps[gi], x, y;
+        x = /e/.test(d) ? A[0] + g : /w/.test(d) ? A[0] - g - w : A[0] - w / 2;
+        y = /^n/.test(d) ? A[1] - g - h : /^s/.test(d) ? A[1] + g : A[1] - h / 2;
+        var r = { l: x - 2, r: x + w + 2, t: y - 1, b: y + h + 1 }, n = cost(r);
+        if (!best || n < best.n) best = { n: n, x: x, y: y, r: r, A: A, g: g };
+        if (n === 0) break;
+      }
+    }
+    if (best && best.n > 0) {    // nothing free near the point: the nearest free spot in the whole box
+      var A0 = best.A, bd = Infinity;
+      for (var yy = B.y + 2; yy + h < B.y + B.h - 2; yy += 5) for (var xx = B.x + 3; xx + w < B.x + B.w - 3; xx += 6) {
+        var rr = { l: xx - 2, r: xx + w + 2, t: yy - 1, b: yy + h + 1 }, ex = Math.max(rr.l - A0[0], 0, A0[0] - rr.r), ey = Math.max(rr.t - A0[1], 0, A0[1] - rr.b), dd = ex * ex + ey * ey;
+        if (dd < bd && cost(rr) === 0) { bd = dd; best = { n: 0, x: xx, y: yy, r: rr, A: A0, g: 99 }; }
+      }
+    }
+    if (!best) { t.remove(); return; }
+    spans.forEach(function (e, i) { e.setAttribute('x', best.x); e.setAttribute('y', best.y + 10 + i * lh); });
+    if (L.color != null) t.style.fill = col(L.color);
+    used.push(best.r);
+    if (best.g >= 32 && L.leader !== false) {     // far from its point: a thin leader line to it
+      var r = best.r, cx = Math.max(r.l, Math.min(r.r, best.A[0])), cy = Math.max(r.t, Math.min(r.b, best.A[1]));
+      ctx.S('line', { x1: best.A[0], y1: best.A[1], x2: cx, y2: cy, stroke: col(L.color) || 'var(--ink-3)', 'stroke-width': 0.9, opacity: 0.7 }, ctx.svg);
+    }
+    if (L.dot) { ctx.S('circle', { cx: best.A[0], cy: best.A[1], r: 4.5, fill: col(L.color) || 'var(--ink)', stroke: 'var(--surface)', 'stroke-width': 2 }, ctx.svg); }
+  });
+};
+
+Course.demo('#demo-mv', {
+  title: 'Gain versus bias near breakdown — and what temperature does to it',
+  controls: [
+    { key: 'x', label: 'Bias, % of V_br at 25 °C', min: 70, max: 104, step: 0.1, value: 94.9, unit: '%' },
+    { key: 'n', label: 'Fitted exponent n', min: 1, max: 6, step: 0.1, value: 2 },
+    { key: 'T', label: 'Temperature', min: -40, max: 105, step: 1, value: 85, unit: '°C' },
+    { key: 'g', type: 'select', label: 'Temperature coefficient γ', options: [['0.05', 'Ge/Si: 0.05 %/°C'], ['0.2', 'InGaAs/InP: 0.2 %/°C']], value: '0.05' }
+  ],
+  render: function (v, ui) {
+    var Tt = String(v.T).replace('-', '−'), x = v.x / 100, sc = 1 + (+v.g / 100) * (v.T - 25);
+    var Mof = function (xx, s) { var r = xx / s; return r < 1 ? 1 / (1 - Math.pow(r, v.n)) : NaN; };
+    var xs = Course.math.linspace(0.7, 1.12, 631);
+    var curve = function (s) { return xs.map(function (xx) { var m = Mof(xx, s); return [100 * xx, m < 300 ? m : NaN]; }); };
+    var M25 = Mof(x, 1), MT = Mof(x, sc), ok = !isNaN(MT), xr = 100 * sc;
+    var series = [{ name: 'at ' + Tt + ' °C', pts: curve(sc), color: 1, width: 2.6 }];
+    if (v.T !== 25) series.push({ name: 'at 25 °C', pts: curve(1), color: 2, dash: true });
+    var marks = [{ v: v.x }], av = [{ v: v.x }], lab = [{ at: [[v.x, 60], [v.x, 30]], dirs: 'w e', gaps: [4, 8, 14], text: 'bias ' + v.x.toFixed(1) + ' %' }];
+    if (xr <= 112) { marks.push({ v: xr, color: 1 }); av.push({ v: xr }); lab.push({ at: [[xr, 60], [xr, 30]], dirs: 'e w', gaps: [4, 8, 14], color: 1, text: 'V_br(' + Tt + ' °C)\n= ' + xr.toFixed(1) + ' %' }); }
+    var sens = ok ? 'sensitivity n(M − 1) = ' + (v.n * (MT - 1)).toFixed(0) + ' % per % of bias' : '';
+    if (ok && MT <= 100) lab.push({ at: [v.x, MT], dot: true, color: 1, dirs: 'sw w se nw ne', gaps: [34, 48, 70, 95, 125], text: 'M = ' + MT.toFixed(1) + ' at ' + Tt + ' °C\n' + sens });
+    else lab.push({ at: [72, 70], color: ok ? 1 : 8, dirs: 'se', text: ok ? 'M = ' + MT.toFixed(0) + ' at ' + Tt + ' °C (above the plot)\n' + sens : 'bias beyond breakdown at ' + Tt + ' °C' });
+    if (v.T !== 25 && !isNaN(M25) && M25 <= 100) lab.push({ at: [v.x, M25], dot: true, color: 2, dirs: 'nw w ne sw se', text: 'M = ' + M25.toFixed(1) + ' at 25 °C' });
+    /* the bias change that restores the 25 °C gain: an arrow at the height of that gain */
+    var xb = v.x * sc;
+    if (v.T !== 25 && !isNaN(M25) && M25 >= 1.05 && M25 <= 100 && xb <= 112 && Math.abs(xb - v.x) > 0.3) {
+      marks.push({ dim: [v.x, xb], y: M25, color: 8 }); av.push({ seg: [v.x, M25, xb, M25] });
+      lab.push({ at: [(v.x + xb) / 2, M25], color: 8, dirs: 's se n ne', gaps: [4, 8, 14, 22, 32, 48], text: (xb > v.x ? '+' : '−') + Math.abs(xb - v.x).toFixed(2) + ' %\nrestores M' });
+    }
+    ui.plot({
+      x: { label: 'Reverse bias, % of V_br(25 °C)', min: 70, max: 112, short: 'V / V_br (%)' }, y: { label: 'Avalanche gain M', log: true, min: 1, max: 100 },
+      series: series, marks: marks,
+      draw: function (ctx) { plotLabels(ctx, series, lab, av); }
+    });
+    ui.badge(!ok ? 'Beyond breakdown' : MT > 30 ? 'Very close to breakdown' : MT < 2 ? 'Almost no gain' : 'Operating range', !ok ? 'bad' : MT > 30 ? 'warn' : MT < 2 ? 'warn' : 'good');
+    ui.note('Model: Miller form M = 1/(1 − (V/V_br)ⁿ) with V_br(T) = V_br(25 °C)·(1 + γ·(T − 25 °C)); series-resistance drop ignored. An empirical fit, not device physics: n must be fitted to each device. Default: the bias that gives M = 10 at 25 °C, shown at 85 °C. Switch γ to InGaAs/InP and the gain at that bias collapses.');
+  }
+});
+</script>
+
+<div class="ex" data-title="Fixed bias, 25 → 85 °C">
+<p>Illustrative Miller exponent $n = 2$ (not fitted to a device), bias set for $M = 10$ at 25 °C: from $M \approx \left[1 - (V/V_{\mathrm{br}})^{n}\right]^{-1}$ (E2.6, $R_s I \to 0$), $V = (1 - 1/M)^{1/n}\,V_{\mathrm{br}} = \sqrt{0.9}\,V_{\mathrm{br}} = 0.949\,V_{\mathrm{br}}$. Gain sensitivity $\frac{\dd M/M}{\dd V/V} = n(M-1)$ (E2.6) $= 2 \times 9 = 18$ % per % of bias.</p>
+<p>Table: $V_{\mathrm{br}}(T) = V_{\mathrm{br}}(T_0)\,[1 + \gamma\,(T - T_0)]$ (E2.7) with $T - T_0 = 60$ °C; the gain at the old bias from (E2.6) with the new $V_{\mathrm{br}}$; signal lost $= 10\log_{10}(M_{25}/M_{85})$ dB optical, since $I = M\mathcal{R}P$ (E2.1).</p>
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th></th><th class="num">$V_{\mathrm{br}}$ at 85 °C</th><th class="num">Gain at the old bias</th><th class="num">Signal lost</th></tr></thead>
+<tbody>
+<tr><td>InGaAs/InP, 0.2 %/°C</td><td class="num">+ 12 %</td><td class="num">3.5</td><td class="num">4.5 dB optical</td></tr>
+<tr><td>Ge/Si, 0.05 %/°C</td><td class="num">+ 3 %</td><td class="num">6.6</td><td class="num">1.8 dB optical</td></tr>
+</tbody></table></div>
+<p>Either way the bias must follow the temperature; germanium/silicon needs a quarter of the correction.</p>
+</div>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 250" role="img" aria-label="APD bias circuit with temperature compensation. A boost converter makes the bias voltage, a series resistor and capacitor filter it, and it feeds the cathode of the avalanche photodiode whose anode drives the transimpedance amplifier. A thermistor next to the diode is read by a controller with a look-up table that sets the boost converter output.">
+  <!-- control path -->
+  <rect class="box-ctrl" x="480" y="20" width="200" height="50" rx="6"/>
+  <text x="580" y="41" class="mid s">ADC → look-up table → DAC</text>
+  <text x="580" y="58" class="mid s">V<tspan dy="3" font-size="9">APD</tspan><tspan dy="-3">(T) for constant M</tspan></text>
+  <path class="ctrl" d="M480 34 H154" marker-end="url(#arr-ctrl)"/>
+  <text x="318" y="26" class="mid s ctrl">sets the bias</text>
+  <rect class="box-ctrl" x="510" y="112" width="170" height="34" rx="6"/>
+  <text x="595" y="134" class="mid s">thermistor beside the APD</text>
+  <path class="ctrl" d="M595 112 V76" marker-end="url(#arr-ctrl)"/>
+  <text x="605" y="98" class="s ctrl">temperature T</text>
+  <text x="595" y="164" class="mid s">V<tspan dy="3" font-size="9">br</tspan><tspan dy="-3"> drift: 0.2 %/°C InGaAs/InP,</tspan></text>
+  <text x="595" y="180" class="mid s">0.05 %/°C Ge/Si</text>
+  <!-- boost converter -->
+  <rect class="box-elec" x="30" y="24" width="120" height="62" rx="6"/>
+  <text x="90" y="48" class="mid s">boost converter</text>
+  <text x="90" y="66" class="mid s">logic rail → V<tspan dy="3" font-size="9">APD</tspan></text>
+  <text x="32" y="112" class="s">typical V<tspan dy="3" font-size="9">APD</tspan><tspan dy="-3">:</tspan></text>
+  <text x="32" y="128" class="s">40–60 V, InGaAs/InP (2.5 Gb/s)</text>
+  <text x="32" y="144" class="s">10–20 V, InGaAs/InAlAs (10–40 Gb/s)</text>
+  <!-- filter and APD -->
+  <path class="elec" d="M150 70 H200 M260 70 H400 V98"/>
+  <use href="#s-res" class="elec" x="230" y="70"/>
+  <text x="230" y="96" class="mid s">≈ 500 Ω</text>
+  <use href="#s-cap" class="elec" transform="translate(310,110) rotate(90)"/>
+  <path class="elec" d="M310 70 V80 M310 140 V150"/>
+  <use href="#s-gnd" x="310" y="150"/>
+  <text x="288" y="114" class="s end">filter</text>
+  <use href="#s-pd" class="elec" transform="translate(400,128) rotate(-90)"/>
+  <text x="364" y="150" class="s end opt">light</text>
+  <text x="420" y="132" class="s">APD</text>
+  <path class="elec" d="M400 158 V200 H456"/>
+  <use href="#s-amp" class="elec" x="490" y="200"/>
+  <path class="elec" d="M524 200 H580" marker-end="url(#arr-elec)"/>
+  <text x="490" y="238" class="mid s">TIA</text>
+  <text x="588" y="204" class="s">to the receiver</text>
+  <use href="#s-dot" x="310" y="70"/>
+</svg>
+<div class="key-row"><span><i class="sw c-elec"></i>bias supply path</span><span><i class="sw c-ctrl"></i>temperature control loop</span><span><i class="sw c-opt"></i>light</span></div>
+<figcaption><b>Drawn:</b> the APD bias circuit: a boost converter turns the logic rail into $V_\mathrm{APD}$, which passes a ≈ 500 Ω resistor and a filter to the APD feeding the TIA; a thermistor beside the APD feeds an ADC → look-up table → DAC chain that sets $V_\mathrm{APD}(T)$ for constant $M$. Temperature-compensated bias, after Säckinger Fig. 3.15(b) <a class="cite" href="#src-2">[2]</a>: the thermistor addresses a look-up table that sets the boost converter, via analogue-to-digital and digital-to-analogue converters (ADC, DAC). The ≈ 500 Ω series resistor (Säckinger §3.2 <a class="cite" href="#src-2">[2]</a>) protects the diode in optical power transients and drops the bias at large photocurrent. Written in the drawing: typical $V_\mathrm{APD}$, 40–60 V for InGaAs/InP (2.5 Gb/s class) and 10–20 V for InGaAs/InAlAs (10–40 Gb/s class), and the $V_{\mathrm{br}}$ drift that the loop must follow, 0.2 %/°C for InGaAs/InP and 0.05 %/°C for Ge/Si.</figcaption>
+</figure>
+
+</section>
+
+<section class="sec" id="excess-noise">
+<h2>Excess noise: the price of the gain</h2>
+<p class="lead">$M$ is an average. One photo-electron yields 9 electrons, the next 13: the randomness of the gain is noise on top of the multiplied shot noise.</p>
+
+<div class="eq key" data-label="Excess noise factor (McIntyre)" data-src="Agrawal (2021) Eq. (4.4.18) · Säckinger (2018) Eq. (3.17) · “Detectors” chapter Eq. (4.86) · definition: Chrostowski &amp; Hochberg Eq. (7.13)" data-cite="1,2,4">
+$$ F(M) \equiv \frac{\avg{m^2}}{\avg{m}^2} = k\,M + (1-k)\left(2 - \frac{1}{M}\right) \qquad\Longrightarrow\qquad F \to \begin{cases} 2 - 1/M \;\le 2 &amp; k = 0 \\ M &amp; k = 1 \\ \approx kM &amp; M \gg 1/k \end{cases} $$
+<div class="where">$m$ random gain of one primary carrier (its mean is $M$) · $F$ excess noise factor (written $F_A$ in <a data-ch-link="G3"></a>) · $F = 1$ would be noiseless gain · valid for the stronger-ionising carrier injected into a layer thick enough for the local-field picture</div>
+</div>
+<p>Where (E2.8) comes from: every ionisation, and every injected primary electron, is a random (Poisson) event whose current reaches the terminals multiplied by the gain $M(x)$ of a pair born at $x$. Adding these independent shot-noise sources across the layer gives the noise density; comparing it with $2q\,I_p\,\avg{m^2}$ gives $F$. This follows the “Detectors” chapter §4.12.1 <a class="cite" href="#src-3">[3]</a> (McIntyre's local-field model <a class="cite" href="#src-5">[5]</a>: uniform field, $\alpha_e$ and $\alpha_h$ constant), with $x$ as in (E2.2): electrons enter at $x = 0$ and leave at $x = W$.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ S_i = \int_0^W M^2(x)\;2q\,\bigl[\alpha_e\,i_e(x) + \alpha_h\,i_h(x)\bigr]\,\dd x \;+\; M^2(0)\;2q\,I_p $$</div><div class="dw">one-sided noise density $S_i$ (A²/Hz). Pairs are born in $\dd x$ at the rate $(\alpha_e i_e + \alpha_h i_h)\,\dd x/q$; a Poisson stream of charge has shot noise $2q \times$ its current; independent sources add in power, each scaled by $M^2(x)$. The last term is the primary photocurrent $I_p$ injected at $x = 0$</div></div>
+<div class="dl"><div class="dm">$$ M(x) = \frac{(1-k)\,e^{a(W-x)}}{1 - k\,e^{aW}}, \qquad a \equiv (1-k)\,\alpha_e, \qquad M(0) = M $$</div><div class="dw">gain of a pair born at $x$: (E2.2) solved on both sides of $x$ with nothing injected at the ends and a unit step of $i_h$ at $x$ (“Detectors” Eq. (4.100), mirrored to this $x$); at $x = 0$ it is (E2.3)</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} i_h(x) &amp;= I\,\frac{1 - e^{-a(W-x)}}{1-k} \\ \Rightarrow\;\; \alpha_e\,i_e + \alpha_h\,i_h &amp;= \alpha_e I - a\,i_h = \alpha_e I\,e^{-a(W-x)} \end{aligned} $$</div><div class="dw">(E2.2) with $i_e = I - i_h$ and $i_h(W) = 0$ (no holes injected at the far end); $I = M I_p$ is the total current</div></div>
+<div class="dl"><div class="dm">$$ \int_0^W M^2(x)\,e^{-a(W-x)}\,\dd x = \frac{(1-k)^2}{\bigl(1-k\,e^{aW}\bigr)^2}\;\frac{e^{aW} - 1}{a} $$</div><div class="dw">the integrand is $(1-k)^2 e^{a(W-x)}/(1-k\,e^{aW})^2$, a single exponential</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} e^{aW} &amp;= \frac{M}{1 + k(M-1)} \\ 1 - k\,e^{aW} &amp;= \frac{1-k}{1 + k(M-1)} \\ e^{aW} - 1 &amp;= \frac{(1-k)(M-1)}{1 + k(M-1)} \\ \Rightarrow\; \int_0^W M^2(x)\,e^{-a(W-x)}\,\dd x &amp;= \frac{(M-1)\,\bigl[1 + k(M-1)\bigr]}{\alpha_e} \end{aligned} $$</div><div class="dw">invert (E2.3), $M = (1-k)\,e^{aW}/(1 - k\,e^{aW})$, for $e^{aW}$; then $a = (1-k)\,\alpha_e$ cancels the $(1-k)$ factors</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} S_i &amp;= 2q\,\alpha_e\,M I_p\,\frac{(M-1)\,[1 + k(M-1)]}{\alpha_e} + 2q\,M^2 I_p \\ &amp;= 2q\,I_p\,M\,\bigl[kM^2 + 2(1-k)M - (1-k)\bigr] \\ &amp;= 2q\,I_p\,M^2\left[kM + (1-k)\left(2 - \frac{1}{M}\right)\right] \end{aligned} $$</div><div class="dw">rows 3 and 5 put into row 1, with $I = M I_p$; expand $(M-1)(1 - k + kM) + M$ and take out one more $M$</div></div>
+<div class="dl"><div class="dm">$$ S_i = 2q\,I_p\,\avg{m^2} \;\;\Rightarrow\;\; F(M) \equiv \frac{\avg{m^2}}{\avg{m}^2} = k\,M + (1-k)\left(2 - \frac{1}{M}\right) $$</div><div class="dw">primaries arrive as a Poisson stream, each delivering a random charge $q\,m$; Campbell's theorem gives $2q\,I_p\avg{m^2}$, and $\avg{m} = M$: equation (E2.8). Times $\mathrm{BW}_n$ this is the multiplied shot noise (E2.9)</div></div>
+<div class="dl"><div class="dm">$$ F(10)\big|_{k = 0.3} = 0.3 \times 10 + 0.7 \times \left(2 - \tfrac{1}{10}\right) = 3 + 1.33 = 4.33 $$</div><div class="dw">check against the table below, $k = 0.3$, $M = 10$</div></div>
+</div>
+<p>The first term grows in proportion to $M$; the second never exceeds $2(1-k)$. At high gain, $M \gg 1/k$, the $kM$ term dominates. In the shot noise below, the primary current is multiplied by $M^2$ in power, like the signal, and by a further factor $F$ for the randomness of the gain.</p>
+<div class="eq" data-label="Multiplied shot noise" data-src="Agrawal (2021) Eq. (4.4.17) · Säckinger (2018) Eq. (3.14)" data-cite="1,2">
+$$ \sigma_s^2 = 2q\,M^2 F(M)\,(\mathcal{R} P + I_d)\,\mathrm{BW}_n $$
+<div class="where">$\sigma_s^2$ shot-noise variance (A²) · $I_d$ <i>primary</i> dark current, the part generated before the multiplier and multiplied like signal; surface leakage is not multiplied (Säckinger §3.2 <a class="cite" href="#src-2">[2]</a>) · $\mathrm{BW}_n$ noise bandwidth</div>
+</div>
+
+<figure class="fig narrow">
+<div id="plot-f"></div>
+<figcaption><b>Plotted:</b> excess noise factor $F$ against avalanche gain $M$, both log, for $k$ = 1, 0.5, 0.3, 0.09, 0.02 and 0; the vertical line marks $M = 10$, the horizontal line $F = 2$. McIntyre <a class="cite" href="#src-5">[5]</a>'s $F(M)$. At $M = 10$: silicon ($k = 0.02$) adds 3 dB of noise, germanium/silicon ($k = 0.09$) 4 dB, InP ($k \approx 0.5$) 8 dB, germanium ($k \to 1$) 10 dB.</figcaption>
+</figure>
+<script>
+(function () {
+  var Ms = Course.math.logspace(1, 100, 121), F = function (M, k) { return k * M + (1 - k) * (2 - 1 / M); };
+  var mk = function (k) { return Ms.map(function (M) { return [M, F(M, k)]; }); };
+  Course.plot('#plot-f', {
+    w: 560, h: 330,
+    x: { label: 'Avalanche gain M', log: true, min: 1, max: 100, short: 'M' }, y: { label: 'Excess noise factor F', log: true, min: 1, max: 100 },
+    series: [{ name: 'k = 1', pts: mk(1), color: 8 }, { name: 'k = 0.5', pts: mk(0.5), color: 2 }, { name: 'k = 0.3', pts: mk(0.3), color: 4 }, { name: 'k = 0.09', pts: mk(0.09), color: 3 }, { name: 'k = 0.02', pts: mk(0.02), color: 6 }, { name: 'k = 0', pts: mk(0), color: 1 }],
+    marks: [{ v: 10, label: 'M = 10' }, { h: 2, label: 'F = 2', left: true }]
+  });
+})();
+</script>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>$k$</th><th class="num">$F(5)$</th><th class="num">$F(10)$</th><th class="num">$F(20)$</th><th>Typical of</th></tr></thead>
+<tbody>
+<tr><td>0.02</td><td class="num">1.86</td><td class="num">2.06</td><td class="num">2.31</td><td>silicon</td></tr>
+<tr><td>0.09</td><td class="num">2.09</td><td class="num">2.63</td><td class="num">3.57</td><td>Ge/Si SACM (Kang 2009) <a class="cite" href="#src-6">[6]</a></td></tr>
+<tr><td>0.3</td><td class="num">2.76</td><td class="num">4.33</td><td class="num">7.37</td><td>InAlAs</td></tr>
+<tr><td>0.45</td><td class="num">3.24</td><td class="num">5.55</td><td class="num">10.1</td><td>InP</td></tr>
+<tr><td>1</td><td class="num">5.00</td><td class="num">10.0</td><td class="num">20.0</td><td>germanium multiplying on its own</td></tr>
+</tbody></table></div>
+
+<div class="trap"><p><b>“Noise goes as $M^3$, signal as $M$” mixes two levels.</b> In current: signal × $M$, shot-noise rms × $M\sqrt F$. In power: signal × $M^2$, shot noise × $M^2 F \approx kM^3$. So it is $M^3$ against $M^2$, both in power. Pick a level and stay in it.</p></div>
+<p>Where McIntyre's formula (E2.8) is pessimistic, in very thin multiplication layers, is noted in the appendix.</p>
+
+</section>
+
+<section class="sec" id="optimum">
+<h2>SNR and the optimum gain</h2>
+<p class="lead">Signal power rises as $M^2$; thermal noise stays put, shot noise rises as $M^2F$. Gain pays until the multiplied shot noise overtakes the amplifier.</p>
+
+<div class="eq" data-label="SNR of an APD receiver" data-src="Agrawal (2021) Eq. (4.4.19); limits: Eqs. (4.4.20)–(4.4.21)" data-cite="1">
+$$ \mathrm{SNR}(M) = \frac{(M \mathcal{R} P)^2}{2q\,M^2 F(M)\,(\mathcal{R}P + I_d)\,\mathrm{BW}_n + \sigma_T^2} \;\;\to\;\; \begin{cases} M^2\,\dfrac{(\mathcal{R}P)^2}{\sigma_T^2} &amp; \text{thermal-limited} \\[8pt] \dfrac{\mathcal{R}P}{2q\,F(M)\,\mathrm{BW}_n} &amp; \text{shot-limited} \end{cases} $$
+<div class="where">SNR electrical signal-to-noise ratio of a constant power $P$ · $\sigma_T$ rms input-referred amplifier noise (<a href="#bg-receiver-noise">background</a>; the amplifier is designed in <a data-ch-link="H2"></a>, Course 2) · thermal-limited: gain helps, as $M^2$ · shot-limited ($I_d \ll \mathcal{R}P$): gain hurts, as $1/F$</div>
+</div>
+<p>The two limits pull in opposite directions, so the SNR has a maximum in between. Setting its derivative with respect to $M$ to zero gives a cubic in $M_{\mathrm{opt}}$; where the $kM^3$ term dominates it reduces to a cube root.</p>
+<div class="eq key" data-label="Optimum gain" data-src="Agrawal (2021) Eqs. (4.4.22)–(4.4.23), written with σ_T² in place of (4k_BT/R_L)·F_n·Δf" data-cite="1">
+$$ k\,M_{\mathrm{opt}}^{3} + (1-k)\,M_{\mathrm{opt}} = \frac{\sigma_T^2}{q\,(\mathcal{R}P + I_d)\,\mathrm{BW}_n} \qquad\Longrightarrow\qquad M_{\mathrm{opt}} \approx \left[\frac{\sigma_T^2}{k\,q\,(\mathcal{R}P + I_d)\,\mathrm{BW}_n}\right]^{1/3} $$
+<div class="where">Found from $\dd\,\mathrm{SNR}/\dd M = 0$ · right side = 2 × (amplifier noise power) ÷ (unmultiplied shot-noise power) · the cube-root form holds when $kM^2 \gg 1$ · $k = 0$: $M_{\mathrm{opt}} \propto 1/P$</div>
+</div>
+<p>Where (E2.11) comes from: the SNR (E2.10) is largest where its inverse is smallest. Divided through by $M^2$, the inverse is a shot term that rises with $F(M)$ plus an amplifier term that falls as $1/M^2$; set its derivative to zero with $F$ from (E2.8), as in Agrawal §4.4.3 <a class="cite" href="#src-1">[1]</a>.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ \frac{1}{\mathrm{SNR}} = \frac{2q\,(\mathcal{R}P + I_d)\,\mathrm{BW}_n}{(\mathcal{R}P)^2}\,F(M) + \frac{\sigma_T^2}{(\mathcal{R}P)^2}\,\frac{1}{M^2} $$</div><div class="dw">(E2.10) turned upside down, numerator and denominator divided by $M^2$</div></div>
+<div class="dl"><div class="dm">$$ \frac{\dd F}{\dd M} = k + \frac{1-k}{M^2} $$</div><div class="dw">derivative of $F = kM + (1-k)(2 - 1/M)$, (E2.8)</div></div>
+<div class="dl"><div class="dm">$$ \frac{\dd}{\dd M}\,\frac{1}{\mathrm{SNR}} = \frac{2q\,(\mathcal{R}P + I_d)\,\mathrm{BW}_n}{(\mathcal{R}P)^2}\left(k + \frac{1-k}{M^2}\right) - \frac{2\,\sigma_T^2}{(\mathcal{R}P)^2\,M^3} = 0 $$</div><div class="dw">a rising and a falling term, both convex in $M$: the zero is the minimum of $1/\mathrm{SNR}$</div></div>
+<div class="dl"><div class="dm">$$ q\,(\mathcal{R}P + I_d)\,\mathrm{BW}_n\,\bigl(k\,M^3 + (1-k)\,M\bigr) = \sigma_T^2 $$</div><div class="dw">multiply by $(\mathcal{R}P)^2 M^3/2$</div></div>
+<div class="dl"><div class="dm">$$ k\,M_{\mathrm{opt}}^{3} + (1-k)\,M_{\mathrm{opt}} = \frac{\sigma_T^2}{q\,(\mathcal{R}P + I_d)\,\mathrm{BW}_n} $$</div><div class="dw">the cubic of equation (E2.11) (Agrawal Eq. (4.4.22))</div></div>
+<div class="dl"><div class="dm">$$ k\,M_{\mathrm{opt}}^{3} \gg (1-k)\,M_{\mathrm{opt}} \;\;\Rightarrow\;\; M_{\mathrm{opt}} \approx \left[\frac{\sigma_T^2}{k\,q\,(\mathcal{R}P + I_d)\,\mathrm{BW}_n}\right]^{1/3} $$</div><div class="dw">drop the linear term, valid when $kM_{\mathrm{opt}}^2 \gg 1 - k$: the cube-root form of (E2.11) (Agrawal Eq. (4.4.23))</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} M_{\mathrm{opt}} &amp;\approx \left[\frac{\sigma_T^2}{k\,q\,I_p\,\mathrm{BW}_n}\right]^{1/3} \\ k\,q\,I_p\,\mathrm{BW}_n &amp;= 0.3 \times 1.6\e{-19} \\ &amp;\quad \times 8.0\e{-6} \times 40\e{9} \\ &amp;= 1.536\e{-14}\ \mathrm{A^2} \\ M_{\mathrm{opt}} &amp;\approx \left[\frac{(1.8\e{-6})^2}{1.536\e{-14}}\right]^{1/3} \\ &amp;= (211)^{1/3} = 5.95 \\ \text{full cubic:}\quad 0.3\,M^3 + 0.7\,M &amp;= 63.3 \;\Rightarrow\; M_{\mathrm{opt}} = 5.82 \end{aligned} $$</div><div class="dw">check with the worked example below: $k = 0.3$, $I_p = 8.0\un{\mu A}$, $\sigma_T = 1.8\un{\mu A}$, $\mathrm{BW}_n = 40$ GHz, $I_d$ neglected; here $kM^2 \approx 10$, so the cube root is 2 % high</div></div>
+</div>
+
+<div class="demo" id="demo-snr"></div>
+<script>
+Course.demo('#demo-snr', {
+  title: 'SNR versus avalanche gain — where is the optimum?',
+  plots: 2,
+  controls: [
+    { key: 'P', label: 'Received power P', min: -30, max: 0, step: 0.5, value: -20, unit: 'dBm' },
+    { key: 'k', label: 'Ionisation ratio k', min: 0.01, max: 1, value: 0.3, log: true, fmt: function (v) { return v.toFixed(2); } },
+    { key: 'sT', label: 'Amplifier noise σ_T', min: 0.2, max: 5, step: 0.1, value: 1.8, unit: 'µA rms' },
+    { key: 'B', label: 'Noise bandwidth BW_n', min: 5, max: 80, step: 1, value: 40, unit: 'GHz' },
+    { key: 'Id', label: 'Primary dark current I_d', min: 1, max: 10000, value: 10, log: true, fmt: function (v) { return v < 1000 ? v.toFixed(0) : (v / 1000).toFixed(1) + ' µA'; }, unit: 'nA' },
+    { key: 'M', label: 'Operating gain M', min: 1, max: 100, value: 5.8, log: true, fmt: function (v) { return v.toFixed(1); } }
+  ],
+  render: function (v, ui) {
+    var Mth = Course.math, q = Mth.q, R = 0.8, Ip = R * Mth.fromdBm(v.P), I0 = Ip + v.Id * 1e-9, sT = v.sT * 1e-6, B = v.B * 1e9, k = v.k;
+    var F = function (M) { return k * M + (1 - k) * (2 - 1 / M); };
+    var shot2 = function (M) { return 2 * q * M * M * F(M) * I0 * B; };
+    var snr = function (M) { return Math.pow(M * Ip, 2) / (shot2(M) + sT * sT); };
+    var dB = function (x) { return 10 * Math.log10(x); };
+    var mn = function (x) { return x.toFixed(1).replace('-', '−'); };
+    var rhs = sT * sT / (q * I0 * B), Mopt = 1;
+    if (rhs > 1) { var lo = 1, hi = 1e4; for (var i = 0; i < 80; i++) { var m = (lo + hi) / 2; if (k * m * m * m + (1 - k) * m > rhs) hi = m; else lo = m; } Mopt = (lo + hi) / 2; }
+    var Ms = Mth.logspace(1, 100, 161), pin = dB(snr(1)), best = dB(snr(Mopt));
+    var ymin = 5 * Math.floor((Math.min(pin, dB(snr(100))) - 3) / 5), ymax = 5 * Math.ceil((best + 11) / 5);
+    var clip = function (pts) { return pts.map(function (p) { return p[1] > ymax || p[1] < ymin ? [NaN, NaN] : p; }); };
+    var s0 = [
+        { name: 'APD receiver', pts: Ms.map(function (M) { return [M, dB(snr(M))]; }), color: 1, width: 2.6 },
+        { name: 'amplifier noise only (∝ M²)', pts: clip(Ms.map(function (M) { return [M, dB(Math.pow(M * Ip, 2) / (sT * sT))]; })), color: 2, dash: true },
+        { name: 'shot noise only (∝ 1/F)', pts: clip(Ms.map(function (M) { return [M, dB(Math.pow(M * Ip, 2) / shot2(M))]; })), color: 3, dash: true }];
+    var same = Math.abs(Math.log(v.M / Mopt)) < 0.05, sM = dB(snr(v.M));
+    var lab0 = [{ at: [Mopt, best], dot: true, color: 1, dirs: 'n ne nw', gaps: [10, 16, 24, 34, 48], text: 'optimum M = ' + Mopt.toFixed(2) + (same ? ' (your M)' : '') + '\nSNR ' + mn(best) + ' dB, F = ' + F(Mopt).toFixed(2) },
+                { at: [1, pin], dot: true, color: 1, dirs: 'se ne e', text: 'PIN (M = 1): ' + mn(pin) + ' dB' }];
+    if (!same) lab0.push({ at: [v.M, sM], dot: true, color: 5, dirs: 'se sw s ne nw', text: 'your M = ' + v.M.toFixed(1) + ': ' + mn(sM) + ' dB' });
+    var mk0 = Mopt > 1.3 && best - pin > 1.5 ? [{ h: pin, color: 'var(--ink-3)' }, { vdim: [pin, best], x: Mopt, color: 1 }] : [];
+    ui.plot(0, {
+      title: 'SNR against gain',
+      x: { label: 'Avalanche gain M', log: true, min: 1, max: 100, short: 'M' }, y: { label: 'SNR (dB)', min: ymin, max: ymax },
+      series: s0, marks: mk0,
+      draw: function (ctx) {
+        if (mk0.length) lab0.push({ at: [Mopt, (pin + best) / 2], color: 1, dirs: 'w e', gaps: [8, 14, 22], text: '+' + (best - pin).toFixed(1) + ' dB' });
+        plotLabels(ctx, s0, lab0, [{ h: pin }].concat(mk0.length ? [{ seg: [Mopt, pin, Mopt, best] }] : []));
+      }
+    });
+    var s1 = [
+        { name: 'signal M·ℛ·P', pts: Ms.map(function (M) { return [M, M * Ip * 1e6]; }), color: 6, width: 2.6 },
+        { name: 'multiplied shot noise', pts: Ms.map(function (M) { return [M, Math.sqrt(shot2(M)) * 1e6]; }), color: 3 },
+        { name: 'amplifier noise σ_T', pts: Ms.map(function (M) { return [M, sT * 1e6]; }), color: 2 },
+        { name: 'total noise', pts: Ms.map(function (M) { return [M, Math.sqrt(shot2(M) + sT * sT) * 1e6]; }), color: 1, dash: true }];
+    var ua = function (x) { return x < 10 ? x.toFixed(2) : x.toFixed(1); };
+    /* at your M: an arrow from the amplifier noise to the shot noise, labelled with their power ratio */
+    var shM = Math.sqrt(shot2(v.M)) * 1e6, rat = shot2(v.M) / (sT * sT), mk1 = [{ v: Mopt, label: 'M_opt' }];
+    if (Math.abs(Math.log10(rat)) > 0.08) mk1.push({ vdim: [v.sT, Math.max(0.1, Math.min(1000, shM))], x: v.M, color: 5 });
+    ui.plot(1, {
+      title: 'Currents at the amplifier input',
+      x: { label: 'Avalanche gain M', log: true, min: 1, max: 100, short: 'M' }, y: { label: 'Current (µA; noise in µA rms)', log: true, min: 0.1, max: 1000 },
+      series: s1,
+      marks: mk1,
+      draw: function (ctx) { plotLabels(ctx, s1, [
+        { at: [1, Ip * 1e6], dot: true, color: 6, dirs: 'se e ne', text: 'ℛP = ' + ua(Ip * 1e6) + ' µA' },
+        { at: [Mopt, Math.sqrt(shot2(Mopt)) * 1e6], dot: true, color: 3, dirs: 'se e ne s', text: 'shot ' + ua(Math.sqrt(shot2(Mopt)) * 1e6) + ' µA rms at M_opt' },
+        { at: [v.M, Math.sqrt(shM * v.sT)], color: 5, dirs: 'w e sw nw', gaps: [8, 14, 22, 32], text: 'at your M = ' + v.M.toFixed(1) + ':\nshot ÷ amplifier noise\npower = ' + (rat >= 100 || rat < 0.01 ? Course.fmt(rat, 3) : rat.toFixed(2)) }],
+        [{ v: Mopt }, { v: v.M }, { h: v.sT }]); }
+    });
+    var r = v.M / Mopt;
+    ui.badge(Mopt <= 1.02 ? 'No gain wanted: a PIN is better' : r < 0.8 ? 'Amplifier-limited: more gain helps' : r > 1.25 ? 'Excess-noise-limited: too much gain' : 'Near the optimum', Mopt <= 1.02 ? 'bad' : r < 0.8 ? 'warn' : r > 1.25 ? 'bad' : 'good');
+    ui.note('Model: Agrawal Eq. (4.4.19) with McIntyre F(M); ℛ = 0.8 A/W; constant power (no modulation); primary dark current multiplied like signal; bandwidth taken as independent of M (the gain–bandwidth limit of section 8 is left out). Defaults are the worked example below: k = 0.3, −20 dBm, 1.8 µA, 40 GHz → M_opt = 5.8, +9.2 dB. Raise the power and the optimum slides to 1.');
+  }
+});
+</script>
+
+<div class="ex" data-title="An APD receiver at −20 dBm">
+<p>$k = 0.3$, $P = -20$ dBm, $\sigma_T = 1.8\un{\mu A}$, $\mathrm{BW}_n = 40$ GHz. $\mathcal{R} = 0.8$ A/W, so $I_p = \mathcal{R}P$ (E2.1) $= 0.8 \times 10\un{\mu W} = 8.0\un{\mu A}$; dark current neglected. The optimum gain, (E2.11) with $I_d$ neglected:</p>
+$$ k\,M_{\mathrm{opt}}^3 + (1-k)\,M_{\mathrm{opt}} = \frac{\sigma_T^2}{q\,I_p\,\mathrm{BW}_n} \;\;\text{(E2.11)} $$
+<p>The numbers, then the excess noise (E2.8) and the SNR (E2.10) at that gain:</p>
+$$ \begin{aligned} \frac{\sigma_T^2}{q\,I_p\,\mathrm{BW}_n} &= \frac{(1.8\e{-6})^2}{1.6\e{-19} \times 8.0\e{-6} \times 40\e{9}} = 63.3 \\[4pt] k\,M_{\mathrm{opt}}^3 + (1-k)\,M_{\mathrm{opt}} = 0.3\,M^3 + 0.7\,M = 63.3 \;&\Rightarrow\; M_{\mathrm{opt}} = 5.82 \\[4pt] F = k\,M + (1-k)\left(2 - \tfrac{1}{M}\right)\ (\text{E2.8}) &= 0.3 \times 5.82 + 0.7 \times (2 - 1/5.82) = 3.03 \end{aligned} $$
+$$ \mathrm{SNR} = \frac{(M\mathcal{R}P)^2}{2q\,M^2F\,\mathcal{R}P\,\mathrm{BW}_n + \sigma_T^2}\ (\text{E2.10}) $$
+<p>Shot-noise power $2q\,M^2F\,\mathcal{R}P\,\mathrm{BW}_n$: at $M = 1$, $2 \times 1.6\e{-19} \times 8.0\e{-6} \times 40\e{9} = 1.02\e{-13}\un{A^2}$; at $M = 5.82$, $1.02\e{-13} \times 5.82^2 \times 3.03 = 1.05\e{-11}\un{A^2}$. Amplifier: $\sigma_T^2 = (1.8\e{-6})^2 = 3.24\e{-12}\un{A^2}$.</p>
+$$ \mathrm{SNR}(1) = \frac{(8.0\e{-6})^2}{1.02\e{-13} + 3.24\e{-12}} = 19.1 = 12.8\un{dB} $$
+$$ \mathrm{SNR}(5.82) = \frac{(5.82 \times 8.0\e{-6})^2}{1.05\e{-11} + 3.24\e{-12}} = 158 = 22.0\un{dB} $$
+<p>The gain buys $22.0 - 12.8 = +9.2$ dB.</p>
+<p>The cube-root form of (E2.11) gives 5.95, 2 % high. At the optimum the multiplied shot noise, $\sigma_s = \sqrt{2q\,M^2F\,\mathcal{R}P\,\mathrm{BW}_n}$ (E2.9), is 3.24 µA rms against 1.8 µA from the amplifier. The same receiver with a germanium/silicon multiplier ($k = 0.1$), solving $0.1\,M^3 + 0.9\,M = 63.3$ (E2.11): $M_{\mathrm{opt}} = 8.2$, +10.4 dB.</p>
+</div>
+
+<p>The right side of the cubic falls as the received power rises, and $M_{\mathrm{opt}}$ falls with it: in the receiver of the example, from 8.6 at −25 dBm to 2.5 at −10 dBm. At $M_{\mathrm{opt}} = 1$ the left side equals $k + (1-k) = 1$ for any $k$, which gives the power at which gain stops helping.</p>
+<div class="eq" data-label="Where an APD stops paying" data-src="Derived: set M_opt = 1 in the cubic above (I_d neglected)">
+$$ M_{\mathrm{opt}} = 1 \quad\Longleftrightarrow\quad P^{\ast} = \frac{\sigma_T^2}{q\,\mathcal{R}\,\mathrm{BW}_n} $$
+<div class="where">$P^\ast$ received power above which any gain lowers the SNR, whatever $k$ · the receiver of the example above ($\sigma_T = 1.8$ µA, $\mathcal{R} = 0.8$ A/W, $\mathrm{BW}_n = 40$ GHz): $P^\ast = (1.8\e{-6})^2/(1.6\e{-19} \times 0.8 \times 40\e{9}) = 0.63$ mW $= -2.0$ dBm</div>
+</div>
+</section>
+
+<section class="sec" id="sensitivity">
+<h2>Sensitivity: the APD advantage in dB</h2>
+<p class="lead">For data, ask the question the other way round: what average power gives the target BER? The answer has one term that gain shrinks and one that gain inflates.</p>
+
+<div class="eq key" data-label="Receiver sensitivity, NRZ" data-src="Agrawal (2021) Eq. (4.6.17), from Eqs. (4.6.13)–(4.6.16) · Säckinger (2018) Eq. (4.31)" data-cite="1,2">
+$$ \bar P_{\mathrm{sens}} = \frac{\mathcal{Q}}{\mathcal{R}}\left(\underbrace{\frac{\sigma_T}{M}}_{\text{amplifier}} + \underbrace{q\,F(M)\,\mathcal{Q}\,\mathrm{BW}_n}_{\text{avalanche shot noise}}\right) $$
+<div class="where">$\bar P_{\mathrm{sens}}$ average received power for the target BER · $\mathcal{Q}$ required Q factor (7.03 for $10^{-12}$) · NRZ (non-return-to-zero, two levels), zero level dark, Gaussian noise, dark current neglected · $M = 1$, $F = 1$ gives the PIN receiver, $\approx \mathcal{Q}\sigma_T/\mathcal{R}$</div>
+</div>
+<p>Where (E2.13) comes from: write the Q factor of the two NRZ levels, $\mathcal{Q} = (I_1 - I_0)/(\sigma_1 + \sigma_0)$ from the <a href="#bg-q-factor">background</a> (it returns as (G3.9) in <a data-ch-link="G3"></a>, Course 2), with the dark zero level carrying only amplifier noise and the one level carrying the multiplied shot noise (E2.9) as well, and solve it for the average power. This follows Agrawal §4.6.2, Eqs. (4.6.13)–(4.6.17) <a class="cite" href="#src-1">[1]</a>.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ P_1 = 2\bar P, \quad P_0 = 0 \;\;\Rightarrow\;\; I_1 = 2M\mathcal{R}\bar P, \quad I_0 = 0 $$</div><div class="dw">average power $\bar P = (P_1 + P_0)/2$ with a dark zero; photocurrent from (E2.1)</div></div>
+<div class="dl"><div class="dm">$$ \sigma_0 = \sigma_T, \qquad \sigma_1^2 = \sigma_s^2 + \sigma_T^2, \qquad \sigma_s^2 = 2q\,M^2F\,\mathcal{R}\,(2\bar P)\,\mathrm{BW}_n $$</div><div class="dw">(E2.9) on the one level, $I_d$ neglected; the zero level has no light, so no shot noise</div></div>
+<div class="dl"><div class="dm">$$ \mathcal{Q} = \frac{I_1 - I_0}{\sigma_1 + \sigma_0} = \frac{2M\mathcal{R}\bar P}{\sigma_1 + \sigma_T} \;\;\Rightarrow\;\; \sigma_1 = \frac{2M\mathcal{R}\bar P}{\mathcal{Q}} - \sigma_T $$</div><div class="dw">Q factor of the background, solved for $\sigma_1$</div></div>
+<div class="dl"><div class="dm">$$ \sigma_s^2 + \sigma_T^2 = \frac{4M^2\mathcal{R}^2\bar P^2}{\mathcal{Q}^2} - \frac{4M\mathcal{R}\bar P\,\sigma_T}{\mathcal{Q}} + \sigma_T^2 $$</div><div class="dw">square both sides; $\sigma_T^2$ cancels</div></div>
+<div class="dl"><div class="dm">$$ 4q\,M^2F\,\mathcal{R}\bar P\,\mathrm{BW}_n = \frac{4M^2\mathcal{R}^2\bar P^2}{\mathcal{Q}^2} - \frac{4M\mathcal{R}\bar P\,\sigma_T}{\mathcal{Q}} $$</div><div class="dw">insert $\sigma_s^2$ from row 2</div></div>
+<div class="dl"><div class="dm">$$ q\,F\,\mathrm{BW}_n = \frac{\mathcal{R}\bar P}{\mathcal{Q}^2} - \frac{\sigma_T}{M\mathcal{Q}} $$</div><div class="dw">divide by $4M^2\mathcal{R}\bar P$</div></div>
+<div class="dl"><div class="dm">$$ \bar P_{\mathrm{sens}} = \frac{\mathcal{Q}}{\mathcal{R}}\left(\frac{\sigma_T}{M} + q\,F(M)\,\mathcal{Q}\,\mathrm{BW}_n\right) $$</div><div class="dw">solve for $\bar P$ at the required $\mathcal{Q}$: equation (E2.13) (Agrawal Eq. (4.6.17))</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} q\,F\,\mathcal{Q}\,\mathrm{BW}_n &amp;= 1.6\e{-19} \times 6 \times 7.03 \times 7.5\e{9} \\ &amp;= 5.06\e{-8}\ \mathrm{A} \\ \bar P_{\mathrm{sens}} &amp;= \frac{7.03}{0.8\ \mathrm{A/W}}\left(\frac{1\e{-6}\ \mathrm{A}}{10} + 5.06\e{-8}\ \mathrm{A}\right) \\ &amp;= 8.79 \times 1.506\e{-7}\ \mathrm{W} \\ &amp;= 1.32\ \mu\mathrm{W} = -28.8\ \mathrm{dBm} \end{aligned} $$</div><div class="dw">check with Säckinger's 10 Gb/s example below: $\sigma_T = 1\un{\mu A}$, $\mathrm{BW}_n = 7.5$ GHz, $M = 10$, $F = 6$, $\mathcal{Q} = 7.03$</div></div>
+</div>
+<p>The amplifier term falls as $1/M$ while the shot-noise term rises with $F(M)$. Minimising their sum over $M$ gives the gain for best sensitivity, and putting that gain back gives the lowest power.</p>
+<div class="eq" data-label="Gain for best sensitivity, and the best sensitivity" data-src="Agrawal (2021) Eqs. (4.6.19)–(4.6.21) · Säckinger (2018) Eq. (4.33)" data-cite="1,2">
+$$ M_{\mathrm{opt}} = \sqrt{\frac{\sigma_T}{k\,\mathcal{Q}\,q\,\mathrm{BW}_n} - \frac{1-k}{k}}, \qquad \bar P_{\mathrm{sens}}^{\min} = \frac{2q\,\mathrm{BW}_n}{\mathcal{R}}\,\mathcal{Q}^2\,\bigl(k\,M_{\mathrm{opt}} + 1 - k\bigr) $$
+<div class="where">Ideal shot-limited receiver: $(q\,\mathrm{BW}_n/\mathcal{R})\,\mathcal{Q}^2$, so the best APD sits a factor $2(kM_{\mathrm{opt}} + 1 - k)$ above it · not the SNR optimum of the previous section: the dark zero level carries no shot noise, and the power is the lower, sensitivity power</div>
+</div>
+
+<div class="demo" id="demo-ber"></div>
+<script>
+Course.demo('#demo-ber', {
+  title: 'Bit-error ratio versus received power — PIN against APD',
+  controls: [
+    { key: 'k', label: 'Ionisation ratio k', min: 0.01, max: 1, value: 0.5, log: true, fmt: function (v) { return v.toFixed(2); } },
+    { key: 'M', label: 'APD gain M', min: 1, max: 60, value: 10, log: true, fmt: function (v) { return v.toFixed(1); } },
+    { key: 'sT', label: 'Amplifier noise σ_T', min: 0.2, max: 5, step: 0.1, value: 1, unit: 'µA rms' },
+    { key: 'B', label: 'Noise bandwidth BW_n', min: 2, max: 80, step: 0.5, value: 7.5, unit: 'GHz' },
+    { key: 'ber', type: 'select', label: 'Target BER', options: [['1e-12', '10⁻¹² (no FEC)'], ['2.4e-4', '2.4 × 10⁻⁴ (before KP4 FEC)']], value: '1e-12' }
+  ],
+  render: function (v, ui) {
+    var Mth = Course.math, q = Mth.q, R = 0.8, sT = v.sT * 1e-6, B = v.B * 1e9, k = v.k, Qt = Mth.Qinv(+v.ber);
+    var F = function (M) { return M <= 1 ? 1 : k * M + (1 - k) * (2 - 1 / M); };
+    var ber = function (PdBm, M) { var P = Mth.fromdBm(PdBm), s1 = Math.sqrt(4 * q * M * M * F(M) * R * P * B + sT * sT); var b = Mth.Q(2 * M * R * P / (s1 + sT)); return b > 1e-16 ? b : NaN; };
+    var sens = function (M) { return Mth.dBm(Qt / R * (q * F(M) * Qt * B + sT / M)); };
+    var arg = sT / (k * Qt * q * B) - (1 - k) / k, Mopt = arg > 1 ? Math.sqrt(arg) : 1;
+    var Ps = Mth.linspace(-42, -5, 371);
+    var curve = function (M) { return Ps.map(function (p) { return [p, ber(p, M)]; }); };
+    var sP = sens(1), sA = sens(v.M), sO = sens(Mopt);
+    var tb = +v.ber, s0 = [
+        { name: 'PIN (M = 1)', pts: curve(1), color: 2, width: 2.6 },
+        { name: 'APD at M = ' + v.M.toFixed(1), pts: curve(v.M), color: 1, width: 2.6 },
+        { name: 'APD at the best gain, M = ' + Mopt.toFixed(1), pts: curve(Mopt), color: 1, dash: true }];
+    var inX = function (p) { return p >= -42 && p <= -5; }, fm = function (x) { return x.toFixed(1).replace('-', '−'); }, y2 = tb * Math.pow(10, -1.3);
+    var mk = [{ h: tb, label: 'target BER (Q = ' + Qt.toFixed(2) + ')', left: true }], lab = [], two = Math.abs(sO - sA) > 0.2;
+    if (inX(sP)) lab.push({ at: [sP, tb], dot: true, color: 2, dirs: 'ne e se', gaps: [6, 10, 16], text: 'PIN ' + fm(sP) + ' dBm' });
+    if (inX(sA)) lab.push({ at: [sA, tb], dot: true, color: 1, dirs: 'nw ne n', gaps: [6, 10, 16], text: 'M = ' + v.M.toFixed(1) + ', F = ' + F(v.M).toFixed(2) + ': ' + fm(sA) + ' dBm' });
+    if (inX(sO) && two) lab.push({ at: [sO, tb], dot: true, color: 1, dirs: 'sw w nw', gaps: [6, 10, 16], text: 'best M = ' + Mopt.toFixed(1) + ': ' + fm(sO) + ' dBm' + (inX(sP) ? '\n' + (sP - sO).toFixed(1) + ' dB better than PIN' : '') });
+    if (inX(sP) && inX(sA) && sP - sA > 0.3) { mk.push({ dim: [sA, sP], y: y2, color: 1 }); lab.push({ at: [(sA + sP) / 2, y2], color: 1, dirs: 'n s', gaps: [3, 6, 10], text: (sP - sA).toFixed(1) + ' dB better' }); }
+    ui.plot({
+      x: { label: 'Average received power (dBm)', min: -42, max: -5, short: 'P (dBm)' }, y: { label: 'Bit-error ratio', log: true, min: 1e-15, max: 0.1 },
+      series: s0, marks: mk,
+      draw: function (ctx) { plotLabels(ctx, s0, lab, [{ h: tb }, { seg: [-41.5, tb * 4, -30, tb * 4] }, { seg: [sA, y2, sP, y2] }]); }
+    });
+    ui.note('Model: NRZ, zero level dark, Gaussian noise, ℛ = 0.8 A/W, no dark current, no inter-symbol interference: Q = 2MℛP̄/(√(σ_s² + σ_T²) + σ_T) with σ_s² = 4q·M²F·ℛ·P̄·BW_n (Agrawal Eqs. 4.6.14–4.6.16). Defaults reproduce Säckinger\'s 10 Gb/s example (1 µA, BW_n = 7.5 GHz, M = 10, F ≈ 6): −20.5 dBm PIN, −28.8 dBm APD. Avalanche noise is not truly Gaussian; Säckinger quotes about 1 dB of error for this approximation. The best gain shown ignores the bandwidth lost at high M. FEC = forward error correction; KP4 = the Reed–Solomon (544,514) code used with four-level (PAM4) Ethernet.');
+  }
+});
+</script>
+
+<div class="ex" data-title="A 10 Gb/s receiver, three multipliers">
+<p>Säckinger <a class="cite" href="#src-2">[2]</a>'s example: $\sigma_T = 1\un{\mu A}$, $\mathrm{BW}_n = 7.5$ GHz, $\mathcal{R} = 0.8$ A/W, BER $10^{-12}$ ($\mathcal{Q} = 7.03$).</p>
+<p>Sensitivity $\bar P_{\mathrm{sens}} = (\mathcal{Q}/\mathcal{R})\,[\sigma_T/M + q\,F(M)\,\mathcal{Q}\,\mathrm{BW}_n]$ (E2.13), with $F = kM + (1-k)(2 - 1/M)$ (E2.8); best gain $M_{\mathrm{opt}} = \sqrt{\sigma_T/(k\,\mathcal{Q}\,q\,\mathrm{BW}_n) - (1-k)/k}$ (E2.14); advantage = PIN sensitivity − APD sensitivity, in dB.</p>
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Detector</th><th class="num">$M$</th><th class="num">$F$</th><th class="num">Sensitivity</th><th class="num">Advantage</th></tr></thead>
+<tbody>
+<tr><td>PIN</td><td class="num">1</td><td class="num">1</td><td class="num">−20.5 dBm</td><td class="num">—</td></tr>
+<tr><td>InGaAs/InP APD (Säckinger Table 4.4 <a class="cite" href="#src-2">[2]</a>)</td><td class="num">10</td><td class="num">6</td><td class="num">−28.8 dBm</td><td class="num">8.3 dB</td></tr>
+<tr><td>Ge/Si, $k = 0.09$, same gain</td><td class="num">10</td><td class="num">2.63</td><td class="num">−29.7 dBm</td><td class="num">9.2 dB</td></tr>
+<tr><td>Ge/Si, $k = 0.09$, best gain</td><td class="num">36</td><td class="num">5.05</td><td class="num">−32.1 dBm</td><td class="num">11.6 dB</td></tr>
+</tbody></table></div>
+<p>Kang et al. <a class="cite" href="#src-6">[6]</a> measured −28 dBm at 10 Gb/s and 1300 nm with their germanium/silicon APD. The last row is a ceiling: at $M = 36$ the bandwidth is no longer 7.5 GHz (next section).</p>
+</div>
+</section>
+
+<section class="sec" id="speed">
+<h2>Speed: build-up time and the gain–bandwidth product</h2>
+<p class="lead">An avalanche takes time to build and die out, and feedback from the weaker carrier stretches it. Above $M \approx 1/k$ the bandwidth falls as $1/M$: the product is fixed.</p>
+
+<div class="eq key" data-label="Avalanche-limited bandwidth and gain–bandwidth product" data-src="Säckinger (2018) Eq. (3.13) · frequency-dependent gain: Agrawal (2021) Eq. (4.2.9) with τ_e = c_A·k·τ_tr" data-cite="2,1">
+$$ \begin{gathered} M(\omega) = \frac{M}{\sqrt{1 + (\omega\,\tau_e M)^2}}, \qquad \tau_e \approx k\,\frac{W}{v_{\mathrm{sat}}} \\[6pt] BW_{\mathrm{APD}} \approx \frac{1}{2\pi}\,\frac{v_{\mathrm{sat}}}{W}\,\frac{1}{M\,k}, \qquad \mathrm{GBP} = M \cdot BW_{\mathrm{APD}} \approx \frac{v_{\mathrm{sat}}}{2\pi\,W\,k} \end{gathered} $$
+<div class="where">$\omega$ angular frequency · $\tau_e$ effective transit time of the multiplication layer · $W$ its width · $v_{\mathrm{sat}}$ carrier saturation velocity · $BW_{\mathrm{APD}}$ 3-dB bandwidth · GBP gain–bandwidth product · valid for $Mk \gt 1$; below that the bandwidth is flat, set by transit time and the RC (resistance × capacitance) time as in a PIN</div>
+</div>
+<p>The gain rolls off with a time constant $\tau_e M$, so the 3-dB bandwidth is $1/(2\pi\tau_e M)$: more gain, less bandwidth. Multiplying by $M$ leaves a product that depends only on $W$, $v_{\mathrm{sat}}$ and $k$. The appendix splits this response time into its parts, (E2.A1).</p>
+
+<figure class="fig narrow">
+<div id="plot-gbp"></div>
+<figcaption><b>Plotted:</b> 3-dB bandwidth (GHz) against avalanche gain $M$, both log, for a device with 30 GHz at low gain (horizontal line): $k = 0.09$, $W = 0.5$ µm (gain–bandwidth product 354 GHz, thick line), $k = 0.4$, $W = 0.15$ µm (265 GHz) and $k = 0.4$, $W = 0.5$ µm (80 GHz). Two levers raise the product: a smaller $k$ and a thinner multiplication layer.</figcaption>
+</figure>
+<script>
+(function () {
+  var Ms = Course.math.logspace(1, 100, 121), f0 = 30;
+  var mk = function (k, W) { var gbp = 1e5 / (2 * Math.PI * W * 1e-6 * k) / 1e9; return Ms.map(function (M) { var fa = gbp / M; return [M, 1 / Math.sqrt(1 / (f0 * f0) + 1 / (fa * fa))]; }); };
+  Course.plot('#plot-gbp', {
+    w: 560, h: 320,
+    x: { label: 'Avalanche gain M', log: true, min: 1, max: 100, short: 'M' }, y: { label: '3-dB bandwidth (GHz)', log: true, min: 1, max: 60 },
+    series: [{ name: 'k = 0.09, W = 0.5 µm (GBP 354 GHz)', pts: mk(0.09, 0.5), color: 1, width: 2.6 }, { name: 'k = 0.4, W = 0.15 µm (265 GHz)', pts: mk(0.4, 0.15), color: 3 }, { name: 'k = 0.4, W = 0.5 µm (80 GHz)', pts: mk(0.4, 0.5), color: 2 }],
+    marks: [{ h: 30, label: 'low-gain bandwidth 30 GHz' }]
+  });
+})();
+</script>
+
+<div class="ex" data-title="Does the formula predict Intel's 340 GHz?">
+<p>Kang et al. <a class="cite" href="#src-6">[6]</a>: silicon multiplication layer $W = 0.5\um$, effective $k = 0.09$. Electron saturation velocity in Si $1\times10^{5}$ m/s (Chrostowski &amp; Hochberg Table 7.1 <a class="cite" href="#src-4">[4]</a>).</p>
+$$ \mathrm{GBP} \approx \frac{v_{\mathrm{sat}}}{2\pi\,W\,k}\ (\text{E2.15}) = \frac{1\e{5}}{2\pi \times 0.5\e{-6} \times 0.09} = 354\un{GHz} $$
+<p>Measured: 340 GHz, with a bandwidth of 11.5 GHz up to $M \approx 20$. The 4 % agreement is partly fortuitous: the formula is approximate and holds only for $Mk \gt 1$, here $M \gt 1/k = 11$. Put InP's $k = 0.4$ in the same layer and the product is 80 GHz. From $BW_{\mathrm{APD}} \approx \frac{1}{2\pi}\frac{v_{\mathrm{sat}}}{W}\frac{1}{Mk}$ (E2.15), $W \le v_{\mathrm{sat}}/(2\pi\,k\,M\,BW_{\mathrm{APD}})$: to reach 50 GHz at $M = 10$ needs $W \le 0.35\um$ with $k = 0.09$, but 80 nm with $k = 0.4$. For comparison, Säckinger <a class="cite" href="#src-2">[2]</a> cites InGaAs/InAlAs waveguide APDs with gain–bandwidth products of 110 and 320 GHz.</p>
+</div>
+</section>
+
+<section class="sec" id="linearity">
+<h2>Linearity, PAM4, and where APDs earn their place</h2>
+<p class="lead">An APD is a tool for starved links. Given plenty of light it adds noise, compresses, and needs a high-voltage supply for nothing.</p>
+
+<p>For a multi-level signal, apply the multiplied shot noise to each level separately. The shot term grows with the power of the level; the amplifier term is the same on all of them.</p>
+<div class="eq" data-label="Noise on each level of a multi-level signal" data-src="Derived from the multiplied-shot-noise card, one level at a time">
+$$ \sigma_j^2 = 2q\,M^2 F\,(\mathcal{R} P_j + I_d)\,\mathrm{BW}_n + \sigma_T^2, \qquad j = 0 \dots 3 $$
+<div class="where">$\sigma_j$ rms noise current on level $j$ · $P_j$ power of level $j$ of a 4-level pulse-amplitude-modulated (PAM4) signal · the top level is the noisiest, so the best thresholds sit below the midpoints (shown in <a data-ch-link="G3"></a>, Course 2) and the top eye closes first</div>
+</div>
+
+<div class="ex" data-title="Self-compression through the bias resistor">
+<p>Illustrative values, not a measured device: Miller form with $n = 2$, $M = 10$ at low power, 500 Ω in series, $V_{\mathrm{br}} = 25$ V, $\mathcal{R} = 0.8$ A/W. The photocurrent $I = M\mathcal{R}P$ (E2.1) drops the junction voltage by $R_s I$; solve self-consistently with $M \approx \left[1 - \left(\frac{V - R_s I}{V_{\mathrm{br}}}\right)^{n}\right]^{-1}$ (E2.6):</p>
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Average power</th><th class="num">Diode current</th><th class="num">Voltage lost</th><th class="num">Gain</th></tr></thead>
+<tbody>
+<tr><td>−25 dBm</td><td class="num">25 µA</td><td class="num">13 mV</td><td class="num">9.9</td></tr>
+<tr><td>−15 dBm</td><td class="num">0.23 mA</td><td class="num">0.12 V</td><td class="num">9.2</td></tr>
+<tr><td>−10 dBm</td><td class="num">0.64 mA</td><td class="num">0.32 V</td><td class="num">8.0</td></tr>
+<tr><td>−5 dBm</td><td class="num">1.6 mA</td><td class="num">0.79 V</td><td class="num">6.3</td></tr>
+</tbody></table></div>
+<p>With a filter capacitor after the resistor this is a slow, average-power effect: a free automatic gain control that widens the dynamic range. Without one, or through space charge in the multiplier itself, the gain follows the signal and squeezes the upper PAM4 eyes.</p>
+</div>
+<figure class="fig narrow">
+<div id="plot-selfcomp"></div>
+<figcaption><b>Plotted:</b> avalanche gain $M$ against average received power, illustrative model (not a measured device): Miller form (E2.6) with $n = 2$, $V_{\mathrm{br}} = 25$ V, bias set for $M = 10$ at low power, 500 Ω in series, $\mathcal{R} = 0.8$ A/W, solved self-consistently with $I = M\mathcal{R}P$ (E2.1). Dots are the four rows of the table: gain 9.9, 9.2, 8.0 and 6.3 at −25, −15, −10 and −5 dBm. Less than 0.8 V lost of 25 V costs over a third of the gain.</figcaption>
+</figure>
+<script>
+(function () {
+  var Vbr = 25, n = 2, Rs = 500, R = 0.8, V = Math.sqrt(0.9) * Vbr;
+  var gain = function (dBm) {
+    var P = 1e-3 * Math.pow(10, dBm / 10), lo = 1, hi = 10;
+    for (var i = 0; i < 60; i++) { var m = (lo + hi) / 2, g = 1 / (1 - Math.pow((V - Rs * m * R * P) / Vbr, n)); if (g > m) lo = m; else hi = m; }
+    return (lo + hi) / 2;
+  };
+  var pts = Course.math.linspace(-30, 0, 121).map(function (d) { return [d, gain(d)]; });
+  var row = [[-25, '9.9 (13 mV lost)', 'start', -10, -14], [-15, '9.2 (0.12 V)', 'end', -8, 18], [-10, '8.0 (0.32 V)', 'end', -8, 18], [-5, '6.3 (0.79 V)', 'end', -8, 18]];
+  Course.plot('#plot-selfcomp', {
+    w: 560, h: 320,
+    x: { label: 'Average received power (dBm)', min: -30, max: 0, short: 'P' }, y: { label: 'Avalanche gain M', min: 0, max: 12 },
+    series: [{ name: 'gain with 500 Ω in series', pts: pts, color: 1, width: 2.4 }],
+    marks: [{ h: 10, label: 'low-power gain M = 10' }].concat(row.map(function (r) { return { pt: [r[0], gain(r[0])], label: r[1], color: 1, anchor: r[2], dx: r[3], dy: r[4] }; }))
+  });
+})();
+</script>
+
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Link</th><th>Received power</th><th>Usual detector</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td>Passive optical network (PON): 10G, 25G/50G Ethernet PON (EPON, IEEE 802.3ca), 50G-PON (ITU-T G.9804.3)</td><td>very low: passive splitter in the path (an ideal 1:32 split alone costs 15 dB)</td><td><b>APD</b> (SOA + PIN also used at the 50G OLT)</td><td>high loss budget, cheap subscriber unit, no optical amplifier</td></tr>
+<tr><td>Extended reach, 30–40 km: 25 Gb/s (IEEE 802.3cc), 100 Gb/s per wavelength (100G-ER1-30 / -40, 100G Lambda multi-source agreement, MSA)</td><td>low: tens of km of fibre loss</td><td><b>APD</b>, or PIN with a semiconductor optical amplifier</td><td>extra budget without an optical amplifier (6–8 dB typical for InGaAs APDs, Agrawal §4.6.2 <a class="cite" href="#src-1">[1]</a>)</td></tr>
+<tr><td>Data-centre reach, 500 m–2 km (IEEE DR and FR reach classes)</td><td>high: short fibre, a few dB of loss</td><td>PIN</td><td>near $P^\ast$: little or no gain is useful; PAM4 needs linearity; no high-voltage rail</td></tr>
+<tr><td>Coherent</td><td>local oscillator of mW</td><td>PIN, balanced</td><td>the local oscillator already supplies the gain (<a data-ch-link="G3"></a>)</td></tr>
+</tbody></table></div>
+<p>The detector column is practice inferred from the loss budgets: standards specify sensitivity, not the device. Vendor datasheets for 25GBASE-ER and 100G-ER1-40 modules (e.g. FS SFP28-25GER-31, SiFotonics and Precision Optical 100G-ER1-40) state APD receivers.</p>
+
+<div class="industry" data-title="germanium/silicon APDs">
+<p><span class="co">Intel</span>, <span class="co">UC Santa Barbara</span> and the <span class="co">University of Virginia</span> (2009): a CMOS-compatible germanium/silicon APD that beat III-V devices, with 340 GHz gain–bandwidth product, effective $k = 0.09$ and −28 dBm at 10 Gb/s, 1300 nm (Kang et al. <a class="cite" href="#src-6">[6]</a>, <i>Nature Photonics</i>). <span class="co">Hewlett Packard Labs</span> thinned the silicon multiplier of a waveguide Si–Ge APD to cut breakdown to about 10 V: 276 GHz gain–bandwidth product, −16 dBm at 25 Gb/s, 1550 nm (Huang et al. <a class="cite" href="#src-7">[7]</a>, <i>Optica</i>, 2016). Its September 2026 microring paper (beyond 200 Gb/s per lane) pairs the ring modulator with a silicon/silicon-germanium APD receiver, whose gain relaxes the optical modulation amplitude the transmitter must launch.</p>
+<p><span class="co">SiFotonics</span> commercialised Ge/Si APD receivers: a 25 Gb/s receiver optical sub-assembly (ROSA) at −30 dBm (BER $10^{-3}$, 25.78 Gb/s) shown to IEEE 802.3ca in 2017; 25 Gb/s in volume and 50/100 Gb/s PAM4 sampling in 2019; 100G-ER1-40 transceivers generally available in 2023.</p>
+<p><b>The shared challenge:</b> keep the gain–bandwidth product ahead of the baud rate (50 GBd at $M \approx 10$ needs a multiplier at most a few hundred nm thick), hold the gain at 85 °C and above while germanium's dark current is multiplied too, stay linear for PAM4, and bias from a CMOS driver board. <span class="asof">As of 2026.</span></p>
+</div>
+
+<div class="industry" data-title="access networks set the volume">
+<p>The lowest received powers are in passive optical networks: <span class="co">IEEE 802.3ca</span> (25 and 50 Gb/s Ethernet PON, approved June 2020; 50 Gb/s by bonding two 25 Gb/s wavelengths; at least 20 km, 1:32 split) and <span class="co">ITU-T G.9804.3</span> (50G-PON physical layer, 2021, third amendment February 2026). One central-office laser is split among tens of homes, so each subscriber unit must be cheap.</p>
+<p><b>The challenge they pose:</b> a 50G-PON receiver carries five times the bit rate per wavelength of a 10 Gb/s PON at the same splitter loss, so the APD must give gain and bandwidth together. Upstream bursts from near and far subscribers differ by up to 30 dB (Säckinger §8.4 <a class="cite" href="#src-2">[2]</a>), so gain and threshold must settle within a preamble. <span class="asof">As of 2026.</span></p>
+</div>
+</section>
+
+<section class="sec check" id="check">
+<h2>Check yourself</h2>
+<details><summary>Compute the excess noise factor at $M = 10$ for $k = 0.09$ and for $k = 0.5$. How many dB of shot-limited SNR does each cost?</summary><p>Excess noise factor, $F = kM + (1-k)(2 - 1/M)$ (E2.8), and its cost $10\log_{10}F$. For $k = 0.09$: $0.9 + 0.91 \times 1.9 = 2.63$ (4.2 dB). For $k = 0.5$: $5 + 0.5 \times 1.9 = 5.95$ (7.7 dB). In the shot-noise limit SNR $= \mathcal{R}P/(2qF\,\mathrm{BW}_n)$ (E2.10), so those are the penalties against an ideal PIN.</p></details>
+<details><summary>A receiver has $\sigma_T = 1\un{\mu A}$ in $\mathrm{BW}_n = 20$ GHz, $\mathcal{R} = 0.8$ A/W, and receives −24 dBm. Find the optimum gain for $k = 0.1$ and the SNR improvement.</summary><p>$P = 1\un{mW} \times 10^{P_{\mathrm{dBm}}/10} = 3.98\un{\mu W}$, $I_p = \mathcal{R}P$ (E2.1) $= 3.18\un{\mu A}$. Right side of the cubic, $\sigma_T^2/(q\,I_p\,\mathrm{BW}_n)$ (E2.11): $(10^{-6})^2/(1.6\e{-19} \times 3.18\e{-6} \times 2\e{10}) = 98$. Solve $k\,M_{\mathrm{opt}}^3 + (1-k)\,M_{\mathrm{opt}} = 98$ (E2.11), i.e. $0.1M^3 + 0.9M = 98$: $M_{\mathrm{opt}} = 9.6$ (cube-root estimate $[98/k]^{1/3} = 9.9$), $F = kM + (1-k)(2 - 1/M)$ (E2.8) $= 2.67$. SNR from (E2.10), $(M\mathcal{R}P)^2/(2q\,M^2F\,\mathcal{R}P\,\mathrm{BW}_n + \sigma_T^2)$: at $M = 1$, $(3.18\e{-6})^2/(2.0\e{-14} + 10^{-12}) = 9.9 = 10.0$ dB; at $M = 9.6$, $(9.6 \times 3.18\e{-6})^2/(5.0\e{-12} + 10^{-12}) = 156 = 21.9$ dB. The gain improves the SNR by 11.9 dB over the PIN.</p></details>
+<details><summary>Why is the absorber germanium, the multiplier silicon, and why is there a doped layer between them?</summary><p>Germanium absorbs 1310–1550 nm; silicon does not. Silicon has $k \approx 0.02$–$0.05$, germanium 0.7–1, and both noise ($F \approx kM$) and speed (GBP $\propto 1/k$) want small $k$. The p-type charge layer supplies the fixed charge $qN_cw_c$ that steps the field from a value low enough that germanium does not ionise to a value high enough for silicon to multiply.</p></details>
+<details><summary>An InGaAs/InP APD runs at 50 V, a Ge/Si APD at 25 V. The module warms by 40 °C. How much must each bias move to hold the gain?</summary><p>Bias tracking, $\dd V/\dd T = \gamma V$ (E2.7), so $\Delta V = \gamma\,V\,\Delta T$. InGaAs/InP: $0.002 \times 50 \times 40 = 4$ V. Ge/Si: $0.0005 \times 25 \times 40 = 0.5$ V. With a gain sensitivity of $\frac{\dd M/M}{\dd V/V} = n(M-1)$ (E2.6), <b>taking $n = 2$ and $M = 10$</b> as in the example “Fixed bias, 25 → 85 °C”: $2 \times 9 = 18$ % per % of bias, so neither can be left uncorrected.</p></details>
+<details><summary>A common shorthand says “noise goes as $M^3$ and signal as $M$”. State it correctly.</summary><p>In current, signal grows as $M$ and shot-noise rms as $M\sqrt{F}$. In power, signal grows as $M^2$ and shot noise as $M^2F \approx kM^3$ for $M \gg 1/k$. The $M^3$ is a noise <i>power</i>, to be compared with signal power $M^2$: that mismatch of exponents, 3 against 2, is why an optimum exists.</p></details>
+<details><summary>You need 20 GHz of bandwidth at $M = 10$. How thick may the multiplication layer be for $k = 0.09$ and for $k = 0.4$ ($v_{\mathrm{sat}} = 10^5$ m/s)?</summary><p>From $BW_{\mathrm{APD}} \approx \frac{1}{2\pi}\frac{v_{\mathrm{sat}}}{W}\frac{1}{Mk}$ (E2.15): $W \le v_{\mathrm{sat}}/(2\pi\,k\,M\,BW)$. For $k = 0.09$: $10^5/(2\pi \times 0.09 \times 10 \times 2\e{10}) = 0.88\um$. For $k = 0.4$: $0.20\um$. The low-$k$ multiplier can be more than four times thicker for the same speed.</p></details>
+<details><summary>A 2 km PAM4 link delivers −3 dBm to a receiver with $\sigma_T = 1.8\un{\mu A}$ in 40 GHz. Would you fit an APD?</summary><p>No. $P^\ast = \sigma_T^2/(q\mathcal{R}\,\mathrm{BW}_n)$ (E2.12) $= (1.8\e{-6})^2/(1.6\e{-19} \times 0.8 \times 4\e{10}) = 0.63$ mW $= -2.0$ dBm: at −3 dBm the optimum gain is essentially 1 (the demo gives 1.15 for $k = 0.3$) and the SNR gain is below 0.1 dB, bought with a high-voltage supply, temperature control of the bias and gain compression on the upper PAM4 levels.</p></details>
+</section>
+
+<section class="sec appendix" id="appendix"><h2>Appendix</h2>
+
+<h3>Below McIntyre <a class="cite" href="#src-5">[5]</a>: dead space</h3>
+<p>This belongs to Section 5. It says where the McIntyre formula (E2.8) is pessimistic.</p>
+<p>McIntyre <a class="cite" href="#src-5">[5]</a> lets a carrier ionise as soon as it enters the field; a real one first crosses a “dead space” to reach the threshold energy.</p>
+<p>In very thin layers that is a real fraction of $W$, so ionisation is more regular and measured $F$ falls below the formula (Säckinger §3.2 <a class="cite" href="#src-2">[2]</a>; “Detectors” §4.12). Thin multipliers and heterostructures that favour one carrier are how modern APDs reach a low <i>effective</i> $k$.</p>
+
+<h3>Avalanche build-up time</h3>
+<p>This belongs to Section 8. It breaks the response time behind the gain–bandwidth product (E2.15) into its parts, in the order of events in an SACM diode.</p>
+<div class="eq" data-label="Avalanche build-up time" data-src="“Detectors” chapter Eq. (4.104) and §4.13" data-num="A1" id="eq-A1">
+$$ \tau_A \approx r(k)\,\frac{M\,k\,W}{v_e}, \qquad v_e = \frac{v_{n}\,v_{h}}{v_{n} + v_{h}}, \qquad \tau_{\mathrm{total}} \approx \underbrace{\tau_{\mathrm{tr}}}_{\text{absorber transit}} + \underbrace{\tau_A}_{\text{build-up}} + \underbrace{\tau_{\mathrm{tr},h}}_{\text{secondary-hole transit}} $$
+<div class="where">$\tau_A$ avalanche build-up time · $v_e$ effective velocity · $r(k)$ slowly varying factor, from 1 at $k = 0$ to 1/6 at $k = 1$ · $v_n$, $v_h$ electron and hole saturation velocities · $\tau_A$ scales with $Mk$: the number of feedback round trips</div>
+</div>
+</section>
+
+<section class="sec sources" id="sources">
+<h2>Sources</h2>
+<ol class="srclist"><li id="src-1"><a data-book="agrawal">G. P. Agrawal, <i>Fiber-Optic Communication Systems</i>, 5th ed. (Wiley, 2021)</a>: §4.2.3 avalanche photodiodes, Eqs. (4.2.3)–(4.2.9), Table 4.2; §4.4.3 SNR of APD receivers, Eqs. (4.4.16)–(4.4.23); §4.6.2 sensitivity, Eqs. (4.6.13)–(4.6.21). Equation numbers checked in the text.</li><li id="src-2"><a data-book="saeckinger">E. Säckinger, <i>Analysis and Design of Transimpedance Amplifiers for Optical Receivers</i> (Wiley, 2018)</a>: §3.2 avalanche photodetector, Eqs. (3.11)–(3.17), Figs. 3.14–3.16 (bias voltages, 0.2 %/°C, bias circuits, $k$ values, gain–bandwidth examples); §3.4, Fig. 3.26 (Ge/Si APD: 340 GHz, 11.5 GHz, $k = 0.09$, 0.05 %/°C); §4.4, Eqs. (4.31), (4.33), Table 4.4. Checked in the text.</li><li id="src-3"><a data-book="detectors">“Detectors”, chapter 4 of a 2009 optoelectronics textbook (on disk)</a>: §4.11 avalanche photodiodes, Eqs. (4.60)–(4.73) and the empirical gain–voltage expression; §4.12 noise, Eqs. (4.84)–(4.86) and the dead-space footnote; §4.13 frequency response, Eq. (4.104). Checked in the text.</li><li id="src-4"><a data-book="chrostowski">L. Chrostowski and M. Hochberg, <i>Silicon Photonics Design</i> (Cambridge, 2015)</a>: §7.3.3 avalanche detector, Eqs. (7.11)–(7.17), Table 7.3 (approximate breakdown fields), Table 7.1 (saturation velocities). Checked in the text.</li><li id="src-5">R. J. McIntyre, “Multiplication noise in uniform avalanche diodes,” <i>IEEE Transactions on Electron Devices</i> 13 (1), 164–168 (1966) — the origin of $F(M)$; Agrawal ref. [68].</li><li id="src-6">Y. Kang et al., “Monolithic germanium/silicon avalanche photodiodes with 340 GHz gain–bandwidth product,” <i>Nature Photonics</i> 3, 59–63 (2009) — 340 GHz, effective $k = 0.09$, −28 dBm at 10 Gb/s, 1300 nm; affiliations Intel, Numonyx, UC Santa Barbara, University of Virginia, and one author at a Swiss address (Crossref/OpenAlex record and Säckinger ref. [27], read November 2026; “1,300 nm” as in the abstract quoted by secondary sources).</li><li id="src-7">Z. Huang et al. (Hewlett Packard Labs), “25 Gbps low-voltage waveguide Si–Ge avalanche photodiode,” <i>Optica</i> 3 (8), 793 (2016) — breakdown about −10 V, 276 GHz gain–bandwidth product, −25 dBm at 12.5 Gb/s and −16 dBm at 25 Gb/s, 1550 nm (abstract, read November 2026); cited as ref. [10] of the next entry.</li><li id="src-8">Z. Huang et al. (Hewlett Packard Labs), “Co-design of silicon microring modulator beyond 200 Gb/s per lane: device physics, operating point, and compact models for scale-up and scale-out optical I/O,” arXiv:2609.36690 (September 2026) — pairs the microring modulator with a Si/SiGe APD receiver (abstract and full text read November 2026).</li><li id="src-9">D. Pan (SiFotonics), “APD based 25/100G PON module solution,” IEEE 802.3ca contribution, 14 March 2017 (25.78 Gb/s NRZ, 1304 nm, −30 dBm at BER $10^{-3}$ with an EML transmitter); SiFotonics news item on OFC 2019, <i>Semiconductor Today</i>, 12 March 2019 (25 Gb/s APD receivers shipping in volume; 50G and 100G PAM4 APD receivers sampling); <i>Lightwave</i>, 9 February 2023 (100G-ER1-40 SFP56-DD transceivers with a Ge/Si APD receiver generally available).</li><li id="src-10">IEEE Std 802.3ca-2020 (25 Gb/s and 50 Gb/s passive optical networks; approved 4 June 2020; 50 Gb/s by bonding two 25 Gb/s wavelengths, at least 20 km and 1:32 split, per the IEEE 802.3 “beyond standards” article, September 2020); IEEE Std 802.3cc-2017 (25 Gb/s over single-mode fibre; adopted objectives: at least 10 km and at least 40 km); ITU-T G.9804.3 (50G-PON physical layer, single channel, 49.7664 Gb/s downstream; 09/2021, Amd. 3 02/2026); 100G Lambda MSA, 100G-LR1-20 / ER1-30 / ER1-40 technical specification. Titles and dates read on the issuing bodies' pages, November 2026.</li><li id="src-11">Study notes, sprint 4: <a data-note="sprint4">Ge photodiodes and the receiver chain</a>, §4 — the $k = 0.3$, −20 dBm, 1.8 µA, 40 GHz design point ($M_{\mathrm{opt}} = 5.8$, +9.2 dB), reproduced in the optimum-gain example and demo.</li></ol>
+</section>
+
+</main>
+</body>
+</html>

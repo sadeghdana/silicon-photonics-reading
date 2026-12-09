@@ -1,0 +1,763 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>H3 · Receiver sensitivity</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/chapters.js"></script>
+<script src="../assets/plot.js"></script>
+<script src="../assets/course.js"></script>
+</head>
+<body data-chapter="H3">
+<main>
+
+<div class="bg">
+  <dl>
+    <dt>Personick $\mathcal{Q}$ and BER</dt><dd>Bit-error ratio (BER) $= \tfrac12\mathrm{erfc}(\mathcal{Q}/\sqrt2)$; $\mathcal{Q}$ is the distance from a level to the threshold in units of rms noise. <a data-ch-link="G3"></a></dd>
+    <dt>Input-referred noise $i_n^{\mathrm{rms}}$</dt><dd>Output noise of the transimpedance amplifier (TIA) divided by its transimpedance, in µA rms; 2.25 µA at 28 GHz in the H2 demo. <a data-ch-link="H2"></a></dd>
+    <dt>OMA and ER</dt><dd>Optical modulation amplitude $\mathrm{OMA} = P_1 - P_0$; extinction ratio $ER = P_1/P_0$. <a data-ch-link="G1"></a></dd>
+    <dt>APD gain $M$, excess noise $F$</dt><dd>An avalanche photodiode multiplies the photocurrent by $M$ and its shot noise power by $M^2F$. <a data-ch-link="E2"></a></dd>
+    <dt>NRZ and PAM4</dt><dd>Non-return-to-zero: two levels, one eye. Four-level pulse-amplitude modulation: three eyes, two bits per symbol, each eye one third of the outer swing. <a data-ch-link="G2"></a></dd>
+  </dl>
+</div>
+
+<div class="bigpic">
+<figure class="fig" style="border:0;padding:0;margin:0">
+<svg class="sch" viewBox="0 0 720 300" role="img" aria-label="Receiver chain: light from the fibre hits a photodiode; the photocurrent and the TIA's input-referred noise current enter a shunt-feedback TIA; its output voltage is compared with a threshold and sampled by a flip-flop clocked by clock recovery, giving bits. Below: sensitivity equals Q times the rms noise current divided by responsivity.">
+  <!-- stage names and units -->
+  <text x="52" y="28" class="mid s">fibre</text><text x="52" y="44" class="mid m">P (µW)</text>
+  <text x="163" y="28" class="mid s">detector + noise</text><text x="163" y="44" class="mid m">i (µA)</text>
+  <text x="284" y="28" class="mid s">TIA</text><text x="284" y="44" class="mid m">v (mV)</text>
+  <text x="480" y="28" class="mid s">decision circuit</text><text x="480" y="44" class="mid m">sample and compare</text>
+  <text x="650" y="28" class="mid s">data</text><text x="650" y="44" class="mid m">0 / 1</text>
+  <!-- fibre -->
+  <line class="opt thick" x1="20" y1="178" x2="86" y2="178" marker-end="url(#arr-opt)"/>
+  <text x="22" y="166" class="opt">P(t)</text>
+  <!-- photodiode -->
+  <use href="#s-pd" class="opt" transform="translate(130,180) rotate(-90)"/>
+  <text x="140" y="200" class="s opt">ℛ·P</text>
+  <!-- noise source -->
+  <use href="#s-isrc" class="ctrl" transform="translate(196,180) rotate(-90)"/>
+  <text x="216" y="184" class="ctrl">i<tspan dy="4" font-size="10">n,rms</tspan></text>
+  <path d="M130 150 V120 H250 M196 150 V120 M130 210 V230 H196 V210"/>
+  <use href="#s-gnd" x="163" y="230"/>
+  <!-- TIA -->
+  <use href="#s-amp" x="284" y="120"/>
+  <text x="278" y="124" class="mid s">−A</text>
+  <path d="M226 120 V76 H254 M314 76 H340 V120"/>
+  <use href="#s-res" x="284" y="76"/>
+  <text x="284" y="62" class="mid">R<tspan dy="4" font-size="10">F</tspan></text>
+  <path class="elec" d="M318 120 H396"/>
+  <use href="#s-dot" x="196" y="120"/><use href="#s-dot" x="226" y="120"/><use href="#s-dot" x="340" y="120"/>
+  <!-- decision circuit -->
+  <rect class="box" x="372" y="84" width="196" height="102" rx="8"/>
+  <use href="#s-amp" x="430" y="120"/>
+  <text x="430" y="166" class="mid s">v ≷ V<tspan dy="3" font-size="9">DTH</tspan></text>
+  <path class="elec" d="M464 120 H492"/>
+  <rect class="box" x="492" y="98" width="56" height="48" rx="3"/>
+  <text x="499" y="124" class="s">D</text><text x="541" y="124" class="s end">Q</text>
+  <path d="M492 132 l8 5 l-8 5"/>
+  <path class="ctrl" d="M470 214 V137 H492"/>
+  <text x="470" y="230" class="mid s ctrl">clock from clock-and-data recovery</text>
+  <line class="elec" x1="548" y1="120" x2="600" y2="120" marker-end="url(#arr-elec)"/>
+  <text x="608" y="124">…1 0 1 1 0…</text>
+  <!-- the result -->
+  <text x="24" y="266" class="t">Sensitivity: the power at which 𝒬 reaches its target</text>
+  <text x="24" y="288">P<tspan dy="4" font-size="10">sens</tspan><tspan dy="-4"> = 𝒬 · i</tspan><tspan dy="4" font-size="10">n,rms</tspan><tspan dy="-4"> / ℛ, with 𝒬 = 7.03 at BER 10⁻¹² or 3.49 at 2.4 × 10⁻⁴ (NRZ, zero level dark)</tspan></text>
+</svg>
+<div class="key-row"><span><i class="sw c-opt"></i>light and photocurrent</span><span><i class="sw c-ctrl"></i>noise current and the recovered clock</span><span><i class="sw c-elec"></i>voltage signal</span></div>
+<figcaption><b>Drawn:</b> the receiver chain as blocks, left to right: fibre (power $P$ in µW), photodiode with the TIA noise $i_{n,\mathrm{rms}}$ added (current in µA), TIA (voltage in mV), and a decision flip-flop clocked by clock recovery that outputs bits; the bottom line gives the sensitivity. Light → current (× responsivity $\mathcal{R}$) → voltage (× transimpedance) → decision. With the TIA noise referred to the input (violet), the smallest usable power is that noise times $\mathcal{Q}$, divided by $\mathcal{R}$.</figcaption>
+</figure>
+<ul class="take">
+  <li><b>Sensitivity is noise in optical units</b>$\bar P_{\mathrm{sens}} = \mathcal{Q}\,i_n^{\mathrm{rms}}/\mathcal{R}$. Every µA of TIA noise and every 0.1 A/W of responsivity show up directly in dBm.</li>
+  <li><b>Everything else is a penalty</b>Finite extinction ratio, relative intensity noise (RIN), inter-symbol interference (ISI), crosstalk, jitter and reflections each cost dB of power; to first order the dB add.</li>
+  <li><b>The target moves the answer</b>Forward error correction (FEC) lowers $\mathcal{Q}$ from 7.0 to 3.4–3.5: about 3 dB of optical sensitivity. PAM4 costs 4.8 dB at equal noise but wins most of it back by halving the bandwidth.</li>
+</ul>
+</div>
+
+<section class="sec" id="ber">
+<h2>From noise to bit errors</h2>
+<p class="lead">The decision circuit samples once per bit and compares with a threshold. Gaussian noise spreads each level into a bell; the tails that cross the threshold are the errors.</p>
+
+<p>The error probability is the area of a Gaussian tail beyond the threshold. With the threshold at its optimum, that area depends on one number only: the signal swing divided by the sum of the rms noise on the two levels, $\mathcal{Q}$.</p>
+
+<div class="eq" data-label="BER of a binary decision" data-src="Säckinger (2018) Eqs. (4.8)–(4.10) · Agrawal (2021) Eqs. (4.6.10)–(4.6.11)" data-cite="1,2">
+$$ \mathrm{BER} = \int_{\mathcal{Q}}^{\infty}\frac{e^{-x^2/2}}{\sqrt{2\pi}}\,\dd x = \frac12\,\mathrm{erfc}\!\left(\frac{\mathcal{Q}}{\sqrt2}\right), \qquad \mathcal{Q} = \frac{i_S^{pp}}{i_{n,0}^{\mathrm{rms}} + i_{n,1}^{\mathrm{rms}}} \;\xrightarrow{\;i_{n,0} = i_{n,1}\;}\; \frac{i_S^{pp}}{2\,i_n^{\mathrm{rms}}} $$
+<div class="where">$i_S^{pp}$ peak-to-peak signal current (input-referred) · $i_{n,0}^{\mathrm{rms}}$, $i_{n,1}^{\mathrm{rms}}$ rms noise on the zeros and ones · threshold at the optimum (where the two error rates balance) · zeros and ones equally likely</div>
+</div>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 290" role="img" aria-label="Left: a noisy NRZ waveform 0 1 0 0 1 1 0; the ones are noisier than the zeros. Right: sideways probability densities of the sampled values, narrow for zeros, wide for ones, with the decision threshold placed below the midpoint and the error tails shaded.">
+  <text x="102" y="24" class="mid s m">bit</text>
+  <text x="61" y="44" class="mid">0</text><text x="102" y="44" class="mid">1</text><text x="144" y="44" class="mid">0</text><text x="185" y="44" class="mid">0</text><text x="226" y="44" class="mid">1</text><text x="268" y="44" class="mid">1</text><text x="309" y="44" class="mid">0</text>
+  <path class="elec thin" d="M40 218 L45 225 L50 218 L56 217 L61 212 L66 218 L71 230 L76 224 L81 229 L81 84 L87 86 L92 83 L97 53 L102 94 L107 88 L112 88 L118 53 L123 52 L123 212 L128 216 L133 223 L138 220 L144 225 L149 214 L154 223 L159 224 L164 214 L164 235 L169 225 L175 231 L180 214 L185 213 L190 217 L195 219 L201 226 L206 222 L206 73 L211 64 L216 72 L221 100 L226 67 L232 84 L237 87 L242 56 L247 81 L247 101 L252 47 L258 75 L263 78 L268 67 L273 88 L278 79 L283 56 L289 93 L289 226 L294 229 L299 233 L304 223 L309 221 L314 208 L320 226 L325 214 L330 216"/>
+  <path class="dim" d="M40 80 H340 M40 220 H340"/>
+  <!-- threshold -->
+  <path class="ctrl dash" d="M40 173 H476"/>
+  <!-- pdfs -->
+  <path class="elec" d="M372 18 L394 18 L397 24 L401 29 L404 35 L408 41 L411 47 L414 52 L417 58 L419 64 L421 70 L422 75 L422 81 L422 87 L420 92 L419 98 L416 104 L413 110 L410 115 L407 121 L403 127 L400 132 L396 138 L393 144 L389 150 L387 155 L384 161 L382 167 L380 172 L378 178 L377 184 L376 190 L375 195 L374 201 L374 207 L373 213 L373 218 L373 224 L372 224 Z"/>
+  <path class="elec" d="M372 148 L373 148 L374 151 L375 155 L376 158 L377 162 L379 165 L382 169 L386 172 L390 176 L395 179 L401 182 L408 186 L416 189 L425 193 L433 196 L442 200 L450 203 L457 207 L464 210 L468 213 L471 217 L472 220 L471 224 L468 227 L463 231 L456 234 L449 238 L440 241 L432 244 L423 248 L415 251 L407 255 L400 258 L394 262 L389 265 L385 269 L382 272 L372 272 Z"/>
+  <path class="f-ctrl nostroke" opacity=".6" d="M372 173 L380 173 L379 176 L378 179 L377 182 L377 185 L376 187 L376 190 L375 193 L375 196 L374 199 L374 201 L374 204 L374 207 L373 210 L373 213 L373 216 L373 218 L373 221 L373 224 L372 224 Z"/>
+  <path class="f-ctrl nostroke" opacity=".6" d="M372 148 L373 148 L373 149 L374 151 L374 152 L374 154 L375 155 L375 156 L375 158 L376 159 L377 161 L377 162 L378 163 L379 165 L380 166 L381 168 L383 169 L384 171 L385 172 L387 173 L372 173 Z"/>
+  <line class="mute" x1="372" y1="16" x2="372" y2="276"/>
+  <!-- Q brackets -->
+  <path class="mute" d="M482 80 H490 M486 80 V173 M482 173 H490 M486 173 V220 M482 220 H490"/>
+  <text x="494" y="130" class="s">𝒬·σ₁</text><text x="494" y="201" class="s">𝒬·σ₀</text>
+  <!-- labels -->
+  <text x="540" y="76" class="t">one: I₁ = ℛ·P₁</text>
+  <text x="540" y="94" class="s">wide: shot, APD, RIN add here</text>
+  <text x="540" y="164" class="ctrl">threshold V<tspan dy="3" font-size="9">DTH</tspan></text>
+  <text x="540" y="216" class="t">zero: I₀ = ℛ·P₀</text>
+  <text x="540" y="234" class="s">narrow: TIA noise only</text>
+  <text x="540" y="268" class="s m">I₁ − I₀ = ℛ·OMA</text>
+  <text x="188" y="276" class="mid s m">received waveform (noisy)</text>
+</svg>
+<div class="key-row"><span><i class="sw c-elec"></i>received signal and its level densities</span><span><i class="sw c-ctrl"></i>threshold and error tails</span></div>
+<figcaption><b>Drawn:</b> left, a noisy NRZ waveform (bits 0 1 0 0 1 1 0) with its one and zero levels $I_1$, $I_0$ and the threshold $V_{DTH}$; right, the sampled values as two Gaussian densities turned sideways, wide for ones and narrow for zeros, with the error tails shaded. With signal-dependent noise (shot, avalanche, RIN) the ones are noisier, so the best threshold sits below the midpoint and $\mathcal{Q} = (I_1-I_0)/(\sigma_0+\sigma_1)$. Drawn at $\mathcal{Q} \approx 2$ so that the error tails (shaded violet) are visible.</figcaption>
+</figure>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th class="num">Reference BER</th><th class="num">$\mathcal{Q}$</th><th>Where it is used</th></tr></thead>
+<tbody>
+<tr><td class="num">10⁻²</td><td class="num">2.33</td><td>Input of a strong low-density parity-check (LDPC) code, e.g. 50G-PON</td></tr>
+<tr><td class="num">2.4 × 10⁻⁴</td><td class="num">3.49 (PAM4: 3.41)</td><td>Input of the KP4 Reed–Solomon code: 100G/lane Ethernet optics</td></tr>
+<tr><td class="num">10⁻⁹</td><td class="num">6.00</td><td>Older textbook reference</td></tr>
+<tr><td class="num">10⁻¹²</td><td class="num">7.03</td><td>Links without FEC</td></tr>
+<tr><td class="num">10⁻¹⁵</td><td class="num">7.94</td><td>Component makers' internal target</td></tr>
+</tbody></table></div>
+<p>Säckinger Table 4.1 <a class="cite" href="#src-1">[1]</a>, except the 2.4 × 10⁻⁴ row: computed (PAM4 from $\tfrac34 Q(x)$, section on PAM4 below).</p>
+</section>
+
+<section class="sec" id="sensitivity">
+<h2>Electrical, average and OMA sensitivity</h2>
+<p class="lead">Sensitivity is the smallest signal that still meets the reference BER. Three versions are in use, differing by factors of two and by the extinction ratio.</p>
+
+<p>Sensitivity follows by turning the definition of $\mathcal{Q}$ round: fix $\mathcal{Q}$ at the value the reference BER requires and solve for the signal swing.</p>
+
+<div class="eq" data-label="Electrical sensitivity" data-src="Säckinger (2018) Eqs. (4.19)–(4.20)" data-cite="1">
+$$ i_{\mathrm{sens}}^{pp} = 2\,\mathcal{Q}\,i_n^{\mathrm{rms}} \qquad\text{or, with unequal noise,}\qquad i_{\mathrm{sens}}^{pp} = \mathcal{Q}\left(i_{n,0}^{\mathrm{rms}} + i_{n,1}^{\mathrm{rms}}\right) $$
+<div class="where">$i_{\mathrm{sens}}^{pp}$ smallest peak-to-peak input current for the reference BER · 1 µA rms at 10⁻¹² → 14.07 µA peak-to-peak</div>
+</div>
+<p>Dividing the current by the responsivity $\mathcal{R}$ turns it into optical power. The peak-to-peak current corresponds to the OMA. With a dark zero level the average power is half the OMA, which is the factor of two between the two cards below.</p>
+
+<div class="grid2">
+<div class="eq key" data-label="Optical sensitivity (average power)" data-src="Säckinger (2018) Eqs. (4.21)–(4.22)" data-cite="1">
+$$ \bar P_{\mathrm{sens}} = \frac{\mathcal{Q}\,i_n^{\mathrm{rms}}}{\mathcal{R}} $$
+<div class="where">$\bar P_{\mathrm{sens}}$ time-averaged optical power · $\mathcal{R}$ responsivity, A/W · assumes NRZ with a dark zero level ($ER = \infty$)</div>
+</div>
+<div class="eq key" data-label="OMA sensitivity" data-src="Säckinger (2018) Eqs. (4.25)–(4.26)" data-cite="1">
+$$ \mathrm{OMA}_{\mathrm{sens}} = \frac{2\,\mathcal{Q}\,i_n^{\mathrm{rms}}}{\mathcal{R}} $$
+<div class="where">OMA peak-to-peak optical power $P_1 - P_0$ · independent of $ER$ when the noise is signal-independent</div>
+</div>
+</div>
+<p>With a finite extinction ratio the zero level carries power that adds to the average without adding to the swing. The receiver still needs the same OMA, so the average power it needs rises by the factor below.</p>
+
+<div class="eq" data-label="Average sensitivity at finite extinction ratio" data-src="Derived: OMA = 2P̄(ER−1)/(ER+1) (G1) with OMA fixed at OMA_sens; equals Säckinger Eq. (4.65)" data-cite="1">
+$$ \bar P_{\mathrm{sens}}(ER) = \frac{\mathrm{OMA}_{\mathrm{sens}}}{2}\cdot\frac{ER+1}{ER-1} $$
+<div class="where">The factor $(ER+1)/(ER-1)$ is the extinction-ratio power penalty: 0.87 dB at $ER = 10$ dB, 2.2 dB at 6 dB, 4.2 dB at 3.5 dB</div>
+</div>
+
+<div class="ex" data-title="Säckinger's 10 Gb/s receiver">
+<p>$i_n^{\mathrm{rms}} = 1\un{\mu A}$, $\mathcal{R} = 0.8\un{A/W}$, BER $10^{-12}$:</p>
+$$ \begin{aligned} \bar P_{\mathrm{sens}} &= \frac{\mathcal{Q}\,i_n^{\mathrm{rms}}}{\mathcal{R}} \;\text{(H3.3)} = \frac{7.03 \times 1\un{\mu A}}{0.8\un{A/W}} = 8.79\un{\mu W} = -20.6\un{dBm} \\ \mathrm{OMA}_{\mathrm{sens}} &= \frac{2\,\mathcal{Q}\,i_n^{\mathrm{rms}}}{\mathcal{R}} \;\text{(H3.4)} = \frac{2 \times 7.03 \times 1\un{\mu A}}{0.8\un{A/W}} = 17.6\un{\mu W} = -17.6\un{dBm} \end{aligned} $$
+<p>Both numbers are his (§4.4).</p>
+</div>
+
+
+<div class="trap"><p><b>An average-power sensitivity hides the extinction ratio.</b> Säckinger <a class="cite" href="#src-1">[1]</a>'s $\bar P_{\mathrm{sens}}$ assumes $ER = \infty$, so two datasheets quoting −20 dBm average can differ by 4 dB in what they need from a real transmitter. Ethernet therefore specifies receivers in OMA (outer OMA for PAM4).</p></div>
+</section>
+
+<section class="sec" id="detector">
+<h2>Shot noise and the APD</h2>
+<p class="lead">The photocurrent adds shot noise to the ones, so solve $\mathcal{Q} = i_S^{pp}/(\sigma_0 + \sigma_1)$ for the power. The result is the circuit term plus a shot term that grows with $\mathcal{Q}^2$.</p>
+
+<div class="eq" data-label="PIN receiver with shot noise" data-src="Säckinger (2018) Eq. (4.30)" data-cite="1">
+$$ \bar P_{\mathrm{sens,PIN}} = \frac{\mathcal{Q}\,i_{n,\mathrm{ckt}}^{\mathrm{rms}}}{\mathcal{R}} + \frac{\mathcal{Q}^2\,q\,\mathrm{BW}_n}{\mathcal{R}} $$
+<div class="where">$i_{n,\mathrm{ckt}}^{\mathrm{rms}}$ circuit (TIA) noise · $q$ electron charge · $\mathrm{BW}_n$ noise bandwidth · second term: shot noise of the ones, $4q\bar P\,\mathrm{BW}_n$ for NRZ</div>
+</div>
+<div class="ex" data-title="25.78 Gb/s NRZ, PIN photodiode, no FEC">
+<p>The H2 TIA demo at 19 GHz bandwidth gives $i_n^{\mathrm{rms}} = 1.26\un{\mu A}$; $\mathcal{R} = 0.9$ A/W; <b>zero level dark</b>; <b>noise bandwidth $\mathrm{BW}_n = 0.75\,R_b$</b> (the value Säckinger uses for his sensitivity tables) $= 0.75 \times 25.78 = 19.3$ GHz.</p>
+$$ \bar P_{\mathrm{sens,PIN}} = \frac{\mathcal{Q}\,i_{n,\mathrm{ckt}}^{\mathrm{rms}}}{\mathcal{R}} + \frac{\mathcal{Q}^2\,q\,\mathrm{BW}_n}{\mathcal{R}} \;\text{(H3.6)} $$
+$$ \begin{aligned} \bar P_{\mathrm{sens}} &= \underbrace{\frac{7.03 \times 1.26\un{\mu A}}{0.9\un{A/W}}}_{9.84\,\mu\mathrm{W}} + \underbrace{\frac{7.03^2 \times 1.602\e{-19}\un{C} \times 19.3\e{9}\un{Hz}}{0.9\un{A/W}}}_{0.17\,\mu\mathrm{W}\ (\text{shot})} \\[4pt] &= 10.0\un{\mu W} = -20.0\un{dBm}, \qquad \mathrm{OMA} = 2\bar P_{\mathrm{sens}} = 20.0\un{\mu W} = -17.0\un{dBm} \end{aligned} $$
+<p>At $ER = 6$ dB the average-power requirement rises by the factor $(ER+1)/(ER-1)$ (H3.5), 2.2 dB, to −17.8 dBm; the OMA requirement does not move.</p>
+</div>
+<p>An APD multiplies the signal by $M$, so the circuit term, referred to the optical input, falls as $1/M$. The price is the excess noise factor $F$ on the shot term, and $F$ grows with $M$. The optimum gain $M_{\mathrm{opt}}$ minimises the sum of the falling circuit term and the rising shot term.</p>
+
+<div class="eq key" data-label="APD receiver and its optimum gain" data-src="Säckinger (2018) Eqs. (4.31), (4.33), (3.17) · Agrawal (2021) Eqs. (4.6.17), (4.6.19)" data-cite="1,2">
+$$ \begin{gathered} \bar P_{\mathrm{sens,APD}} = \frac{1}{M}\,\frac{\mathcal{Q}\,i_{n,\mathrm{ckt}}^{\mathrm{rms}}}{\mathcal{R}} + F\,\frac{\mathcal{Q}^2\,q\,\mathrm{BW}_n}{\mathcal{R}}, \qquad F = k_A M + (1-k_A)\left(2 - \frac1M\right) \\[8pt] M_{\mathrm{opt}} = \sqrt{\frac{i_{n,\mathrm{ckt}}^{\mathrm{rms}}}{k_A\,\mathcal{Q}\,q\,\mathrm{BW}_n} - \frac{1 - k_A}{k_A}} \end{gathered} $$
+<div class="where">$M$ avalanche gain · $\mathcal{R}$ primary (unity-gain) responsivity · $F$ excess noise factor · $k_A$ ionisation-coefficient ratio (≈ 0.6 InGaAs, 0.03 Si per Säckinger <a class="cite" href="#src-1">[1]</a>; 0.09 for the Ge/Si APD of his §3.4, <a data-ch-link="E2"></a>)<br>A lower target $\mathcal{Q}$ shrinks the shot term faster ($\mathcal{Q}^2$) than the circuit term ($\mathcal{Q}$): with FEC the best gain is higher.</div>
+</div>
+<p>Where (H3.7) comes from: following Säckinger <a class="cite" href="#src-1">[1]</a> §4.4, repeat the PIN calculation of (H3.6) with the signal multiplied by $M$ and the shot noise of the ones multiplied by $M^2F$ (his Eq. (3.16)), solve for the power, then set its derivative with respect to $M$ to zero. $F(M)$ is McIntyre's excess-noise result, his Eq. (3.17), taken as given.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ i_S^{pp} = M\mathcal{R}\,(P_1 - P_0) = 2M\mathcal{R}\,\bar P $$</div><div class="dw">NRZ with a dark zero: $P_1 = 2\bar P$, $P_0 = 0$; the avalanche gain multiplies the primary photocurrent</div></div>
+<div class="dl"><div class="dm">$$ i_{n,0}^{\mathrm{rms}} = i_{n,\mathrm{ckt}}^{\mathrm{rms}}, \qquad i_{n,1}^{\mathrm{rms}} = \sqrt{4q\,F M^2\,\mathcal{R}\bar P\,\mathrm{BW}_n + \left(i_{n,\mathrm{ckt}}^{\mathrm{rms}}\right)^2} $$</div><div class="dw">no light, no shot noise on the zeros; on the ones the multiplied shot noise $2qFM^2\mathcal{R}P_1\mathrm{BW}_n$ adds in power to the circuit noise</div></div>
+<div class="dl"><div class="dm">$$ \frac{2M\mathcal{R}\bar P}{\mathcal{Q}} - i_{n,\mathrm{ckt}}^{\mathrm{rms}} = \sqrt{4q\,F M^2\,\mathcal{R}\bar P\,\mathrm{BW}_n + \left(i_{n,\mathrm{ckt}}^{\mathrm{rms}}\right)^2} $$</div><div class="dw">put both into $\mathcal{Q} = i_S^{pp}/(i_{n,0}^{\mathrm{rms}} + i_{n,1}^{\mathrm{rms}})$ of (H3.1) and keep the square root alone</div></div>
+<div class="dl"><div class="dm">$$ \left(\frac{2M\mathcal{R}\bar P}{\mathcal{Q}}\right)^2 - \frac{4M\mathcal{R}\bar P}{\mathcal{Q}}\,i_{n,\mathrm{ckt}}^{\mathrm{rms}} = 4q\,F M^2\,\mathcal{R}\bar P\,\mathrm{BW}_n $$</div><div class="dw">square both sides: the $\left(i_{n,\mathrm{ckt}}^{\mathrm{rms}}\right)^2$ cancels</div></div>
+<div class="dl"><div class="dm">$$ \bar P_{\mathrm{sens,APD}} = \frac{1}{M}\,\frac{\mathcal{Q}\,i_{n,\mathrm{ckt}}^{\mathrm{rms}}}{\mathcal{R}} + F\,\frac{\mathcal{Q}^2\,q\,\mathrm{BW}_n}{\mathcal{R}} $$</div><div class="dw">divide by $4M\mathcal{R}\bar P/\mathcal{Q}$ and solve for $\bar P$: first line of (H3.7); $M = F = 1$ gives back (H3.6)</div></div>
+<div class="dl"><div class="dm">$$ \frac{\partial \bar P_{\mathrm{sens,APD}}}{\partial M} = -\frac{1}{M^2}\,\frac{\mathcal{Q}\,i_{n,\mathrm{ckt}}^{\mathrm{rms}}}{\mathcal{R}} + \left(k_A + \frac{1-k_A}{M^2}\right)\frac{\mathcal{Q}^2\,q\,\mathrm{BW}_n}{\mathcal{R}} = 0 $$</div><div class="dw">$\mathrm{d}F/\mathrm{d}M = k_A + (1-k_A)/M^2$ from $F = k_A M + (1-k_A)(2 - 1/M)$; the circuit term falls and the shot term rises with $M$</div></div>
+<div class="dl"><div class="dm">$$ k_A M^2 = \frac{i_{n,\mathrm{ckt}}^{\mathrm{rms}}}{\mathcal{Q}\,q\,\mathrm{BW}_n} - (1-k_A) $$</div><div class="dw">multiply by $M^2\mathcal{R}/(\mathcal{Q}^2 q\,\mathrm{BW}_n)$</div></div>
+<div class="dl"><div class="dm">$$ M_{\mathrm{opt}} = \sqrt{\frac{i_{n,\mathrm{ckt}}^{\mathrm{rms}}}{k_A\,\mathcal{Q}\,q\,\mathrm{BW}_n} - \frac{1 - k_A}{k_A}} $$</div><div class="dw">divide by $k_A$ and take the root: second line of (H3.7), Säckinger's Eq. (4.33)</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} \bar P_{\mathrm{sens,APD}} &= \frac{1}{M}\,\frac{\mathcal{Q}\,i_{n,\mathrm{ckt}}^{\mathrm{rms}}}{\mathcal{R}} + F\,\frac{\mathcal{Q}^2\,q\,\mathrm{BW}_n}{\mathcal{R}} \\ &= \frac{1}{10}\,\frac{7.03 \times 1\ \mu\mathrm{A}}{0.8\ \mathrm{A/W}} \\ &\quad + 6\,\frac{7.03^2 \times 1.602\times10^{-19}\ \mathrm{C} \times 7.5\ \mathrm{GHz}}{0.8\ \mathrm{A/W}} \\ &= 0.879\ \mu\mathrm{W} + 0.445\ \mu\mathrm{W} = 1.32\ \mu\mathrm{W} = -28.8\ \mathrm{dBm} \end{aligned} $$</div><div class="dw">check with the APD row of the table below: 10 Gb/s, $\mathrm{BW}_n = 0.75\,R_b$, $M = 10$, $F = 6$</div></div>
+</div>
+<figure class="fig">
+<div id="plot-apdgain"></div>
+<figcaption><b>Plotted:</b> APD sensitivity (H3.7) against gain $M$ for the conditions of the table below (10 Gb/s, BER $10^{-12}$, $\mathcal{Q} = 7.03$, $i_{n,\mathrm{ckt}}^{\mathrm{rms}} = 1$ µA, $\mathcal{R} = 0.8$ A/W, $\mathrm{BW}_n = 7.5$ GHz). The circuit term falls as $1/M$; the shot term rises with $F(M)$. $k_A = 0.5$ gives $F = 5.95 \approx 6$ at $M = 10$, the table's −28.8 dBm, and an optimum $M_{\mathrm{opt}} = 15$ at −29.2 dBm; $k_A = 0.09$ (the Ge/Si APD) moves the optimum to $M_{\mathrm{opt}} = 36$ at −32.1 dBm. At $M = 1$ both reduce to the PIN, −20.5 dBm.</figcaption>
+</figure>
+<script>(function(){
+  var Q = 7.03, i = 1e-6, R = 0.8, q = 1.602e-19, B = 7.5e9;
+  function dBm(p) { return 10 * Math.log10(p / 1e-3); }
+  function F(M, k) { return k * M + (1 - k) * (2 - 1 / M); }
+  var Ms = Course.math.logspace(1, 100, 200), tA = [], tB = [], ck = [], shA = [], shB = [];
+  Ms.forEach(function (M) {
+    var c = Q * i / R / M, s = Q * Q * q * B / R;
+    ck.push([M, dBm(c)]); shA.push([M, dBm(F(M, 0.5) * s)]); shB.push([M, dBm(F(M, 0.09) * s)]);
+    tA.push([M, dBm(c + F(M, 0.5) * s)]); tB.push([M, dBm(c + F(M, 0.09) * s)]);
+  });
+  Course.plot('#plot-apdgain', { w: 640, h: 360, ml: 60,
+    title: 'APD sensitivity versus gain (equation H3.7)',
+    x: { label: 'avalanche gain M', min: 1, max: 100, log: true }, y: { label: 'sensitivity (dBm)', min: -42, max: -18 },
+    series: [{ name: 'total, k_A = 0.5', pts: tA, color: 1, width: 2.5 },
+             { name: 'total, k_A = 0.09', pts: tB, color: 3, width: 2.5 },
+             { name: 'circuit term (1/M)', pts: ck, color: 8, dash: '6 4' },
+             { name: 'shot term, k_A = 0.5', pts: shA, color: 1, dash: '2 3' },
+             { name: 'shot term, k_A = 0.09', pts: shB, color: 3, dash: '2 3' }],
+    marks: [{ pt: [1, -20.52], label: 'PIN −20.5', color: 1 },
+            { pt: [10, -28.78], color: 1 }, { text: 'M = 10: −28.8', at: [10, -25.5], anchor: 'end' },
+            { pt: [15.36, -29.16], color: 1 }, { text: 'M_opt = 15: −29.2', at: [18, -27.2], anchor: 'start' },
+            { pt: [36.1, -32.09], color: 3 }, { text: 'M_opt = 36: −32.1', at: [36.1, -30.7], anchor: 'middle' }] });
+})();</script>
+
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>10 Gb/s, BER 10⁻¹², $i_{n,\mathrm{ckt}}^{\mathrm{rms}} = 1$ µA</th><th class="num">Circuit noise only</th><th class="num">With detector noise</th><th class="num">Measured (literature)</th></tr></thead>
+<tbody>
+<tr><td>PIN</td><td class="num">−20.6 dBm</td><td class="num">−20.5 dBm</td><td class="num">−21.5 dBm</td></tr>
+<tr><td>APD, $M = 10$, $F = 6$</td><td class="num">−30.6 dBm</td><td class="num">−28.8 dBm</td><td class="num">−27.7 dBm</td></tr>
+<tr><td>Optical preamplifier + PIN, $G = 100$</td><td class="num">−40.6 dBm</td><td class="num">−36.2 dBm</td><td class="num">−35.5 dBm</td></tr>
+</tbody></table></div>
+<p>Säckinger Tables <a class="cite" href="#src-1">[1]</a> 4.3–4.5 ($\mathcal{R} = 0.8$ A/W, $\mathrm{BW}_n = 0.75\,R_b$). Shot noise barely moves the PIN; it costs the APD 1.8 dB.</p>
+</section>
+
+<section class="sec" id="pam4">
+<h2>PAM4 at the pre-FEC BER</h2>
+<p class="lead">Four levels make three eyes, each one third of the outer swing. With FEC behind it, the receiver only has to reach BER $2.4\times10^{-4}$.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 300" role="img" aria-label="Left: a noisy four-level PAM4 waveform. Right: four sideways probability densities, wider for higher levels, with three decision thresholds between them; the thresholds sit closer to the lower level of each pair, and the top eye has the smallest Q.">
+  <text x="20" y="74">10</text><text x="20" y="134">11</text><text x="20" y="194">01</text><text x="20" y="254">00</text>
+  <path class="dim" d="M40 70 H344 M40 130 H344 M40 190 H344 M40 250 H344"/>
+  <path class="elec thin" d="M40 246 L46 247 L52 248 L59 255 L65 243 L71 245 L78 251 L78 138 L84 133 L90 120 L96 116 L102 132 L109 126 L115 124 L115 76 L121 77 L128 71 L134 72 L140 73 L146 80 L152 74 L152 192 L159 192 L165 183 L171 196 L178 194 L184 192 L190 181 L190 248 L196 253 L202 244 L209 249 L215 254 L221 245 L228 256 L228 74 L234 69 L240 72 L246 74 L252 71 L259 77 L265 66 L265 128 L271 136 L278 130 L284 125 L290 135 L296 138 L302 128 L302 184 L309 189 L315 189 L321 189 L328 196 L334 185 L340 196"/>
+  <!-- thresholds (optimum, unequal noise) -->
+  <path class="ctrl dash" d="M40 224 H462 M40 163 H462 M40 103 H462"/>
+  <text x="468" y="107" class="s ctrl">V₃</text><text x="468" y="167" class="s ctrl">V₂</text><text x="468" y="228" class="s ctrl">V₁</text>
+  <!-- pdfs -->
+  <line class="mute" x1="380" y1="24" x2="380" y2="276"/>
+  <path class="elec" d="M380 229 L381 229 L381 231 L383 232 L385 234 L388 236 L393 238 L399 240 L407 241 L416 243 L425 245 L433 246 L438 248 L440 250 L438 252 L433 254 L425 255 L416 257 L407 259 L399 260 L393 262 L388 264 L385 266 L383 268 L381 269 L381 271 L380 271 Z"/>
+  <path class="elec" d="M380 163 L381 163 L381 165 L382 168 L384 170 L386 172 L390 174 L395 176 L401 179 L408 181 L415 183 L421 186 L425 188 L427 190 L425 192 L421 194 L415 197 L408 199 L401 201 L395 204 L390 206 L386 208 L384 210 L382 212 L381 215 L381 217 L380 217 Z"/>
+  <path class="elec" d="M380 97 L381 100 L382 102 L383 105 L385 108 L388 111 L392 114 L397 116 L403 119 L409 122 L414 124 L417 127 L418 130 L417 133 L414 136 L409 138 L403 141 L397 144 L392 146 L388 149 L385 152 L383 155 L382 158 L381 160 L380 163 Z"/>
+  <path class="elec" d="M380 31 L381 34 L381 38 L383 41 L384 44 L387 47 L390 50 L395 54 L400 57 L404 60 L409 64 L411 67 L412 70 L411 73 L409 76 L404 80 L400 83 L395 86 L390 90 L387 93 L384 96 L383 99 L381 102 L381 106 L380 109 Z"/>
+  <!-- eye labels -->
+  <text x="500" y="96" class="t">top eye: 𝒬 smallest</text>
+  <text x="500" y="114" class="s">noisiest pair of levels</text>
+  <text x="500" y="164">middle eye</text>
+  <text x="500" y="220">bottom eye: 𝒬 largest</text>
+  <text x="500" y="238" class="s">quietest pair of levels</text>
+  <text x="500" y="30" class="s m">equal spacing: d = OMA<tspan dy="3" font-size="9">outer</tspan><tspan dy="-3"> / 3</tspan></text>
+  <text x="40" y="280" class="s">PIN, thermal-limited: equal noise, thresholds at the midpoints.</text>
+  <text x="40" y="294" class="s">APD, shot or RIN: noise grows with level, thresholds move down, the top eye fails first.</text>
+</svg>
+<figcaption><b>Drawn:</b> PAM4 decision with level-dependent noise: left, a noisy four-level waveform with each level's bit pair; right, the four level densities turned sideways, wider for higher levels, with the three thresholds $V_1$, $V_2$, $V_3$ and the three eyes labelled. Gray coding (00, 01, 11, 10) makes a slip to a neighbouring level cost one bit. Each threshold sits where the two neighbouring error rates balance, as for NRZ.</figcaption>
+</figure>
+
+<p>The NRZ argument carries over to each of the three eyes. Neighbouring levels are spaced by the outer OMA divided by $M-1$, so for the same distance $x_M$ from level to threshold the outer swing must be $M-1$ times larger.</p>
+
+<div class="eq key" data-label="PAM-M sensitivity (outer OMA)" data-src="Derived from the PAM-M card of G2 (Säckinger (2018) Eq. (A.20) for M = 4) with d = ℛ·OMA_outer/(M−1)" data-cite="1">
+$$ \begin{gathered} \mathrm{OMA}_{\mathrm{outer}}^{\mathrm{sens}} = \frac{2\,(M-1)\,x_M\,i_n^{\mathrm{rms}}}{\mathcal{R}}, \qquad x_M = Q^{-1}\!\left(\frac{\mathrm{BER}\,\log_2 M}{2\,(1-1/M)}\right) \\[8pt] M = 4,\ \mathrm{BER} = 2.4\times10^{-4}: \qquad x_4 = 3.41, \qquad \mathrm{OMA}_{\mathrm{outer}}^{\mathrm{sens}} = \frac{6 \times 3.41\;i_n^{\mathrm{rms}}}{\mathcal{R}} = \frac{20.5\,i_n^{\mathrm{rms}}}{\mathcal{R}} \end{gathered} $$
+<div class="where">$M$ number of levels · $x_M$ distance from level to threshold, in rms noise units · $Q^{-1}$ inverse Gaussian tail · equal noise on every level · NRZ ($M = 2$) gives back $2\mathcal{Q}\,i_n/\mathcal{R}$</div>
+</div>
+<p>Where (H3.8) comes from: start from the PAM-M error rate (G2.8) of <a data-ch-link="G2"></a>, write the level spacing as photocurrent, fix the BER and solve for the outer OMA.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ \mathrm{BER} = \frac{2\,(1 - 1/M)}{\log_2 M}\;Q\!\left(\frac{d}{2\sigma}\right) $$</div><div class="dw">(G2.8): Gray coding, nearest-neighbour errors, equal Gaussian noise $\sigma$ on every level</div></div>
+<div class="dl"><div class="dm">$$ d = \frac{\mathcal{R}\,\mathrm{OMA}_{\mathrm{outer}}}{M-1}, \qquad \sigma = i_n^{\mathrm{rms}} $$</div><div class="dw">the $M$ levels split the outer swing into $M-1$ equal steps; the photodiode turns each optical step into a current step $\mathcal{R}\times$ power</div></div>
+<div class="dl"><div class="dm">$$ x_M \equiv \frac{d}{2\,i_n^{\mathrm{rms}}} = Q^{-1}\!\left(\frac{\mathrm{BER}\,\log_2 M}{2\,(1-1/M)}\right) $$</div><div class="dw">fix the BER at the target and invert the tail function: the distance from level to threshold that the target needs</div></div>
+<div class="dl"><div class="dm">$$ \frac{\mathcal{R}\,\mathrm{OMA}_{\mathrm{outer}}^{\mathrm{sens}}}{2\,(M-1)\,i_n^{\mathrm{rms}}} = x_M \;\Rightarrow\; \mathrm{OMA}_{\mathrm{outer}}^{\mathrm{sens}} = \frac{2\,(M-1)\,x_M\,i_n^{\mathrm{rms}}}{\mathcal{R}} $$</div><div class="dw">insert $d$ and solve: first line of (H3.8)</div></div>
+<div class="dl"><div class="dm">$$ M = 2:\quad x_2 = Q^{-1}(\mathrm{BER}) = \mathcal{Q}, \qquad \mathrm{OMA}^{\mathrm{sens}} = \frac{2\,\mathcal{Q}\,i_n^{\mathrm{rms}}}{\mathcal{R}} $$</div><div class="dw">NRZ: the prefactor is 1 and the result is (H3.4)</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} M = 4:\quad x_4 &= Q^{-1}\!\left(\frac{2.4\times10^{-4} \times 2}{2 \times 0.75}\right) = Q^{-1}\!\left(3.2\times10^{-4}\right) = 3.41 \\ \mathrm{OMA}_{\mathrm{outer}}^{\mathrm{sens}} &= \frac{2 \times 3 \times 3.41\;i_n^{\mathrm{rms}}}{\mathcal{R}} = \frac{20.5\,i_n^{\mathrm{rms}}}{\mathcal{R}} \end{aligned} $$</div><div class="dw">the KP4 pre-FEC threshold: second line of (H3.8)</div></div>
+</div>
+
+<p>FEC enters this result only through $x_M$: a higher permitted BER means a smaller $x_M$. The gain in optical power is the ratio of the two $x_M$ values, less the extra noise from running faster to carry the code overhead.</p>
+
+<div class="eq" data-label="What FEC buys, in optical dB" data-src="Derived from (H3.8) and the noise-versus-rate scaling of H2; coding gain is taken further in I4; optical dB = half the electrical dB for signal-independent noise">
+$$ \begin{gathered} \Delta\bar P_{\mathrm{FEC}} = 10\log_{10}\frac{x_M(\mathrm{BER}_{\mathrm{out}})}{x_M(\mathrm{BER}_{\mathrm{in}})} \;-\; p\cdot 10\log_{10}\frac{n}{k} \\[8pt] \text{KP4, PAM4:}\quad 10\log_{10}\frac{6.99}{3.41} - 1.5 \times 0.25 = 3.1 - 0.4 = 2.7\un{dB} \end{gathered} $$
+<div class="where">$\mathrm{BER}_{\mathrm{in}}$ pre-FEC threshold · $\mathrm{BER}_{\mathrm{out}}$ target without FEC (10⁻¹²) · $n/k$ code overhead (544/514 for KP4) · $p$ exponent of $i_n^{\mathrm{rms}} \propto (\text{rate})^p$: 1.5 for a fixed TIA technology (<a data-ch-link="H2"></a>)</div>
+</div>
+
+<div class="ex" data-title="53.125 GBd PAM4 (100 Gb/s per lane), PIN, at the KP4 threshold">
+<p>H2 demo TIA at 28 GHz: $i_n^{\mathrm{rms}} = 2.25\un{\mu A}$, $\mathcal{R} = 0.9$ A/W, <b>equal noise on every level</b>.</p>
+$$ \begin{aligned} \mathrm{OMA}_{\mathrm{outer}}^{\mathrm{sens}} &= \frac{2\,(M-1)\,x_M\,i_n^{\mathrm{rms}}}{\mathcal{R}} = \frac{20.5\,i_n^{\mathrm{rms}}}{\mathcal{R}} \;\text{(H3.8)} \\ &= \frac{20.5 \times 2.25\un{\mu A}}{0.9\un{A/W}} = 51.2\un{\mu W} = -12.9\un{dBm} \quad(-12.8\ \text{with shot noise}) \end{aligned} $$
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Variant</th><th>Inputs</th><th class="num">Sensitivity</th></tr></thead>
+<tbody>
+<tr><td>Same lane, average power</td><td>$ER = 3.5$ dB (100G-FR minimum); the bright zero adds shot noise</td><td class="num">−11.4 dBm</td></tr>
+<tr><td>The capstone receiver of G1 (same formula)</td><td>1.74 µA, 0.8 A/W</td><td class="num">−13.5 dBm</td></tr>
+<tr><td>106.25 Gb/s as NRZ</td><td>≈ 56 GHz TIA, same technology: $2.25 \times 2^{1.5} = 6.36$ µA; $\mathcal{Q} = 3.49$, shot noise included</td><td class="num">−13.0 dBm OMA</td></tr>
+</tbody></table></div>
+<p>PAM4 is only 0.1–0.2 dB worse than NRZ here: the $\mathrm{BW}^3$ law of H2 at work (<a data-ch-link="G2"></a> gives 0.26 dB).</p>
+</div>
+
+</section>
+
+<section class="sec" id="ber-curve">
+<h2>BER curves, floors and the FEC line</h2>
+<p class="lead">Measure BER while attenuating the light and you get a waterfall. Thermal noise gives a straight line on $\mathcal{Q}$-scaled paper; signal-dependent noise bends it into a floor.</p>
+
+<p>Laser RIN is noise proportional to the received power, so raising the power raises it in step with the signal. Solving for the power as before gives the circuit and shot terms of the PIN receiver, divided by a factor that reaches zero when $r_I\mathcal{Q} = 1$.</p>
+
+<div class="eq" data-label="Sensitivity with laser RIN, and the floor" data-src="Agrawal (2021) Eqs. (4.7.10)–(4.7.11) · PAM4 ceiling: G2 / G3, derived for a dark zero level" data-cite="2">
+$$ \bar P_{\mathrm{sens}}(r_I) = \frac{\mathcal{Q}\,i_n^{\mathrm{rms}} + \mathcal{Q}^2 q\,\mathrm{BW}_n}{\mathcal{R}\,(1 - r_I^2\mathcal{Q}^2)}, \qquad r_I^2 = \mathrm{RIN}\cdot \mathrm{BW}_n, \qquad \mathcal{Q}_{\max}^{\mathrm{NRZ}} = \frac{1}{r_I}, \quad \mathcal{Q}_{\max}^{\mathrm{PAM4,\,top}} = \frac{1}{5\,r_I} $$
+<div class="where">RIN relative intensity noise of the transmitter, 1/Hz · $r_I$ its rms relative fluctuation in the noise bandwidth · above $\mathcal{Q}_{\max}$ no power is enough: the BER floor</div>
+</div>
+
+<p>In the demo the dashed curve is a PIN with TIA noise only. The solid curve departs from it as extinction ratio, APD gain, RIN or eye closure come in; with enough RIN it flattens into a floor.</p>
+
+<div class="demo" id="demo-ber"></div>
+<script>
+/* Fit(plot): after a plot is drawn, move each mark label the least distance that keeps it inside the plot box and clear of
+   the curves, the mark lines, the points and the labels placed before it (so labels stay readable at any slider setting). */
+window.Fit = window.Fit || function (res, opt) {
+  opt = opt || {};
+  var svg = res && res.svg, cr = svg && svg.querySelector('clipPath rect'); if (!cr) return;
+  var B = { l: +cr.getAttribute('x') + 2, t: +cr.getAttribute('y') + 2 }; B.r = B.l + +cr.getAttribute('width') - 4; B.b = B.t + +cr.getAttribute('height') - 4;
+  var segs = [], rects = [];
+  function poly(p) { for (var i = 1; i < p.length; i++) segs.push([p[i - 1][0], p[i - 1][1], p[i][0], p[i][1]]); }
+  svg.querySelectorAll('path').forEach(function (p) {
+    var st = p.getAttribute('stroke'), fl = p.getAttribute('fill'); if (!st || st === 'none' || (fl && fl !== 'none')) return;
+    var re = /([MLVH])\s*(-?[\d.]+)(?:[ ,]+(-?[\d.]+))?/g, m, cur = [], d = p.getAttribute('d') || '';
+    while ((m = re.exec(d))) { if (m[1] === 'M') { poly(cur); cur = []; } if (m[1] === 'M' || m[1] === 'L') cur.push([+m[2], +m[3]]); }
+    poly(cur);
+  });
+  svg.querySelectorAll('line').forEach(function (l) {
+    if (l.classList.contains('grid') || l.classList.contains('rt-bar') || l.getAttribute('visibility') === 'hidden') return;
+    segs.push(['x1', 'y1', 'x2', 'y2'].map(function (k) { return +l.getAttribute(k); }));
+  });
+  svg.querySelectorAll('circle').forEach(function (c) { if (c.getAttribute('visibility') === 'hidden') return; var x = +c.getAttribute('cx'), y = +c.getAttribute('cy'); rects.push({ l: x - 5, r: x + 5, t: y - 5, b: y + 5 }); });
+  function hitSeg(q, s) {   // Liang–Barsky: does segment s cross rectangle q?
+    var x0 = s[0], y0 = s[1], dx = s[2] - x0, dy = s[3] - y0, t0 = 0, t1 = 1, P = [-dx, dx, -dy, dy], Q = [x0 - q.l, q.r - x0, y0 - q.t, q.b - y0];
+    for (var i = 0; i < 4; i++) { if (P[i] === 0) { if (Q[i] < 0) return false; } else { var r = Q[i] / P[i]; if (P[i] < 0) { if (r > t1) return false; if (r > t0) t0 = r; } else { if (r < t0) return false; if (r < t1) t1 = r; } } }
+    return true;
+  }
+  function over(a, b) { return a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b; }
+  function ring(mx, my, st) {
+    var c = []; for (var dx = -mx; dx <= mx; dx += st) for (var dy = -my; dy <= my; dy += st * 0.75) c.push([dx, dy]);
+    return c.sort(function (a, b) { return (a[0] * a[0] + 2 * a[1] * a[1]) - (b[0] * b[0] + 2 * b[1] * b[1]); });
+  }
+  var near = ring(opt.mx || 110, opt.my || 64, 4), far = ring(2 * (opt.mx || 110), 2 * (opt.my || 64), 8);
+  svg.querySelectorAll('text.mark-text').forEach(function (t) {
+    var dot = t.previousElementSibling;   // a point's label takes the point's colour, a coloured line's label the line's
+    if (opt.tint !== false && dot && !t.style.fill) { if (dot.tagName === 'circle') t.style.fill = dot.getAttribute('fill'); else if (dot.tagName === 'line' && dot.style.stroke) t.style.fill = dot.style.stroke; }
+    var bb = t.getBBox(), pad = 1.5, b0 = { l: bb.x - pad, r: bb.x + bb.width + pad, t: bb.y - 1, b: bb.y + bb.height - 1 };
+    function ok(q, curves) {
+      if (q.l < B.l || q.r > B.r || q.t < B.t - 1 || q.b > B.b) return false;
+      for (var i = 0; i < rects.length; i++) if (over(q, rects[i])) return false;
+      if (curves) for (i = 0; i < segs.length; i++) if (hitSeg(q, segs[i])) return false;
+      return true;
+    }
+    var best = null;   // nearest clear place; then a wider search; then clear of text only (opt.keep: labels left in place)
+    if (!(opt.keep && opt.keep(t))) [[near, true], [far, true], [far, false]].some(function (pass) {
+      return pass[0].some(function (c) { var q = { l: b0.l + c[0], r: b0.r + c[0], t: b0.t + c[1], b: b0.b + c[1] }; if (ok(q, pass[1])) { best = c; return true; } return false; });
+    });
+    if (!best && !(opt.keep && opt.keep(t))) best = [Math.max(B.l - b0.l, Math.min(0, B.r - b0.r)), Math.max(B.t - b0.t, Math.min(0, B.b - b0.b))];   // at least inside the box
+    if (best && (best[0] || best[1])) {
+      t.setAttribute('x', +t.getAttribute('x') + best[0]); t.setAttribute('y', +t.getAttribute('y') + best[1]);
+      t.querySelectorAll('.rt-r').forEach(function (r) { var bar = r.__bar; if (bar) ['1', '2'].forEach(function (k) { bar.setAttribute('x' + k, +bar.getAttribute('x' + k) + best[0]); bar.setAttribute('y' + k, +bar.getAttribute('y' + k) + best[1]); }); });
+    }
+    var c = best || [0, 0]; rects.push({ l: b0.l + c[0] - 2, r: b0.r + c[0] + 2, t: b0.t + c[1] - 2, b: b0.b + c[1] + 2 });
+  });
+};
+</script>
+<script>
+/* shared receiver model: levels, per-level noise, optimum thresholds, Gaussian tails */
+window.G3 = (function () {
+  var M = Course.math, q = M.q;
+  function ber(p) {
+    var L = p.L, Pb = isFinite(p.er) ? p.oma / (p.er - 1) : 0, d = p.oma / (L - 1), s = [], I = [], k, sum = 0;
+    for (k = 0; k < L; k++) {
+      var P = Pb + k * d, Ik = p.M * p.R * P; I.push(Ik);
+      s.push(Math.sqrt(p.iT * p.iT + 2 * q * p.M * p.M * p.F * (p.R * P + (p.Id || 0)) * p.BWn + (p.rin || 0) * p.BWn * Ik * Ik));
+    }
+    for (k = 0; k < L - 1; k++) { var D = (I[k + 1] - I[k]) * (1 - (p.c || 0)); sum += 2 * M.Q(D / (s[k] + s[k + 1])); }
+    return { ber: sum / L / Math.log2(L), s: s, I: I };
+  }
+  function sens(p, target) {            /* outer OMA in W at the target BER, NaN if a floor blocks it */
+    var lo = -50, hi = 20, f = function (dbm) { var o = {}; for (var k in p) o[k] = p[k]; o.oma = 1e-3 * Math.pow(10, dbm / 10); return ber(o).ber; };
+    if (f(hi) > target) return NaN;
+    for (var i = 0; i < 60; i++) { var m = (lo + hi) / 2; if (f(m) > target) lo = m; else hi = m; }
+    return 1e-3 * Math.pow(10, (lo + hi) / 20);
+  }
+  function F(Mg, k) { return k * Mg + (1 - k) * (2 - 1 / Mg); }
+  function bestM(p, target, k, Mmax) {  /* golden-section search on the avalanche gain */
+    var a = 1, b = Mmax || 60, g = 0.618, f = function (Mg) { var o = {}; for (var kk in p) o[kk] = p[kk]; o.M = Mg; o.F = F(Mg, k); var s = sens(o, target); return isFinite(s) ? s : 1; };
+    var x1 = b - g * (b - a), x2 = a + g * (b - a), f1 = f(x1), f2 = f(x2);
+    for (var i = 0; i < 28; i++) { if (f1 < f2) { b = x2; x2 = x1; f2 = f1; x1 = b - g * (b - a); f1 = f(x1); } else { a = x1; x1 = x2; f1 = f2; x2 = a + g * (b - a); f2 = f(x2); } }
+    var Mg = (a + b) / 2; return { M: Mg, s: f(Mg) };
+  }
+  return { ber: ber, sens: sens, F: F, bestM: bestM };
+})();
+
+Course.demo('#demo-ber', {
+  title: 'BER versus received power — PIN or APD, NRZ or PAM4, with RIN and eye closure',
+  controls: [
+    { key: 'fmt', type: 'select', label: 'Format', options: [['4', 'PAM4'], ['2', 'NRZ']], value: '4' },
+    { key: 'Bd', label: 'Symbol rate', min: 10, max: 120, step: 0.125, value: 53.125, unit: 'GBd' },
+    { key: 'iT', label: 'TIA noise i_n,rms', min: 0.3, max: 8, step: 0.01, value: 2.25, unit: 'µA' },
+    { key: 'R', label: 'Responsivity ℛ', min: 0.4, max: 1.1, step: 0.05, value: 0.9, unit: 'A/W' },
+    { key: 'Mg', label: 'APD gain M (1 = PIN)', min: 1, max: 30, step: 0.5, value: 1 },
+    { key: 'er', label: 'Extinction ratio', min: 2, max: 20, step: 0.5, value: 3.5, unit: 'dB' },
+    { key: 'rin', label: 'Laser RIN', min: -160, max: -125, step: 1, value: -150, unit: 'dB/Hz' },
+    { key: 'c', label: 'Eye closure (ISI, crosstalk)', min: 0, max: 50, step: 1, value: 0, unit: '%' }
+  ],
+  render: function (v, ui) {
+    var M = Course.math, L = +v.fmt, k = 0.09, BWn = 0.75 * v.Bd * 1e9, er = Math.pow(10, v.er / 10);
+    var p = { L: L, er: er, R: v.R, M: v.Mg, F: G3.F(v.Mg, k), iT: v.iT * 1e-6, BWn: BWn, rin: Math.pow(10, v.rin / 10), c: v.c / 100 };
+    var ref = { L: L, er: Infinity, R: v.R, M: 1, F: 1, iT: v.iT * 1e-6, BWn: BWn, rin: 0, c: 0 };
+    var xs = M.linspace(-32, 2, 140), cur = [], base = [];
+    xs.forEach(function (x) {
+      var w = 1e-3 * Math.pow(10, x / 10), a, b;
+      p.oma = w; a = G3.ber(p).ber; ref.oma = w; b = G3.ber(ref).ber;
+      cur.push([x, a > 1e-16 ? a : NaN]); base.push([x, b > 1e-16 ? b : NaN]);
+    });
+    var s4 = G3.sens(p, 2.4e-4), s12 = G3.sens(p, 1e-12), mi = function (x) { return x.toFixed(1).replace('-', '−'); };
+    /* on the plot: the sensitivity at the FEC limit (line, as OMA and as average power) and at 10⁻¹² (dot); F in the legend */
+    var marks = [{ h: 2.4e-4, label: 'KP4 FEC limit 2.4×10⁻⁴', left: true }, { h: 1e-12, label: '10⁻¹² (no FEC)', left: true }];
+    if (isFinite(s4) && M.dBm(s4) > -32 && M.dBm(s4) < 2) marks.push({ v: M.dBm(s4), label: mi(M.dBm(s4)) + ' dBm ' + (L === 4 ? 'outer OMA' : 'OMA') + ' = ' + mi(M.dBm(s4 / 2 * (er + 1) / (er - 1))) + ' dBm average' });
+    else marks.push({ text: isFinite(s4) ? 'at 2.4×10⁻⁴: ' + mi(M.dBm(s4)) + ' dBm OMA, off the scale' : 'BER floor above 2.4×10⁻⁴', at: [1.5, 3e-6], anchor: 'end' });
+    if (isFinite(s12) && M.dBm(s12) > -32 && M.dBm(s12) < 2) marks.push({ pt: [M.dBm(s12), 1e-12], color: 1, label: mi(M.dBm(s12)) + ' dBm at 10⁻¹²', anchor: 'start' });
+    else marks.push({ text: isFinite(s12) ? 'at 10⁻¹²: ' + mi(M.dBm(s12)) + ' dBm, off the scale' : 'no sensitivity at 10⁻¹²: BER floor', at: [1.5, 3e-14], anchor: 'end', color: 'var(--s1)' });
+    Fit(ui.plot({
+      x: { label: 'Received ' + (L === 4 ? 'outer OMA' : 'OMA') + ' (dBm)', min: -32, max: 2, short: 'OMA (dBm)' },
+      y: { label: 'Bit-error ratio', log: true, min: 1e-15, max: 0.5 },
+      series: [{ name: 'This receiver' + (v.Mg > 1 ? ' (APD M = ' + v.Mg + ', excess noise F = ' + p.F.toFixed(2) + ')' : ' (PIN, F = 1)'), pts: cur, color: 1, width: 2.6 }, { name: 'PIN, TIA noise only, ER = ∞', pts: base, color: 2, dash: true }],
+      marks: marks
+    }));
+    var shares = '—';
+    if (isFinite(s4)) {
+      p.oma = s4; var top = L - 1, Pb = p.oma / (er - 1), Ptop = Pb + p.oma, Itop = p.M * p.R * Ptop;
+      var th = p.iT * p.iT, sh = 2 * M.q * p.M * p.M * p.F * p.R * Ptop * BWn, rn = p.rin * BWn * Itop * Itop, tot = th + sh + rn;
+      shares = (100 * th / tot).toFixed(0) + ' / ' + (100 * sh / tot).toFixed(0) + ' / ' + (100 * rn / tot).toFixed(0) + ' %';
+      ui.badge(th / tot > 0.7 ? 'Thermal-noise limited' : 'Signal-dependent noise matters', th / tot > 0.7 ? 'good' : 'warn');
+    } else ui.badge('BER floor above the FEC limit', 'bad');
+    ui.readout([['Noise on the top level at the FEC sensitivity: TIA / shot / RIN', shares]]);
+    ui.note('Model: Gaussian noise on each level, σ² = i_n² + 2qM²F(ℛ·P)BW_n + RIN·BW_n·(MℛP)²; levels equally spaced in power; each threshold at the optimum between its two levels; BER = SER/log₂M (Gray code). BW_n = 0.75 × symbol rate. APD: k_A = 0.09 (Ge/Si), dark current neglected, no gain–bandwidth limit. Eye closure shrinks every eye by the given fraction (worst-case, peak-distortion view). Try: M = 10, then lower the extinction ratio; or RIN −135 dB/Hz with PAM4.');
+  }
+});
+</script>
+
+<div class="trap"><p><b>Extrapolating a BER plot needs three conditions</b> (Säckinger §4.4 <a class="cite" href="#src-1">[1]</a>): Gaussian noise over many sigmas, noise independent of power, no distortion at high power. An APD, RIN or multipath interference (MPI) breaks the second: the line bends into a floor, and no extrapolation below it is valid.</p></div>
+</section>
+
+<section class="sec" id="rate">
+<h2>Sensitivity versus bit rate</h2>
+<p class="lead">How fast sensitivity degrades with speed depends on which noise dominates. The quantum limit sets the floor for any direct-detection receiver.</p>
+
+<p>The noise bandwidth grows with the bit rate, so the noise grows with it; the exponent $p$ depends on how the dominant noise scales. The quantum limit is a separate bound: even without circuit noise, a one must deliver enough photons that the chance of detecting none is small.</p>
+
+<div class="eq key" data-label="Scaling laws and the quantum limit" data-src="Thermal laws: Agrawal (2021) §4.6.2 (√R_b for a fixed load, R_b for shot-limited and optimum-APD receivers); R_b^1.5: the BW³ law of H2 · quantum limit: Agrawal (2021) Eqs. (4.6.24)–(4.6.25)" data-cite="2">
+$$ \begin{gathered} \bar P_{\mathrm{sens}} \propto R_b^{\,p}: \qquad p = \begin{cases} 1.5 & \text{TIA, fixed technology } (\overline{i_n^2} \propto C_T R_b^3) \\ 0.5 & \text{fixed load resistor (white noise)} \\ 1 & \text{shot-limited, or APD at } M_{\mathrm{opt}} \end{cases} \\[10pt] \text{quantum limit:}\qquad \mathrm{BER} = \tfrac12 e^{-N_p}, \qquad \bar P_{\mathrm{QL}} = \bar N_p\,h\nu\,R_b \end{gathered} $$
+<div class="where">$R_b$ bit rate, b/s · $C_T$ total capacitance at the TIA input (<a data-ch-link="H2"></a>) · $N_p$ photons in a one, $\bar N_p = N_p/2$ average photons per bit (zero is dark) · $h\nu$ photon energy (0.946 eV at 1310 nm) · BER 10⁻⁹: $\bar N_p = 10$; 10⁻¹²: $\bar N_p = 13.5$</div>
+</div>
+<p>Where (H3.11) comes from: each exponent is the sensitivity formula of this page, (H3.3), (H3.6) or (H3.7), with the noise written as a power of the bandwidth and the bandwidth proportional to the bit rate, following Agrawal <a class="cite" href="#src-2">[2]</a> §4.6.2. The quantum limit follows Agrawal §4.6.3: count photons with Poisson statistics instead of Gaussian noise.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ \bar P_{\mathrm{sens}} = \frac{\mathcal{Q}\,i_n^{\mathrm{rms}}}{\mathcal{R}} \;\propto\; i_n^{\mathrm{rms}}, \qquad \mathrm{BW}_n = 0.75\,R_b \;\propto\; R_b $$</div><div class="dw">circuit-noise-limited receiver, (H3.3), at a fixed target $\mathcal{Q}$; the receiver bandwidth scales with the bit rate</div></div>
+<div class="dl"><div class="dm">$$ \overline{i_n^2} \propto C_T\,\mathrm{BW}^3 \propto R_b^3 \;\Rightarrow\; i_n^{\mathrm{rms}} \propto R_b^{1.5} \;\Rightarrow\; p = 1.5 $$</div><div class="dw">TIA at its transimpedance limit in a fixed technology: the $\mathrm{BW}^3$ law (H2.8) of <a data-ch-link="H2"></a></div></div>
+<div class="dl"><div class="dm">$$ \overline{i_n^2} = \frac{4kT}{R_L}\,\mathrm{BW}_n \propto R_b \;\Rightarrow\; i_n^{\mathrm{rms}} \propto R_b^{0.5} \;\Rightarrow\; p = 0.5 $$</div><div class="dw">fixed load resistor $R_L$: white thermal noise integrated over the noise bandwidth (Agrawal Eq. (4.6.18), $\sqrt{B}$)</div></div>
+<div class="dl"><div class="dm">$$ i_{n,\mathrm{ckt}}^{\mathrm{rms}} \to 0:\quad \bar P_{\mathrm{sens,PIN}} = \frac{\mathcal{Q}^2\,q\,\mathrm{BW}_n}{\mathcal{R}} \propto R_b \;\Rightarrow\; p = 1 $$</div><div class="dw">shot-limited: only the second term of (H3.6) is left, and it is linear in $\mathrm{BW}_n$</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} F &\approx k_A M + 2\,(1-k_A) \;\Rightarrow\; M_{\mathrm{opt}} \approx \sqrt{\frac{i_{n,\mathrm{ckt}}^{\mathrm{rms}}}{k_A\,\mathcal{Q}\,q\,\mathrm{BW}_n}} \\ \bar P_{\mathrm{sens,APD}}(M_{\mathrm{opt}}) &= \frac{2\,\mathcal{Q}^2\,q\,\mathrm{BW}_n}{\mathcal{R}}\left(k_A M_{\mathrm{opt}} + 1 - k_A\right) \end{aligned} $$</div><div class="dw">APD: in (H3.7) drop the $(1-k_A)/M$ part of $F$ ($M \gg 1$); at the optimum the circuit term equals the $k_A M$ part of the shot term, which gives Agrawal Eq. (4.6.20)</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} \bar P_{\mathrm{sens,APD}} &\propto \mathrm{BW}_n \cdot M_{\mathrm{opt}}, \qquad M_{\mathrm{opt}} \propto \left(\frac{i_{n,\mathrm{ckt}}^{\mathrm{rms}}}{\mathrm{BW}_n}\right)^{1/2} \propto R_b^{\pm 1/4} \\ &\Rightarrow\; p \approx 1 \end{aligned} $$</div><div class="dw">linear in $\mathrm{BW}_n$ (Agrawal: "increases linearly with the bit rate"); $M_{\mathrm{opt}}$ moves only as $R_b^{-1/4}$ for a fixed load or $R_b^{+1/4}$ for a fixed-technology TIA, so $p$ lies between 0.75 and 1.25</div></div>
+<div class="dl"><div class="dm">$$ P_m = \frac{e^{-N_p}\,N_p^{\,m}}{m!}, \qquad P(0\,|\,1) = P_{m=0} = e^{-N_p}, \qquad P(1\,|\,0) = 0 $$</div><div class="dw">ideal detector (no circuit noise, no dark current, unit quantum efficiency): a one is missed only if it yields no electron (Agrawal Eq. (4.6.23)); a dark zero yields none, so it is never mistaken</div></div>
+<div class="dl"><div class="dm">$$ \mathrm{BER} = \tfrac12\left[P(0\,|\,1) + P(1\,|\,0)\right] = \tfrac12\,e^{-N_p} $$</div><div class="dw">equally likely ones and zeros: Agrawal Eq. (4.6.24), first quantum-limit result of (H3.11)</div></div>
+<div class="dl"><div class="dm">$$ P_1 = N_p\,h\nu\,R_b, \qquad \bar P_{\mathrm{QL}} = \frac{P_1 + 0}{2} = \frac{N_p}{2}\,h\nu\,R_b = \bar N_p\,h\nu\,R_b $$</div><div class="dw">a one carries $N_p$ photons of energy $h\nu$ in a slot $1/R_b$; the zero is dark: Agrawal Eq. (4.6.25), second quantum-limit result of (H3.11)</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} N_p &= \ln\frac{1}{2\,\mathrm{BER}} = \ln\left(5\times10^{11}\right) = 26.9, \qquad \bar N_p = 13.5 \\ \bar P_{\mathrm{QL}} &= \bar N_p\,h\nu\,R_b \\ &= 13.5 \times 0.946\ \mathrm{eV} \times 1.602\times10^{-19}\ \mathrm{J/eV} \times 10\ \mathrm{Gb/s} \\ &= 20.4\ \mathrm{nW} = -46.9\ \mathrm{dBm} \end{aligned} $$</div><div class="dw">check at BER $10^{-12}$, 1310 nm, 10 Gb/s: about 26 dB below the −20.6 dBm PIN receiver of the table above</div></div>
+</div>
+
+<div class="demo" id="demo-rate"></div>
+<script>
+Course.demo('#demo-rate', {
+  title: 'Sensitivity landscape — PIN, best-gain APD and the quantum limit versus bit rate',
+  controls: [
+    { key: 'i10', label: 'TIA noise at 10 GBd', min: 0.2, max: 3, step: 0.05, value: 1, unit: 'µA' },
+    { key: 'p', type: 'select', label: 'Noise scaling law', options: [['1.5', 'Fixed technology: p = 1.5'], ['1', 'Säckinger example: p = 1'], ['0.75', 'Technology keeps pace: p = 0.75'], ['0.5', 'Fixed resistor: p = 0.5']], value: '1.5' },
+    { key: 'fmt', type: 'select', label: 'Format and target', options: [['2a', 'NRZ, no FEC'], ['2b', 'NRZ, KP4 FEC limit'], ['4b', 'PAM4, KP4 FEC limit']], value: '2a' },
+    { key: 'k', label: 'APD ionisation ratio k_A', min: 0.02, max: 0.7, value: 0.09, log: true, fmt: function (x) { return x.toFixed(2); } },
+    { key: 'B', label: 'Readout at bit rate', min: 1, max: 200, value: 25.78, log: true, fmt: function (x) { return x.toFixed(x < 10 ? 2 : 1); }, unit: 'Gb/s' }
+  ],
+  render: function (v, ui) {
+    var M = Course.math, L = v.fmt.charAt(0) === '4' ? 4 : 2, tgt = v.fmt.charAt(1) === 'a' ? 1e-12 : 2.4e-4, R = 0.8, p = +v.p, hv = M.h * M.c / 1310e-9;
+    var Np = Math.log(1 / (2 * tgt)) / 2;
+    var calc = function (Bg) {
+      var Bd = Bg / Math.log2(L), base = { L: L, er: Infinity, R: R, M: 1, F: 1, iT: v.i10 * 1e-6 * Math.pow(Bd / 10, p), BWn: 0.75 * Bd * 1e9, rin: 0, c: 0 };
+      var pin = G3.sens(base, tgt), apd = G3.bestM(base, tgt, v.k, Math.min(60, 340e9 / (0.5 * Bd * 1e9)));
+      return { pin: M.dBm(pin / 2), apd: M.dBm(apd.s / 2), M: apd.M, ql: M.dBm(Np * hv * Bg * 1e9) };
+    };
+    var rates = M.logspace(1, 200, 36), rows = rates.map(calc), now = calc(v.B);
+    var tab = [[10, -21.5, 'PIN'], [10, -27.7, 'APD'], [40, -9.1, 'PIN'], [40, -17.8, 'APD']];
+    var marks = [{ v: v.B, label: v.B.toFixed(1) + ' Gb/s' }], mi = function (x) { return x.toFixed(1).replace('-', '−') + ' dBm'; };
+    if (v.fmt === '2a') tab.forEach(function (t) { marks.push({ pt: [t[0], t[1]], color: t[2] === 'PIN' ? 1 : 3 }); });
+    /* at the readout rate: each curve's value as a dot, and the PIN-to-quantum-limit gap as an arrow */
+    var nph = 1e-3 * Math.pow(10, now.pin / 10) / (hv * v.B * 1e9), inr = function (y) { return y > -60 && y < 0; };
+    if (inr(now.pin) && inr(now.ql)) marks.push({ vdim: [now.ql, now.pin], x: v.B, color: 'var(--ink)', label: (now.pin - now.ql).toFixed(1) + ' dB' });
+    [[now.pin, 'PIN ' + mi(now.pin) + ' (' + Course.fmt(nph, 3) + ' photons/bit)', 1], [now.apd, 'APD ' + mi(now.apd) + ' at M_opt = ' + now.M.toFixed(1), 3], [now.ql, 'quantum limit ' + mi(now.ql) + ' (' + Np.toFixed(1) + ' photons/bit)', 7]].forEach(function (c) {
+      if (inr(c[0])) marks.push({ pt: [v.B, c[0]], color: c[2], label: c[1], anchor: v.B > 20 ? 'end' : 'start' });
+      else marks.push({ text: c[1] + ', off the scale', at: [v.B > 20 ? v.B / 1.06 : v.B * 1.06, c[0] >= 0 ? -3 : -56], anchor: v.B > 20 ? 'end' : 'start', color: 'var(--s' + c[2] + ')' });
+    });
+    Fit(ui.plot({
+      x: { label: 'Bit rate (Gb/s)', log: true, min: 1, max: 200, short: 'R_b (Gb/s)' },
+      y: { label: 'Average-power sensitivity (dBm)', min: -60, max: 0 },
+      series: [
+        { name: 'PIN + TIA', pts: rates.map(function (b, i) { return [b, rows[i].pin]; }), color: 1, width: 2.6 },
+        { name: 'APD at best gain', pts: rates.map(function (b, i) { return [b, rows[i].apd]; }), color: 3, width: 2.2 },
+        { name: 'Quantum limit (on–off keying, η = 1)', pts: rates.map(function (b, i) { return [b, rows[i].ql]; }), color: 7, dash: true }
+      ],
+      marks: marks
+    }));
+    ui.readout([]);
+    ui.note('Average power with a dark zero level (ER = ∞), ℛ = 0.8 A/W, APD gain capped by a 340 GHz gain–bandwidth product at an APD bandwidth of half the symbol rate, BW_n = 0.75 × symbol rate, 1310 nm; PAM4 runs at half the symbol rate of NRZ. TIA noise scales as (symbol rate / 10 GBd)^p from the reference. Dots (NRZ, 10⁻¹² only): measured back-to-back sensitivities collected in Säckinger Table 4.5 (blue PIN, aqua APD). The quantum-limit line uses BER = ½e^(−N_p) and is drawn for on–off keying in all three modes.');
+  }
+});
+</script>
+
+<p>For the 25.78 Gb/s PIN example of Section 3 (−20.0 dBm), the quantum limit is $\bar P_{\mathrm{QL}} = \bar N_p\,h\nu\,R_b$ (H3.11) $= 13.5 \times 1.52\e{-19}\un{J} \times 25.78\e{9}\un{s^{-1}} = 52.9\un{nW} = -42.8\un{dBm}$: about 23 dB lower. In a fixed technology, $\bar P_{\mathrm{sens}} \propto R_b^{1.5}$ (H3.11), so every doubling of the rate costs $10\log_{10}2^{1.5} = 4.5$ dB.</p>
+</section>
+
+<section class="sec" id="penalties">
+<h2>Power penalties</h2>
+<p class="lead">The sensitivity formulas assume a perfect signal. Each real impairment is priced as the extra power that restores the BER; small penalties multiply (their dB add).</p>
+
+<div class="eq" data-label="Power penalty and how penalties combine" data-src="Säckinger (2018) §4.7" data-cite="1">
+$$ PP = \frac{\bar P_{\mathrm{sens}}\ \text{with the impairment}}{\bar P_{\mathrm{sens}}\ \text{without it}}, \qquad PP_{\mathrm{total}} \approx \prod_i PP_i \quad\Longleftrightarrow\quad PP_{\mathrm{dB}} \approx \sum_i PP_{i,\mathrm{dB}} $$
+<div class="where">$PP$ power penalty · the product ignores interactions between impairments (the demo below shows how large they are)</div>
+</div>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 270" role="img" aria-label="Three eye diagrams. Left: an ideal eye whose opening just equals the keep-out band set by noise. Middle: inter-symbol interference pulls some traces into the eye, so the opening is smaller than the keep-out band. Right: more optical power scales everything up until the reduced opening again equals the keep-out band.">
+  <text x="120" y="20" class="mid t">(a) ideal, at sensitivity</text>
+  <text x="360" y="20" class="mid t">(b) ISI or crosstalk</text>
+  <text x="600" y="20" class="mid t">(c) power × PP</text>
+  <!-- keep-out bands -->
+  <rect class="f-ctrl nostroke" opacity=".18" x="90" y="60" width="60" height="120"/>
+  <rect class="f-ctrl nostroke" opacity=".18" x="330" y="60" width="60" height="120"/>
+  <rect class="f-ctrl nostroke" opacity=".18" x="570" y="60" width="60" height="120"/>
+  <!-- (a) -->
+  <g class="elec" fill="none">
+    <path d="M20 60 H220 M20 180 H220"/>
+    <path d="M20 120 C45 120 45 60 70 60 H220 M20 120 C45 120 45 180 70 180 H220 M20 60 H170 C195 60 195 120 220 120 M20 180 H170 C195 180 195 120 220 120"/>
+    <path d="M20 120 C45 120 45 60 70 60 H170 C195 60 195 120 220 120 M20 120 C45 120 45 180 70 180 H170 C195 180 195 120 220 120"/>
+  </g>
+  <!-- (b) -->
+  <g class="elec" fill="none">
+    <path d="M260 60 H460 M260 180 H460"/>
+    <path d="M260 120 C285 120 285 60 310 60 H460 M260 120 C285 120 285 180 310 180 H460 M260 60 H410 C435 60 435 120 460 120 M260 180 H410 C435 180 435 120 460 120"/>
+  </g>
+  <path class="elec dash" d="M260 120 C285 120 285 78 310 78 H410 C435 78 435 120 460 120 M260 120 C285 120 285 162 310 162 H410 C435 162 435 120 460 120"/>
+  <!-- (c) -->
+  <g class="elec" fill="none">
+    <path d="M500 34 H700 M500 206 H700"/>
+    <path d="M500 120 C525 120 525 34 550 34 H700 M500 120 C525 120 525 206 550 206 H700 M500 34 H650 C675 34 675 120 700 120 M500 206 H650 C675 206 675 120 700 120"/>
+  </g>
+  <path class="elec dash" d="M500 120 C525 120 525 60 550 60 H650 C675 60 675 120 700 120 M500 120 C525 120 525 180 550 180 H650 C675 180 675 120 700 120"/>
+  <!-- opening arrows -->
+  <line class="mute" x1="80" y1="62" x2="80" y2="178" marker-start="url(#arr-mute)" marker-end="url(#arr-mute)"/>
+  <line class="mute" x1="320" y1="80" x2="320" y2="160" marker-start="url(#arr-mute)" marker-end="url(#arr-mute)"/>
+  <line class="mute" x1="560" y1="62" x2="560" y2="178" marker-start="url(#arr-mute)" marker-end="url(#arr-mute)"/>
+  <text x="120" y="124" class="mid s ctrl">2𝒬σ</text><text x="360" y="124" class="mid s ctrl">2𝒬σ</text><text x="600" y="124" class="mid s ctrl">2𝒬σ</text>
+  <!-- captions -->
+  <text x="120" y="236" class="mid s">opening = 2𝒬σ: BER on target</text>
+  <text x="360" y="236" class="mid s">opening (1 − c)·2𝒬σ: errors</text>
+  <text x="360" y="254" class="mid s m">c = 0.3 drawn (dashed traces)</text>
+  <text x="600" y="236" class="mid s">all levels × 1/(1 − c): restored</text>
+  <text x="600" y="254" class="mid s m">PP = 1/0.7 → 1.5 dB</text>
+</svg>
+<div class="key-row"><span><i class="sw" style="background:var(--ink)"></i>eye traces, clean</span><span><i class="sw c-elec"></i>dashed: traces pulled in by ISI or crosstalk</span><span><i class="sw c-ctrl"></i>keep-out band 2𝒬σ that noise demands</span></div>
+<figcaption><b>Drawn:</b> a power penalty in three eye diagrams: (a) ideal, at sensitivity; (b) with ISI or crosstalk, dashed traces, drawn for $c = 0.3$; (c) with the optical power raised by the penalty PP. The violet band is the opening the noise demands at the target BER ($2\mathcal{Q}\sigma$, signal-independent noise). ISI or crosstalk closes the eye by a fraction $c$; raising the power by $1/(1-c)$ scales the whole eye back over the band.</figcaption>
+</figure>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Impairment</th><th>Power penalty (ratio)</th><th>Source</th><th>Numbers</th></tr></thead>
+<tbody>
+<tr><td>Extinction ratio</td><td>$\dfrac{ER+1}{ER-1}$</td><td>Säckinger Eq. (4.65) <a class="cite" href="#src-1">[1]</a></td><td>average-power specs only; 0.87 dB at 10 dB</td></tr>
+<tr><td>Threshold offset $\delta$</td><td>$1 + 2\delta$</td><td>Säckinger Eq. (4.58) <a class="cite" href="#src-1">[1]</a></td><td>10 % of the swing → 0.79 dB</td></tr>
+<tr><td>Dark current $I_{DK}$</td><td>$\sqrt{1 + 2qI_{DK}\mathrm{BW}_n/(i_n^{\mathrm{rms}})^2}$</td><td>Säckinger Eq. (4.62) <a class="cite" href="#src-1">[1]</a></td><td>2 nA, 1 µA, 7.5 GHz → 10⁻⁵ dB</td></tr>
+<tr><td>Laser RIN</td><td>$1/(1 - r_I^2\mathcal{Q}^2)$</td><td>Agrawal Eq. (4.7.11) <a class="cite" href="#src-2">[2]</a></td><td>$r_I = 0.1$, $\mathcal{Q} = 7$ → 2.9 dB</td></tr>
+<tr><td>Timing jitter</td><td>card below</td><td>Agrawal Eq. (4.7.19) <a class="cite" href="#src-2">[2]</a></td><td>$R_b\tau_j = 0.1$, $\mathcal{Q} = 7$ → 0.4 dB</td></tr>
+<tr><td>ISI, crosstalk</td><td>$1/(1-c)$</td><td>derived (figure)</td><td>$c = 0.3$ → 1.5 dB</td></tr>
+<tr><td>Reflections (MPI)</td><td>$1/(1-x)$</td><td>Bhatt &amp; Smith <a class="cite" href="#src-9">[9]</a>, see <a data-ch-link="G3"></a></td><td>$x = 4(m-1)S\,ER/(ER-1)$; $m$ levels, $S$ reflection sum</td></tr>
+</tbody></table></div>
+
+<div class="eq" data-label="Eye-closure penalty: ISI and crosstalk" data-src="Derived (figure above): worst-case, peak-distortion view, signal-independent noise">
+$$ PP_{\mathrm{ISI}} = \frac{1}{1 - c}, \qquad\qquad PP_{\mathrm{XT}} = \frac{1}{1 - (M-1)\,\varepsilon} $$
+<div class="where">$c$ fraction of each eye's height lost to inter-symbol interference (ISI) · $\varepsilon$ peak-to-peak crosstalk amplitude relative to the outer OMA · $(M-1)$: the same interferer against one third of the swing for PAM4 · statistical ISI and crosstalk cost less than this worst case: TDECQ (transmitter and dispersion eye closure, quaternary) measures the eye from histograms convolved with Gaussian noise at a target symbol error ratio (J. King <a class="cite" href="#src-8">[8]</a>, P802.3bs, 2016; <a data-ch-link="G2"></a>, <a data-ch-link="I1"></a>)</div>
+</div>
+<div class="eq" data-label="Timing-jitter penalty (NRZ)" data-src="Agrawal (2021) Eqs. (4.7.16), (4.7.19)" data-cite="2">
+$$ PP_j = \frac{1 - b/2}{(1 - b/2)^2 - b^2\mathcal{Q}^2/2}, \qquad b = \left(\frac{4\pi^2}{3} - 8\right)(B\tau_j)^2 $$
+<div class="where">$\tau_j$ rms sampling-time jitter · $B = R_b$, bit rate (Agrawal <a class="cite" href="#src-2">[2]</a>’s symbol) · raised-cosine pulse, Gaussian jitter · infinite near $B\tau_j \approx 0.2$ (at $\mathcal{Q} = 6$): keep rms jitter below ≈ 10 % of a bit. Jitter in depth: <a data-ch-link="I3"></a></div>
+</div>
+
+<div class="demo" id="demo-stack"></div>
+<script>
+Course.demo('#demo-stack', {
+  title: 'Penalty stack — from ideal sensitivity to the power the receiver really needs',
+  controls: [
+    { key: 'fmt', type: 'select', label: 'Lane and target BER', options: [['4', 'PAM4 53 GBd, KP4 FEC limit'], ['2', 'NRZ 25.8 Gb/s, no FEC']], value: '4' },
+    { key: 'er', label: 'Extinction ratio', min: 2, max: 15, step: 0.5, value: 3.5, unit: 'dB' },
+    { key: 'rin', label: 'Laser RIN', min: -160, max: -130, step: 1, value: -145, unit: 'dB/Hz' },
+    { key: 'isi', label: 'ISI eye closure c', min: 0, max: 40, step: 1, value: 15, unit: '%' },
+    { key: 'xt', label: 'Crosstalk ε (of OMA)', min: 0, max: 8, step: 0.5, value: 2, unit: '%' },
+    { key: 'S', label: 'Reflection sum S (G3)', min: -50, max: -24, step: 1, value: -32, unit: 'dB' },
+    { key: 'tj', label: 'RMS jitter R_b·τ_j (NRZ)', min: 0, max: 0.15, step: 0.005, value: 0.05, unit: 'UI' }
+  ],
+  render: function (v, ui) {
+    var M = Course.math, L = +v.fmt, tgt = L === 4 ? 2.4e-4 : 1e-12, er = Math.pow(10, v.er / 10);
+    var base = L === 4 ? { iT: 2.25e-6, Bd: 53.125e9 } : { iT: 1.26e-6, Bd: 25.78125e9 };
+    var mk = function (o) { var p = { L: L, er: Infinity, R: 0.9, M: 1, F: 1, iT: base.iT, BWn: 0.75 * base.Bd, rin: 0, c: 0 }; for (var k in o) p[k] = o[k]; return p; };
+    var avg = function (oma, e) { return M.dBm(oma / 2 * (isFinite(e) ? (e + 1) / (e - 1) : 1)); };
+    var cx = Math.min(0.95, v.isi / 100 + (L - 1) * v.xt / 100), rin = Math.pow(10, v.rin / 10);
+    var steps = [
+      ['Ideal', avg(G3.sens(mk({}), tgt), Infinity)],
+      ['+ ER', avg(G3.sens(mk({ er: er }), tgt), er)],
+      ['+ RIN', avg(G3.sens(mk({ er: er, rin: rin }), tgt), er)],
+      ['+ ISI', avg(G3.sens(mk({ er: er, rin: rin, c: v.isi / 100 }), tgt), er)],
+      ['+ cross-\ntalk', avg(G3.sens(mk({ er: er, rin: rin, c: cx }), tgt), er)]
+    ];
+    var x = 4 * (L - 1) * Math.pow(10, v.S / 10) * er / (er - 1), mpi = x < 1 ? -10 * Math.log10(1 - x) : NaN;
+    var Qn = M.Qinv(tgt), b = (4 * Math.PI * Math.PI / 3 - 8) * v.tj * v.tj, den = Math.pow(1 - b / 2, 2) - b * b * Qn * Qn / 2;
+    var jit = L === 2 ? (den > 0 ? 10 * Math.log10((1 - b / 2) / den) : NaN) : 0;
+    var last = steps[steps.length - 1][1];
+    steps.push(['+ MPI', last + mpi]); if (L === 2) steps.push(['+ jitter', last + mpi + jit]);
+    var ok = steps.every(function (s) { return isFinite(s[1]); });
+    if (!ok) { ui.badge('A penalty is infinite: BER floor', 'bad'); }
+    else ui.badge('Total penalty ' + (steps[steps.length - 1][1] - steps[0][1]).toFixed(1) + ' dB', 'warn');
+    var lo = Math.floor(steps[0][1] - 2), hi = ok ? Math.ceil(steps[steps.length - 1][1] + 2) : steps[0][1] + 12;
+    var mi = function (x) { return x.toFixed(1).replace('-', '−'); }, erc = (10 * Math.log10((er + 1) / (er - 1))).toFixed(2);
+    steps[1][0] = '+ ER\nclosed form\n' + erc + ' dB';   // the closed-form ER penalty sits under its bar
+    var groups = [{ label: 'Ideal', value: mi(steps[0][1]), segs: [{ from: lo, to: steps[0][1], color: 'var(--c-opt)', name: 'ideal sensitivity', tip: steps[0][1].toFixed(2) + ' dBm' }], end: steps[0][1] }];
+    for (var i = 1; i < steps.length; i++) {
+      var a = steps[i - 1][1], c = steps[i][1];
+      if (!isFinite(c)) { groups.push({ label: steps[i][0], value: '∞', segs: [{ from: a, to: hi, color: 8, name: 'unreachable' }] }); break; }
+      groups.push({ label: steps[i][0], value: '+' + (c - a).toFixed(2), segs: [{ from: a, to: c, color: 2, name: 'penalty', tip: (c - a).toFixed(2) + ' dB' }], end: c });
+    }
+    if (ok) groups.push({ label: 'Needed', value: mi(steps[steps.length - 1][1]), segs: [{ from: lo, to: steps[steps.length - 1][1], color: 'var(--c-ctrl)', name: 'required average power', tip: steps[steps.length - 1][1].toFixed(2) + ' dBm' }] });
+    ui.bars({ y: { label: 'Average received power (dBm)', min: lo, max: hi }, connect: true, barWidth: 40, groups: groups, mb: 70, h: 360 });
+    ui.readout([]);
+    ui.note('Each bar is the extra average power after the impairments to its left are already present (ER, RIN, ISI, crosstalk computed together with the BER model of the first demo; MPI from the Bhatt–Smith worst case of G3; jitter from Agrawal Eq. 4.7.19, NRZ only). Receiver: PIN, ℛ = 0.9 A/W, TIA noise from the H2 demo (2.25 µA PAM4, 1.26 µA NRZ). Order matters: RIN costs more once the ER penalty has raised the power.');
+  }
+});
+</script>
+</section>
+
+<section class="sec" id="srs">
+<h2>Stressed receiver sensitivity</h2>
+<p class="lead">A perfect test signal would flatter the receiver. Standards therefore define a deliberately impaired signal, and the receiver must meet the BER with it at a given OMA.</p>
+
+<p>The mask gives the sensitivity a receiver should reach as a function of how closed the test transmitter's eye is. It is flat at $RS_0$ for a clean eye and then rises with SECQ.</p>
+
+<div class="eq" data-label="Receiver sensitivity mask (100G Lambda MSA)" data-src="100G Lambda MSA, 100G-FR/100G-LR Technical Specifications Rev 2.0 (2018) §3.10, Eqs. (1)–(2) · 400G-FR4 Rev 2.0 §3.10, Eq. (1)">
+$$ \begin{gathered} RS = \max\left(RS_0,\; \mathrm{SECQ} - K\right) \\[6pt] \text{100G-FR: } RS_0 = -4.5\un{dBm},\; K = 5.9\un{dB} \qquad \text{100G-LR: } RS_0 = -6.1\un{dBm},\; K = 7.5\un{dB} \end{gathered} $$
+<div class="where">MSA multi-source agreement · $RS$ receiver sensitivity in outer OMA (informative) · $RS_0$ floor of the mask · $K$ offset between SECQ and $RS$ · SECQ stressed eye closure (quaternary) of the test transmitter, in dB, measured like TDECQ (<a data-ch-link="G2"></a>) · above $\mathrm{SECQ} = RS_0 + K$ the receiver may lose 1 dB of sensitivity per dB of eye closure · the normative test is the stressed sensitivity at SECQ = 3.4 dB</div>
+</div>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 36 720 264" role="img" aria-label="Stressed receiver test: a pattern generator with a jittered clock drives a summing node where Gaussian noise and a sinusoidal interferer are added, then a low-pass filter adds inter-symbol interference, an electrical-to-optical converter makes light, an optical attenuator sets the OMA, a splitter feeds a reference receiver and scope for calibration and the receiver under test, whose output goes to an error counter.">
+  <!-- row 1 -->
+  <rect class="box" x="16" y="48" width="90" height="44" rx="5"/><text x="61" y="67" class="mid s">pattern</text><text x="61" y="81" class="mid s">generator</text>
+  <line class="elec" x1="106" y1="70" x2="124" y2="70" marker-end="url(#arr-elec)"/>
+  <circle class="elec" cx="140" cy="70" r="14"/><text x="140" y="75" class="mid t">+</text>
+  <line class="elec" x1="154" y1="70" x2="170" y2="70" marker-end="url(#arr-elec)"/>
+  <rect class="box-elec" x="172" y="48" width="90" height="44" rx="5"/><text x="217" y="67" class="mid s">low-pass</text><text x="217" y="81" class="mid s">filter: ISI</text>
+  <line class="elec" x1="262" y1="70" x2="288" y2="70" marker-end="url(#arr-elec)"/>
+  <rect class="box" x="290" y="48" width="90" height="44" rx="5"/><text x="335" y="67" class="mid s">E/O</text><text x="335" y="81" class="mid s">converter</text>
+  <line class="opt thick" x1="380" y1="70" x2="408" y2="70" marker-end="url(#arr-opt)"/>
+  <rect class="box-opt" x="410" y="48" width="90" height="44" rx="5"/><text x="455" y="67" class="mid s">optical</text><text x="455" y="81" class="mid s">attenuator</text>
+  <line class="opt thick" x1="500" y1="70" x2="540" y2="70"/>
+  <use href="#s-dot" x="540" y="70"/>
+  <line class="opt thick" x1="540" y1="70" x2="576" y2="70" marker-end="url(#arr-opt)"/>
+  <rect class="box" x="578" y="48" width="132" height="44" rx="5"/><text x="644" y="67" class="mid s">reference receiver</text><text x="644" y="81" class="mid s">+ scope: OMA, SECQ</text>
+  <!-- stress sources -->
+  <rect class="box-ctrl" x="10" y="136" width="96" height="44" rx="5"/><text x="58" y="155" class="mid s">clock with</text><text x="58" y="169" class="mid s">sinusoidal jitter</text>
+  <line class="ctrl" x1="58" y1="136" x2="58" y2="94" marker-end="url(#arr-ctrl)"/>
+  <rect class="box-ctrl" x="118" y="136" width="150" height="44" rx="5"/><text x="193" y="155" class="mid s">Gaussian noise +</text><text x="193" y="169" class="mid s">sinusoidal interferer</text>
+  <line class="ctrl" x1="140" y1="136" x2="140" y2="86" marker-end="url(#arr-ctrl)"/>
+  <text x="290" y="128" class="s m">stress is set until the</text><text x="290" y="142" class="s m">reference receiver reads the</text><text x="290" y="156" class="s m">required SECQ and OMA</text>
+  <!-- row 2 -->
+  <path class="opt thick" d="M540 70 V220 H566" marker-end="url(#arr-opt)"/>
+  <text x="532" y="214" class="s opt end">TP3</text>
+  <rect class="box-elec" x="568" y="196" width="142" height="48" rx="5"/><text x="639" y="216" class="mid s">receiver under test</text><text x="639" y="231" class="mid s m">(other lanes active)</text>
+  <line class="elec" x1="639" y1="244" x2="639" y2="262" marker-end="url(#arr-elec)"/>
+  <rect class="box" x="568" y="264" width="142" height="30" rx="5"/><text x="639" y="284" class="mid s">error counter: BER</text>
+  <text x="16" y="230" class="s">Pass: BER at or below the target with OMA</text>
+  <text x="16" y="246" class="s">at the stressed-sensitivity value (e.g. −2.5 dBm</text>
+  <text x="16" y="262" class="s">for 100G-FR at SECQ 3.4 dB).</text>
+</svg>
+<figcaption><b>Drawn:</b> the test bench as a block diagram: the pattern generator's signal gets noise and an interferer added (+), passes a low-pass ISI filter, the E/O converter and an optical attenuator, and is split between a reference receiver with scope (for calibration) and the receiver under test at TP3, whose errors are counted. Simplified stressed-receiver-sensitivity test: the conformance signal is impaired with ISI, noise, jitter and an interferer until a reference receiver measures the specified SECQ, then attenuated to the specified OMA at the receiver input (test point TP3). Block order is schematic; the method is IEEE 802.3cd clause 140.7.10, which the MSA references.</figcaption>
+</figure>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Lambda MSA Rev 2.0 (53.125 GBd PAM4)</th><th class="num">RS mask</th><th class="num">Stressed RS</th><th class="num">Avg. receive power (min)</th><th class="num">TX ER (min)</th></tr></thead>
+<tbody>
+<tr><td>100G-FR, 2 km, one wavelength</td><td class="num">max(−4.5, SECQ − 5.9)</td><td class="num">−2.5 dBm</td><td class="num">−6.4 dBm</td><td class="num">3.5 dB</td></tr>
+<tr><td>100G-LR, 10 km</td><td class="num">max(−6.1, SECQ − 7.5)</td><td class="num">−4.1 dBm</td><td class="num">−7.7 dBm</td><td class="num">3.5 dB</td></tr>
+<tr><td>400G-FR4, 2 km, 4 wavelengths</td><td class="num">max(−4.6, SECQ − 6.0)</td><td class="num">−2.6 dBm</td><td class="num">−7.3 dBm</td><td class="num">3.5 dB</td></tr>
+</tbody></table></div>
+<p>Outer OMA except the average power; stressed values at SECQ = 3.4 dB; BER as specified in IEEE 802.3 for the corresponding physical-medium-dependent (PMD) sublayer (2.4 × 10⁻⁴).</p>
+
+<div class="ex" data-title="How much room does −4.5 dBm leave?">
+<p>The 53.125 GBd PIN example needs −12.8 dBm of outer OMA. The 100G-FR mask asks for −4.5 dBm:</p>
+$$ \begin{gathered} \text{room} = RS_0 - \mathrm{OMA}_{\mathrm{outer}}^{\mathrm{sens}} \;\text{(H3.15)} = -4.5 - (-12.8) = 8.3\un{dB} \\[4pt] \text{or: an ideal receiver could have } i_n^{\mathrm{rms}} = \frac{\mathcal{R}\,\mathrm{OMA}_{\mathrm{outer}}^{\mathrm{sens}}}{20.5} \;\text{(H3.8)} = \frac{0.355\un{mW} \times 0.9}{20.5} = 15.6\un{\mu A} \end{gathered} $$
+<p>Part of the room is the mask itself: it holds −4.5 dBm up to SECQ = 1.4 dB. The rest typically goes to fibre-to-photodiode coupling, responsivity at the hot corner, TIA and equaliser non-idealities, vendor margin and, in 400G-FR4, the demultiplexer (illustrative, not a published budget).</p>
+</div>
+
+<div class="industry" data-title="writing sensitivity into 100G and 200G-per-lane standards">
+<p><span class="co">Cisco</span><span class="co">Juniper</span><span class="co">Huawei</span> The 100G Lambda MSA (chaired from Cisco and Juniper) made the sensitivity mask informative and the stressed sensitivity normative. For 200 Gb/s per lane, IEEE P802.3dj (since Draft 1.1) defines both with a <i>block error ratio</i> — how often FEC codewords collect too many errors — instead of BER. Its third Standards Association recirculation ballot (Draft 3.3) closed on 10 October 2026; the task force then moved to submission to the IEEE SA Standards Review Committee (RevCom).</p>
+<p><b>The challenge:</b> a Huawei contribution (January 2025) measuring a 400GBASE-DR4 module found that the codeword-error histogram at low BER changed with collection time (8 h versus 5 min), that the higher error bins become unmeasurable, and that no equivalent of the BER waterfall yet shows margin. Sensitivity is now proven with codeword-error statistics, not a single $\mathcal{Q}$. <span class="asof">as of 2026</span></p>
+</div>
+
+</section>
+
+<section class="sec check" id="check">
+<h2>Check yourself</h2>
+<details><summary>A PIN receiver has $i_n^{\mathrm{rms}} = 2\un{\mu A}$ and $\mathcal{R} = 0.8$ A/W. What are its average and OMA sensitivities at BER $10^{-12}$ (NRZ)?</summary><p>Average sensitivity, $\bar P_{\mathrm{sens}} = \mathcal{Q}\,i_n^{\mathrm{rms}}/\mathcal{R}$ (H3.3): $\bar P = 7.03 \times 2\un{\mu A}/0.8 = 17.6\un{\mu W} = -17.6\un{dBm}$. OMA, $\mathrm{OMA}_{\mathrm{sens}} = 2\,\mathcal{Q}\,i_n^{\mathrm{rms}}/\mathcal{R}$ (H3.4), is twice that: $35.2\un{\mu W} = -14.5\un{dBm}$. The average figure assumes $ER = \infty$.</p></details>
+<details><summary>Why does a finite extinction ratio leave the OMA sensitivity of a PIN receiver unchanged, but worsen it for an APD receiver?</summary><p>With TIA noise only, $\mathcal{Q}$ depends on the difference $I_1 - I_0 = \mathcal{R}\cdot\mathrm{OMA}$ and a fixed $\sigma$, so the zero level's power is irrelevant. An APD's noise grows with the power on <i>each</i> level: a bright zero adds multiplied shot noise to every level and forces a lower optimum gain. (In the Ge/Si APD example of the appendix, the APD advantage falls from 6.2 to 4.0 dB at $ER = 3.5$ dB.)</p></details>
+<details><summary>NRZ receiver, thermal-limited. How much optical sensitivity does moving the target from $10^{-12}$ to KP4's $2.4\times10^{-4}$ buy, before overhead?</summary><p>$\Delta\bar P_{\mathrm{FEC}} = 10\log_{10}\dfrac{x_M(\mathrm{BER}_{\mathrm{out}})}{x_M(\mathrm{BER}_{\mathrm{in}})} - p\cdot 10\log_{10}\dfrac{n}{k}$ (H3.9). First term: $10\log_{10}(7.03/3.49) = 3.0$ dB. The 544/514 overhead raises the line rate 5.8 %; with $i_n \propto R_b^{1.5}$ ($p = 1.5$), $p\cdot10\log_{10}(n/k)$ costs 0.37 dB, leaving ≈ 2.7 dB.</p></details>
+<details><summary>The bit rate doubles. By how much does sensitivity degrade for (a) a TIA in a fixed technology, (b) a fixed load resistor, (c) the quantum limit?</summary><p>$\bar P_{\mathrm{sens}} \propto R_b^{\,p}$ (H3.11), so doubling costs $10\log_{10}2^p$: (a) $2^{1.5}$ → 4.5 dB. (b) $2^{0.5}$ → 1.5 dB. (c) $2^1$ → 3.0 dB: photons per bit are fixed, so power scales with rate.</p></details>
+<details><summary>A 100G-FR receiver is tested with a transmitter whose SECQ is 2.4 dB. What sensitivity must it meet?</summary><p>$RS = \max\left(RS_0,\; \mathrm{SECQ} - K\right)$ (H3.15) $= \max(-4.5,\ 2.4 - 5.9) = \max(-4.5, -3.5) = -3.5$ dBm outer OMA. Above SECQ = 1.4 dB the mask rises dB for dB: a closed eye from the transmitter is not charged to the receiver.</p></details>
+<details><summary>What is the quantum-limited average power for 106.25 Gb/s NRZ at 1310 nm and BER $10^{-12}$?</summary><p>From $\mathrm{BER} = \tfrac12 e^{-N_p}$ (H3.11): $N_p = \ln(1/2\,\mathrm{BER}) = \ln(1/2\e{-12}) = 26.9$, $\bar N_p = N_p/2 = 13.5$; $h\nu = hc/\lambda = 1.52\e{-19}$ J; $\bar P_{\mathrm{QL}} = \bar N_p\,h\nu\,R_b$ (H3.11): $\bar P = 13.5 \times 1.52\e{-19} \times 1.0625\e{11} = 0.22\un{\mu W} = -36.6\un{dBm}$. Practical receivers sit 20 dB or more above this.</p></details>
+<details><summary>Your BER plot on $\mathcal{Q}$-scale paper is straight at low power but flattens at high power. Name two causes and how to tell them apart.</summary><p>Signal-dependent noise: RIN or MPI (floor set by $r_I$; changes with the transmitter or with reflections) or APD excess noise (changes with gain; lower $M$ straightens the curve). Distortion at high power — TIA or photodiode compression — instead makes BER <i>rise</i> again: that is the overload end of the dynamic range (<a data-ch-link="H1"></a>).</p></details>
+</section>
+
+<section class="sec appendix" id="appendix"><h2>Appendix</h2>
+
+<h3>The PAM4 lane with a Ge/Si APD</h3>
+<p>This belongs to Section 4, PAM4 at the pre-FEC BER. It takes the 53.125 GBd PIN lane of the example there and replaces the photodiode by a Ge/Si APD, with the APD model of (H3.7).</p>
+<div class="ex" data-title="The same lane with a germanium/silicon APD">
+<p>Ge/Si APD of Säckinger §3.4 <a class="cite" href="#src-1">[1]</a>: $k_A = 0.09$, gain–bandwidth product 340 GHz (<a data-ch-link="E2"></a>). Same TIA; each level's shot noise × $M^2F$ in the Gaussian model of the BER demo of Section 5 (Säckinger §4.4 <a class="cite" href="#src-1">[1]</a>: for NRZ, a non-Gaussian analysis agrees within about 1 dB, with a somewhat lower $M_{\mathrm{opt}}$):</p>
+$$ \begin{aligned} &F = k_A M + (1-k_A)\left(2 - \tfrac1M\right) \;\text{(H3.7)} \\[4pt] ER = \infty:&\quad M_{\mathrm{opt}} \approx 9.7,\;\; F = 2.6, \quad \mathrm{OMA}_{\mathrm{outer}}^{\mathrm{sens}} = -19.0\un{dBm} \;\;(6.2\un{dB}\ \text{better than PIN}) \\ ER = 3.5\un{dB}:&\quad M_{\mathrm{opt}} \approx 6.2,\;\; F = 2.2, \quad \mathrm{OMA}_{\mathrm{outer}}^{\mathrm{sens}} = -16.6\un{dBm} \;\;(4.0\un{dB}\ \text{better than PIN}) \end{aligned} $$
+<p>NRZ at the same BER would gain 11 dB ($M_{\mathrm{opt}} \approx 33$, beyond what 340 GHz allows at 28 GHz; 9.6 dB with $M \le 12$). PAM4 loses much of it: the top eye sits between the two noisiest levels, and a bright zero adds multiplied shot noise everywhere.</p>
+<p>Bandwidth: $M_{\mathrm{opt}} \cdot \mathrm{BW} = 9.7 \times 28\un{GHz} \approx 270\un{GHz} \lt 340\un{GHz}$ (the gain–bandwidth product). The cited device reached only 11.5 GHz, so a faster Ge/Si APD with the same product is assumed.</p>
+</div>
+
+<h3>An APD link where every dB is reach: 50G-PON</h3>
+<p>This belongs to Section 1, From noise to bit errors. It shows the $10^{-2}$ row of the reference-BER table there at work: a strong FEC code in front of an APD receiver, in an access network.</p>
+<div class="industry" data-title="APD receivers where every dB is reach: 50G-PON">
+<p><span class="co">Huawei</span><span class="co">China Telecom</span> ITU-T's 50G-PON (passive optical network; G.9804 series, full suite September 2021) runs 50 Gb/s NRZ downstream into an APD at the subscriber. The loss budget is fixed by fibre already in the ground (29 dB class N1, 32 dB class C+), so it uses the strongest FEC in this chapter: LDPC(17280, 14592), rate 0.844, which repairs a pre-FEC BER of $10^{-2}$ ($\mathcal{Q} = 2.33$) to below $10^{-12}$ with hard decisions. For a thermal-noise-limited receiver that is worth 4.8 dB of optical sensitivity against a 10⁻¹² target, before overhead.</p>
+<p><b>The challenge:</b> sensitive APDs were commercially limited to about 25 Gb/s, so receivers pair 25G-class APDs with digital signal processing that undoes the bandwidth limit and fibre dispersion. The optical line terminal must launch at least +8.5 dBm mean power for class C+ (G.9804.3 Table 9-5; Nesset <a class="cite" href="#src-6">[6]</a>: approaching +10 dBm in practice, with an electro-absorption modulated laser plus a semiconductor optical amplifier). China Telecom showed prototype equipment at ECOC 2021. <span class="asof">Reported by D. Nesset <a class="cite" href="#src-6">[6]</a> (Huawei), ONDM 2023</span></p>
+</div>
+</section>
+
+<section class="sec sources" id="sources">
+<h2>Sources</h2>
+<ol class="srclist"><li id="src-1"><a data-book="saeckinger">E. Säckinger, <i>Analysis and Design of Transimpedance Amplifiers for Optical Receivers</i> (Wiley, 2018)</a>: §4.2 noise and BER (Eqs. 4.8–4.10, Table 4.1); §4.4 sensitivity (Eqs. 4.17–4.33, Tables 4.3–4.5, BER plots and their extrapolation); §4.7 power penalty (Eqs. 4.56–4.65); §3.2 APD noise (Eqs. 3.14–3.17); §3.4 Ge/Si APD (k_A = 0.09, 340 GHz); Appendix A.3 4-PAM (Eq. A.20). Equation and table numbers were checked against this edition.</li><li id="src-2"><a data-book="agrawal">G. P. Agrawal, <i>Fiber-Optic Communication Systems</i>, 5th ed. (Wiley, 2021)</a>: §4.6 receiver sensitivity and the quantum limit (Eqs. 4.6.10–4.6.25); §4.7 sensitivity degradation — extinction ratio, intensity noise, timing jitter (Eqs. 4.7.1–4.7.19). Checked against the text.</li><li id="src-3">100G Lambda MSA, “100G-FR and 100G-LR Technical Specifications” Rev 2.0 and “400G-FR4 Technical Specification” Rev 2.0 (18 September 2018): receive tables, §3.10 receiver sensitivity, §3.11 stressed receiver sensitivity.</li><li id="src-4">IEEE Std 802.3: clauses 121, 122, 124 and 140 (PAM4 optical PMDs, pre-FEC BER 2.4 × 10⁻⁴, TDECQ/SECQ, stressed receiver test of 802.3cd clause 140.7.10), as referenced by the MSA documents above.</li><li id="src-5">G. Mi, Y. Zhao, H. Zhang (Huawei), “Optical testing using block error ratio method,” IEEE P802.3dj contribution mi_3dj_01_2501, January 2025; M. Brown (Qualcomm), “Chief Editor's Report, P802.3dj C3.3,” brown_3dj_01_261014, and unapproved minutes of the P802.3dj electronic meeting of 14 October 2026.</li><li id="src-6">D. Nesset (Huawei), “Next generation PON technologies: 50G PON and beyond (invited),” ONDM 2023.</li><li id="src-7">ITU-T G.9804.2 (09/2021), Annex B.1.3 (LDPC(17280, 14592), rate 0.844); ITU-T G.9804.3 (09/2021), Tables 6-1, 6-2 and 9-5 (classes N1/C+, BER reference 1.0E-2 with hard-decision decoding, C+ launch power).</li><li id="src-8">J. King, “TDEC for PAM4 (‘TDECQ’),” IEEE P802.3bs contribution, May 2016: TDECQ method (target SER 4.8 × 10⁻⁴, $Q_t = 3.414$) and the stressed-receiver block diagram proposed for clause 123 (Figure 123-6: summing node, then Bessel–Thomson low-pass filter, then E/O), compared with Fig. H3.5.</li><li id="src-9">Bhatt &amp; Smith, “Estimating MPI penalty,” IEEE P802.3bs SMF ad hoc, January 2016 — MPI formula as checked in <a data-ch-link="G3"></a>.</li></ol>
+</section>
+
+</main>
+</body>
+</html>

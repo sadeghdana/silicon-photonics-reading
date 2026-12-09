@@ -1,0 +1,773 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C2 · Laser dynamics</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/chapters.js"></script>
+<script src="../assets/plot.js"></script>
+<script src="../assets/course.js"></script>
+</head>
+<body data-chapter="C2">
+<main>
+
+<div class="bg">
+  <dl>
+    <dt>Rate equations</dt><dd>$\dd N/\dd t = \eta_i I/qV - N/\tau - v_g g N_p$ and $\dd N_p/\dd t = \Gamma v_g g N_p + \Gamma\beta_{sp}R_{sp} - N_p/\tau_p$. <a data-ch-link="C1"></a></dd>
+    <dt>Clamping</dt><dd>Above threshold $\Gamma v_g g_{th} = 1/\tau_p$, so $N \approx N_{th}$ and $N_p = \Gamma\tau_p\eta_i(I-I_{th})/qV$. <a data-ch-link="C1"></a></dd>
+    <dt>Differential gain $a$</dt><dd>$a = \partial g/\partial N$, in cm²: the gain one extra carrier adds. <a data-ch-link="C1"></a></dd>
+    <dt id="bg-low-pass">Low-pass responses</dt><dd>First order (one $RC$ or one lifetime $\tau$): $H(f) = 1/(1 + jf/f_{3\mathrm{dB}})$ with $f_{3\mathrm{dB}} = 1/(2\pi\tau)$; a step gives $1 - e^{-t/\tau}$, and the 10–90 % rise time is $t_r = (\ln 9)\,\tau = 2.2\,\tau = 0.35/f_{3\mathrm{dB}}$. Example, $\tau = 5$ ps: $f_{3\mathrm{dB}} = 1/(2\pi\times5\e{-12}\un{s}) = 31.8$ GHz and $t_r = 2.2\times5\un{ps} = 11$ ps. Second order: $H = \omega_0^2/(\omega_0^2 - \omega^2 + j\omega\gamma)$: flat, a resonant peak when lightly damped, then −40 dB/decade. Blocks in cascade multiply: $H_{\mathrm{tot}} = \prod_i H_i$. Modulation responses are plotted as detected electrical power, $20\log_{10}|H|$ in dB(e), because the photocurrent follows the optical power and electrical power goes as current squared: $x$ dB(o) of light is $2x$ dB(e). So the −3 dB(e) point, $|H|^2 = 0.5$ (amplitude $|H| = 0.71$), is −1.5 dB(o).</dd>
+    <dt id="bg-symbols-bandwidth">Symbols, NRZ/PAM4 and the bandwidth rule</dt><dd>Bit rate $R_b = f_{\mathrm{baud}}\log_2 M$ for $M$ levels per symbol: NRZ ($M = 2$) carries 1 bit per symbol, PAM4 ($M = 4$) 2 bits on four equally spaced levels, i.e. three stacked eyes, each one third of the swing. Unit interval $T = 1/f_{\mathrm{baud}}$, Nyquist frequency $f_N = f_{\mathrm{baud}}/2$. An unequalised chain needs $BW_{3\mathrm{dB}} \approx (0.5\ldots0.7)\,f_{\mathrm{baud}}$ (used in C2.18). Example, 106.25 Gb/s PAM4: $f_{\mathrm{baud}} = R_b/\log_2 4 = 106.25/2 = 53.125$ GBd, $T = 1/53.125\un{GHz} = 18.8$ ps, $f_N = 53.125/2 = 26.6$ GHz, bandwidth $(0.5\ldots0.7)\times53.125 = 27$–37 GHz.</dd>
+  </dl>
+</div>
+
+<div class="bigpic">
+<figure class="fig" style="border:0;padding:0;margin:0">
+<svg class="sch" viewBox="0 0 720 300" role="img" aria-label="Left: the carrier store and the photon store feed each other in a loop. More carriers raise the gain and the photons grow; more photons speed up stimulated emission and drain the carriers. Right: after a step of current the light output overshoots and rings before it settles.">
+  <!-- LEFT: the loop -->
+  <path class="opt" d="M100 66 C100 30 310 30 310 66" marker-end="url(#arr-opt)"/>
+  <text x="205" y="22" class="mid s">① more carriers → more gain → photons grow</text>
+  <path class="elec" d="M310 196 C310 234 100 234 100 196" marker-end="url(#arr-elec)"/>
+  <text x="205" y="262" class="mid s">② more photons → faster stimulated emission → carriers fall</text>
+  <rect x="40" y="70" width="120" height="122" rx="6"/>
+  <rect x="41" y="112" width="118" height="79" class="f-accent nostroke"/>
+  <text x="100" y="140" class="mid t">carriers N</text><text x="100" y="160" class="mid s">store: τ ≈ 1–3 ns</text>
+  <rect x="250" y="70" width="120" height="122" rx="6"/>
+  <rect x="251" y="140" width="118" height="51" class="glow" style="opacity:.2"/>
+  <text x="310" y="104" class="mid t">photons N<tspan dy="4" font-size="10">p</tspan></text><text x="310" y="124" class="mid s">store: τ<tspan dy="3" font-size="9">p</tspan><tspan dy="-3"> ≈ 2–3 ps</tspan></text>
+  <line class="elec thick" x1="4" y1="132" x2="36" y2="132" marker-end="url(#arr-elec)"/>
+  <text x="14" y="122" class="elec">I</text>
+  <line class="opt thick" x1="374" y1="132" x2="404" y2="132" marker-end="url(#arr-opt)"/>
+  <text x="384" y="122" class="opt">P</text>
+  <text x="205" y="288" class="mid s">Two stores that refill each other ring like an LC tank, at f<tspan dy="3" font-size="9">R</tspan></text>
+  <!-- RIGHT: step response -->
+  <line class="dim" x1="420" y1="14" x2="420" y2="290"/>
+  <text x="470" y="24" class="t">After a step of current</text>
+  <line class="dim dash" x1="478" y1="156" x2="700" y2="156"/>
+  <text x="462" y="160" class="end s m">steady</text>
+  <path class="opt thick" d="M470 214 L472 214 L474 214 L476 214 L478 214 L480 214 L482 214 L484 214 L486 214 L488 214 L490 214 L492 214 L494 214 L496 214 L498 214 L500 214 L502 214 L504 214 L506 214 L508 214 L510 214 L512 214 L514 212 L516 195 L518 176 L520 158 L522 140 L524 124 L526 111 L528 102 L530 96 L532 95 L534 97 L536 103 L538 112 L540 123 L542 135 L544 148 L546 161 L548 173 L550 183 L552 191 L554 196 L556 199 L558 198 L560 196 L562 190 L564 183 L566 175 L568 166 L570 157 L572 148 L574 140 L576 134 L578 129 L580 127 L582 126 L584 127 L586 130 L588 134 L590 140 L592 146 L594 152 L596 159 L598 164 L600 169 L602 173 L604 176 L606 177 L608 177 L610 176 L612 173 L614 170 L616 165 L618 161 L620 156 L622 152 L624 148 L626 145 L628 143 L630 142 L632 141 L634 142 L636 143 L638 145 L640 148 L642 151 L644 154 L646 157 L648 160 L650 163 L652 164 L654 166 L656 166 L658 166 L660 166 L662 164 L664 163 L666 161 L668 158 L670 156 L672 154 L674 152 L676 151 L678 150 L680 149 L682 149 L684 149 L686 150 L688 151 L690 152 L692 154 L694 155 L696 157 L698 158 L700 159"/>
+  <path class="elec" d="M470 272 H478 V254 H700"/>
+  <text x="700" y="246" class="end s elec">current I(t)</text>
+  <line class="mute" x1="478" y1="224" x2="507" y2="224" marker-start="url(#arr-mute)" marker-end="url(#arr-mute)"/>
+  <text x="470" y="240" class="s">turn-on delay</text>
+  <line class="mute thin" x1="552" y1="66" x2="537" y2="90"/>
+  <text x="556" y="62" class="s opt">overshoot, then rings at f<tspan dy="3" font-size="9">R</tspan></text>
+  <text x="556" y="78" class="s">decays as e<tspan dy="-6" font-size="9">−γt/2</tspan></text>
+</svg>
+<div class="key-row"><span><i class="sw c-elec"></i>current, carriers</span><span><i class="sw c-opt"></i>light, photons</span></div>
+<figcaption><b>Drawn:</b> left, the carrier store N and the photon store $N_p$ feeding each other in a loop (blue: current, carriers; red: light, photons; ① and ② the two halves of the loop); right, a sketch against time of a current step I and the light P that follows, with turn-on delay, overshoot and ringing at $f_R$. Two coupled stores, each driving the other with a delay: any change of current makes them ring. This relaxation oscillation sets how fast the laser switches.</figcaption>
+</figure>
+<ul class="take">
+  <li><b>A two-pole low-pass</b>The light follows the current up to the relaxation frequency $f_R$, peaks there, then falls at 40 dB/decade.</li>
+  <li><b>$f_R \propto \sqrt{I - I_{th}}$</b>Twice the bandwidth costs four times the current above threshold.</li>
+  <li><b>Damping sets the ceiling</b>$\gamma = K f_R^2 + \gamma_0$ grows faster than $f_R$, so the bandwidth peaks at $f_{\max} = 2\pi\sqrt2/K$.</li>
+</ul>
+</div>
+
+<section class="sec" id="linearise">
+<h2>Small-signal: linearise the rate equations</h2>
+<p class="lead">Bias above threshold, add a small current $\delta I$, keep only first-order changes $\delta N$, $\delta N_p$: the problem becomes linear.</p>
+
+<p>The gain depends on both densities: it rises with the carrier density $N$ and is compressed by the photon density $N_p$ through the factor $1/(1+\varepsilon N_p)$. For a small disturbance only the two slopes matter, $a$ with respect to carriers and $a_p$ with respect to photons, so the change of gain is a weighted sum of $\delta N$ and $\delta N_p$.</p>
+
+<div class="grid2">
+<div class="eq" data-label="Gain with compression" data-src="Coldren, Corzine &amp; Mašanović (2012) Eqs. (5.29)–(5.31)" data-cite="1">
+$$ g(N,N_p) = \frac{g_0}{1+\varepsilon N_p}\ln\frac{N+N_s}{N_{tr}+N_s} $$
+$$ \begin{aligned} a &= \frac{\partial g}{\partial N} = \frac{a_0}{1+\varepsilon N_p} \\ a_p &= -\frac{\partial g}{\partial N_p} = \frac{\varepsilon g}{1+\varepsilon N_p} \end{aligned} $$
+<div class="where">$g_0$ gain coefficient · $N_{tr}$ transparency density · $N_s$ fitting shift · $\varepsilon$ gain-compression factor (≈ 1.5 × 10⁻¹⁷ cm³) · $a_0$ differential gain at $N_p = 0$ · $a_p$ gain lost per extra photon</div>
+</div>
+<div class="eq" data-label="Linearised gain" data-src="Coldren (2012) Eq. (5.28)" data-cite="1">
+$$ \delta g = a\,\delta N - a_p\,\delta N_p $$
+<div class="where">more carriers raise the gain; more photons compress it</div>
+</div>
+</div>
+
+<div class="eq" data-label="Differential rate equations" data-src="Coldren (2012) Eqs. (5.32)–(5.36); above-threshold coefficients Eq. (5.35). The Γ factors, lost in some reprints, are restored and checked against his Table 5.1" data-cite="1">
+$$ \frac{\dd}{\dd t}\begin{bmatrix}\delta N\\ \delta N_p\end{bmatrix} = \begin{bmatrix}-\gamma_{NN} & -\gamma_{NP}\\ \gamma_{PN} & -\gamma_{PP}\end{bmatrix}\begin{bmatrix}\delta N\\ \delta N_p\end{bmatrix} + \frac{\eta_i\,\delta I}{qV}\begin{bmatrix}1\\0\end{bmatrix} $$
+$$ \gamma_{NN} = \frac{1}{\tau_{\Delta N}} + v_g a N_p, \quad \gamma_{NP} = \frac{1}{\Gamma\tau_p} - v_g a_p N_p, \quad \gamma_{PN} = \Gamma v_g a N_p, \quad \gamma_{PP} = \Gamma v_g a_p N_p $$
+<div class="where">$\gamma_{XY}$ rate at which a change in $Y$ changes $X$ · $1/\tau_{\Delta N} = \dd R/\dd N \approx A + 2BN + 3CN^2$ differential carrier lifetime, 2–3 × shorter than $\tau$ · $A$, $B$, $C$ defect, radiative and Auger coefficients</div>
+</div>
+<p>The off-diagonal rates are the loop of the opening figure: $\gamma_{PN}$ makes the photons grow when carriers are added, and $\gamma_{NP}$ drains the carriers when photons are added. The diagonal rates say how fast a disturbance of each store decays by itself. The current enters the carrier row only.</p>
+
+</section>
+
+<section class="sec" id="response">
+<h2>The two-pole response</h2>
+<p class="lead">Put $\delta I \propto e^{j\omega t}$ and solve the 2 × 2 system. Carriers and photons both follow one transfer function.</p>
+
+<p>With a sinusoidal drive the time derivative becomes $j\omega$ and the matrix equation is solved by algebra. The determinant of the system is the denominator shared by $\delta N$ and $\delta N_p$, and it has the form of the second-order low-pass of the background box.</p>
+
+<div class="eq key" data-label="Modulation transfer function" data-src="Coldren (2012) Eqs. (5.46), (5.57)" data-cite="1">
+$$ \frac{P_1(\omega)}{I_1(\omega)} = \eta_i\eta_0\frac{h\nu}{q}\,H(\omega), \qquad H(\omega) = \frac{\omega_R^2}{\omega_R^2 - \omega^2 + j\omega\gamma} \;\;\Longleftrightarrow\;\; H(f) = \frac{f_R^2}{f_R^2 - f^2 + j f\,\gamma/2\pi} $$
+<div class="where">$P_1$, $I_1$ small-signal power and current · $h\nu$ photon energy · $\eta_0$ optical efficiency, $\eta_i\eta_0 = \eta_d$ differential efficiency · $\omega_R = 2\pi f_R$ relaxation-resonance frequency · $\gamma$ damping factor, s⁻¹ · detected electrical response $|H|^2$</div>
+</div>
+<p>Where (C2.4) comes from: following Coldren <a class="cite" href="#src-1">[1]</a> §5.3.1, put a sinusoidal drive into the differential rate equations (C2.3), solve the 2 × 2 system for the photon density by Cramer's rule, and turn photon density into output power with the power law of <a data-ch-link="C1"></a> (C1.14).</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ \begin{bmatrix}\gamma_{NN} + j\omega & \gamma_{NP}\\ -\gamma_{PN} & \gamma_{PP} + j\omega\end{bmatrix}\begin{bmatrix}N_1\\ N_{p1}\end{bmatrix} = \frac{\eta_i I_1}{qV}\begin{bmatrix}1\\0\end{bmatrix} $$</div><div class="dw">$\delta I = I_1 e^{j\omega t}$, $\delta N = N_1 e^{j\omega t}$, $\delta N_p = N_{p1}e^{j\omega t}$ in (C2.3): $\dd/\dd t \to j\omega$</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} \Delta &= (\gamma_{NN} + j\omega)(\gamma_{PP} + j\omega) + \gamma_{NP}\gamma_{PN} \\ &= \gamma_{NP}\gamma_{PN} + \gamma_{NN}\gamma_{PP} - \omega^2 + j\omega(\gamma_{NN} + \gamma_{PP}) \end{aligned} $$</div><div class="dw">determinant of the matrix, multiplied out</div></div>
+<div class="dl"><div class="dm">$$ \Delta = \omega_R^2 - \omega^2 + j\omega\gamma $$</div><div class="dw">naming the two combinations $\omega_R^2$ and $\gamma$ as in (C2.5)</div></div>
+<div class="dl"><div class="dm">$$ N_{p1} = \frac{\eta_i I_1}{qV}\,\frac{\gamma_{PN}}{\Delta} = \frac{\eta_i I_1}{qV}\,\frac{\gamma_{PN}}{\omega_R^2}\,H(\omega), \qquad H(\omega) = \frac{\omega_R^2}{\omega_R^2 - \omega^2 + j\omega\gamma} $$</div><div class="dw">Cramer's rule: replace the second column by the drive vector; its determinant is $\gamma_{PN}$</div></div>
+<div class="dl"><div class="dm">$$ \gamma_{PN} = \Gamma v_g a N_p = \Gamma\tau_p\,\omega_R^2 \;\Rightarrow\; \frac{N_{p1}}{I_1} = \frac{\eta_i\,\Gamma\tau_p}{qV}\,H(\omega) = \frac{\eta_i\,\tau_p}{qV_p}\,H(\omega) $$</div><div class="dw">above threshold the loop product dominates (C2.5) and $\gamma_{NP} \approx 1/\Gamma\tau_p$ (C2.3), so $\omega_R^2 \approx \gamma_{NP}\gamma_{PN} = v_g a N_p/\tau_p$ (shown in full as (C2.8), next section); $V_p = V/\Gamma$</div></div>
+<div class="dl"><div class="dm">$$ P = v_g\alpha_m N_p h\nu V_p = \eta_0\,\frac{h\nu\,V_p}{\tau_p}\,N_p \;\Rightarrow\; P_1 = \eta_0\,\frac{h\nu\,V_p}{\tau_p}\,N_{p1} $$</div><div class="dw">(C1.14) with $1/\tau_p = v_g(\alpha_i + \alpha_m)$ and $\eta_0 = \alpha_m/(\alpha_i + \alpha_m)$; linear, so it holds for the small signal</div></div>
+<div class="dl"><div class="dm">$$ \frac{P_1(\omega)}{I_1(\omega)} = \eta_0\frac{h\nu V_p}{\tau_p}\cdot\frac{\eta_i\tau_p}{qV_p}\,H(\omega) = \eta_i\eta_0\frac{h\nu}{q}\,H(\omega) $$</div><div class="dw">$\tau_p$ and $V_p$ cancel: equation (C2.4), left part</div></div>
+<div class="dl"><div class="dm">$$ H(f) = \frac{(2\pi)^2 f_R^2}{(2\pi)^2(f_R^2 - f^2) + j\,2\pi f\,\gamma} = \frac{f_R^2}{f_R^2 - f^2 + j f\,\gamma/2\pi} $$</div><div class="dw">$\omega = 2\pi f$, $\omega_R = 2\pi f_R$, divide top and bottom by $(2\pi)^2$: equation (C2.4), right part</div></div>
+</div>
+<div class="grid2">
+<div class="eq" data-label="Resonance and damping" data-src="Coldren (2012) Eqs. (5.47)–(5.48)" data-cite="1">
+$$ \omega_R^2 = \gamma_{NP}\gamma_{PN} + \gamma_{NN}\gamma_{PP}, \qquad \gamma = \gamma_{NN} + \gamma_{PP} $$
+</div>
+<div class="eq" data-label="Peak and 3 dB frequencies" data-src="Coldren (2012) Fig. 5.4 (exact for H(ω) above)" data-cite="1">
+$$ \begin{aligned} \omega_P^2 &= \omega_R^2\Big[1 - \tfrac12(\gamma/\omega_R)^2\Big] \\ \omega_{3\mathrm{dB}}^2 &= \omega_P^2 + \sqrt{\omega_P^4 + \omega_R^4} \end{aligned} $$
+<div class="where">$\omega_P$ frequency of the peak · $\omega_{3\mathrm{dB}}$ where $|H|^2 = \tfrac12$</div>
+</div>
+</div>
+<p>The same denominator, written with $s$ in place of $j\omega$, has two roots. These are the poles of the laser, and they describe what it does when left alone after a disturbance: the real part is the decay rate, the imaginary part the ringing frequency.</p>
+
+<div class="eq" data-label="Poles and the ringing frequency" data-src="Coldren (2012) Eqs. (5.59)–(5.60)" data-cite="1">
+$$ s_{1,2} = -\tfrac12\gamma \pm j\omega_{osc}, \qquad \omega_{osc} = \omega_R\sqrt{1 - (\gamma/2\omega_R)^2} $$
+<div class="where">$\omega_{osc}$ the frequency a disturbed laser actually rings at · critical damping: $\gamma = 2\omega_R$ · widest band: $\gamma/2\omega_R = 1/\sqrt2$</div>
+</div>
+
+<figure class="fig narrow">
+<svg class="sch" viewBox="0 0 560 300" role="img" aria-label="Complex-frequency plane. As the bias current rises, the two complex-conjugate poles move away from the origin, bend towards the negative real axis, pass the 45-degree line where the bandwidth is largest, and meet on the real axis at critical damping.">
+  <line class="dim" x1="20" y1="150" x2="548" y2="150" marker-end="url(#arr-mute)"/>
+  <line class="dim" x1="380" y1="290" x2="380" y2="12" marker-end="url(#arr-mute)"/>
+  <text x="548" y="170" class="end s m">σ = Re s</text>
+  <text x="390" y="22" class="s m">jω</text>
+  <line class="mute dash" x1="380" y1="150" x2="262" y2="32"/>
+  <line class="mute dash" x1="380" y1="150" x2="262" y2="268"/>
+  <path class="ctrl thick" d="M370 132 L370 131 L370 130 L370 129 L370 128 L369 127 L369 126 L369 125 L369 124 L368 123 L368 122 L367 121 L367 120 L367 119 L366 118 L366 117 L366 116 L365 115 L365 114 L364 113 L364 112 L364 111 L363 110 L363 109 L362 109 L362 108 L361 107 L361 106 L360 105 L360 104 L359 103 L359 102 L358 102 L358 101 L357 100 L357 99 L356 98 L356 97 L355 97 L354 96 L354 95 L353 94 L353 93 L352 92 L351 92 L351 91 L350 90 L349 89 L348 88 L347 87 L347 86 L346 85 L345 85 L344 84 L344 83 L343 83 L342 82 L341 81 L340 80 L339 79 L338 78 L337 78 L336 77 L336 76 L335 76 L334 75 L333 74 L332 74 L331 73 L330 73 L329 72 L328 71 L327 71 L326 70 L325 70 L324 69 L323 69 L322 68 L321 68 L320 67 L319 67 L318 66 L317 66 L316 65 L315 65 L314 64 L313 64 L312 64 L311 63 L310 63 L309 62 L308 62 L306 62 L305 61 L304 61 L303 61 L302 60 L300 60 L299 60 L298 60 L297 59 L296 59 L294 59 L293 59 L292 59 L291 58 L289 58 L288 58 L287 58 L285 58 L284 58 L283 58 L281 58 L280 58 L279 58 L277 58 L276 58 L274 58 L273 58 L272 58 L270 58 L269 58 L267 59 L266 59 L264 59 L263 59 L261 60 L260 60 L258 60 L257 61 L255 61 L254 62 L252 62 L251 63 L249 63 L248 64 L246 64 L244 65 L243 66 L241 66 L240 67 L238 68 L236 69 L235 70 L233 71 L231 72 L230 73 L228 74 L226 75 L225 76 L223 78 L221 79 L219 81 L218 82 L216 84 L214 86 L212 87 L210 89 L209 92 L207 94 L205 96 L203 99 L201 102 L200 105 L198 109 L196 112 L194 117 L192 123 L190 130 L188 142 L188 150"/>
+  <path class="ctrl thick" d="M370 168 L370 169 L370 170 L370 171 L370 172 L369 173 L369 174 L369 175 L369 176 L368 177 L368 178 L367 179 L367 180 L367 181 L366 182 L366 183 L366 184 L365 185 L365 186 L364 187 L364 188 L364 189 L363 190 L363 191 L362 191 L362 192 L361 193 L361 194 L360 195 L360 196 L359 197 L359 198 L358 198 L358 199 L357 200 L357 201 L356 202 L356 203 L355 203 L354 204 L354 205 L353 206 L353 207 L352 208 L351 208 L351 209 L350 210 L349 211 L348 212 L347 213 L347 214 L346 215 L345 215 L344 216 L344 217 L343 217 L342 218 L341 219 L340 220 L339 221 L338 222 L337 222 L336 223 L336 224 L335 224 L334 225 L333 226 L332 226 L331 227 L330 227 L329 228 L328 229 L327 229 L326 230 L325 230 L324 231 L323 231 L322 232 L321 232 L320 233 L319 233 L318 234 L317 234 L316 235 L315 235 L314 236 L313 236 L312 236 L311 237 L310 237 L309 238 L308 238 L306 238 L305 239 L304 239 L303 239 L302 240 L300 240 L299 240 L298 240 L297 241 L296 241 L294 241 L293 241 L292 241 L291 242 L289 242 L288 242 L287 242 L285 242 L284 242 L283 242 L281 242 L280 242 L279 242 L277 242 L276 242 L274 242 L273 242 L272 242 L270 242 L269 242 L267 241 L266 241 L264 241 L263 241 L261 240 L260 240 L258 240 L257 239 L255 239 L254 238 L252 238 L251 237 L249 237 L248 236 L246 236 L244 235 L243 234 L241 234 L240 233 L238 232 L236 231 L235 230 L233 229 L231 228 L230 227 L228 226 L226 225 L225 224 L223 222 L221 221 L219 219 L218 218 L216 216 L214 214 L212 213 L210 211 L209 208 L207 206 L205 204 L203 201 L201 198 L200 195 L198 191 L196 188 L194 183 L192 177 L190 170 L188 158 L188 150"/>
+  <circle cx="371" cy="132" r="5" class="f-ctrl nostroke"/><circle cx="371" cy="168" r="5" class="f-ctrl nostroke"/>
+  <circle cx="288" cy="58" r="5" class="f-ctrl nostroke"/><circle cx="288" cy="242" r="5" class="f-ctrl nostroke"/>
+  <circle cx="188" cy="150" r="5" class="f-ctrl nostroke"/>
+  <!-- projections of the 45° pole onto the axes -->
+  <line class="mute dash" x1="288" y1="64" x2="288" y2="150"/>
+  <line class="mute dash" x1="294" y1="58" x2="380" y2="58"/>
+  <text x="288" y="168" class="mid s ctrl">−γ/2</text>
+  <text x="388" y="62" class="s ctrl">ω<tspan dy="3" font-size="9">osc</tspan></text>
+  <!-- bias direction along the locus -->
+  <path class="ctrl" d="M348 88 L337 78" marker-end="url(#arr-ctrl)"/>
+  <path class="ctrl" d="M348 212 L337 222" marker-end="url(#arr-ctrl)"/>
+  <path class="ctrl" d="M221 79 L213 87" marker-end="url(#arr-ctrl)"/>
+  <path class="ctrl" d="M221 221 L213 213" marker-end="url(#arr-ctrl)"/>
+  <text x="342" y="262" class="mid s ctrl">bias ↑</text>
+  <!-- annotations -->
+  <line class="mute thin" x1="390" y1="112" x2="378" y2="128"/>
+  <text x="394" y="100" class="s">low bias: lightly damped,</text>
+  <text x="394" y="116" class="s">rings long, peaks high</text>
+  <text x="394" y="206" class="s">as the bias rises the poles</text>
+  <text x="394" y="222" class="s">move out and left on the curve</text>
+  <text x="394" y="252" class="s">each pole: s = −γ/2 ± jω<tspan dy="3" font-size="9">osc</tspan></text>
+  <text x="394" y="268" class="s">|s| = ω<tspan dy="3" font-size="9">R</tspan></text>
+  <text x="240" y="30" class="end s">poles at 45°: widest band,</text>
+  <text x="240" y="48" class="end s">γ = √2·ω<tspan dy="3" font-size="9">R</tspan></text>
+  <line class="mute thin" x1="244" y1="44" x2="282" y2="56"/>
+  <text x="178" y="138" class="end s">critical: γ = 2ω<tspan dy="3" font-size="9">R</tspan></text>
+  <text x="178" y="172" class="end s">poles meet, no ringing</text>
+</svg>
+<div class="key-row"><span><i class="sw c-ctrl"></i>path of the two poles as the bias rises (dots: poles at low bias, at 45°, at critical damping)</span></div>
+<figcaption><b>Drawn:</b> the complex-frequency plane, σ = Re s across and jω up, with the path of the two conjugate poles $s = -\gamma/2 \pm j\omega_{osc}$ as the bias rises; dashed lines mark the 45° line and the coordinates of one pole. Raising the bias moves the poles out (higher $f_R$) and left (more damping). Damping grows as $f_R^2$, so the poles bend over: the bandwidth peaks where they cross the 45° line.</figcaption>
+</figure>
+
+</section>
+
+<section class="sec" id="fr">
+<h2>The relaxation frequency grows as √(I − I<sub>th</sub>)</h2>
+<p class="lead">Above threshold one term dominates $\omega_R^2$. The photon density is linear in current, so $f_R$ goes as its square root.</p>
+
+<p>Of the two products in $\omega_R^2$, $\gamma_{NP}\gamma_{PN}$ is much the larger above threshold, and inside $\gamma_{NP}$ the term $1/\Gamma\tau_p$ outweighs the compression term. That leaves $v_g a N_p/\tau_p$. Replacing $N_p$ by its clamped value from the background box turns the photon density into a current.</p>
+
+<div class="eq key" data-label="Relaxation-resonance frequency" data-src="Coldren (2012) Eqs. (5.51), (5.58); Chapter 2 form: Eqs. (2.53), (2.56)" data-cite="1">
+$$ \omega_R^2 \approx \frac{v_g\,a\,N_p}{\tau_p} = \frac{v_g\,a}{q\,V_p}\,\eta_i\,(I - I_{th}), \qquad V_p = V/\Gamma $$
+<div class="where">$V_p$ mode volume · high $f_R$ needs high $a$ (strained quantum wells), small $V_p$ and high $N_p$</div>
+</div>
+<p>Where (C2.8) comes from: following Coldren <a class="cite" href="#src-1">[1]</a> §5.3.1, multiply out $\omega_R^2$ of (C2.5) with the rates of (C2.3); the compression terms cancel, one small term is dropped, and the clamped photon density of <a data-ch-link="C1"></a> (C1.13) turns $N_p$ into current.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ \gamma_{NP}\gamma_{PN} = \Big(\frac{1}{\Gamma\tau_p} - v_g a_p N_p\Big)\Gamma v_g a N_p = \frac{v_g a N_p}{\tau_p} - \Gamma v_g^2 a\,a_p N_p^2 $$</div><div class="dw">first product in (C2.5), rates from (C2.3)</div></div>
+<div class="dl"><div class="dm">$$ \gamma_{NN}\gamma_{PP} = \Big(\frac{1}{\tau_{\Delta N}} + v_g a N_p\Big)\Gamma v_g a_p N_p = \frac{\Gamma v_g a_p N_p}{\tau_{\Delta N}} + \Gamma v_g^2 a\,a_p N_p^2 $$</div><div class="dw">second product</div></div>
+<div class="dl"><div class="dm">$$ \omega_R^2 = \frac{v_g a N_p}{\tau_p}\Big(1 + \frac{\Gamma a_p}{a}\,\frac{\tau_p}{\tau_{\Delta N}}\Big) $$</div><div class="dw">add them: the $N_p^2$ terms cancel</div></div>
+<div class="dl"><div class="dm">$$ \frac{\Gamma a_p}{a}\,\frac{\tau_p}{\tau_{\Delta N}} = 1.4 \times \frac{2.77\ \mathrm{ps}}{1.57\ \mathrm{ns}} = 2.5\times10^{-3} \;\Rightarrow\; \omega_R^2 \approx \frac{v_g\,a\,N_p}{\tau_p} $$</div><div class="dw">$\tau_p \ll \tau_{\Delta N}$: the correction is 0.25 % for Coldren's laser (his Table 5.1), so drop it</div></div>
+<div class="dl"><div class="dm">$$ N_p = \frac{\Gamma\tau_p}{qV}\,\eta_i\,(I - I_{th}) = \frac{\tau_p}{qV_p}\,\eta_i\,(I - I_{th}) $$</div><div class="dw">clamped photon density above threshold (C1.13), with $V_p = V/\Gamma$</div></div>
+<div class="dl"><div class="dm">$$ \omega_R^2 \approx \frac{v_g\,a}{\tau_p}\cdot\frac{\tau_p\,\eta_i\,(I - I_{th})}{qV_p} = \frac{v_g\,a}{q\,V_p}\,\eta_i\,(I - I_{th}) $$</div><div class="dw">$\tau_p$ cancels: equation (C2.8)</div></div>
+</div>
+<p>Taking the square root gives one figure of merit, the D-factor <a class="cite" href="#src-4">[4]</a>, which collects everything about the laser except the drive. At low damping the 3 dB frequency is a fixed multiple of $f_R$: with $\gamma \to 0$, (C2.6) gives $\omega_P = \omega_R$ and $\omega_{3\mathrm{dB}}^2 = (1 + \sqrt2)\,\omega_R^2$, so $f_{3\mathrm{dB}} = \sqrt{1+\sqrt2}\,f_R = 1.55\,f_R$. The bandwidth per root-milliamp is the same number scaled by 1.55. The square-root law does not continue for ever: $a$ falls as $1/(1+\varepsilon N_p)$, so at very high photon density the product $a N_p$ stops growing and $\omega_R$ reaches a fixed value.</p>
+
+<div class="grid2">
+<div class="eq" data-label="D-factor and MCEF" data-src="Derived from Coldren Eqs. (5.54), (5.58); D-factor: Healy et al., JQE 46, 506 (2010), Eqs. (1)–(2); MCEF: Lear et al., Electron. Lett. 32, 457 (1996); Haglund et al., JLT 34, 269 (2016), Eq. (7)" data-cite="1,4">
+$$ f_R = D\sqrt{I - I_{th}}, \qquad D = \frac{1}{2\pi}\sqrt{\frac{\eta_i v_g a}{q V_p}} $$
+$$ \mathrm{MCEF} = \frac{f_{3\mathrm{dB}}}{\sqrt{I-I_{th}}} \approx 1.55\,D $$
+<div class="where">$D$ in GHz/√mA · MCEF modulation-current efficiency factor (low damping)</div>
+</div>
+<div class="eq" data-label="Ceiling from gain compression" data-src="Coldren (2012) §5.3.1, text after Eq. (5.51)" data-cite="1">
+$$ \omega_R^2 \;\xrightarrow{\;N_p \,\gg\, 1/\varepsilon\;}\; \frac{v_g\,a_0}{\tau_p\,\varepsilon} $$
+<div class="where">$f_R$ saturates once $\varepsilon N_p \sim 1$; facet damage and heating arrive first</div>
+</div>
+</div>
+
+<div class="ex" data-title="f_R of Coldren's in-plane laser">
+<p><b>Coldren <a class="cite" href="#src-1">[1]</a>'s 250 µm in-plane laser (his Table 5.1) at 1 mW:</b> $N_p = 2.43\e{14}\un{cm^{-3}}$, $a = 5.32\e{-16}\un{cm^2}$ (his $5.34\e{-16}$ at threshold, divided by $1 + \varepsilon N_p$), $v_g = 7.14\e{9}\un{cm/s}$, $\tau_p = 2.77\un{ps}$, $I - I_{th} = 2.2$ mA. The relaxation frequency, $\omega_R^2 \approx v_g a N_p/\tau_p$ (C2.8), and the D-factor, $f_R = D\sqrt{I - I_{th}}$ (C2.9):</p>
+$$ \begin{aligned} f_R &= \frac{1}{2\pi}\sqrt{\frac{v_g\,a\,N_p}{\tau_p}} = \frac{1}{2\pi}\sqrt{\frac{(7.14\e{9})(5.32\e{-16})(2.43\e{14})}{2.77\e{-12}}} = 2.91\un{GHz} \\ D &= \frac{f_R}{\sqrt{I - I_{th}}} = \frac{2.91}{\sqrt{2.2}} = 1.96\un{GHz/\sqrt{mA}} \end{aligned} $$
+</div>
+
+<div class="ex" data-title="f_R of the fast DFB laser">
+<p><b>A fast DFB laser</b>, the example laser of this chapter's figures and demos: $\Gamma = 0.3$, $V = 4\e{-12}\un{cm^3}$, so $V_p = V/\Gamma = 1.333\e{-11}\un{cm^3}$; $\tau_p = 2$ ps, $a_0 = 2.5\e{-16}\un{cm^2}$, $v_g = 7.5\e{9}\un{cm/s}$, $\eta_i = 1$, $\tau = 1$ ns, $I_{th} = 1.21$ mA, <b>gain compression $\varepsilon = 10^{-17}\un{cm^3}$</b>. At 20 mA, $I - I_{th} = 18.8$ mA, and the clamped photon density (background box) is $N_p = \eta_i\tau_p(I - I_{th})/qV_p = 1.76\e{16}\un{cm^{-3}}$. The D-factor (C2.9), first without compression ($a = a_0$):</p>
+$$ \begin{aligned} D &= \frac{1}{2\pi}\sqrt{\frac{\eta_i v_g a}{q V_p}} \;\text{(C2.9)} \\ &= \frac{1}{2\pi}\sqrt{\frac{1 \times 7.5\e{9} \times 2.5\e{-16}}{1.602\e{-19} \times 1.333\e{-11}}} = 1.49\e{11}\un{Hz/\sqrt{A}} = 4.715\un{GHz/\sqrt{mA}} \\ f_R &= D\sqrt{I - I_{th}} = 4.715\sqrt{18.8} = 20.4\un{GHz} \end{aligned} $$
+<p>With gain compression the differential gain falls, $a = a_0/(1+\varepsilon N_p)$ (C2.1), and $f_R \propto \sqrt{a}$ (C2.9):</p>
+$$ \begin{aligned} a &= \frac{a_0}{1+\varepsilon N_p}\;\text{(C2.1)} \\ f_R &= \frac{D\sqrt{I - I_{th}}}{\sqrt{1+\varepsilon N_p}} = \frac{20.4\un{GHz}}{\sqrt{1 + 10^{-17} \times 1.76\e{16}}} = \frac{20.4\un{GHz}}{\sqrt{1.18}} = 18.8\un{GHz} \end{aligned} $$
+<p>Against Coldren's laser of the example above: both have the same active volume, $V = 4\e{-12}\un{cm^3}$ (Coldren's Table 5.1). With $V_p = V/\Gamma$ (C2.8), the DFB's mode volume is therefore 9.4× smaller ($\Gamma = 0.3$ against 0.032; $1.333\e{-11}$ against $1.25\e{-10}\un{cm^3}$), and this outweighs a half-as-large $a$: $D$ is 2.4× larger, and the drive is 8.5× further above threshold.</p>
+</div>
+
+<figure class="fig">
+<div id="plot-family"></div>
+<figcaption><b>Plotted:</b> intrinsic response $|H(f)|^2$ (dB) against modulation frequency f (GHz) for five bias currents, $I - I_{th}$ = 2, 5, 10, 20 and 40 mA (one colour each), with the −3 dB level marked and, for 2, 10 and 40 mA, the 3 dB frequency (dashed vertical in the curve's colour, value at the top), for the fast distributed-feedback (DFB) laser of the example above ($I_{th} = 1.21$ mA, with gain compression $\varepsilon = 10^{-17}$ cm³ as in (C2.1)). The peak moves out as $\sqrt{I - I_{th}}$ (C2.9) and flattens because the damping $\gamma$ grows with bias.</figcaption>
+</figure>
+<script>
+window.D2 = (function () {
+  var q = 1.602e-19, P = Math.PI;
+  var SETS = {
+    B: { name: 'Fast DFB (example laser)', vg: 7.5e9, G: 0.3, tp: 2e-12, V: 4e-12, eta: 1, eps: 1e-17, a: 2.5e-16, Ntr: 1e18, tau: 1e-9, tdn: 1e-9, bsp: 1e-4, Ith: 1.2104e-3, log: false, win: 2.5e-9, dt: 0.1e-12, fmax: 60, imax: 100 },
+    A: { name: 'Coldren in-plane laser (Table 5.1)', vg: 3e10 / 4.2, G: 0.032, tp: 2.77e-12, V: 4e-12, eta: 0.8, eps: 1.5e-17, g0: 1800, Ntr: 1.8e18, Ns: -0.4e18, B: 0.8e-10, C: 3.5e-30, tdn: 1.57e-9, bsp: 0.869e-4, Ith: 1.11e-3, Nth: 3.77e18, log: true, win: 8e-9, dt: 0.2e-12, fmax: 20, imax: 40 }
+  };
+  function gth(p) { return 1 / (p.G * p.vg * p.tp); }
+  function a0(p) { return p.log ? p.g0 / (p.Nth + p.Ns) : p.a; }
+  /* small-signal parameters at I - Ith = dI (A), eps scaled by es */
+  function ss(p, dI, es) {
+    var eps = p.eps * (es == null ? 1 : es), Np = p.G * p.tp * p.eta * dI / (q * p.V);
+    var a = a0(p) / (1 + eps * Np), ap = eps * gth(p) / (1 + eps * Np);
+    var Nth = p.log ? p.Nth : p.Ntr + gth(p) / p.a, Rsp = p.log ? p.bsp * p.B * Nth * Nth : p.bsp * Nth / p.tau;
+    var wR2 = p.vg * a * Np / p.tp, K = 4 * P * P * p.tp * (1 + p.G * ap / a), g0 = 1 / p.tdn + p.G * Rsp / Np;
+    var fR = Math.sqrt(wR2) / (2 * P), gam = K * fR * fR + g0;
+    return { Np: Np, fR: fR, gam: gam, K: K, g0: g0, a: a, ap: ap };
+  }
+  function H2(fR, gam, f, fp) { var wR = 2 * P * fR, w = 2 * P * f, h = Math.pow(wR, 4) / (Math.pow(wR * wR - w * w, 2) + w * w * gam * gam); return fp ? h / (1 + f * f / (fp * fp)) : h; }
+  function f3(fR, gam, fp) { var hi = 8 * Math.max(fR, 1e8), n = 4000; for (var i = 1; i <= n; i++) { var f = hi * i / n; if (H2(fR, gam, f, fp) < 0.5) return f; } return hi; }
+  return { q: q, SETS: SETS, ss: ss, H2: H2, f3: f3, gth: gth };
+})();
+(function () {
+  var p = D2.SETS.B, fs = Course.math.linspace(0.05, 40, 400), cur = [2, 5, 10, 20, 40], ser = [], mk = [{ h: -3, label: '−3 dB', left: true }];
+  cur.forEach(function (d, i) {
+    var s = D2.ss(p, d * 1e-3);
+    ser.push({ name: 'I − I_th = ' + d + ' mA', pts: fs.map(function (f) { return [f, 10 * Math.log10(D2.H2(s.fR, s.gam, f * 1e9))]; }), color: i + 1 });
+    /* f3dB of three of the curves: a dashed vertical in the curve's colour, the number at the top */
+    if (d === 2 || d === 10 || d === 40) { var f3 = D2.f3(s.fR, s.gam) / 1e9; mk.push({ v: f3, color: i + 1, label: 'f_{3dB} = ' + f3.toFixed(1) + ' GHz', dy: d === 40 ? 18 : 0 }, { pt: [f3, -3], color: i + 1 }); }
+  });
+  Course.plot('#plot-family', {
+    w: 680, h: 330,
+    x: { label: 'Modulation frequency f (GHz)', min: 0, max: 40, short: 'f (GHz)' },
+    y: { label: 'Response |H|² (dB)', min: -15, max: 15 },
+    series: ser, marks: mk
+  });
+})();
+</script>
+
+
+<div class="trap"><p><b>Twice the bandwidth costs four times the drive.</b> With $f_R = D\sqrt{I - I_{th}}$ (C2.9), 20 → 40 GHz needs 4× the current above threshold, 4× the photon density at the facet and more than 4× the heat.</p></div>
+</section>
+
+<section class="sec" id="damping">
+<h2>Damping, the K-factor and the bandwidth ceiling</h2>
+<p class="lead">Damping grows with photon density through stimulated emission and gain compression. Both scale like $f_R^2$: one parameter, $K$.</p>
+
+<p>The damping is $\gamma = \gamma_{NN} + \gamma_{PP}$. Both rates contain a term proportional to $N_p$, and $N_p$ is proportional to $f_R^2$ by the relaxation frequency above, so the damping is a straight line in $f_R^2$ with slope $K$. The remainder is collected in the offset $\gamma_0$.</p>
+
+<div class="eq key" data-label="Damping factor" data-src="Coldren (2012) Eqs. (5.52)–(5.53)" data-cite="1">
+$$ \gamma = K f_R^2 + \gamma_0, \qquad K = 4\pi^2\tau_p\left(1 + \frac{\Gamma a_p}{a}\right), \qquad \gamma_0 = \frac{1}{\tau_{\Delta N}} + \frac{\Gamma R'_{sp}}{N_p} $$
+<div class="where">$K$ K-factor, ns · $\Gamma a_p/a$ gain-compression share (1.4 for Coldren <a class="cite" href="#src-1">[1]</a>'s laser) · $\gamma_0$ damping offset, matters at low power · $R'_{sp} = \beta_{sp}R_{sp}$</div>
+</div>
+<p>Where (C2.11) comes from: following Coldren <a class="cite" href="#src-1">[1]</a> Eqs. (5.50)–(5.53), add the two diagonal rates, $\gamma = \gamma_{NN} + \gamma_{PP}$ (C2.5), and replace the stimulated term $v_g a N_p$ by $f_R^2$ with (C2.8).</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ \gamma_{PP} = \frac{\Gamma R'_{sp}}{N_p} + \Gamma v_g a_p N_p $$</div><div class="dw">photon decay rate with the spontaneous term kept (Coldren Eq. (5.34)); (C2.3) drops it well above threshold</div></div>
+<div class="dl"><div class="dm">$$ \gamma = \frac{1}{\tau_{\Delta N}} + v_g a N_p + \Gamma v_g a_p N_p + \frac{\Gamma R'_{sp}}{N_p} $$</div><div class="dw">add $\gamma_{NN}$ from (C2.3)</div></div>
+<div class="dl"><div class="dm">$$ \gamma = v_g a N_p\Big(1 + \frac{\Gamma a_p}{a}\Big) + \frac{1}{\tau_{\Delta N}} + \frac{\Gamma R'_{sp}}{N_p} $$</div><div class="dw">collect the two terms that grow with $N_p$</div></div>
+<div class="dl"><div class="dm">$$ v_g a N_p = \tau_p\,\omega_R^2 = 4\pi^2\tau_p\,f_R^2 $$</div><div class="dw">(C2.8) with $\omega_R = 2\pi f_R$</div></div>
+<div class="dl"><div class="dm">$$ \gamma = \underbrace{4\pi^2\tau_p\Big(1 + \frac{\Gamma a_p}{a}\Big)}_{K} f_R^2 + \underbrace{\frac{1}{\tau_{\Delta N}} + \frac{\Gamma R'_{sp}}{N_p}}_{\gamma_0} $$</div><div class="dw">equation (C2.11)</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} K &= 4\pi^2\tau_p\Big(1 + \frac{\Gamma a_p}{a}\Big) \\ &= 39.48 \times 2.77\ \mathrm{ps} \times (1 + 1.42) = 0.2646\ \mathrm{ns} \end{aligned} $$</div><div class="dw">check, Coldren's laser (Table 5.1): $\Gamma a_p/a = 0.032 \times 2.37\e{-14}/5.34\e{-16} = 1.42$</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} \gamma &= K f_R^2 + \gamma_0 \\ &= 0.2646\ \mathrm{ns} \times (2.904\ \mathrm{GHz})^2 + 0.651\ \mathrm{ns^{-1}} = 2.88\ \mathrm{ns^{-1}} \end{aligned} $$</div><div class="dw">at 1 mW, with his $f_R$ (Eq. (5.51)) and $\gamma_0$: the $\gamma = 2.88\e{9}\un{s^{-1}}$ of his table</div></div>
+</div>
+<p>The bandwidth depends on both $f_R$ and $\gamma$. While the damping is small the response is peaked and the 3 dB point lies above $f_R$. As the bias rises, $\gamma$ grows as $f_R^2$ and catches up with $\omega_R$; the widest band is reached at $\gamma = \sqrt2\,\omega_R$, and its value depends only on $K$.</p>
+
+<div class="eq key" data-label="Modulation bandwidth" data-src="Coldren (2012) Eqs. (5.54)–(5.55)" data-cite="1">
+$$ f_{3\mathrm{dB}} \approx f_R\sqrt{1+\sqrt2} \approx 1.55\,f_R \quad (\gamma \ll \omega_R), \qquad\qquad f_{3\mathrm{dB}}\big|_{\max} = \frac{\sqrt2\,2\pi}{K} \approx \frac{8.9}{K} \quad (\gamma = \sqrt2\,\omega_R) $$
+<div class="where">$K = 0.265$ ns (Coldren's in-plane laser, above) → 33.5 GHz; $K = 0.139$ ns (the vertical-cavity surface-emitting laser, VCSEL, measured at the end of this section) → 64 GHz. At the optimum $f_{3\mathrm{dB}} = f_R$ and the peak is gone.</div>
+</div>
+<p>Where (C2.12) comes from: following Coldren <a class="cite" href="#src-1">[1]</a> §5.3.1, take the exact peak and 3 dB frequencies (C2.6) in two limits: no damping, and the damping at which the 3 dB frequency stops growing, with $\gamma = K f_R^2$ from (C2.11) ($\gamma_0$ neglected at high bias).</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ \gamma \ll \omega_R:\;\; \omega_P^2 \to \omega_R^2, \quad \omega_{3\mathrm{dB}}^2 \to \omega_R^2 + \sqrt{\omega_R^4 + \omega_R^4} = (1 + \sqrt2)\,\omega_R^2 $$</div><div class="dw">drop $(\gamma/\omega_R)^2$ in (C2.6)</div></div>
+<div class="dl"><div class="dm">$$ f_{3\mathrm{dB}} \approx f_R\sqrt{1 + \sqrt2} = 1.554\,f_R $$</div><div class="dw">square root, divide by $2\pi$: equation (C2.12), first part</div></div>
+<div class="dl"><div class="dm">$$ x \equiv \omega_R^2, \quad \gamma = \frac{K}{4\pi^2}\,x, \quad \omega_P^2 = x - \frac{\gamma^2}{2}, \quad \omega_{3\mathrm{dB}}^2 = \omega_P^2 + \sqrt{\omega_P^4 + x^2} $$</div><div class="dw">raising the bias raises $x$; $\gamma$ follows it through (C2.11)</div></div>
+<div class="dl"><div class="dm">$$ \frac{\dd\,\omega_{3\mathrm{dB}}^2}{\dd x} = \frac{\dd\omega_P^2}{\dd x}\Big(1 + \frac{\omega_P^2}{\sqrt{\omega_P^4 + x^2}}\Big) + \frac{x}{\sqrt{\omega_P^4 + x^2}}, \qquad \frac{\dd\omega_P^2}{\dd x} = 1 - \frac{\gamma^2}{\omega_R^2} $$</div><div class="dw">chain rule; $\dd(\gamma^2/2)/\dd x = \gamma^2/x$ because $\gamma \propto x$</div></div>
+<div class="dl"><div class="dm">$$ \gamma = \sqrt2\,\omega_R \;\Rightarrow\; \omega_P^2 = 0, \quad \frac{\dd\omega_P^2}{\dd x} = -1, \quad \frac{\dd\,\omega_{3\mathrm{dB}}^2}{\dd x} = -1 + 1 = 0 $$</div><div class="dw">the 3 dB frequency is at its maximum where the peak just vanishes; there $\omega_{3\mathrm{dB}} = \omega_R$</div></div>
+<div class="dl"><div class="dm">$$ K f_R^2 = \sqrt2\cdot 2\pi f_R \;\Rightarrow\; f_{3\mathrm{dB}}\big|_{\max} = f_R = \frac{\sqrt2\,2\pi}{K} $$</div><div class="dw">put $\gamma = K f_R^2$ in $\gamma = \sqrt2\,\omega_R$: equation (C2.12), second part</div></div>
+<div class="dl"><div class="dm">$$ f_{3\mathrm{dB}}\big|_{\max} = \frac{\sqrt2\,2\pi}{K} = \frac{8.886}{0.265\ \mathrm{ns}} = 33.5\ \mathrm{GHz} $$</div><div class="dw">check with Coldren's laser, $K = 0.265$ ns from (C2.11)</div></div>
+</div>
+
+<p>Beyond that point more current over-damps the laser and the bandwidth falls. In the demo, raise the bias and watch the peak disappear as $f_{3\mathrm{dB}}$ approaches the ceiling line; setting $\varepsilon$ to zero lowers $K$ and lifts the ceiling.</p>
+
+<script>
+/* PL(plot, items): writes value labels onto a drawn plot. Each item { at: [x, y], text, color, bold, dot, cand } gets a dot at
+   its point and a label beside it, at the first of several positions where the label stays inside the plot box and
+   touches no curve, no line and no other text (cand: preferred positions [dx, dy, anchor], tried first). A label set far from its dot gets a thin leader line. */
+window.PL = window.PL || function (P, items) {
+  if (!P || !P.svg) return;
+  var svg = P.svg, S = Course.svg, cr = svg.querySelector('clipPath rect'); if (!cr) return;
+  var B = { l: +cr.getAttribute('x'), t: +cr.getAttribute('y') }; B.r = B.l + +cr.getAttribute('width'); B.b = B.t + +cr.getAttribute('height');
+  var pts = [], taken = [];
+  svg.querySelectorAll('path, line').forEach(function (g) {
+    if (g.closest('defs') || g.classList.contains('grid') || g.classList.contains('frame') || g.getAttribute('visibility') === 'hidden') return;
+    if (g.getAttribute('stroke') === 'none' && g.tagName === 'path' && !g.getAttribute('fill')) return;
+    var len = 0, op = parseFloat(g.getAttribute('opacity')), w = op < 0.5 ? 0.1 : 1; try { len = g.getTotalLength(); } catch (e) { return; }
+    for (var d = 0; d <= len; d += 2) { var p = g.getPointAtLength(d); if (p.x >= B.l - 2 && p.x <= B.r + 2 && p.y >= B.t - 2 && p.y <= B.b + 2) pts.push([p.x, p.y, w]); }
+  });
+  svg.querySelectorAll('circle').forEach(function (c) { if (c.getAttribute('visibility') === 'hidden') return; var x = +c.getAttribute('cx'), y = +c.getAttribute('cy'); for (var a = 0; a < 6.3; a += 0.8) pts.push([x + 5 * Math.cos(a), y + 5 * Math.sin(a), 1]); });
+  svg.querySelectorAll('text').forEach(function (t) { if (t.closest('[transform]')) return; try { var b = t.getBBox(); if (b.width > 0) taken.push(b); } catch (e) { } });
+  var C0 = [[9, -8, 'start'], [9, 17, 'start'], [-9, -8, 'end'], [-9, 17, 'end'], [0, -13, 'middle'], [0, 24, 'middle'],
+    [16, -24, 'start'], [-16, -24, 'end'], [16, 33, 'start'], [-16, 33, 'end'], [0, -30, 'middle'], [0, 40, 'middle'],
+    [26, 5, 'start'], [-26, 5, 'end'], [0, -46, 'middle'], [0, 56, 'middle'], [40, -36, 'start'], [-40, -36, 'end'], [40, 45, 'start'], [-40, 45, 'end'], [0, -64, 'middle'], [0, 74, 'middle'], [60, -56, 'start'], [-60, -56, 'end'], [60, 65, 'start'], [-60, 65, 'end']];
+  function col(c) { return c == null ? null : typeof c === 'string' ? c : 'var(--s' + (((c - 1) % 8) + 1) + ')'; }
+  (items || []).forEach(function (it) {
+    var px = P.sx(it.at[0]), py = P.sy(it.at[1]); if (!isFinite(px) || !isFinite(py)) return;
+    var c = col(it.color);
+    if (it.dot !== false) { S('circle', { cx: px, cy: py, r: 4.5, fill: c || 'var(--ink)', stroke: 'var(--surface)', 'stroke-width': 2 }, svg); for (var a = 0; a < 6.3; a += 0.8) pts.push([px + 5 * Math.cos(a), py + 5 * Math.sin(a), 1]); }
+    if (!it.text) return;
+    var g = S('g', null, svg), t = S('text', { class: 'mark-text', x: px, y: py }, g); t.textContent = it.text;
+    if (c) t.style.fill = c; if (it.bold !== false) t.style.fontWeight = 600;
+    Course.svgSup(g);
+    var best = null, bestN = Infinity;
+    (it.cand || []).concat(C0).some(function (k) {
+      t.setAttribute('x', px + k[0]); t.setAttribute('y', py + k[1] + 4); t.setAttribute('text-anchor', k[2]);
+      var b = t.getBBox(), n = 0;
+      if (b.x < B.l + 2 || b.x + b.width > B.r - 2 || b.y < B.t + 1 || b.y + b.height > B.b - 1) return false;
+      taken.forEach(function (q) { if (b.x < q.x + q.width + 2 && q.x < b.x + b.width + 2 && b.y < q.y + q.height && q.y < b.y + b.height) n += 50; });
+      pts.forEach(function (p) { if (p[0] > b.x - 1 && p[0] < b.x + b.width + 1 && p[1] > b.y + 1 && p[1] < b.y + b.height - 1) n += p[2]; });
+      if (it.dot !== false && Math.abs(k[0]) + Math.abs(k[1]) > 30) {   // a leader would be drawn: it must not cross another label
+        var lx = Math.max(b.x, Math.min(px, b.x + b.width)), ly = Math.max(b.y + 2, Math.min(py, b.y + b.height - 2));
+        taken.forEach(function (q) { for (var u = 0.1; u < 0.95; u += 0.05) { var X = px + u * (lx - px), Y = py + u * (ly - py); if (X > q.x && X < q.x + q.width && Y > q.y && Y < q.y + q.height) { n += 30; break; } } });
+      }
+      if (n < bestN) { bestN = n; best = k; }
+      return n <= 0.3;
+    });
+    if (!best) best = C0[0];
+    t.setAttribute('x', px + best[0]); t.setAttribute('y', py + best[1] + 4); t.setAttribute('text-anchor', best[2]);
+    if (Course.rootBars) Course.rootBars(g);   // a root bar (√x) follows its text to the chosen place
+    var bb = t.getBBox(); taken.push(bb);
+    if (it.dot !== false && Math.abs(best[0]) + Math.abs(best[1]) > 30) {   // far from its dot: a thin leader to the label
+      var lx = Math.max(bb.x, Math.min(px, bb.x + bb.width)), ly = Math.max(bb.y + 2, Math.min(py, bb.y + bb.height - 2));
+      var dx = lx - px, dy = ly - py, L = Math.hypot(dx, dy) || 1;
+      S('line', { x1: px + 6 * dx / L, y1: py + 6 * dy / L, x2: lx - 2 * dx / L, y2: ly - 2 * dy / L, stroke: c || 'var(--ink-3)', 'stroke-width': 0.9, opacity: 0.7 }, svg);
+      for (var u = 0.1; u < 0.95; u += 0.04) pts.push([px + u * dx, py + u * dy, 1]);
+    }
+  });
+};
+</script>
+<div class="demo" id="demo-ss"></div>
+<script>
+Course.demo('#demo-ss', {
+  title: 'Small-signal response versus bias — f_R, damping and the RC pole',
+  plots: 2,
+  controls: [
+    { key: 'set', type: 'select', label: 'Laser', options: [['B', 'Fast DFB (example laser)'], ['A', 'Coldren in-plane laser, 980 nm']], value: 'B' },
+    { key: 'dI', label: 'Bias above threshold I − I_th', min: 0.2, max: 100, value: 10, log: true, fmt: function (v) { return v < 10 ? v.toFixed(1) : v.toFixed(0); }, unit: 'mA' },
+    { key: 'es', label: 'Gain compression ε (× nominal)', min: 0, max: 3, step: 0.05, value: 1, fmt: function (v) { return v.toFixed(2); }, unit: '×' },
+    { key: 'rc', type: 'toggle', label: 'Add a parasitic RC pole', value: false },
+    { key: 'fp', label: 'RC corner f_RC', min: 3, max: 200, value: 30, log: true, fmt: function (v) { return v.toFixed(v < 10 ? 1 : 0); }, unit: 'GHz' }
+  ],
+  render: function (v, ui) {
+    var p = D2.SETS[v.set], dI = Math.min(v.dI, p.imax), fp = v.rc ? v.fp * 1e9 : null;
+    var s = D2.ss(p, dI * 1e-3, v.es), fmax = p.fmax, fs = Course.math.linspace(0.02, fmax, 500);
+    var ser = [];
+    var fam = v.set === 'B' ? [3, 20, 60] : [2, 8, 25];
+    fam.forEach(function (d, i) {
+      var r = D2.ss(p, d * 1e-3, v.es);
+      ser.push({ name: i ? undefined : 'other biases, ' + fam.join(', ') + ' mA (faint)', pts: fs.map(function (f) { return [f, 10 * Math.log10(D2.H2(r.fR, r.gam, f * 1e9))]; }), color: 1, opacity: 0.25, width: 1.4, hover: false });
+    });
+    ser.push({ name: 'intrinsic, this bias', pts: fs.map(function (f) { return [f, 10 * Math.log10(D2.H2(s.fR, s.gam, f * 1e9))]; }), color: 1, width: 2.6 });
+    if (fp) ser.push({ name: 'with RC pole', pts: fs.map(function (f) { return [f, 10 * Math.log10(D2.H2(s.fR, s.gam, f * 1e9, fp))]; }), color: 2, dash: true, width: 2.4 });
+    var f3i = D2.f3(s.fR, s.gam), f3t = D2.f3(s.fR, s.gam, fp);
+    /* the three frequencies as dashed verticals, their labels stepped down from the top so they never meet */
+    var P0 = ui.plot(0, {
+      title: 'Response |H(f)|²',
+      x: { label: 'Frequency f (GHz)', min: 0, max: fmax, short: 'f (GHz)' }, y: { label: 'Response (dB)', min: -20, max: 15 },
+      series: ser, marks: [{ h: -3, label: '−3 dB', left: true }, { v: s.fR / 1e9, label: 'f_R = ' + (s.fR / 1e9).toFixed(2) + ' GHz' }]
+    });
+    /* the 3-dB frequencies where the curves cross −3 dB */
+    var lab0 = [];
+    if (f3i / 1e9 <= fmax) lab0.push({ at: [f3i / 1e9, -3], color: 1, text: 'f_{3dB} = ' + (f3i / 1e9).toFixed(1) + ' GHz' });
+    if (fp && f3t / 1e9 <= fmax) lab0.push({ at: [f3t / 1e9, -3], color: 2, text: 'with RC: ' + (f3t / 1e9).toFixed(1) + ' GHz' });
+    PL(P0, lab0);
+    var Is = Course.math.linspace(0.05, p.imax, 160), c1 = [], c2 = [], c3 = [];
+    Is.forEach(function (d) { var r = D2.ss(p, d * 1e-3, v.es); c1.push([d, r.fR / 1e9]); c2.push([d, D2.f3(r.fR, r.gam) / 1e9]); if (fp) c3.push([d, D2.f3(r.fR, r.gam, fp) / 1e9]); });
+    var fm = Math.SQRT2 * 2 * Math.PI / s.K / 1e9, s2 = [{ name: 'f_R', pts: c1, color: 3 }, { name: 'f_{3dB} intrinsic', pts: c2, color: 1 }];
+    if (fp) s2.push({ name: 'f_{3dB} with RC', pts: c3, color: 2, dash: true });
+    var ytop = Math.ceil(Math.max(fm, 10) * 1.25 / 5) * 5;
+    ui.plot(1, {
+      title: 'Frequencies versus bias',
+      x: { label: 'I − I_th (mA)', min: 0, max: p.imax, short: 'I − I_th (mA)' }, y: { label: 'Frequency (GHz)', min: 0, max: ytop },
+      series: s2, marks: [{ h: fm }, { text: 'ceiling f_max = 2π√2/K = ' + fm.toFixed(1) + ' GHz', at: [0.03 * p.imax, fm + 0.05 * ytop] },
+        { text: 'K = ' + (s.K * 1e9).toFixed(3) + ' ns', at: [0.03 * p.imax, fm - 0.075 * ytop], color: 1 },
+        { pt: [dI, (fp ? f3t : f3i) / 1e9], color: fp ? 2 : 1 }]
+    });
+    var z = s.gam / (4 * Math.PI * s.fR);
+    ui.badge(z < 0.55 ? 'Under-damped: peaking' : z < 0.85 ? 'Near the bandwidth optimum' : 'Over-damped: bandwidth falling', z < 0.55 ? 'warn' : z < 0.85 ? 'good' : 'bad');
+    ui.readout([
+      ['Photon density N_p', Course.fmt(s.Np, 3) + ' cm⁻³'], ['Gain compression εN_p', (p.eps * v.es * s.Np).toFixed(3)],
+      ['Damping rate γ (damping ratio γ/2ω_R)', (s.gam / 1e9).toFixed(2) + ' ns⁻¹ (' + z.toFixed(2) + ')']
+    ]);
+    ui.note('Model: Coldren Eqs. (5.46), (5.51)–(5.53) with N_p = Γτ_{p}η_{i}(I − I_th)/qV, a = a_0/(1+εN_p), a_p = εg_{th}/(1+εN_p), γ_0 = 1/τ_{ΔN} + ΓR′_{sp}/N_p; no heating, no carrier transport. Coldren laser: Table 5.1 values (τ_{ΔN} = 1.57 ns); at I − I_th = 2.2 mA (1 mW) the demo gives f_R = 2.91 GHz, γ = 2.89 ns⁻¹, K = 0.265 ns (table: 2.907 GHz, 2.88 × 10⁹ s⁻¹, 0.265 ns). Fast DFB: linear gain, τ = τ_{ΔN} = 1 ns. Bias is capped at ' + p.imax + ' mA above threshold for this laser. Set ε to zero and K drops to 4π²τ_{p}: the ceiling rises, but real lasers are never there. The RC pole is a single pole 1/(1 + jf/f_RC).');
+  }
+});
+</script>
+
+<p>Both laws can be tested on a measured laser. Plot $f_R^2$ against the current above threshold and the slope is $D^2$; plot $\gamma$ against $f_R^2$ and the slope is the K-factor of (C2.11).</p>
+
+<div class="grid2">
+<figure class="fig"><div id="plot-d"></div><figcaption><b>Plotted:</b> $f_R^2$ (GHz²) against $I - I_{th}$ (mA): measured points (orange, each labelled with its $f_R$) and the fit $72\,(I - I_{th})$ (blue dashed). $f_R^2$ is a straight line in $I - I_{th}$: slope $D^2 = 72\un{GHz^2/mA}$, $D = 8.5$ GHz/√mA. Data: Coldren <a class="cite" href="#src-1">[1]</a> Example 5.1, a 4 µm vertical-cavity surface-emitting laser (VCSEL).</figcaption></figure>
+<figure class="fig"><div id="plot-k"></div><figcaption><b>Plotted:</b> damping $\gamma$ (ns⁻¹) against $f_R^2$ (GHz²): measured points (orange, each labelled with its $\gamma$) and the fit $\gamma = 0.139\,f_R^2 + 0.5$ (blue dashed). $\gamma$ is a straight line in $f_R^2$: slope $K = 0.139$ ns, intercept $\gamma_0 \approx 0.5\un{ns^{-1}}$. Two lines measure the laser.</figcaption></figure>
+</div>
+<script>
+(function () {
+  var dI = [0.5, 1, 2], fr = [6, 8.5, 12], ga = [5.5, 10.5, 20.5];
+  var Pd = Course.plot('#plot-d', {
+    w: 440, h: 300,
+    x: { label: 'I − I_th (mA)', min: 0, max: 2.5 }, y: { label: 'f_R² (GHz²)', min: 0, max: 180 },
+    series: [{ name: 'fit 72·(I − I_th)', pts: [[0, 0], [2.5, 180]], color: 1, dash: true },
+             { name: 'measured', pts: dI.map(function (d, i) { return [d, fr[i] * fr[i]]; }), color: 2, line: false, points: true }]
+  });
+  /* each measured point with its value, the numbers of the example below */
+  PL(Pd, dI.map(function (d, i) { return { at: [d, fr[i] * fr[i]], color: 2, dot: false, text: 'f_R = ' + fr[i] + ' GHz', cand: [[-9, -8, 'end'], [9, 17, 'start']] }; }));
+  var Pk = Course.plot('#plot-k', {
+    w: 440, h: 300,
+    x: { label: 'f_R² (GHz²)', min: 0, max: 160 }, y: { label: 'Damping γ (ns⁻¹)', min: 0, max: 25 },
+    series: [{ name: 'γ = 0.139·f_R² + 0.5', pts: [[0, 0.5], [160, 0.5 + 0.1389 * 160]], color: 1, dash: true },
+             { name: 'measured', pts: fr.map(function (f, i) { return [f * f, ga[i]]; }), color: 2, line: false, points: true }]
+  });
+  PL(Pk, fr.map(function (f, i) { return { at: [f * f, ga[i]], color: 2, dot: false, text: 'γ = ' + ga[i] + ' ns⁻¹', cand: [[-9, -8, 'end'], [9, 17, 'start']] }; }));
+})();
+</script>
+
+<div class="ex" data-title="K and the ceiling from three measurements (Coldren Example 5.1)">
+<p>A 4 µm VCSEL measured at $I - I_{th} = 0.5, 1, 2$ mA gives $f_R = 6, 8.5, 12$ GHz and $\gamma = 5.5, 10.5, 20.5\un{ns^{-1}}$. The damping is a straight line in $f_R^2$, $\gamma = K f_R^2 + \gamma_0$ (C2.11), so two points give its slope and intercept:</p>
+$$ K = \frac{\gamma_2 - \gamma_1}{f_{R2}^2 - f_{R1}^2}, \qquad \gamma_0 = \gamma_1 - K f_{R1}^2 \quad\text{(C2.11)} $$
+<p>Now the numbers of the first two points, with $f_{R2}^2 = 8.5^2 = 72.25$, rounded to 72 GHz² as Coldren <a class="cite" href="#src-1">[1]</a> does:</p>
+$$ K = \frac{10.5 - 5.5}{72 - 36} = \frac{5}{36} = 0.139\un{ns}, \qquad \gamma_0 = 5.5 - 0.139 \times 36 = 0.5\un{ns^{-1}} $$
+<p>The ceiling, equation (C2.12), and the D-factor, $f_R = D\sqrt{I - I_{th}}$ (C2.9), from the second point ($I - I_{th} = 1$ mA):</p>
+$$ \begin{aligned} f_{3\mathrm{dB}}\big|_{\max} &= \frac{\sqrt2\,2\pi}{K} = \frac{8.886}{0.139\un{ns}} = 64\un{GHz} \\ D &= \frac{f_R}{\sqrt{I - I_{th}}} = \frac{8.5\un{GHz}}{\sqrt{1\un{mA}}} = 8.5\un{GHz/\sqrt{mA}}, \qquad D^2 = 72\un{GHz^2/mA} \end{aligned} $$
+<p>Third point, $\gamma_3 = K f_{R3}^2 + \gamma_0$ (C2.11): $0.139 \times 144 + 0.5 = 20.5\un{ns^{-1}}$, on the line.</p>
+</div>
+
+<div class="trap"><p><b>Two definitions of "3 dB".</b> Coldren <a class="cite" href="#src-1">[1]</a>: detected power $|H|^2$ halves, $f_{3\mathrm{dB}} \approx f_R\sqrt{1+\sqrt2}$ (C2.12) $= 1.55\,f_R$. Agrawal (2021, Eq. 3.3.24) <a class="cite" href="#src-2">[2]</a>: $|H|$ itself halves (−6 dB electrical), $f_{3\mathrm{dB}} \approx \sqrt3\,f_R$, and his $\Omega_R$ is the ringing frequency $\omega_{osc}$. Same laser, $\sqrt3/\sqrt{1+\sqrt2} = 1.11$: 11 % apart.</p></div>
+</section>
+
+<section class="sec" id="parasitics">
+<h2>Parasitics: the third pole</h2>
+<p class="lead">Bond wire, pad and series resistance divert current at high frequency: a low-pass in front of $H(f)$.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 300" role="img" aria-label="Small-signal equivalent circuit. A 50 ohm driver feeds a bond-wire inductance, the pad capacitance to ground and the series resistance. Behind them the intrinsic laser is a parallel circuit: the carrier-storage capacitance, a resistance for carrier recombination, and an inductance in series with a resistance for photon storage. The current in that inductance is the light output.">
+  <rect class="dash mute" x="20" y="30" width="356" height="216" rx="8"/>
+  <rect class="dash ctrl" x="388" y="30" width="316" height="216" rx="8"/>
+  <!-- rails -->
+  <path d="M60 70 H90 M150 70 H170 M230 70 H290 M350 70 H610 V75 M60 210 H610 V205"/>
+  <use href="#s-vac" class="elec" transform="translate(60,140) rotate(90)"/>
+  <path d="M60 70 V110 M60 170 V210"/>
+  <use href="#s-res" x="120" y="70"/>
+  <use href="#s-ind" x="200" y="70"/>
+  <use href="#s-cap" transform="translate(260,140) rotate(90)"/>
+  <path d="M260 70 V110 M260 170 V210"/>
+  <use href="#s-res" x="320" y="70"/>
+  <use href="#s-cap" transform="translate(430,140) rotate(90)"/>
+  <path d="M430 70 V110 M430 170 V210"/>
+  <use href="#s-res" transform="translate(520,140) rotate(90)"/>
+  <path d="M520 70 V110 M520 170 V210"/>
+  <use href="#s-ind" class="opt" transform="translate(610,105) rotate(90)"/>
+  <path d="M610 135 V145"/>
+  <use href="#s-res" transform="translate(610,175) rotate(90)"/>
+  <use href="#s-gnd" x="330" y="210"/>
+  <use href="#s-dot" x="260" y="70"/><use href="#s-dot" x="430" y="70"/><use href="#s-dot" x="520" y="70"/>
+  <use href="#s-dot" x="260" y="210"/><use href="#s-dot" x="430" y="210"/><use href="#s-dot" x="520" y="210"/>
+  <!-- labels -->
+  <text x="34" y="144" class="end s elec">v</text>
+  <text x="120" y="54" class="mid s">R<tspan dy="3" font-size="9">D</tspan><tspan dy="-3"> = 50 Ω</tspan></text>
+  <text x="200" y="54" class="mid s">bond wire L<tspan dy="3" font-size="9">b</tspan></text>
+  <text x="274" y="144" class="s">C<tspan dy="3" font-size="9">p</tspan><tspan dy="-3"> pad</tspan></text>
+  <text x="320" y="54" class="mid s">R<tspan dy="3" font-size="9">s</tspan><tspan dy="-3"> series</tspan></text>
+  <text x="444" y="136" class="s">C<tspan dy="3" font-size="9">s</tspan></text>
+  <text x="444" y="152" class="s m">carriers</text>
+  <text x="534" y="136" class="s">R<tspan dy="3" font-size="9">N</tspan></text>
+  <text x="534" y="152" class="s m">recomb.</text>
+  <text x="626" y="100" class="s opt">L<tspan dy="3" font-size="9">ph</tspan></text>
+  <text x="626" y="116" class="s m">photons</text>
+  <text x="626" y="180" class="s">R<tspan dy="3" font-size="9">P</tspan></text>
+  <line class="opt" x1="590" y1="88" x2="590" y2="124" marker-end="url(#arr-opt)"/>
+  <text x="584" y="96" class="end s opt">i<tspan dy="3" font-size="9">L</tspan><tspan dy="-3"> ∝ δN</tspan><tspan dy="3" font-size="9">p</tspan></text>
+  <text x="198" y="268" class="mid s">driver + package + chip parasitics → H<tspan dy="3" font-size="9">RC</tspan><tspan dy="-3">(f)</tspan></text>
+  <text x="546" y="268" class="mid s">intrinsic laser → H(f)</text>
+  <text x="546" y="286" class="mid s m">the inductor current is the light</text>
+</svg>
+<div class="key-row"><span><i class="sw c-elec"></i>drive</span><span><i class="sw c-opt"></i>photon branch = optical output</span><span><i class="sw c-ctrl"></i>intrinsic laser</span></div>
+<figcaption><b>Drawn:</b> the laser's small-signal equivalent circuit: in the left dashed box the 50 Ω driver, bond wire $L_b$, pad capacitance $C_p$ and series resistance $R_s$; in the right dashed box the intrinsic laser, carrier storage $C_s$ with recombination resistance $R_N$, in parallel with the photon branch $L_{ph}$, $R_P$ (red), whose current is the light. Carrier storage is a capacitor, photon storage an inductor: they resonate at $\omega_R$. The parasitics in front form a low-pass that bias cannot move.</figcaption>
+</figure>
+
+<p>The drive current has to pass the parasitics before it reaches the intrinsic laser. The series resistance and the shunt capacitance form a current divider, so part of the high-frequency drive never reaches the active layer. This is one more pole, and it multiplies the intrinsic response.</p>
+
+<div class="eq" data-label="Parasitic pole" data-src="Coldren (2012) Problem 5.4 (series R, shunt C across the diode); current divider derived here" data-cite="1">
+$$ H_{tot}(f) = H_{RC}(f)\,H(f), \qquad H_{RC} = \frac{1}{1 + j f/f_{RC}}, \quad f_{RC} = \frac{1}{2\pi R C} $$
+<div class="where">$R$ series resistance seen by the junction · $C$ pad plus junction capacitance shunting it</div>
+</div>
+
+<div class="ex" data-title="How much pad capacitance is too much? (Coldren Problem 5.4)">
+<p>$R = 10\,\Omega$, lightly damped laser, $f_R = 20$ GHz. The pad sits in the parasitic pole (C2.13), and the total response must still be one half at the target bandwidth $f$:</p>
+$$ |H_{tot}(f)|^2 = |H_{RC}|^2\,|H|^2 = \frac12, \qquad |H_{RC}|^2 = \frac{1}{1 + (f/f_{RC})^2}, \qquad f_{RC} = \frac{1}{2\pi RC} \quad\text{(C2.13)} $$
+<p>For the light damping put $\gamma \to 0$ in $H(f)$ (C2.4) and in the bandwidth (C2.12); then solve (C2.13) for the corner and the capacitance:</p>
+$$ \begin{gathered} |H|^2 = \frac{1}{(1 - x^2)^2},\;\; x = \frac{f}{f_R} \;\text{(C2.4)}, \qquad f_{3\mathrm{dB}} \approx f_R\sqrt{1+\sqrt2} \;\text{(C2.12)} \\ f_{RC} = \frac{f}{\sqrt{1/|H_{RC}|^2 - 1}}, \qquad C = \frac{1}{2\pi R f_{RC}} \end{gathered} $$
+<p>Now the numbers. Intrinsic bandwidth $1.554 \times 20 = 31.1$ GHz; allowing 10 % loss, the target is $f = 0.9 \times 31.1 = 28.0$ GHz:</p>
+$$ \begin{aligned} x &= \frac{27.97}{20} = 1.398, \qquad |H|^2 = \frac{1}{(1 - 1.398^2)^2} = 1.095, \qquad |H_{RC}|^2 = \frac{0.5}{1.095} = 0.4565 \\ f_{RC} &= \frac{27.97\un{GHz}}{\sqrt{1/0.4565 - 1}} = 25.6\un{GHz}, \qquad C = \frac{1}{2\pi \times 10\,\Omega \times 25.6\e{9}\un{Hz}} = 0.62\un{pF} \end{aligned} $$
+<p>The resonant peak lifts the response where the RC pole bites, so $f_{RC}$ may sit below the target. A 50 × 50 µm pad on 2 µm low-k dielectric is only 0.025–0.03 pF (Coldren <a class="cite" href="#src-1">[1]</a> Example 8.7, an InP modulator pad); the forward-biased junction and package use the rest.</p>
+</div>
+<div class="trap"><p><b>Diagnose before you redesign.</b> If a shorter bond wire or smaller pad raises the bandwidth, the laser was RC-limited; if only bias does, it is at the intrinsic wall and no matching network helps.</p></div>
+</section>
+
+<section class="sec" id="large-signal">
+<h2>Large signal: turn-on delay, overshoot and pattern effects</h2>
+<p class="lead">From below threshold the carriers first fill up to $N_{th}$; only then does light appear, overshoot and ring.</p>
+
+<p>The small-signal results assume the laser stays above threshold. A step from below threshold is different: with almost no photons present, stimulated emission is negligible and the current simply fills the carrier store against recombination. The figure shows the stages in order.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 300" role="img" aria-label="Timing diagram for a current step. Top: current jumps from I_i to I_f. Middle: carrier density rises along an exponential until it reaches the threshold density, then clamps with a small ripple. Bottom: light stays at zero until the carriers reach threshold, after the turn-on delay, then overshoots and rings.">
+  <line class="dim dash" x1="180" y1="28" x2="180" y2="262"/>
+  <line class="dim dash" x1="340" y1="28" x2="340" y2="262"/>
+  <text x="110" y="66" class="end">I(t)</text>
+  <path class="elec thick" d="M120 80 H180 V44 H700"/>
+  <text x="128" y="98" class="s elec">I<tspan dy="3" font-size="9">i</tspan></text>
+  <text x="600" y="36" class="s elec">I<tspan dy="3" font-size="9">f</tspan></text>
+  <text x="110" y="142" class="end">N(t)</text>
+  <line class="mute dash" x1="120" y1="118" x2="700" y2="118"/>
+  <text x="192" y="112" class="s m">N<tspan dy="3" font-size="9">th</tspan></text>
+  <path class="elec" d="M120 158 L124 158 L128 158 L132 158 L136 158 L140 158 L144 158 L148 158 L152 158 L156 158 L160 158 L164 158 L168 158 L172 158 L176 158 L180 158 L184 156 L188 155 L192 153 L196 152 L200 150 L204 149 L208 148 L212 146 L216 145 L220 144 L224 142 L228 141 L232 140 L236 139 L240 138 L244 137 L248 136 L252 135 L256 134 L260 133 L264 132 L268 131 L272 130 L276 129 L280 128 L284 127 L288 127 L292 126 L296 125 L300 124 L304 124 L308 123 L312 122 L316 122 L320 121 L324 120 L328 120 L332 119 L336 119 L340 118 L344 115 L348 113 L352 112 L356 113 L360 114 L364 116 L368 118 L372 120 L376 121 L380 122 L384 122 L388 121 L392 119 L396 118 L400 117 L404 116 L408 115 L412 116 L416 116 L420 117 L424 118 L428 119 L432 119 L436 120 L440 120 L444 119 L448 119 L452 118 L456 117 L460 117 L464 117 L468 117 L472 117 L476 118 L480 118 L484 118 L488 119 L492 119 L496 119 L500 119 L504 118 L508 118 L512 118 L516 118 L520 117 L524 118 L528 118 L532 118 L536 118 L540 118 L544 118 L548 118 L552 118 L556 118 L560 118 L564 118 L568 118 L572 118 L576 118 L580 118 L584 118 L588 118 L592 118 L596 118 L600 118 L604 118 L608 118 L612 118 L616 118 L620 118 L624 118 L628 118 L632 118 L636 118 L640 118 L644 118 L648 118 L652 118 L656 118 L660 118 L664 118 L668 118 L672 118 L676 118 L680 118 L684 118 L688 118 L692 118 L696 118 L700 118"/>
+  <text x="194" y="176" class="s">carriers fill up, no light yet</text>
+  <text x="470" y="104" class="s">N clamps at N<tspan dy="3" font-size="9">th</tspan><tspan dy="-3">: gain = loss</tspan></text>
+  <text x="110" y="232" class="end">P(t)</text>
+  <path class="opt thick" d="M120 246 L122 246 L124 246 L126 246 L128 246 L130 246 L132 246 L134 246 L136 246 L138 246 L140 246 L142 246 L144 246 L146 246 L148 246 L150 246 L152 246 L154 246 L156 246 L158 246 L160 246 L162 246 L164 246 L166 246 L168 246 L170 246 L172 246 L174 246 L176 246 L178 246 L180 246 L182 246 L184 246 L186 246 L188 246 L190 246 L192 246 L194 246 L196 246 L198 246 L200 246 L202 246 L204 246 L206 246 L208 246 L210 246 L212 246 L214 246 L216 246 L218 246 L220 246 L222 246 L224 246 L226 246 L228 246 L230 246 L232 246 L234 246 L236 246 L238 246 L240 246 L242 246 L244 246 L246 246 L248 246 L250 246 L252 246 L254 246 L256 246 L258 246 L260 246 L262 246 L264 246 L266 246 L268 246 L270 246 L272 246 L274 246 L276 246 L278 246 L280 246 L282 246 L284 246 L286 246 L288 246 L290 246 L292 246 L294 246 L296 246 L298 246 L300 246 L302 246 L304 246 L306 246 L308 246 L310 246 L312 246 L314 246 L316 246 L318 246 L320 246 L322 246 L324 246 L326 246 L328 246 L330 246 L332 246 L334 246 L336 246 L338 246 L340 246 L342 246 L344 246 L346 246 L348 245 L350 237 L352 229 L354 221 L356 213 L358 205 L360 198 L362 193 L364 189 L366 187 L368 186 L370 187 L372 189 L374 192 L376 196 L378 202 L380 207 L382 213 L384 218 L386 223 L388 228 L390 231 L392 234 L394 236 L396 236 L398 236 L400 234 L402 232 L404 229 L406 226 L408 222 L410 218 L412 214 L414 211 L416 208 L418 206 L420 204 L422 203 L424 202 L426 203 L428 204 L430 205 L432 207 L434 210 L436 212 L438 215 L440 217 L442 219 L444 221 L446 223 L448 224 L450 225 L452 225 L454 225 L456 224 L458 223 L460 222 L462 220 L464 219 L466 217 L468 215 L470 214 L472 212 L474 211 L476 211 L478 210 L480 210 L482 210 L484 210 L486 211 L488 212 L490 213 L492 214 L494 215 L496 216 L498 217 L500 218 L502 219 L504 220 L506 220 L508 220 L510 220 L512 220 L514 219 L516 219 L518 218 L520 217 L522 216 L524 216 L526 215 L528 214 L530 214 L532 214 L534 213 L536 213 L538 213 L540 214 L542 214 L544 214 L546 215 L548 215 L550 216 L552 216 L554 217 L556 217 L558 217 L560 218 L562 218 L564 218 L566 218 L568 218 L570 217 L572 217 L574 217 L576 217 L578 216 L580 216 L582 216 L584 215 L586 215 L588 215 L590 215 L592 215 L594 215 L596 215 L598 215 L600 215 L602 215 L604 216 L606 216 L608 216 L610 216 L612 216 L614 217 L616 217 L618 217 L620 217 L622 217 L624 217 L626 217 L628 217 L630 216 L632 216 L634 216 L636 216 L638 216 L640 216 L642 216 L644 216 L646 215 L648 215 L650 215 L652 216 L654 216 L656 216 L658 216 L660 216 L662 216 L664 216 L666 216 L668 216 L670 216 L672 216 L674 216 L676 216 L678 216 L680 216 L682 216 L684 216 L686 216 L688 216 L690 216 L692 216 L694 216 L696 216 L698 216 L700 216"/>
+  <text x="380" y="180" class="s opt">overshoot, then ringing at ≈ f<tspan dy="3" font-size="9">R</tspan></text>
+  <line class="dim" x1="120" y1="256" x2="704" y2="256" marker-end="url(#arr-mute)"/>
+  <text x="704" y="272" class="end s m">time</text>
+  <line class="mute" x1="180" y1="272" x2="340" y2="272" marker-start="url(#arr-mute)" marker-end="url(#arr-mute)"/>
+  <text x="260" y="290" class="mid s">turn-on delay t<tspan dy="3" font-size="9">d</tspan></text>
+</svg>
+<div class="key-row"><span><i class="sw c-elec"></i>current, carriers</span><span><i class="sw c-opt"></i>light</span></div>
+<figcaption><b>Drawn:</b> timing diagram after a current step, three traces on one time axis: current I(t) from $I_i$ to $I_f$ (top), carrier density N(t) rising to $N_{th}$ (middle) and light P(t) (bottom); dashed lines mark $N_{th}$, the step and the end of the turn-on delay $t_d$. The light overshoots, drains the carriers below $N_{th}$, and the pair rings down to the new steady state.</figcaption>
+</figure>
+
+<p>The delay is the time the carriers need to reach $N_{th}$. The simplest estimate takes the initial filling rate, set by the size of the current step, as constant. The two limiting forms apply to a step from zero current and to a step from just below threshold.</p>
+
+<div class="eq" data-label="Turn-on delay, first estimate" data-src="Coldren (2012) Eqs. (5.92)–(5.96)" data-cite="1">
+$$ t_d \approx \frac{qV}{\eta_i}\,\frac{N_{th} - N_i}{I_f - I_i}, \qquad t_d \approx \tau_{th}\frac{I_{th}}{I_f}\;(I_i = 0), \qquad t_d \approx \tau_{\Delta N}\frac{I_{th} - I_i}{I_f - I_i}\;(I_i \to I_{th}) $$
+<div class="where">$I_i$, $I_f$ current before and after the step · $N_i$ carrier density before it · $\tau_{th}$ carrier lifetime at threshold</div>
+</div>
+<p>Recombination slows the filling as $N$ rises, so the rise bends over and is not a straight line. With a constant lifetime $\tau$ the carrier equation integrates to a logarithm; with the full $R(N)$ the same calculation is left as an integral over carrier density.</p>
+
+<div class="grid2">
+<div class="eq key" data-label="Turn-on delay, constant lifetime" data-src="Coldren (2012) Eq. (5.98)" data-cite="1">
+$$ t_d = \tau\,\ln\frac{I_f - I_i}{I_f - I_{th}} $$
+<div class="where">exact when $N/\tau$ is linear in $N$ · $I_i = 0$: $t_d = \tau\ln[I_f/(I_f - I_{th})]$</div>
+</div>
+<div class="eq" data-label="Turn-on delay, any recombination" data-src="Coldren (2012) Eq. (5.101)" data-cite="1">
+$$ t_d = \int_{N_i}^{N_{th}} \frac{\dd N}{\eta_i I_f/qV - R(N)} $$
+<div class="where">$R(N) = AN + BN^2 + CN^3$ · the demo below evaluates this integral</div>
+</div>
+</div>
+<p>Where (C2.15) comes from: following Coldren <a class="cite" href="#src-1">[1]</a> Eqs. (5.97)–(5.98), below threshold there are no photons yet, so the carrier equation of <a data-ch-link="C1"></a> (C1.9) with a constant lifetime $\tau$ is linear and integrates to an exponential; the delay is the time it takes to reach $N_{th}$.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ \frac{\dd N}{\dd t} = \frac{\eta_i I_f}{qV} - \frac{N}{\tau} = \frac{N_f - N}{\tau}, \qquad N_f = \frac{\tau\,\eta_i I_f}{qV} $$</div><div class="dw">(C1.9) with $N_p \approx 0$ during the delay; $N_f$ is where $N$ would settle without lasing</div></div>
+<div class="dl"><div class="dm">$$ N(t) = N_f - (N_f - N_i)\,e^{-t/\tau} $$</div><div class="dw">solution starting from $N(0) = N_i$</div></div>
+<div class="dl"><div class="dm">$$ N(t_d) = N_{th} \;\Rightarrow\; t_d = \tau\ln\frac{N_f - N_i}{N_f - N_{th}} $$</div><div class="dw">the light switches on when the carriers reach threshold</div></div>
+<div class="dl"><div class="dm">$$ N_i = \frac{\tau\,\eta_i I_i}{qV}, \qquad N_{th} = \frac{\tau\,\eta_i I_{th}}{qV} $$</div><div class="dw">steady state before the step, and the threshold current (C1.12) with $N_{th}/\tau$</div></div>
+<div class="dl"><div class="dm">$$ t_d = \tau\,\ln\frac{I_f - I_i}{I_f - I_{th}} $$</div><div class="dw">the common factor $\tau\eta_i/qV$ cancels: equation (C2.15)</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} t_d &= \tau\ln\frac{I_f}{I_f - I_{th}} = 1\ \mathrm{ns}\times\ln\frac{3}{2} = 0.41\ \mathrm{ns} \\ \tau\frac{I_{th}}{I_f} &= 1\ \mathrm{ns}\times\frac{1}{3} = 0.33\ \mathrm{ns} \end{aligned} $$</div><div class="dw">check, fast DFB ($\tau = 1$ ns) stepped from 0 to $3I_{th}$, as in the demo below; the straight-line estimate (C2.14) is shorter, as expected</div></div>
+</div>
+<p>A step that starts above threshold has no such delay. It is the small-signal problem in the time domain: the two poles found earlier give an oscillation at $\omega_{osc}$ inside an envelope $e^{-\gamma t/2}$.</p>
+
+<div class="eq" data-label="Small step above threshold" data-src="Coldren (2012) Eqs. (5.65), (5.68), with the Γ factor restored" data-cite="1">
+$$ \begin{gathered} \delta N_p(t) = \delta N_p(\infty)\Big[1 - e^{-\gamma t/2}\Big(\cos\omega_{osc}t + \frac{\gamma}{2\omega_{osc}}\sin\omega_{osc}t\Big)\Big] \\[4pt] \delta N_p(\infty) \approx \frac{\eta_i\,\delta I}{qV}\,\Gamma\tau_p \end{gathered} $$
+<div class="where">$\delta N_p(\infty)$ final change of photon density, from the clamped $N_p$ of the background box · $\omega_{osc}$ ringing frequency and $\gamma$ damping of (C2.7) · valid for steps small against the bias; larger steps ring harder and need the full equations</div>
+</div>
+
+<div class="demo" id="demo-ls"></div>
+<script>
+Course.demo('#demo-ls', {
+  title: 'Large-signal switching — rate equations integrated with fourth-order Runge–Kutta',
+  plots: 2,
+  controls: [
+    { key: 'set', type: 'select', label: 'Laser', options: [['B', 'Fast DFB (example laser)'], ['A', 'Coldren in-plane laser, 980 nm']], value: 'B' },
+    { key: 'mode', type: 'select', label: 'Drive', options: [['step', 'Single step'], ['bits', 'Bit pattern 0100110111100010']], value: 'step' },
+    { key: 'ioff', label: '"0" current I_0 / I_th', min: 0, max: 4, step: 0.05, value: 0, fmt: function (v) { return v.toFixed(2); } },
+    { key: 'ion', label: '"1" current I_1 / I_th', min: 1.2, max: 30, value: 3, log: true, fmt: function (v) { return v.toFixed(1); } },
+    { key: 'br', label: 'Bit rate (pattern)', min: 0.5, max: 50, value: 10, log: true, fmt: function (v) { return v.toFixed(v < 10 ? 1 : 0); }, unit: 'Gb/s' }
+  ],
+  render: function (v, ui) {
+    var q = D2.q, p = D2.SETS[v.set], Ith = p.Ith, I0 = v.ioff * Ith, I1 = Math.max(v.ion, v.ioff + 0.05) * Ith;
+    function g0f(N) { return p.log ? p.g0 * Math.log(Math.max(N + p.Ns, 0.02e18) / (p.Ntr + p.Ns)) : p.a * (N - p.Ntr); }
+    function gain(N, Np) { return g0f(N) / (1 + p.eps * Np); }
+    function rec(N) { return p.log ? p.B * N * N + p.C * N * N * N : N / p.tau; }
+    function rsp(N) { return p.log ? p.bsp * p.B * N * N : p.bsp * N / p.tau; }
+    function NpOf(N) { var S = p.G * rsp(N), A = p.eps / p.tp, B = 1 / p.tp - p.G * p.vg * g0f(N) - S * p.eps; return (-B + Math.sqrt(B * B + 4 * A * S)) / (2 * A); }
+    function steady(I) { var lo = 0.001e18, hi = 30e18; for (var i = 0; i < 120; i++) { var m = 0.5 * (lo + hi), Np = NpOf(m); if (q * p.V / p.eta * (rec(m) + p.vg * gain(m, Np) * Np) > I) hi = m; else lo = m; } return [lo, NpOf(lo)]; }
+    function der(I, N, Np) { var g = gain(N, Np); return [p.eta * I / (q * p.V) - rec(N) - p.vg * g * Np, (p.G * p.vg * g - 1 / p.tp) * Np + p.G * rsp(N)]; }
+    var bits = [0, 1, 0, 0, 1, 1, 0, 1, 1, 1, 1, 0, 0, 0, 1, 0], T, Iw, t0;
+    if (v.mode === 'step') { T = p.win; t0 = 0.1 * T; Iw = function (t) { return t < t0 ? I0 : I1; }; }
+    else { var tb = 1e-9 / v.br; T = Math.min(bits.length * tb, 40e-9); t0 = 0; Iw = function (t) { var k = Math.floor(t / tb); return bits[Math.min(k, bits.length - 1)] ? I1 : I0; }; }
+    var s0 = steady(Iw(0)), s1 = steady(I1), sOff = steady(I0), sth = steady(Ith);
+    var N = s0[0], Np = s0[1], dt = p.dt, n = Math.round(T / dt), every = Math.max(1, Math.round(n / 900)), outP = [], outN = [], outI = [], tt = 0, peaks = [], prev2 = 0, prev1 = 0, tHalf = null;
+    for (var i = 0; i <= n; i++) {
+      if (i % every === 0) { outP.push([tt * 1e9, Np / s1[1]]); outN.push([tt * 1e9, N / sth[0]]); outI.push([tt * 1e9, Iw(tt) / I1]); }
+      if (tHalf === null && tt > t0 && Np > 0.5 * s1[1]) tHalf = tt - t0;
+      var Ia = Iw(tt), Ib = Iw(tt + dt / 2), Ic = Iw(tt + dt);
+      var k1 = der(Ia, N, Np), k2 = der(Ib, N + dt / 2 * k1[0], Np + dt / 2 * k1[1]), k3 = der(Ib, N + dt / 2 * k2[0], Np + dt / 2 * k2[1]), k4 = der(Ic, N + dt * k3[0], Np + dt * k3[1]);
+      N += dt / 6 * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]); Np += dt / 6 * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]); if (Np < 0) Np = 0; tt += dt;
+      if (v.mode === 'step' && tt > t0 && prev1 > prev2 && prev1 > Np && prev1 > 0.2 * s1[1]) peaks.push([tt - dt, prev1]);
+      prev2 = prev1; prev1 = Np;
+    }
+    var mx = 0, mxN = 0; outP.forEach(function (r) { if (r[1] > mx) mx = r[1]; }); outN.forEach(function (r) { if (r[1] > mxN) mxN = r[1]; });
+    var tdInt = null;
+    if (sOff[0] < sth[0] && I1 > Ith) { var m = 400, sum = 0, h = (sth[0] - sOff[0]) / m; for (var j = 0; j < m; j++) { var Nm = sOff[0] + (j + 0.5) * h; sum += h / (p.eta * I1 / (q * p.V) - rec(Nm)); } tdInt = sum; }
+    var ss1 = D2.ss(p, I1 - Ith), fring = peaks.length > 1 ? 1 / (peaks[1][0] - peaks[0][0]) : null;
+    /* marks (single step): the delay as an arrow just under the zero line (no curve goes there), the first peak, and the
+       ringing period between the first two peaks, its label to the right of the second peak */
+    var Tn = T * 1e9, Yt = Math.max(2, Math.ceil(mx * 2) / 2), step = v.mode === 'step', delay = step && v.ioff < 1 && tHalf != null, m1 = [];
+    if (delay) {
+      m1.push({ dim: [t0 * 1e9, (t0 + tHalf) * 1e9], y: -0.035 * Yt, color: 8 },
+        { text: 'turn-on delay ' + (tHalf * 1e12).toFixed(0) + ' ps' + (tdInt != null ? ' (C2.16: ' + (tdInt * 1e12).toFixed(0) + ' ps)' : ''), at: [t0 * 1e9, -0.115 * Yt], color: 8, bold: true });
+    }
+    if (step && peaks.length) {
+      var pk = peaks[0], pkt = pk[0] * 1e9, pkv = pk[1] / s1[1], left = pkt > 0.4 * Tn;
+      m1.push({ pt: [pkt, pkv], color: 8, label: 'peak ' + pkv.toFixed(2) + '× steady', anchor: left ? 'end' : 'start', dy: pkv > 0.8 * Yt ? 12 : 0 });
+      if (fring) {
+        var p2t = peaks[1][0] * 1e9, p2v = peaks[1][1] / s1[1], yr = Math.min(p2v + 0.07 * Yt, 0.9 * Yt);
+        if (!left && pkv - yr < 0.12 * Yt) yr = Math.max(p2v + 0.07 * Yt, pkv - 0.2 * Yt);
+        m1.push({ dim: [pkt, p2t], y: yr, ends: false }, { text: 'ringing ' + (fring / 1e9).toFixed(2) + ' GHz', at: [p2t + 0.03 * Tn, yr - 0.012 * Yt], bold: true });
+      }
+    }
+    ui.plot(0, {
+      title: 'Light output and drive current',
+      x: { label: 'Time (ns)', min: 0, max: Tn, short: 't (ns)' },
+      y: { label: 'Normalised to the steady "1" level', min: delay ? -0.15 * Yt : 0, max: Yt, fmt: function (y) { return y < -1e-9 ? '' : String(+y.toFixed(1)); } },
+      series: [{ name: 'light P / P_1', pts: outP, color: 8, width: 2.2 }, { name: 'current I / I_1', pts: outI, color: 'var(--c-elec)', dash: true, width: 1.6 }],
+      marks: m1
+    });
+    ui.plot(1, {
+      title: 'Carrier density',
+      x: { label: 'Time (ns)', min: 0, max: T * 1e9, short: 't (ns)' }, y: { label: 'N / N_th', min: Math.min(0.9, Math.floor(Math.min.apply(null, outN.map(function (r) { return r[1]; })) * 10) / 10), max: Math.max(1.06, Math.ceil(mxN * 50) / 50 + 0.02) },
+      series: [{ name: 'N / N_th', pts: outN, color: 1 }], marks: [{ h: 1, label: 'threshold', left: true }]
+    });
+    var er = sOff[1] > 0 ? 10 * Math.log10(s1[1] / sOff[1]) : Infinity;
+    ui.badge(v.ioff < 1 ? '"0" below threshold: turn-on delay' : '"0" above threshold: fast, low ER', v.ioff < 1 ? 'warn' : 'good');
+    ui.readout([
+      ['Small-signal f_R at I_1 (compare with the ringing)', (ss1.fR / 1e9).toFixed(2) + ' GHz'],
+      ['Extinction ratio P_1 / P_0', isFinite(er) && er < 60 ? er.toFixed(1) + ' dB' : '> 60 dB']
+    ]);
+    ui.note('Delay arrow: from the current step to P = 50 % of the steady level (simulated); in brackets t_d from the integral (C2.16). Full rate equations (Coldren Eqs. 5.3–5.4) with gain compression, integrated by fourth-order Runge–Kutta (step ' + (p.dt * 1e12).toFixed(1) + ' ps), starting from the exact steady state at the first current. Ideal current steps, no parasitics, no heating. Coldren laser: logarithmic gain, recombination BN² + CN³ (this model gives I_th = 1.06 mA; the demo normalises to the book’s 1.11 mA). Fast DFB: linear gain, τ = 1 ns, so (C2.15) is exact: from zero to 3I_th it gives τ ln(3/2) = 405 ps; the bracket shows 402 ps because the integral (C2.16) stops at the steady N at I_th, just below N_th. In pattern mode with the “0” below threshold, watch the first “1” after a long run of zeros arrive later than the others: pattern-dependent jitter.');
+  }
+});
+</script>
+
+<div class="ex" data-title="Pre-bias near threshold (Coldren Problem 5.13)">
+<p>A 1.3 µm laser, $\tau = 3$ ns, stepped to $I_f = 2I_{th}$ from zero and from $I_i = 0.9\,I_{th}$, with $t_d = \tau\ln\dfrac{I_f - I_i}{I_f - I_{th}}$ (C2.15; Coldren Eq. 5.98):</p>
+$$ t_d(0 \to 2I_{th}) = 3\un{ns}\,\ln 2 = 2.08\un{ns}, \qquad t_d(0.9\,I_{th} \to 2I_{th}) = 3\un{ns}\,\ln\frac{1.1}{1.0} = 0.29\un{ns} $$
+<p>Seven times shorter, yet at 25 Gb/s, with the bit period $T_b = 1/R_b = 1/(25\un{Gb/s}) = 40$ ps, still $0.29\un{ns}/40\un{ps} = 7$ bits. Fast directly modulated lasers (DMLs) keep the "0" above threshold, which caps the extinction ratio.</p>
+</div>
+
+<div class="trap"><p><b>Pattern effects come from memory.</b> After a long run of "0"s the carriers have drained further, so the next "1" turns on later: data-dependent jitter. The same carrier swing also shifts the refractive index, so it chirps the frequency: $\Delta\nu = (\alpha_H/4\pi)\,\dd\ln P/\dd t$, where $\alpha_H$ (the linewidth-enhancement factor, typically 4–6 in a diode laser) sets how much index change comes with each change of gain. Chirp is taken further in <a data-ch-link="C3"></a>.</p></div>
+</section>
+
+<section class="sec" id="dml-wall">
+<h2>Why direct modulation stalls, and the external modulator</h2>
+<p class="lead">A lane at symbol rate $f_{baud}$ needs roughly $0.5$–$0.7\,f_{baud}$ of bandwidth. Set that against the intrinsic ceiling and the square-root law.</p>
+
+<p>The ceiling $2\pi\sqrt2/K$ is the most bandwidth the intrinsic laser can give at any current. Requiring it to cover the bandwidth the lane needs turns the symbol rate into an upper limit on $K$.</p>
+
+<div class="eq" data-label="K-factor a lane needs" data-src="Derived: Coldren Eq. (5.55) with the 0.5–0.7 × baud rule of the background box" data-cite="1">
+$$ \frac{2\pi\sqrt2}{K} \;\ge\; (0.5\text{–}0.7)\,f_{baud} \quad\Longrightarrow\quad K \;\le\; \frac{8.9}{(0.5\text{–}0.7)\,f_{baud}} $$
+<div class="where">56 GBd: $K \le 0.23$–$0.32$ ns · 113 GBd: $K \le 0.11$–$0.16$ ns · with $f_R$ at $f_{\max}$, where photon density, heat and chirp are worst</div>
+</div>
+<figure class="fig"><div id="plot-kwall"></div>
+<script>(function () {
+  var C = 2 * Math.PI * Math.SQRT2;                       /* (C2.12): f_3dB,max = 2π√2 / K ≈ 8.9 / K */
+  var fs = Course.math.linspace(20, 150, 140);
+  function Kmax(r) { return fs.map(function (f) { return [f, C / (r * f)]; }); }   /* (C2.18), f in GBd, K in ns */
+  Course.plot('#plot-kwall', { w: 760, h: 360, hover: false,
+    title: 'The K-factor a directly modulated laser may have falls as one over the symbol rate (equation C2.18)',
+    x: { label: 'symbol rate f_{baud} (GBd)', min: 20, max: 150 }, y: { label: 'largest allowed K (ns)', min: 0, max: 0.6 },
+    series: [
+      { name: 'K_{max} if the lane needs 0.5 f_{baud}', pts: Kmax(0.5), color: 1, width: 2.2 },
+      { name: 'K_{max} if the lane needs 0.7 f_{baud}', pts: Kmax(0.7), color: 1, width: 2.2, dash: true }
+    ],
+    marks: [
+      { h: 0.265 }, { text: 'in-plane laser 0.265 ns', at: [22, 0.243] },
+      { h: 0.139 }, { text: 'VCSEL 0.139 ns', at: [22, 0.117] },
+      { v: 56, label: '56 GBd' }, { v: 113, label: '113 GBd' },
+      { pt: [56, C / (0.5 * 56)], label: '0.32', color: 1, anchor: 'start' },
+      { pt: [56, C / (0.7 * 56)], label: '0.23', color: 1, anchor: 'end', dy: 20 },
+      { pt: [113, C / (0.5 * 113)], label: '0.16', color: 1, anchor: 'start' },
+      { pt: [113, C / (0.7 * 113)], label: '0.11', color: 1, anchor: 'end', dy: 20 }
+    ] });
+})();
+</script>
+<figcaption><b>Plotted:</b> the largest K-factor a directly modulated laser may have, $K_{\max} = 2\pi\sqrt2/[(0.5\text{–}0.7)\,f_{baud}]$ from (C2.18), against symbol rate: solid for a lane that needs 0.5 $f_{baud}$ of bandwidth, dashed for 0.7 $f_{baud}$; a laser must lie below the curve. Dots: 56 GBd needs $K \le$ 0.23–0.32 ns, 113 GBd needs $K \le$ 0.11–0.16 ns. Horizontal lines: the two lasers of this chapter, Coldren's in-plane laser (0.265 ns, ceiling 33.5 GHz, enough for 48–67 GBd) and his VCSEL (0.139 ns, ceiling 64 GHz, 91–128 GBd), each reaching that only at its damping optimum (C2.12).</figcaption>
+</figure>
+
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Transmitter</th><th>What is modulated</th><th>Bandwidth set by</th><th>Chirp</th><th>Extinction</th><th>Laser</th></tr></thead>
+<tbody>
+<tr><td>Directly modulated laser (DML)</td><td>the laser's own current</td><td>$f_R \propto \sqrt{I-I_{th}}$, ceiling $8.9/K$, plus RC; textbook examples 24–25 GHz (Agrawal §3.3.2 <a class="cite" href="#src-2">[2]</a>)</td><td>large: transient and adiabatic (<a data-ch-link="C3"></a>)</td><td>limited: "0" kept above threshold</td><td>one chip, one current</td></tr>
+<tr><td>Electro-absorption modulated laser (EML)</td><td>absorption of a modulator section on the same InP chip</td><td>modulator RC; electro-absorption modulators (EAMs) approaching 100 GHz in 2026 samples (<a data-ch-link="D7"></a>)</td><td>small</td><td>set by the absorber, a few dB of loss</td><td>DFB runs CW, one per lane</td></tr>
+<tr><td>Continuous-wave (CW) laser + silicon modulator</td><td>phase of light in a silicon Mach–Zehnder modulator (MZM) or ring</td><td>electrode and driver (<a data-ch-link="D4"></a>), ring photon lifetime (<a data-ch-link="D5"></a>)</td><td>≈ 0 for push-pull MZM (<a data-ch-link="D3"></a>)</td><td>set by bias and swing</td><td>one CW laser shared by many modulators (<a data-ch-link="C4"></a>)</td></tr>
+</tbody></table></div>
+
+<div class="industry" data-title="who modulates the light, and where">
+<p><span class="co">Lumentum</span><span class="co">Coherent</span><span class="co">Marvell</span><span class="co">Broadcom</span> Per trade press, 200 Gb/s-per-lane optics use almost only InP EMLs and CW-fed silicon modulators (<a data-ch-link="D1"></a>, <a data-ch-link="D7"></a>). EML makers also sell high-power CW DFBs for silicon photonics: Coherent 100 mW uncooled, 300 mW cooled (2023); Lumentum up to 350 mW at 50 °C for co-packaged optics (<a data-ch-link="G3"></a>).</p>
+<p><b>The shared challenge:</b> a 113 GBd DML would need, from $K \le 8.9/(0.5\text{–}0.7)\,f_{baud}$ (C2.18), $K \lt 0.16$ ns at its damping optimum, where facet power, heat and chirp peak together. Splitting "make light" from "modulate light" frees the CW laser for power and efficiency at 50–70 °C, the modulator for bandwidth. <span class="asof">Company facts as verified in C1, D1 and D7, as of 2026.</span></p>
+</div>
+</section>
+
+<section class="sec check" id="check">
+<h2>Check yourself</h2>
+<details><summary>A laser has $f_R = 10$ GHz at 4 mA above threshold. What current above threshold gives 20 GHz, ignoring compression?</summary><p>$f_R = D\sqrt{I - I_{th}}$ (C2.9), so the current above threshold scales as $f_R^2$: $(I - I_{th})_2 = (I - I_{th})_1\,(f_{R2}/f_{R1})^2 = 4\un{mA}\times(20/10)^2 = 16$ mA above threshold. More with gain compression, since $a = a_0/(1+\varepsilon N_p)$ falls.</p></details>
+<details><summary>A laser has $K = 0.2$ ns. What is its maximum intrinsic bandwidth, and at what $f_R$ is it reached?</summary><p>$f_{3\mathrm{dB},\max} = 2\pi\sqrt2/K$ (C2.12) $= 8.886/0.2\un{ns} = 44.4$ GHz, reached when $\gamma = \sqrt2\,\omega_R$; there $\omega_P^2 = \omega_R^2\big[1 - \tfrac12(\gamma/\omega_R)^2\big]$ (C2.6) gives $\omega_P = 0$ and $f_{3\mathrm{dB}} = f_R = 44.4$ GHz.</p></details>
+<details><summary>Right after a current step, why does the photon density start with zero slope while the carrier density starts rising at once?</summary><p>The current drives only the carrier row of the differential rate equations (C2.3): $\dd\,\delta N/\dd t = \eta_i\delta I/qV$. Photons respond to a change in gain, which needs $\delta N$ first, so $\dd\,\delta N_p/\dd t = 0$ at $t = 0^+$ (Coldren Eq. 5.62 <a class="cite" href="#src-1">[1]</a>).</p></details>
+<details><summary>A laser with $\tau = 2$ ns is switched from zero to $3I_{th}$. What is the turn-on delay? And from $0.95\,I_{th}$?</summary><p>$t_d = \tau\ln\dfrac{I_f - I_i}{I_f - I_{th}}$ (C2.15; Coldren Eq. 5.98): $t_d = 2\un{ns}\times\ln(3/2) = 0.81$ ns from zero. From $0.95\,I_{th}$: $t_d = 2\un{ns}\times\ln(2.05/2.00) = 49$ ps — sixteen times less.</p></details>
+<details><summary>Shortening the bond wire raises a DML's bandwidth from 18 to 24 GHz; raising the bias does nothing. What limits it?</summary><p>The parasitics: a pole in front of $H(f)$ that bias cannot move. An intrinsically limited laser responds to bias, not to the bond wire.</p></details>
+<details><summary>Why does gain compression raise the K-factor?</summary><p>$K = 4\pi^2\tau_p(1 + \Gamma a_p/a)$ (C2.11) with $a_p = \varepsilon g/(1+\varepsilon N_p)$ (C2.1): more photons lower the gain, a restoring force proportional to $N_p$. For Coldren <a class="cite" href="#src-1">[1]</a>'s laser $\Gamma a_p/a = 1.4$, so compression multiplies $K$ by $1 + \Gamma a_p/a = 2.4$.</p></details>
+</section>
+
+<section class="sec appendix" id="appendix"><h2>Appendix</h2>
+
+<h3>The intrinsic laser as a resonant circuit</h3>
+<p>This part belongs to Section 5: it shows that the right-hand box of Fig C2.6, carrier storage as a capacitor and photon storage as an inductor, is the two-pole response (C2.4) written as a circuit.</p>
+<p>The circuit picture can be made quantitative. Treat the carrier disturbance as charge on a capacitor and the photon disturbance as current in an inductor, and the linearised rate equations become the equations of the resonant circuit in Fig C2.6. Matching coefficients gives the three relations below.</p>
+
+<div class="eq" data-label="The intrinsic laser as a resonant circuit" data-src="Derived from Coldren Eqs. (5.32)–(5.33) by mapping δN → charge on C_s and δN_p → current in L_ph (the classic microwave model of Tucker and Pope, 1983)" data-cite="1,5" data-num="A1" id="eq-A1">
+$$ \frac{1}{R_N C_s} = \gamma_{NN}, \qquad \frac{R_P}{L_{ph}} = \gamma_{PP}, \qquad \frac{1}{L_{ph}C_s} = \gamma_{NP}\gamma_{PN} \;\;\Rightarrow\;\; \frac{i_L}{i_{in}} \propto \frac{1}{\omega_R^2 - \omega^2 + j\omega(\gamma_{NN}+\gamma_{PP})} $$
+<div class="where">$C_s$ carrier storage · $R_N$ recombination · $L_{ph}$ photon storage · $R_P$ photon loss · $i_L$ inductor current · $i_{in} = \eta_i\,\delta I$ current reaching the active layer · $L_{ph} \propto 1/N_p$: more photons, smaller inductance, higher resonance</div>
+</div>
+
+<h3>Carrier transport: one more pole</h3>
+<p>This part refines Section 5, where the parasitic pole (C2.13) is the only roll-off in front of $H(f)$. Carriers also need time to be captured into the quantum wells: the capture time $\tau_s$ adds a further first-order roll-off in front of the two-pole response, and escape back out of the wells lowers the effective differential gain by the factor $\chi$.</p>
+
+<div class="eq" data-label="Carrier transport: another pole" data-src="Coldren (2012) Eqs. (5.172), (5.175)" data-cite="1" data-num="A2" id="eq-A2">
+$$ \frac{P_1}{I_1} = \eta_i\eta_0\frac{h\nu}{q}\cdot\frac{1}{1 + j\omega\tau_s}\cdot\frac{\omega_{tR}^2}{\omega_{tR}^2 - \omega^2 + j\omega\gamma_t}, \qquad \chi \approx 1 + \frac{\tau_s}{\tau_e} $$
+<div class="where">$\omega_{tR}$, $\gamma_t$ resonance and damping with transport included · $\tau_s$ capture time into the wells (typically 20–100 ps) · $\tau_e$ escape time (typically 100–500 ps) · $\chi \approx 1.2$ (typical) divides $a$ · $1/(1+j\omega\tau_s)$ looks exactly like an RC roll-off</div>
+</div>
+</section>
+
+<section class="sec sources" id="sources">
+<h2>Sources</h2>
+<ol class="srclist"><li id="src-1"><a data-book="coldren">L. A. Coldren, S. W. Corzine, M. L. Mašanović, <i>Diode Lasers and Photonic Integrated Circuits</i>, 2nd ed. (Wiley, 2012)</a>: §2.7 (Eqs. 2.53–2.56); §5.2–5.4 (Eqs. 5.28–5.36, 5.46–5.68, 5.92–5.101); §5.6 (Eqs. 5.172–5.177); Table 5.1, Example 5.1, Example 8.7, Problems 5.4 and 5.13. Numbers checked against this edition; Γ factors restored by reproducing Table 5.1.</li><li id="src-2"><a data-book="agrawal">G. P. Agrawal, <i>Fiber-Optic Communication Systems</i>, 5th ed. (Wiley, 2021)</a>, §3.3.2 (Eqs. 3.3.15–3.3.24; 24 GHz DFB at 80 mA; 25 GHz packaged laser, 1994) and §3.4. Primary papers: S. Lindgren <i>et al.</i>, <i>IEEE Photon. Technol. Lett.</i> 9(3), 306 (1997), doi:10.1109/68.556055 (flip-chip DFB, about 24 GHz); P. A. Morton <i>et al.</i>, <i>Electron. Lett.</i> 30(24), 2044 (1994), doi:10.1049/el:19941400 (packaged 1.55 µm DFB, 25 GHz).</li><li id="src-3"><a data-note="sprint1">Study notes, Sprint 1: Lasers in one day</a>: parameters of the fast DFB example laser ($\Gamma = 0.3$, $V = 4\e{-12}\un{cm^3}$, $\tau_p = 2$ ps, $a = 2.5\e{-16}\un{cm^2}$, $\tau = 1$ ns); its $f_R$ is recomputed here: 20.4 GHz at 20 mA, 18.8 GHz with gain compression.</li><li id="src-4">D-factor and MCEF: S. B. Healy <i>et al.</i>, <i>IEEE J. Quantum Electron.</i> 46(4), 506 (2010); K. L. Lear <i>et al.</i>, <i>Electron. Lett.</i> 32(5), 457 (1996), doi:10.1049/el:19960334; E. Haglund <i>et al.</i>, <i>J. Lightwave Technol.</i> 34(2), 269 (2016), doi:10.1109/JLT.2015.2458935.</li><li id="src-5">R. S. Tucker, D. J. Pope, “Microwave circuit models of semiconductor injection lasers,” <i>IEEE Trans. Microwave Theory Tech.</i> 31(3), 289–294 (1983), doi:10.1109/TMTT.1983.1131478.</li><li id="src-6">Industry facts as verified in <a data-ch-link="C1"></a>, <a data-ch-link="D1"></a> and <a data-ch-link="D7"></a>.</li></ol>
+</section>
+
+</main>
+</body>
+</html>

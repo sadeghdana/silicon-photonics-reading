@@ -1,0 +1,711 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>K1 · The silicon photonics platform</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/chapters.js"></script>
+<script src="../assets/plot.js"></script>
+<script src="../assets/course.js"></script>
+<script>
+/* Labels on the demo plots: each value is written where it belongs on the curve. LabelSpot tries the candidate
+   positions of a label in order and keeps the first that stays inside the plot box and clear of every curve and of the
+   labels already placed (same geometry as plot.js: margins 64 / 18 / 12 / 46, mark text 12.5 px); if none is clear,
+   the one that touches least. */
+window.LabelSpot = window.LabelSpot || function (P, curves) {
+  var W = P.w || 640, Ht = P.h || 340, l = 64, t = 12, pw = W - l - 18, ph = Ht - t - 46, taken = [], segs = [];
+  function f(v, r, lg) { return lg ? (Math.log10(v) - Math.log10(r[0])) / (Math.log10(r[1]) - Math.log10(r[0])) : (v - r[0]) / (r[1] - r[0]); }
+  function X(v) { return l + pw * f(v, P.x, P.logx); }
+  function Y(v) { return t + ph * (1 - f(v, P.y, P.logy)); }
+  function iY(py) { var u = 1 - (py - t) / ph; return P.logy ? Math.pow(10, Math.log10(P.y[0]) + u * (Math.log10(P.y[1]) - Math.log10(P.y[0]))) : P.y[0] + u * (P.y[1] - P.y[0]); }
+  function wid(s) { var n = 0; s.replace(/[_^{}]/g, '').split('').forEach(function (c) { n += /[ .,:;'|!il()\/]/.test(c) ? 3.8 : /[A-Z%ΓΩΔ=≈−+–×→≥≤µ]/.test(c) ? 8.4 : /[₀-₉⁰-⁹]/.test(c) ? 4.6 : 6.5; }); return n + 4; }
+  curves.forEach(function (pts) {
+    var prev = null;
+    pts.forEach(function (p) {
+      var q = p && isFinite(p[0]) && isFinite(p[1]) && (!P.logx || p[0] > 0) && (!P.logy || p[1] > 0) ? [X(p[0]), Y(p[1])] : null;
+      if (q && prev) segs.push([prev, q]); prev = q;
+    });
+  });
+  function cost(b) {      // 0 = clear; otherwise how badly the box is hit
+    var n = 0;
+    if (b.l < l + 2 || b.r > l + pw - 2 || b.t < t + 1 || b.b > t + ph - 1) n += 1000;
+    taken.forEach(function (o) { if (b.l < o.r + 3 && b.r > o.l - 3 && b.t < o.b + 2 && b.b > o.t - 2) n += 500; });
+    segs.forEach(function (s) {
+      var a = s[0], c = s[1];
+      if (Math.max(a[0], c[0]) < b.l - 2 || Math.min(a[0], c[0]) > b.r + 2 || Math.max(a[1], c[1]) < b.t - 2 || Math.min(a[1], c[1]) > b.b + 2) return;
+      var k = Math.max(1, Math.ceil(Math.hypot(c[0] - a[0], c[1] - a[1]) / 2));
+      for (var j = 0; j <= k; j++) { var x = a[0] + (c[0] - a[0]) * j / k, y = a[1] + (c[1] - a[1]) * j / k; if (x > b.l - 2 && x < b.r + 2 && y > b.t - 2 && y < b.b + 2) n++; }
+    });
+    return n;
+  }
+  function best(list) {   // list of [box, mark]: the first clear one, else the least hit
+    var bi = 0, bc = Infinity;
+    for (var i = 0; i < list.length; i++) { var c = cost(list[i][0]); if (c === 0) { bi = i; bc = 0; break; } if (c < bc) { bc = c; bi = i; } }
+    taken.push(list[bi][0]); list[bi][1].ok = bc === 0; return list[bi][1];
+  }
+  return {
+    X: X, Y: Y,
+    // a point with its label; cands: [anchor, dx, dy] (px, as plot.js), or [anchor, dx, dy, [x, y]] to move the point too
+    pt: function (at, label, color, cands) {
+      cands = cands || [['start', 0, 0], ['end', 0, 0], ['start', 0, 24], ['end', 0, 24], ['start', 0, -12], ['end', 0, -12]];
+      var w = wid(label);
+      return best(cands.map(function (c) {
+        var p = c[3] || at, ax = X(p[0]), ay = Y(p[1]), rt = c[0] === 'start', x0 = ax + (rt ? 8 : -8) + c[1], yb = ay - 7 + c[2];
+        return [{ l: rt ? x0 : x0 - w, r: rt ? x0 + w : x0, t: yb - 11, b: yb + 3 }, { pt: p, label: label, color: color, anchor: c[0], dx: c[1], dy: c[2] }];
+      }));
+    },
+    // a free-standing text; cands: [x, y, anchor] in data units, or [x, y, anchor, dyPx] to shift by pixels
+    text: function (label, cands, color, bold) {
+      var w = wid(label) * (bold ? 1.06 : 1);
+      return best(cands.map(function (c) {
+        var an = c[2] || 'start', x = X(c[0]), y = Y(c[1]) + (c[3] || 0), lb = an === 'start' ? x : an === 'end' ? x - w : x - w / 2;
+        return [{ l: lb, r: lb + w, t: y - 11, b: y + 3 }, { text: label, at: [c[0], iY(y)], anchor: an, color: color, bold: bold }];
+      }));
+    },
+    take: function (b) { taken.push(b); },
+    // is a text of this label at [x, y] (data units, anchor) clear of curves and placed labels?
+    clear: function (label, x, y, an, bold) { var w = wid(label) * (bold ? 1.06 : 1), px = X(x), py = Y(y), lb = an === 'end' ? px - w : an === 'middle' ? px - w / 2 : px; return cost({ l: lb, r: lb + w, t: py - 11, b: py + 3 }) === 0; },
+    iY: iY
+  };
+};
+</script>
+</head>
+<body data-chapter="K1">
+<main>
+
+<div class="bg">
+  <dl>
+    <dt>SOI waveguide</dt><dd>Silicon-on-insulator (SOI): light is guided in a 220 nm silicon layer on silicon dioxide; strip = fully etched, rib = partly etched with a thin slab left. <a data-ch-link="B1"></a></dd>
+    <dt>pn phase shifter</dt><dd>A doped junction inside the rib; lightly doped in the mode, heavily doped at the contacts. <a data-ch-link="D2"></a></dd>
+    <dt>Ge photodiode</dt><dd>Germanium grown on the silicon absorbs 1310/1550 nm light that silicon cannot. <a data-ch-link="E1"></a></dd>
+    <dt>Resonance sensitivity</dt><dd>$\Delta\lambda/\lambda = \Delta\neff/\ng$: any change of geometry moves a ring. <a data-ch-link="B4"></a></dd>
+    <dt>Foundry, PDK, MPW</dt><dd>Foundry = factory that runs other people's designs; PDK = process design kit, its rule-and-device library; MPW = multi-project wafer, a shared mask.</dd>
+  </dl>
+</div>
+
+<script>
+/* One drawing routine for the whole chapter: the cross-section after a given process step (0..9).
+   Not to scale: vertical 0.1 px/nm for the silicon layer, everything else compressed. */
+window.J1 = {
+  steps: [
+    ['SOI wafer', 0, 'Start: 220 nm crystalline silicon on 2 µm buried oxide (BOX) on a 725 µm silicon handle. Every optical device will be carved out of that one silicon layer.'],
+    ['Silicon etches', 3, 'Three lithography + dry-etch steps: full etch (strip waveguides), partial etch leaving a ~90 nm slab (rib waveguides), shallow ~60–70 nm etch (grating teeth).'],
+    ['Implants + anneal', 9, 'Six implant masks: P and N in the rib (~5×10¹⁷ cm⁻³), P+/N+ in the slab, P++/N++ (~10²⁰ cm⁻³) under the contacts. A rapid anneal near 1000 °C activates the dopants — it must happen before any metal exists.'],
+    ['Germanium epitaxy', 12, 'Oxide is opened over the detector sites and ~500 nm of Ge is grown selectively on the exposed silicon (≈ 600–700 °C), then implanted to form the vertical p-i-n. The 4.2 % lattice mismatch makes this the dirtiest step of the flow.'],
+    ['Cladding oxide + CMP', 12, 'Oxide is deposited over everything and polished flat (chemical-mechanical planarisation, CMP). From here on germanium caps the thermal budget (typically no step above roughly the Ge growth temperature, ≈ 700 °C); it drops to about 400–450 °C once silicide and metal exist (step 6 on).'],
+    ['Heater', 13, 'A thin resistive film (commonly titanium nitride, TiN) is patterned about 1–2 µm above the waveguides it must tune, then buried in more oxide.'],
+    ['Contacts', 14, 'Contact holes are etched down to the P++/N++ silicon, the germanium and the heater, silicided where needed and filled with tungsten (W) plugs.'],
+    ['Metal 1 · via · Metal 2', 17, 'Two (or more) Cu or Al levels: thin lower metal for routing, thick top metal for radio-frequency (RF) electrodes and pads.'],
+    ['Passivation + pad opening', 18, 'A nitride/oxide passivation seals the chip; windows are opened over the bond or bump pads.'],
+    ['Deep trench, facet, undercut', 20, 'A deep etch through cladding and BOX into the handle forms the optical facet for edge couplers and the dicing lane. Optionally the substrate is removed under heaters (undercut) for thermal isolation.']
+  ],
+  key: function (step) {
+    return [['m-si', 'Si (device layer)', 0], ['m-sub', 'Si handle', 0], ['m-ox', 'SiO₂', 0], ['m-p', 'P', 2], ['m-pp', 'P++', 2], ['m-n', 'N', 2], ['m-nn', 'N++', 2],
+      ['m-ge', 'Ge', 3], ['m-solder', 'TiN heater', 5], ['m-metal', 'W / Cu / Al', 6], ['m-sin', 'SiN passivation', 8]]
+      .filter(function (k) { return step >= k[2]; })
+      .map(function (k) { return '<span><i class="sw ' + k[0] + '"></i>' + k[1] + '</span>'; }).join('');
+  },
+  draw: function (host, step, labels) {
+    var S = Course.svg; host.innerHTML = '';
+    var svg = S('svg', { viewBox: '0 0 720 322', class: 'sch', role: 'img', 'aria-label': 'Cross-section of a silicon photonics wafer after process step ' + step + ': ' + J1.steps[step][0] }, host);
+    var R = function (cls, x, y, w, h) { return S('rect', { class: cls, x: x, y: y, width: w, height: h }, svg); };
+    var T = function (x, y, s, cls) { var t = S('text', { x: x, y: y, class: cls || 's' }, svg); t.textContent = s; return t; };
+    var top = step >= 7 ? 86 : step >= 5 ? 122 : step >= 4 ? 150 : null;
+    /* substrate + BOX */
+    R('m-sub', 20, 282, 680, 34); R('m-ox', 20, 224, 680, 58);
+    if (top != null) R('m-ox', 20, top, 680, 224 - top);
+    if (step >= 8) R('m-ox', 20, 64, 680, 22);
+    /* silicon device layer */
+    if (step === 0) R('m-si', 20, 202, 680, 22);
+    else {
+      R('m-si', 40, 209, 72, 15); for (var k = 0; k < 6; k++) R('m-si', 44 + 12 * k, 202, 6, 7);          // grating coupler
+      R('m-si', 150, 202, 20, 22);                                                                       // strip
+      var d = step >= 2;
+      R(d ? 'm-pp' : 'm-si', 240, 213, 40, 9); R(d ? 'm-p' : 'm-si', 280, 213, 55, 9); R(d ? 'm-p' : 'm-si', 335, 202, 15, 22);
+      R(d ? 'm-n' : 'm-si', 350, 202, 15, 22); R(d ? 'm-n' : 'm-si', 365, 213, 55, 9); R(d ? 'm-nn' : 'm-si', 420, 213, 40, 9);
+      R(d ? 'm-pp' : 'm-si', 500, 202, 26, 22); R(d ? 'm-p' : 'm-si', 526, 202, 88, 22); R(d ? 'm-pp' : 'm-si', 614, 202, 26, 22);
+    }
+    if (step >= 3) { R('m-ge', 540, 170, 60, 32); R('m-nn', 540, 170, 60, 6); }
+    if (step >= 5) R('m-solder', 136, 144, 48, 6);
+    if (step >= 6) [[256, 213], [436, 213], [566, 170], [508, 202], [624, 202], [139, 144], [173, 144]].forEach(function (p) { R('m-metal', p[0], 122, 8, p[1] - 122); });
+    if (step >= 7) {
+      [[240, 40], [420, 40], [552, 36], [496, 32], [612, 32], [128, 26], [166, 26]].forEach(function (p) { R('m-metal', p[0], 110, p[1], 12); });
+      [256, 436, 566].forEach(function (x) { R('m-metal', x, 86, 8, 24); });
+      R('m-metal', 226, 64, 68, 22); R('m-metal', 406, 64, 68, 22); R('m-metal', 540, 64, 60, 22);
+    }
+    if (step >= 8) [[20, 220], [280, 140], [460, 92], [588, 112]].forEach(function (p) { R('m-sin', p[0], 56, p[1], 8); });
+    if (step >= 9) {
+      S('path', { class: 'f-surface', d: 'M668 50 H700 V300 H668 Z' }, svg);
+      S('path', { class: 'f-surface', d: 'M132 282 H188 V300 H132 Z' }, svg);
+      T(196, 296, 'undercut (optional)', 's'); T(660, 296, 'deep trench', 's end');
+    }
+    /* labels */
+    T(30, 304, 'Si handle', 's'); T(30, 258, 'buried oxide (BOX)', 's');
+    T(692, 16, 'not to scale', 'm end');
+    /* device names sit just above the current top surface, so they stay next to what they name */
+    var surf = step >= 8 ? 56 : step >= 7 ? 64 : step >= 5 ? 122 : step >= 4 ? 150 : step >= 3 ? 170 : 202, ly = surf - 26;
+    if (step === 0) T(360, 190, 'crystalline silicon, 220 nm — every optical device is carved from this layer', 's mid');
+    if (step <= 4) {
+      S('rect', { class: 'dash mute', x: 20, y: 40, width: 680, height: (step === 0 ? 132 : ly - 22) - 40 }, svg);
+      T(360, 62, 'added by later steps: ' + (step < 3 ? 'germanium, ' : '') + 'cladding oxide, heater, contacts, metals', 'm mid');
+    }
+    if (step >= 1) { T(76, ly, 'grating', 's mid'); T(76, ly + 14, 'coupler', 's mid'); T(160, ly, 'strip', 's mid'); T(160, ly + 14, step >= 5 ? '+ heater' : 'waveguide', 's mid'); T(350, ly + 7, step >= 2 ? 'pn modulator (rib)' : 'rib waveguide', 's mid'); T(570, ly + 7, step >= 3 ? 'Ge photodiode' : 'detector site', 's mid'); }
+    if (labels) {
+      S('path', { class: 'dim', d: 'M186 202 V224', 'marker-start': 'url(#arr-mute)', 'marker-end': 'url(#arr-mute)' }, svg); T(192, 217, '220 nm', 'm');
+      T(292, 240, '90 nm slab', 'm'); T(570, 240, 'Ge absorber 500 nm', 'm mid'); T(300, 79, 'M2', 'm'); T(286, 119, 'M1', 'm'); T(190, 150, 'TiN', 'm');
+    }
+    return svg;
+  }
+};
+</script>
+
+<div class="bigpic">
+<figure class="fig" style="border:0;padding:0;margin:0">
+<div id="j1-final"></div>
+<div class="key-row">
+  <span><i class="sw m-si"></i>Si (device layer)</span><span><i class="sw m-sub"></i>Si handle</span><span><i class="sw m-ox"></i>SiO₂</span>
+  <span><i class="sw m-p"></i>P</span><span><i class="sw m-pp"></i>P++</span><span><i class="sw m-n"></i>N</span><span><i class="sw m-nn"></i>N++</span>
+  <span><i class="sw m-ge"></i>Ge</span><span><i class="sw m-solder"></i>TiN (titanium nitride) heater</span><span><i class="sw m-metal"></i>W / Cu / Al</span><span><i class="sw m-sin"></i>SiN passivation</span>
+</div>
+<figcaption><b>Drawn:</b> cross-section of the finished stack (colour key below): the four device families (passive waveguide, modulator, photodiode, heater) side by side on one 220 nm silicon layer, with doping, Ge, the TiN heater, metals M1 and M2 and SiN passivation. Four device families — passive waveguide, modulator, photodiode, heater — share one 220 nm silicon layer and one metal stack (M1, M2): that is a "silicon photonics platform".</figcaption>
+</figure>
+<script>J1.draw(document.getElementById('j1-final'), 9, true);</script>
+<ul class="take">
+  <li><b>One layer does everything</b>Etch depth makes it a strip, rib or grating; implants make it a modulator; Ge on top makes it a detector.</li>
+  <li><b>It is a CMOS-style flow</b>The tools of complementary metal-oxide-semiconductor (CMOS) chips: lithography, etch, implant, epitaxy, polish, metal — about 20 mask layers, on 200 or 300 mm wafers.</li>
+  <li><b>Nanometres are specifications</b>1 nm of silicon thickness moves a ring by about 1.6 nm. The platform is as good as its thickness and width control.</li>
+</ul>
+</div>
+
+<section class="sec" id="soi">
+<h2>The starting wafer: silicon-on-insulator</h2>
+<p class="lead">A thin crystalline silicon film on glass, on a silicon handle. The buried oxide (BOX) is the lower cladding; it must be thick enough that the mode never feels the handle.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 256" role="img" aria-label="A 300 mm silicon-on-insulator wafer and a zoom of its cross-section: 220 nm silicon on 2 micrometre buried oxide on 725 micrometre handle, with the optical mode's evanescent tail decaying inside the oxide.">
+  <!-- wafer -->
+  <text x="110" y="18" class="mid t">Wafer</text>
+  <circle class="m-sub" cx="110" cy="124" r="88"/>
+  <path d="M82 208 H138" class="thick"/>
+  <rect class="dash mute" x="118" y="96" width="22" height="16"/>
+  <text x="110" y="142" class="mid t">300 mm</text>
+  <text x="110" y="159" class="mid s">(or 200 mm)</text>
+  <text x="110" y="238" class="mid s">notch marks crystal orientation</text>
+  <path class="dim" d="M140 96 L290 44 M140 112 L290 204"/>
+  <!-- zoomed stack -->
+  <text x="425" y="18" class="mid t">Cross-section (zoom)</text>
+  <rect class="m-sub" x="290" y="146" width="270" height="58"/>
+  <rect class="m-ox" x="290" y="66" width="270" height="80"/>
+  <rect class="m-si" x="290" y="44" width="270" height="22"/>
+  <text x="302" y="59" class="s">Si device layer</text>
+  <text x="302" y="110" class="s">SiO₂ buried oxide</text>
+  <text x="302" y="124" class="s">(BOX)</text>
+  <text x="302" y="179" class="s">Si handle</text>
+  <path class="dim" d="M576 44 V66" marker-start="url(#arr-mute)" marker-end="url(#arr-mute)"/><text x="586" y="59">220 nm</text>
+  <path class="dim" d="M576 68 V144" marker-start="url(#arr-mute)" marker-end="url(#arr-mute)"/><text x="586" y="110">2 µm (2–3 µm)</text>
+  <path class="dim" d="M576 148 V202" marker-start="url(#arr-mute)" marker-end="url(#arr-mute)"/><text x="586" y="179">725 µm</text>
+  <!-- mode and its field profile in the oxide: amplitude (horizontal) against depth (vertical) -->
+  <ellipse class="glow" cx="440" cy="55" rx="32" ry="12"/>
+  <text x="440" y="34" class="mid s opt">guided mode</text>
+  <path class="dim" d="M420 66 V140"/>
+  <path class="opt" d="M462 66 C440 72 426 92 421 138"/>
+  <text x="470" y="92" class="s opt">evanescent tail</text>
+  <text x="470" y="107" class="s opt">∝ exp(−γ·depth)</text>
+  <text x="290" y="238" class="s">Not to scale. Real ratio handle : BOX : Si ≈ 3300 : 9 : 1.</text>
+</svg>
+<div class="key-row"><span><i class="sw m-si"></i>Si device layer</span><span><i class="sw m-ox"></i>SiO₂ buried oxide</span><span><i class="sw m-sub"></i>Si handle (and the wafer)</span><span><i class="sw c-opt"></i>light: the guided mode and its evanescent tail</span></div>
+<figcaption><b>Drawn:</b> left, a silicon-on-insulator wafer (300 or 200 mm, notch for crystal orientation); right, a zoomed cross-section, not to scale: 220 nm Si device layer, 2 µm buried oxide (BOX), 725 µm Si handle, with a guided mode whose evanescent tail decays into the BOX. The handle is only a carrier; the optics lives in the top 220 nm. Numbers: the generic 220 nm platform used by most foundries, on a 200 mm wafer (Chrostowski &amp; Hochberg §3.1 <a class="cite" href="#src-1">[1]</a>); a standard 300 mm wafer is 775 µm thick.</figcaption>
+</figure>
+
+<p>The guided mode is not confined entirely to the silicon: below the core its field decays exponentially into the oxide. The decay constant $\gamma$ is set by how far $\neff$ lies above the oxide index $n_{\mathrm{ox}}$. Power goes as the field squared, so the fraction that reaches the handle through a buried oxide of thickness $t_{\mathrm{BOX}}$ falls as $e^{-2\gamma\,t_{\mathrm{BOX}}}$.</p>
+
+<div class="eq" data-label="How fast the mode dies in the oxide" data-src="Derived: evanescent field of a guided mode (see B1). Layer thicknesses: Chrostowski &amp; Hochberg §3.1 and Table 10.1" data-cite="1">
+$$ E(y) \propto e^{-\gamma y}, \qquad \gamma = \frac{2\pi}{\lambda}\sqrt{\neff^2 - n_{\mathrm{ox}}^2}, \qquad \frac{P(\text{at handle})}{P(\text{at core})} \sim e^{-2\gamma\,t_{\mathrm{BOX}}} $$
+<div class="where">$E$ field · $y$ depth below the core · $P$ power · $\lambda$ wavelength · $\gamma$ field decay constant in the oxide · $\neff$ effective index of the mode · $n_{\mathrm{ox}} = 1.444$ · $t_{\mathrm{BOX}}$ buried-oxide thickness</div>
+</div>
+
+<p>A tightly confined mode has a high $\neff$, hence a large $\gamma$ and a short tail. A mode whose $\neff$ is close to $n_{\mathrm{ox}}$ decays slowly and reaches much deeper. The example puts numbers on the two cases.</p>
+
+<div class="ex" data-title="Why the BOX is 2 micrometres thick, not 200 nm">
+<p>Transverse-electric (TE) mode at 1550 nm. Decay constant $\gamma = \frac{2\pi}{\lambda}\sqrt{\neff^2 - n_{\mathrm{ox}}^2}$ and leak to the handle $P(\text{at handle})/P(\text{at core}) \sim e^{-2\gamma\,t_{\mathrm{BOX}}}$ (K1.1), with $n_{\mathrm{ox}} = 1.444$:</p>
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Mode</th><th class="num">$\neff$</th><th class="num">$\gamma$</th><th class="num">Decay length $1/\gamma$</th><th class="num">Leak, 2 µm BOX</th><th class="num">Leak, 1 µm BOX</th></tr></thead>
+<tbody>
+<tr><td>Strip waveguide (tightly confined)</td><td class="num">2.44</td><td class="num">$7.97\e{6}\un{m^{-1}}$</td><td class="num">125 nm</td><td class="num">$e^{-31.9} \approx 10^{-14}$</td><td class="num">—</td></tr>
+<tr><td>Edge-coupler tip (expanded mode)</td><td class="num">≈ 1.6</td><td class="num">$2.79\e{6}\un{m^{-1}}$</td><td class="num">358 nm</td><td class="num">$1.4\e{-5}$</td><td class="num">$3.7\e{-3}$</td></tr>
+</tbody></table></div>
+<p>For the strip: $\gamma = (2\pi/1.55\un{\mu m})\sqrt{2.44^2 - 1.444^2} = 4.05\e{6} \times 1.967 = 7.97\e{6}\un{m^{-1}}$, so $2\gamma\,t_{\mathrm{BOX}} = 2 \times 7.97\e{6} \times 2\e{-6} = 31.9$. The strip leaks nothing. Spot-size converters, transverse-magnetic (TM) modes and gratings set the BOX thickness.</p>
+</div>
+</section>
+
+<section class="sec" id="flow">
+<h2>The process flow, step by step</h2>
+<p class="lead">Move the slider. Each step adds one module; the order is fixed by temperature — the hottest steps come first, metal comes last.</p>
+
+<div class="demo" id="demo-flow"></div>
+<script>
+Course.demo('#demo-flow', {
+  title: 'Process-flow stepper — build the chip one module at a time',
+  layout: 'top',
+  controls: [
+    { key: 'step', label: 'Process step', min: 0, max: 9, step: 1, value: 6, fmt: function (v) { return v + ' / 9 · ' + J1.steps[v][0]; } }
+  ],
+  render: function (v, ui) {
+    var s = J1.steps[v.step];
+    J1.draw(ui.slot(0), v.step, false);
+    ui.slot(0).insertAdjacentHTML('beforeend', '<div class="key-row">' + J1.key(v.step) + '</div>');
+    /* the step's numbers are written into the drawing, top left, above the wafer */
+    var svg = ui.slot(0).querySelector('svg'), S = Course.svg;
+    S('text', { x: 20, y: 14, class: 's' }, svg).textContent = 'mask layers so far: ' + s[1] + '   ·   max. temperature allowed: ' + (v.step <= 2 ? '≈ 1000 °C' : v.step <= 5 ? '≈ 700 °C (Ge-limited, typical)' : '≈ 400–450 °C');
+    ui.badge(v.step <= 3 ? 'FEOL · front end of line' : v.step <= 6 ? 'MOL · middle of line' : 'BEOL · back end of line', v.step <= 3 ? 'bad' : v.step <= 6 ? 'warn' : 'good');
+    ui.note('<b>' + s[0] + '.</b> ' + s[2] + ' <span style="color:var(--ink-3)">Mask count roughly follows the generic layer map of Chrostowski &amp; Hochberg, Table 10.2 (three Si etches, eight implants incl. Ge, Ge, oxide etch, deep trench, contact, metals + vias, pad open), plus a heater layer that table does not list. Temperatures are typical values, not one foundry\'s recipe.</span>');
+  }
+});
+</script>
+
+<p>The table lists the same modules with the target value of each in the generic kit. The last column names the device property that the target controls, which is the reason the number is specified at all.</p>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Module</th><th>What it defines</th><th>Target in the generic 220 nm PDK</th><th>Device consequence</th></tr></thead>
+<tbody>
+<tr><td>SOI wafer</td><td>Silicon and BOX thickness</td><td class="num">220 nm / 2000 nm</td><td>$\neff$ of everything; substrate leakage</td></tr>
+<tr><td>Silicon etch 1 (shallow)</td><td>Grating teeth</td><td class="num">60–70 nm deep</td><td>Grating-coupler centre wavelength</td></tr>
+<tr><td>Silicon etch 2 (partial)</td><td>Rib waveguide, slab</td><td class="num">130 nm deep → 90 nm slab</td><td>Bend loss ↔ modulator series resistance</td></tr>
+<tr><td>Silicon etch 3 (full)</td><td>Strip waveguides, coupler gaps</td><td class="num">220 nm</td><td>Width → $\neff$, coupling, sidewall loss</td></tr>
+<tr><td>N / P implants</td><td>Junction in the mode</td><td class="num">5×10¹⁷ / 7×10¹⁷ cm⁻³</td><td>$V_\pi L$ ↔ optical loss</td></tr>
+<tr><td>N++ / P++ implants</td><td>Ohmic contacts</td><td class="num">5×10²⁰ / 1.9×10²⁰ cm⁻³</td><td>Contact resistance; must stay out of the mode</td></tr>
+<tr><td>Ge epitaxy</td><td>Photodiode absorber</td><td class="num">500 nm</td><td>Responsivity, transit time, dark current</td></tr>
+<tr><td>Metals</td><td>Heaters, electrodes, pads</td><td class="num">2–3 levels</td><td>RF loss, heater efficiency, bump/bond interface</td></tr>
+</tbody></table></div>
+<p><span class="asof">Targets: Chrostowski &amp; Hochberg, Table 10.1 <a class="cite" href="#src-1">[1]</a> and §10.1.1 (a generic kit modelled on the 2012–2014 MPW processes). Production platforms differ in detail but not in kind.</span></p>
+
+<p>Two short relations connect the implant rows of the table to what the implanter delivers and to the electrical result. A uniform doping $N$ through a layer of thickness $t$ contains $N\,t$ dopants per unit area, and that is the dose. The same product $N\,t$ sets the sheet resistance, the resistance of one square of the doped layer, which the current crosses on its way from the contact to the junction.</p>
+
+<div class="grid2">
+<div class="eq" data-label="Implant dose for a target doping" data-src="Derived: uniform dopant density N through a layer of thickness t">
+$$ \Phi \;[\mathrm{cm^{-2}}] \approx N\,t $$
+<div class="where">$\Phi$ dose · $N$ doping · $t$ layer thickness. $\Phi \approx N\,t$: $5\e{17}\un{cm^{-3}}$ through 220 nm needs $\Phi \approx 1.1\e{13}\un{cm^{-2}}$</div>
+</div>
+<div class="eq" data-label="Sheet resistance of a doped slab" data-src="Standard semiconductor relation (see A3)">
+$$ R_{\mathrm{sh}} = \frac{1}{q\,\mu\,N\,t} $$
+<div class="where">$q$ electron charge · $\mu$ mobility · $N$ doping · $t$ slab thickness</div>
+</div>
+</div>
+
+<p>The sheet resistance is inversely proportional to $N\,t$. In the slab both factors are small: it is only 90 nm thick, and the doping next to the junction is light. The example shows how large $R_{\mathrm{sh}}$ becomes if that doping is used all the way to the contact.</p>
+
+<div class="ex" data-title="Why there is a doping ladder">
+<p>A 90 nm slab doped only at the junction level, $N_A = 5\e{17}\un{cm^{-3}}$, hole mobility $\mu_p \approx 190\un{cm^2/Vs}$ (typical at that doping). Sheet resistance, $R_{\mathrm{sh}} = 1/(q\,\mu\,N\,t)$ (K1.3):</p>
+$$ R_{\mathrm{sh}} = \frac{1}{q\,\mu_p\,N_A\,t} = \frac{1}{1.6\e{-19} \times 190 \times 5\e{17} \times 9\e{-6}\un{cm}} \approx 7.3\,\mathrm{k}\Omega/\mathrm{sq} $$
+<p>Resistance of a slab of length $L$ and width $W$, $R = R_{\mathrm{sh}}\,L/W$: a contact 1 µm from the rib would add ≈ 7 kΩ·µm of series resistance per side and kill the resistance–capacitance (RC) bandwidth. Hence P → P+ → P++: each step moves ten times more carriers ten times further from the light (<a data-ch-link="D2"></a>).</p>
+</div>
+
+<div class="trap"><p><b>The cross-section in a paper is not the layer list in the PDK.</b> You draw polygons on mask layers — <i>Si</i>, <i>SiEtch2</i>, <i>N</i>, <i>P</i>, <i>Npp</i> … — and the cross-section is what the fab makes of their overlaps. An implant drawn 100 nm off, or a missing partial-etch polygon, still passes the design-rule check (DRC); see <a data-ch-link="K2"></a>.</p></div>
+</section>
+
+<section class="sec" id="litho">
+<h2>Lithography: what sets the smallest feature</h2>
+<p class="lead">Photonics needs few layers but demanding ones: 200 nm coupler gaps, ~150 nm taper tips, grating teeth near 300 nm, and smooth sidewalls. That requires the deep-ultraviolet (DUV) scanners of a CMOS line.</p>
+
+<p>The smallest half-pitch a projection tool can print scales with the exposure wavelength and inversely with the numerical aperture of the lens; everything else about the process is collected in the factor $k_1$. The depth of focus, the range of wafer height over which the image stays sharp, depends on the same two quantities but falls with the square of NA.</p>
+
+<div class="eq key" data-label="Rayleigh resolution and depth of focus" data-src="Standard lithography relations; e.g. C. Mack, Fundamental Principles of Optical Lithography (Wiley, 2007), introductory chapter" data-cite="8">
+$$ \mathrm{CD}_{\min} = k_1\,\frac{\lambda}{\mathrm{NA}}, \qquad\qquad \mathrm{DOF} = k_2\,\frac{\lambda}{\mathrm{NA}^2} $$
+<div class="where">CD critical dimension (smallest printable half-pitch) · $\lambda$ exposure wavelength · NA numerical aperture of the lens · $k_1$ process factor (≈ 0.3–0.5 in production, 0.25 is the single-exposure limit) · DOF depth of focus · $k_2$ its process factor</div>
+</div>
+
+<p>Where (K1.4) comes from: a set of lines and spaces on the mask is a grating, and the lens passes only the diffraction orders that fall inside its numerical aperture; at least two orders must get through to form an image (the standard Abbe imaging argument). Defocus then shifts the phases of those orders against each other, and that sets the depth of focus. Everything is written on the wafer side of the lens, where the 4× reduction is already applied.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ n\sin\theta_m = n\sin\theta_0 + m\,\frac{\lambda}{p} $$</div><div class="dw">grating equation: lines of pitch $p$ (half-pitch $\mathrm{CD} = p/2$) lit at angle $\theta_0$ send order $m$ off at $\theta_m$; $n$ is the index between lens and wafer (1 dry, 1.44 water)</div></div>
+<div class="dl"><div class="dm">$$ |n\sin\theta_m| \le \mathrm{NA} $$</div><div class="dw">the lens collects only orders inside its pupil; a single order gives uniform light, so the 0 order and at least one first order must both pass</div></div>
+<div class="dl"><div class="dm">$$ \theta_0 = 0:\quad \frac{\lambda}{p} \le \mathrm{NA} \;\Rightarrow\; \mathrm{CD} = \frac{p}{2} \ge 0.5\,\frac{\lambda}{\mathrm{NA}} $$</div><div class="dw">on-axis light: the 0 order sits in the centre of the pupil and the $\pm1$ orders must fit inside it</div></div>
+<div class="dl"><div class="dm">$$ n\sin\theta_0 = -\mathrm{NA}:\quad -\mathrm{NA} + \frac{\lambda}{p} \le \mathrm{NA} \;\Rightarrow\; \mathrm{CD} \ge 0.25\,\frac{\lambda}{\mathrm{NA}} $$</div><div class="dw">off-axis light: the 0 order at one edge of the pupil and the $+1$ order at the other edge, the smallest pitch two orders can image</div></div>
+<div class="dl"><div class="dm">$$ \mathrm{CD}_{\min} = k_1\,\frac{\lambda}{\mathrm{NA}}, \qquad k_1 \ge 0.25 $$</div><div class="dw">resist contrast, partly coherent illumination, mask errors and the required process window keep production $k_1$ above the limit: first half of equation (K1.4)</div></div>
+<div class="dl"><div class="dm">$$ \phi_m = \frac{2\pi n}{\lambda}\,\delta\,\cos\theta_m $$</div><div class="dw">a wafer a distance $\delta$ out of focus: the plane wave of order $m$ travels an extra axial length $\delta$ at angle $\theta_m$</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} \Delta\phi &amp;= \frac{2\pi n}{\lambda}\,\delta\,(1-\cos\theta_1) \\ &amp;\approx \frac{2\pi n}{\lambda}\,\delta\,\frac{\sin^2\theta_1}{2} = \frac{\pi\,\delta\,\mathrm{NA}^2}{n\,\lambda} \end{aligned} $$</div><div class="dw">phase of the first order relative to the on-axis 0 order, with the first order at the pupil edge, $n\sin\theta_1 = \mathrm{NA}$; small angles, $1-\cos\theta \approx \sin^2\theta/2$</div></div>
+<div class="dl"><div class="dm">$$ \Delta\phi \le \frac{\pi}{2} \;\Rightarrow\; |\delta| \le \frac{n\,\lambda}{2\,\mathrm{NA}^2} $$</div><div class="dw">Rayleigh's quarter-wave criterion: the image stays sharp while the path difference is below $\lambda/4$</div></div>
+<div class="dl"><div class="dm">$$ \mathrm{DOF} = 2\,|\delta|_{\max} = k_2\,\frac{\lambda}{\mathrm{NA}^2} $$</div><div class="dw">the focus range is $\pm|\delta|$, so $k_2 = n$ for this criterion; the resist, the illumination and the exact $1-\cos\theta$ at large angles are put into $k_2$: second half of equation (K1.4)</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} \mathrm{CD}_{\min} &amp;= k_1\,\frac{\lambda}{\mathrm{NA}} \\ &amp;= 0.4 \times \frac{193\ \mathrm{nm}}{1.35} \\ &amp;= 57\ \mathrm{nm} \end{aligned} $$</div><div class="dw">check, ArF immersion at $k_1 = 0.4$: the last optical row of the table below</div></div>
+</div>
+
+<p>A larger NA therefore improves resolution but costs depth of focus more quickly. The table applies the first relation to the three optical tools at $k_1 = 0.4$; the figure under the table draws the results as bars next to the features that must print. Immersion raises NA above one because water, with $n = 1.44$, fills the space between lens and wafer.</p>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Tool</th><th class="num">λ</th><th class="num" style="white-space:nowrap">NA (typical)</th><th class="num" style="white-space:nowrap">CD at k₁ = 0.4</th><th>Where it is used for photonics</th></tr></thead>
+<tbody>
+<tr><td>KrF scanner<br><span class="asof">krypton-fluoride laser</span></td><td class="num" style="white-space:nowrap">248 nm</td><td class="num">0.8</td><td class="num">124 nm</td><td>Older 200 mm lines; coupler gaps and tips are marginal</td></tr>
+<tr><td>ArF dry<br><span class="asof">argon-fluoride laser</span></td><td class="num" style="white-space:nowrap">193 nm</td><td class="num">0.93</td><td class="num">83 nm</td><td>The original imec MPW process; many 200 mm platforms</td></tr>
+<tr><td>ArF immersion</td><td class="num" style="white-space:nowrap">193 nm</td><td class="num">1.35</td><td class="num">57 nm</td><td>300 mm platforms; best linewidth and overlay control</td></tr>
+<tr><td>Electron beam</td><td class="num">—</td><td class="num">—</td><td class="num">&lt; 20 nm</td><td>Research prototyping only: serial, slow, no wafer-scale statistics</td></tr>
+</tbody></table></div>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 296" role="img" aria-label="Left: projection lithography. Light of wavelength lambda passes a mask and a lens of numerical aperture NA and is focused, with half-angle theta, onto resist on the wafer. Right: bar chart on one length scale of the photonic features that must be printed (500, 315, 200 and 150 nm) and of the minimum half-pitch of 248 nm, 193 nm dry and 193 nm immersion tools (124, 83 and 57 nm).">
+  <!-- optical column -->
+  <text x="110" y="18" class="mid t">Projection exposure</text>
+  <path class="ctrl" d="M70 36 H150"/><text x="170" y="40" class="s">deep-UV light, λ = 248 or 193 nm</text>
+  <path class="ctrl thin" d="M80 36 V62 M110 36 V62 M140 36 V62" marker-end="url(#arr-ctrl)"/>
+  <rect class="box" x="60" y="66" width="100" height="8"/><text x="170" y="74" class="s">mask (4× the wafer pattern)</text>
+  <path class="ctrl thin" d="M84 74 L70 112 M110 74 V112 M136 74 L150 112"/>
+  <ellipse cx="110" cy="124" rx="52" ry="13" class="f-soft"/><text x="170" y="128" class="s">projection lens, numerical aperture NA</text>
+  <path class="ctrl thin" d="M70 136 L109 186 M150 136 L111 186"/>
+  <path class="dim" d="M110 136 V186"/>
+  <text x="118" y="156" class="s">θ</text>
+  <text x="170" y="160" class="s">NA = n·sin θ</text>
+  <text x="170" y="174" class="s">n = 1.44 with water immersion</text>
+  <rect class="m-poly" x="50" y="188" width="120" height="8"/><rect class="m-si" x="50" y="196" width="120" height="10"/><rect class="m-ox" x="50" y="206" width="120" height="16"/>
+  <text x="180" y="197" class="s">photoresist</text><text x="180" y="213" class="s">Si on BOX</text>
+  <!-- feature ruler: 0.5 px per nm, origin x = 440 -->
+  <text x="565" y="18" class="mid t">What must print</text>
+  <rect class="m-si" x="440" y="32" width="250" height="16"/><text x="448" y="44" class="s" style="fill:var(--ink)">waveguide width 500 nm</text>
+  <rect class="m-si" x="440" y="54" width="157.5" height="16"/><text x="448" y="66" class="s" style="fill:var(--ink)">grating tooth ≈ 315 nm</text>
+  <rect class="m-si" x="440" y="76" width="100" height="16"/><text x="548" y="88" class="s">coupler gap 200 nm</text>
+  <rect class="m-si" x="440" y="98" width="75" height="16"/><text x="523" y="110" class="s">edge-taper tip 150 nm</text>
+  <text x="440" y="138" class="s ctrl">What the tool resolves (half-pitch, k₁ = 0.4)</text>
+  <path class="ctrl thick" d="M440 152 H502"/><text x="510" y="156" class="s">248 nm tool: ≈ 124 nm</text>
+  <path class="ctrl thick" d="M440 170 H481.5"/><text x="490" y="174" class="s">193 nm dry: ≈ 83 nm</text>
+  <path class="ctrl thick" d="M440 188 H468.5"/><text x="477" y="192" class="s">193 nm immersion: ≈ 57 nm</text>
+  <!-- length axis -->
+  <path d="M440 212 H690 M440 212 v5 M490 212 v5 M540 212 v5 M590 212 v5 M640 212 v5 M690 212 v5" class="thin"/>
+  <text x="440" y="231" class="mid s">0</text><text x="490" y="231" class="mid s">100</text><text x="540" y="231" class="mid s">200</text><text x="590" y="231" class="mid s">300</text><text x="640" y="231" class="mid s">400</text><text x="690" y="231" class="mid s">500</text>
+  <text x="565" y="250" class="mid s">size (nm)</text>
+  <!-- legends, one per panel -->
+  <line class="mute thin" x1="40" y1="264" x2="400" y2="264"/><line class="mute thin" x1="440" y1="264" x2="690" y2="264"/>
+  <line class="ctrl" x1="50" y1="280" x2="66" y2="280"/><text x="71" y="284" class="s">exposure light</text>
+  <rect class="m-poly" x="165" y="275" width="14" height="10"/><text x="186" y="284" class="s">photoresist</text>
+  <rect class="m-si" x="260" y="275" width="14" height="10"/><text x="281" y="284" class="s">silicon</text>
+  <rect class="m-ox" x="335" y="275" width="14" height="10"/><text x="356" y="284" class="s">SiO₂</text>
+  <line class="ctrl thick" x1="440" y1="280" x2="456" y2="280"/><text x="461" y="284" class="s">tool resolution</text>
+  <rect class="m-si" x="565" y="275" width="14" height="10"/><text x="586" y="284" class="s">silicon feature</text>
+</svg>
+<figcaption><b>Drawn:</b> left, projection lithography: deep-UV light through a 4× mask and a lens of numerical aperture NA onto resist on Si/BOX; right, a bar chart of size (nm, 0–500) comparing what must print (waveguide, grating tooth, coupler gap, edge-taper tip; silicon bars) with what each tool resolves (248 nm, 193 nm dry, 193 nm immersion, at $k_1 = 0.4$; tool-resolution bars). Every photonic feature is larger than the resolution limit, but only just for 248 nm tools. Photonics asks the scanner for nanometre-level control of those dimensions, not smallness. The grating tooth is half of a 630 nm period.</figcaption>
+</figure>
+
+<p>Resolution is not the only constraint on a layout. Etch and polish rates at a given point depend on how much of the surrounding area is covered by pattern. The foundry therefore bounds the pattern density, the patterned fraction of the area, in every window of the layout.</p>
+
+<div class="eq" data-label="Pattern density (the reason for fill tiles)" data-src="Chrostowski &amp; Hochberg §10.1 (tiling)" data-cite="1">
+$$ \rho = \frac{A_{\text{pattern}}}{A_{\text{window}}}, \qquad \rho_{\min} \le \rho \le \rho_{\max} \quad\text{in every window} $$
+<div class="where">$\rho$ local pattern density · $A$ area. Etch rate and polish (CMP) removal depend on $\rho$, so foundries require dummy "tiles" on the silicon and metal layers — and photonics needs keep-out zones so no tile sits in a mode.</div>
+</div>
+</section>
+
+<section class="sec" id="variation">
+<h2>Process variation: the platform's real specification</h2>
+<p class="lead">Silicon thickness and linewidth vary lot-to-lot, across the wafer and across the die. A resonant device reads those nanometres out as nanometres of wavelength.</p>
+
+<p>The resonance sensitivity $\Delta\lambda/\lambda = \Delta\neff/\ng$ turns any change of effective index into a wavelength shift. Here the index change comes from two geometry errors, in width $w$ and in thickness $h$, each multiplied by the slope of $\neff$ with respect to it. The second line follows from the first by treating the two errors as independent random variables, so their contributions add in quadrature.</p>
+
+<div class="eq key" data-label="Resonance shift from geometry errors" data-src="B4 (Δλ/λ = Δn_eff/n_g) applied to width and thickness; first-order sensitivities">
+$$ \begin{aligned} \Delta\lambda &amp;= \frac{\lambda}{\ng}\left(\frac{\partial\neff}{\partial w}\,\Delta w + \frac{\partial\neff}{\partial h}\,\Delta h\right) \equiv S_w\,\Delta w + S_h\,\Delta h \\[4pt] \sigma_\lambda &amp;= \sqrt{(S_w\sigma_w)^2 + (S_h\sigma_h)^2} \end{aligned} $$
+<div class="where">$\Delta\lambda$ resonance shift · $\lambda$ wavelength · $\ng$ group index · $\neff$ effective index · $w$ waveguide width · $h$ silicon thickness · $S_w$, $S_h$ sensitivities in nm of wavelength per nm of geometry · $\sigma$ standard deviations, assumed independent</div>
+</div>
+
+<p>The table gives values for the two sensitivities and for the size of the errors. Per nanometre of error, thickness is the stronger term: $S_h$ is several times $S_w$. Which term dominates $\sigma_\lambda$ also depends on how tightly each dimension is held, and the demo below lets you vary both.</p>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Quantity</th><th class="num">Value</th><th>Source</th></tr></thead>
+<tbody>
+<tr><td>Thickness sensitivity $S_h$</td><td class="num" style="white-space:nowrap">≈ 200 GHz/nm ≈ 1.6 nm/nm</td><td>Zortman et al. 2010 <a class="cite" href="#src-2">[2]</a>, as summarised in Chrostowski &amp; Hochberg §11.1 <a class="cite" href="#src-1">[1]</a> (±5 nm ↔ ±1000 GHz)</td></tr>
+<tr><td>Width sensitivity $S_w$ (their devices)</td><td class="num" style="white-space:nowrap">≈ 40 GHz/nm ≈ 0.3 nm/nm</td><td>same (±5 nm ↔ ±200 GHz)</td></tr>
+<tr><td>Width sensitivity, 500 nm strip</td><td class="num">≈ 0.55 nm/nm</td><td>(K1.6) with $\partial\neff/\partial w = 1.5\e{-3}\un{nm^{-1}}$ and $\ng = 4.2$: $S_w = (\lambda/\ng)\,\partial\neff/\partial w = (1550/4.2) \times 1.5\e{-3} = 0.55$; the Chrostowski &amp; Hochberg <a class="cite" href="#src-1">[1]</a> fit and the full-vector mode solve of <a data-ch-link="B1"></a> give $1.6\e{-3}$ (0.59 nm/nm); <a data-ch-link="K2"></a> uses the same value</td></tr>
+<tr><td>Corner convention</td><td class="num">±10 nm = 3σ</td><td>Chrostowski &amp; Hochberg §11.1.2 <a class="cite" href="#src-1">[1]</a> (thickness, width, slab)</td></tr>
+<tr><td>Spread across one 16 × 9 mm die</td><td class="num">up to ≈ 10 nm</td><td>371 identical racetracks, Chrostowski &amp; Hochberg <a class="cite" href="#src-1">[1]</a> §11.1.3</td></tr>
+</tbody></table></div>
+
+
+<p>For two rings on the same die the question is not the absolute error but the difference between them. The measured median difference is fitted by a straight line in the separation $d$: one part that grows with distance, and a constant that remains even at zero separation.</p>
+
+<div class="eq" data-label="Median mismatch between two rings on one die" data-src="Chrostowski &amp; Hochberg Eq. (11.2) — empirical fit to 68 635 ring pairs on one chip, valid to d ≈ 5 mm" data-cite="1">
+$$ \overline{\Delta\lambda}_{\mathrm{ring}} \approx 0.20\un{nm/mm}\cdot d + 0.37\un{nm} $$
+<div class="where">$d$ centre-to-centre distance. Even touching neighbours differ by 0.37 nm on average — more than one linewidth of a ring with quality factor $Q = 10^4$ (0.155 nm).</div>
+</div>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 240" role="img" aria-label="Three scales of variation: across the wafer the silicon thickness varies smoothly; across a die two rings a distance d apart differ by a mismatch that grows with d; within one device the sidewalls are rough.">
+  <!-- wafer map -->
+  <text x="110" y="20" class="mid t">Wafer</text>
+  <circle cx="110" cy="122" r="84" class="m-si"/>
+  <circle cx="110" cy="122" r="60" class="m-i"/><circle cx="110" cy="122" r="32" class="m-ox"/>
+  <rect x="140" y="92" width="26" height="20" class="dash"/>
+  <text x="110" y="126" class="mid s">thin</text><text x="110" y="78" class="mid s">nominal</text><text x="110" y="52" class="mid s">thick</text>
+  <text x="110" y="226" class="mid s">thickness map: smooth, ~nm over cm</text>
+  <path class="dim" d="M166 92 L270 46 M166 112 L270 196"/>
+  <!-- die -->
+  <text x="370" y="20" class="mid t">Die</text>
+  <rect x="270" y="46" width="200" height="150" class="f-soft"/>
+  <circle class="opt" cx="310" cy="90" r="12"/><circle class="opt" cx="430" cy="160" r="12"/>
+  <path class="dim" d="M321 96 L419 154" marker-start="url(#arr-mute)" marker-end="url(#arr-mute)"/>
+  <text x="378" y="116" class="s">distance d</text>
+  <text x="370" y="214" class="mid s">two "identical" rings disagree by</text>
+  <text x="370" y="230" class="mid s">≈ 0.20 nm/mm · d + 0.37 nm (median)</text>
+  <path class="dim" d="M441 155 L540 94 M441 165 L540 156"/>
+  <!-- device -->
+  <text x="630" y="20" class="mid t">Device</text>
+  <path class="m-si" d="M540 96 L548 93 L556 97 L566 92 L575 96 L584 93 L594 97 L604 92 L614 96 L624 93 L634 97 L644 92 L654 96 L664 93 L674 96 L684 93 L694 96 L700 94 V156 L692 158 L682 154 L672 158 L662 155 L652 159 L642 154 L632 158 L622 155 L612 159 L602 154 L592 158 L582 155 L572 159 L562 154 L552 158 L540 155 Z"/>
+  <text x="620" y="130" class="mid s">waveguide, top view</text>
+  <text x="620" y="78" class="mid s">sidewall roughness (nm)</text>
+  <text x="620" y="214" class="mid s">→ scattering loss and</text>
+  <text x="620" y="230" class="mid s">phase error along the guide</text>
+</svg>
+<div class="key-row"><span><i class="sw m-si"></i>wafer map: thick silicon; the waveguide (silicon)</span><span><i class="sw m-i"></i>wafer map: nominal</span><span><i class="sw m-ox"></i>wafer map: thin</span><span><i class="sw line" style="border-top-color:var(--c-opt)"></i>ring resonators</span></div>
+<figcaption><b>Drawn:</b> process variation at three scales: wafer (smooth thickness map), die (two "identical" rings a distance $d$ apart and the fit for their mismatch) and device (top view of a waveguide with sidewall roughness). Variation is correlated with distance: devices that must match are placed close together; devices far apart are assumed to differ by the full corner and get a tuner. Linear fit: Chrostowski &amp; Hochberg Eq. (11.2) <a class="cite" href="#src-1">[1]</a>.</figcaption>
+</figure>
+
+<p>The demo draws a thickness error and a width error at random for each simulated ring, applies the first-order shift $S_h\,\Delta h + S_w\,\Delta w$ and plots where the resonances land. Compare the spread, the blue ±3σ arrow above the bars, with the free spectral range, the black arrow under it. Once $\pm 3\sigma_\lambda$ exceeds half of it, the resonance nearest the design wavelength may belong to a different mode order.</p>
+
+<div class="demo" id="demo-mc"></div>
+<script>
+Course.demo('#demo-mc', {
+  title: 'Monte-Carlo: thickness and width spread → where the ring resonance lands',
+  controls: [
+    { key: 'sh', label: 'Thickness σ_h', min: 0.2, max: 4, step: 0.1, value: 1.0, unit: 'nm' },
+    { key: 'sw', label: 'Width σ_w', min: 0.5, max: 6, step: 0.1, value: 2.0, unit: 'nm' },
+    { key: 'Sh', label: 'Sensitivity S_h', min: 0.5, max: 2.5, step: 0.05, value: 1.6, unit: 'nm/nm' },
+    { key: 'Sw', label: 'Sensitivity S_w', min: 0.2, max: 1.2, step: 0.05, value: 0.55, unit: 'nm/nm' },
+    { key: 'R', label: 'Ring radius', min: 4, max: 20, step: 0.5, value: 10, unit: 'µm' }
+  ],
+  render: function (v, ui) {
+    var M = Course.math, r = M.rng(7), N = 6000, FSR = 1550 * 1550 / (4.2 * 2 * Math.PI * v.R * 1000);   // nm
+    var sig = Math.hypot(v.Sh * v.sh, v.Sw * v.sw), span = Math.max(4 * sig, 0.75 * FSR), nb = 41, bw = 2 * span / nb, h = [];
+    for (var i = 0; i < nb; i++) h.push(0);
+    var out = 0;
+    for (i = 0; i < N; i++) {
+      var dl = v.Sh * v.sh * M.gauss(r) + v.Sw * v.sw * M.gauss(r);
+      if (Math.abs(dl) > FSR / 2) out++;
+      var b = Math.floor((dl + span) / bw); if (b >= 0 && b < nb) h[b]++;
+    }
+    var groups = h.map(function (c, j) {
+      var x = -span + (j + 0.5) * bw;
+      return { label: (j % 5 === 0) ? x.toFixed(1).replace('-', '−') : '', segs: [{ from: 0, to: 100 * c / N, color: Math.abs(x) > FSR / 2 ? 8 : 1, name: 'Δλ ≈ ' + x.toFixed(2) + ' nm', tip: (100 * c / N).toFixed(1) + ' %' }] };
+    });
+    var hmax = 100 * Math.max.apply(null, h) / N;
+    var B = ui.bars({ title: 'Distribution of resonance error Δλ (nm) over ' + N + ' simulated rings', y: { label: 'Share of rings (%)', min: 0, max: 1.5 * hmax }, groups: groups, barWidth: 9,
+      legend: [{ name: 'within ±FSR/2 of the design wavelength', color: 1 }, { name: 'beyond ±FSR/2: the nearest resonance is a different mode order', color: 8 }] });
+    /* drawn on the histogram, above the bars: ±3σ as a dimension arrow, the FSR between its ±FSR/2 edges (dashed), and
+       the share of rings beyond ±FSR/2 beside the edge */
+    var S = Course.svg, svg = B.svg, X = function (x) { return 64 + 560 * (x + span) / (2 * span); }, cl = function (x) { return Math.max(70, Math.min(618, x)); };
+    function dim(x1, x2, y, label, col, dy) {
+      var g = S('g', { style: 'color:' + col }, svg), a1 = cl(X(x1)), a2 = cl(X(x2));
+      S('line', { x1: a1, x2: a2, y1: y, y2: y, stroke: 'currentColor', 'stroke-width': 1.4 }, g);
+      [[a1, 1], [a2, -1]].forEach(function (q) { S('path', { d: 'M' + q[0] + ' ' + y + ' l' + 6 * q[1] + ' -3 v6 Z', fill: 'currentColor' }, g); S('line', { x1: q[0], x2: q[0], y1: y - 5, y2: y + 5, stroke: 'currentColor', 'stroke-width': 1.2 }, g); });
+      var t = S('text', { class: 'mark-text', x: (a1 + a2) / 2, y: y - 6 + (dy || 0), 'text-anchor': 'middle' }, svg); t.textContent = label; t.style.fill = col; t.style.fontWeight = 600;
+    }
+    var y3 = B.sy(1.4 * hmax), yF = B.sy(1.18 * hmax);
+    if (FSR / 2 < span) [-FSR / 2, FSR / 2].forEach(function (x) { S('line', { class: 'mark-line', x1: X(x), x2: X(x), y1: yF, y2: B.sy(0), 'stroke-dasharray': '4 4' }, svg); });
+    dim(-FSR / 2, FSR / 2, yF, 'FSR = ' + FSR.toFixed(1) + ' nm' + (FSR / 2 >= span ? ' (wider than the plot)' : ''), 'var(--ink)');
+    dim(-3 * sig, 3 * sig, y3, '±3σ = ±' + (3 * sig).toFixed(1) + ' nm   (σ = ' + sig.toFixed(2) + ' nm = ' + (sig / 0.155).toFixed(0) + ' linewidths at Q = 10⁴)', 'var(--s1)');
+    if (out > 0 && FSR / 2 < span) { var rgt = X(FSR / 2) + 160 < 622, tx = S('text', { class: 'mark-text', x: X(FSR / 2) + (rgt ? 6 : -6), y: B.sy(1.03 * hmax), 'text-anchor': rgt ? 'start' : 'end' }, svg); tx.textContent = 'beyond ±FSR/2: ' + (100 * out / N).toFixed(1) + ' %'; tx.style.fill = 'var(--s8)'; tx.style.fontWeight = 600; }
+    ui.badge(3 * sig > FSR / 2 ? 'Passive alignment impossible' : 'Spread < FSR', 3 * sig > FSR / 2 ? 'bad' : 'warn');
+    ui.note('Model: independent Gaussian errors, Δλ = S_h·Δh + S_w·Δw, n_g = 4.2 at 1550 nm; FSR = free spectral range. Defaults: S_h from Zortman et al. (via Chrostowski §11.1), S_w = (λ/n_g)·∂n_eff/∂w for a 500 nm strip; both depend on the waveguide. Even an excellent line (σ_h ≈ 0.5 nm) leaves the resonance many linewidths off target — so every ring has a heater, sized to reach one FSR (<a href="K2-pic-design-flow.html#corners">K2</a>, <a href="' + Course.chUrl(Course.chapter('D6')) + '">D6</a>).');
+  }
+});
+</script>
+</section>
+
+<section class="sec" id="integration">
+<h2>Where the electronics goes</h2>
+<p class="lead">The photonic integrated circuit (PIC) needs its drivers and amplifiers — the electronic integrated circuit (EIC) — within a few hundred micrometres. Platforms differ mainly in how they bring the transistors there.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 312" role="img" aria-label="Three integration styles in cross-section. Left: photonics-only chip with the electronic chip flip-chipped on micro-bumps. Middle: monolithic, transistors fabricated in the same silicon layer beside the waveguides. Right: electronic die hybrid-bonded face to face on the photonic die.">
+  <line class="dim" x1="240" y1="14" x2="240" y2="304"/><line class="dim" x1="480" y1="14" x2="480" y2="304"/>
+  <text x="120" y="22" class="mid t">Photonics-only + flip-chip EIC</text>
+  <text x="360" y="22" class="mid t">Monolithic</text>
+  <text x="600" y="22" class="mid t">Hybrid-bonded EIC on PIC</text>
+  <!-- A: flip chip -->
+  <rect class="m-sub" x="20" y="170" width="200" height="26"/><rect class="m-ox" x="20" y="126" width="200" height="44"/>
+  <rect class="m-si" x="50" y="150" width="16" height="8"/><rect class="m-si" x="110" y="150" width="60" height="8"/>
+  <rect class="m-metal" x="60" y="126" width="24" height="6"/><rect class="m-metal" x="150" y="126" width="24" height="6"/>
+  <circle class="m-solder" cx="72" cy="116" r="9"/><circle class="m-solder" cx="162" cy="116" r="9"/>
+  <rect class="m-metal" x="60" y="100" width="24" height="6"/><rect class="m-metal" x="150" y="100" width="24" height="6"/>
+  <rect class="m-sub" x="40" y="60" width="160" height="40"/>
+  <text x="120" y="84" class="mid s">EIC (SiGe or CMOS)</text><text x="117" y="146" class="mid s m">waveguides</text><text x="120" y="188" class="mid s">PIC</text>
+  <text x="120" y="216" class="mid s">µ-bump: ~40–55 µm pitch,</text><text x="120" y="232" class="mid s">tens of fF and pH per joint</text>
+  <!-- B: monolithic -->
+  <rect class="m-sub" x="260" y="170" width="200" height="26"/><rect class="m-ox" x="260" y="60" width="200" height="110"/>
+  <rect class="m-si" x="276" y="150" width="18" height="8"/><rect class="m-si" x="312" y="150" width="50" height="8"/>
+  <rect class="m-nn" x="400" y="150" width="14" height="8"/><rect class="m-p" x="414" y="150" width="14" height="8"/><rect class="m-nn" x="428" y="150" width="14" height="8"/>
+  <rect class="m-metal" x="414" y="141" width="14" height="6"/>
+  <rect class="m-metal" x="334" y="114" width="6" height="36"/><rect class="m-metal" x="404" y="114" width="6" height="36"/>
+  <rect class="m-metal" x="328" y="108" width="88" height="6"/>
+  <text x="337" y="96" class="mid s">modulator</text><text x="421" y="96" class="mid s">transistor</text>
+  <text x="360" y="80" class="mid s m">on-chip metal joins them</text>
+  <text x="360" y="188" class="mid s">one die</text>
+  <text x="360" y="216" class="mid s">shortest wire, smallest capacitance;</text><text x="360" y="232" class="mid s">electronics fixed at an older node</text>
+  <!-- C: hybrid bond -->
+  <rect class="m-sub" x="500" y="170" width="200" height="26"/><rect class="m-ox" x="500" y="116" width="200" height="54"/>
+  <rect class="m-si" x="530" y="150" width="16" height="8"/><rect class="m-si" x="590" y="150" width="60" height="8"/>
+  <rect class="m-ox" x="520" y="96" width="160" height="20"/><rect class="m-sub" x="520" y="60" width="160" height="36"/>
+  <rect class="m-metal" x="548" y="110" width="8" height="12"/><rect class="m-metal" x="568" y="110" width="8" height="12"/><rect class="m-metal" x="588" y="110" width="8" height="12"/><rect class="m-metal" x="608" y="110" width="8" height="12"/><rect class="m-metal" x="628" y="110" width="8" height="12"/><rect class="m-metal" x="648" y="110" width="8" height="12"/>
+  <path class="ctrl dash" d="M512 116 H690"/>
+  <text x="600" y="82" class="mid s">EIC (advanced CMOS)</text><text x="600" y="188" class="mid s">PIC</text>
+  <text x="600" y="216" class="mid s">Cu–Cu bonds at a few-µm pitch:</text><text x="600" y="232" class="mid s">near-monolithic parasitics, best node</text>
+  <!-- legends, one per panel -->
+  <line class="mute thin" x1="20" y1="246" x2="220" y2="246"/>
+  <rect class="m-ox" x="20" y="255" width="14" height="10"/><text x="41" y="264" class="s">SiO₂</text>
+  <rect class="m-si" x="120" y="255" width="14" height="10"/><text x="141" y="264" class="s">Si device layer</text>
+  <rect class="m-sub" x="20" y="273" width="14" height="10"/><text x="41" y="282" class="s">bulk Si</text>
+  <rect class="m-metal" x="120" y="273" width="14" height="10"/><text x="141" y="282" class="s">Cu / Al</text>
+  <circle class="m-solder" cx="27" cy="296" r="5"/><text x="41" y="300" class="s">solder bump</text>
+  <line class="mute thin" x1="260" y1="246" x2="460" y2="246"/>
+  <rect class="m-ox" x="260" y="255" width="14" height="10"/><text x="281" y="264" class="s">SiO₂</text>
+  <rect class="m-si" x="360" y="255" width="14" height="10"/><text x="381" y="264" class="s">Si device layer</text>
+  <rect class="m-sub" x="260" y="273" width="14" height="10"/><text x="281" y="282" class="s">bulk Si</text>
+  <rect class="m-metal" x="360" y="273" width="14" height="10"/><text x="381" y="282" class="s">Cu / Al</text>
+  <rect class="m-nn" x="260" y="291" width="14" height="10"/><rect class="m-p" x="276" y="291" width="14" height="10"/><text x="297" y="300" class="s">N++ / P: transistor</text>
+  <line class="mute thin" x1="500" y1="246" x2="700" y2="246"/>
+  <rect class="m-ox" x="500" y="255" width="14" height="10"/><text x="521" y="264" class="s">SiO₂</text>
+  <rect class="m-si" x="600" y="255" width="14" height="10"/><text x="621" y="264" class="s">Si device layer</text>
+  <rect class="m-sub" x="500" y="273" width="14" height="10"/><text x="521" y="282" class="s">bulk Si</text>
+  <rect class="m-metal" x="600" y="273" width="14" height="10"/><text x="621" y="282" class="s">Cu / Al</text>
+  <line class="ctrl dash" x1="500" y1="296" x2="516" y2="296"/><text x="521" y="300" class="s">bond interface</text>
+</svg>
+<figcaption><b>Drawn:</b> three cross-sections, not to scale, of how transistors meet waveguides: left, a photonics-only PIC with a flip-chip EIC on micro-bumps; middle, monolithic (transistor and modulator on one die); right, an EIC hybrid-bonded to the PIC with Cu–Cu bonds; the colour key gives SiO₂, Si, bulk Si, Cu / Al, solder and the transistor's N++ / P doping. The interconnect between them is the receiver's input capacitance (<a data-ch-link="H2"></a>) and the driver's load (<a data-ch-link="H5"></a>).</figcaption>
+</figure>
+
+<p>The table compares the three styles on the points that decide between them: which transistors are available, what joins them to the photonics, and whether the photonic process can be optimised on its own.</p>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th></th><th>Photonics-only + bumped EIC</th><th>Monolithic</th><th>Hybrid-bonded stack</th></tr></thead>
+<tbody>
+<tr><td>Electronics technology</td><td>Free choice (silicon-germanium BiCMOS, FinFET CMOS)</td><td>The node of the photonics line (e.g. 45 nm SOI)</td><td>Free choice</td></tr>
+<tr><td>Interconnect</td><td>Micro-bump / Cu pillar</td><td>On-chip metal</td><td>Cu–Cu hybrid bond</td></tr>
+<tr><td>Photonics optimised independently</td><td>Yes</td><td>Compromise with transistor flow</td><td>Yes</td></tr>
+<tr><td>Example (as of 2026)</td><td>Most pluggable-module PICs</td><td>GlobalFoundries Fotonix (45SPCLO)</td><td>TSMC COUPE (SoIC-X bonding)</td></tr>
+</tbody></table></div>
+
+
+<div class="industry" data-title="one flow, stretched to a new application">
+<p><span class="co">PsiQuantum</span><span class="co">GlobalFoundries</span> A 2025 paper by the PsiQuantum team (<i>Nature</i> 641, 876) shows what "platform" means: an established 300 mm flow at GlobalFoundries, extended with superconducting nanowire detectors on the waveguide, deep trenches and undercut thermal isolation; low-loss SiN waveguides and barium-titanate phase shifters are previewed as next-generation modules.</p>
+<p><b>The challenge:</b> quantum photonics needs millions of near-identical components with millidecibel losses — far beyond datacom tolerances — so every added module had to run on production tools, with foundry design rules and optical proximity correction. <span class="asof">Published February 2025.</span></p>
+</div>
+</section>
+
+<section class="sec" id="foundries">
+<h2>Who runs it: the foundry landscape</h2>
+<p class="lead">The same 220 nm recipe exists in many fabs. They differ in wafer size, whether transistors or lasers are included, and whether you can get in with a small design.</p>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Foundry</th><th>Wafer</th><th>What is distinctive</th><th>Access</th></tr></thead>
+<tbody>
+<tr><td><b>GlobalFoundries</b> (USA; Singapore)</td><td>300 mm; 200 mm via AMF</td><td>Fotonix (45SPCLO): RF-CMOS and photonics monolithic on 45 nm SOI. Acquired Singapore's Advanced Micro Foundry (AMF), November 2025.</td><td>Volume; MPW through brokers (CMC, Europractice)</td></tr>
+<tr><td><b>TSMC</b> (Taiwan)</td><td>300 mm</td><td>COUPE optical engine: EIC stacked on the PIC with SoIC-X hybrid bonding; volume production targeted for 2026.</td><td>Volume customers</td></tr>
+<tr><td><b>Tower Semiconductor</b> (Israel, USA, Japan)</td><td>200 mm in volume</td><td>PH18 open-foundry photonics; PH18DA adds OpenLight's InP-on-silicon lasers and modulators.</td><td>Open foundry, MPW</td></tr>
+<tr><td><b>STMicroelectronics</b> (France)</td><td>300 mm (Crolles)</td><td>PIC100, announced February 2025, developed with AWS.</td><td>Volume customers</td></tr>
+<tr><td><b>Intel</b> (USA)</td><td>300 mm</td><td>Wafer-bonded InP-on-silicon lasers (heterogeneous integration); the longest-running integrated-laser platform.</td><td>Mostly internal products; external foundry service offered from 2026</td></tr>
+<tr><td><b>imec</b> (Belgium)</td><td>200 mm (iSiPP200), 300 mm (iSiPP300)</td><td>R&amp;D and prototyping.</td><td>MPW via Europractice</td></tr>
+<tr><td><b>AIM Photonics</b> (USA, Albany)</td><td>300 mm</td><td>Si + SiN waveguides, O/C-band, photonic-interposer runs.</td><td>MPW</td></tr>
+<tr><td><b>CEA-Leti</b> (France), <b>IHP</b> (Germany)</td><td>Research pilot lines</td><td>CEA-Leti and imec were the first public MPW providers (ePIXfab, from 2006); IHP, added later, combines photonics with SiGe BiCMOS.</td><td>MPW via Europractice</td></tr>
+</tbody></table></div>
+<p><span class="asof">As of November 2026; from company announcements listed under Sources. Roadmaps change quickly — check before relying on a row.</span></p>
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 302" role="img" aria-label="The foundries of the table placed on a grid: columns are research pilot line, 200 mm and 300 mm wafers; rows are photonics only, photonics with transistors, and photonics with bonded InP lasers. Dashed chips offer multi-project-wafer access, solid chips serve volume customers or internal products.">
+  <text x="230" y="40" class="mid">pilot line</text>
+  <text x="405" y="40" class="mid">200 mm</text>
+  <text x="610" y="40" class="mid">300 mm</text>
+  <text x="10" y="20" class="t">What the platform adds ↓</text>
+  <text x="10" y="84">Si / SiN / Ge</text>
+  <text x="10" y="100">photonics</text>
+  <text x="10" y="178">+ transistors</text>
+  <text x="10" y="194" class="s m">monolithic or stacked</text>
+  <text x="10" y="252">+ InP lasers</text>
+  <text x="10" y="268" class="s m">bonded on the wafer</text>
+  <rect class="dim" x="160" y="54" width="140" height="86" rx="6" fill="none"/>
+  <rect class="dim" x="160" y="150" width="140" height="64" rx="6" fill="none"/>
+  <rect class="dim" x="160" y="224" width="140" height="54" rx="6" fill="none"/>
+  <rect class="dim" x="310" y="54" width="190" height="86" rx="6" fill="none"/>
+  <rect class="dim" x="310" y="150" width="190" height="64" rx="6" fill="none"/>
+  <rect class="dim" x="310" y="224" width="190" height="54" rx="6" fill="none"/>
+  <rect class="dim" x="510" y="54" width="200" height="86" rx="6" fill="none"/>
+  <rect class="dim" x="510" y="150" width="200" height="64" rx="6" fill="none"/>
+  <rect class="dim" x="510" y="224" width="200" height="54" rx="6" fill="none"/>
+  <rect class="box dash" x="168" y="62" width="124" height="22" rx="4"/>
+  <text x="230" y="77" class="mid s">CEA-Leti</text>
+  <rect class="box dash" x="318" y="62" width="174" height="22" rx="4"/>
+  <text x="405" y="77" class="mid s">AMF (now GF)</text>
+  <rect class="box dash" x="318" y="88" width="174" height="22" rx="4"/>
+  <text x="405" y="103" class="mid s">Tower PH18</text>
+  <rect class="box dash" x="318" y="114" width="174" height="22" rx="4"/>
+  <text x="405" y="129" class="mid s">imec iSiPP200</text>
+  <rect class="box dash" x="518" y="62" width="184" height="22" rx="4"/>
+  <text x="610" y="77" class="mid s">AIM Photonics (+SiN)</text>
+  <rect class="box dash" x="518" y="88" width="184" height="22" rx="4"/>
+  <text x="610" y="103" class="mid s">imec iSiPP300</text>
+  <rect class="box" x="518" y="114" width="184" height="22" rx="4"/>
+  <text x="610" y="129" class="mid s">ST PIC100</text>
+  <rect class="box dash" x="168" y="158" width="124" height="22" rx="4"/>
+  <text x="230" y="173" class="mid s">IHP (SiGe BiCMOS)</text>
+  <rect class="box dash" x="518" y="158" width="184" height="22" rx="4"/>
+  <text x="610" y="173" class="mid s">GF Fotonix (monolithic)</text>
+  <rect class="box" x="518" y="184" width="184" height="22" rx="4"/>
+  <text x="610" y="199" class="mid s">TSMC COUPE (stacked)</text>
+  <rect class="box dash" x="318" y="232" width="174" height="22" rx="4"/>
+  <text x="405" y="247" class="mid s">Tower PH18DA (OpenLight)</text>
+  <rect class="box" x="518" y="232" width="184" height="22" rx="4"/>
+  <text x="610" y="247" class="mid s">Intel (bonded InP)</text>
+  <text x="10" y="297" class="s m">Companies as in the table above, as of November 2026.</text>
+</svg>
+<div class="key-row"><span><i class="sw" style="background:none;border:1.5px dashed var(--ink)"></i>MPW access (directly or through a broker)</span><span><i class="sw" style="background:var(--surface-2);border-color:var(--ink-2)"></i>volume customers or internal products</span><span><i class="sw" style="background:none;border:1px solid var(--ink-3)"></i>wafer size × platform cell</span></div>
+<figcaption><b>Drawn:</b> the foundry table as a map. Columns are wafer size (research pilot lines, 200 mm, 300 mm); rows are what the platform adds to the 220 nm photonics recipe (nothing, transistors, bonded InP lasers). The big commercial lines sit in the 300 mm column; the laser row holds Intel and Tower's PH18DA with OpenLight; dashed chips can be reached with a small design through an MPW run.</figcaption>
+</figure>
+
+
+<div class="grid2">
+<div class="ex" data-title="MPW or dedicated run?">
+<p><b>MPW:</b> many designs share one mask set and one lot; you get a few tens of dies of a few-mm² block, on the foundry's schedule (typically a few runs a year, months of cycle time). Fixed process, PDK devices, statistics from one lot only.</p>
+<p><b>Dedicated run:</b> your own masks and wafers; process tweaks possible; needed for corner lots, reliability and volume.</p>
+</div>
+<div class="ex" data-title="200 mm or 300 mm?">
+<p>Wafer area $A = \pi D^2/4$, so the area ratio is $(D_{300}/D_{200})^2 = (300/200)^2 = 2.25$: about 2.25 times as many dies per wafer. More important: 300 mm lines have immersion scanners and tighter thickness/linewidth control, and their wafers fit the hybrid-bonding and packaging lines used for co-packaged optics (<a data-ch-link="K4"></a>).</p>
+</div>
+</div>
+
+<div class="industry" data-title="lasers and volume">
+<p><span class="co">Tower Semiconductor</span><span class="co">OpenLight</span><span class="co">Intel</span><span class="co">TSMC</span><span class="co">STMicroelectronics</span> Two races in 2025–2026 announcements. <b>The laser in the PDK</b>: Intel and the Tower/OpenLight PH18DA flow bond InP onto the silicon wafer, so lasers are drawn like any other parameterised cell (PCell). <b>300 mm capacity for AI optics</b>: TSMC (COUPE), STMicroelectronics (PIC100) and GlobalFoundries are all adding or converting 300 mm lines.</p>
+<p><b>The challenge:</b> photonic yield is set by nanometre thickness control and by modules CMOS never needed (Ge epitaxy, facets, III-V bonding), while the test for it — light in, light out, on every die — is slow (<a data-ch-link="K5"></a>, <a data-ch-link="L4"></a>). <span class="asof">As of November 2026.</span></p>
+</div>
+</section>
+
+<section class="sec check" id="check">
+<h2>Check yourself</h2>
+<details><summary>Why are the implants and their anneal done before germanium, and germanium before the metals?</summary><p>Thermal budget: dopant activation needs a rapid anneal near 1000 °C; Ge epitaxy runs at roughly 600–700 °C and Ge cannot survive that anneal; Cu/Al metallisation and silicides tolerate only about 400–450 °C. The flow runs from the hottest step to the coolest.</p></details>
+<details><summary>A line holds silicon thickness to σ = 0.8 nm and width to σ = 2 nm. Using $S_h = 1.6$ and $S_w = 0.55$ nm/nm, what is the 3σ spread of a ring's resonance, and how does it compare with the 9.1 nm FSR of a 10 µm ring?</summary><p>Resonance spread, $\sigma_\lambda = \sqrt{(S_w\sigma_w)^2 + (S_h\sigma_h)^2}$ (K1.6): $\sigma_\lambda = \sqrt{(0.55 \times 2)^2 + (1.6 \times 0.8)^2} = \sqrt{1.21 + 1.64} = 1.69$ nm, so ±3σ = ±5.1 nm: a 10 nm window, larger than one free spectral range (FSR). The as-built resonance is effectively random within the FSR; the heater must reach a full FSR.</p></details>
+<details><summary>Which mask layers do you draw to make the lateral pn junction of a rib modulator in the generic PDK?</summary><p><i>Si</i> (waveguide outline) and <i>SiEtch2</i> (the partial etch that leaves the slab); <i>P</i> and <i>N</i> meeting at (or offset from) the rib centre; <i>P+</i>/<i>N+</i> in the slab; <i>Ppp</i>/<i>Npp</i> under the contacts; then <i>VC</i> (contact via) and <i>M1</i>. Eight to ten polygons for one device (layer names: Chrostowski &amp; Hochberg Table 10.2 <a class="cite" href="#src-1">[1]</a>).</p></details>
+<details><summary>What is the minimum half-pitch of a 193 nm dry scanner with NA = 0.93 at $k_1 = 0.35$? Can it print a 200 nm coupler gap?</summary><p>Rayleigh resolution, $\mathrm{CD}_{\min} = k_1\,\lambda/\mathrm{NA}$ (K1.4): $\mathrm{CD} = 0.35 \times 193/0.93 = 73$ nm. A 200 nm gap is comfortably resolved; the difficulty is holding it to a few nm, because the coupling coefficient depends exponentially on the gap (<a data-ch-link="B2"></a>).</p></details>
+<details><summary>Two rings on a die must be matched without tuning to within 1 nm (median). How close must they be placed?</summary><p>From the empirical fit $\overline{\Delta\lambda}_{\mathrm{ring}} \approx 0.20\un{nm/mm}\cdot d + 0.37\un{nm}$ (K1.7), solved for $d$: $d \le (\overline{\Delta\lambda}_{\mathrm{ring}} - 0.37)/0.20 = (1 - 0.37)/0.20 \approx 3$ mm. No placement gets below 0.37 nm — matched rings still need trim.</p></details>
+<details><summary>Give one advantage and one cost of monolithic electronic–photonic integration.</summary><p>Advantage: the photodiode-to-amplifier and driver-to-modulator wires are on-chip metal, so parasitic capacitance and inductance are minimal (better sensitivity and bandwidth, no bump field). Cost: the transistors are those of the photonics line's node (for example 45 nm), far from the FinFET nodes used for digital signal processing (DSP), and every process change must suit both devices.</p></details>
+</section>
+
+<section class="sec appendix" id="appendix"><h2>Appendix</h2>
+<h3>Why germanium is hard to grow on silicon</h3>
+<p>Background to the germanium-epitaxy step of the process flow in section 2: why the photodiode's germanium carries defects.</p>
+<p>The germanium of the photodiode is grown directly on the silicon, but its crystal has a larger lattice constant. The mismatch $f$ is the relative difference between the two.</p>
+
+<div class="eq" data-label="Why germanium is hard to grow on silicon" data-src="Lattice constants: a(Si) = 5.431 Å, a(Ge) = 5.658 Å (standard values)" data-num="A1" id="eq-A1">
+$$ f = \frac{a_{\mathrm{Ge}} - a_{\mathrm{Si}}}{a_{\mathrm{Si}}} = \frac{5.658 - 5.431}{5.431} = 4.2\,\% $$
+<div class="where">$f$ lattice mismatch · $a$ lattice constant (Å). The strain relaxes through threading dislocations; they are the main source of photodiode dark current (<a data-ch-link="E1"></a>).</div>
+</div>
+<h3>Add-on modules</h3>
+<p>Modules that some platforms add to the base flow of section 2, each treated in its own chapter.</p>
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Module</th><th>What it adds</th><th>Chapter</th></tr></thead>
+<tbody>
+<tr><td>Silicon nitride (SiN) layer(s) above the silicon</td><td>Low-loss, temperature-insensitive, high-power waveguides; better edge couplers; interlayer tapers</td><td><a data-ch-link="B1"></a></td></tr>
+<tr><td>Thermal undercut / isolation trench</td><td>Heater power ↓ several-fold, response time ↑</td><td><a data-ch-link="D6"></a></td></tr>
+<tr><td>Through-silicon vias (TSV)</td><td>The PIC becomes an interposer: bumps on both faces</td><td><a data-ch-link="K4"></a></td></tr>
+<tr><td>III-V bonding (indium phosphide, InP, on silicon)</td><td>Lasers, amplifiers and fast modulators on the wafer</td><td><a data-ch-link="C4"></a></td></tr>
+<tr><td>Pockels films (barium titanate BTO, thin-film LiNbO₃)</td><td>Faster, lower-loss phase shifters</td><td><a data-ch-link="D7"></a></td></tr>
+<tr><td>V-grooves, facet trenches</td><td>Passive fibre attach</td><td><a data-ch-link="B5"></a></td></tr>
+</tbody></table></div>
+</section>
+
+<section class="sec sources" id="sources">
+<h2>Sources</h2>
+<ol class="srclist"><li id="src-1"><a data-book="chrostowski">Chrostowski &amp; Hochberg, <i>Silicon Photonics Design</i> (2015)</a>: §1.5.5 (history of MPW services), §3.1 (SOI wafer), §10.1 with Tables 10.1 and 10.2 (generic process parameters and GDS layer map), §11.1 (fabrication non-uniformity, corner analysis, Eq. 11.2). Table, section and equation numbers checked against the text.</li><li id="src-2">W. A. Zortman, D. C. Trotter, M. R. Watts, “Silicon photonics manufacturing,” <i>Optics Express</i> 18(23), 23598 (2010) — thickness and width sensitivities (quoted here as summarised in source 1).</li><li id="src-3">S. Y. Siew et al., “Review of silicon photonics technology and platform development,” <i>J. Lightwave Technology</i> 39(13), 4374–4389 (2021) — process modules and foundry survey.</li><li id="src-4">K. Giewont et al., “300-mm monolithic silicon photonics foundry technology,” <i>IEEE J. Sel. Topics in Quantum Electronics</i> 25(5) (2019) — a monolithic CMOS-photonics flow.</li><li id="src-5"><a data-book="platform">PsiQuantum team, “A manufacturable platform for photonic quantum computing,” <i>Nature</i> 641, 876 (2025)</a> — in the course Library.</li><li id="src-6">Study notes, <a data-note="sprint6">sprint 6</a> (floorplanning, layout and tape-out: corner arithmetic, $\partial\neff/\partial w$).</li><li id="src-7">Foundry facts (accessed November 2026): GlobalFoundries press release “GlobalFoundries acquires Advanced Micro Foundry” (17 Nov 2025) and GF Fotonix 45SPCLO listings at CMC Microsystems / Europractice; TSMC COUPE coverage (AnandTech 2024; TrendForce 2026); OpenLight news page (PH18DA volume orders, Mar 2026); STMicroelectronics PIC100 announcement (Feb 2025); AIM Photonics MPW descriptions; Intel silicon-photonics roadmap coverage (TrendForce, Oct 2026).</li><li id="src-8">C. Mack, <i>Fundamental Principles of Optical Lithography</i> (Wiley, 2007), introductory chapter — the Rayleigh resolution and depth-of-focus relations (K1.4), cited as standard relations; derived on this page.</li></ol>
+</section>
+
+</main>
+</body>
+</html>

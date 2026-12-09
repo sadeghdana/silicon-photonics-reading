@@ -1,0 +1,913 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L3 · The AI data centre</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/chapters.js"></script>
+<script src="../assets/plot.js"></script>
+<script src="../assets/course.js"></script>
+</head>
+<body data-chapter="L3">
+<main>
+
+<div class="bg">
+  <dl>
+    <dt>Lane, PAM4, Nyquist</dt><dd>One serial stream; 200G = four-level pulse-amplitude modulation (PAM4) at 106.25 GBd, $f_N = 53.1\un{GHz}$. <a data-ch-link="G2"></a></dd>
+    <dt>Reach names</dt><dd>SR: multimode fibre (MMF) ≤ 100 m · DR: single-mode fibre (SMF) 500 m · FR 2 km · LR 10 km · ZR coherent, beyond. <a data-ch-link="G5"></a></dd>
+    <dt>pJ/bit</dt><dd>$P = E_{\mathrm{bit}} R$: a 14 W retimed 800G module is 17.5 pJ/bit. <a data-ch-link="L2"></a></dd>
+    <dt>SerDes, FEC</dt><dd>Serialiser/deserialiser (SerDes) drives each lane; forward error correction (FEC) adds ≈ 100–200 ns per decode. <a data-ch-link="I4"></a></dd>
+    <dt>Pluggable → CPO</dt><dd>Optics in a front-panel module, or co-packaged optics (CPO) beside the switch or processor die. <a data-ch-link="L1"></a></dd>  </dl>
+</div>
+
+<div class="bigpic">
+<figure class="fig" style="border:0;padding:0;margin:0">
+<svg class="sch" viewBox="0 0 720 340" role="img" aria-label="Which link goes where. Five zones from left to right, each ten times longer: inside the rack, passive copper for the scale-up network; rack to rack, active electrical cable; row to leaf and spine, multimode or single-mode DR optics; hall to hall, FR and LR single-mode optics; between buildings and sites, coherent ZR. A band underneath shows the copper region on the left and the optical region on the right, with an arrow showing that every lane-rate doubling pushes the boundary to the left.">
+  <!-- zone dividers -->
+  <line class="dim" x1="144" y1="16" x2="144" y2="250"/><line class="dim" x1="288" y1="16" x2="288" y2="250"/>
+  <line class="dim" x1="432" y1="16" x2="432" y2="250"/><line class="dim" x1="576" y1="16" x2="576" y2="250"/>
+  <!-- zone 1: inside the rack -->
+  <text x="72" y="28" class="mid t">In the rack</text>
+  <rect class="box" x="44" y="46" width="56" height="112" rx="2"/>
+  <path class="dim" d="M48 58 H86 M48 70 H86 M48 82 H86 M48 94 H86 M48 106 H86 M48 118 H86 M48 130 H86 M48 142 H86"/>
+  <line class="elec thick" x1="94" y1="52" x2="94" y2="152"/>
+  <path class="elec" d="M86 58 H94 M86 82 H94 M86 106 H94 M86 130 H94"/>
+  <text x="72" y="182" class="mid s">scale-up (NVLink)</text>
+  <text x="72" y="198" class="mid s elec">passive copper</text>
+  <text x="72" y="214" class="mid s">DAC, cable spine</text>
+  <text x="72" y="238" class="mid t">≲ 1–2 m</text>
+  <!-- zone 2: rack to rack -->
+  <text x="216" y="28" class="mid t">Rack to rack</text>
+  <rect class="box" x="170" y="66" width="34" height="92" rx="2"/>
+  <rect class="box" x="230" y="66" width="34" height="92" rx="2"/>
+  <path class="elec thick" d="M204 84 C212 48 222 48 230 84"/>
+  <text x="216" y="182" class="mid s">GPU to nearby leaf</text>
+  <text x="216" y="198" class="mid s elec">AEC: copper + retimer</text>
+  <text x="216" y="214" class="mid s">or active optical cable</text>
+  <text x="216" y="238" class="mid t">≲ 7 m</text>
+  <!-- zone 3: row to leaf / spine -->
+  <text x="360" y="28" class="mid t">Row to spine</text>
+  <rect class="box" x="304" y="110" width="16" height="48"/><rect class="box" x="324" y="110" width="16" height="48"/>
+  <rect class="box" x="344" y="110" width="16" height="48"/><rect class="box" x="364" y="110" width="16" height="48"/>
+  <rect class="box-opt" x="386" y="50" width="38" height="20" rx="3"/>
+  <text x="405" y="64" class="mid s">leaf</text>
+  <path class="opt" d="M312 110 C312 80 380 76 392 70 M332 110 C334 86 384 80 398 70 M352 110 C354 92 392 84 405 70 M372 110 C374 96 404 88 414 70"/>
+  <text x="360" y="182" class="mid s">scale-out (GPU NICs)</text>
+  <text x="360" y="198" class="mid s opt">MMF SR ≤ 100 m</text>
+  <text x="360" y="214" class="mid s opt">SMF DR, 500 m</text>
+  <text x="360" y="238" class="mid t">10–500 m</text>
+  <!-- zone 4: hall to hall -->
+  <text x="504" y="28" class="mid t">Hall to hall</text>
+  <path class="box" d="M450 158 V90 L472 74 L494 90 V158 Z"/>
+  <path class="box" d="M514 158 V90 L536 74 L558 90 V158 Z"/>
+  <line class="opt thick" x1="494" y1="120" x2="514" y2="120"/>
+  <text x="504" y="182" class="mid s">spine to core, campus</text>
+  <text x="504" y="198" class="mid s opt">SMF FR, 2 km</text>
+  <text x="504" y="214" class="mid s opt">SMF LR, 10 km</text>
+  <text x="504" y="238" class="mid t">0.5–10 km</text>
+  <!-- zone 5: site to site -->
+  <text x="648" y="28" class="mid t">Site to site</text>
+  <path class="box" d="M594 158 V96 L612 82 L630 96 V158 Z"/>
+  <ellipse class="opt" cx="660" cy="126" rx="14" ry="9"/><ellipse class="opt" cx="660" cy="126" rx="9" ry="5"/>
+  <line class="opt thick" x1="630" y1="126" x2="646" y2="126"/>
+  <line class="opt thick" x1="674" y1="126" x2="704" y2="126" marker-end="url(#arr-opt)"/>
+  <text x="648" y="182" class="mid s">data-centre interconnect</text>
+  <text x="648" y="198" class="mid s opt">coherent ZR</text>
+  <text x="648" y="214" class="mid s">front-end, replication</text>
+  <text x="648" y="238" class="mid t">&gt; 10 km</text>
+  <!-- copper / optics band -->
+  <rect class="box-elec" x="8" y="262" width="272" height="22" rx="4"/>
+  <text x="144" y="277" class="mid s">electrical: copper twinax, &lt; 10 m</text>
+  <rect class="box-opt" x="296" y="262" width="416" height="22" rx="4"/>
+  <text x="504" y="277" class="mid s">optical: fibre, every link beyond a few metres</text>
+  <line class="ctrl thick" x1="300" y1="304" x2="170" y2="304" marker-end="url(#arr-ctrl)"/>
+  <text x="310" y="308" class="s ctrl">each lane-rate doubling roughly halves copper reach: the boundary moves left</text>
+  <text x="8" y="332" class="s m">Each zone is about ten times longer than the one to its left.</text>
+</svg>
+<figcaption><b>Drawn:</b> link distance increasing left to right in five zones (in the rack, rack to rack, row to spine, hall to hall, site to site), each with its link type and reach; the band underneath marks where copper (electrical) ends and fibre (optical) takes over. Which link sits where. Copper wins wherever it reaches (almost no added power or latency); optics takes the rest. GPU: graphics processing unit · DAC: direct-attach copper cable · AEC: active electrical cable.</figcaption>
+</figure>
+<ul class="take">
+  <li><b>Three networks</b>Scale-up joins tens of GPUs into one memory domain at ~10× the scale-out bandwidth; scale-out joins thousands of domains; front-end serves storage and users.</li>
+  <li><b>Optics count is arithmetic</b>Non-blocking, three tiers: ≈ 6 transceivers per GPU port, 600 000 for 100 000 GPUs.</li>
+  <li><b>Optics moves inward</b>Copper reach: 5 m at 25G → 1 m at 200G. Co-packaged optics came first to scale-out switches; scale-up is next.</li>
+</ul>
+</div>
+
+<section class="sec" id="anatomy">
+<h2>Anatomy of an AI rack</h2>
+<p class="lead">The unit is the rack: NVIDIA's GB200 NVL72 joins 72 GPUs by copper into one switched domain.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 400" role="img" aria-label="NVIDIA GB200 NVL72 rack. Left: front view with power shelves at top and bottom, ten compute trays, nine NVLink switch trays in the middle, and eight more compute trays. Middle: back view with the copper NVLink spine cartridges joining every tray and coolant manifolds on both sides. Right: top view of one compute tray with two Grace CPUs, four Blackwell GPUs, NVLink connectors at the back, four network cards and two data-processing units at the front.">
+  <!-- FRONT VIEW -->
+  <text x="20" y="22" class="t">Front</text>
+  <rect class="box" x="24" y="34" width="120" height="352" rx="3"/>
+  <rect class="box-ctrl" x="30" y="40" width="108" height="26" rx="2"/>
+  <text x="84" y="57" class="mid s">power shelves</text>
+  <path class="elec" d="M30 74 H138 M30 85 H138 M30 96 H138 M30 107 H138 M30 118 H138 M30 129 H138 M30 140 H138 M30 151 H138 M30 162 H138 M30 173 H138"/>
+  <rect class="box-elec" x="30" y="182" width="108" height="78" rx="2"/>
+  <path class="dim" d="M30 190.6 H138 M30 199.2 H138 M30 207.8 H138 M30 216.4 H138 M30 225 H138 M30 233.6 H138 M30 242.2 H138 M30 250.8 H138"/>
+  <path class="elec" d="M30 270 H138 M30 281 H138 M30 292 H138 M30 303 H138 M30 314 H138 M30 325 H138 M30 336 H138 M30 347 H138"/>
+  <rect class="box-ctrl" x="30" y="354" width="108" height="26" rx="2"/>
+  <text x="84" y="371" class="mid s">power shelves</text>
+  <!-- front labels -->
+  <path class="dim" d="M150 74 H156 V173 H150 M150 182 H156 V260 H150 M150 270 H156 V347 H150"/>
+  <text x="162" y="120" class="s">10 compute trays</text>
+  <text x="162" y="136" class="s m">40 GPUs</text>
+  <text x="162" y="216" class="s">9 NVLink switch</text>
+  <text x="162" y="232" class="s">trays, 18 chips</text>
+  <text x="162" y="306" class="s">8 compute trays</text>
+  <text x="162" y="322" class="s m">32 GPUs</text>
+  <text x="162" y="52" class="s">AC → 50 V busbar</text>
+  <!-- BACK VIEW -->
+  <text x="276" y="22" class="t">Back</text>
+  <rect class="box" x="280" y="34" width="120" height="352" rx="3"/>
+  <path class="heat thick" d="M288 72 V350 M392 72 V350"/>
+  <path class="elec thick" d="M314 74 V182 M330 74 V182 M350 74 V182 M366 74 V182 M314 260 V347 M330 260 V347 M350 260 V347 M366 260 V347"/>
+  <path class="elec" d="M306 80 H374 M306 124 H374 M306 168 H374 M306 280 H374 M306 324 H374"/>
+  <rect class="box-elec" x="304" y="182" width="72" height="78" rx="2"/>
+  <text x="340" y="225" class="mid s">switches</text>
+  <text x="340" y="56" class="mid s heat">coolant in / out</text>
+  <text x="340" y="374" class="mid s elec">copper spine</text>
+  <!-- TRAY TOP VIEW -->
+  <text x="430" y="22" class="t">One compute tray, top view</text>
+  <rect class="box" x="430" y="52" width="280" height="232" rx="4"/>
+  <text x="570" y="44" class="mid s elec">back: 72 NVLink links to the spine</text>
+  <path class="elec thick" d="M452 52 V60 M476 52 V60 M500 52 V60 M524 52 V60 M616 52 V60 M640 52 V60 M664 52 V60 M688 52 V60"/>
+  <rect class="box-elec" x="446" y="84" width="54" height="48" rx="3"/><text x="473" y="112" class="mid s">GPU</text>
+  <rect class="box-elec" x="512" y="84" width="54" height="48" rx="3"/><text x="539" y="112" class="mid s">GPU</text>
+  <rect class="box-elec" x="576" y="84" width="54" height="48" rx="3"/><text x="603" y="112" class="mid s">GPU</text>
+  <rect class="box-elec" x="642" y="84" width="54" height="48" rx="3"/><text x="669" y="112" class="mid s">GPU</text>
+  <path class="elec" d="M464 84 V60 M488 84 V60 M520 84 V60 M548 84 V60 M594 84 V60 M622 84 V60 M654 84 V60 M680 84 V60"/>
+  <rect class="box" x="458" y="150" width="96" height="30" rx="3"/><text x="506" y="169" class="mid s">Grace CPU</text>
+  <rect class="box" x="590" y="150" width="96" height="30" rx="3"/><text x="638" y="169" class="mid s">Grace CPU</text>
+  <path class="elec" d="M473 132 V150 M539 132 V150 M603 132 V150 M669 132 V150"/>
+  <rect class="box-opt" x="440" y="236" width="38" height="22" rx="3"/><text x="459" y="251" class="mid s">NIC</text>
+  <rect class="box-opt" x="484" y="236" width="38" height="22" rx="3"/><text x="503" y="251" class="mid s">NIC</text>
+  <rect class="box-opt" x="528" y="236" width="38" height="22" rx="3"/><text x="547" y="251" class="mid s">DPU</text>
+  <rect class="box-opt" x="574" y="236" width="38" height="22" rx="3"/><text x="593" y="251" class="mid s">DPU</text>
+  <rect class="box-opt" x="618" y="236" width="38" height="22" rx="3"/><text x="637" y="251" class="mid s">NIC</text>
+  <rect class="box-opt" x="662" y="236" width="38" height="22" rx="3"/><text x="681" y="251" class="mid s">NIC</text>
+  <path class="elec thin" d="M473 180 V196 H459 V236 M506 180 V200 H503 V236 M638 180 V200 H637 V236 M669 180 V196 H681 V236 M520 180 V218 H547 V236 M620 180 V218 H593 V236"/>
+  <line class="opt" x1="459" y1="258" x2="459" y2="300" marker-end="url(#arr-opt)"/><line class="opt" x1="503" y1="258" x2="503" y2="300" marker-end="url(#arr-opt)"/>
+  <line class="opt" x1="637" y1="258" x2="637" y2="300" marker-end="url(#arr-opt)"/><line class="opt" x1="681" y1="258" x2="681" y2="300" marker-end="url(#arr-opt)"/>
+  <line class="opt" x1="547" y1="258" x2="547" y2="300" marker-end="url(#arr-opt)"/><line class="opt" x1="593" y1="258" x2="593" y2="300" marker-end="url(#arr-opt)"/>
+  <text x="430" y="320" class="s opt">NIC: scale-out, 1 per GPU</text>
+  <text x="430" y="336" class="s">400G (GB200) · 800G (GB300)</text>
+  <text x="710" y="320" class="end s opt">DPU: front-end</text>
+  <text x="710" y="336" class="end s">2 × 400G per tray</text>
+</svg>
+<div class="key-row"><span><i class="sw" style="background:var(--c-elec)"></i>copper, electrical</span><span><i class="sw" style="background:var(--c-opt)"></i>optical ports</span><span><i class="sw" style="background:var(--c-heat)"></i>liquid cooling (cold plates on CPUs and GPUs)</span><span><i class="sw" style="background:var(--c-ctrl)"></i>power</span></div>
+<figcaption><b>Drawn:</b> a GB200 NVL72 rack: front view (left), back view (middle) and a top view of one compute tray (right); colours follow the key (copper, optical ports, liquid cooling, power). GB200 NVL72: 18 compute trays (2 Grace CPUs + 4 Blackwell GPUs each), 9 NVLink switch trays (2 chips each), ≈ 120 kW, liquid-cooled. CPU: central processing unit · NIC: network interface card · DPU: data-processing unit (BlueField-3). Counts from NVIDIA's DGX GB200 user guide; tray order and spine drawn schematically.</figcaption>
+</figure>
+
+<p>The scale-up capacity of the rack follows by adding up the NVLink bandwidth of every GPU in the domain.</p>
+
+<div class="eq" data-label="Scale-up bandwidth of a rack" data-src="NVIDIA NVLink product page (2026): 1.8 TB/s per Blackwell GPU, 130 TB/s per NVL72" data-cite="2">
+$$ B_{\mathrm{rack}} = N_{\mathrm{GPU}}\,B_{\mathrm{GPU}} = 72 \times 1.8\un{TB/s} = 130\un{TB/s} $$
+<div class="where">$B_{\mathrm{rack}}$ total NVLink bandwidth of the rack · $N_{\mathrm{GPU}}$ GPUs in the NVLink domain · $B_{\mathrm{GPU}}$ NVLink bandwidth per GPU, <b>both directions, in bytes</b></div>
+</div>
+<p>That figure is in bytes and counts both directions. Converting to bits and halving it gives the rate each way; dividing by the lane rate then gives the number of serial lanes each GPU must drive.</p>
+
+<div class="eq" data-label="Lanes behind that bandwidth" data-src="Derived from the NVIDIA figures above">
+$$ N_{\mathrm{lanes}} = \frac{8\,B_{\mathrm{GPU}}}{2\,R_{\mathrm{lane}}} = \frac{8 \times 1.8\e{12}}{2 \times 200\e{9}} = 36 \text{ each way} $$
+<div class="where">$N_{\mathrm{lanes}}$ serial lanes per GPU, per direction · 8: bytes → bits · 2: half the bidirectional figure flows each way · $R_{\mathrm{lane}}$ lane rate</div>
+</div>
+
+<div class="trap"><p><b>Bytes, both ways.</b> "1.8 TB/s per GPU" is bidirectional and in bytes: 7.2 Tb/s each way. An "800G" NIC is 0.8 Tb/s each way. Compare per direction, in bits.</p></div>
+
+<div class="ex" data-title="Why the NVLink spine is copper">
+<p>18 links per GPU, one per switch chip; links $= N_{\mathrm{GPU}} \times$ links per GPU: $72 \times 18 = 1\,296$ links of 400 Gb/s each way. With 2 lanes (differential pairs) per direction per link (NVLink 5, per NVIDIA's Blackwell overview), pairs $=$ links $\times$ 2 lanes $\times$ 2 directions: $1\,296 \times 4 = 5\,184$ copper pairs, consistent with the "about 5 000 cables" attributed to the GTC 2024 keynote (source 3).</p>
+<p>Made optical, every link needs a transceiver at each end: $N_{\mathrm{xcvr}} = 2 \times 1\,296 = 2\,592$ transceivers of 400 Gb/s. Their power is energy per bit times the rate they carry, $P_{\mathrm{system}} = E_{\mathrm{bit}} \times N_{\mathrm{ports}} \times R_{\mathrm{port}}$ ((L2.2) in <a data-ch-link="L2"></a>), at 17.5 pJ/bit (a 14 W 800G module):</p>
+$$ \begin{aligned} P &= E_{\mathrm{bit}}\,N_{\mathrm{xcvr}}\,R_{\mathrm{port}} = 17.5\e{-12} \times 2\,592 \times 400\e{9} \\ &= 17.5\e{-12} \times 1.037\e{15} = 18.1\un{kW} \;\approx\; 15\,\% \text{ of a } 120\un{kW}\text{ rack} \end{aligned} $$
+<p>Copper adds no power — if every cable fits its 200G reach, about a metre.</p>
+</div>
+
+</section>
+
+<section class="sec" id="networks">
+<h2>Three networks: scale-up, scale-out, front-end</h2>
+<p class="lead">Each GPU sits on three networks at once, an order of magnitude apart in bandwidth per GPU.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 320" role="img" aria-label="Three networks around four GPUs. Above: copper links from every GPU to the NVLink switch trays, the scale-up network. Below: each GPU has its own network card, wired optically to its own leaf switch, and the leaves go up to the spine, the scale-out network. To the right: a data-processing unit connects to the front-end network for storage and users. On the far right, bars compare bandwidth per GPU per direction: 7.2 terabits per second scale-up, 0.8 scale-out, 0.2 front-end.">
+  <rect class="box-elec" x="40" y="24" width="300" height="32" rx="4"/>
+  <text x="190" y="44" class="mid s">NVLink switch trays: 18 switch chips</text>
+  <path class="elec thick" d="M80 108 V56 M150 108 V56 M220 108 V56 M290 108 V56"/>
+  <rect class="box" x="56" y="108" width="48" height="34" rx="3"/><text x="80" y="129" class="mid s">GPU</text>
+  <rect class="box" x="126" y="108" width="48" height="34" rx="3"/><text x="150" y="129" class="mid s">GPU</text>
+  <rect class="box" x="196" y="108" width="48" height="34" rx="3"/><text x="220" y="129" class="mid s">GPU</text>
+  <rect class="box" x="266" y="108" width="48" height="34" rx="3"/><text x="290" y="129" class="mid s">GPU</text>
+  <text x="352" y="80" class="t elec">scale-up</text>
+  <text x="352" y="98" class="s">copper, in the rack</text>
+  <path class="elec thin" d="M80 142 V170 M150 142 V170 M220 142 V170 M290 142 V170"/>
+  <rect class="box-opt" x="62" y="170" width="36" height="20" rx="3"/><text x="80" y="184" class="mid s">NIC</text>
+  <rect class="box-opt" x="132" y="170" width="36" height="20" rx="3"/><text x="150" y="184" class="mid s">NIC</text>
+  <rect class="box-opt" x="202" y="170" width="36" height="20" rx="3"/><text x="220" y="184" class="mid s">NIC</text>
+  <rect class="box-opt" x="272" y="170" width="36" height="20" rx="3"/><text x="290" y="184" class="mid s">NIC</text>
+  <path class="opt" d="M80 190 V226 M150 190 V226 M220 190 V226 M290 190 V226"/>
+  <rect class="box-opt" x="58" y="226" width="44" height="22" rx="3"/><text x="80" y="241" class="mid s">leaf 1</text>
+  <rect class="box-opt" x="128" y="226" width="44" height="22" rx="3"/><text x="150" y="241" class="mid s">leaf 2</text>
+  <rect class="box-opt" x="198" y="226" width="44" height="22" rx="3"/><text x="220" y="241" class="mid s">leaf 3</text>
+  <rect class="box-opt" x="268" y="226" width="44" height="22" rx="3"/><text x="290" y="241" class="mid s">leaf 4</text>
+  <path class="opt" d="M80 248 V276 M150 248 V276 M220 248 V276 M290 248 V276"/>
+  <rect class="box-opt" x="40" y="276" width="300" height="26" rx="4"/>
+  <text x="190" y="293" class="mid s">spine: thousands of racks</text>
+  <text x="352" y="246" class="t opt">scale-out</text>
+  <text x="352" y="264" class="s">optics, one leaf</text>
+  <text x="352" y="280" class="s">per GPU "rail"</text>
+  <!-- DPU / front-end -->
+  <path class="elec thin" d="M314 125 H340 V170"/>
+  <rect class="box-opt" x="322" y="170" width="38" height="20" rx="3"/><text x="341" y="184" class="mid s">DPU</text>
+  <path class="opt" d="M360 180 H380" marker-end="url(#arr-opt)"/>
+  <text x="386" y="178" class="s">front-end:</text>
+  <text x="386" y="192" class="s">storage, users</text>
+  <!-- bars -->
+  <line class="dim" x1="476" y1="16" x2="476" y2="306"/>
+  <text x="490" y="30" class="t">Per GPU, each way</text>
+  <text x="490" y="64" class="s">scale-up, NVLink 5</text>
+  <rect class="box-elec" x="490" y="72" width="202" height="18" rx="2"/>
+  <text x="591" y="85" class="mid s">7.2 Tb/s</text>
+  <text x="490" y="124" class="s">scale-out, GB300 NIC</text>
+  <rect class="box-opt" x="490" y="132" width="22" height="18" rx="2"/>
+  <text x="520" y="145" class="s">0.8 Tb/s</text>
+  <text x="490" y="184" class="s">front-end, DPU share</text>
+  <rect class="box-opt" x="490" y="192" width="6" height="18" rx="1"/>
+  <text x="504" y="205" class="s">0.2 Tb/s</text>
+  <text x="490" y="246" class="s m">bar length to scale:</text>
+  <text x="490" y="262" class="s m">28 px per Tb/s</text>
+</svg>
+<div class="key-row"><span><i class="sw" style="background:var(--surface-2);border-color:var(--ink-2)"></i>GPU</span><span><i class="sw" style="background:color-mix(in srgb, var(--c-elec) 12%, var(--surface));border-color:var(--c-elec)"></i>scale-up (copper) part and its bandwidth bar</span><span><i class="sw" style="background:color-mix(in srgb, var(--c-opt) 12%, var(--surface));border-color:var(--c-opt)"></i>scale-out and front-end (optical) part and bars</span><span><i class="sw line" style="border-top-color:var(--c-elec)"></i>copper link</span><span><i class="sw line" style="border-top-color:var(--c-opt)"></i>optical link</span></div>
+<figcaption><b>Drawn:</b> one tray's four GPUs wired to three networks: NVLink switch trays above (scale-up, copper), leaves 1–4 and the spine (scale-out, optics), and the DPU to the front-end; the bars at right give each network's bandwidth per GPU, to scale (28 px per Tb/s). One tray of four GPUs on its three networks. "Rail-optimised": GPU <i>n</i> of every tray goes to leaf <i>n</i>, so most scale-out traffic crosses one leaf only.</figcaption>
+</figure>
+
+<p>The all-reduce sums a buffer over $N$ GPUs and returns the result to all of them. In the ring version this takes $2(N-1)$ steps, each moving $S/N$ bytes and each costing a fixed latency $\alpha$ on top of the transfer time.</p>
+
+<div class="eq" data-label="Ring all-reduce time" data-src="Patarasuk &amp; Yuan, J. Parallel Distrib. Comput. 69(2), 117–124 (2009), §4 Theorem 1: 2(N−1) steps of S/N bytes; step time α + m/B gives this form">
+$$ t_{\mathrm{AR}} = 2\,\frac{N-1}{N}\,\frac{S}{B} \;+\; 2\,(N-1)\,\alpha $$
+<div class="where">$t_{\mathrm{AR}}$ time to sum a buffer over $N$ GPUs and return the result to all · $S$ buffer size (bytes) · $B$ per-GPU bandwidth, one direction · $\alpha$ latency of one step. Term 1 wants bandwidth (scale-up); term 2 wants low latency (no deep FEC, few hops).</div>
+</div>
+
+<p>The first term hardly changes with $N$ and falls only with more bandwidth $B$. The second grows in proportion to $N$, so with many GPUs or a small buffer the latency per step dominates.</p>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th></th><th>Scale-up</th><th>Scale-out (back-end)</th><th>Front-end</th></tr></thead>
+<tbody>
+<tr><td>Joins</td><td>GPUs into one memory domain</td><td>domains into a cluster</td><td>cluster to storage and users</td></tr>
+<tr><td>Per GPU, each way</td><td>7.2 Tb/s (NVLink 5)</td><td>0.4–1.6 Tb/s</td><td>≈ 0.2 Tb/s</td></tr>
+<tr><td>Size</td><td>72 GPUs (NVL72); UALink up to 1&nbsp;024</td><td>10⁴–10⁵ GPUs</td><td>whole site</td></tr>
+<tr><td>Semantics</td><td>load/store to remote memory</td><td>messages (RDMA)</td><td>TCP/IP (internet protocols)</td></tr>
+<tr><td>Protocols</td><td>NVLink, UALink, scale-up Ethernet</td><td>InfiniBand, Ethernet (RoCE, Ultra Ethernet)</td><td>Ethernet</td></tr>
+<tr><td>Medium today</td><td>copper</td><td>optics, copper to an in-rack leaf</td><td>optics</td></tr>
+<tr><td>Latency</td><td>≈ 1 µs round trip (UALink target)</td><td>µs, set mostly by fibre length</td><td>less critical</td></tr>
+</tbody></table></div>
+<p>RDMA: remote direct memory access · RoCE: RDMA over converged Ethernet.</p>
+</section>
+
+<section class="sec" id="reach">
+<h2>Which link goes where: copper reach</h2>
+<p class="lead">Passive copper has a fixed loss budget in dB. Double the lane rate, and $f_N$ and the loss per metre rise, so the reach shrinks.</p>
+
+<p>The loss of a cable rises with frequency, so the frequency that matters is the Nyquist frequency of the lane. The second card fits the twinax reach objectives of four standards generations to a power law in the lane rate.</p>
+
+<div class="grid2">
+<div class="eq" data-label="Nyquist frequency" data-src="Definition (chapter G2)">
+$$ f_N = \frac{R_{\mathrm{lane}}}{2\log_2 M} $$
+<div class="where">$f_N$ Nyquist frequency · $M$ levels (2 for non-return-to-zero, NRZ; 4 for PAM4) · $R_{\mathrm{lane}}$ the line rate, FEC overhead included: 25.78, 53.125, 106.25 and 212.5 Gb/s give 25G NRZ: 12.9 GHz · 50G PAM4: 13.3 GHz · 100G: 26.6 GHz · 200G: 53.1 GHz</div>
+</div>
+<div class="eq key" data-label="Copper reach against lane rate" data-src="Power-law fit to the IEEE 802.3bj, cd, ck and dj twinax objectives (5, 3, 2, 1 m)">
+$$ \begin{aligned} \ell_{\mathrm{Cu}} &\approx \ell_0\left(\frac{R_{\mathrm{lane}}}{R_0}\right)^{-\beta} \\ &= \underbrace{\ell_0}_{1.8\un{m}}\left(\frac{R_{\mathrm{lane}}}{\underbrace{R_0}_{100\un{Gb/s}}}\right)^{-\beta}, \quad \beta = 0.76 \\ &= 1.8\un{m}\,\left(\frac{R_{\mathrm{lane}}}{100\un{Gb/s}}\right)^{-0.76} \end{aligned} $$
+<div class="where">$\ell_{\mathrm{Cu}}$ passive twinax reach · $R_0 = 100$ Gb/s reference lane rate · $\ell_0 = 1.8$ m fitted reach at $R_0$ · $\beta = 0.76$ fitted exponent; $\ell_0$ and $\beta$ from a least-squares fit in log–log to the four objectives · extrapolates to ≈ 0.6 m at 400G per lane (a trend fit, not a standard value: the P802.3dv objectives of 12 November 2026 ask for at least 1 m of twin-axial cable, <a data-ch-link="L5"></a>)</div>
+</div>
+</div>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>IEEE project</th><th class="num">Lane</th><th class="num">$f_N$</th><th class="num">Twinax objective</th><th>Optical objectives per lane</th></tr></thead>
+<tbody>
+<tr><td>802.3bj (2014)</td><td class="num">25G NRZ</td><td class="num">12.9 GHz</td><td class="num">≥ 5 m</td><td>—</td></tr>
+<tr><td>802.3cd (2018)</td><td class="num">50G PAM4</td><td class="num">13.3 GHz</td><td class="num">≥ 3 m</td><td>MMF 100 m, SMF 2 km, 10 km</td></tr>
+<tr><td>802.3ck / db</td><td class="num">100G PAM4</td><td class="num">26.6 GHz</td><td class="num">≥ 2 m</td><td>MMF 50 m and 100 m (db)</td></tr>
+<tr><td>P802.3dj</td><td class="num">200G PAM4</td><td class="num">53.1 GHz</td><td class="num">≥ 1 m</td><td>SMF 500 m, 2 km (and 800G at 10, 40 km)</td></tr>
+</tbody></table></div>
+
+<div class="trap"><p><b>25G → 50G did not halve the Nyquist frequency</b> (PAM4 kept it at ~13 GHz), yet reach still fell from 5 m to 3 m: PAM4 eyes are a third of the height, so the same loss leaves less margin (<a data-ch-link="G2"></a>).</p></div>
+
+<div class="demo" id="demo-media"></div>
+<script>
+/* freeSpot(o, cands, taken): a text mark for plot o at the first candidate spot that stays inside the plot box and
+   that no curve, dot, level line, dimension arrow or earlier label (boxes in taken) crosses; if none is clear, the one with the fewest crossings.
+   A candidate is { at: [x, y] (data), dx, dy (px), anchor, text }; the result is a { text, at, anchor, bold } mark.
+   text may be an array of lines (15 px apart): the result then carries the other lines in .more (see putSpot). */
+function freeSpot(o, cands, taken) {
+  var W = o.w || 640, H = o.h || 340, l = o.ml || 64, t = o.mt || 12, pw = W - l - (o.mr || 18), ph = H - t - 46, X = o.x, Y = o.y;
+  function f(ax, v) { return ax.log ? Math.log10(v) : v; }
+  function sx(v) { return l + (f(X, v) - f(X, X.min)) / (f(X, X.max) - f(X, X.min)) * pw; }
+  function sy(v) { return t + ph - (f(Y, v) - f(Y, Y.min)) / (f(Y, Y.max) - f(Y, Y.min)) * ph; }
+  function ix(p) { var a = f(X, X.min) + (p - l) / pw * (f(X, X.max) - f(X, X.min)); return X.log ? Math.pow(10, a) : a; }
+  function iy(p) { var a = f(Y, Y.min) + (t + ph - p) / ph * (f(Y, Y.max) - f(Y, Y.min)); return Y.log ? Math.pow(10, a) : a; }
+  function hits(b) {
+    var n = b[0] >= l && b[2] <= l + pw && b[1] >= t && b[3] <= t + ph ? 0 : 100;
+    (taken || []).forEach(function (k) { if (b[0] < k[2] && k[0] < b[2] && b[1] < k[3] && k[1] < b[3]) n += 3; });
+    (o.marks || []).forEach(function (mk) {
+      if (mk.pt) { var x = sx(mk.pt[0]), y = sy(mk.pt[1]); if (x > b[0] - 5 && x < b[2] + 5 && y > b[1] - 5 && y < b[3] + 5) n += 2; }
+      if (mk.h != null) { var yh = sy(mk.h); if (yh > b[1] && yh < b[3]) n += 1; }
+      if (mk.v != null) { var xv = sx(mk.v); if (xv > b[0] && xv < b[2]) n += 1; }
+      if (mk.dim) { var yd = sy(mk.y), xa = Math.min(sx(mk.dim[0]), sx(mk.dim[1])), xb = Math.max(sx(mk.dim[0]), sx(mk.dim[1])); if (yd > b[1] - 3 && yd < b[3] + 3 && xb > b[0] && xa < b[2]) n += 1; }
+      if (mk.vdim) { var xd = sx(mk.x), ya = Math.min(sy(mk.vdim[0]), sy(mk.vdim[1])), yb = Math.max(sy(mk.vdim[0]), sy(mk.vdim[1])); if (xd > b[0] - 3 && xd < b[2] + 3 && yb > b[1] && ya < b[3]) n += 1; }
+    });
+    (o.series || []).forEach(function (s) {
+      for (var i = 1; i < s.pts.length; i++) {
+        var a = s.pts[i - 1], c = s.pts[i]; if (!a || !c) continue;
+        var p = [sx(a[0]), sy(a[1])], q = [sx(c[0]), sy(c[1])]; if (![p[0], p[1], q[0], q[1]].every(isFinite)) continue;
+        for (var k = 0; k <= 8; k++) { var x = p[0] + (q[0] - p[0]) * k / 8, y = p[1] + (q[1] - p[1]) * k / 8; if (x > b[0] && x < b[2] && y > b[1] && y < b[3]) { n += 1; return; } }
+      }
+    });
+    return n;
+  }
+  var best = null;
+  for (var i = 0; i < cands.length; i++) {
+    var c = cands[i], L = [].concat(c.text), x = sx(c.at[0]) + (c.dx || 0), y = sy(c.at[1]) + (c.dy || 0);
+    var w = Math.max.apply(null, L.map(function (s) { return 6.9 * String(s).replace(/[_^{}]/g, '').length; }));
+    var x0 = c.anchor === 'end' ? x - w : c.anchor === 'middle' ? x - w / 2 : x, b = [x0 - 2, y - 12, x0 + w + 2, y + 4 + 15 * (L.length - 1)], n = hits(b);
+    if (!best || n < best[2]) best = [{ text: L[0], at: [ix(x), iy(y)], anchor: c.anchor || 'start', bold: true,
+      more: L.slice(1).map(function (s, k) { return { text: s, at: [ix(x), iy(y + 15 * (k + 1))], anchor: c.anchor || 'start' }; }) }, b, n];
+    if (n === 0) break;
+  }
+  if (taken && best) taken.push(best[1]);
+  if (best) best[0].hits = best[2];   /* 0 when the spot is clear */
+  return best && best[0];
+}
+/* putSpot(o, mark, style): add a placed mark (and its further lines) to plot o, with the same colour and weight */
+function putSpot(o, m, color, bold) {
+  [m].concat(m.more || []).forEach(function (k) { if (color != null) k.color = color; k.bold = bold !== false; o.marks.push(k); });
+}
+</script>
+<script>
+Course.demo('#demo-media', {
+  title: 'Copper or optics? — lane rate and distance pick the medium',
+  controls: [
+    { key: 'R', type: 'select', label: 'Lane rate', options: [['25', '25 Gb/s NRZ'], ['50', '50 Gb/s PAM4'], ['100', '100 Gb/s PAM4'], ['200', '200 Gb/s PAM4'], ['400', '400 Gb/s (extrapolated)']], value: '200' },
+    { key: 'd', label: 'Link length', min: 0.3, max: 20000, value: 3, log: true, fmt: function (v) { return v < 10 ? v.toFixed(1) : v < 1000 ? v.toFixed(0) : (v / 1000).toFixed(1) + ' k'; }, unit: 'm' },
+    { key: 'n', type: 'select', label: 'Lanes per port', options: [['4', '4'], ['8', '8']], value: '8' },
+    { key: 'lin', type: 'toggle', label: 'Linear-drive optics up to 2 km', value: false }
+  ],
+  render: function (v, ui) {
+    var R = +v.R, port = R * (+v.n);
+    var dac = function (r) { var t = { 25: 5, 50: 3, 100: 2, 200: 1 }; return t[r] || 1.8 * Math.pow(r / 100, -0.76); };
+    var aec = function (r) { return r <= 100 ? 7 : 7 * Math.pow(r / 100, -0.76); };
+    var eOpt = 2 * 17.5, eLin = 2 * 10.6, eAEC = 17.5;
+    var media = [
+      { n: 'Passive copper (DAC)', s: 'DAC', reach: dac(R), e: 0, col: 2 },
+      { n: 'Active electrical cable (AEC)', s: 'AEC', reach: aec(R), e: eAEC, col: 4 },
+      { n: 'Multimode SR (VCSEL)', s: 'SR', reach: R <= 100 ? 100 : 0, e: eOpt, col: 3 },
+      { n: 'Single-mode DR', s: 'DR', reach: 500, e: v.lin ? eLin : eOpt, col: 1 },
+      { n: 'Single-mode FR', s: 'FR', reach: 2000, e: v.lin ? eLin : eOpt, col: 7 },
+      { n: 'Single-mode LR', s: 'LR', reach: 10000, e: eOpt, col: 5 },
+      { n: 'Coherent ZR', s: 'ZR', reach: 1e9, e: 2 * 25, col: 8 }
+    ];
+    var ok = media.filter(function (m) { return v.d <= m.reach; });
+    var best = ok.reduce(function (b, m) { return (b == null || m.e < b.e) ? m : b; }, null);
+    var Rs = [25, 35, 50, 70, 100, 140, 200, 280, 400];
+    var ser = function (f, col, name, dash) { return { name: name, pts: Rs.map(function (r) { return [r, Math.min(f(r), 3e4)]; }), color: col, dash: dash }; };
+    var o = {
+      x: { label: 'Lane rate (Gb/s)', log: true, min: 20, max: 500, short: 'lane' }, y: { label: 'Maximum length (m)', log: true, min: 0.3, max: 30000 },
+      series: [
+        ser(dac, 2, 'Passive copper'), ser(aec, 4, 'AEC', true),
+        { name: 'IEEE twinax objectives', pts: [[25, 5], [50, 3], [100, 2], [200, 1]], color: 2, line: false, points: true, hover: false },
+        { name: 'MMF SR', pts: [[25, 100], [100, 100]], color: 3 },
+        ser(function () { return 500; }, 1, 'SMF DR'), ser(function () { return 2000; }, 7, 'SMF FR'), ser(function () { return 10000; }, 5, 'SMF LR')
+      ],
+      marks: [{ pt: [R, dac(R)], color: 2 }, { pt: [R, Math.min(Math.max(v.d, 0.32), 28000)], color: 8 }]
+    }, tk = [];
+    /* copper reach at this lane rate on the copper curve; your link, its flight time and what the cheapest medium adds */
+    var cl = 'copper reach ' + dac(R).toFixed(1) + ' m', yd = Math.min(Math.max(v.d, 0.32), 28000);
+    var fl = 4.9 * v.d < 1000 ? (4.9 * v.d).toFixed(0) + ' ns' : (4.9 * v.d / 1000).toFixed(2) + ' µs', ps = port >= 1000 ? (port / 1000).toFixed(1) + ' Tb/s' : port + ' Gb/s';
+    var yl = ['your link ' + (v.d < 10 ? v.d.toFixed(1) : v.d.toFixed(0)) + ' m · flight ' + fl,
+      best ? (best.e === 0 ? best.s + ': no added power' : best.s + ': +' + best.e.toFixed(1) + ' pJ/bit = +' + (best.e * port / 1000).toFixed(1) + ' W per ' + ps + ' port') : 'nothing reaches'];
+    var near = function (q, t, two) { var c = []; [[8, -8], [8, 16], [-8, -8], [-8, 16], [8, 30], [-8, 30], [8, -24], [-8, -24]].forEach(function (d) { c.push({ at: q, dx: d[0], dy: d[1] - (two && d[1] < 0 ? 15 : 0), anchor: d[0] > 0 ? 'start' : 'end', text: t }); });
+      for (var d = -70; d <= 80; d += 10) c.push({ at: q, dx: 8, dy: d, text: t }, { at: q, dx: -8, dy: d, anchor: 'end', text: t }, { at: [21, q[1]], dy: d, text: t }, { at: [480, q[1]], dy: d, anchor: 'end', text: t });
+      return c; };
+    var ym = freeSpot(o, near([R, yd], yl, true), tk); putSpot(o, ym, 8);
+    /* when no clear spot is next to the dot, a thin leader joins the label to it */
+    o.draw = function (ctx) {
+      if (!ym) return; var last = (ym.more && ym.more.length) ? ym.more[ym.more.length - 1] : ym;
+      var x2 = ctx.sx(R), y2 = ctx.sy(yd), xa = ctx.sx(last.at[0]), y1 = ctx.sy(last.at[1]) + 5;
+      var x1 = last.anchor === 'end' ? Math.min(xa, x2) : Math.max(xa, x2);
+      if (Math.abs(y2 - y1) > 24) ctx.S('line', { x1: x1, y1: y1, x2: x2, y2: y2 + (y2 > y1 ? -6 : 6), stroke: 'var(--s8)', 'stroke-width': 1 }, ctx.g);
+    };
+    putSpot(o, freeSpot(o, near([R, dac(R)], cl, false), tk), 2);
+    ui.plot(o);
+    ui.badge(best ? best.n : '—', best && best.e === 0 ? 'good' : best && best.e < 30 ? 'warn' : 'bad');
+    ui.note('Copper reach: IEEE 802.3 twinax objectives (bj, cd, ck, dj); 400G is the fitted trend, not a standard. AEC: 7 m from a vendor product page (Credo) at ≤ 100G per lane, scaled with the copper trend above that (an assumption). MMF SR: 802.3db, no 200G-per-lane multimode objective. Energy added above the host SerDes, both ends: retimed optics 2 × 17.5 pJ/bit, linear 2 × 10.6 pJ/bit (L1; L2 derives 10.4), AEC taken as half of an active optical cable (vendor claim "up to 50 % less"), coherent ZR an assumed 2 × 25 pJ/bit. Flight time 4.9 ns/m for copper and fibre alike (copper is slightly faster).');
+  }
+});
+</script>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 300" role="img" aria-label="Top view of a data hall. Six rows of compute racks. At the end of each row a network rack holds the leaf switches. Fibre trunks run from every row end along a cable tray to a central spine room, and from there to a second hall and out of the building.">
+  <rect class="box" x="16" y="16" width="688" height="268" rx="6"/>
+  <text x="30" y="36" class="t">One data hall, top view</text>
+  <!-- six rows of racks -->
+  <rect class="box-elec" x="40" y="58" width="196" height="16" rx="2"/>
+  <rect class="box-elec" x="40" y="94" width="196" height="16" rx="2"/>
+  <rect class="box-elec" x="40" y="130" width="196" height="16" rx="2"/>
+  <rect class="box-elec" x="40" y="166" width="196" height="16" rx="2"/>
+  <rect class="box-elec" x="40" y="202" width="196" height="16" rx="2"/>
+  <rect class="box-elec" x="40" y="238" width="196" height="16" rx="2"/>
+  <path class="dim" d="M68 58 V74 M96 58 V74 M124 58 V74 M152 58 V74 M180 58 V74 M208 58 V74 M68 94 V110 M96 94 V110 M124 94 V110 M152 94 V110 M180 94 V110 M208 94 V110 M68 130 V146 M96 130 V146 M124 130 V146 M152 130 V146 M180 130 V146 M208 130 V146 M68 166 V182 M96 166 V182 M124 166 V182 M152 166 V182 M180 166 V182 M208 166 V182 M68 202 V218 M96 202 V218 M124 202 V218 M152 202 V218 M180 202 V218 M208 202 V218 M68 238 V254 M96 238 V254 M124 238 V254 M152 238 V254 M180 238 V254 M208 238 V254"/>
+  <!-- leaf racks at row ends -->
+  <rect class="box-opt" x="242" y="58" width="16" height="16"/><rect class="box-opt" x="242" y="94" width="16" height="16"/>
+  <rect class="box-opt" x="242" y="130" width="16" height="16"/><rect class="box-opt" x="242" y="166" width="16" height="16"/>
+  <rect class="box-opt" x="242" y="202" width="16" height="16"/><rect class="box-opt" x="242" y="238" width="16" height="16"/>
+  <!-- cable tray -->
+  <line class="opt thick" x1="290" y1="66" x2="290" y2="246"/>
+  <path class="opt" d="M258 66 H290 M258 102 H290 M258 138 H290 M258 174 H290 M258 210 H290 M258 246 H290"/>
+  <line class="opt thick" x1="290" y1="156" x2="470" y2="156" marker-end="url(#arr-opt)"/>
+  <rect class="box-opt" x="474" y="120" width="96" height="72" rx="4"/>
+  <text x="522" y="152" class="mid s">spine</text>
+  <text x="522" y="168" class="mid s">room</text>
+  <line class="opt thick" x1="570" y1="140" x2="690" y2="140" marker-end="url(#arr-opt)"/>
+  <line class="opt thick" x1="570" y1="174" x2="690" y2="174" marker-end="url(#arr-opt)"/>
+  <!-- labels -->
+  <text x="138" y="276" class="mid s">compute racks: copper inside</text>
+  <text x="250" y="48" class="mid s">leaf</text>
+  <text x="300" y="100" class="s opt">fibre trunks</text>
+  <text x="300" y="116" class="s">DR / SR, 10–100 m</text>
+  <text x="380" y="146" class="mid s">DR / FR</text>
+  <text x="630" y="130" class="mid s">to hall 2: FR</text>
+  <text x="630" y="200" class="mid s">to site: LR / ZR</text>
+  <text x="522" y="230" class="mid s m">longest run must fit</text>
+  <text x="522" y="246" class="mid s m">the optic's reach</text>
+</svg>
+<div class="key-row"><span><i class="sw" style="background:color-mix(in srgb, var(--c-elec) 12%, var(--surface));border-color:var(--c-elec)"></i>compute racks (copper inside)</span><span><i class="sw" style="background:color-mix(in srgb, var(--c-opt) 12%, var(--surface));border-color:var(--c-opt)"></i>leaf racks and spine room</span><span><i class="sw line" style="border-top-color:var(--c-opt)"></i>fibre trunks and links out</span></div>
+<figcaption><b>Drawn:</b> one data hall in top view: six rows of compute racks, a leaf rack at the end of each row, fibre trunks to the spine room, and the links out to hall 2 and to the site, each labelled with its optic reach class. Hall map (schematic, not to scale). Distance, not traffic, picks the optic: the longest run to the spine room must fit its reach class.</figcaption>
+</figure>
+</section>
+
+<section class="sec" id="clos">
+<h2>Topology arithmetic: counting the optics</h2>
+<p class="lead">Scale-out fabrics are folded Clos networks ("fat trees") of identical switches. Radix and tier count fix how many GPUs fit; every tier adds one link per GPU port.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 330" role="img" aria-label="A three-tier folded Clos network. Bottom: GPU racks, each connected to a leaf switch. Two pods each hold four leaves and four spines, fully connected within the pod. At the top, four core switches; spine number j of every pod connects to core switch j. On the right, each tier is labelled with its typical link type: copper or optics from GPU to leaf, single-mode DR from leaf to spine, DR or FR from spine to core.">
+  <!-- pods -->
+  <rect class="dash mute" x="28" y="104" width="226" height="136" rx="8"/>
+  <rect class="dash mute" x="262" y="104" width="226" height="136" rx="8"/>
+  <text x="141" y="252" class="mid s m">pod 1</text><text x="375" y="252" class="mid s m">pod 2</text>
+  <!-- core -->
+  <rect class="box-opt" x="94" y="30" width="44" height="22" rx="3"/><text x="116" y="45" class="mid s">core</text>
+  <rect class="box-opt" x="174" y="30" width="44" height="22" rx="3"/><text x="196" y="45" class="mid s">core</text>
+  <rect class="box-opt" x="292" y="30" width="44" height="22" rx="3"/><text x="314" y="45" class="mid s">core</text>
+  <rect class="box-opt" x="372" y="30" width="44" height="22" rx="3"/><text x="394" y="45" class="mid s">core</text>
+  <!-- spines -->
+  <rect class="box-opt" x="40" y="116" width="44" height="22" rx="3"/><text x="62" y="131" class="mid s">spine</text>
+  <rect class="box-opt" x="92" y="116" width="44" height="22" rx="3"/><text x="114" y="131" class="mid s">spine</text>
+  <rect class="box-opt" x="144" y="116" width="44" height="22" rx="3"/><text x="166" y="131" class="mid s">spine</text>
+  <rect class="box-opt" x="196" y="116" width="44" height="22" rx="3"/><text x="218" y="131" class="mid s">spine</text>
+  <rect class="box-opt" x="274" y="116" width="44" height="22" rx="3"/><text x="296" y="131" class="mid s">spine</text>
+  <rect class="box-opt" x="326" y="116" width="44" height="22" rx="3"/><text x="348" y="131" class="mid s">spine</text>
+  <rect class="box-opt" x="378" y="116" width="44" height="22" rx="3"/><text x="400" y="131" class="mid s">spine</text>
+  <rect class="box-opt" x="430" y="116" width="44" height="22" rx="3"/><text x="452" y="131" class="mid s">spine</text>
+  <!-- spine to core: spine j -> core j -->
+  <path class="opt" d="M62 116 L116 52 M114 116 L196 52 M166 116 L314 52 M218 116 L394 52 M296 116 L116 52 M348 116 L196 52 M400 116 L314 52 M452 116 L394 52"/>
+  <!-- leaves -->
+  <rect class="box-opt" x="40" y="196" width="44" height="22" rx="3"/><text x="62" y="211" class="mid s">leaf</text>
+  <rect class="box-opt" x="92" y="196" width="44" height="22" rx="3"/><text x="114" y="211" class="mid s">leaf</text>
+  <rect class="box-opt" x="144" y="196" width="44" height="22" rx="3"/><text x="166" y="211" class="mid s">leaf</text>
+  <rect class="box-opt" x="196" y="196" width="44" height="22" rx="3"/><text x="218" y="211" class="mid s">leaf</text>
+  <rect class="box-opt" x="274" y="196" width="44" height="22" rx="3"/><text x="296" y="211" class="mid s">leaf</text>
+  <rect class="box-opt" x="326" y="196" width="44" height="22" rx="3"/><text x="348" y="211" class="mid s">leaf</text>
+  <rect class="box-opt" x="378" y="196" width="44" height="22" rx="3"/><text x="400" y="211" class="mid s">leaf</text>
+  <rect class="box-opt" x="430" y="196" width="44" height="22" rx="3"/><text x="452" y="211" class="mid s">leaf</text>
+  <!-- leaf to spine full mesh inside pod -->
+  <path class="opt thin" d="M62 196 L62 138 M62 196 L114 138 M62 196 L166 138 M62 196 L218 138 M114 196 L62 138 M114 196 L114 138 M114 196 L166 138 M114 196 L218 138 M166 196 L62 138 M166 196 L114 138 M166 196 L166 138 M166 196 L218 138 M218 196 L62 138 M218 196 L114 138 M218 196 L166 138 M218 196 L218 138"/>
+  <path class="opt thin" d="M296 196 L296 138 M296 196 L348 138 M296 196 L400 138 M296 196 L452 138 M348 196 L296 138 M348 196 L348 138 M348 196 L400 138 M348 196 L452 138 M400 196 L296 138 M400 196 L348 138 M400 196 L400 138 M400 196 L452 138 M452 196 L296 138 M452 196 L348 138 M452 196 L400 138 M452 196 L452 138"/>
+  <!-- racks -->
+  <path class="elec" d="M62 218 V268 M114 218 V268 M166 218 V268 M218 218 V268 M296 218 V268 M348 218 V268 M400 218 V268 M452 218 V268"/>
+  <rect class="box" x="44" y="268" width="36" height="40" rx="2"/><rect class="box" x="96" y="268" width="36" height="40" rx="2"/>
+  <rect class="box" x="148" y="268" width="36" height="40" rx="2"/><rect class="box" x="200" y="268" width="36" height="40" rx="2"/>
+  <rect class="box" x="278" y="268" width="36" height="40" rx="2"/><rect class="box" x="330" y="268" width="36" height="40" rx="2"/>
+  <rect class="box" x="382" y="268" width="36" height="40" rx="2"/><rect class="box" x="434" y="268" width="36" height="40" rx="2"/>
+  <text x="258" y="324" class="mid s">GPU racks</text>
+  <!-- right labels -->
+  <line class="dim" x1="500" y1="16" x2="500" y2="316"/>
+  <text x="512" y="45" class="s">tier 3: core</text>
+  <text x="512" y="80" class="s opt">spine–core: SMF DR / FR</text>
+  <text x="512" y="96" class="s">100 m – 2 km</text>
+  <text x="512" y="131" class="s">tier 2: spine</text>
+  <text x="512" y="164" class="s opt">leaf–spine: SMF DR</text>
+  <text x="512" y="180" class="s">10–500 m</text>
+  <text x="512" y="211" class="s">tier 1: leaf</text>
+  <text x="512" y="244" class="s elec">GPU–leaf: copper if the</text>
+  <text x="512" y="260" class="s elec">leaf is in the rack, </text>
+  <text x="512" y="276" class="s opt">else AOC / SR / DR</text>
+</svg>
+<div class="key-row"><span><i class="sw" style="background:var(--surface-2);border-color:var(--ink-2)"></i>GPU rack</span><span><i class="sw" style="background:color-mix(in srgb, var(--c-opt) 12%, var(--surface));border-color:var(--c-opt)"></i>switch</span><span><i class="sw line" style="border-top-color:var(--c-opt)"></i>optical link</span><span><i class="sw line" style="border-top-color:var(--c-elec)"></i>GPU–leaf link (copper or optics)</span><span><i class="sw line" style="border-top:2px dashed var(--ink-3)"></i>pod</span></div>
+<figcaption><b>Drawn:</b> a three-tier network as boxes and lines: GPU racks at the bottom, leaf switches (tier 1), spine switches (tier 2) in two pods, and core switches (tier 3) on top; the labels at right give each tier's link type and length. A three-tier folded Clos, drawn with radix-8 switches: half the ports down, half up; spine <i>j</i> of each pod connects to core group <i>j</i>. Real fabrics use radix 64–512. AOC: active optical cable.</figcaption>
+</figure>
+
+<p>The count starts from the switch. Its radix is its capacity divided by the port rate. In a fat tree every switch below the top tier uses half its ports downwards and half upwards, so each added tier multiplies the number of host ports by $k/2$.</p>
+
+<div class="grid2">
+<div class="eq" data-label="Switch radix" data-src="Definition">
+$$ k = \frac{C_{\mathrm{sw}}}{R_{\mathrm{port}}} $$
+<div class="where">$k$ ports per switch · $C_{\mathrm{sw}}$ switch capacity · $R_{\mathrm{port}}$ port rate. 102.4 Tb/s: $k = 128$ at 800G, 512 at 200G</div>
+</div>
+<div class="eq key" data-label="GPUs a fat tree can hold" data-src="Al-Fares, Loukissas &amp; Vahdat, SIGCOMM 2008 (k³/4 hosts for three tiers); general L derived" data-cite="10">
+$$ N_{\max} = 2\left(\frac{k}{2}\right)^{L} \;\Rightarrow\; \frac{k^2}{2},\;\frac{k^3}{4} $$
+<div class="where">$N_{\max}$ host ports, non-blocking · $L$ tiers (2 or 3)</div>
+</div>
+</div>
+<p>Where (L3.7) comes from: build the tree from the bottom up, as Al-Fares et al. <a class="cite" href="#src-10">[10]</a> do for three tiers. Below the top, every switch uses half its ports down and half up; the top tier has nothing above it, so it turns all $k$ ports downward.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ n_1 = \frac{k}{2} $$</div><div class="dw">one leaf: $k/2$ host ports down, and the same number of uplinks, so nothing is blocked</div></div>
+<div class="dl"><div class="dm">$$ n_l = \frac{k}{2}\,n_{l-1} \;\Rightarrow\; n_l = \left(\frac{k}{2}\right)^{l} $$</div><div class="dw">a block of $l$ tiers joins $k/2$ blocks of $l-1$ tiers through the $k/2$ down ports of its tier-$l$ switches; it still has as many up ports as hosts</div></div>
+<div class="dl"><div class="dm">$$ N_{\max} = k\,n_{L-1} = k\left(\frac{k}{2}\right)^{L-1} $$</div><div class="dw">the top tier: each switch sends one link to each of $k$ blocks of $L-1$ tiers; $(k/2)^{L-1}$ top switches take all the blocks' up ports</div></div>
+<div class="dl"><div class="dm">$$ N_{\max} = 2\left(\frac{k}{2}\right)^{L} $$</div><div class="dw">write $k = 2\,(k/2)$: equation (L3.7)</div></div>
+<div class="dl"><div class="dm">$$ L = 2:\; \frac{k^2}{2}, \qquad L = 3:\; k\left(\frac{k}{2}\right)^{2} = \frac{k^3}{4} $$</div><div class="dw">three tiers is Al-Fares's fat tree: $k$ pods of $(k/2)^2$ hosts each</div></div>
+<div class="dl"><div class="dm">$$ k = 128:\; \frac{128^2}{2} = 8\,192, \qquad \frac{128^3}{4} = 524\,288 $$</div><div class="dw">check with the 102.4 Tb/s switch at 800G, the numbers of the worked example below</div></div>
+</div>
+<p>With the number of tiers known, the links follow. Every GPU port needs one link to its leaf, and each of the $L-1$ tiers above adds one more link per port, divided by the oversubscription $o$. An optical link has a transceiver at each end, which gives the factor of two.</p>
+
+<div class="eq key" data-label="Links, transceivers, switches" data-src="Derived for a fat tree with oversubscription o at the leaf uplinks">
+$$ N_{\mathrm{links}} = N p\left(1 + \frac{L-1}{o}\right), \qquad N_{\mathrm{xcvr}} = 2\,N_{\mathrm{links}}^{\mathrm{optical}}, \qquad N_{\mathrm{sw}} \overset{o=1}{=} (2L-1)\,\frac{N p}{k} $$
+<div class="where">$N_{\mathrm{links}}$ cables in the fabric ($N_{\mathrm{links}}^{\mathrm{optical}}$ the optical ones) · $N$ GPUs · $p$ scale-out ports per GPU · $o$ oversubscription (down : up at the leaf; 1 = non-blocking) · $N_{\mathrm{xcvr}}$ transceivers, one per end of each optical link · $N_{\mathrm{sw}}$ switches</div>
+</div>
+<p>Where (L3.8) comes from: count the cables at each boundary between tiers, then the switches each tier needs to terminate them. The switch count assumes a non-blocking fabric ($o = 1$) built for exactly $Np$ host ports.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ N_{1} = N p $$</div><div class="dw">GPU to leaf: one cable per scale-out port</div></div>
+<div class="dl"><div class="dm">$$ N_{l} = \frac{N p}{o}, \qquad l = 2,\dots,L $$</div><div class="dw">the leaf has $o$ times fewer up links than down; above it each tier passes up all it receives, so each of the $L-1$ upper boundaries carries the same number</div></div>
+<div class="dl"><div class="dm">$$ N_{\mathrm{links}} = N p + (L-1)\,\frac{N p}{o} = N p\left(1 + \frac{L-1}{o}\right) $$</div><div class="dw">sum over the $L$ boundaries: first part of (L3.8)</div></div>
+<div class="dl"><div class="dm">$$ N_{\mathrm{xcvr}} = 2\,N_{\mathrm{links}}^{\mathrm{optical}} $$</div><div class="dw">an optical cable needs a module at each end; a copper cable needs none</div></div>
+<div class="dl"><div class="dm">$$ N_{\mathrm{sw},l} = \frac{N p}{k/2} = \frac{2 N p}{k}, \qquad l = 1,\dots,L-1 $$</div><div class="dw">with $o = 1$, $Np$ links arrive at each tier below the top, and each switch there takes them on $k/2$ down ports</div></div>
+<div class="dl"><div class="dm">$$ N_{\mathrm{sw},L} = \frac{N p}{k} $$</div><div class="dw">the top tier takes the same $Np$ links on all $k$ ports</div></div>
+<div class="dl"><div class="dm">$$ N_{\mathrm{sw}} = (L-1)\,\frac{2 N p}{k} + \frac{N p}{k} = (2L-1)\,\frac{N p}{k} $$</div><div class="dw">sum over tiers: equation (L3.8)</div></div>
+<div class="dl"><div class="dm">$$ N p = \frac{k^3}{4},\; L = 3:\quad N_{\mathrm{sw}} = 5\,\frac{k^3/4}{k} = \frac{5k^2}{4} $$</div><div class="dw">check: the full three-tier fat tree of Al-Fares et al. has $k^2/2$ leaf, $k^2/2$ aggregation and $k^2/4$ core switches</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} N_{\mathrm{links}} &amp;= N p\left(1 + \frac{L-1}{o}\right) = 10^5 \times 3 = 3\times10^5 \\ N_{\mathrm{sw}} &amp;= (2L-1)\,\frac{N p}{k} = \frac{5\times10^5}{128} \approx 3\,906 \end{aligned} $$</div><div class="dw">numbers of design A below: $N = 10^5$, $p = 1$, $o = 1$, $L = 3$, $k = 128$</div></div>
+</div>
+<div class="eq" data-label="Optics power" data-src="Definition (chapter L2)">
+$$ P_{\mathrm{optics}} = N_{\mathrm{xcvr}}\,E_{\mathrm{bit}}\,R_{\mathrm{port}} $$
+<div class="where">$P_{\mathrm{optics}}$ fabric optics power · $E_{\mathrm{bit}}$ energy per bit of one transceiver (17.5 pJ/bit for a 14 W 800G module)</div>
+</div>
+
+<div class="ex" data-title="100 000 GPUs, one 800G port each">
+<p><b>Design A</b>, 102.4 Tb/s switches as $k = C_{\mathrm{sw}}/R_{\mathrm{port}}$ (L3.6) $= 128$ × 800G. Fat-tree capacity, $N_{\max} = k^2/2$ or $k^3/4$ (L3.7): two tiers hold $128^2/2 = 8\,192$ GPUs, three hold $128^3/4 = 524\,288$. So $L = 3$, and with $N = 10^5$, $p = 1$, $o = 1$ in (L3.8) and (L3.9):</p>
+$$ \begin{aligned} N_{\mathrm{links}} &= N p\left(1 + \frac{L-1}{o}\right) \;\text{(L3.8)} = 10^5 \times 1 \times \left(1 + \frac{2}{1}\right) = 3 \times 10^5 \\ N_{\mathrm{xcvr}} &= 2\,N_{\mathrm{links}} \;\text{(L3.8)} = 6 \times 10^5 \\ N_{\mathrm{sw}} &= (2L-1)\,\frac{N p}{k} \;\text{(L3.8)} = \frac{5 \times 10^5}{128} \approx 3\,906 \\ P &= N_{\mathrm{xcvr}}\,E_{\mathrm{bit}}R_{\mathrm{port}} \;\text{(L3.9)} = 6\e{5} \times 17.5\un{pJ/bit} \times 800\un{Gb/s} = 6\e{5} \times 14\un{W} = 8.4\un{MW} \end{aligned} $$
+<p>Switches come whole, so each tier is rounded up: $2Np/k = 1\,562.5$ at the leaf and spine tiers, $Np/k = 781.25$ at the core, and $1\,563 + 1\,563 + 782 = 3\,908$ switches, the count the demo shows.</p>
+<p><b>Design B</b>, multi-plane: split each NIC into 4 × 200G, one per independent plane; same switch as $k = C_{\mathrm{sw}}/R_{\mathrm{port}} = 512$ × 200G. Two tiers hold $k^2/2 = 512^2/2 = 131\,072$ GPUs per plane, so $L = 2$, with $p = 4$:</p>
+$$ \begin{aligned} N_{\mathrm{links}} &= N p\left(1 + \frac{L-1}{o}\right) \;\text{(L3.8)} = 10^5 \times 4 \times 2 = 8 \times 10^5 \text{ links of 200G} \\ N_{\mathrm{xcvr}} &= 2\,N_{\mathrm{links}} = 2 \times 8\e{5} = 1.6\e{6} \text{ ends of 200G} \end{aligned} $$
+<p>That is $1.6\e{6}/4 = 4 \times 10^5$ 800G-class modules: $4\e{5} \times 14\un{W} = 5.6\un{MW}$. One tier fewer: a third less optics, one hop less latency.</p>
+<p>Against 140 MW of GPUs ($N\,P_{\mathrm{GPU}} = 10^5 \times 1.4\un{kW}$) the optics are 4–6 %.</p>
+</div>
+
+<div class="demo" id="demo-cluster"></div>
+<script>
+Course.demo('#demo-cluster', {
+  title: 'Cluster optics counter — GPUs, ports, tiers, transceivers, megawatts',
+  plots: 2,
+  controls: [
+    { key: 'N', label: 'GPUs', min: 1000, max: 1000000, value: 100000, log: true, fmt: function (v) { return v >= 1e4 ? (v / 1000).toFixed(0) + 'k' : (v / 1000).toFixed(1) + 'k'; } },
+    { key: 'p', type: 'select', label: 'Scale-out ports per GPU', options: [['1', '1'], ['2', '2'], ['4', '4'], ['8', '8']], value: '1' },
+    { key: 'planes', type: 'toggle', label: 'Each port on its own plane', value: true },
+    { key: 'Rp', type: 'select', label: 'Port rate', options: [['200', '200 Gb/s'], ['400', '400 Gb/s'], ['800', '800 Gb/s'], ['1600', '1.6 Tb/s']], value: '800' },
+    { key: 'C', type: 'select', label: 'Switch capacity', options: [['51.2', '51.2 Tb/s'], ['102.4', '102.4 Tb/s'], ['204.8', '204.8 Tb/s (future)']], value: '102.4' },
+    { key: 'o', type: 'select', label: 'Leaf oversubscription', options: [['1', '1 : 1 (non-blocking)'], ['2', '2 : 1'], ['3', '3 : 1'], ['7', '7 : 1']], value: '1' },
+    { key: 'opt1', type: 'toggle', label: 'GPU–leaf links optical', value: true },
+    { key: 'E', label: 'Module energy', min: 3, max: 25, step: 0.5, value: 17.5, unit: 'pJ/bit' },
+    { key: 'Pg', label: 'GPU power', min: 0.5, max: 3, step: 0.1, value: 1.4, unit: 'kW' }
+  ],
+  render: function (v, ui) {
+    var p = +v.p, Rp = +v.Rp, o = +v.o, k = Math.floor(+v.C * 1000 / Rp), d = Math.floor(k * o / (1 + o));
+    var plan = function (N) {
+      var need = v.planes ? N : N * p, L = 0;
+      for (var l = 1; l <= 5; l++) { var cap = l === 1 ? k : d * k * Math.pow(k / 2, l - 2); if (cap >= need) { L = l; break; } }
+      if (!L) L = 6;
+      var H = N * p, perTier = [H], sw = 0;
+      for (var t = 2; t <= L; t++) perTier.push(H / o);
+      var fab = v.planes ? p : 1, Hf = H / fab;
+      if (L === 1) sw = fab * Math.ceil(Hf / k);
+      else sw = fab * (Math.ceil(Hf / d) + (L - 2) * Math.ceil(2 * Hf / (o * k)) + Math.ceil(Hf / (o * k)));
+      var x = perTier.map(function (n, i) { return (i === 0 && !v.opt1) ? 0 : 2 * n; });
+      var X = x.reduce(function (a, b) { return a + b; }, 0);
+      return { L: L, links: perTier.reduce(function (a, b) { return a + b; }, 0), perTier: perTier, x: x, X: X, sw: sw, P: X * v.E * Rp * 1e-3 };
+    };
+    var a = plan(v.N), M = Course.math, sp = function (x) { return String(Math.round(x)).replace(/\B(?=(\d{3})+(?!\d))/g, '\u2009'); };
+    var curve = M.logspace(1000, 1000000, 160).map(function (N) { var q = plan(N); return [N, q.P / N]; });
+    var ymax = Math.max.apply(null, curve.map(function (q) { return q[1]; }));
+    var kfmt = function (x) { return x >= 1e6 ? (x / 1e6) + 'M' : x >= 1e3 ? Math.round(x / 1e3) + 'k' : String(Math.round(x)); };
+    var o0 = {
+      w: 440, h: 310, title: 'Optics power per GPU — steps where a tier is added',
+      x: { label: 'GPUs in the cluster', log: true, min: 1000, max: 1000000, short: 'GPUs', fmt: kfmt }, y: { label: 'Optics power per GPU (W)', min: 0, max: Math.ceil(1.15 * ymax / 20) * 20 },
+      series: [{ name: 'optics per GPU', pts: curve, color: 1 }],
+      marks: [{ pt: [v.N, a.P / v.N], color: 8 }]
+    };
+    /* this cluster: tiers and optics power per GPU beside the dot, then the total and its share of the GPU power */
+    var lb = [(a.L > 5 ? '> 5' : a.L) + ' tiers · ' + (a.P / v.N).toFixed(0) + ' W per GPU', (a.P >= 1e6 ? (a.P / 1e6).toFixed(2) + ' MW' : (a.P / 1e3).toFixed(0) + ' kW') + ' = ' + (100 * a.P / (v.N * v.Pg * 1000)).toFixed(1) + ' % of GPU power'], q = [v.N, a.P / v.N], c = [];
+    for (var dd = -8; dd >= -60; dd -= 13) c.push({ at: q, dx: 8, dy: dd - 15, text: lb }, { at: q, dx: -8, dy: dd - 15, anchor: 'end', text: lb }, { at: q, dy: dd - 15, anchor: 'middle', text: lb });
+    for (dd = 18; dd <= 80; dd += 13) c.push({ at: q, dx: 8, dy: dd, text: lb }, { at: q, dx: -8, dy: dd, anchor: 'end', text: lb }, { at: q, dy: dd, anchor: 'middle', text: lb });
+    putSpot(o0, freeSpot(o0, c, []), 8);
+    ui.plot(0, o0);
+    var tn = ['GPU–leaf', 'leaf–spine', 'spine–core', 'tier 4', 'tier 5', 'tier 6'];
+    ui.bars(1, {
+      title: 'Transceivers by tier: ' + sp(a.X) + ' in all, ' + (a.X / v.N).toFixed(2) + ' per GPU', y: { label: 'thousands, 800G-equivalent', min: 0 }, barWidth: 40,
+      groups: a.x.map(function (n, i) { var val = n * Rp / 800 / 1000; return { label: tn[i], value: val.toFixed(0) + 'k', segs: [{ from: 0, to: val, color: i === 0 ? 3 : 1, name: tn[i] }] }; })
+    });
+    ui.badge(a.L > 5 ? 'Needs more than 5 tiers' : a.L + '-tier fabric', a.L <= 2 ? 'good' : a.L === 3 ? 'warn' : 'bad');
+    ui.readout([['Switch radix k', k + ' ports × ' + (Rp >= 1000 ? Rp / 1000 + 'T' : Rp + 'G')], ['Switches in the fabric', sp(a.sw)], ['Links (two transceivers each when optical)', sp(a.links)]]);
+    ui.note('Model: folded Clos (fat tree) of identical radix-k switches, half the ports down and half up above the leaf; the leaf splits its ports o : 1 between GPUs and uplinks. Capacity with L tiers: k (L = 1), d·k·(k/2)^(L−2) otherwise, d = GPU-facing ports per leaf. "Own plane": each GPU port goes to a separate, independent fabric (multi-plane), so each plane only needs to hold N GPUs. Every optical link has one transceiver at each end. Copper links, NVLink and the front-end network are not counted. Try 51.2 Tb/s switches: 100 000 GPUs at 800G no longer fit in three tiers.');
+  }
+});
+</script>
+
+</section>
+
+<section class="sec" id="silicon">
+<h2>Switch and accelerator silicon</h2>
+<p class="lead">Switch capacity grows by doubling the SerDes lane rate; the package edge (the "shoreline") has to carry it.</p>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Chip</th><th class="num">Capacity</th><th>SerDes</th><th>Ports</th><th>Role, notes</th></tr></thead>
+<tbody>
+<tr><td><span class="co">Broadcom</span> Tomahawk 5</td><td class="num">51.2 Tb/s</td><td>512 × 100G PAM4</td><td>64 × 800G</td><td>scale-out; 5 nm</td></tr>
+<tr><td><span class="co">Broadcom</span> Tomahawk 6</td><td class="num">102.4 Tb/s</td><td>512 × 200G or 1 024 × 100G</td><td>128 × 800G, 512 × 200G</td><td>"100 000+ XPUs in two tiers at 200G"; 3 nm</td></tr>
+<tr><td><span class="co">Broadcom</span> Tomahawk Ultra</td><td class="num">51.2 Tb/s</td><td>100G PAM4</td><td>—</td><td>scale-up Ethernet: 250 ns, link-layer retry, credit flow control</td></tr>
+<tr><td><span class="co">NVIDIA</span> Quantum-X Photonics</td><td class="num">115 Tb/s</td><td>200G</td><td>144 × 800G</td><td>InfiniBand, co-packaged optics</td></tr>
+<tr><td><span class="co">NVIDIA</span> Spectrum-X Photonics</td><td class="num">102.4 / 409.6 Tb/s</td><td>200G</td><td>128 / 512 × 800G</td><td>Ethernet CPO (SN6810 / SN6800)</td></tr>
+<tr><td><span class="co">NVIDIA</span> NVLink 5 switch</td><td class="num">7.2 TB/s</td><td>NVLink</td><td>72 links</td><td>scale-up, 2 per tray, 18 per NVL72</td></tr>
+</tbody></table></div>
+<p><span class="asof">Vendor product pages and press releases, as of November 2026.</span> XPU: any AI accelerator (GPU, tensor processing unit TPU, or custom chip).</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 300" role="img" aria-label="Top views of an accelerator package. Left, electrical I/O: two compute dies in the centre, HBM memory stacks on the left and right edges, SerDes on the top and bottom die edges with copper traces to the package edge and onward to the board. Right, co-packaged optics: the same package with optical engines placed on the substrate next to the die edges and fibres leaving the package.">
+  <text x="20" y="22" class="t">Electrical I/O today</text>
+  <rect class="m-org" x="30" y="40" width="300" height="210" rx="4"/>
+  <rect class="m-si" x="116" y="96" width="62" height="98"/><rect class="m-si" x="182" y="96" width="62" height="98"/>
+  <rect class="m-poly" x="62" y="96" width="42" height="22"/><rect class="m-poly" x="62" y="122" width="42" height="22"/>
+  <rect class="m-poly" x="62" y="148" width="42" height="22"/><rect class="m-poly" x="62" y="174" width="42" height="20"/>
+  <rect class="m-poly" x="256" y="96" width="42" height="22"/><rect class="m-poly" x="256" y="122" width="42" height="22"/>
+  <rect class="m-poly" x="256" y="148" width="42" height="22"/><rect class="m-poly" x="256" y="174" width="42" height="20"/>
+  <path class="elec" d="M126 96 V40 M146 96 V40 M166 96 V40 M194 96 V40 M214 96 V40 M234 96 V40 M126 194 V250 M146 194 V250 M166 194 V250 M194 194 V250 M214 194 V250 M234 194 V250"/>
+  <path class="elec thick" d="M120 98 H240 M120 192 H240"/>
+  <text x="180" y="270" class="mid s elec">SerDes shoreline → board → cable</text>
+  <text x="180" y="288" class="mid s">a lossy channel: ~22 dB at 200G (NVIDIA)</text>
+  <line class="dim" x1="360" y1="16" x2="360" y2="292"/>
+  <text x="380" y="22" class="t">Co-packaged optics</text>
+  <rect class="m-org" x="390" y="40" width="300" height="210" rx="4"/>
+  <rect class="m-si" x="476" y="96" width="62" height="98"/><rect class="m-si" x="542" y="96" width="62" height="98"/>
+  <rect class="m-poly" x="422" y="96" width="42" height="22"/><rect class="m-poly" x="422" y="122" width="42" height="22"/>
+  <rect class="m-poly" x="422" y="148" width="42" height="22"/><rect class="m-poly" x="422" y="174" width="42" height="20"/>
+  <rect class="m-poly" x="616" y="96" width="42" height="22"/><rect class="m-poly" x="616" y="122" width="42" height="22"/>
+  <rect class="m-poly" x="616" y="148" width="42" height="22"/><rect class="m-poly" x="616" y="174" width="42" height="20"/>
+  <rect class="box-opt" x="480" y="56" width="54" height="24" rx="2"/><rect class="box-opt" x="546" y="56" width="54" height="24" rx="2"/>
+  <rect class="box-opt" x="480" y="210" width="54" height="24" rx="2"/><rect class="box-opt" x="546" y="210" width="54" height="24" rx="2"/>
+  <path class="elec" d="M507 80 V96 M573 80 V96 M507 194 V210 M573 194 V210"/>
+  <path class="opt" d="M497 56 V32 M507 56 V32 M517 56 V32 M563 56 V32 M573 56 V32 M583 56 V32 M497 234 V266 M507 234 V266 M517 234 V266 M563 234 V266 M573 234 V266 M583 234 V266"/>
+  <text x="612" y="72" class="s opt">optical engine</text>
+  <text x="612" y="226" class="s opt">optical engine</text>
+  <text x="540" y="288" class="mid s">mm of copper, ~4 dB; fibre leaves the package</text>
+</svg>
+<div class="key-row"><span><i class="sw m-org"></i>organic substrate</span><span><i class="sw m-si"></i>compute die (Si)</span><span><i class="sw m-poly"></i>HBM stack</span><span><i class="sw c-elec"></i>copper (SerDes traces)</span><span><i class="sw" style="background:var(--c-opt)"></i>optical engine, fibre</span></div>
+<figcaption><b>Drawn:</b> an accelerator package in top view, twice, with HBM stacks on its left and right edges: left panel, electrical I/O leaving through SerDes on the other two edges to the board; right panel, co-packaged optics with optical engines on the substrate and fibre leaving the package; colours follow the key. HBM (high-bandwidth memory) takes two die edges; SerDes share the other two. Co-packaging puts the electrical-to-optical conversion millimetres from the die, removing the lossy board channel and its equaliser power. Loss figures: NVIDIA, 200G lanes.</figcaption>
+</figure>
+
+<p>Every lane leaving the package has to cross a die or package edge, so the edge length is a limit of its own. The length needed is the off-package bandwidth divided by the bandwidth that one millimetre of edge can carry.</p>
+
+<div class="eq" data-label="Shoreline needed" data-src="Definition; density figure: Broadcom CPO page (> 1 Tb/s per mm), as of 2026">
+$$ \ell_{\mathrm{edge}} = \frac{B_{\mathrm{I/O}}}{\rho_{\mathrm{edge}}} $$
+<div class="where">$\ell_{\mathrm{edge}}$ package or die edge needed · $B_{\mathrm{I/O}}$ off-package bandwidth, both directions · $\rho_{\mathrm{edge}}$ bandwidth per mm of edge</div>
+</div>
+<div class="ex" data-title="How much edge does one GPU's NVLink need?">
+<p>NVLink 5, both directions: $B_{\mathrm{I/O}} = 2 \times 7.2 = 14.4\un{Tb/s}$. Shoreline, $\ell_{\mathrm{edge}} = B_{\mathrm{I/O}}/\rho_{\mathrm{edge}}$ (L3.10): at $\rho = 1\un{Tb/s/mm}$ the optical engines need $\ell = 14.4/1 = 14.4\un{mm}$; NVLink 6 at 3.0 TB/s (both directions, in bytes): $B_{\mathrm{I/O}} = 8 \times 3.0 = 24\un{Tb/s}$, so $\ell = 24/1 = 24\un{mm}$. A reticle-limited die is 26 × 33 mm, and HBM already claims its two long edges.</p>
+</div>
+</section>
+
+<section class="sec" id="standards">
+<h2>Scale-up standards and memory</h2>
+<p class="lead">Scale-up used to be proprietary (NVLink). Since 2025, open alternatives build on the Ethernet 200G-per-lane physical layer (PHY).</p>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Interconnect</th><th>Owner</th><th>Network</th><th>Physical layer</th><th>Status <span class="asof">as of Nov 2026</span></th></tr></thead>
+<tbody>
+<tr><td>NVLink 5 / 6, NVLink Fusion</td><td>NVIDIA</td><td>scale-up, 72 GPUs per rack</td><td>NVIDIA</td><td>shipping; Fusion licenses NVLink to partner silicon (May 2025)</td></tr>
+<tr><td>UALink 200G 1.0</td><td>UALink Consortium</td><td>scale-up, up to 1 024 accelerators</td><td>IEEE 802.3 200G-per-lane PAM4</td><td>spec April 2025; four more specs April 2026</td></tr>
+<tr><td>ESUN, SUE-T</td><td>Open Compute Project</td><td>scale-up over Ethernet</td><td>Ethernet</td><td>OCP base specifications published (SUE-T v1.0.0; ESUN operator requirements v1.0.0)</td></tr>
+<tr><td>Ultra Ethernet</td><td>Ultra Ethernet Consortium</td><td>scale-out (credit flow control and link-level retry also serve scale-up)</td><td>Ethernet</td><td>1.0 June 2025 → 1.1 October 2026</td></tr>
+<tr><td>InfiniBand</td><td>NVIDIA</td><td>scale-out</td><td>200G SerDes (Quantum-X800)</td><td>shipping</td></tr>
+<tr><td>CXL 4.0</td><td>CXL Consortium</td><td>memory expansion and pooling</td><td>128 GT/s</td><td>released 2025</td></tr>
+</tbody></table></div>
+<p>ESUN: Ethernet for Scale-Up Networking · SUE-T: Scale-Up Ethernet Transport · CXL: Compute Express Link. Optical memory links (e.g. Celestial AI's Photonic Fabric, now Marvell) are in development, none in volume.</p>
+</section>
+
+<section class="sec" id="latency">
+<h2>Latency budget</h2>
+<p class="lead">At building scale, fibre is the slowest part of the network; inside a rack, switches and FEC are.</p>
+
+<p>The one-way latency of a path is the sum of four delays: the flight time in the fibre, the delay in each switch, one FEC decode per link, and the time to clock the packet out, paid once at the source and again at every store-and-forward hop.</p>
+
+<div class="eq key" data-label="One-way latency of a path" data-src="Derived; n_g ≈ 1.468 for standard single-mode fibre (chapter L2)">
+$$ t = \underbrace{\frac{n_g\,\ell}{c}}_{4.9\,\mathrm{ns/m}} + H\,t_{\mathrm{sw}} + (H+1)\,t_{\mathrm{FEC}} + (1 + h_{\mathrm{sf}})\,\frac{S}{R_{\mathrm{port}}} $$
+<div class="where">$t$ one-way latency · $n_g \approx 1.468$ fibre group index · $c$ speed of light · $\ell$ total path length · $H$ switch hops · $t_{\mathrm{sw}}$ switch latency · $t_{\mathrm{FEC}}$ FEC decode per link ($H+1$ links) · $S$ packet size · $h_{\mathrm{sf}}$ store-and-forward hops (0 for cut-through)</div>
+</div>
+
+<p>Only the first term grows with distance; the next two grow with the number of hops $H$.</p>
+
+<div class="demo" id="demo-latency"></div>
+<script>
+Course.demo('#demo-latency', {
+  title: 'Latency calculator — fibre, switches, FEC and serialisation',
+  controls: [
+    { key: 'tsw', label: 'Switch latency', min: 50, max: 2000, value: 250, log: true, fmt: function (v) { return v.toFixed(0); }, unit: 'ns' },
+    { key: 'tf', label: 'FEC decode per link', min: 0, max: 400, step: 10, value: 150, unit: 'ns' },
+    { key: 'S', label: 'Packet size', min: 64, max: 9000, value: 4096, log: true, fmt: function (v) { return v.toFixed(0); }, unit: 'B' },
+    { key: 'R', type: 'select', label: 'Port rate', options: [['200', '200 Gb/s'], ['400', '400 Gb/s'], ['800', '800 Gb/s'], ['1600', '1.6 Tb/s']], value: '800' },
+    { key: 'sf', type: 'toggle', label: 'Store-and-forward switches', value: false },
+    { key: 'H', label: 'Your path: switch hops', min: 0, max: 9, step: 1, value: 1 },
+    { key: 'l', label: 'Your path: length', min: 1, max: 3000, value: 20, log: true, fmt: function (v) { return v.toFixed(0); }, unit: 'm' }
+  ],
+  render: function (v, ui) {
+    var ser = v.S * 8 / (+v.R) ;  /* ns, since Gb/s = bit/ns */
+    var path = function (H, l) {
+      var fl = 4.897 * l, sw = H * v.tsw, fec = (H + 1) * v.tf, se = (1 + (v.sf ? H : 0)) * ser;
+      return { fl: fl, sw: sw, fec: fec, se: se, t: fl + sw + fec + se };
+    };
+    var y = path(v.H, v.l), ns = function (t) { return t < 1000 ? t.toFixed(0) + ' ns' : (t / 1000).toFixed(2) + ' µs'; };
+    var P = [['In rack\n1 hop, 3 m', path(1, 3)], ['Two tiers\n3 hops, 200 m', path(3, 200)], ['Three tiers\n5 hops, 800 m', path(5, 800)], ['Your path\n' + v.H + (v.H === 1 ? ' hop, ' : ' hops, ') + v.l.toFixed(0) + ' m\nround trip ' + (2 * y.t / 1000).toFixed(2) + ' µs', y]];
+    /* the legend gives each part's value on your path; the bar tops give the one-way totals */
+    ui.bars({
+      y: { label: 'One-way latency (µs)', min: 0 }, barWidth: 46, mb: 58,
+      legend: [{ name: 'Flight (fibre), yours ' + ns(y.fl), color: 1 }, { name: 'Switches, yours ' + ns(y.sw), color: 2 }, { name: 'FEC, yours ' + ns(y.fec), color: 7 }, { name: 'Serialisation, yours ' + ns(y.se), color: 4 }],
+      groups: P.map(function (q) { var o = q[1], a = o.fl / 1000, b = a + o.sw / 1000, c = b + o.fec / 1000, d = c + o.se / 1000;
+        return { label: q[0], value: d.toFixed(2) + ' µs', segs: [{ from: 0, to: a, color: 1, name: 'Flight' }, { from: a, to: b, color: 2, name: 'Switches' }, { from: b, to: c, color: 7, name: 'FEC' }, { from: c, to: d, color: 4, name: 'Serialisation' }] }; })
+    });
+    ui.note('Model: t = 4.9 ns/m × length + hops × switch latency + (hops + 1) × FEC decode + serialisation (once at the source, and at every hop if store-and-forward). Default switch latency 250 ns is Broadcom’s figure for Tomahawk Ultra; deep-buffer scale-out switches are slower. FEC 150 ns per link assumes every link terminates FEC. The three reference paths use illustrative lengths. Above roughly 100 m, fibre flight time dominates; inside a rack, switches and FEC do.');
+  }
+});
+</script>
+
+<div class="ex" data-title="Three-tier path across a building">
+<p>800 m of fibre, 5 switches at 250 ns, 6 FEC decodes at 150 ns, a 4 KiB packet at 800 Gb/s ($S/R_{\mathrm{port}}$ = 41 ns), cut-through ($h_{\mathrm{sf}} = 0$). One-way latency (L3.11), whose flight term uses $n_g/c = 1.468/(3\e{8}\un{m/s}) = 4.9\un{ns/m}$:</p>
+$$ \begin{aligned} t &= \frac{n_g\,\ell}{c} + H\,t_{\mathrm{sw}} + (H+1)\,t_{\mathrm{FEC}} + \frac{S}{R_{\mathrm{port}}} \;\text{(L3.11)} \\ &= 4.9\un{ns/m} \times 800\un{m} + 5 \times 250\un{ns} + 6 \times 150\un{ns} + 41\un{ns} \\ &= 3.92 + 1.25 + 0.90 + 0.04 = 6.1\un{µs} \text{ one way} \end{aligned} $$
+<p>The same path within one rack (1 hop, 3 m, so 2 FEC decodes), by the same equation:</p>
+$$ t = 4.9\un{ns/m} \times 3\un{m} + 1 \times 250\un{ns} + 2 \times 150\un{ns} + 41\un{ns} = 15 + 250 + 300 + 41 = 606\un{ns} = 0.61\un{µs} $$
+<p> A UALink pod targets about 1 µs round trip over copper under 4 m: that budget leaves no room for a building-scale detour.</p>
+</div>
+</section>
+
+<section class="sec" id="reliability">
+<h2>Reliability and link flaps</h2>
+<p class="lead">Failure rates add, so 10⁵ GPUs and 6 × 10⁵ transceivers fail often even when every part is good. A link that drops and recovers (a "flap") stalls a synchronous job like a dead GPU.</p>
+
+<p>Treat the cluster as a series system: the job stops when any one part fails. With constant failure rates, the rates of all the parts add.</p>
+
+<div class="eq key" data-label="System failure rate" data-src="Standard series-reliability model (constant failure rates)">
+$$ \lambda_{\mathrm{sys}} = \sum_i N_i\,\lambda_i, \qquad \mathrm{MTBF}_{\mathrm{sys}} = \frac{1}{\lambda_{\mathrm{sys}}}, \qquad P_{\mathrm{no\;fail}}(t) = e^{-\lambda_{\mathrm{sys}} t} $$
+<div class="where">$N_i$ number of parts of kind $i$ · $\lambda_i$ failure rate of one part (1/h; 1 FIT = 1 failure per 10⁹ h) · MTBF mean time between failures · $P_{\mathrm{no\;fail}}$ probability a job of length $t$ runs without interruption</div>
+</div>
+<p>Where (L3.12) comes from: a part with a constant failure rate has an exponential survival probability; the job survives only if every part does, and independent survival probabilities multiply.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ \frac{\mathrm{d}P_i}{\mathrm{d}t} = -\lambda_i P_i \;\Rightarrow\; P_i(t) = e^{-\lambda_i t} $$</div><div class="dw">constant rate: the chance of failing in the next $\mathrm{d}t$ is $\lambda_i\,\mathrm{d}t$, whatever the part's age; $P_i(0) = 1$</div></div>
+<div class="dl"><div class="dm">$$ P_{\mathrm{no\;fail}}(t) = \prod_i \left[P_i(t)\right]^{N_i} $$</div><div class="dw">series system: all parts must survive, and their failures are independent</div></div>
+<div class="dl"><div class="dm">$$ P_{\mathrm{no\;fail}}(t) = \exp\!\Big(-t\sum_i N_i\lambda_i\Big) = e^{-\lambda_{\mathrm{sys}} t}, \qquad \lambda_{\mathrm{sys}} = \sum_i N_i\,\lambda_i $$</div><div class="dw">a product of exponentials is the exponential of the sum: the rates add</div></div>
+<div class="dl"><div class="dm">$$ \mathrm{MTBF}_{\mathrm{sys}} = \int_0^\infty P_{\mathrm{no\;fail}}(t)\,\mathrm{d}t = \frac{1}{\lambda_{\mathrm{sys}}} $$</div><div class="dw">the mean time to the first failure is the integral of the survival probability; after a repair the clock restarts with the same rate, so it is also the mean time between failures: equation (L3.12)</div></div>
+<div class="dl"><div class="dm">$$ \lambda_{\mathrm{sys}} = \frac{419}{54 \times 24\ \mathrm{h}} = 0.323\ \mathrm{h^{-1}}, \qquad \mathrm{MTBF}_{\mathrm{sys}} = \frac{1}{\lambda_{\mathrm{sys}}} = 3.1\ \mathrm{h} $$</div><div class="dw">check with the Llama 3 run below: 419 interruptions in 54 days</div></div>
+<div class="dl"><div class="dm">$$ P_{\mathrm{no\;fail}}(24\ \mathrm{h}) = e^{-\lambda_{\mathrm{sys}} t} = e^{-0.323 \times 24} = 4.3\times10^{-4} $$</div><div class="dw">a day-long run without a checkpoint restart is practically impossible</div></div>
+</div>
+
+<p>The mean time between failures is the inverse of the summed rate, so it is inversely proportional to the number of parts.</p>
+
+<div class="ex" data-title="Llama 3 405B pre-training on 16 384 GPUs (Meta, 2024)">
+<p>54 days ($54 \times 24 = 1\,296$ h), 419 unexpected interruptions. The series model (L3.12), with the system rate measured as interruptions per run time:</p>
+$$ \mathrm{MTBF}_{\mathrm{sys}} = \frac{1}{\lambda_{\mathrm{sys}}} \;\text{(L3.12)}, \qquad \lambda_{\mathrm{sys}} = \frac{\text{interruptions}}{t} = \frac{419}{1\,296\un{h}} = 0.323\un{h^{-1}} \;\Rightarrow\; \mathrm{MTBF}_{\mathrm{sys}} = \frac{1\,296}{419} = 3.1\un{h} $$
+<p>Faulty GPUs caused 148 (35 % of 419; Meta's table prints 30.1 %), HBM 72 (17 %), network switches and cables 35 (8.4 %): one every $1\,296/35 = 37$ hours.</p>
+<p>Per GPU, keep only the GPU term of $\lambda_{\mathrm{sys}} = \sum_i N_i\,\lambda_i$ (L3.12): $N\lambda_{\mathrm{GPU}} = 148/1\,296\un{h}$, so</p>
+$$ \frac{1}{\lambda_{\mathrm{GPU}}} = \frac{N\,t}{\text{failures in } t} = \frac{16\,384 \times 1\,296\un{h}}{148} = 1.4\e{5}\un{h} \;(16 \text{ years}) $$
+<p>A very reliable part, multiplied by sixteen thousand.</p>
+</div>
+
+<figure class="fig narrow">
+<div id="plot-mtbi"></div>
+<figcaption><b>Plotted:</b> mean time between interruptions (h, log scale) against GPUs in the job (log scale, 1k–1M), for all causes and for network switch/cable failures only; the dot is Llama 3's measured value and the vertical line marks 100k GPUs. Mean time between interruptions if the Llama 3 failure rates scale with GPU count (all causes and network only). At 100 000 GPUs: about 30 minutes and 6 hours.</figcaption>
+</figure>
+<script>
+(function () {
+  var M = Course.math, Ns = M.logspace(1000, 1000000, 120);
+  Course.plot('#plot-mtbi', {
+    w: 560, h: 300,
+    x: { label: 'GPUs in the job', log: true, min: 1000, max: 1000000, short: 'GPUs', fmt: function (x) { return x >= 1e6 ? (x / 1e6) + 'M' : Math.round(x / 1e3) + 'k'; } }, y: { label: 'Mean time between interruptions (h)', log: true, min: 0.01, max: 1000 },
+    series: [
+      { name: 'All causes', pts: Ns.map(function (N) { return [N, 3.093 * 16384 / N]; }), color: 1 },
+      { name: 'Network switch / cable only', pts: Ns.map(function (N) { return [N, 37.03 * 16384 / N]; }), color: 2 }
+    ],
+    marks: [{ pt: [16384, 3.093], label: 'Llama 3, measured: 3.1 h', color: 1, anchor: 'end', dy: 22 }, { v: 100000, label: '100k GPUs' },
+      { pt: [100000, 3.093 * 16384 / 1e5], label: '0.51 h ≈ 30 min', color: 1, anchor: 'start' }, { pt: [100000, 37.03 * 16384 / 1e5], label: '6.1 h', color: 2, anchor: 'start' }]
+  });
+})();
+</script>
+
+<div class="trap"><p><b>Optics are counted in hundreds of thousands.</b> <b>Assume a transceiver MTBF of 10⁶ h</b> (a round number). With 600 000 of them, $\mathrm{MTBF}_{\mathrm{sys}} = 1/(N_i\lambda_i) = \mathrm{MTBF}_i/N_i$ (L3.12) $= 10^6/6\e{5} = 1.7$ h: an optics event every couple of hours. (10⁶ h is 1000 FIT; at the ≈ 300 FIT OIF figure used in <a data-ch-link="L1"></a> (and used again later in <a data-ch-link="L4"></a>), $\mathrm{MTBF} = 10^9/\mathrm{FIT} = 10^9/300 = 3.3\e{6}$ h, the interval is 5.6 h.)</p>
+<p>Probably pessimistic for job-stopping events: at 10⁶ h, even 3 × 10⁴ transceivers would fail $\lambda_{\mathrm{sys}}t = N_i\lambda_i t$ ≈ 40 times in Llama 3's 1 296 h, yet Meta logged 35 switch-and-cable interruptions in all. Fewer, cooler parts and links that retry instead of flapping matter as much as pJ/bit.</p></div>
+</section>
+
+<section class="sec" id="inward">
+<h2>How optics moves next to the ASIC</h2>
+<p class="lead">Copper is squeezed from both sides: lane rate cuts its reach, and the scale-up domain grows beyond one rack. Optics moves in where reach runs out, ending beside the ASIC (application-specific integrated circuit: the switch or accelerator chip).</p>
+
+<p>Inside a scale-up domain the choice of medium comes down to one comparison: the longest cable the domain needs against the copper reach at its lane rate, taken from the fit above.</p>
+
+<div class="eq" data-label="Rack-in or rack-out" data-src="Derived from the copper-reach fit above">
+$$ \ell_{\mathrm{domain}} \le \ell_{\mathrm{Cu}}(R_{\mathrm{lane}}) \;\Rightarrow\; \text{copper}; \qquad \ell_{\mathrm{domain}} \gt \ell_{\mathrm{Cu}} \;\Rightarrow\; \text{optics} $$
+<div class="where">$\ell_{\mathrm{domain}}$ longest cable inside the scale-up domain · $\ell_{\mathrm{Cu}}$ copper reach at the lane rate. At 400G per lane $\ell_{\mathrm{Cu}} \approx 0.6$ m: shorter than the height of a rack.</div>
+</div>
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 310" role="img" aria-label="Where copper ends and optics starts, for six cases, on a distance ladder from the package to the data hall. Pluggable switches: copper to the front panel. Co-packaged switches: copper only inside the package. Scale-up in one rack: all copper. Scale-up over one to four racks: copper inside the rack, optics between racks. Scale-up at 400G per lane: copper only to about 0.6 metres, co-packaged optics alongside. Accelerator optical I/O chiplets: optics from beside the die.">
+  <text x="260" y="30" class="mid s">package</text><text x="260" y="46" class="mid s m">mm of copper</text>
+  <text x="360" y="30" class="mid s">board, front panel</text><text x="360" y="46" class="mid s m">pluggables</text>
+  <text x="460" y="30" class="mid s">one rack</text><text x="460" y="46" class="mid s m">Cu ≈ 1 m at 200G</text>
+  <text x="560" y="30" class="mid s">1–4 racks</text><text x="560" y="46" class="mid s m">UALink: &lt; 4 m</text>
+  <text x="660" y="30" class="mid s">row, hall</text><text x="660" y="46" class="mid s m">DR 500 m, FR 2 km</text>
+  <line class="dim dash" x1="210" y1="58" x2="210" y2="270"/>
+  <line class="dim dash" x1="310" y1="58" x2="310" y2="270"/>
+  <line class="dim dash" x1="410" y1="58" x2="410" y2="270"/>
+  <line class="dim dash" x1="510" y1="58" x2="510" y2="270"/>
+  <line class="dim dash" x1="610" y1="58" x2="610" y2="270"/>
+  <line class="dim dash" x1="710" y1="58" x2="710" y2="270"/>
+  <text x="200" y="86" class="s end">Scale-out switch, pluggables</text>
+  <line class="elec thick" x1="210" y1="82" x2="410" y2="82"/>
+  <line class="opt thick" x1="410" y1="82" x2="700" y2="82"/>
+  <circle class="f-ink" cx="410" cy="82" r="4"/>
+  <text x="200" y="122" class="s end">Scale-out switch, CPO (2024–26)</text>
+  <line class="elec thick" x1="210" y1="118" x2="280" y2="118"/>
+  <line class="opt thick" x1="280" y1="118" x2="700" y2="118"/>
+  <circle class="f-ink" cx="280" cy="118" r="4"/>
+  <text x="200" y="158" class="s end">Scale-up in one rack (NVL72)</text>
+  <line class="elec thick" x1="210" y1="154" x2="500" y2="154"/>
+  <text x="200" y="194" class="s end">Scale-up over 1–4 racks (UALink)</text>
+  <line class="elec thick" x1="210" y1="190" x2="500" y2="190"/>
+  <line class="opt thick" x1="500" y1="190" x2="600" y2="190"/>
+  <circle class="f-ink" cx="500" cy="190" r="4"/>
+  <text x="200" y="230" class="s end">Scale-up at 400G per lane (Kyber)</text>
+  <line class="elec thick" x1="210" y1="221" x2="450" y2="221"/>
+  <line class="opt thick" x1="280" y1="231" x2="600" y2="231"/>
+  <text x="456" y="225" class="s elec">0.6 m</text>
+  <text x="200" y="266" class="s end">XPU optical I/O chiplets</text>
+  <line class="elec thick" x1="210" y1="262" x2="240" y2="262"/>
+  <line class="opt thick" x1="240" y1="262" x2="600" y2="262"/>
+  <circle class="f-ink" cx="240" cy="262" r="4"/>
+  <text x="460" y="290" class="mid s">the copper → optics boundary (dot) moves toward the chip</text>
+  <line x1="700" y1="300" x2="220" y2="300" marker-end="url(#arr)"/>
+</svg>
+<div class="key-row"><span><i class="sw c-elec"></i>copper (electrical)</span><span><i class="sw c-opt"></i>optics (fibre)</span><span><i class="sw" style="background:var(--ink)"></i>where copper hands over to optics</span></div>
+<figcaption><b>Drawn:</b> the rack-in or rack-out test (L3.13) applied to the rows of the table below, on a distance ladder that is not to scale. Each row shows how far copper (blue) runs before optics (red) takes over. Copper reach from the fit (L3.5): $1.8 \times 2^{-0.76} = 1.1$ m at 200G per lane and $1.8 \times 4^{-0.76} = 0.63$ m at 400G, shorter than a rack; UALink 1.0 asks for &lt; 4 m across 1–4 racks. Where the two lines overlap, copper and optics run side by side (Kyber: co-packaged optics alongside copper).</figcaption>
+</figure>
+
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Where</th><th>What changes</th><th>Who, when</th></tr></thead>
+<tbody>
+<tr><td>Scale-out switch</td><td>pluggables → co-packaged optics with external lasers</td><td>Broadcom TH5-Bailly (2024), TH6-Davisson (Oct 2025); NVIDIA Quantum-X Photonics samples and first large deployment 2026 (Lambda), Spectrum-X Photonics in full production (NVIDIA, Nov 2026)</td></tr>
+<tr><td>Scale-up domain beyond one rack</td><td>copper inside, optics between racks</td><td>UALink 1.0 target: cables &lt; 4 m spanning 1–4 racks, request–response round trip &lt; 1 µs</td></tr>
+<tr><td>Scale-up fabric</td><td>co-packaged optics alongside copper</td><td>NVIDIA Kyber racks, Feynman generation: "copper and co-packaged optics scale-up" (GTC 2026)</td></tr>
+<tr><td>XPU package</td><td>optical I/O chiplets beside the die</td><td>Ayar Labs (joined the NVLink Fusion ecosystem, 2026), Celestial AI (now Marvell) — demonstrations and samples</td></tr>
+<tr><td>Rack power</td><td>≈ 120 kW (GB200) toward 1 MW racks on 800 V DC</td><td>NVIDIA: 800 V DC "starting in 2027", with Kyber</td></tr>
+</tbody></table></div>
+
+<div class="industry" data-title="co-packaged optics in the scale-out fabric">
+<p><span class="co">NVIDIA</span><span class="co">Lambda</span><span class="co">Broadcom</span> Quantum-X Photonics Q3450-LD: 144 × 800G InfiniBand ports, 18 removable light-source modules. Lambda (1 June 2026): 3.95 kW per switch against 7.0 kW for a pluggable switch (measured or rated not stated); citing NVIDIA, the back-end fabric is 86 % of networking power at GB300 NVL72 scale. Claims: NVIDIA 3.5× power efficiency and 10× resiliency; Broadcom TH6-Davisson &gt; 3.5× power savings.</p>
+<p><b>The shared challenge:</b> serviceability. A pluggable swaps in a minute; an optical engine sits beside a 102.4 Tb/s die. Hence removable external lasers, fibre shuffles, and link-level retry so a marginal lane degrades instead of flapping. <span class="asof">As of November 2026.</span></p>
+</div>
+
+<div class="industry" data-title="open scale-up and optical switching">
+<p><span class="co">UALink Consortium</span><span class="co">Broadcom</span><span class="co">Google</span> UALink 200G 1.0 (April 2025): pods of 1 024 accelerators on the IEEE 200G PHY. Tomahawk Ultra: 250 ns scale-up Ethernet. Google TPU v4: 4 096 chips through optical circuit switches at &lt; 5 % of system cost and &lt; 3 % of power; Ironwood pods (2025): 9 216 chips, nearly 10 MW.</p>
+<p><b>The shared challenge:</b> memory-semantic traffic beyond one rack within ≈ 1 µs round trip — at 200–400G per lane, optics with almost no FEC latency and no added power. <span class="asof">As of November 2026.</span></p>
+</div>
+</section>
+
+<section class="sec check" id="check">
+<h2>Check yourself</h2>
+<details><summary>A GPU has 1.8 TB/s of NVLink and one 800G NIC. What is the ratio of scale-up to scale-out bandwidth, per direction?</summary><p>NVLink each way, in bits, $8\,B_{\mathrm{GPU}}/2$ (as in L3.2): $1.8/2 = 0.9$ TB/s = 7.2 Tb/s each way. NIC: 0.8 Tb/s each way. Ratio $(8\,B_{\mathrm{GPU}}/2)/R_{\mathrm{port}} = 7.2/0.8$: 9 : 1.</p></details>
+<details><summary>How many GPUs fit in a non-blocking two-tier fabric of 51.2 Tb/s switches at 400G ports? Three tiers?</summary><p>Radix, $k = C_{\mathrm{sw}}/R_{\mathrm{port}}$ (L3.6): $k = 51.2/0.4 = 128$. Fat-tree capacity, $N_{\max} = 2(k/2)^L$ (L3.7). Two tiers, $k^2/2$: $128^2/2 = 8\,192$. Three tiers, $k^3/4$: $128^3/4 = 524\,288$.</p></details>
+<details><summary>A 32 000-GPU cluster, one 800G port per GPU, three tiers, all optical, 14 W modules. How many transceivers and how much power?</summary><p>$N_{\mathrm{xcvr}} = 2\,N_{\mathrm{links}} = 2\,N p\left(1 + \frac{L-1}{o}\right)$ (L3.8) with $p = 1$, $L = 3$, $o = 1$: $N_{\mathrm{xcvr}} = 2 \times 3 \times 32\,000 = 192\,000$; $P_{\mathrm{optics}} = N_{\mathrm{xcvr}}\,E_{\mathrm{bit}}\,R_{\mathrm{port}}$ (L3.9), with $E_{\mathrm{bit}}R_{\mathrm{port}} = 14$ W per module: $P = 192\,000 \times 14\un{W} = 2.69$ MW.</p></details>
+<details><summary>Using the fit, what copper reach do you expect at 400G per lane, and what does it imply for a 72-GPU rack?</summary><p>Copper reach, $\ell_{\mathrm{Cu}} \approx 1.8\un{m}\,(R_{\mathrm{lane}}/100\un{Gb/s})^{-0.76}$ (L3.5): $1.8 \times 4^{-0.76} = 0.63$ m. Against $\ell_{\mathrm{domain}} \le \ell_{\mathrm{Cu}}$ (L3.13): a rack is about 2 m tall, so a cable spine joining all trays to central switches no longer fits in passive copper: either retimers in the cable, a smaller copper domain, or optics inside the rack.</p></details>
+<details><summary>What is the one-way flight time across 500 m of fibre, and how many 150 ns FEC decodes equal it?</summary><p>Flight time, the first term of (L3.11), $n_g\,\ell/c$ with $n_g/c = 1.468/(3\e{8}\un{m/s}) = 4.9$ ns/m: $500 \times 4.9 = 2.45\un{µs}$; divided by $t_{\mathrm{FEC}}$, $2.45\un{µs}/150\un{ns} = 16.3$: the same as about 16 FEC decodes. At this scale FEC is not the problem; in a 3 m rack link ($3 \times 4.9$ = 14.7 ns) it is.</p></details>
+<details><summary>Why do multi-plane fabrics save optics?</summary><p>Each plane holds only $N$ GPUs on low-rate ports, so the switch radix, $k = C_{\mathrm{sw}}/R_{\mathrm{port}}$ (L3.6), is high ($k = 512$ at 200G) and two tiers suffice where one fat fabric of 800G ports needs three. Links per GPU port, $N_{\mathrm{links}}/(Np) = 1 + (L-1)/o$ (L3.8), fall from 3 to 2: a third fewer transceivers and one fewer hop.</p></details>
+<details><summary>Llama 3 saw one network switch or cable interruption every 37 hours on 16 384 GPUs. What would 131 072 GPUs see?</summary><p>$\mathrm{MTBF}_{\mathrm{sys}} = 1/\lambda_{\mathrm{sys}}$ with $\lambda_{\mathrm{sys}} = \sum_i N_i\,\lambda_i$ (L3.12), so MTBF scales as $1/N$. Eight times as many parts: $37/8 \approx 4.6$ hours between network interruptions.</p></details>
+</section>
+
+<section class="sec appendix" id="appendix"><h2>Appendix</h2>
+<h3>A real cluster: Meta's 24K-GPU RoCE fabric</h3>
+<p>This belongs to Section 4, Topology arithmetic: a deployed fabric that is non-blocking inside each pod and oversubscribed above it, the oversubscription $o$ of (L3.8) placed one tier higher.</p>
+<div class="ex" data-title="Meta's 24K-GPU RoCE cluster (Llama 3)">
+<p>16 GPUs per rack on one top-of-rack switch; 192 racks per pod $= 3\,072$ GPUs, non-blocking; 8 pods $= 24\,576$ GPUs, aggregation tier oversubscribed 1 : 7. The scheduler keeps traffic inside pods.</p>
+</div>
+</section>
+
+<section class="sec sources" id="sources">
+<h2>Sources</h2>
+<ol class="srclist"><li id="src-1">NVIDIA, DGX GB200 user guide, "Hardware" (read Nov 2026): tray contents, 9 switch trays × 2 NVSwitch chips × 72 ports, ≈ 120 kW, power shelves, ConnectX-7 400G / ConnectX-8 800G NICs, BlueField-3.</li><li id="src-2">NVIDIA NVLink product page (read Nov 2026): 1.8 TB/s and 130 TB/s (NVLink 5); 3.0 TB/s, 36 links, 216 TB/s (Vera Rubin, preliminary). NVIDIA developer blog on GB200 NVL72 (2024): 18 ports per GPU, copper cable cartridge.</li><li id="src-3">"About 5 000 copper cables" and ≈ 20 kW saved against optics: attributed to NVIDIA's GTC 2024 keynote (March 2024); not found on NVIDIA's product page, developer blog or GTC 2024 wrap-up; reported from the keynote in AnandTech's live blog (19 March 2024) and LightCounting's April 2024 newsletter (5 184 copper cables); keynote video not checked. Two lanes (differential pairs) per direction per link: NVIDIA Blackwell Architecture Technical Overview, as quoted in the Wikipedia NVLink article (the PDF itself not opened).</li><li id="src-4">IEEE 802.3 adopted objectives: P802.3bj (2012), cd (2016), ck (2018), db (2020), dj (March 2024); P802.3dj opening report, July 2026 (IEEE SA recirculation ballot).</li><li id="src-5">Broadcom product pages BCM78900 (Tomahawk 5), BCM78910 (Tomahawk 6), BCM78920 (Tomahawk Ultra) and CPO page (read Nov 2026).</li><li id="src-6">NVIDIA press release on Spectrum-X / Quantum-X Photonics (18 March 2025); NVIDIA developer blog "Scaling AI factories with co-packaged optics" (18 August 2025): SN6810 / SN6800, ~22 dB versus ~4 dB at 200G. NVIDIA, 800 V HVDC blog (20 May 2025); GTC 2026 blog (March 2026); NVIDIA silicon photonics networking page (read Nov 2026): Spectrum-X Ethernet Photonics "in full production", Q3450-LD.</li><li id="src-7">Lambda blog, "Unbox one of NVIDIA's first co-packaged optics switches with us. See why we bet on CPO early." (1 June 2026); "Lambda announces the world's first large-scale CPO deployment of NVIDIA Photonics switches" (16 November 2026).</li><li id="src-8">UALink 200G 1.0 news release (8 April 2025) and consortium site; UALink white paper "Introducing UALink 200G 1.0 Specification" (Kalyanasundharam, 2025): cable &lt; 4 m, 1–4 racks, RTT &lt; 1 µs, up to 1 024 accelerators; UALink four-specification release (7 April 2026). OCP wiki, Networking/ESUN page (read Nov 2026). Ultra Ethernet specification history. Ethernet Alliance 2026 Ethernet Roadmap. NVIDIA NVLink Fusion release (18 May 2025). CXL Consortium, CXL 4.0 specification press release (18 November 2025). Marvell, "Marvell Completes Acquisition of Celestial AI" (2 February 2026).</li><li id="src-9">Llama Team (Meta), "The Llama 3 herd of models," arXiv:2407.21783 (2024): §3.3.1 network, Table 5 interruptions.</li><li id="src-10">M. Al-Fares, A. Loukissas, A. Vahdat, "A scalable, commodity data center network architecture," SIGCOMM 2008. P. Patarasuk, X. Yuan, "Bandwidth optimal all-reduce algorithms for clusters of workstations," J. Parallel Distrib. Comput. 69(2), 117–124 (2009).</li><li id="src-11">N. P. Jouppi et al., "TPU v4: an optically reconfigurable supercomputer…," ISCA 2023 (arXiv:2304.01433). Google, Ironwood TPU blog (9 April 2025). Credo HiWire AEC product page. Ayar Labs home page (2026).</li></ol>
+</section>
+
+</main>
+</body>
+</html>

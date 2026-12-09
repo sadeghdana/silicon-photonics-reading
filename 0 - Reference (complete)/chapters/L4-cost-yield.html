@@ -1,0 +1,1021 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L4 · Cost, yield and manufacturability</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/chapters.js"></script>
+<script src="../assets/plot.js"></script>
+<script src="../assets/course.js"></script>
+</head>
+<body data-chapter="L4">
+<main>
+
+<div class="bg">
+  <dl>
+    <dt>Optical engine</dt><dd>Photonic IC (PIC) plus driver and transimpedance-amplifier (TIA) electronic IC (EIC), with its fibre interface, as one part. <a data-ch-link="K4"></a></dd>
+    <dt>Co-packaged optics (CPO)</dt><dd>Engines on the switch-ASIC (application-specific IC) package substrate; lasers in front-panel external-laser (ELSFP) modules. <a data-ch-link="L1"></a></dd>
+    <dt>FIT</dt><dd>Failures in $10^9$ device-hours; pluggables ≈ 300 FIT (OIF, 2022). <a data-ch-link="L1"></a></dd>
+    <dt>Process spread</dt><dd>Thickness and width errors move a ring resonance by nm across a wafer. <a data-ch-link="K1"></a></dd>
+    <dt>Power per port</dt><dd>800G retimed module ≈ 14 W; co-packaged ≈ 5.5 W per 800G (Broadcom Bailly). <a data-ch-link="L1"></a> <a data-ch-link="L2"></a></dd>
+  </dl>
+</div>
+
+<div class="bigpic">
+<figure class="fig" style="border:0;padding:0;margin:0">
+<svg class="sch" viewBox="0 0 720 300" role="img" aria-label="Test-insertion flow for a co-packaged optical engine: wafer test, engine bond, engine test, package test, system. Under each stage a bar shows, on a log scale, the value lost if a failure is first found there: about 2 dollars at wafer test, 26 after bonding, 69 after fibre attach and test, 9.5 thousand inside a soldered package, and more in the field.">
+  <!-- stage boxes -->
+  <rect class="box" x="14" y="20" width="124" height="64" rx="6"/>
+  <rect class="box" x="156" y="20" width="124" height="64" rx="6"/>
+  <rect class="box" x="298" y="20" width="124" height="64" rx="6"/>
+  <rect class="box-ctrl" x="440" y="20" width="124" height="64" rx="6"/>
+  <rect class="box-ctrl" x="582" y="20" width="124" height="64" rx="6"/>
+  <line x1="139" y1="52" x2="154" y2="52" marker-end="url(#arr)"/>
+  <line x1="281" y1="52" x2="296" y2="52" marker-end="url(#arr)"/>
+  <line x1="423" y1="52" x2="438" y2="52" marker-end="url(#arr)"/>
+  <line x1="565" y1="52" x2="580" y2="52" marker-end="url(#arr)"/>
+  <text x="76" y="41" class="mid t">Wafer test</text>
+  <text x="76" y="59" class="mid s">PIC, EIC on wafer</text>
+  <text x="76" y="74" class="mid s">light in, light out</text>
+  <text x="218" y="41" class="mid t">Engine bond</text>
+  <text x="218" y="59" class="mid s">EIC flip-chipped</text>
+  <text x="218" y="74" class="mid s">onto the PIC</text>
+  <text x="360" y="41" class="mid t">Engine test</text>
+  <text x="360" y="59" class="mid s">fibre attached,</text>
+  <text x="360" y="74" class="mid s">burn-in, full test</text>
+  <text x="502" y="41" class="mid t">Package test</text>
+  <text x="502" y="59" class="mid s">ASIC + 16 engines</text>
+  <text x="502" y="74" class="mid s">soldered: no rework</text>
+  <text x="644" y="41" class="mid t">System</text>
+  <text x="644" y="59" class="mid s">switch in the rack</text>
+  <text x="644" y="74" class="mid s">field swap, downtime</text>
+  <!-- value-at-risk bars, log scale: h = 30 log10(v) + 14, base y = 272 -->
+  <line class="dim" x1="14" y1="272" x2="706" y2="272"/>
+  <rect class="f-accent" x="48" y="249" width="56" height="23"/>
+  <rect class="f-accent" x="190" y="216" width="56" height="56"/>
+  <rect class="f-accent" x="332" y="203" width="56" height="69"/>
+  <rect class="f-ctrl" opacity="0.35" x="474" y="139" width="56" height="133"/>
+  <rect class="f-ctrl" opacity="0.2" x="616" y="122" width="56" height="150"/>
+  <path class="ctrl dash" d="M616 122 H672"/>
+  <text x="76" y="241" class="mid">≈ 2</text>
+  <text x="218" y="208" class="mid">≈ 26</text>
+  <text x="360" y="195" class="mid">≈ 69</text>
+  <text x="502" y="131" class="mid">≈ 9 500</text>
+  <text x="644" y="114" class="mid">&gt; 9 500</text>
+  <text x="644" y="100" class="mid s">+ downtime</text>
+  <text x="360" y="292" class="mid s">US dollars lost when a failure is first found at this stage · log scale · illustrative 2026 estimates (worked examples below)</text>
+</svg>
+<div class="key-row"><span><i class="sw" style="background:var(--surface-2);border-color:var(--ink-2)"></i>stage where a bad engine is scrapped alone</span><span><i class="sw" style="background:color-mix(in srgb, var(--c-ctrl) 12%, var(--surface));border-color:var(--c-ctrl)"></i>stage after soldering: the whole package is at risk</span><span><i class="sw" style="background:var(--accent-soft)"></i>value lost, engine stages</span><span><i class="sw" style="background:var(--c-ctrl);opacity:.35"></i>value lost, package and system</span></div>
+<figcaption><b>Drawn:</b> the test-insertion flow of a co-packaged engine as five stages left to right (wafer test, engine bond, engine test, package test, system); the bar under each stage gives, on a log scale, the US dollars lost if a failure is first found there. The 2 and 9 500 dollars are the good-die and package costs worked out below; the 69 dollars of a known-good engine (tested, burned in, scrap included) and the 26 dollars after engine bond (two dies and the bond) are estimates. The same defect costs about five thousand times more inside a soldered co-packaged switch than at wafer test. Photonic cost engineering is mostly finding failures further left.</figcaption>
+</figure>
+<ul class="take">
+  <li><b>Yields multiply</b>Sixteen engines at 99.3 % each give an 89 % package; untested engines at 82 % give 4 %.</li>
+  <li><b>Test is a cost line, not overhead</b>Optical test cost per die rivals the die itself; wafer-level test is what makes known-good engines affordable.</li>
+  <li><b>Watts are cheap, capacity is not</b>A watt costs about <span class="no-tex">$5</span> of electricity over five years; in a power-capped hall it also costs the compute it displaces.</li>
+</ul>
+</div>
+
+<section class="sec" id="anatomy">
+<h2>What a link costs</h2>
+<p class="lead">Price is quoted per unit of capacity; behind it sits a chain of steps, each adding cost and losing parts.</p>
+
+<div class="eq" data-label="Price per capacity" data-src="Definition">
+$$ p_{\mathrm{Gb}} = \frac{P_{\mathrm{module}}}{R_{\mathrm{module}}}\qquad [\$\ \text{per Gb/s}] $$
+<div class="where">$p_{\mathrm{Gb}}$ price per Gb/s ("dollars per gig") · $P_{\mathrm{module}}$ module or engine price · $R_{\mathrm{module}}$ its aggregate rate (800 Gb/s for an 800G module)</div>
+</div>
+<p>Cost builds up step by step. Each step adds its own cost $c_k$ to every unit that enters, but only a fraction $Y_k$ leave it good. The money spent on the scrapped units is carried by the survivors, hence the division by $Y_k$.</p>
+
+<div class="eq key" data-label="Cost per good unit after a step" data-src="Derived: a step that passes a fraction Y of its inputs spreads the cost of the scrapped ones over the survivors">
+$$ C_k = \frac{C_{k-1} + c_k}{Y_k} $$
+<div class="where">$C_{k-1}$ cost of a good unit entering step $k$ · $c_k$ cost the step adds (labour, tool time, parts) · $Y_k$ fraction that leaves the step good · $C_k$ cost per good unit leaving it</div>
+</div>
+
+<p>Applied step after step, the division compounds: a loss late in the chain scraps everything already spent on the unit, so it costs more than the same loss early on. In the chart below, note the last three bars: assembly, test and yield loss.</p>
+
+<figure class="fig">
+<div id="fig-waterfall"></div>
+<figcaption><b>Plotted:</b> share of module cost (%) as a waterfall: each bar adds one part (DSP, lasers + optics, driver + TIA, PCB and housing, assembly and fibre, test and burn-in, yield loss) on top of the previous ones, and the last bar is the total module cost. Cost of a retimed 800G module. <b>Illustrative split (2026 estimate), not measured data</b>; real splits are confidential. The shape is the point: assembly, test and yield loss together rival the digital signal processor (DSP) or the optics.</figcaption>
+</figure>
+<script>
+/* freeSpot(o, cands, taken): a text mark for plot o at the first candidate spot that stays inside the plot box and
+   that no curve, dot, level line, dimension arrow or earlier label (boxes in taken) crosses; if none is clear, the one with the fewest crossings.
+   A candidate is { at: [x, y] (data), dx, dy (px), anchor, text }; the result is a { text, at, anchor, bold } mark.
+   text may be an array of lines (15 px apart): the result then carries the other lines in .more (see putSpot). */
+function freeSpot(o, cands, taken) {
+  var W = o.w || 640, H = o.h || 340, l = o.ml || 64, t = o.mt || 12, pw = W - l - (o.mr || 18), ph = H - t - 46, X = o.x, Y = o.y;
+  function f(ax, v) { return ax.log ? Math.log10(v) : v; }
+  function sx(v) { return l + (f(X, v) - f(X, X.min)) / (f(X, X.max) - f(X, X.min)) * pw; }
+  function sy(v) { return t + ph - (f(Y, v) - f(Y, Y.min)) / (f(Y, Y.max) - f(Y, Y.min)) * ph; }
+  function ix(p) { var a = f(X, X.min) + (p - l) / pw * (f(X, X.max) - f(X, X.min)); return X.log ? Math.pow(10, a) : a; }
+  function iy(p) { var a = f(Y, Y.min) + (t + ph - p) / ph * (f(Y, Y.max) - f(Y, Y.min)); return Y.log ? Math.pow(10, a) : a; }
+  function hits(b) {
+    var n = b[0] >= l && b[2] <= l + pw && b[1] >= t && b[3] <= t + ph ? 0 : 100;
+    (taken || []).forEach(function (k) { if (b[0] < k[2] && k[0] < b[2] && b[1] < k[3] && k[1] < b[3]) n += 3; });
+    (o.marks || []).forEach(function (mk) {
+      if (mk.pt) { var x = sx(mk.pt[0]), y = sy(mk.pt[1]); if (x > b[0] - 5 && x < b[2] + 5 && y > b[1] - 5 && y < b[3] + 5) n += 2; }
+      if (mk.h != null) { var yh = sy(mk.h); if (yh > b[1] && yh < b[3]) n += 1; }
+      if (mk.v != null) { var xv = sx(mk.v); if (xv > b[0] && xv < b[2]) n += 1; }
+      if (mk.dim) { var yd = sy(mk.y), xa = Math.min(sx(mk.dim[0]), sx(mk.dim[1])), xb = Math.max(sx(mk.dim[0]), sx(mk.dim[1])); if (yd > b[1] - 3 && yd < b[3] + 3 && xb > b[0] && xa < b[2]) n += 1; }
+      if (mk.vdim) { var xd = sx(mk.x), ya = Math.min(sy(mk.vdim[0]), sy(mk.vdim[1])), yb = Math.max(sy(mk.vdim[0]), sy(mk.vdim[1])); if (xd > b[0] - 3 && xd < b[2] + 3 && yb > b[1] && ya < b[3]) n += 1; }
+    });
+    (o.series || []).forEach(function (s) {
+      for (var i = 1; i < s.pts.length; i++) {
+        var a = s.pts[i - 1], c = s.pts[i]; if (!a || !c) continue;
+        var p = [sx(a[0]), sy(a[1])], q = [sx(c[0]), sy(c[1])]; if (![p[0], p[1], q[0], q[1]].every(isFinite)) continue;
+        for (var k = 0; k <= 8; k++) { var x = p[0] + (q[0] - p[0]) * k / 8, y = p[1] + (q[1] - p[1]) * k / 8; if (x > b[0] && x < b[2] && y > b[1] && y < b[3]) { n += 1; return; } }
+      }
+    });
+    return n;
+  }
+  var best = null;
+  for (var i = 0; i < cands.length; i++) {
+    var c = cands[i], L = [].concat(c.text), x = sx(c.at[0]) + (c.dx || 0), y = sy(c.at[1]) + (c.dy || 0);
+    var w = Math.max.apply(null, L.map(function (s) { return 6.9 * String(s).replace(/[_^{}]/g, '').length; }));
+    var x0 = c.anchor === 'end' ? x - w : c.anchor === 'middle' ? x - w / 2 : x, b = [x0 - 2, y - 12, x0 + w + 2, y + 4 + 15 * (L.length - 1)], n = hits(b);
+    if (!best || n < best[2]) best = [{ text: L[0], at: [ix(x), iy(y)], anchor: c.anchor || 'start', bold: true,
+      more: L.slice(1).map(function (s, k) { return { text: s, at: [ix(x), iy(y + 15 * (k + 1))], anchor: c.anchor || 'start' }; }) }, b, n];
+    if (n === 0) break;
+  }
+  if (taken && best) taken.push(best[1]);
+  if (best) best[0].hits = best[2];   /* 0 when the spot is clear */
+  return best && best[0];
+}
+/* putSpot(o, mark, style): add a placed mark (and its further lines) to plot o, with the same colour and weight */
+function putSpot(o, m, color, bold) {
+  [m].concat(m.more || []).forEach(function (k) { if (color != null) k.color = color; k.bold = bold !== false; o.marks.push(k); });
+}
+</script>
+<script>
+(function () {
+  var parts = [['DSP', 25, 8], ['Lasers +\noptics', 30, 1], ['Driver\n+ TIA', 8, 2], ['PCB,\nhousing', 12, 7], ['Assembly,\nfibre', 12, 3], ['Test,\nburn-in', 8, 4], ['Yield\nloss', 5, 5]];
+  var c = 0, g = parts.map(function (p) { var s = { from: c, to: c + p[1], color: p[2], name: p[0].replace('\n', ' ') }; c += p[1]; return { label: p[0], value: p[1] + ' %', segs: [s] }; });
+  g.push({ label: 'Module\ncost', value: '100 %', segs: [{ from: 0, to: 100, color: 6, name: 'total' }] });
+  Course.bars('#fig-waterfall', { y: { label: 'Share of module cost (%)', min: 0, max: 112 }, connect: true, groups: g, h: 320, mb: 62 });
+})();
+</script>
+
+<div class="trap"><p><b>Price is not cost.</b> Prices follow supply and demand (shortages, AI build-outs); cost follows the chain above. Engineering moves cost, the market moves price; this chapter works with cost.</p></div>
+</section>
+
+<section class="sec" id="wafer">
+<h2>From wafer to die</h2>
+<p class="lead">Count the whole dies, multiply by the fraction that work, divide the wafer cost among them.</p>
+
+<p>The dies-per-wafer estimate has two terms. The first is the usable wafer area divided by the die area. The second subtracts the partial dies around the rim, about the circumference divided by the die diagonal.</p>
+
+<div class="grid2">
+<div class="eq" data-label="Dies per wafer" data-src="Common approximation: gross area ratio minus edge loss (≈ circumference ÷ die diagonal); compared with an exact count in the demo">
+$$ N_{\mathrm{die}} \approx \frac{\pi d^2}{4S} - \frac{\pi d}{\sqrt{2S}} $$
+<div class="where">$d$ usable wafer diameter (diameter − 2 × edge exclusion) · $S$ die area including scribe lane</div>
+</div>
+<div class="eq key" data-label="Cost per good die" data-src="Definition">
+$$ C_{\mathrm{die}} = \frac{C_{\mathrm{wafer}}}{N_{\mathrm{die}}\;Y} $$
+<div class="where">$C_{\mathrm{wafer}}$ cost of a processed wafer · $Y$ die yield: the fraction of dies with no killer defect (models in the next section)</div>
+</div>
+</div>
+
+<p>A large die is penalised three times: fewer fit on the wafer, the edge loss takes a larger share of them, and the yield $Y$ falls. The wafer maps below show that $Y$ depends not only on how many defects there are but also on how they are spread.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 300" role="img" aria-label="Two wafer maps with the same twenty defects. Left: defects spread at random kill sixteen of fifty-two whole dies. Right: the same number of defects in three clusters kill nine. Partial dies at the edge are lost on both.">
+  <text x="180" y="20" class="mid t">Random defects (Poisson)</text>
+  <text x="540" y="20" class="mid t">Clustered defects (negative binomial)</text>
+  <circle class="f-soft" cx="180" cy="150" r="100"/>
+  <rect class="dim dash" x="81.5" y="111.5" width="17" height="17"/>
+  <rect class="dim dash" x="81.5" y="131.5" width="17" height="17"/>
+  <rect class="dim dash" x="81.5" y="151.5" width="17" height="17"/>
+  <rect class="dim dash" x="81.5" y="171.5" width="17" height="17"/>
+  <rect class="dim dash" x="101.5" y="71.5" width="17" height="17"/>
+  <rect class="dim dash" x="101.5" y="91.5" width="17" height="17"/>
+  <rect class="dim dash" x="101.5" y="191.5" width="17" height="17"/>
+  <rect class="dim dash" x="101.5" y="211.5" width="17" height="17"/>
+  <rect class="dim dash" x="121.5" y="71.5" width="17" height="17"/>
+  <rect class="dim dash" x="121.5" y="211.5" width="17" height="17"/>
+  <rect class="dim dash" x="141.5" y="51.5" width="17" height="17"/>
+  <rect class="dim dash" x="141.5" y="231.5" width="17" height="17"/>
+  <rect class="dim dash" x="161.5" y="51.5" width="17" height="17"/>
+  <rect class="dim dash" x="161.5" y="231.5" width="17" height="17"/>
+  <rect class="dim dash" x="181.5" y="51.5" width="17" height="17"/>
+  <rect class="dim dash" x="181.5" y="231.5" width="17" height="17"/>
+  <rect class="dim dash" x="201.5" y="51.5" width="17" height="17"/>
+  <rect class="dim dash" x="201.5" y="231.5" width="17" height="17"/>
+  <rect class="dim dash" x="221.5" y="71.5" width="17" height="17"/>
+  <rect class="dim dash" x="221.5" y="211.5" width="17" height="17"/>
+  <rect class="dim dash" x="241.5" y="71.5" width="17" height="17"/>
+  <rect class="dim dash" x="241.5" y="91.5" width="17" height="17"/>
+  <rect class="dim dash" x="241.5" y="191.5" width="17" height="17"/>
+  <rect class="dim dash" x="241.5" y="211.5" width="17" height="17"/>
+  <rect class="dim dash" x="261.5" y="111.5" width="17" height="17"/>
+  <rect class="dim dash" x="261.5" y="131.5" width="17" height="17"/>
+  <rect class="dim dash" x="261.5" y="151.5" width="17" height="17"/>
+  <rect class="dim dash" x="261.5" y="171.5" width="17" height="17"/>
+  <rect class="box-ctrl" x="101.5" y="111.5" width="17" height="17"/>
+  <rect class="box" x="101.5" y="131.5" width="17" height="17"/>
+  <rect class="box-ctrl" x="101.5" y="151.5" width="17" height="17"/>
+  <rect class="box" x="101.5" y="171.5" width="17" height="17"/>
+  <rect class="box-ctrl" x="121.5" y="91.5" width="17" height="17"/>
+  <rect class="box" x="121.5" y="111.5" width="17" height="17"/>
+  <rect class="box-ctrl" x="121.5" y="131.5" width="17" height="17"/>
+  <rect class="box" x="121.5" y="151.5" width="17" height="17"/>
+  <rect class="box" x="121.5" y="171.5" width="17" height="17"/>
+  <rect class="box" x="121.5" y="191.5" width="17" height="17"/>
+  <rect class="box" x="141.5" y="71.5" width="17" height="17"/>
+  <rect class="box" x="141.5" y="91.5" width="17" height="17"/>
+  <rect class="box" x="141.5" y="111.5" width="17" height="17"/>
+  <rect class="box" x="141.5" y="131.5" width="17" height="17"/>
+  <rect class="box-ctrl" x="141.5" y="151.5" width="17" height="17"/>
+  <rect class="box" x="141.5" y="171.5" width="17" height="17"/>
+  <rect class="box" x="141.5" y="191.5" width="17" height="17"/>
+  <rect class="box" x="141.5" y="211.5" width="17" height="17"/>
+  <rect class="box" x="161.5" y="71.5" width="17" height="17"/>
+  <rect class="box" x="161.5" y="91.5" width="17" height="17"/>
+  <rect class="box" x="161.5" y="111.5" width="17" height="17"/>
+  <rect class="box-ctrl" x="161.5" y="131.5" width="17" height="17"/>
+  <rect class="box" x="161.5" y="151.5" width="17" height="17"/>
+  <rect class="box" x="161.5" y="171.5" width="17" height="17"/>
+  <rect class="box-ctrl" x="161.5" y="191.5" width="17" height="17"/>
+  <rect class="box" x="161.5" y="211.5" width="17" height="17"/>
+  <rect class="box" x="181.5" y="71.5" width="17" height="17"/>
+  <rect class="box" x="181.5" y="91.5" width="17" height="17"/>
+  <rect class="box" x="181.5" y="111.5" width="17" height="17"/>
+  <rect class="box" x="181.5" y="131.5" width="17" height="17"/>
+  <rect class="box-ctrl" x="181.5" y="151.5" width="17" height="17"/>
+  <rect class="box" x="181.5" y="171.5" width="17" height="17"/>
+  <rect class="box" x="181.5" y="191.5" width="17" height="17"/>
+  <rect class="box" x="181.5" y="211.5" width="17" height="17"/>
+  <rect class="box-ctrl" x="201.5" y="71.5" width="17" height="17"/>
+  <rect class="box" x="201.5" y="91.5" width="17" height="17"/>
+  <rect class="box" x="201.5" y="111.5" width="17" height="17"/>
+  <rect class="box" x="201.5" y="131.5" width="17" height="17"/>
+  <rect class="box" x="201.5" y="151.5" width="17" height="17"/>
+  <rect class="box" x="201.5" y="171.5" width="17" height="17"/>
+  <rect class="box-ctrl" x="201.5" y="191.5" width="17" height="17"/>
+  <rect class="box" x="201.5" y="211.5" width="17" height="17"/>
+  <rect class="box-ctrl" x="221.5" y="91.5" width="17" height="17"/>
+  <rect class="box" x="221.5" y="111.5" width="17" height="17"/>
+  <rect class="box-ctrl" x="221.5" y="131.5" width="17" height="17"/>
+  <rect class="box" x="221.5" y="151.5" width="17" height="17"/>
+  <rect class="box" x="221.5" y="171.5" width="17" height="17"/>
+  <rect class="box-ctrl" x="221.5" y="191.5" width="17" height="17"/>
+  <rect class="box" x="241.5" y="111.5" width="17" height="17"/>
+  <rect class="box-ctrl" x="241.5" y="131.5" width="17" height="17"/>
+  <rect class="box-ctrl" x="241.5" y="151.5" width="17" height="17"/>
+  <rect class="box-ctrl" x="241.5" y="171.5" width="17" height="17"/>
+  <circle class="dash mute" cx="180" cy="150" r="95"/>
+  <circle class="f-ctrl nostroke" cx="232.8" cy="101.0" r="2.6"/>
+  <circle class="f-ctrl nostroke" cx="179.1" cy="139.9" r="2.6"/>
+  <circle class="f-ctrl nostroke" cx="210.3" cy="207.7" r="2.6"/>
+  <circle class="f-ctrl nostroke" cx="247.2" cy="136.6" r="2.6"/>
+  <circle class="f-ctrl nostroke" cx="169.1" cy="194.3" r="2.6"/>
+  <circle class="f-ctrl nostroke" cx="267.8" cy="126.2" r="2.6"/>
+  <circle class="f-ctrl nostroke" cx="123.3" cy="134.4" r="2.6"/>
+  <circle class="f-ctrl nostroke" cx="167.6" cy="149.2" r="2.6"/>
+  <circle class="f-ctrl nostroke" cx="126.6" cy="96.2" r="2.6"/>
+  <circle class="f-ctrl nostroke" cx="123.8" cy="141.9" r="2.6"/>
+  <circle class="f-ctrl nostroke" cx="247.5" cy="161.3" r="2.6"/>
+  <circle class="f-ctrl nostroke" cx="208.5" cy="87.2" r="2.6"/>
+  <circle class="f-ctrl nostroke" cx="104.2" cy="116.5" r="2.6"/>
+  <circle class="f-ctrl nostroke" cx="224.3" cy="192.2" r="2.6"/>
+  <circle class="f-ctrl nostroke" cx="267.3" cy="134.4" r="2.6"/>
+  <circle class="f-ctrl nostroke" cx="246.0" cy="184.1" r="2.6"/>
+  <circle class="f-ctrl nostroke" cx="140.7" cy="167.5" r="2.6"/>
+  <circle class="f-ctrl nostroke" cx="181.1" cy="167.8" r="2.6"/>
+  <circle class="f-ctrl nostroke" cx="239.5" cy="132.9" r="2.6"/>
+  <circle class="f-ctrl nostroke" cx="114.6" cy="159.8" r="2.6"/>
+  <circle class="f-soft" cx="540" cy="150" r="100"/>
+  <rect class="dim dash" x="441.5" y="111.5" width="17" height="17"/>
+  <rect class="dim dash" x="441.5" y="131.5" width="17" height="17"/>
+  <rect class="dim dash" x="441.5" y="151.5" width="17" height="17"/>
+  <rect class="dim dash" x="441.5" y="171.5" width="17" height="17"/>
+  <rect class="dim dash" x="461.5" y="71.5" width="17" height="17"/>
+  <rect class="dim dash" x="461.5" y="91.5" width="17" height="17"/>
+  <rect class="dim dash" x="461.5" y="191.5" width="17" height="17"/>
+  <rect class="dim dash" x="461.5" y="211.5" width="17" height="17"/>
+  <rect class="dim dash" x="481.5" y="71.5" width="17" height="17"/>
+  <rect class="dim dash" x="481.5" y="211.5" width="17" height="17"/>
+  <rect class="dim dash" x="501.5" y="51.5" width="17" height="17"/>
+  <rect class="dim dash" x="501.5" y="231.5" width="17" height="17"/>
+  <rect class="dim dash" x="521.5" y="51.5" width="17" height="17"/>
+  <rect class="dim dash" x="521.5" y="231.5" width="17" height="17"/>
+  <rect class="dim dash" x="541.5" y="51.5" width="17" height="17"/>
+  <rect class="dim dash" x="541.5" y="231.5" width="17" height="17"/>
+  <rect class="dim dash" x="561.5" y="51.5" width="17" height="17"/>
+  <rect class="dim dash" x="561.5" y="231.5" width="17" height="17"/>
+  <rect class="dim dash" x="581.5" y="71.5" width="17" height="17"/>
+  <rect class="dim dash" x="581.5" y="211.5" width="17" height="17"/>
+  <rect class="dim dash" x="601.5" y="71.5" width="17" height="17"/>
+  <rect class="dim dash" x="601.5" y="91.5" width="17" height="17"/>
+  <rect class="dim dash" x="601.5" y="191.5" width="17" height="17"/>
+  <rect class="dim dash" x="601.5" y="211.5" width="17" height="17"/>
+  <rect class="dim dash" x="621.5" y="111.5" width="17" height="17"/>
+  <rect class="dim dash" x="621.5" y="131.5" width="17" height="17"/>
+  <rect class="dim dash" x="621.5" y="151.5" width="17" height="17"/>
+  <rect class="dim dash" x="621.5" y="171.5" width="17" height="17"/>
+  <rect class="box" x="461.5" y="111.5" width="17" height="17"/>
+  <rect class="box" x="461.5" y="131.5" width="17" height="17"/>
+  <rect class="box" x="461.5" y="151.5" width="17" height="17"/>
+  <rect class="box" x="461.5" y="171.5" width="17" height="17"/>
+  <rect class="box-ctrl" x="481.5" y="91.5" width="17" height="17"/>
+  <rect class="box-ctrl" x="481.5" y="111.5" width="17" height="17"/>
+  <rect class="box" x="481.5" y="131.5" width="17" height="17"/>
+  <rect class="box" x="481.5" y="151.5" width="17" height="17"/>
+  <rect class="box" x="481.5" y="171.5" width="17" height="17"/>
+  <rect class="box" x="481.5" y="191.5" width="17" height="17"/>
+  <rect class="box" x="501.5" y="71.5" width="17" height="17"/>
+  <rect class="box-ctrl" x="501.5" y="91.5" width="17" height="17"/>
+  <rect class="box-ctrl" x="501.5" y="111.5" width="17" height="17"/>
+  <rect class="box" x="501.5" y="131.5" width="17" height="17"/>
+  <rect class="box" x="501.5" y="151.5" width="17" height="17"/>
+  <rect class="box" x="501.5" y="171.5" width="17" height="17"/>
+  <rect class="box" x="501.5" y="191.5" width="17" height="17"/>
+  <rect class="box" x="501.5" y="211.5" width="17" height="17"/>
+  <rect class="box" x="521.5" y="71.5" width="17" height="17"/>
+  <rect class="box" x="521.5" y="91.5" width="17" height="17"/>
+  <rect class="box" x="521.5" y="111.5" width="17" height="17"/>
+  <rect class="box" x="521.5" y="131.5" width="17" height="17"/>
+  <rect class="box" x="521.5" y="151.5" width="17" height="17"/>
+  <rect class="box" x="521.5" y="171.5" width="17" height="17"/>
+  <rect class="box" x="521.5" y="191.5" width="17" height="17"/>
+  <rect class="box" x="521.5" y="211.5" width="17" height="17"/>
+  <rect class="box" x="541.5" y="71.5" width="17" height="17"/>
+  <rect class="box" x="541.5" y="91.5" width="17" height="17"/>
+  <rect class="box" x="541.5" y="111.5" width="17" height="17"/>
+  <rect class="box" x="541.5" y="131.5" width="17" height="17"/>
+  <rect class="box" x="541.5" y="151.5" width="17" height="17"/>
+  <rect class="box" x="541.5" y="171.5" width="17" height="17"/>
+  <rect class="box" x="541.5" y="191.5" width="17" height="17"/>
+  <rect class="box" x="541.5" y="211.5" width="17" height="17"/>
+  <rect class="box" x="561.5" y="71.5" width="17" height="17"/>
+  <rect class="box-ctrl" x="561.5" y="91.5" width="17" height="17"/>
+  <rect class="box" x="561.5" y="111.5" width="17" height="17"/>
+  <rect class="box" x="561.5" y="131.5" width="17" height="17"/>
+  <rect class="box" x="561.5" y="151.5" width="17" height="17"/>
+  <rect class="box" x="561.5" y="171.5" width="17" height="17"/>
+  <rect class="box-ctrl" x="561.5" y="191.5" width="17" height="17"/>
+  <rect class="box" x="561.5" y="211.5" width="17" height="17"/>
+  <rect class="box-ctrl" x="581.5" y="91.5" width="17" height="17"/>
+  <rect class="box" x="581.5" y="111.5" width="17" height="17"/>
+  <rect class="box" x="581.5" y="131.5" width="17" height="17"/>
+  <rect class="box" x="581.5" y="151.5" width="17" height="17"/>
+  <rect class="box-ctrl" x="581.5" y="171.5" width="17" height="17"/>
+  <rect class="box-ctrl" x="581.5" y="191.5" width="17" height="17"/>
+  <rect class="box" x="601.5" y="111.5" width="17" height="17"/>
+  <rect class="box" x="601.5" y="131.5" width="17" height="17"/>
+  <rect class="box" x="601.5" y="151.5" width="17" height="17"/>
+  <rect class="box" x="601.5" y="171.5" width="17" height="17"/>
+  <circle class="dash mute" cx="540" cy="150" r="95"/>
+  <circle class="f-ctrl nostroke" cx="497.8" cy="110.0" r="2.6"/>
+  <circle class="f-ctrl nostroke" cx="571.2" cy="200.3" r="2.6"/>
+  <circle class="f-ctrl nostroke" cx="581.3" cy="99.4" r="2.6"/>
+  <circle class="f-ctrl nostroke" cx="495.0" cy="119.1" r="2.6"/>
+  <circle class="f-ctrl nostroke" cx="573.8" cy="195.1" r="2.6"/>
+  <circle class="f-ctrl nostroke" cx="597.5" cy="102.9" r="2.6"/>
+  <circle class="f-ctrl nostroke" cx="506.7" cy="119.0" r="2.6"/>
+  <circle class="f-ctrl nostroke" cx="572.6" cy="197.7" r="2.6"/>
+  <circle class="f-ctrl nostroke" cx="575.8" cy="99.7" r="2.6"/>
+  <circle class="f-ctrl nostroke" cx="500.8" cy="111.4" r="2.6"/>
+  <circle class="f-ctrl nostroke" cx="577.3" cy="191.1" r="2.6"/>
+  <circle class="f-ctrl nostroke" cx="577.7" cy="98.5" r="2.6"/>
+  <circle class="f-ctrl nostroke" cx="495.1" cy="116.4" r="2.6"/>
+  <circle class="f-ctrl nostroke" cx="574.2" cy="203.8" r="2.6"/>
+  <circle class="f-ctrl nostroke" cx="590.5" cy="99.8" r="2.6"/>
+  <circle class="f-ctrl nostroke" cx="501.9" cy="107.3" r="2.6"/>
+  <circle class="f-ctrl nostroke" cx="581.2" cy="187.5" r="2.6"/>
+  <circle class="f-ctrl nostroke" cx="592.2" cy="92.1" r="2.6"/>
+  <circle class="f-ctrl nostroke" cx="495.1" cy="117.2" r="2.6"/>
+  <circle class="f-ctrl nostroke" cx="584.5" cy="199.9" r="2.6"/>
+  <!-- legend -->
+  <rect class="box" x="300" y="82" width="14" height="14"/><text x="322" y="93" class="s">good die</text>
+  <rect class="box-ctrl" x="300" y="108" width="14" height="14"/><text x="322" y="119" class="s">killed die</text>
+  <rect class="dim dash" x="300" y="134" width="14" height="14"/><text x="322" y="145" class="s">partial die: lost</text>
+  <circle class="f-ctrl nostroke" cx="307" cy="167" r="3"/><text x="322" y="171" class="s">killer defect</text>
+  <line class="dash mute" x1="300" y1="193" x2="314" y2="193"/><text x="322" y="197" class="s">edge exclusion</text>
+  <text x="180" y="290" class="mid s">20 defects → 16 of 52 dies killed: Y = 69 %</text>
+  <text x="540" y="290" class="mid s">20 defects → 9 of 52 dies killed: Y = 83 %</text>
+</svg>
+<figcaption><b>Drawn:</b> two wafer maps with the same 20 killer defects (dots): left, scattered at random; right, in clusters; the legend marks good, killed and partial (dashed) dies, and the bottom line gives each map's yield. Same defect count, different yield: clustered defects land on dies already dead. Large dies also lose more edge area. Both effects are in the models below.</figcaption>
+</figure>
+
+</section>
+
+<section class="sec" id="models">
+<h2>Yield models</h2>
+<p class="lead">All three start from Poisson-distributed killer defects; they differ in how the density varies from die to die.</p>
+
+<p>If killer defects fall independently and at random, the number landing on a die of critical area $A$ follows a Poisson distribution with mean $A D_0$. A die is good only if that number is zero.</p>
+
+<div class="eq" data-label="Poisson yield" data-src="Derived: number of killer defects in area A is Poisson with mean A·D₀; yield = probability of zero">
+$$ Y_{\mathrm{P}} = e^{-A D_0} $$
+<div class="where">$A$ critical die area (where a defect kills) · $D_0$ mean killer-defect density</div>
+</div>
+<p>The two models below keep the Poisson law on each die but let the defect density differ from die to die, then average the yield over that distribution. Murphy <a class="cite" href="#src-2">[2]</a> takes a triangular distribution; the negative-binomial model takes a gamma distribution whose width is set by $\alpha$.</p>
+
+<div class="grid2">
+<div class="eq" data-label="Murphy yield" data-src="Murphy, Proc. IEEE 52(12), 1537 (1964): Poisson averaged over a triangular distribution of D; averaging re-derived here" data-cite="2">
+$$ Y_{\mathrm{M}} = \left(\frac{1 - e^{-A D_0}}{A D_0}\right)^{2} $$
+<div class="where">defect density varies from die to die, triangular between 0 and $2D_0$</div>
+</div>
+<div class="eq key" data-label="Negative-binomial yield" data-src="Stapper, Armstrong &amp; Saji, Proc. IEEE 71(4), 453 (1983): Poisson averaged over a gamma distribution of D; averaging re-derived here" data-cite="3">
+$$ Y_{\mathrm{NB}} = \left(1 + \frac{A D_0}{\alpha}\right)^{-\alpha} $$
+<div class="where">$\alpha$ clustering parameter: small $\alpha$ = strongly clustered; $\alpha \to \infty$ recovers Poisson</div>
+</div>
+</div>
+<p>Where (L4.7) comes from: following Stapper, Armstrong and Saji <a class="cite" href="#src-3">[3]</a>, each die keeps the Poisson yield (L4.5) for its own defect density $D$, and the yield of the wafer is that Poisson yield averaged over a gamma distribution of $D$ with mean $D_0$.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ Y = \int_0^{\infty} e^{-A D}\, f(D)\,\mathrm{d}D $$</div><div class="dw">Poisson yield (L4.5) of a die whose density is $D$, weighted by the fraction $f(D)\,\mathrm{d}D$ of dies with that density</div></div>
+<div class="dl"><div class="dm">$$ f(D) = \frac{D^{\alpha-1}\, e^{-D/\beta}}{\Gamma(\alpha)\,\beta^{\alpha}}, \qquad \langle D \rangle = \alpha\beta = D_0 $$</div><div class="dw">gamma distribution of shape $\alpha$ and scale $\beta = D_0/\alpha$; its variance $D_0^2/\alpha$ is large for small $\alpha$, which is the clustering</div></div>
+<div class="dl"><div class="dm">$$ Y = \frac{1}{\Gamma(\alpha)\,\beta^{\alpha}} \int_0^{\infty} D^{\alpha-1}\, e^{-(A + 1/\beta)\,D}\,\mathrm{d}D $$</div><div class="dw">put $f(D)$ in and combine the two exponentials</div></div>
+<div class="dl"><div class="dm">$$ \int_0^{\infty} D^{\alpha-1}\, e^{-kD}\,\mathrm{d}D = \frac{\Gamma(\alpha)}{k^{\alpha}}, \qquad k = A + \frac{1}{\beta} $$</div><div class="dw">the gamma-function integral (substitute $u = kD$)</div></div>
+<div class="dl"><div class="dm">$$ Y = \frac{1}{\beta^{\alpha}\,(A + 1/\beta)^{\alpha}} = \left(1 + A\beta\right)^{-\alpha} $$</div><div class="dw">$\Gamma(\alpha)$ cancels; take $\beta^{\alpha}$ inside the bracket</div></div>
+<div class="dl"><div class="dm">$$ Y_{\mathrm{NB}} = \left(1 + \frac{A D_0}{\alpha}\right)^{-\alpha} $$</div><div class="dw">insert $\beta = D_0/\alpha$: equation (L4.7)</div></div>
+<div class="dl"><div class="dm">$$ \lim_{\alpha\to\infty} \left(1 + \frac{A D_0}{\alpha}\right)^{-\alpha} = e^{-A D_0} = Y_{\mathrm{P}} $$</div><div class="dw">for large $\alpha$ the spread $D_0^2/\alpha$ vanishes, every die sees $D_0$, and Poisson (L4.5) returns</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} Y_{\mathrm{NB}} &amp;= \left(1 + \frac{A D_0}{\alpha}\right)^{-\alpha} \\ &amp;= \left(1 + \frac{0.8}{2}\right)^{-2} \\ &amp;= 0.51 \end{aligned} $$</div><div class="dw">check, 800 mm² ASIC at $D_0 = 0.1\ \mathrm{cm^{-2}}$ ($A D_0 = 0.8$), $\alpha = 2$: 51 %, against $e^{-0.8} = 0.45$ for Poisson</div></div>
+</div>
+
+<p>For the same mean $D_0$, both averaged models give a higher yield than Poisson, because the defects pile up on fewer dies, as in the right-hand wafer map of the previous section. The plot below shows that the difference matters only once $A D_0$ approaches one.</p>
+
+<figure class="fig">
+<div id="fig-models"></div>
+<figcaption><b>Plotted:</b> die yield $Y$ against the mean killer defects per die $AD_0$ (0–3), for the Poisson, Murphy and negative-binomial ($\alpha = 2$, and $\alpha = 0.5$ dashed) models; vertical lines mark a 30 mm² PIC ($AD_0 = 0.06$ at $D_0 = 0.2\un{cm^{-2}}$) and an 800 mm² ASIC ($AD_0 = 0.8$ at $D_0 = 0.1\un{cm^{-2}}$), with dots where the Poisson and negative-binomial ($\alpha = 2$) curves cross them and the yields written at the top. At the small $AD_0$ of a photonic die the models agree within a percent; they split only for large dies, where clustering helps. An 800 mm² switch ASIC at $D_0 = 0.1\un{cm^{-2}}$ ($AD_0 = 0.8$) yields 45 % (Poisson) or 51 % (negative binomial, $\alpha = 2$).</figcaption>
+</figure>
+<script>
+(function () {
+  var M = Course.math, xs = M.linspace(0, 3, 121);
+  var f = function (g) { return xs.map(function (x) { return [x, g(x)]; }); };
+  Course.plot('#fig-models', {
+    h: 300,
+    x: { label: 'Mean killer defects per die, A·D₀', min: 0, max: 3, short: 'A·D₀' }, y: { label: 'Die yield Y', min: 0, max: 1 },
+    series: [
+      { name: 'Poisson', pts: f(function (x) { return Math.exp(-x); }), color: 1 },
+      { name: 'Murphy', pts: f(function (x) { return x < 1e-9 ? 1 : Math.pow((1 - Math.exp(-x)) / x, 2); }), color: 2 },
+      { name: 'Neg. binomial α = 2', pts: f(function (x) { return Math.pow(1 + x / 2, -2); }), color: 3 },
+      { name: 'Neg. binomial α = 0.5', pts: f(function (x) { return Math.pow(1 + x / 0.5, -0.5); }), color: 5, dash: true }
+    ],
+    marks: [{ v: 0.06, label: 'PIC 30 mm²: Y = 94 %' }, { v: 0.8, label: 'ASIC 800 mm²: Y = 45 % Poisson, 51 % neg. binomial α = 2' },
+      { pt: [0.06, Math.exp(-0.06)], color: 1 }, { pt: [0.8, Math.exp(-0.8)], color: 1 }, { pt: [0.8, Math.pow(1.4, -2)], color: 3 }]
+  });
+})();
+</script>
+
+<p>The demo and the example below put sections 2 and 3 together: dies per wafer (L4.3), a yield model (L4.5)–(L4.7), and the cost per good die (L4.4).</p>
+
+<div class="demo" id="demo-die"></div>
+<script>
+(function () {
+  function count(d, w, h) { /* exact count of whole dies inside a circle of diameter d; best of four grid offsets */
+    var R = d / 2, best = null;
+    [[0, 0], [0.5, 0], [0, 0.5], [0.5, 0.5]].forEach(function (o) {
+      var list = [], n = Math.ceil(R / Math.min(w, h)) + 2;
+      for (var i = -n; i <= n; i++) for (var j = -n; j <= n; j++) {
+        var x0 = (i + o[0]) * w - w / 2, y0 = (j + o[1]) * h - h / 2, x1 = x0 + w, y1 = y0 + h;
+        if (x0 * x0 + y0 * y0 <= R * R && x1 * x1 + y0 * y0 <= R * R && x0 * x0 + y1 * y1 <= R * R && x1 * x1 + y1 * y1 <= R * R) list.push([x0, y0]);
+      }
+      if (!best || list.length > best.length) best = list;
+    });
+    return best;
+  }
+  function yieldOf(m, AD, a) { if (AD < 1e-9) return 1; if (m === 'p') return Math.exp(-AD); if (m === 'm') return Math.pow((1 - Math.exp(-AD)) / AD, 2); return Math.pow(1 + AD / a, -a); }
+  Course.demo('#demo-die', {
+    title: 'Die-cost calculator: wafer, die size and defect density → cost per good die',
+    plots: 2,
+    controls: [
+      { key: 'D', type: 'select', label: 'Wafer', options: [['300', '300 mm'], ['200', '200 mm']], value: '300' },
+      { key: 'w', label: 'Die width (incl. scribe)', min: 3, max: 30, step: 0.5, value: 5, unit: 'mm' },
+      { key: 'h', label: 'Die height (incl. scribe)', min: 3, max: 30, step: 0.5, value: 6, unit: 'mm' },
+      { key: 'ex', label: 'Edge exclusion', min: 0, max: 10, step: 0.5, value: 3, unit: 'mm' },
+      { key: 'D0', label: 'Killer-defect density D₀', min: 0.01, max: 2, value: 0.2, log: true, fmt: function (x) { return x.toFixed(x < 0.1 ? 3 : 2); }, unit: 'cm⁻²' },
+      { key: 'm', type: 'select', label: 'Yield model', options: [['p', 'Poisson'], ['m', 'Murphy'], ['nb', 'Negative binomial']], value: 'p' },
+      { key: 'a', label: 'Clustering α (negative binomial)', min: 0.3, max: 10, value: 2, log: true, fmt: function (x) { return x.toFixed(1); } },
+      { key: 'cw', label: 'Processed-wafer cost (assumed)', min: 500, max: 20000, value: 4000, log: true, fmt: function (x) { return '$' + Math.round(x).toLocaleString('en-US'); } }
+    ],
+    render: function (v, ui) {
+      var S = Course.svg, Dw = +v.D, d = Dw - 2 * v.ex, A = v.w * v.h, AD = A / 100 * v.D0;
+      var list = count(d, v.w, v.h), N = list.length, Y = yieldOf(v.m, AD, v.a);
+      var Nap = Math.PI * d * d / (4 * A) - Math.PI * d / Math.sqrt(2 * A);
+      /* wafer map */
+      var host = ui.slot(0); host.innerHTML = '';
+      var svg = S('svg', { viewBox: '0 0 440 348', class: 'sch', role: 'img', 'aria-label': 'Wafer map with whole dies; dies killed by defects are shaded' }, host);
+      var k = 140 / (Dw / 2), cx = 220, cy = 150, r = Course.math.rng(11);
+      S('circle', { cx: cx, cy: cy, r: 140, class: 'f-soft' }, svg);
+      var g = S('g', {}, svg), bad = 0;
+      list.forEach(function (p) { var dead = r() > Y; if (dead) bad++; S('rect', { x: cx + p[0] * k + 0.4, y: cy + p[1] * k + 0.4, width: Math.max(0.6, v.w * k - 0.8), height: Math.max(0.6, v.h * k - 0.8), class: dead ? 'f-ctrl' : 'box', 'stroke-width': N > 1500 ? 0.3 : 0.8 }, g); });
+      S('circle', { cx: cx, cy: cy, r: 140 * d / Dw, class: 'dash mute' }, svg);
+      S('rect', { x: cx - 8, y: cy + 140 - 3, width: 16, height: 6, class: 'f-surface' }, svg);
+      /* the counts under the map: whole dies against the formula, then the yield and the good dies */
+      var t = S('text', { x: 220, y: 318, class: 's mid' }, svg); t.textContent = Dw + ' mm wafer: ' + N + ' whole dies (formula ' + Math.round(Nap) + ') · ' + bad + ' killed in this sample';
+      var t2 = S('text', { x: 220, y: 337, class: 's mid' }, svg); t2.textContent = 'yield ' + (100 * Y).toFixed(1) + ' % at A·D₀ = ' + AD.toFixed(3) + ' → ' + Math.round(N * Y) + ' good dies'; t2.style.fontWeight = 650;
+      /* cost per good die vs area */
+      var cur = function (m) { return Course.math.logspace(5, 900, 120).map(function (s) { var n = Math.PI * d * d / (4 * s) - Math.PI * d / Math.sqrt(2 * s); return [s, n > 0 ? v.cw / (n * yieldOf(m, s / 100 * v.D0, v.a)) : NaN]; }); };
+      var cg = v.cw / (N * Y);
+      ui.plot(1, {
+        title: 'Cost per good die versus die area',
+        x: { label: 'Die area (mm²)', log: true, min: 5, max: 900, short: 'mm²' }, y: { label: 'Cost per good die ($)', log: true, min: 0.5, max: 2e4 },
+        series: [{ name: 'Poisson', pts: cur('p'), color: 1 }, { name: 'Murphy', pts: cur('m'), color: 2 }, { name: 'Neg. binomial', pts: cur('nb'), color: 3 }],
+        marks: [{ pt: [A, cg], label: 'this die: ' + A.toFixed(1) + ' mm², $' + Course.fmt(cg, 3), color: 8, anchor: A > 60 ? 'end' : 'start', dx: A > 60 ? 0 : 0, dy: A > 60 ? -4 : 18 }]
+      });
+      ui.badge(Y > 0.9 ? 'Yield > 90 %' : Y > 0.6 ? 'Yield ' + Math.round(100 * Y) + ' %' : 'Low yield', Y > 0.9 ? 'good' : Y > 0.6 ? 'warn' : 'bad');
+      ui.note('Dies are whole rectangles inside the usable circle (best of four grid offsets); the formula is the approximation above. Killed dies are drawn at random with probability 1 − Y from the chosen model, so the map is one sample. The wafer cost is an assumption, not a quote. Defect-limited (functional) yield only: parametric yield is separate.');
+    }
+  });
+})();
+</script>
+
+<div class="ex" data-title="An 800G-class PIC on a 300 mm wafer">
+<p>Die 5 × 6 mm = 30 mm², 3 mm edge exclusion ($d = 294$ mm), $D_0 = 0.2\un{cm^{-2}}$, <b>wafer cost <span class="no-tex">$4&#8239;000</span> (assumed, 2026)</b>:</p>
+$$ \begin{aligned} N_{\mathrm{die}} &\approx \frac{\pi d^2}{4S} - \frac{\pi d}{\sqrt{2S}}\;\text{(L4.3)} \\[4pt] &= \frac{\pi \times 294^2}{4 \times 30} - \frac{\pi \times 294}{\sqrt{60}} = 2263 - 119 = 2144 \quad(\text{exact count: } 2160) \end{aligned} $$
+$$ \begin{aligned} A D_0 &= 0.30 \times 0.2 = 0.06 \;\Rightarrow\; Y = e^{-A D_0}\;\text{(L4.5)} = e^{-0.06} = 0.942 \\[4pt] C_{\mathrm{die}} &= \frac{C_{\mathrm{wafer}}}{N_{\mathrm{die}}\;Y}\;\text{(L4.4)} = \frac{\$4000}{2160 \times 0.942} = \$1.97 \end{aligned} $$
+<p>A PIC die costs about two dollars; everything done to it afterwards costs more.</p>
+</div>
+
+<h3>Parametric yield: working, but out of specification</h3>
+<p class="lead">A defect-free die still fails if a resonance is out of tuning range or a coupler off its split ratio. When $N$ elements must each land in a window, their yields multiply.</p>
+<div class="eq" data-label="Parametric yield of N tuned elements" data-src="Derived: Gaussian spread σ (see K1), tuning window W centred on the spread, N independent elements">
+$$ Y_{\mathrm{par}} = \left[\operatorname{erf}\!\left(\frac{W}{2\sqrt{2}\,\sigma}\right)\right]^{N}, \qquad Y = Y_{\mathrm{defect}}\;Y_{\mathrm{par}} $$
+<div class="where">$W$ full tuning window (e.g. heater range in nm) · $\sigma$ standard deviation of the as-built parameter · $N$ elements that must all be in the window · erf error function</div>
+</div>
+<div class="ex" data-title="A 16-ring bank">
+<p>$\sigma = 1.5$ nm, $N = 16$ rings. A ±2σ window, $W = 6$ nm, then a ±3σ window, $W = 9$ nm:</p>
+$$ \begin{aligned} Y_{\mathrm{par}} &= \left[\operatorname{erf}\!\left(\frac{W}{2\sqrt{2}\,\sigma}\right)\right]^{N} \;\text{(L4.8)} \\ \pm 2\sigma&: \quad \operatorname{erf}\!\left(\frac{6}{2\sqrt{2} \times 1.5}\right) = \operatorname{erf}(1.414) = 0.954 \;\Rightarrow\; Y_{\mathrm{par}} = 0.954^{16} = 47\,\% \\ \pm 3\sigma&: \quad \operatorname{erf}\!\left(\frac{9}{2\sqrt{2} \times 1.5}\right) = \operatorname{erf}(2.121) = 0.9973 \;\Rightarrow\; Y_{\mathrm{par}} = 0.9973^{16} = 95.8\,\% \end{aligned} $$
+<p>95.4 % of rings pass at ±2σ, but only 47 % of dies. Many elements demand ±3σ margins, paid for in heater power (<a data-ch-link="D6"></a>).</p>
+</div>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Yield loss</th><th>Cause</th><th>Found by</th><th>Remedy</th></tr></thead>
+<tbody>
+<tr><td>Functional (defect)</td><td>particles, voids, shorts, broken waveguide</td><td>electrical test, light in/out</td><td>smaller critical area, cleaner fab</td></tr>
+<tr><td>Parametric</td><td>thickness and width spread, doping, Ge quality</td><td>spectral test per device</td><td>tuning range, design centring, trimming</td></tr>
+<tr><td>Assembly</td><td>bump voids, fibre misalignment, epoxy shift</td><td>engine test after attach</td><td>self-aligned features, known-good parts</td></tr>
+<tr><td>Early life</td><td>weak lasers, contamination</td><td>burn-in</td><td>screening; qualification (<a data-ch-link="K4"></a>)</td></tr>
+</tbody></table></div>
+</section>
+
+<section class="sec" id="compound">
+<h2>Assembly: yields multiply</h2>
+<p class="lead">An assembly works only if every part and joint works, so each part needs a yield very close to one and a test that guarantees it.</p>
+
+<p>If parts and joints fail independently, the probability that all of them work is the product of the individual yields, each counted as many times as it appears. Turned round, this gives the yield each of $n$ identical parts must reach for the assembly to meet its target.</p>
+
+<div class="eq key" data-label="Compound yield" data-src="Derived: independent parts and steps">
+$$ Y_{\mathrm{assy}} = \prod_i Y_i^{\,n_i} \qquad\Rightarrow\qquad Y_i \ge Y_{\mathrm{target}}^{1/n} \;\text{ for } n \text{ identical parts} $$
+<div class="where">$Y_i$ yield of part or step $i$ · $n_i$ how many of it the assembly contains · $Y_{\mathrm{target}}$ required assembly yield</div>
+</div>
+<p>No test catches every fault. The defect level below gives the fraction of bad parts among those that pass, from the true yield and the test coverage.</p>
+
+<div class="eq" data-label="Defect level after an imperfect test (escapes)" data-src="Williams &amp; Brown, IEEE Trans. Computers C-30(12), 987 (1981); re-derived here for Poisson faults" data-cite="4">
+$$ \mathrm{DL} = 1 - Y^{\,1 - T} $$
+<div class="where">DL fraction of parts that pass the test but are bad · $Y$ true yield before test · $T$ test coverage (fraction of possible faults the test can detect)</div>
+</div>
+
+<p>With full coverage ($T = 1$) the defect level is zero; with no test ($T = 0$) it is $1 - Y$, the whole untested fallout. After test, $1 - \mathrm{DL}$ takes the place of $Y$ in the compound yield.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 346" role="img" aria-label="Yield-compounding tree. Left: an engine is a PIC die (0.90), an EIC die (0.95), a flip-chip bond (0.99) and a fibre attach (0.97), so an untested engine works with probability 0.821. Right: a top view of a co-packaged switch with sixteen engines around the ASIC. Untested, the package yield is 0.817 to the sixteenth power, about 4 percent; with known-good engines it is about 89 percent.">
+  <!-- leaves -->
+  <rect class="box-opt" x="14" y="26" width="72" height="44" rx="5"/><text x="50" y="44" class="mid s">PIC die</text><text x="50" y="61" class="mid">0.90</text>
+  <rect class="box-elec" x="96" y="26" width="72" height="44" rx="5"/><text x="132" y="44" class="mid s">EIC die</text><text x="132" y="61" class="mid">0.95</text>
+  <rect class="box" x="178" y="26" width="72" height="44" rx="5"/><text x="214" y="44" class="mid s">flip-chip</text><text x="214" y="61" class="mid">0.99</text>
+  <rect class="box-opt" x="260" y="26" width="72" height="44" rx="5"/><text x="296" y="44" class="mid s">fibre attach</text><text x="296" y="61" class="mid">0.97</text>
+  <path class="dim" d="M50 70 L150 118 M132 70 L162 118 M214 70 L184 118 M296 70 L196 118"/>
+  <text x="173" y="100" class="mid t">×</text>
+  <rect class="box" x="108" y="118" width="130" height="50" rx="6"/>
+  <text x="173" y="139" class="mid t">engine</text><text x="173" y="158" class="mid s">untested: 0.821</text>
+  <line x1="240" y1="143" x2="416" y2="143" marker-end="url(#arr)"/>
+  <text x="328" y="134" class="mid s">16 of them</text>
+  <!-- comparison text -->
+  <text x="14" y="206" class="t">Package yield</text>
+  <text x="14" y="228" class="s">untested engines (0.821 × 0.995 attach):</text>
+  <text x="14" y="246">0.817<tspan dy="-6" font-size="10">16</tspan><tspan dy="6"> = 4 % of packages good</tspan></text>
+  <text x="14" y="272" class="s">known-good engines (0.2 % escapes, 0.995 attach):</text>
+  <text x="14" y="290">0.993<tspan dy="-6" font-size="10">16</tspan><tspan dy="6"> = 89 % of packages good</tspan></text>
+  <!-- package top view -->
+  <rect class="m-org" x="420" y="20" width="270" height="250" rx="4"/>
+  <rect class="m-si" x="500" y="90" width="110" height="110"/>
+  <text x="555" y="149" class="mid t">ASIC</text>
+  <rect class="box-opt" x="456" y="30" width="34" height="22"/><rect class="box-opt" x="512" y="30" width="34" height="22"/><rect class="box-opt" x="568" y="30" width="34" height="22"/><rect class="box-opt" x="624" y="30" width="34" height="22"/>
+  <rect class="box-opt" x="456" y="238" width="34" height="22"/><rect class="box-opt" x="512" y="238" width="34" height="22"/><rect class="box-opt" x="568" y="238" width="34" height="22"/><rect class="box-opt" x="624" y="238" width="34" height="22"/>
+  <rect class="box-opt" x="430" y="64" width="22" height="34"/><rect class="box-opt" x="430" y="108" width="22" height="34"/><rect class="box-opt" x="430" y="152" width="22" height="34"/><rect class="box-opt" x="430" y="196" width="22" height="34"/>
+  <rect class="box-opt" x="658" y="64" width="22" height="34"/><rect class="box-opt" x="658" y="108" width="22" height="34"/><rect class="box-opt" x="658" y="152" width="22" height="34"/><rect class="box-opt" x="658" y="196" width="22" height="34"/>
+  <text x="555" y="288" class="mid s">16 engines + ASIC on one substrate</text>
+  <!-- legends, one per panel -->
+  <line class="mute thin" x1="14" y1="304" x2="332" y2="304"/><line class="mute thin" x1="420" y1="304" x2="690" y2="304"/>
+  <rect class="box-opt" x="14" y="314" width="14" height="10"/><text x="35" y="322" class="s">photonic part</text>
+  <rect class="box-elec" x="140" y="314" width="14" height="10"/><text x="161" y="322" class="s">electronic die</text>
+  <rect class="box-opt" x="420" y="314" width="14" height="10"/><text x="441" y="322" class="s">photonic engine</text>
+  <rect class="m-si" x="560" y="314" width="14" height="10"/><text x="581" y="322" class="s">ASIC die</text>
+  <rect class="m-org" x="420" y="332" width="14" height="10"/><text x="441" y="340" class="s">organic substrate</text>
+</svg>
+<figcaption><b>Drawn:</b> left, the yield of one engine as a product of four steps (PIC die, EIC die, flip-chip, fibre attach); right, a top view of 16 engines around the ASIC on one substrate, with the package yield for untested and for known-good engines. Illustrative yields (2026 estimates). A part that is "good enough" alone becomes the yield limit when sixteen of it share one expensive package.</figcaption>
+</figure>
+
+<div class="ex" data-title="What known-good die buys">
+<p><b>Nothing tested.</b> Engine from PIC, EIC, flip-chip and fibre attach, then sixteen engines each with a 0.995 attach to the package:</p>
+$$ Y_{\mathrm{assy}} = \prod_i Y_i^{\,n_i} \;\text{(L4.9)}: \quad Y_{\mathrm{engine}} = 0.90 \times 0.95 \times 0.99 \times 0.97 = 0.821, \qquad (0.821 \times 0.995)^{16} = 0.039 $$
+<p><b>Tested</b> with coverage $T = 0.98$, PIC yield 90 %:</p>
+$$ \mathrm{DL} = 1 - Y^{\,1 - T} \;\text{(L4.10)} = 1 - 0.90^{0.02} = 0.21\,\% \text{ escapes} $$
+<p>Known-good engines with 0.2 % escapes, so each engine is good with probability 0.998:</p>
+$$ Y_{\mathrm{assy}} = \prod_i Y_i^{\,n_i} \;\text{(L4.9)} = (0.998 \times 0.995)^{16} = 0.894 $$
+<p>A 90 % package of 16 needs, per engine:</p>
+$$ Y_i \ge Y_{\mathrm{target}}^{1/n} \;\text{(L4.9)} = 0.9^{1/16} = 99.34\,\% $$
+</div>
+
+</section>
+
+<section class="sec" id="test">
+<h2>Test early: test cost and time</h2>
+<p class="lead">Every serial step (optical test, burn-in, active fibre alignment) costs tool rate × time, shared by the units the tool handles at once.</p>
+
+<p>A tool costs a fixed amount per hour whether or not it is busy. The cost it adds to one unit is that hourly rate times the time the unit occupies the tool, divided by the number of units handled at once. Idle time raises it, hence the utilisation $U$ in the denominator.</p>
+
+<div class="eq" data-label="Cost of a serial step per unit" data-src="Definition">
+$$ c_{\mathrm{step}} = \frac{R_{\mathrm{tool}}\;t_{\mathrm{cycle}}}{n_{\mathrm{par}}\;U}, \qquad \text{throughput} = \frac{3600\;n_{\mathrm{par}}\;U}{t_{\mathrm{cycle}}}\ \text{units/h} $$
+<div class="where">$R_{\mathrm{tool}}$ tool cost of ownership per hour (depreciation, floor space, operator, consumables) · $t_{\mathrm{cycle}}$ seconds per cycle · $n_{\mathrm{par}}$ units handled in parallel · $U$ utilisation</div>
+</div>
+
+<p>Cost and throughput move together: halving $t_{\mathrm{cycle}}$ or doubling $n_{\mathrm{par}}$ halves the cost per unit and doubles the throughput.</p>
+
+<div class="ex" data-title="Optical test of the 300 mm wafer above">
+<p>2&#8239;160 dies at 30 s each (align fibres, sweep wavelength, read detectors), one site ($n_{\mathrm{par}} = 1$), full utilisation ($U = 1$), <b>tool cost <span class="no-tex">$150/h</span> (assumed, 2026)</b>:</p>
+$$ \begin{aligned} t_{\mathrm{wafer}} &= N_{\mathrm{die}}\,t_{\mathrm{cycle}} = 2160 \times 30\un{s} = 18\un{h} \\[4pt] c_{\mathrm{test}} &= \frac{R_{\mathrm{tool}}\;t_{\mathrm{cycle}}}{n_{\mathrm{par}}\;U}\;\text{(L4.11)} = \frac{\$150/\mathrm{h} \times 30\un{s}}{1 \times 1 \times 3600\un{s/h}} = \$1.25 \text{ per die} \end{aligned} $$
+<p>Test costs about as much as the <span class="no-tex">$1.97</span> die. An automated research prober measured over 2&#8239;000 devices per day (Chrostowski &amp; Hochberg, p. 389 <a class="cite" href="#src-1">[1]</a>). Production needs parallel sites and fast alignment, so on-wafer grating couplers survive in designs that ship with edge couplers (<a data-ch-link="B5"></a>).</p>
+</div>
+<figure class="fig"><div id="plot-testcost"></div><figcaption><b>Plotted:</b> cost of a serial step per die, $c_{\mathrm{step}} = R_{\mathrm{tool}}\,t_{\mathrm{cycle}}/(n_{\mathrm{par}}U)$ (L4.11), against cycle time for one, four and sixteen parallel sites, with the example's <span class="no-tex">$150/h</span> tool at full utilisation ($U = 1$). Dot: the example, 30 s at one site, <span class="no-tex">$1.25</span> per die (120 dies/h, 18 h per 2&#8239;160-die wafer). Four sites cut it to <span class="no-tex">$0.31</span> (4.5 h per wafer) and sixteen to <span class="no-tex">$0.08</span> (1.1 h); the site counts are illustrative. Dashed line: the <span class="no-tex">$1.97</span> die.</figcaption></figure>
+<script>(function(){
+  var ts = Course.math.logspace(1, 100, 40), c = function (t, n) { return 150 * t / 3600 / n; };
+  Course.plot('#plot-testcost', { h: 300, title: 'Test cost per die against cycle time ($150/h tool, U = 1)',
+    x: { label: 'Cycle time per die t_cycle (s)', short: 't (s)', log: true, min: 1, max: 100 },
+    y: { label: 'Test cost per die ($)', log: true, min: 0.01, max: 10 },
+    series: [1, 4, 16].map(function (n, i) { return { name: n === 1 ? '1 site' : n + ' sites', color: [1, 3, 5][i], width: 2.2, pts: ts.map(function (t) { return [t, c(t, n)]; }) }; }),
+    marks: [{ h: 1.97, label: 'die cost $1.97', left: true },
+            { v: 30 },
+            { pt: [30, 1.25], color: 1, label: '1 site: $1.25, 18 h', anchor: 'start', dx: 8, dy: 16 },
+            { pt: [30, 0.3125], color: 3, label: '4 sites: $0.31, 4.5 h', anchor: 'start', dx: 8, dy: 14 },
+            { pt: [30, 0.078125], color: 5, label: '16 sites: $0.08, 1.1 h', anchor: 'start', dx: 8, dy: 14 }] });
+})();</script>
+
+
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Insertion</th><th>What is measured</th><th>What it cannot see</th><th class="num">Value at risk (illustr.)</th></tr></thead>
+<tbody>
+<tr><td>Wafer (PIC)</td><td>coupler loss, ring spectra, photodiode responsivity and dark current, modulator DC</td><td>high-speed behaviour, final coupler</td><td class="num no-tex">≈ $2</td></tr>
+<tr><td>Wafer (EIC)</td><td>DC, scan, sometimes RF probing</td><td>interaction with the PIC</td><td class="num no-tex">≈ $2–10</td></tr>
+<tr><td>Engine</td><td>full link: eye closure (TDECQ), bit-error ratio, after burn-in</td><td>package heat and warpage</td><td class="num no-tex">≈ $69</td></tr>
+<tr><td>Package</td><td>every lane through the ASIC serialiser/deserialiser (SerDes)</td><td>field ageing</td><td class="num no-tex">≈ $9&#8239;500</td></tr>
+<tr><td>System</td><td>traffic, link flaps over time</td><td>—</td><td class="num no-tex">package + downtime</td></tr>
+</tbody></table></div>
+
+<div class="trap"><p><b>A linear engine has no clean test point.</b> A retimed module is tested against digital references at both ends. A linear engine (linear pluggable, LPO, or CPO) is half a link, specified with a host SerDes it is not yet attached to: its test needs a golden host or loopback, and some escapes surface only in the package.</p></div>
+</section>
+
+<section class="sec" id="cpo">
+<h2>Co-packaged optics: what is removed, what is added</h2>
+<p class="lead">CPO removes per-port parts, adds others, and moves the yield risk onto the most expensive package in the box.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 290" role="img" aria-label="Two side views of one switch port. Top, retimed pluggable: ASIC, a long board trace, a cage and connector, and a module with DSP, driver and TIA, lasers and PIC, then fibre. Bottom, co-packaged: the engine sits on the ASIC substrate, fibre runs inside the box to the front panel, and an external laser module at the panel feeds the engine through polarisation-maintaining fibre.">
+  <text x="14" y="22" class="t">Retimed pluggable port</text>
+  <!-- host board, ASIC package on solder balls -->
+  <rect class="m-org" x="14" y="96" width="636" height="8"/>
+  <circle class="m-solder" cx="40" cy="92" r="4"/><circle class="m-solder" cx="57" cy="92" r="4"/><circle class="m-solder" cx="74" cy="92" r="4"/><circle class="m-solder" cx="91" cy="92" r="4"/><circle class="m-solder" cx="108" cy="92" r="4"/>
+  <rect class="m-org" x="30" y="78" width="90" height="10"/><rect class="m-si" x="48" y="58" width="54" height="20"/><text x="75" y="72" class="mid s">ASIC</text>
+  <path class="elec" d="M120 94 H404"/><text x="262" y="86" class="mid s elec">board trace, ≈ 200 mm</text>
+  <!-- cage on the board, module inside it, fibre out through the panel -->
+  <rect class="dim dash" x="404" y="40" width="246" height="56"/><text x="527" y="34" class="mid s m">cage + connector</text>
+  <rect class="box" x="414" y="48" width="226" height="42" rx="4"/>
+  <rect class="box-elec" x="424" y="53" width="56" height="32"/><text x="452" y="73" class="mid s">DSP</text>
+  <rect class="box-elec" x="490" y="53" width="56" height="32"/><text x="518" y="66" class="mid s">driver</text><text x="518" y="79" class="mid s">TIA</text>
+  <rect class="box-opt" x="556" y="53" width="74" height="32"/><text x="593" y="66" class="mid s">lasers</text><text x="593" y="79" class="mid s">+ PIC</text>
+  <rect class="box" x="652" y="28" width="16" height="82"/><text x="660" y="124" class="mid s">panel</text>
+  <line class="opt thick" x1="630" y1="69" x2="706" y2="69" marker-end="url(#arr-opt)"/>
+  <text x="14" y="124" class="s">per port: DSP · module PCB, housing, cage, connector · lasers · assembly and test of a module</text>
+
+  <line class="dim" x1="14" y1="140" x2="706" y2="140"/>
+  <text x="14" y="164" class="t">Co-packaged port</text>
+  <rect class="m-org" x="14" y="246" width="636" height="8"/>
+  <circle class="m-solder" cx="40" cy="242" r="4"/><circle class="m-solder" cx="57" cy="242" r="4"/><circle class="m-solder" cx="74" cy="242" r="4"/><circle class="m-solder" cx="91" cy="242" r="4"/><circle class="m-solder" cx="108" cy="242" r="4"/><circle class="m-solder" cx="125" cy="242" r="4"/><circle class="m-solder" cx="142" cy="242" r="4"/><circle class="m-solder" cx="159" cy="242" r="4"/><circle class="m-solder" cx="176" cy="242" r="4"/><circle class="m-solder" cx="193" cy="242" r="4"/><circle class="m-solder" cx="210" cy="242" r="4"/>
+  <rect class="m-org" x="30" y="228" width="190" height="10"/><rect class="m-si" x="48" y="208" width="70" height="20"/><text x="83" y="222" class="mid s">ASIC</text>
+  <rect class="box-opt" x="140" y="210" width="62" height="18"/><text x="171" y="223" class="mid s">engine</text>
+  <path class="opt thick" d="M190 210 C 230 176, 400 176, 648 182" marker-end="url(#arr-opt)"/>
+  <text x="420" y="168" class="mid s opt">data fibres: shuffle to the panel</text>
+  <rect class="box" x="652" y="166" width="16" height="88"/><text x="660" y="268" class="mid s">panel</text>
+  <rect class="box-opt" x="560" y="214" width="90" height="26"/><text x="605" y="231" class="mid s">ELSFP laser</text>
+  <path class="opt dash" d="M560 228 C 440 236, 280 234, 205 222" marker-end="url(#arr-opt)"/>
+  <text x="400" y="216" class="mid s opt">PM fibre, CW light</text>
+  <text x="14" y="284" class="s">removed: DSP, module housing, cage · added: ELSFP, PM fibre, shuffle, engine attach on a costly package</text>
+</svg>
+<div class="key-row"><span><i class="sw c-opt"></i>light / photonic part</span><span><i class="sw c-elec"></i>electrical</span><span><i class="sw m-si"></i>silicon die</span><span><i class="sw m-org"></i>organic substrate / board</span><span><i class="sw m-solder"></i>solder balls</span></div>
+<figcaption><b>Drawn:</b> one switch port in side view, twice: top, a retimed pluggable (ASIC, board trace, cage and module, panel); bottom, co-packaged (engine on the ASIC substrate, fibre shuffle to the panel, ELSFP laser feeding PM fibre); colours follow the key. The same port twice. The pluggable repeats a complete, separately tested product per port; co-packaging shares lasers and drops the DSP, but every engine lives or dies with the ASIC package.</figcaption>
+</figure>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Line item</th><th>Retimed pluggable</th><th>Co-packaged</th><th>Net</th></tr></thead>
+<tbody>
+<tr><td>DSP / retimer</td><td>one per module</td><td>none (host SerDes drives the engine)</td><td>saves cost and ≈ 5.5 W per 800G (<a data-ch-link="L1"></a>)</td></tr>
+<tr><td>Module PCB, housing, cage, connector</td><td>per port</td><td>none</td><td>saves</td></tr>
+<tr><td>Lasers</td><td>inside each module</td><td>shared continuous-wave (CW) sources in ELSFPs</td><td>fewer lasers; adds polarisation-maintaining (PM) fibre, connectors</td></tr>
+<tr><td>Fibre management</td><td>at the faceplate</td><td>shuffle inside the box, detachable or pigtailed</td><td>adds</td></tr>
+<tr><td>Assembly yield</td><td>isolated per module</td><td>compounds over $N$ engines</td><td>adds: needs known-good engines</td></tr>
+<tr><td>Failure in the field</td><td>swap one module</td><td>socketed engine, or the whole switch</td><td>adds risk; see <a data-ch-link="L1"></a></td></tr>
+<tr><td>Volume and suppliers</td><td>mature, many vendors</td><td>young, few vendors</td><td>slower learning (§ learning)</td></tr>
+</tbody></table></div>
+
+<p>This is the cost-per-good-unit rule of the first section applied to the package: everything placed on it is spent before it is tested, and the yield contains $y_e$ to the power $N$. With rework, a failed engine is replaced instead of the package being scrapped: the numerator gains the expected replacements $M$, each costing a fresh engine and one rework, and the denominator keeps only the risk $\delta$ that a rework damages the package.</p>
+
+<div class="eq key" data-label="Cost per good package" data-src="Derived (expected-value model used in the demo)">
+$$ \begin{aligned} \text{no rework:}\quad C_{\mathrm{pkg}} &amp;= \frac{C_A + N C_e + C_{\mathrm{asm}}}{Y_0\,y_e^{\,N}} \\[4pt] \text{rework:}\quad C_{\mathrm{pkg}} &amp;= \frac{C_A + N C_e + C_{\mathrm{asm}} + M\,(C_e + c_{\mathrm{rw}})}{Y_0\,(1-\delta)^{M}}, \qquad M = \frac{N(1-y_e)}{y_e} \end{aligned} $$
+<div class="where">$C_A$ ASIC on its substrate · $C_e$ cost per engine · $C_{\mathrm{asm}}$ package assembly · $Y_0$ yield of everything else · $y_e$ probability an engine works in the package · $M$ expected engine replacements · $c_{\mathrm{rw}}$ cost of one rework · $\delta$ probability that a rework damages the package</div>
+</div>
+<p>Where (L4.12) comes from: the package is one step of the cost-per-good-unit rule (L4.2), with all parts spent before the test and the compound yield (L4.9) as the step yield; with rework, each engine site is retried until it works, and the expected number of retries replaces the yield loss.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ C_{\mathrm{pkg}} = \frac{C_{k-1} + c_k}{Y_k}, \qquad C_{k-1} + c_k = C_A + N C_e + C_{\mathrm{asm}} $$</div><div class="dw">(L4.2) for the package step: ASIC, $N$ engines and assembly are all spent before the package is tested</div></div>
+<div class="dl"><div class="dm">$$ Y_k = Y_0\, y_e^{\,N} $$</div><div class="dw">compound yield (L4.9): everything else works and all $N$ engines work, independently</div></div>
+<div class="dl"><div class="dm">$$ C_{\mathrm{pkg}} = \frac{C_A + N C_e + C_{\mathrm{asm}}}{Y_0\,y_e^{\,N}} $$</div><div class="dw">no rework: first line of equation (L4.12)</div></div>
+<div class="dl"><div class="dm">$$ P(m) = (1 - y_e)^{m-1}\, y_e \;\Rightarrow\; \langle m \rangle = \sum_{m=1}^{\infty} m\,P(m) = \frac{1}{y_e} $$</div><div class="dw">with rework, one site needs $m$ placements until an engine works: a geometric distribution, each placement good with probability $y_e$</div></div>
+<div class="dl"><div class="dm">$$ M = N\left(\langle m \rangle - 1\right) = \frac{N(1-y_e)}{y_e} $$</div><div class="dw">the first placement is already counted in $N C_e$; the rest are replacements, over $N$ sites</div></div>
+<div class="dl"><div class="dm">$$ C_A + N C_e + C_{\mathrm{asm}} + M\,(C_e + c_{\mathrm{rw}}) $$</div><div class="dw">expected spend: each replacement costs a fresh engine and one rework</div></div>
+<div class="dl"><div class="dm">$$ Y_k = Y_0\,(1-\delta)^{M} $$</div><div class="dw">every engine site ends up good, so $y_e^{\,N}$ leaves; the package must survive $M$ reworks, each with probability $1-\delta$. Using the mean $M$ in the exponent (the expected-value model of the demo) is close when $M\delta \ll 1$</div></div>
+<div class="dl"><div class="dm">$$ C_{\mathrm{pkg}} = \frac{C_A + N C_e + C_{\mathrm{asm}} + M\,(C_e + c_{\mathrm{rw}})}{Y_0\,(1-\delta)^{M}} $$</div><div class="dw">(L4.2) again with these two: second line of equation (L4.12)</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} M &amp;= \frac{N(1-y_e)}{y_e} = \frac{16 \times 0.007}{0.993} = 0.113 \\ C_{\mathrm{pkg}} &amp;= \frac{9504 + 0.113 \times (69 + 150)}{0.99 \times 0.99^{0.113}} = \$9636 \end{aligned} $$</div><div class="dw">check with the example below: $N = 16$, $y_e = 0.993$, $C_e = 69$, $c_{\mathrm{rw}} = 150$, $\delta = 1\,\%$, $Y_0 = 0.99$, costs in dollars; matches the 9 636 dollars found there</div></div>
+</div>
+
+<p>Without rework, every bad engine scraps $C_A$ with it, so the cost grows as $y_e^{-N}$ and stays near the sum of the parts only if $y_e$ is very close to one.</p>
+
+<div class="demo" id="demo-pkg"></div>
+<script>
+(function () {
+  var CA_ASM = 400, Y0 = 0.99, CE_RAW = 51, CE_KGE = 69, CRW = 150;
+  function pkg(N, ye, ce, CA, rework, d) {
+    if (!rework) { var Y = Y0 * Math.pow(ye, N); return [Y, (CA + N * ce + CA_ASM) / Y]; }
+    var M = N * (1 - ye) / ye, Yr = Y0 * Math.pow(1 - d, M); return [Yr, (CA + N * ce + CA_ASM + M * (ce + CRW)) / Yr];
+  }
+  Course.demo('#demo-pkg', {
+    title: 'Compound yield of a co-packaged switch: engines, test and rework',
+    plots: 2,
+    controls: [
+      { key: 'N', label: 'Engines per package', min: 1, max: 32, step: 1, value: 16 },
+      { key: 'yu', label: 'Engine yield if nothing is tested', min: 0.5, max: 0.99, step: 0.001, value: 0.821, fmt: function (x) { return (100 * x).toFixed(1) + ' %'; } },
+      { key: 'esc', label: 'Escapes of a known-good engine', min: 0.0001, max: 0.03, value: 0.002, log: true, fmt: function (x) { return (100 * x).toFixed(2) + ' %'; } },
+      { key: 'att', label: 'Engine-attach yield', min: 0.95, max: 1, step: 0.0005, value: 0.995, fmt: function (x) { return (100 * x).toFixed(2) + ' %'; } },
+      { key: 'CA', label: 'ASIC + substrate (assumed)', min: 1000, max: 40000, value: 8000, log: true, fmt: function (x) { return '$' + Math.round(x).toLocaleString('en-US'); } },
+      { key: 'd', label: 'Package damage per rework δ', min: 0.001, max: 0.2, value: 0.01, log: true, fmt: function (x) { return (100 * x).toFixed(1) + ' %'; } }
+    ],
+    render: function (v, ui) {
+      var yeU = v.yu * v.att, yeK = (1 - v.esc) * v.att, s = [[], [], []], c = [[], [], []];
+      for (var N = 1; N <= 32; N++) {
+        var a = pkg(N, yeU, CE_RAW, v.CA, false), b = pkg(N, yeK, CE_KGE, v.CA, false), r = pkg(N, yeK, CE_KGE, v.CA, true, v.d);
+        s[0].push([N, 100 * a[0]]); s[1].push([N, 100 * b[0]]); s[2].push([N, 100 * r[0]]);
+        c[0].push([N, a[1]]); c[1].push([N, b[1]]); c[2].push([N, r[1]]);
+      }
+      var A = pkg(v.N, yeU, CE_RAW, v.CA, false), B = pkg(v.N, yeK, CE_KGE, v.CA, false), R = pkg(v.N, yeK, CE_KGE, v.CA, true, v.d);
+      var names = ['untested engines, ' + (100 * yeU).toFixed(1) + ' % each', 'known-good engines, ' + (100 * yeK).toFixed(2) + ' % each', 'known-good + rework'], cols = [8, 1, 6];
+      var o0 = { w: 440, h: 310, title: 'Packages that work first time (or after rework)', x: { label: 'Engines per package N', min: 1, max: 32, short: 'N' }, y: { label: 'Package yield (%)', min: 0, max: 100 },
+        series: [{ name: names[0], pts: s[0], color: 8 }, { name: names[1], pts: s[1], color: 1 }, { name: names[2], pts: s[2], color: 6, dash: true }], marks: [{ v: v.N }] };
+      var o1 = { w: 440, h: 310, title: 'Cost per good package', x: { label: 'Engines per package N', min: 1, max: 32, short: 'N' }, y: { label: 'Cost per good package ($)', log: true, min: 1000, max: 1e6 },
+        series: [{ name: names[0], pts: c[0], color: 8 }, { name: names[1], pts: c[1], color: 1 }, { name: names[2], pts: c[2], color: 6, dash: true }], marks: [{ v: v.N }] };
+      /* the three values at the chosen N: a dot on each curve, its value beside it */
+      var usd = function (x) { return '$' + Math.round(x).toLocaleString('en-US'); };
+      [[o0, [A[0] * 100, B[0] * 100, R[0] * 100], function (x) { return x.toFixed(1) + ' %'; }, 0, 100], [o1, [A[1], B[1], R[1]], usd, 1000, 1e6]].forEach(function (q) {
+        var o = q[0], tk = [];
+        q[1].forEach(function (y, i) { if (y >= q[3] && y <= q[4]) o.marks.push({ pt: [v.N, y], color: cols[i] }); });
+        /* labels from the top dot down, each first below-right of its dot, then above-right, then on the left */
+        q[1].map(function (y, i) { return [y, i]; }).sort(function (m, n) { return n[0] - m[0]; }).forEach(function (yi) {
+          var y = yi[0], i = yi[1]; if (!(y >= q[3] && y <= q[4])) return;
+          var t = q[2](y), c = [], py = function (u) { return q[0] === o0 ? 12 + (100 - u) / 100 * 252 : 12 + Math.log10(1e6 / u) / 3 * 252; };
+          /* a dot with a close neighbour just below it takes the space above */
+          var crowdedBelow = q[1].some(function (u, j) { return j !== i && py(u) > py(y) && py(u) - py(y) < 25; });
+          (crowdedBelow ? [[8, -7], [-8, -7], [8, -21], [8, 17], [-8, 17], [8, 31]] : [[8, 17], [8, -7], [-8, 17], [-8, -7], [8, 31], [8, -21], [-8, 31], [-8, -21], [8, 45], [8, -35]]).forEach(function (d) { c.push({ at: [v.N, y], dx: d[0], dy: d[1], anchor: d[0] < 0 ? 'end' : 'start', text: t }); });
+          putSpot(o, freeSpot(o, c, tk), cols[i]);
+        });
+      });
+      ui.plot(0, o0); ui.plot(1, o1);
+      ui.badge(B[0] > 0.9 ? 'KGE package > 90 %' : 'KGE package < 90 %', B[0] > 0.9 ? 'good' : 'warn');
+      ui.note('Engine cost $51 untested, $69 known-good (tested, burned-in, scrap included); package assembly $400; everything else yields Y₀ = 99 %; one rework costs $150 plus a fresh engine. Rework uses the expected number of replacements M (an average, not a distribution). All costs are illustrative 2026 assumptions; the shapes, not the dollars, are the lesson.');
+    }
+  });
+})();
+</script>
+
+<div class="ex" data-title="Sixteen known-good engines on an 8 000-dollar package">
+<p><b>$C_A = \$8000$, $C_e = \$69$ (a known-good engine), $C_{\mathrm{asm}} = \$400$, $Y_0 = 0.99$ (illustrative, 2026)</b>, and $y_e = \prod_i Y_i$ (L4.9) $= 0.998 \times 0.995 = 0.993$:</p>
+$$ \begin{aligned} C_{\mathrm{pkg}} &= \frac{C_A + N C_e + C_{\mathrm{asm}}}{Y_0\,y_e^{\,N}}\;\text{(L4.12, no rework)} \\[4pt] &= \frac{8000 + 16 \times 69 + 400}{0.99 \times 0.993^{16}} = \frac{\$9504}{0.885} = \$10\,740 \end{aligned} $$
+<p>Scrap, $C_{\mathrm{pkg}} - (C_A + N C_e + C_{\mathrm{asm}}) = 10\,740 - 9\,504$, adds <span class="no-tex">$1&#8239;236</span> per good package, more than the sixteen engines ($16 \times 69 = 1\,104$ dollars) are worth. With rework ($\delta = 1\,\%$, $c_{\mathrm{rw}} = 150$ dollars):</p>
+$$ \begin{aligned} M &= \frac{N(1-y_e)}{y_e} \;\text{(L4.12)} = \frac{16 \times 0.007}{0.993} = 0.113 \\ C_{\mathrm{pkg}} &= \frac{C_A + N C_e + C_{\mathrm{asm}} + M\,(C_e + c_{\mathrm{rw}})}{Y_0\,(1-\delta)^{M}} \;\text{(L4.12)} = \frac{9504 + 0.113 \times (69 + 150)}{0.99 \times 0.99^{0.113}} = \$9\,636 \end{aligned} $$
+<p>Untested engines: $y_e = 0.821 \times 0.995 = 0.8169$ (from the known-good-die example), and they cost less, <b>$C_e = 51$ dollars each (the demo's assumption)</b>. Same equation, no rework:</p>
+$$ C_{\mathrm{pkg}} = \frac{C_A + N C_e + C_{\mathrm{asm}}}{Y_0\,y_e^{\,N}}\;\text{(L4.12)} = \frac{8000 + 16 \times 51 + 400}{0.99 \times 0.8169^{16}} = \frac{\$9216}{0.0389} \approx \$237\,000 $$
+<p>A package yield of 3.9 %, and 22 times the cost of the known-good package: the numbers the demo shows at its defaults.</p>
+</div>
+</section>
+
+<section class="sec" id="tco">
+<h2>Total cost of ownership</h2>
+<p class="lead">The buyer pays the price once and the electricity every hour. A watt at the port becomes PUE (power usage effectiveness) watts at the meter.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 170" role="img" aria-label="Energy chain of one watt saved at a port: times PUE gives watts at the meter, times hours gives kilowatt-hours, times price gives dollars. A second branch: in a power-capped hall the watt is also capacity freed for compute.">
+  <rect class="box-elec" x="14" y="30" width="118" height="54" rx="6"/><text x="73" y="53" class="mid t">1 W</text><text x="73" y="72" class="mid s">saved at the port</text>
+  <rect class="box" x="186" y="30" width="118" height="54" rx="6"/><text x="245" y="53" class="mid t">1.3 W</text><text x="245" y="72" class="mid s">at the meter</text>
+  <rect class="box" x="358" y="30" width="118" height="54" rx="6"/><text x="417" y="53" class="mid t">57 kWh</text><text x="417" y="72" class="mid s">over 5 years</text>
+  <rect class="box" x="530" y="30" width="118" height="54" rx="6"/><text x="589" y="53" class="mid t">≈ 5.4</text><text x="589" y="72" class="mid s">US dollars</text>
+  <line class="elec" x1="133" y1="57" x2="184" y2="57" marker-end="url(#arr-elec)"/><text x="159" y="22" class="mid s">× PUE</text>
+  <line class="elec" x1="305" y1="57" x2="356" y2="57" marker-end="url(#arr-elec)"/><text x="331" y="22" class="mid s">× 43 800 h</text>
+  <line class="elec" x1="477" y1="57" x2="528" y2="57" marker-end="url(#arr-elec)"/><text x="503" y="22" class="mid s">× 0.095 $/kWh</text>
+  <path class="ctrl dash" d="M73 85 V130 H186" marker-end="url(#arr-ctrl)"/>
+  <rect class="box-ctrl" x="188" y="112" width="300" height="38" rx="6"/>
+  <text x="338" y="136" class="mid s">power-capped hall: 1.3 W of capacity freed for compute</text>
+</svg>
+<div class="key-row"><span><i class="sw" style="background:color-mix(in srgb, var(--c-elec) 12%, var(--surface));border-color:var(--c-elec)"></i>power at the equipment</span><span><i class="sw" style="background:var(--surface-2);border-color:var(--ink-2)"></i>energy and money chain</span><span><i class="sw" style="background:color-mix(in srgb, var(--c-ctrl) 12%, var(--surface));border-color:var(--c-ctrl)"></i>capacity view (power-capped hall)</span></div>
+<figcaption><b>Drawn:</b> a chain of four boxes from 1 W saved at the port to watts at the meter, kilowatt-hours over 5 years and US dollars, with the multiplier for each step (× PUE, × 43 800 h, × 0.095 <span class="no-tex">$</span>/kWh); a second branch notes the capacity freed in a power-capped hall. PUE 1.3 and 9.5 ¢/kWh (the US industrial average, September 2026) give about <span class="no-tex">$5.4</span> per watt over five years. Cheap per watt; not cheap per megawatt.</figcaption>
+</figure>
+
+<div class="eq key" data-label="Energy cost of a watt" data-src="Definition; PUE = total facility energy ÷ IT equipment energy">
+$$ C_E = \Delta P \times \mathrm{PUE} \times 8760\,\tfrac{\mathrm{h}}{\mathrm{yr}} \times T_{\mathrm{life}} \times p_{\mathrm{kWh}} $$
+<div class="where">$\Delta P$ power saved at the equipment (kW) · PUE power usage effectiveness · $T_{\mathrm{life}}$ service life (years) · $p_{\mathrm{kWh}}$ electricity price</div>
+</div>
+<p>Energy is one of four terms in the total cost of ownership. For the spares term, with failures arriving at a constant rate, the number in one restock period is Poisson with mean $\mu$, and $s$ is the smallest stock for which the probability of at most $s$ failures reaches the confidence $P$.</p>
+
+<div class="grid2">
+<div class="eq" data-label="Total cost of ownership" data-src="Definition">
+$$ \mathrm{TCO} = C_{\mathrm{capex}} + C_E + C_{\mathrm{spares}} + C_{\mathrm{service}} $$
+<div class="where">capex purchase and installation · spares and service: inventory and labour over the life</div>
+</div>
+<div class="eq" data-label="Spares for a restock period" data-src="Derived: failures Poisson at a constant rate (FIT, see L1)">
+$$ \sum_{k=0}^{s} \frac{\mu^k e^{-\mu}}{k!} \ge P, \qquad \mu = N\,\lambda\,t_r $$
+<div class="where">$s$ spares on the shelf · $P$ confidence of not running out · $N$ units in service · $\lambda$ failure rate (FIT × $10^{-9}$ per h) · $t_r$ restock time</div>
+</div>
+</div>
+
+<p>The demo sets the energy term against a price premium paid at purchase. With a positive premium the line starts below zero by that premium times the number of ports and rises with the energy saved each year; where it crosses zero is the break-even time.</p>
+
+<div class="demo" id="demo-tco"></div>
+<script>
+Course.demo('#demo-tco', {
+  title: 'Total cost of ownership: watts saved per port against the price premium',
+  controls: [
+    { key: 'dP', label: 'Power saved per port', min: 0, max: 20, step: 0.1, value: 8.5, unit: 'W' },
+    { key: 'ports', label: 'Ports per switch', min: 8, max: 512, step: 8, value: 64 },
+    { key: 'pue', label: 'PUE', min: 1.05, max: 2, step: 0.01, value: 1.3 },
+    { key: 'p', label: 'Electricity price', min: 0.03, max: 0.3, step: 0.005, value: 0.095, unit: '$/kWh' },
+    { key: 'life', label: 'Service life', min: 1, max: 10, step: 0.5, value: 5, unit: 'years' },
+    { key: 'prem', label: 'Price premium per port (assumed)', min: -200, max: 300, step: 5, value: 25, fmt: function (x) { return (x < 0 ? '−$' : '$') + Math.abs(x); } }
+  ],
+  render: function (v, ui) {
+    var perYear = v.dP * v.ports * v.pue * 8760 / 1000 * v.p, pts = [], cap = v.prem * v.ports;
+    for (var i = 0; i <= 100; i++) { var t = 10 * i / 100; pts.push([t, perYear * t - cap]); }
+    var net = perYear * v.life - cap, be = cap > 0 ? cap / perYear : 0;
+    var usd = function (x) { return (x < 0 ? '−$' : '$') + Math.abs(Math.round(x)).toLocaleString('en-US'); };
+    var lo = Math.min(0, pts[0][1], pts[100][1]), hi = Math.max(0, pts[0][1], pts[100][1]), pad = 0.14 * (hi - lo || 1);
+    var o = { x: { label: 'Years in service', min: 0, max: 10, short: 'years' }, y: { label: 'Net saving per switch ($)', min: lo - pad, max: hi + pad },
+      series: [{ name: 'energy saved − premium', pts: pts, color: 6 }], marks: [{ h: 0 }, { v: v.life, label: 'service life' }] }, tk = [[64 + 558 * v.life / 10 + (v.life < 7.2 ? 2 : -100), 12, 64 + 558 * v.life / 10 + (v.life < 7.2 ? 100 : -2), 30]];
+    var lineAt = function (t) { return perYear * t - cap; };
+    /* the saving over the life as a vertical dimension at the service life; the net, the break-even and the premium as dots */
+    if (Math.abs(perYear * v.life) > 0.02 * (hi - lo)) o.marks.push({ vdim: [-cap, net], x: v.life, color: 6 });
+    o.marks.push({ pt: [v.life, net], color: 6 }, { pt: [0, -cap], color: 6 });
+    if (cap > 0 && be <= 10) o.marks.push({ pt: [be, 0], color: 6 });
+    var put = function (m, col, bold) { if (m) putSpot(o, m, col, bold); };
+    if (cap > 0 && be <= 10) { var bl = 'break-even ' + be.toFixed(1) + ' years'; put(freeSpot(o, [[-8, -7, 'end'], [8, 17, 'start'], [8, 31, 'start'], [-8, -21, 'end'], [8, -7, 'start'], [-8, 17, 'end']].map(function (d) { return { at: [be, 0], dx: d[0], dy: d[1], anchor: d[2], text: bl }; }), tk), 6); }
+    var gl = ['net ' + usd(net) + ' after the premium', 'saved over ' + v.life + ' years: ' + usd(perYear * v.life), '= ' + usd(perYear * v.life / v.ports) + ' per port'];
+    put(freeSpot(o, [[-8, -37, 'end'], [8, -37, 'start'], [-8, 17, 'end'], [8, 17, 'start'], [-8, -52, 'end'], [8, -52, 'start'], [-8, 32, 'end'], [8, 32, 'start']].map(function (d) { return { at: [v.life, net], dx: d[0], dy: d[1], anchor: d[2], text: gl }; }), tk), 6);
+    var sl = ['saves ' + usd(perYear) + ' per switch-year', '= ' + Math.round(perYear / v.p).toLocaleString('en-US') + ' kWh'];
+    put(freeSpot(o, [1.2, 2.2, 3.2, 6.5, 8].map(function (t) { return { at: [t, lineAt(t)], dx: -6, dy: -30, anchor: 'end', text: sl }; }).concat([1.5, 3, 7, 8.5].map(function (t) { return { at: [t, lineAt(t)], dx: 6, dy: 18, text: sl }; })), tk), 6);
+    var pl = 'premium ' + usd(cap) + ' = ' + v.ports + ' × ' + usd(v.prem), pm = freeSpot(o, [[8, 17], [8, -7], [8, 31], [8, -21]].map(function (d) { return { at: [0, -cap], dx: d[0], dy: d[1], text: pl }; }), tk);
+    if (!pm.hits) put(pm, null, false);          /* the premium is an input: labelled only where there is room */
+    ui.plot(o);
+    ui.badge(net >= 0 ? 'Pays back in life' : 'Does not pay back', net >= 0 ? 'good' : 'bad');
+    ui.note('Electricity only, at constant price and PUE. The price premium is an assumption. Not included: the value of freed power capacity in a power-capped hall, cooling capex, spares and service. Defaults: 8.5 W = 14 W retimed − 5.5 W co-packaged per 800G (L1); 9.5 ¢/kWh ≈ US industrial average, Sept 2026 (EIA).');
+  }
+});
+</script>
+
+<div class="ex" data-title="A 51.2 Tb/s switch and a 100 000-GPU cluster">
+<p><b>Switch:</b> 64 ports, each saving 14 W (retimed pluggable) − 5.5 W (co-packaged, <a data-ch-link="L1"></a>) = 8.5 W, so $\Delta P = 64 \times 8.5 = 544$ W, over five years ($8760 \times 5 = 43\,800$ h), at <b>PUE 1.3 and 9.5 ¢/kWh</b> (the values of the figure above):</p>
+$$ \begin{aligned} C_E &= \Delta P \times \mathrm{PUE} \times 8760\,\tfrac{\mathrm{h}}{\mathrm{yr}} \times T_{\mathrm{life}} \times p_{\mathrm{kWh}} \;\text{(L4.13)} \\ &= 0.544\un{kW} \times 1.3 \times 43\,800\un{h} \times 0.095\,\tfrac{\$}{\mathrm{kWh}} = 31.0\un{MWh} \times 0.095\,\tfrac{\$}{\mathrm{kWh}} = \$2\,940 \end{aligned} $$
+<p>Per port, <span class="no-tex">$2&#8239;940</span>/64 = <span class="no-tex">$46</span>: enough for a small premium only.</p>
+<p><b>Cluster</b> (<a data-ch-link="L3"></a>, design A: 600 000 transceivers), same $C_E$ (L4.13): $6\e{5} \times 8.5\un{W} = 5.1$ MW saved at the ports, $\Delta P \times \mathrm{PUE} =$ 6.6 MW at the meter, and $C_E = 6.63\e{3}\un{kW} \times 43\,800\un{h} \times 0.095\,\tfrac{\$}{\mathrm{kWh}}$, about <span class="no-tex">$28&#8239;M</span> of electricity in five years, and 6.6 MW of grid connection freed for accelerators.</p>
+<p><b>Spares:</b> 600&#8239;000 pluggables at 300 FIT ($\lambda = 300\e{-9}$ per h) fail $N\lambda \times 8760\un{h} = 6\e{5} \times 300\e{-9} \times 8760 = 1\,577$ times a year (4.3 a day). For a 30-day (720 h) restock at 99 % confidence:</p>
+$$ \mu = N\,\lambda\,t_r \;\text{(L4.15)} = 6\e{5} \times 300\e{-9} \times 720 = 130, \qquad \sum_{k=0}^{s} \frac{\mu^k e^{-\mu}}{k!} \ge 0.99 \;\text{(L4.15)} \;\Rightarrow\; s = 157 $$
+</div>
+</section>
+
+<section class="sec" id="learning">
+<h2>Learning curves, volume and NRE</h2>
+<p class="lead">Unit cost falls by a fixed fraction per doubling of cumulative volume; one-time engineering cost is spread over every unit shipped.</p>
+
+<p>Wright <a class="cite" href="#src-5">[5]</a>'s law is a power law in cumulative volume, with the exponent $b$ chosen so that each doubling of $V$ multiplies the cost by $1 - \mathrm{LR}$. The non-recurring cost is fixed, so its share per unit falls as $1/V$ and is added on top.</p>
+
+<div class="grid2">
+<div class="eq" data-label="Wright's law" data-src="Wright, J. Aeronautical Sciences 3(4), 122 (1936), pp. 124–125, where the 80 % curve is for cumulative-average labour cost; written here in the unit-cost form of modern usage" data-cite="5">
+$$ C(V) = C_1\,\left(\frac{V}{V_1}\right)^{-b}, \qquad b = -\log_2(1 - \mathrm{LR}) $$
+<div class="where">$V$ cumulative units · $C_1$ cost at cumulative volume $V_1$ · LR learning rate (cost drop per doubling)</div>
+</div>
+<div class="eq" data-label="Unit cost with NRE" data-src="Definition">
+$$ C_{\mathrm{unit}} = C(V) + \frac{\mathrm{NRE}}{V} $$
+<div class="where">NRE non-recurring engineering: design, masks, qualification, test development</div>
+</div>
+</div>
+
+<p>The NRE share falls as $1/V$, faster than the learning term, so it matters most early in the product life and fades at high volume.</p>
+
+<div class="demo" id="demo-learn"></div>
+<script>
+Course.demo('#demo-learn', {
+  title: 'Learning curve and NRE: unit cost over the product life',
+  controls: [
+    { key: 'c1', label: 'Unit cost after year 1 (assumed)', min: 10, max: 1000, value: 100, log: true, fmt: function (x) { return '$' + Math.round(x); } },
+    { key: 'lr', label: 'Learning rate per doubling', min: 0.05, max: 0.35, step: 0.01, value: 0.15, fmt: function (x) { return Math.round(100 * x) + ' %'; } },
+    { key: 'v1', label: 'Units shipped in year 1', min: 1e3, max: 1e7, value: 1e5, log: true, fmt: function (x) { return Course.fmt(x, 2); } },
+    { key: 'g', label: 'Volume growth per year', min: 0, max: 2, step: 0.05, value: 0.5, fmt: function (x) { return Math.round(100 * x) + ' %'; } },
+    { key: 'nre', label: 'NRE (assumed)', min: 1e5, max: 1e8, value: 5e6, log: true, fmt: function (x) { return '$' + Course.fmt(x, 2); } }
+  ],
+  render: function (v, ui) {
+    var b = -Math.log2(1 - v.lr), A = [], Bn = [], T = [];
+    for (var i = 4; i <= 320; i++) {
+      var t = i / 40, full = Math.floor(t), V = 0, an = v.v1;
+      for (var y = 0; y < full; y++) { V += an; an *= 1 + v.g; } V += an * (t - full);
+      var cv = v.c1 * Math.pow(V / v.v1, -b), cn = v.nre / V;
+      A.push([t, cv]); Bn.push([t, cn]); T.push([t, cv + cn]);
+    }
+    var at = function (arr, t) { return arr[Math.round(t * 40) - 4][1]; };
+    var all = A.concat(Bn, T).map(function (q) { return q[1]; }), y0 = Math.pow(10, Math.floor(Math.log10(Math.min.apply(null, all)) + 1e-9)), y1 = Math.pow(10, Math.ceil(Math.log10(Math.max.apply(null, all)) - 1e-9));
+    var o = { x: { label: 'Years since launch', min: 0, max: 8, short: 'years' }, y: { label: 'Cost per unit ($)', log: true, min: y0, max: y1 },
+      series: [{ name: 'variable cost (Wright, b = ' + b.toFixed(3) + ')', pts: A, color: 1 }, { name: 'NRE share', pts: Bn, color: 2 }, { name: 'total', pts: T, color: 6, width: 2.5 }], marks: [] }, tk = [];
+    /* variable cost and NRE share at years 1, 3 and 8: dots on the two curves, values beside them */
+    var money = function (x) { return '$' + (x >= 20 ? x.toFixed(0) : x >= 2 ? x.toFixed(1) : x.toFixed(2)); };
+    [1, 3, 8].forEach(function (t) { o.marks.push({ pt: [t, at(A, t)], color: 1 }, { pt: [t, at(Bn, t)], color: 2 }); });
+    /* one two-line label per year, in the open space under (or over) its dots: the variable cost in blue, the NRE share in orange */
+    [1, 3, 8].forEach(function (t) {
+      var yv = at(A, t), yn = at(Bn, t), txt = ['year ' + t + ': ' + money(yv) + ' variable', money(yn) + ' NRE'], c = [];
+      [[-6, 22, 'end'], [0, 26, 'middle'], [8, 20, 'start'], [0, -30, 'middle'], [-8, -30, 'end'], [8, -30, 'start'], [-10, 40, 'end'], [-10, -46, 'end'], [0, 44, 'middle'], [8, 40, 'start'], [8, 60, 'start'], [8, 80, 'start'], [-10, 60, 'end']].forEach(function (d) {
+        c.push({ at: [t, yn], dx: t === 8 && d[2] !== 'end' ? -10 : d[0], dy: d[1], anchor: t === 8 ? 'end' : d[2], text: txt });
+      });
+      [[-6, 22, 'end'], [0, 26, 'middle'], [8, 20, 'start'], [-8, -30, 'end'], [0, -30, 'middle'], [8, -46, 'start'], [8, -60, 'start'], [-8, -46, 'end']].forEach(function (d) {
+        c.push({ at: [t, yv], dx: t === 8 && d[2] !== 'end' ? -10 : d[0], dy: d[1], anchor: t === 8 ? 'end' : d[2], text: txt });
+      });
+      c.push({ at: [t, y0], dx: t === 8 ? -10 : 0, dy: -24, anchor: t === 8 ? 'end' : 'middle', text: txt }, { at: [t, y1], dx: t === 8 ? -10 : 0, dy: 16, anchor: t === 8 ? 'end' : 'middle', text: txt });
+      var m = freeSpot(o, c, tk); m.color = 1; o.marks.push(m); m.more[0].color = 2; m.more[0].bold = true; o.marks.push(m.more[0]);
+    });
+    ui.plot(o);
+    ui.note('Cumulative volume from a year-1 volume growing by a fixed fraction each year; the variable cost follows Wright’s law from its year-1 value. Costs, volumes and NRE are illustrative assumptions, not market data. For scale: Wright’s 1936 aircraft labour curve fell 20 % per doubling.');
+  }
+});
+</script>
+
+<p>Prototypes share a multi-project wafer (MPW): one block buys a few tens of dies (<a data-ch-link="K1"></a>; 2026 prices in the appendix). Product NRE (own masks, qualification) is far larger: millions of dollars as an order-of-magnitude assumption, hence the demo default.</p>
+
+<div class="ex" data-title="Learning and amortisation">
+<p>Wright's law with 15 % per doubling:</p>
+$$ \begin{aligned} C(V) &= C_1\,\left(\frac{V}{V_1}\right)^{-b}, \quad b = -\log_2(1 - \mathrm{LR}) \;\text{(L4.16)} = -\log_2(0.85) = 0.234 \\ \frac{C}{C_1} &= 10^{-0.234} = 0.58 \;\;(V = 10\,V_1), \qquad 100^{-0.234} = 0.34 \;\;(V = 100\,V_1) \end{aligned} $$
+<p>Ten times the volume cuts variable cost to 0.58 of $C_1$; a hundred times, to 0.34. Halving cost at 20 % per doubling, $(1-\mathrm{LR})^n = 0.5$ with $n = \log_2(V/V_1)$ (L4.16), takes $n = \log 0.5/\log 0.8 = 3.1$ doublings, $2^n =$ 8.6 × the volume.</p>
+<p>NRE share per unit, $\mathrm{NRE}/V$ (L4.17): <span class="no-tex">$5 M</span> of NRE over $10^4$ units is <span class="no-tex">$500</span> each; over $10^6$, <span class="no-tex">$5</span>. Moving from 200 to 300 mm wafers (2.25 × the dies, $N_{\mathrm{die}} \propto d^2$ from the first term of (L4.3), <a data-ch-link="K1"></a>) helps only once volume fills the larger wafers.</p>
+</div>
+
+<div class="industry" data-title="known-good engines and wafer-level optical test">
+<ul>
+<li><span class="co">TSMC</span><span class="co">NVIDIA</span> COUPE engines (EIC hybrid-bonded on PIC) are built at wafer level; NVIDIA's Quantum-X and Spectrum-X Photonics switches use them (<a data-ch-link="K4"></a>).</li>
+<li><span class="co">FormFactor</span> sells 300 mm silicon-photonics wafer probers (CM300xi-SiPh): automated fibre positioning, grating-coupler angle optimisation, laser-power measurement at the probe tip; partners Keysight (instruments) and PI (positioning).</li>
+<li><span class="co">Broadcom</span><span class="co">Meta</span> reported one million cumulative 400G-equivalent port device-hours of flap-free co-packaged operation in Meta's high-temperature lab (October 2025; ECOC 2025), the evidence that buys the right to skip hot-swap.</li>
+</ul>
+<p><b>The shared challenge:</b> test every engine fully (optically, at speed, after burn-in) before it meets the ASIC, for well below the engine's own cost. <span class="asof">As of 2026.</span></p>
+</div>
+
+<div class="industry" data-title="power is the budget">
+<ul>
+<li><span class="co">Google</span> reports a trailing-twelve-month fleet PUE of 1.09 for 2025, against an industry average of 1.54 in Uptime Institute's 2025 survey (as quoted by Google).</li>
+<li>US average electricity price, September 2026: 9.52 ¢/kWh industrial, 14.27 ¢/kWh commercial (US Energy Information Administration, preliminary).</li>
+</ul>
+<p><b>The shared challenge:</b> at a few dollars per watt-lifetime, electricity alone rarely justifies new optics; capacity does: every interconnect watt saved, times PUE, is grid connection for accelerators. <span class="asof">As of November 2026.</span></p>
+</div>
+</section>
+
+<section class="sec check" id="check">
+<h2>Check yourself</h2>
+<details><summary>A PIC grows from 30 to 60 mm² ($D_0 = 0.2\un{cm^{-2}}$, 300 mm wafer). By what factor does the cost per good die rise?</summary><p>Dies per wafer, $N_{\mathrm{die}} \approx \frac{\pi d^2}{4S} - \frac{\pi d}{\sqrt{2S}}$ (L4.3): 2&#8239;144 → 1&#8239;047 (approximation). Yield, $Y_{\mathrm{P}} = e^{-A D_0}$ (L4.5): $e^{-0.06} = 0.942$ → $e^{-0.12} = 0.887$. Cost per good die, $C_{\mathrm{die}} = \frac{C_{\mathrm{wafer}}}{N_{\mathrm{die}}\;Y}$ (L4.4), so with the same wafer cost it rises by $\frac{(N_{\mathrm{die}}Y)_{30}}{(N_{\mathrm{die}}Y)_{60}} = (2144 \times 0.942)/(1047 \times 0.887) = 2.17$, more than the area ratio: edge loss and yield both worsen.</p></details>
+<details><summary>Which package yields better: 16 engines at 99 % or 64 engines at 99.8 %?</summary><p>Compound yield, $Y_{\mathrm{assy}} = \prod_i Y_i^{\,n_i}$ (L4.9): $0.99^{16} = 85.1\,\%$; $0.998^{64} = 88.0\,\%$. More, smaller engines win if each is proportionally better: the risk is engine yield per bit, not engine count.</p></details>
+<details><summary>A die population yields 80 % and the wafer test covers 95 % of faults. What fraction of shipped dies are bad?</summary><p>Defect level, $\mathrm{DL} = 1 - Y^{\,1 - T}$ (L4.10) $= 1 - 0.8^{0.05} = 1.1\,\%$. Sixteen such dies in a package, $Y_{\mathrm{assy}} = (1 - \mathrm{DL})^{16}$ (L4.9): $0.989^{16} = 84\,\%$ — coverage, not yield, sets the package result.</p></details>
+<details><summary>Why can a ring bank fail parametric yield even when every ring works?</summary><p>Each resonance must land inside its heater's tuning window. Parametric yield (L4.8), with $\sigma = 1.5$ nm and a ±2σ window ($W = 6$ nm): $$ Y_{\mathrm{par}} = \left[\operatorname{erf}\!\left(\frac{W}{2\sqrt{2}\,\sigma}\right)\right]^{N} \;\text{(L4.8)}, \qquad \operatorname{erf}\!\left(\frac{6}{2\sqrt{2} \times 1.5}\right) = \operatorname{erf}(1.414) = 0.954 \;\Rightarrow\; Y_{\mathrm{par}} = 0.954^{16} = 47\,\% $$ So 95.4 % of rings pass, but only 47 % of 16-ring dies. Fix: a ±3σ window (more heater power), or tune to the nearest resonance with a range of one free spectral range (FSR).</p></details>
+<details><summary>What is a watt worth over five years at PUE 1.3 and 9.5 ¢/kWh? And why do operators still pay for it?</summary><p>Energy cost, $C_E = \Delta P \times \mathrm{PUE} \times 8760\,\tfrac{\mathrm{h}}{\mathrm{yr}} \times T_{\mathrm{life}} \times p_{\mathrm{kWh}}$ (L4.13): $0.001\un{kW} \times 1.3 \times 43\,800\un{h} = 57\un{kWh}$, and 57 kWh × 0.095 US dollars per kWh = 5.4 US dollars. Operators pay because sites are capped by grid connection: 6.6 MW of cluster interconnect is 6.6 MW not feeding accelerators.</p></details>
+<details><summary>At 20 % per doubling, how much cumulative volume halves the variable cost?</summary><p>Wright's law, $C(V) = C_1\,(V/V_1)^{-b}$ (L4.16), drops by $1 - \mathrm{LR}$ per doubling, so after $n$ doublings $C/C_1 = (1 - \mathrm{LR})^n$: $0.8^n = 0.5 \Rightarrow n = 3.1$ doublings, $V/V_1 = 2^n = 2^{3.1} = 8.6$ times the volume. Young CPO sits early on its curve; pluggables are far along theirs.</p></details>
+</section>
+
+<section class="sec appendix" id="appendix"><h2>Appendix</h2>
+<h3>Multi-project wafer prices</h3>
+<p>This belongs to Section 8, Learning curves, volume and NRE: what a prototype block costs on a shared wafer, the small end of the NRE scale.</p>
+<div class="tbl-wrap"><table class="tbl no-tex">
+<thead><tr><th>Silicon photonics multi-project wafer, MPW (Europractice, 2026 list)</th><th class="num">Block</th><th class="num">Standard price</th><th class="num">€ per mm²</th></tr></thead>
+<tbody>
+<tr><td>AMF active silicon photonics</td><td class="num">22 mm² (7.4&nbsp;×&nbsp;3 mm)</td><td class="num">€21&#8239;000</td><td class="num">955</td></tr>
+<tr><td>Cornerstone SOI active devices</td><td class="num">5.5 × 4.9 mm</td><td class="num">€41&#8239;745</td><td class="num">1 549</td></tr>
+<tr><td>IHP SG25H7_EPIC (photonics + SiGe BiCMOS)</td><td class="num">from 0.8 mm²</td><td class="num">€9&#8239;000 per mm²</td><td class="num">9 000</td></tr>
+<tr><td>GlobalFoundries 45SPCLO (monolithic CMOS + photonics)</td><td class="num">5 × 5 mm</td><td class="num">€242&#8239;000</td><td class="num">9 680</td></tr>
+</tbody></table></div>
+</section>
+
+<section class="sec sources" id="sources">
+<h2>Sources</h2>
+<ol class="srclist"><li id="src-1"><a data-book="chrostowski">Chrostowski &amp; Hochberg, <i>Silicon Photonics Design</i></a>: §1.2 (packaging with 5- and 6-axis sub-micron alignment as a large share of cost and yield loss); §1.5.3 (DFM and yield management); §1.5.5 (MPW services); §12.2, p. 389 (automated wafer-scale test before packaging; an automated probe station at over 2 000 devices per day).</li><li id="src-2">B. T. Murphy, "Cost-size optima of monolithic integrated circuits," <i>Proc. IEEE</i> 52(12), 1537–1545 (1964).</li><li id="src-3">C. H. Stapper, F. M. Armstrong, K. Saji, "Integrated circuit yield statistics," <i>Proc. IEEE</i> 71(4), 453–470 (1983).</li><li id="src-4">T. W. Williams, N. C. Brown, "Defect level as a function of fault coverage," <i>IEEE Trans. Computers</i> C-30(12), 987–988 (1981).</li><li id="src-5">T. P. Wright, "Factors affecting the cost of airplanes," <i>J. Aeronautical Sciences</i> 3(4), 122–128 (1936).</li><li id="src-6">Europractice, MPW schedules and prices 2026 (europractice-ic.com), standard (non-academic) prices, read November 2026.</li><li id="src-7">US Energy Information Administration, <i>Electric Power Monthly</i>, Table 5.6.A (September 2026, preliminary).</li><li id="src-8">Google, data-centre efficiency page (datacenters.google/efficiency): TTM PUE 1.09 (2025), quoting the Uptime Institute 2025 survey average of 1.54.</li><li id="src-9">FormFactor, silicon photonics test application page (CM300xi-SiPh, OptoVue), read November 2026.</li><li id="src-10">Power per port, OIF FIT values, Broadcom/Meta reliability report and the cluster design: as sourced in <a data-ch-link="L1"></a>, <a data-ch-link="K4"></a> and <a data-ch-link="L3"></a>.</li></ol>
+</section>
+
+</main>
+</body>
+</html>

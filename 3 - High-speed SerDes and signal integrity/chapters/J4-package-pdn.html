@@ -1,0 +1,1012 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>J4 · Package interconnect and power integrity</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/chapters.js"></script>
+<script src="../assets/plot.js"></script>
+<script src="../assets/course.js"></script>
+<script>
+/* Labels on the demo plots: each value is written where it belongs on the curve. LabelSpot tries the candidate
+   positions of a label in order and keeps the first that stays inside the plot box and clear of every curve and of the
+   labels already placed (same geometry as plot.js: margins 64 / 18 / 12 / 46, mark text 12.5 px); if none is clear,
+   the one that touches least. */
+window.LabelSpot = window.LabelSpot || function (P, curves) {
+  var W = P.w || 640, Ht = P.h || 340, l = 64, t = 12, pw = W - l - 18, ph = Ht - t - 46, taken = [], segs = [];
+  function f(v, r, lg) { return lg ? (Math.log10(v) - Math.log10(r[0])) / (Math.log10(r[1]) - Math.log10(r[0])) : (v - r[0]) / (r[1] - r[0]); }
+  function X(v) { return l + pw * f(v, P.x, P.logx); }
+  function Y(v) { return t + ph * (1 - f(v, P.y, P.logy)); }
+  function iY(py) { var u = 1 - (py - t) / ph; return P.logy ? Math.pow(10, Math.log10(P.y[0]) + u * (Math.log10(P.y[1]) - Math.log10(P.y[0]))) : P.y[0] + u * (P.y[1] - P.y[0]); }
+  function wid(s) { var n = 0; s.replace(/[_^{}]/g, '').split('').forEach(function (c) { n += /[ .,:;'|!il()\/]/.test(c) ? 3.8 : /[A-Z%ΓΩΔ=≈−+–×→≥≤µ]/.test(c) ? 8.4 : /[₀-₉⁰-⁹]/.test(c) ? 4.6 : 6.5; }); return n + 4; }
+  curves.forEach(function (pts) {
+    var prev = null;
+    pts.forEach(function (p) {
+      var q = p && isFinite(p[0]) && isFinite(p[1]) && (!P.logx || p[0] > 0) && (!P.logy || p[1] > 0) ? [X(p[0]), Y(p[1])] : null;
+      if (q && prev) segs.push([prev, q]); prev = q;
+    });
+  });
+  function cost(b) {      // 0 = clear; otherwise how badly the box is hit
+    var n = 0;
+    if (b.l < l + 2 || b.r > l + pw - 2 || b.t < t + 1 || b.b > t + ph - 1) n += 1000;
+    taken.forEach(function (o) { if (b.l < o.r + 3 && b.r > o.l - 3 && b.t < o.b + 2 && b.b > o.t - 2) n += 500; });
+    segs.forEach(function (s) {
+      var a = s[0], c = s[1];
+      if (Math.max(a[0], c[0]) < b.l - 2 || Math.min(a[0], c[0]) > b.r + 2 || Math.max(a[1], c[1]) < b.t - 2 || Math.min(a[1], c[1]) > b.b + 2) return;
+      var k = Math.max(1, Math.ceil(Math.hypot(c[0] - a[0], c[1] - a[1]) / 2));
+      for (var j = 0; j <= k; j++) { var x = a[0] + (c[0] - a[0]) * j / k, y = a[1] + (c[1] - a[1]) * j / k; if (x > b.l - 2 && x < b.r + 2 && y > b.t - 2 && y < b.b + 2) n++; }
+    });
+    return n;
+  }
+  function best(list) {   // list of [box, mark]: the first clear one, else the least hit
+    var bi = 0, bc = Infinity;
+    for (var i = 0; i < list.length; i++) { var c = cost(list[i][0]); if (c === 0) { bi = i; bc = 0; break; } if (c < bc) { bc = c; bi = i; } }
+    taken.push(list[bi][0]); list[bi][1].ok = bc === 0; return list[bi][1];
+  }
+  return {
+    X: X, Y: Y,
+    // a point with its label; cands: [anchor, dx, dy] (px, as plot.js), or [anchor, dx, dy, [x, y]] to move the point too
+    pt: function (at, label, color, cands) {
+      cands = cands || [['start', 0, 0], ['end', 0, 0], ['start', 0, 24], ['end', 0, 24], ['start', 0, -12], ['end', 0, -12]];
+      var w = wid(label);
+      return best(cands.map(function (c) {
+        var p = c[3] || at, ax = X(p[0]), ay = Y(p[1]), rt = c[0] === 'start', x0 = ax + (rt ? 8 : -8) + c[1], yb = ay - 7 + c[2];
+        return [{ l: rt ? x0 : x0 - w, r: rt ? x0 + w : x0, t: yb - 11, b: yb + 3 }, { pt: p, label: label, color: color, anchor: c[0], dx: c[1], dy: c[2] }];
+      }));
+    },
+    // a free-standing text; cands: [x, y, anchor] in data units, or [x, y, anchor, dyPx] to shift by pixels
+    text: function (label, cands, color, bold) {
+      var w = wid(label) * (bold ? 1.06 : 1);
+      return best(cands.map(function (c) {
+        var an = c[2] || 'start', x = X(c[0]), y = Y(c[1]) + (c[3] || 0), lb = an === 'start' ? x : an === 'end' ? x - w : x - w / 2;
+        return [{ l: lb, r: lb + w, t: y - 11, b: y + 3 }, { text: label, at: [c[0], iY(y)], anchor: an, color: color, bold: bold }];
+      }));
+    },
+    take: function (b) { taken.push(b); },
+    // is a text of this label at [x, y] (data units, anchor) clear of curves and placed labels?
+    clear: function (label, x, y, an, bold) { var w = wid(label) * (bold ? 1.06 : 1), px = X(x), py = Y(y), lb = an === 'end' ? px - w : an === 'middle' ? px - w / 2 : px; return cost({ l: lb, r: lb + w, t: py - 11, b: py + 3 }) === 0; },
+    iY: iY
+  };
+};
+</script>
+</head>
+<body data-chapter="J4">
+<main>
+
+<div class="bg">
+  <dl>
+    <dt>Impedance of an inductor</dt><dd>$|Z_L| = 2\pi f L$: 1 nH is 63 Ω at 10 GHz. <a data-ch-link="J1"></a></dd>
+    <dt>Return current</dt><dd>Every signal current comes back on some conductor: half the circuit. <a data-ch-link="J1"></a></dd>
+    <dt>Return loss</dt><dd>$\mathrm{RL} = -20\log_{10}|S_{11}|$; 20 dB means 10 % of the voltage is reflected. <a data-ch-link="J1"></a></dd>
+    <dt>Mutual inductance</dt><dd>Flux from one conductor's current linking another; coupling $k = M/L$. <a data-ch-link="J3"></a></dd>
+    <dt>Bumps and bonds</dt><dd>Each chip-to-chip joint is a series $L$ on a shunt $C$, resonating at $f_0 = 1/(2\pi\sqrt{LC})$: wirebond $\approx 1$ nH/mm, solder (C4) bump 30–100 pH, copper pillar / micro-bump 10–30 pH, hybrid bond $\ll 1$ pH. <a data-ch-link="H5" data-hash="#bg-interconnect-ladder"></a> A through-silicon via (TSV) is a copper via through the silicon die.</dd>
+  </dl>
+</div>
+
+<div class="bigpic">
+<figure class="fig" style="border:0;padding:0;margin:0">
+<svg class="sch" viewBox="0 0 720 346" role="img" aria-label="Cross-section of a 2.5D and 3D package from the circuit board up: board with a via, ball-grid-array balls, an organic package substrate with power planes, C4 solder bumps, a silicon interposer with through-silicon vias and redistribution wiring, micro-bumps, an electronic die and a photonic die, an electronic die hybrid-bonded on the photonic die, and a wirebond to the substrate. Each level is labelled with its typical series inductance and shunt capacitance.">
+  <text x="20" y="24" class="t">From board to transistor: every level is a series L and a shunt C</text>
+  <text x="20" y="44" class="s m">shorter joint → less L; the supply and its return climb every level too</text>
+  <!-- board -->
+  <rect class="m-org" x="30" y="300" width="430" height="34"/>
+  <text x="440" y="322" class="s end">board</text>
+  <rect class="m-metal" x="332" y="300" width="8" height="34"/>
+  <!-- BGA balls -->
+  <circle class="m-solder" cx="72" cy="288" r="12"/><circle class="m-solder" cx="124" cy="288" r="12"/><circle class="m-solder" cx="176" cy="288" r="12"/><circle class="m-solder" cx="228" cy="288" r="12"/><circle class="m-solder" cx="280" cy="288" r="12"/><circle class="m-solder" cx="332" cy="288" r="12"/><circle class="m-solder" cx="384" cy="288" r="12"/><circle class="m-solder" cx="436" cy="288" r="12"/>
+  <!-- package substrate with planes and a via -->
+  <rect class="m-org" x="40" y="232" width="410" height="44"/>
+  <rect class="m-metal" x="40" y="246" width="410" height="3"/><rect class="m-metal" x="40" y="262" width="410" height="3"/>
+  <rect class="m-metal" x="337" y="232" width="6" height="44"/>
+  <!-- C4 bumps -->
+  <circle class="m-solder" cx="100" cy="225" r="7"/><circle class="m-solder" cx="124" cy="225" r="7"/><circle class="m-solder" cx="148" cy="225" r="7"/><circle class="m-solder" cx="172" cy="225" r="7"/><circle class="m-solder" cx="196" cy="225" r="7"/><circle class="m-solder" cx="220" cy="225" r="7"/><circle class="m-solder" cx="244" cy="225" r="7"/><circle class="m-solder" cx="268" cy="225" r="7"/><circle class="m-solder" cx="292" cy="225" r="7"/><circle class="m-solder" cx="316" cy="225" r="7"/><circle class="m-solder" cx="340" cy="225" r="7"/><circle class="m-solder" cx="364" cy="225" r="7"/><circle class="m-solder" cx="388" cy="225" r="7"/>
+  <!-- interposer with TSVs and RDL -->
+  <rect class="m-si" x="84" y="180" width="320" height="38"/>
+  <rect class="m-metal" x="122" y="180" width="4" height="38"/><rect class="m-metal" x="182" y="180" width="4" height="38"/><rect class="m-metal" x="296" y="180" width="4" height="38"/><rect class="m-metal" x="338" y="180" width="4" height="38"/>
+  <rect class="m-metal" x="220" y="180" width="64" height="3"/>
+  <!-- micro-bumps: 9 under the PIC, 7 under the ASIC -->
+  <rect class="m-metal" x="108" y="172" width="6" height="8"/><rect class="m-metal" x="122" y="172" width="6" height="8"/><rect class="m-metal" x="136" y="172" width="6" height="8"/><rect class="m-metal" x="150" y="172" width="6" height="8"/><rect class="m-metal" x="164" y="172" width="6" height="8"/><rect class="m-metal" x="178" y="172" width="6" height="8"/><rect class="m-metal" x="192" y="172" width="6" height="8"/><rect class="m-metal" x="206" y="172" width="6" height="8"/><rect class="m-metal" x="220" y="172" width="6" height="8"/>
+  <rect class="m-metal" x="278" y="172" width="6" height="8"/><rect class="m-metal" x="292" y="172" width="6" height="8"/><rect class="m-metal" x="306" y="172" width="6" height="8"/><rect class="m-metal" x="320" y="172" width="6" height="8"/><rect class="m-metal" x="334" y="172" width="6" height="8"/><rect class="m-metal" x="348" y="172" width="6" height="8"/><rect class="m-metal" x="362" y="172" width="6" height="8"/>
+  <!-- dies: PIC (with the EIC hybrid-bonded on top) on the left, ASIC on the right -->
+  <rect class="m-si" x="100" y="140" width="138" height="32"/><text x="169" y="161" class="mid s">PIC</text>
+  <rect class="m-sub" x="140" y="112" width="60" height="24"/><text x="170" y="128" class="mid s">EIC</text>
+  <rect class="m-metal" x="144" y="136" width="4" height="4"/><rect class="m-metal" x="153" y="136" width="4" height="4"/><rect class="m-metal" x="162" y="136" width="4" height="4"/><rect class="m-metal" x="171" y="136" width="4" height="4"/><rect class="m-metal" x="180" y="136" width="4" height="4"/><rect class="m-metal" x="189" y="136" width="4" height="4"/>
+  <rect class="m-sub" x="270" y="140" width="108" height="32"/><text x="324" y="161" class="mid s">ASIC / EIC</text>
+  <!-- wirebond from the PIC to the substrate -->
+  <rect class="m-metal" x="44" y="229" width="16" height="3"/>
+  <path class="elec thick" d="M108 140 C 100 96, 62 100, 52 229"/>
+  <!-- supply path -->
+  <path class="elec dash" d="M351 334 V306 M351 296 V238 M351 218 V178" marker-end="url(#arr-elec)"/>
+  <text x="358" y="326" class="s elec">supply</text>
+  <!-- leaders and labels -->
+  <text x="20" y="76">Wirebond</text><text x="20" y="92" class="s m">≈ 1 nH per mm of wire</text>
+  <line class="dim" x1="62" y1="98" x2="79" y2="116"/>
+  <path class="dim" d="M486 112 H216 L196 135"/>
+  <text x="490" y="116">Hybrid bond (EIC on PIC)</text><text x="490" y="132" class="s m">≈ 1 pH · &lt; 1 fF</text>
+  <line class="dim" x1="486" y1="162" x2="368" y2="176"/>
+  <text x="490" y="160">Micro-bump / Cu pillar</text><text x="490" y="176" class="s m">≈ 10–30 pH · 5–15 fF</text>
+  <line class="dim" x1="486" y1="206" x2="406" y2="200"/>
+  <text x="490" y="204">Interposer TSV + RDL</text><text x="490" y="220" class="s m">TSV ≈ 20–50 pH · 20–50 fF</text>
+  <line class="dim" x1="486" y1="250" x2="396" y2="228"/>
+  <text x="490" y="248">C4 bump + substrate via</text><text x="490" y="264" class="s m">≈ 30–100 pH · 20–50 fF</text>
+  <line class="dim" x1="486" y1="294" x2="449" y2="291"/>
+  <text x="490" y="292">BGA ball + board via</text><text x="490" y="308" class="s m">≈ 0.3–1 nH per pair</text>
+</svg>
+<div class="key-row"><span><i class="sw m-org"></i>board / organic substrate</span><span><i class="sw m-solder"></i>solder</span><span><i class="sw m-metal"></i>copper</span><span><i class="sw m-si"></i>silicon (interposer, PIC)</span><span><i class="sw m-sub"></i>electronic die</span><span><i class="sw line" style="border-top-color:var(--c-elec)"></i>wirebond; supply path (dashed)</span></div>
+<figcaption><b>Drawn:</b> cross-section, not to scale, of a co-packaged optical engine from board up to transistor: board, BGA, substrate, interposer, ASIC/EIC and PIC with the EIC on top; each labelled joint (BGA ball, C4 bump, TSV + RDL, micro-bump, hybrid bond, wirebond) carries its series $L$ and shunt $C$. Photonic IC (PIC), electronic ICs (EIC, switch ASIC), redistribution layer (RDL), ball grid array (BGA). Values are indicative estimates for a joint <i>with</i> pads and return; <a data-ch-link="K4"></a> (Course 4) uses the same values.</figcaption>
+</figure>
+<ul class="take">
+  <li><b>Only loop inductance exists</b>It depends on where the current returns: length counts linearly, thickness only logarithmically.</li>
+  <li><b>30 pH and 12 fF at 53 GHz</b>20 dB return loss needs $L \lt Z_0/(10\pi f)$, $C \lt 1/(10\pi f Z_0)$; return loss fails long before insertion loss.</li>
+  <li><b>The power distribution network (PDN) is an impedance target</b>$|Z_{\mathrm{PDN}}| \lt V_{dd}\cdot\text{ripple}/\Delta I$ from DC to GHz; each hand-over between stages is an anti-resonance.</li>
+</ul>
+</div>
+
+<section class="sec" id="loop">
+<h2>Partial and loop inductance</h2>
+<p class="lead">Inductance is flux per ampere around a closed loop. Its pieces, <i>partial</i> inductances, are computable but not measurable.</p>
+
+<p>A straight piece of conductor is not a loop, but a share of the flux can still be assigned to it: the partial self-inductance $L_p$. A parallel conductor at centre spacing $d$ links part of the same flux; that shared part is the partial mutual inductance $M$, largest when the two are close.</p>
+
+<div class="eq" data-label="Partial self-inductance of a round conductor" data-src="Bogatin (2018) Eq. (6-6), converted from nH and inches to SI" data-cite="1">
+$$ L_p = \frac{\mu_0\,\ell}{2\pi}\left[\ln\frac{2\ell}{r} - \frac34\right] $$
+<div class="where">$L_p$ partial self-inductance · $\mu_0 = 4\pi\e{-7}$ H/m · $\ell$ length · $r$ radius</div>
+</div>
+<div class="eq" data-label="Partial mutual inductance of two parallel conductors" data-src="Grover's parallel-filament formula · its d ≪ ℓ expansion is Bogatin (2018) Eq. (6-8) · far limit derived" data-cite="4,1">
+$$ M = \frac{\mu_0\,\ell}{2\pi}\left[\ln\!\Big(\frac{\ell}{d}+\sqrt{1+\frac{\ell^2}{d^2}}\Big) - \sqrt{1+\frac{d^2}{\ell^2}} + \frac{d}{\ell}\right] \;\to\; \begin{cases} \dfrac{\mu_0\ell}{2\pi}\Big[\ln\dfrac{2\ell}{d} - 1 + \dfrac{d}{\ell} - \Big(\dfrac{d}{2\ell}\Big)^2\Big] & d \ll \ell \\[10pt] \dfrac{\mu_0\,\ell^2}{4\pi d} & d \gg \ell \end{cases} $$
+<div class="where">$M$ partial mutual inductance · $d$ centre spacing · $\ell$ length. Exact for filaments; meaningless if $d \lt 2r$ or $\ell \lt 1.5r$. Eq. (6-6) needs $\ell \gg r$: for a squat bump ($\ell = 2r$) it is ≈ 1.6 × low, the bare loop ≈ 2.2 × (DC) and 1.7 × (50 GHz) low by an axial-filament partial-element solution with skin and proximity effect, computed here. Bump values show scaling.</div>
+</div>
+<p>A real current goes out on one conductor and comes back on another. The two currents are opposite, so the flux each leg sends past the other subtracts, once for each leg; that is the origin of the $-2M_{ab}$.</p>
+
+<div class="eq key" data-label="Loop inductance" data-src="Bogatin (2018) Eq. (6-12)" data-cite="1">
+$$ L_{\mathrm{loop}} = L_a + L_b - 2M_{ab} $$
+<div class="where">$L_a$, $L_b$ partial self-inductances of signal and return legs · $M_{ab}$ their mutual. A closer return raises $M_{ab}$.</div>
+</div>
+<div class="eq" data-label="Two closed-form cases" data-src="Bogatin (2018) Eq. (6-15) in SI · wire over a plane by image theory (the plane replaced by an image wire)" data-cite="1">
+$$ L_{\mathrm{loop}} \approx \frac{\mu_0}{\pi}\,\ell\,\ln\frac{s}{r} \;\;(\text{two rods, } s \gg r), \qquad L \approx \frac{\mu_0}{2\pi}\,\ell\,\ln\frac{2h}{r} \;\;(\text{wire at height } h \text{ over a plane}) $$
+<div class="where">$s$ rod spacing · $h$ height over the plane, which acts as an image wire at $2h$</div>
+</div>
+
+<p>In both forms the loop inductance is proportional to length and grows only slowly as the return moves away. The figure shows this for one micro-bump with three different returns.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 326" role="img" aria-label="Three views of a signal bump and its return. Left: a ground bump right next to the signal bump makes a small loop. Middle: a distant ground bump makes a large loop. Right: top view of a checkerboard, where the centre signal bump returns its current through four neighbouring ground bumps in parallel.">
+  <text x="125" y="22" class="mid t">Return next door</text>
+  <text x="365" y="22" class="mid t">Return far away</text>
+  <text x="600" y="22" class="mid t">Four returns (top view)</text>
+  <!-- panel A -->
+  <rect class="m-sub" x="30" y="40" width="190" height="24"/><text x="125" y="57" class="mid s">die</text>
+  <rect class="m-org" x="30" y="160" width="190" height="24"/><text x="125" y="177" class="mid s">substrate</text>
+  <rect class="m-metal" x="92" y="64" width="16" height="96"/><rect class="m-metal" x="140" y="64" width="16" height="96"/>
+  <line class="elec" x1="84" y1="74" x2="84" y2="150" marker-end="url(#arr-elec)"/>
+  <line class="elec dash" x1="164" y1="150" x2="164" y2="74" marker-end="url(#arr-elec)"/>
+  <rect class="ctrl dash" x="108" y="70" width="32" height="84"/>
+  <text x="100" y="202" class="mid">S</text><text x="148" y="202" class="mid">G</text>
+  <text x="125" y="226" class="mid s">s = 40 µm: L<tspan dy="3" font-size="9">loop</tspan><tspan dy="-3"> = 3.3 pH</tspan></text>
+  <text x="125" y="244" class="mid s m">small loop, large M</text>
+  <!-- panel B -->
+  <rect class="m-sub" x="260" y="40" width="210" height="24"/><text x="365" y="57" class="mid s">die</text>
+  <rect class="m-org" x="260" y="160" width="210" height="24"/><text x="365" y="177" class="mid s">substrate</text>
+  <rect class="m-metal" x="282" y="64" width="16" height="96"/><rect class="m-metal" x="432" y="64" width="16" height="96"/>
+  <line class="elec" x1="274" y1="74" x2="274" y2="150" marker-end="url(#arr-elec)"/>
+  <line class="elec dash" x1="456" y1="150" x2="456" y2="74" marker-end="url(#arr-elec)"/>
+  <rect class="ctrl dash" x="298" y="70" width="134" height="84"/>
+  <text x="365" y="116" class="mid s ctrl">loop area</text>
+  <text x="290" y="202" class="mid">S</text><text x="440" y="202" class="mid">G</text>
+  <text x="365" y="226" class="mid s">s = 200 µm: L<tspan dy="3" font-size="9">loop</tspan><tspan dy="-3"> = 5.7 pH</tspan></text>
+  <text x="365" y="244" class="mid s m">limit with no return nearby: 2L<tspan dy="3" font-size="9">p</tspan><tspan dy="-3"> = 6.4 pH</tspan></text>
+  <!-- panel C -->
+  <circle class="f-elec" cx="560" cy="78" r="12"/><circle class="f-soft" cx="600" cy="78" r="12"/><circle class="f-elec" cx="640" cy="78" r="12"/>
+  <circle class="f-soft" cx="560" cy="118" r="12"/><circle class="f-ctrl" cx="600" cy="118" r="12"/><circle class="f-soft" cx="640" cy="118" r="12"/>
+  <circle class="f-elec" cx="560" cy="158" r="12"/><circle class="f-soft" cx="600" cy="158" r="12"/><circle class="f-elec" cx="640" cy="158" r="12"/>
+  <line class="elec thin" x1="600" y1="104" x2="600" y2="93" marker-end="url(#arr-elec)"/>
+  <line class="elec thin" x1="600" y1="132" x2="600" y2="143" marker-end="url(#arr-elec)"/>
+  <line class="elec thin" x1="586" y1="118" x2="575" y2="118" marker-end="url(#arr-elec)"/>
+  <line class="elec thin" x1="614" y1="118" x2="625" y2="118" marker-end="url(#arr-elec)"/>
+  <text x="600" y="202" class="mid s">checkerboard, 40 µm pitch</text>
+  <text x="600" y="226" class="mid s">5 × 5 field: L<tspan dy="3" font-size="9">loop</tspan><tspan dy="-3"> = 1.68 pH</tspan></text>
+  <text x="600" y="244" class="mid s m">returns in parallel halve the loop</text>
+  <!-- legends, one per panel -->
+  <line class="mute thin" x1="30" y1="260" x2="220" y2="260"/><line class="mute thin" x1="260" y1="260" x2="470" y2="260"/><line class="mute thin" x1="520" y1="260" x2="690" y2="260"/>
+  <rect class="m-metal" x="30" y="270" width="14" height="10"/><text x="51" y="278" class="s">copper bump</text>
+  <line class="elec" x1="30" y1="293" x2="46" y2="293"/><text x="51" y="296" class="s">signal and return current</text>
+  <rect class="ctrl dash" x="30" y="306" width="14" height="10"/><text x="51" y="314" class="s">loop area</text>
+  <rect class="m-metal" x="260" y="270" width="14" height="10"/><text x="281" y="278" class="s">copper bump</text>
+  <line class="elec" x1="260" y1="293" x2="276" y2="293"/><text x="281" y="296" class="s">signal and return current</text>
+  <rect class="ctrl dash" x="260" y="306" width="14" height="10"/><text x="281" y="314" class="s">loop area</text>
+  <circle class="f-ctrl" cx="527" cy="275" r="6"/><text x="541" y="278" class="s">signal bump studied</text>
+  <circle class="f-elec" cx="527" cy="293" r="6"/><line class="elec" x1="537" y1="293" x2="553" y2="293"/><text x="558" y="296" class="s">signal and return current</text>
+  <circle class="f-soft" cx="527" cy="311" r="6"/><text x="541" y="314" class="s">ground bump</text>
+</svg>
+<figcaption><b>Drawn:</b> three cases of a signal micro-bump (S) and its return: left, ground bump (G) next door ($s$ = 40 µm); middle, return far away ($s$ = 200 µm), with the loop area shaded; right, top view of a checkerboard field with four returns; under each, the loop inductance $L_{\mathrm{loop}}$. Micro-bump 25 µm tall, 12.5 µm radius, long-rod formulas: 3.3, 5.7 or 1.7 pH depending only on the return. A 50 GHz filament solution gives 5.8, 8.4 and 3.1 pH: same order, ≈ 1.5–1.8 × higher.</figcaption>
+</figure>
+
+<p>The demo compares each loop with 30 pH: the most a joint may add on a 200 Gb/s lane, set in section 3 by 20 dB of return loss at its 53.1 GHz Nyquist frequency.</p>
+<div class="demo" id="demo-loop"></div>
+<script>
+Course.demo('#demo-loop', {
+  title: 'Loop inductance versus return distance',
+  controls: [
+    { key: 'kind', type: 'select', label: 'Conductor', options: [['wb', 'Wirebond, 1 mm × ⌀ 25 µm'], ['c4', 'C4 bump, 80 × ⌀ 80 µm'], ['ub', 'Micro-bump, 25 × ⌀ 25 µm'], ['tsv', 'TSV, 50 × ⌀ 5 µm']], value: 'ub' },
+    { key: 'sr', label: 'Return distance s (in radii)', min: 2.2, max: 200, value: 3.2, log: true, fmt: function (v) { return v.toFixed(v < 10 ? 1 : 0); }, unit: '× r' }
+  ],
+  render: function (v, ui) {
+    var mu = 4e-7 * Math.PI, G = { wb: [1000, 12.5], c4: [80, 40], ub: [25, 12.5], tsv: [50, 2.5] }[v.kind];
+    var l = G[0] * 1e-6, r = G[1] * 1e-6;
+    var Lp = mu * l / (2 * Math.PI) * (Math.log(2 * l / r) - 0.75);
+    var M = function (d) { var a = l / d; return mu * l / (2 * Math.PI) * (Math.log(a + Math.sqrt(1 + a * a)) - Math.sqrt(1 + 1 / (a * a)) + 1 / a); };
+    var sc = Course.math.logspace(2.2, 200, 200), loop = [], rod = [], unit = l > 3e-4 ? 1e9 : 1e12, un = unit === 1e9 ? 'nH' : 'pH';
+    sc.forEach(function (x) { var d = x * r; loop.push([d * 1e6, 2 * (Lp - M(d)) * unit]); rod.push([d * 1e6, mu / Math.PI * l * Math.log(x) * unit]); });
+    var s = v.sr * r, Ll = 2 * (Lp - M(s)), Zl = 2 * Math.PI * 53.125e9 * Ll, xs = s * 1e6, ym = 2.5 * Lp * unit, F = function (x) { return Course.fmt(x * unit, 3) + ' ' + un; };
+    /* on the plot: 2L_p on its dashed line, the loop value at s on the curve, and the gap between them, 2M, as an arrow */
+    var LS = LabelSpot({ x: [2.2 * r * 1e6, 200 * r * 1e6], logx: true, y: [0, ym] }, [loop, rod, [[2.2 * r * 1e6, 2 * Lp * unit], [200 * r * 1e6, 2 * Lp * unit]], [[xs, Ll * unit], [xs, 2 * Lp * unit]]]);
+    var t2 = 2 * Lp * unit, mk = [{ h: t2 }, { vdim: [Ll * unit, t2], x: xs, color: 2 }];
+    mk.push(LS.text('2M = ' + F(2 * M(s)) + ', k = M/L_p = ' + (M(s) / Lp).toFixed(3), [[xs * 1.03, t2, 'start', -8], [xs / 1.03, t2, 'end', -8], [xs * 1.12, (Ll + Lp) * unit, 'start'], [xs / 1.12, (Ll + Lp) * unit, 'end']], 2, true));
+    mk.push(LS.text('no nearby return: 2L_p = ' + F(2 * Lp) + ' (L_p = ' + F(Lp) + ')', [[190 * r * 1e6, t2, 'end', -8], [2.4 * r * 1e6, t2, 'start', -8], [190 * r * 1e6, t2, 'end', 16], [2.4 * r * 1e6, t2, 'start', 16], [190 * r * 1e6, t2, 'end', -22], [2.4 * r * 1e6, t2, 'start', -22]]));
+    mk.push(LS.pt([xs, Ll * unit], 'loop 2(L_p − M) = ' + F(Ll) + ' = ' + (Ll / 30e-12).toFixed(2) + ' × the 30 pH budget', 1, [['start', 0, 24], ['end', 0, 24], ['start', 0, 40], ['end', 0, 40], ['start', 0, -8], ['end', 0, -8]]));
+    if (30e-12 * unit < 0.95 * ym) mk.push({ h: 30e-12 * unit, label: '30 pH budget', color: 8 });
+    ui.plot({ x: { label: 'Return distance s, centre to centre (µm)', log: true, min: 2.2 * r * 1e6, max: 200 * r * 1e6, short: 's (µm)' },
+      y: { label: 'Inductance (' + un + ')', min: 0, max: ym, tickMax: 2.2 * Lp * unit },
+      series: [{ name: 'Loop 2(L_p − M), Grover', pts: loop, color: 1, width: 2.6 }, { name: 'Two-rod formula (μ₀/π)·ℓ·ln(s/r)', pts: rod, color: 2, dash: true }],
+      marks: mk });
+    ui.readout([['Loop impedance |Z| = ωL at 53 GHz', Course.fmt(Zl, 3) + ' Ω']]);
+    ui.badge(Ll < 30e-12 ? 'Inside a 200G-lane budget' : 'Over a 200G-lane budget', Ll < 30e-12 ? 'good' : 'bad');
+    ui.note('Model: two identical straight round conductors carrying equal and opposite currents; Eq. (6-6) and Grover. Pads, routing and planes excluded (real paths 3–10 × higher). The long-rod formula needs ℓ ≫ s, so for bumps it is off the scale.');
+  }
+});
+</script>
+
+<div class="ex" data-title="a 1 mm bond wire">
+<p>Gold wire, $\ell = 1\un{mm}$, $r = 12.5\um$, return wire $100\um$ away:</p>
+$$ \begin{aligned} L_p &= \frac{\mu_0\,\ell}{2\pi}\left[\ln\frac{2\ell}{r} - \frac34\right] \;\text{(J4.1)} = 2\e{-7}\times 10^{-3}\,[\ln 160 - 0.75] = 865\un{pH} \\ M &= \frac{\mu_0\,\ell}{2\pi}\left[\ln\!\Big(\frac{\ell}{d}+\sqrt{1+\frac{\ell^2}{d^2}}\Big) - \sqrt{1+\frac{d^2}{\ell^2}} + \frac{d}{\ell}\right] \;\text{(J4.2)} \\ &= 2\e{-7}\times 10^{-3}\,\big[\ln(10 + \sqrt{101}) - \sqrt{1.01} + 0.1\big] = 419\un{pH} \\ L_{\mathrm{loop}} &= L_a + L_b - 2M_{ab} \;\text{(J4.3)} = 2(865 - 419) = 893\un{pH} \end{aligned} $$
+<p>200 µm over a plane, $L \approx \frac{\mu_0}{2\pi}\,\ell\,\ln\frac{2h}{r}$ (J4.4): $2\e{-7}\times10^{-3}\ln 32 = 693\un{pH}$. About 1 nH/mm either way. Bogatin <a class="cite" href="#src-1">[1]</a>'s 2.54 mm, 25 µm wire: Eq. (6-6), $L_p = \frac{\mu_0\,\ell}{2\pi}\left[\ln\frac{2\ell}{r} - \frac34\right]$ (J4.1) $= 2\e{-7} \times 2.54\e{-3}\,[\ln 406 - 0.75] = 2.67\un{nH}$ (he quotes 2.5 nH).</p>
+</div>
+
+<div class="trap"><p><b>"The bump is 20 pH" means nothing without its return.</b> Every quoted value is a loop value for one return: ask whether it is the bare joint, with pads, or the full loop.</p></div>
+</section>
+
+<section class="sec" id="hierarchy">
+<h2>The hierarchy is a ladder of length</h2>
+<p class="lead">Above a few GHz an interconnect is an inductor and its resistance a rounding error. The only strong lever is length.</p>
+
+<p>At high frequency the current flows only within a skin depth $\delta$ of the surface, so the resistance is that of a thin annulus of circumference $2\pi r$ and thickness $\delta$.</p>
+
+<div class="eq" data-label="Inductive impedance against skin-effect resistance" data-src="Skin depth: Bogatin (2018) Eq. (6-28) · annulus approximation: the current in a ring of circumference 2πr and thickness δ" data-cite="1">
+$$ |Z_L| = 2\pi f L, \qquad R_{\mathrm{ac}} \approx \frac{\rho\,\ell}{2\pi r\,\delta}, \qquad \delta = \frac{1}{\sqrt{\pi f \mu_0 \sigma}} = \sqrt{\frac{\rho}{\pi f \mu_0}} $$
+<div class="where">$\rho = 1/\sigma$ resistivity (Au 2.44, Cu 1.72 × 10⁻⁸ Ω·m) · $\delta$ skin depth</div>
+</div>
+
+<p>The reactance rises as $f$ and the resistance only as $\sqrt{f}$, so their ratio grows with frequency, as the first table shows for a bond wire. For scale, $|Z_L| = 2\pi f L$ of 1 nH is 63 Ω at 10 GHz, 188 Ω at 30 GHz and 628 Ω at 100 GHz.</p>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>1 mm gold bond wire, 693 pH</th><th class="num">1 GHz</th><th class="num">10 GHz</th><th class="num">30 GHz</th><th class="num">53 GHz</th><th class="num">100 GHz</th></tr></thead>
+<tbody>
+<tr><td>Skin depth δ</td><td class="num">2.49 µm</td><td class="num">0.79 µm</td><td class="num">0.45 µm</td><td class="num">0.34 µm</td><td class="num">0.25 µm</td></tr>
+<tr><td>Resistance $R_{\mathrm{ac}}$</td><td class="num">0.13 Ω</td><td class="num">0.40 Ω</td><td class="num">0.68 Ω</td><td class="num">0.91 Ω</td><td class="num">1.25 Ω</td></tr>
+<tr><td>$|Z_L| = 2\pi f L$</td><td class="num">4.4 Ω</td><td class="num">44 Ω</td><td class="num">131 Ω</td><td class="num">231 Ω</td><td class="num">436 Ω</td></tr>
+<tr><td>$|Z_L| / R$</td><td class="num">35</td><td class="num">110</td><td class="num">191</td><td class="num">254</td><td class="num">348</td></tr>
+</tbody></table></div>
+<figure class="fig narrow">
+<div id="plot-zlr"></div>
+<figcaption><b>Plotted:</b> the two impedances of the table's 1 mm gold bond wire (diameter 25 µm, 693 pH) against frequency, log–log, from (J4.5): the reactance $|Z_L| = 2\pi f L$, slope 1, and the skin-effect resistance $R_{\mathrm{ac}} = \rho\ell/(2\pi r\delta)$, slope ½ ($\rho_{\mathrm{Au}} = 2.44\times10^{-8}$ Ω·m). The gap between them is the ratio in the last row of the table: 35 at 1 GHz, 348 at 100 GHz. The reactance alone reaches $Z_0 = 50$ Ω at 11.5 GHz; the resistance is still 0.42 Ω there. Only a shorter joint moves the upper line down.</figcaption>
+</figure>
+<script>
+(function () {
+  var L = 693e-12, rho = 2.44e-8, r = 12.5e-6, l = 1e-3, mu = 4e-7 * Math.PI;
+  var R = function (f) { var d = Math.sqrt(rho / (Math.PI * f * 1e9 * mu)); return rho * l / (2 * Math.PI * r * d); }, X = function (f) { return 2 * Math.PI * f * 1e9 * L; };
+  var fs = Course.math.logspace(0.5, 200, 120);
+  Course.plot('#plot-zlr', { w: 560, h: 300,
+    x: { label: 'Frequency (GHz)', log: true, min: 0.5, max: 200, short: 'f (GHz)' }, y: { label: 'Impedance (Ω)', log: true, min: 0.05, max: 2000 },
+    series: [{ name: 'Reactance |Z_L| = 2πfL', pts: fs.map(function (f) { return [f, X(f)]; }), color: 1 },
+      { name: 'Resistance R_ac (skin effect)', pts: fs.map(function (f) { return [f, R(f)]; }), color: 2 }],
+    marks: [{ h: 50, label: 'Z₀ = 50 Ω', left: true }, { pt: [11.48, 50], label: '11.5 GHz', color: 1, anchor: 'start', dy: 24 },
+      { vdim: [0.125, 4.35], x: 1, label: '× 35' }, { vdim: [1.25, 435], x: 100, label: '× 348' },
+      { pt: [1, 4.35], label: '4.4 Ω', color: 1, anchor: 'end' }, { pt: [1, 0.125], label: '0.13 Ω', color: 2, anchor: 'start', dy: 20 },
+      { pt: [100, 435], label: '436 Ω', color: 1, anchor: 'end' }, { pt: [100, 1.25], label: '1.25 Ω', color: 2, anchor: 'end', dy: -4 }] });
+})();
+</script>
+
+
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Bare joint, one return</th><th class="num">ℓ / ⌀ / return</th><th class="num">$L_p$</th><th class="num">Loop (6-12)</th><th class="num">Real path, est.</th><th class="num">C, est.</th></tr></thead>
+<tbody>
+<tr><td>Wirebond</td><td class="num">1 mm / 25 µm / 100 µm</td><td class="num">865 pH</td><td class="num">893 pH</td><td class="num">0.5–1.5 nH</td><td class="num">20–50 fF</td></tr>
+<tr><td>C4 solder bump</td><td class="num">80 µm / 80 µm / 150 µm</td><td class="num">10 pH</td><td class="num">12 pH</td><td class="num">30–100 pH</td><td class="num">20–50 fF</td></tr>
+<tr><td>Micro-bump / Cu pillar</td><td class="num">25 µm / 25 µm / 40 µm</td><td class="num">3.2 pH</td><td class="num">3.3 pH</td><td class="num">10–30 pH</td><td class="num">5–15 fF</td></tr>
+<tr><td>TSV</td><td class="num">50 µm / 5 µm / 20 µm</td><td class="num">29 pH</td><td class="num">39 pH</td><td class="num">20–50 pH</td><td class="num">20–50 fF</td></tr>
+<tr><td>Hybrid bond</td><td class="num">2 µm / 2 µm / 6 µm</td><td class="num" style="white-space:nowrap">0.25 pH</td><td class="num">0.38 pH</td><td class="num">≈ 1 pH</td><td class="num">&lt; 1 fF</td></tr>
+<tr><td>Board via (BGA side)</td><td class="num" style="white-space:nowrap">1.6 mm / 250 µm / 1 mm</td><td class="num">0.80 nH</td><td class="num">1.15 nH</td><td class="num">0.3–1 nH</td><td class="num">≈ 100+ fF</td></tr>
+</tbody></table></div>
+<p>The formula gives the <i>scaling</i>; pads, routing and the real return give the <i>value</i>, often 3–10 × more (estimates, the same values reused in <a data-ch-link="K4"></a>, Course 4; measured: flip-chip 0.18 nH, wirebond 1.6 nH, <a data-book="chrostowski">Chrostowski §12.1.2</a>). Squat joints ($\ell = 2r$), filament solution: bare loops of 25, 7.2, 0.69 pH (C4, micro-bump, hybrid bond) at DC; 20, 5.8, 0.65 pH at 50 GHz.</p>
+</section>
+
+<section class="sec" id="budget">
+<h2>How much L and C a lane can afford</h2>
+<p class="lead">A short joint reflects rather than absorbs, so the budget comes from return loss at the lane's Nyquist frequency (PAM4: four-level pulse-amplitude modulation).</p>
+
+<p>A small series impedance $Z_s$ between two matched lines reflects a fraction $|S_{11}|$ of the incident voltage. Setting that fraction to the allowed value $g$ and solving for $|Z_s|$ gives the largest inductance the joint may have. A shunt capacitance is treated the same way through its admittance, and both limits fall as $1/f$.</p>
+
+<div class="eq key" data-label="Transparency rule for 20 dB return loss" data-src="Derived from S11 of a series impedance and of a shunt admittance between matched lines · rise-time form: Bogatin (2018) Eqs. (8-25), (8-39)" data-cite="1">
+$$ |S_{11}| = \frac{|Z_s|}{|2Z_0 + Z_s|} = g \;\Rightarrow\; |Z_s| = \underbrace{\frac{2g}{\sqrt{1-g^2}}}_{0.201\ \text{at}\ g\,=\,0.1}\,Z_0 \;\Rightarrow\; L_{\max} = \frac{Z_0}{10\pi f}, \qquad C_{\max} = \frac{1}{10\pi f Z_0} $$
+<div class="where">$Z_s = j\omega L$ series impedance · $Z_0$ line impedance · $g = 10^{-\mathrm{RL}/20}$, 0.1 for 20 dB: the bracket is then 0.201, rounded to 0.2, and $\omega L_{\max} = 0.2\,Z_0$ gives the $10\pi$ · shunt: $|YZ_0| = 0.201$ · $f$ usually Nyquist. Time-domain forms (Bogatin <a class="cite" href="#src-1">[1]</a>), $t_r$ rise time: $L_{\max} = 0.2Z_0t_r$, $C_{\max} = t_r/(5Z_0)$.</div>
+</div>
+<p>Where (J4.6) comes from: the line after the joint terminates it in $Z_0$, so the joint plus that line is a load on the incoming line, and its reflection coefficient is $S_{11}$. Setting $|S_{11}|$ to $g$ for a purely reactive joint gives the largest reactance, and the reactance gives $L$ or $C$.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ Z_{\mathrm{load}} = Z_s + Z_0, \qquad S_{11} = \frac{Z_{\mathrm{load}} - Z_0}{Z_{\mathrm{load}} + Z_0} = \frac{Z_s}{2Z_0 + Z_s} $$</div><div class="dw">series joint: it adds to the matched line behind it; reflection coefficient of a load on a $Z_0$ line</div></div>
+<div class="dl"><div class="dm">$$ Z_s = jX \;\Rightarrow\; |S_{11}|^2 = \frac{X^2}{4Z_0^2 + X^2} = g^2 $$</div><div class="dw">a lossless joint is a pure reactance $X = \omega L$; take the magnitude squared</div></div>
+<div class="dl"><div class="dm">$$ X^2\,(1 - g^2) = 4g^2 Z_0^2 \;\Rightarrow\; |Z_s| = \frac{2gZ_0}{\sqrt{1-g^2}} $$</div><div class="dw">solve for $|X| = |Z_s|$</div></div>
+<div class="dl"><div class="dm">$$ g = 10^{-20/20} = 0.1 \;\Rightarrow\; |Z_s| = \frac{0.2}{\sqrt{0.99}}\,Z_0 = 0.201\,Z_0 $$</div><div class="dw">20 dB return loss</div></div>
+<div class="dl"><div class="dm">$$ 2\pi f L_{\max} = 0.2\,Z_0 \;\Rightarrow\; L_{\max} = \frac{Z_0}{10\pi f} $$</div><div class="dw">$|Z_s| = \omega L$, with 0.201 rounded to 0.2 (0.5 % error)</div></div>
+<div class="dl"><div class="dm">$$ Z_{\mathrm{load}} = \frac{Z_0}{1 + YZ_0}, \qquad S_{11} = \frac{-YZ_0}{2 + YZ_0} $$</div><div class="dw">shunt joint: admittance $Y$ in parallel with the matched line behind it; same form with $YZ_0$ in place of $Z_s/Z_0$</div></div>
+<div class="dl"><div class="dm">$$ |YZ_0| = 2\pi f C_{\max} Z_0 = 0.2 \;\Rightarrow\; C_{\max} = \frac{1}{10\pi f Z_0} $$</div><div class="dw">same algebra, $Y = j\omega C$: equation (J4.6)</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} L_{\max} &= \frac{Z_0}{10\pi f} = \frac{50\ \Omega}{10\pi \times 53.1\times10^{9}\ \mathrm{Hz}} = 30\ \mathrm{pH} \\ C_{\max} &= \frac{1}{10\pi f Z_0} = \frac{1}{10\pi \times 53.1\times10^{9}\ \mathrm{Hz} \times 50\ \Omega} = 12\ \mathrm{fF} \end{aligned} $$</div><div class="dw">check: 200G PAM4 at its 53.1 GHz Nyquist, $Z_0 = 50\ \Omega$, as in the table below</div></div>
+</div>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Lane (Nyquist)</th><th class="num">$L_{\max}$, 15 dB</th><th class="num">$L_{\max}$, 20 dB</th><th class="num">$L_{\max}$, 25 dB</th><th class="num">$C_{\max}$, 20 dB</th></tr></thead>
+<tbody>
+<tr><td>100G PAM4 (26.6 GHz)</td><td class="num">108 pH</td><td class="num">60 pH</td><td class="num">34 pH</td><td class="num">24 fF</td></tr>
+<tr><td>200G PAM4 (53.1 GHz)</td><td class="num">54 pH</td><td class="num">30 pH</td><td class="num">17 pH</td><td class="num">12 fF</td></tr>
+<tr><td>100 GHz</td><td class="num">29 pH</td><td class="num">16 pH</td><td class="num">9.0 pH</td><td class="num">6.4 fF</td></tr>
+</tbody></table></div>
+
+<p class="lead">Pad and electrostatic-discharge (ESD) capacitance at both ends make a capacitor–inductor–capacitor (CLC) π network: a low-pass filter with a resonance.</p>
+
+<p>The response of the whole joint follows by multiplying the ABCD matrices of the shunt capacitor, the series inductor and the second shunt capacitor, then converting to $S_{21}$. The term $1-\omega^2LC$ vanishes at $f_{\mathrm{res}}$, the resonance of the low-pass filter.</p>
+
+<div class="eq" data-label="CLC pi network" data-src="Derived: ABCD cascade of shunt C, series L, shunt C · ABCD-to-S conversion: Pozar (2012) §4.4, Table 4.2" data-cite="9">
+$$ \begin{aligned} &A = D = 1-\omega^2LC, \quad B = j\omega L, \quad C_{\mathrm{abcd}} = j\omega C\,(2-\omega^2 LC) \\[4pt] &S_{21} = \frac{2}{A + B/Z_0 + C_{\mathrm{abcd}}Z_0 + D}, \qquad f_{\mathrm{res}} = \frac{1}{2\pi\sqrt{LC}} \end{aligned} $$
+<div class="where">$C$ at each end · $A, B, C_{\mathrm{abcd}}, D$ transmission (ABCD) matrix</div>
+</div>
+<p>Well below the resonance the same network behaves like a short piece of transmission line, with an impedance set by its series inductance and its total shunt capacitance. If that impedance equals $Z_0$, the joint reflects little.</p>
+
+<div class="eq" data-label="Compensation: make the joint look like a 50 Ω line" data-src="Bogatin (2018) Eqs. (8-42)–(8-44)" data-cite="1">
+$$ Z_\pi = \sqrt{\frac{L}{C_{\mathrm{tot}}}} = Z_0 \quad\Longleftrightarrow\quad C_{\mathrm{tot}} = \frac{L}{Z_0^2}, \;\text{half on each side} $$
+<div class="where">$C_{\mathrm{tot}} = 2C$. Read backwards: unavoidable pad capacitance is hidden by <i>adding</i> inductance, until the resonance enters the band.</div>
+</div>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 222" role="img" aria-label="Circuit of a die-to-die joint: a 50 ohm line from die A, a shunt pad capacitance to ground, a series inductance of the bump or wire, a second shunt pad capacitance, and a 50 ohm line into die B.">
+  <rect class="box" x="40" y="58" width="70" height="28" rx="4"/><text x="75" y="77" class="mid">Z₀ line</text>
+  <text x="75" y="44" class="mid s m">die A</text>
+  <rect class="box" x="610" y="58" width="70" height="28" rx="4"/><text x="645" y="77" class="mid">Z₀ line</text>
+  <text x="645" y="44" class="mid s m">die B</text>
+  <path class="elec" d="M110 72 H330 M390 72 H610"/>
+  <use href="#s-ind" class="elec" x="360" y="72"/>
+  <text x="360" y="50" class="mid">L</text>
+  <text x="360" y="104" class="mid s">bump / pillar / wire</text>
+  <text x="360" y="120" class="mid s">+ routing + return</text>
+  <use href="#s-dot" x="240" y="72"/><use href="#s-dot" x="480" y="72"/>
+  <path d="M240 72 V100 M240 160 V170 M480 72 V100 M480 160 V170"/>
+  <use href="#s-cap" transform="translate(240,130) rotate(90)"/>
+  <use href="#s-cap" transform="translate(480,130) rotate(90)"/>
+  <use href="#s-gnd" x="240" y="170"/><use href="#s-gnd" x="480" y="170"/>
+  <text x="222" y="134" class="end">C</text><text x="498" y="134">C</text>
+  <text x="222" y="152" class="end s m">pad + ESD</text><text x="498" y="152" class="s m">pad + ESD</text>
+  <text x="360" y="206" class="mid s">resonance f = 1/(2π√(LC)) · looks like a line of Z<tspan dy="3" font-size="9">π</tspan><tspan dy="-3"> = √(L/2C) below it · matched when L = 2CZ₀²</tspan></text>
+</svg>
+<div class="key-row"><span><i class="sw" style="background:var(--surface-2);border-color:var(--ink-2)"></i>the Z₀ line on each die</span><span><i class="sw line" style="border-top-color:var(--c-elec)"></i>signal path through the joint</span><span><i class="sw line" style="border-top-color:var(--ink)"></i>shunt branches to ground</span></div>
+<figcaption><b>Drawn:</b> equivalent circuit of a die-to-die joint: a $Z_0$ line from die A, shunt $C$ (pad + ESD), series $L$ (bump / pillar / wire + routing + return), shunt $C$, and a $Z_0$ line into die B; the note gives its resonance, its line impedance $Z_\pi$ and the matching condition. The joint seen by the signal. At 53 GHz a 30 fF pad reflects more than 30 pH does.</figcaption>
+</figure>
+
+<div class="demo" id="demo-clc"></div>
+<script>
+Course.demo('#demo-clc', {
+  title: 'A die-to-die joint: S-parameters and time-domain reflectometry (TDR)',
+  plots: 2,
+  controls: [
+    { key: 'L', label: 'Series inductance L', min: 0.3, max: 2000, value: 20, log: true, fmt: function (v) { return v < 10 ? v.toFixed(1) : v.toFixed(0); }, unit: 'pH' },
+    { key: 'C', label: 'Capacitance at each end C', min: 0.5, max: 200, value: 30, log: true, fmt: function (v) { return v < 10 ? v.toFixed(1) : v.toFixed(0); }, unit: 'fF' },
+    { key: 'tr', label: 'TDR edge (10–90 %)', min: 5, max: 50, value: 10, log: true, fmt: function (v) { return v.toFixed(0); }, unit: 'ps' },
+    { key: 'ny', type: 'select', label: 'Lane', options: [['26.5625', '100G PAM4 · 26.6 GHz'], ['53.125', '200G PAM4 · 53.1 GHz'], ['106.25', '400G PAM4 · 106 GHz']], value: '53.125' }
+  ],
+  render: function (v, ui) {
+    var Z0 = 50, L = v.L * 1e-12, C = v.C * 1e-15, fN = +v.ny * 1e9;
+    var sp = function (f) {
+      var w = 2 * Math.PI * f, A = 1 - w * w * L * C, B = w * L, Cc = w * C * (2 - w * w * L * C);
+      var re = 2 * A, im = B / Z0 + Cc * Z0, m = Math.hypot(re, im);
+      return [2 / m, Math.abs(B / Z0 - Cc * Z0) / m];
+    };
+    var s21 = [], s11 = [], dB = function (x) { return 20 * Math.log10(Math.max(x, 1e-6)); };
+    for (var i = 1; i <= 600; i++) { var f = 150e9 * i / 600, s = sp(f); s21.push([f / 1e9, dB(s[0])]); s11.push([f / 1e9, dB(s[1])]); }
+    var fr = 1 / (2 * Math.PI * Math.sqrt(L * C)), atN = sp(fN), fn = +v.ny, frg = fr / 1e9;
+    /* both magnitudes read on the curves at the Nyquist line; the resonance on its own line (or a note beyond 150 GHz) */
+    var L0 = LabelSpot({ w: 440, h: 310, x: [0, 150], y: [-50, 3] }, [s21, s11, [[fn, -50], [fn, 3]], [[0, -20], [150, -20]]].concat(frg < 150 ? [[[frg, -50], [frg, 3]]] : []));
+    var m0 = [{ v: fn }, { h: -20 }], db1 = dB(atN[1]), db0 = dB(atN[0]), fd = function (x, d) { return Math.abs(x) < 0.5 * Math.pow(10, -d) ? (0).toFixed(d) : x.toFixed(d).replace('-', '−'); };
+    m0.push(L0.text('−20 dB return-loss target', [[2, -20, 'start', 16], [148, -20, 'end', 16], [148, -20, 'end', -6], [2, -20, 'start', -6]]));
+    m0.push(L0.pt([fn, Math.max(db1, -49)], '|S11| = ' + fd(db1, 1) + ' dB', 2, [['start', 0, 26], ['end', 0, 26], ['start', 0, -6], ['end', 0, -6], ['start', 0, 42], ['end', 0, 42]]));
+    m0.push(L0.pt([fn, Math.max(db0, -49)], '|S21| = ' + fd(db0, 2) + ' dB', 1, [['start', 0, -6], ['end', 0, -6], ['start', 0, 26], ['end', 0, 26], ['start', 0, 42], ['end', 0, 42]]));
+    m0.push(L0.text('Nyquist ' + fn.toFixed(1) + ' GHz', [[fn + 1.5, -46, 'start'], [fn - 1.5, -46, 'end'], [fn + 1.5, -36, 'start'], [fn - 1.5, -36, 'end'], [fn + 1.5, -28, 'start'], [fn - 1.5, -28, 'end']]));
+    if (frg < 150) m0.push({ v: frg }, L0.text('f_res = ' + frg.toFixed(0) + ' GHz', [[frg + 2, -45, 'start'], [frg - 2, -45, 'end'], [frg + 2, -33, 'start'], [frg - 2, -33, 'end']]));
+    else m0.push(L0.text('f_res = ' + (fr > 1e13 ? 'above 10 THz' : Course.eng(fr, 'Hz', 3)) + ', beyond the plot', [[148, -46, 'end'], [148, -40, 'end'], [148, -32, 'end'], [148, -26, 'end']]));
+    ui.plot(0, { title: 'Transmission and reflection', x: { label: 'Frequency (GHz)', min: 0, max: 150, short: 'f (GHz)' }, y: { label: 'Magnitude (dB)', min: -50, max: 3 },
+      series: [{ name: '|S21|', pts: s21, color: 1, width: 2.6 }, { name: '|S11|', pts: s11, color: 2 }],
+      marks: m0 });
+    /* TDR: trapezoidal integration of the CLC network between a matched source and load */
+    var tr = v.tr * 1e-12, T = 6 * tr + 40e-12, n = 6000, dt = T / n, t0 = 10e-12;
+    var Am = [[-1 / (Z0 * C), -1 / C, 0], [1 / L, 0, -1 / L], [0, 1 / C, -1 / (Z0 * C)]], bv = [2 / (Z0 * C), 0, 0];
+    var I3 = function (s) { return [[1 - s * Am[0][0], -s * Am[0][1], -s * Am[0][2]], [-s * Am[1][0], 1 - s * Am[1][1], -s * Am[1][2]], [-s * Am[2][0], -s * Am[2][1], 1 - s * Am[2][2]]]; };
+    var inv3 = function (m) { var a = m[0][0], b = m[0][1], c = m[0][2], d = m[1][0], e = m[1][1], f = m[1][2], g = m[2][0], h = m[2][1], k = m[2][2];
+      var A1 = e * k - f * h, B1 = -(d * k - f * g), C1 = d * h - e * g, det = a * A1 + b * B1 + c * C1;
+      return [[A1 / det, -(b * k - c * h) / det, (b * f - c * e) / det], [B1 / det, (a * k - c * g) / det, -(a * f - c * d) / det], [C1 / det, -(a * h - b * g) / det, (a * e - b * d) / det]]; };
+    var Mi = inv3(I3(dt / 2)), P = I3(-dt / 2), x = [0, 0, 0], u = function (t) { return t <= t0 ? 0 : t >= t0 + tr / 0.8 ? 1 : (t - t0) / (tr / 0.8); };
+    var tdr = [], mx = 0, mn = 0;
+    for (var j = 0; j <= n; j++) {
+      var t = j * dt, rho = x[0] - u(t); if (rho > mx) mx = rho; if (rho < mn) mn = rho;
+      if (j % 10 === 0) tdr.push([(t - t0) * 1e12, 100 * rho]);
+      var un = u(t), u1 = u(t + dt), r = [0, 0, 0];
+      for (var a = 0; a < 3; a++) r[a] = P[a][0] * x[0] + P[a][1] * x[1] + P[a][2] * x[2] + dt / 2 * bv[a] * (un + u1);
+      x = [Mi[0][0] * r[0] + Mi[0][1] * r[1] + Mi[0][2] * r[2], Mi[1][0] * r[0] + Mi[1][1] * r[1] + Mi[1][2] * r[2], Mi[2][0] * r[0] + Mi[2][1] * r[1] + Mi[2][2] * r[2]];
+    }
+    var lim = Math.max(10, Math.ceil(110 * Math.max(mx, -mn) / 5) * 5);
+    /* the TDR peak and dip marked where they occur */
+    var L1 = LabelSpot({ w: 440, h: 310, x: [-10, (T - t0) * 1e12], y: [-lim, lim] }, [tdr, [[-10, 0], [(T - t0) * 1e12, 0]]]), m1 = [{ h: 0 }];
+    var pk = tdr.reduce(function (p, q) { return q[1] > p[1] ? q : p; }), dp = tdr.reduce(function (p, q) { return q[1] < p[1] ? q : p; });
+    if (dp[1] < -0.5) m1.push(L1.pt(dp, 'dip ' + dp[1].toFixed(1).replace('-', '−') + ' %', 7, [['start', 0, 26], ['end', 0, 26], ['start', 4, 4], ['end', -4, 4]]));
+    if (pk[1] > 0.5) m1.push(L1.pt(pk, 'peak +' + pk[1].toFixed(1) + ' %', 7, [['start', 0, -6], ['end', 0, -6], ['start', 4, 4], ['end', -4, 4]]));
+    if (dp[1] >= -0.5 && pk[1] <= 0.5) m1.push(L1.text('reflection below 0.5 %', [[(T - t0) * 1e12 * 0.5, lim * 0.5, 'middle']]));
+    ui.plot(1, { title: 'TDR: reflected voltage at the joint', x: { label: 'Time after the edge reaches the joint (ps)', min: -10, max: (T - t0) * 1e12, short: 't (ps)' }, y: { label: 'Reflection (% of step)', min: -lim, max: lim },
+      series: [{ name: 'reflected / incident step', pts: tdr, color: 7, width: 2.4 }], marks: m1 });
+    var rl = -dB(atN[1]), Zpi = Math.sqrt(L / (2 * C));
+    ui.badge(rl >= 20 ? 'RL ≥ 20 dB at Nyquist' : rl >= 15 ? 'Marginal return loss' : 'Fails return loss', rl >= 20 ? 'good' : rl >= 15 ? 'warn' : 'bad');
+    ui.readout([['Joint impedance Z_π (J4.8), C_tot = 2C', Zpi.toFixed(1) + ' Ω'], ['Largest L alone, C alone for 20 dB return loss at Nyquist', (Z0 / (10 * Math.PI * fN) * 1e12).toFixed(0) + ' pH, ' + (1e15 / (10 * Math.PI * fN * Z0)).toFixed(1) + ' fF']]);
+    ui.note('Model: lossless shunt C, series L, shunt C between matched 50 Ω lines; linear-ramp TDR edge. Default: 20 pH (inside the 30 pH budget) with 30 fF pads, only ≈ 8 dB return loss at 53 GHz. Raise L towards 2CZ₀² = 150 pH: compensation.');
+  }
+});
+</script>
+
+<div class="ex" data-title="the die-to-die budget for a 200G lane, done twice">
+<p>An allocation along the path, series inductances adding, $L = \sum_i L_i$: pad + ESD 4 + micro-bump 1.7 + routing 10 + pad + ESD 4 $= 19.7\un{pH} \lt 30\un{pH}$ (21 pH with the ≈ 3 pH filament bump: still inside). With 30 fF per pad:</p>
+$$ \begin{aligned} Z_\pi &= \sqrt{\frac{L}{C_{\mathrm{tot}}}} \;\text{(J4.8)} = \sqrt{\tfrac{19.7\e{-12}}{60\e{-15}}} = 18\,\Omega \\ |S_{11}| &= \left|\frac{B/Z_0 - C_{\mathrm{abcd}}Z_0}{A + B/Z_0 + C_{\mathrm{abcd}}Z_0 + D}\right| \;\text{(ABCD of (J4.7), } A = D\text{)} \\ |S_{21}| &= \left|\frac{2}{A + B/Z_0 + C_{\mathrm{abcd}}Z_0 + D}\right| \;\text{(J4.7)} \end{aligned} $$
+<p>At $f = 53.125$ GHz, $\omega = 2\pi f$, the entries of (J4.7) are $A = D = 1 - \omega^2LC = 0.934$, $B/Z_0 = j\omega L/Z_0 = j0.132$ and $C_{\mathrm{abcd}}Z_0 = j\omega C\,(2 - \omega^2LC)\,Z_0 = j0.968$:</p>
+$$ \begin{aligned} |S_{11}| &= \frac{|0.132 - 0.968|}{|1.868 + j1.100|} = \frac{0.836}{2.168} = 0.386 = -8.3\un{dB} \\ |S_{21}| &= \frac{2}{2.168} = 0.922 = -0.70\un{dB} \end{aligned} $$
+<p>$L$ passes; $C$ fails ($C_{\max} = 1/(10\pi f Z_0)$ (J4.6) $= 12\un{fF}$). Fixes: 10 fF pads ($-20.1\un{dB}$), or compensate with $L = C_{\mathrm{tot}}Z_0^2 = 2CZ_0^2$ (J4.8) $= 150\un{pH}$ ($-18.1\un{dB}$, $f_{\mathrm{res}} = 1/(2\pi\sqrt{LC})$ (J4.7) $= 75\un{GHz}$); on chip, a T-coil (<a data-book="razavi">Razavi §5.5.1</a>).</p>
+</div>
+
+<div class="trap"><p><b>Insertion loss hides the problem.</b> At the 30 pH limit $|S_{21}|$ has lost 0.04 dB while 10 % of the voltage is sent back.</p></div>
+</section>
+
+<section class="sec" id="tdr">
+<h2>Discontinuities on a TDR</h2>
+<p class="lead">A TDR launches a fast step: shunt C returns a dip, series L a peak; the area gives the value.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 274" role="img" aria-label="Top: a transition drawn as a line, a wide pad, a narrow via, a second pad and a line again. Bottom, aligned in position: the TDR trace is flat at 50 ohms, dips at each pad because they are capacitive, and peaks at the via because it is inductive.">
+  <text x="20" y="24" class="t">The transition</text>
+  <path class="elec thick" d="M60 60 H180 M300 60 H420 M540 60 H660"/>
+  <rect class="m-metal" x="180" y="46" width="60" height="28"/>
+  <rect class="m-metal" x="240" y="56" width="120" height="8"/>
+  <rect class="m-metal" x="360" y="46" width="60" height="28"/>
+  <path class="elec thick" d="M420 60 H540"/>
+  <text x="180" y="94" class="mid s">pad: excess C</text>
+  <text x="300" y="40" class="mid s">via / bump: excess L</text>
+  <text x="420" y="94" class="mid s">pad: excess C</text>
+  <text x="600" y="46" class="mid s m">50 Ω line</text>
+  <text x="110" y="46" class="mid s m">50 Ω line</text>
+  <!-- TDR trace -->
+  <text x="20" y="128" class="t">The TDR trace</text>
+  <path class="mute thin" d="M60 140 V244 H660"/>
+  <text x="54" y="196" class="end s">Z₀</text>
+  <line class="dim" x1="60" y1="192" x2="660" y2="192"/>
+  <path class="elec thick" d="M60 192 H180 C 196 192, 198 226, 210 226 C 222 226, 226 192, 240 192 C 262 192, 286 152, 300 152 C 314 152, 338 192, 360 192 C 374 192, 378 226, 390 226 C 402 226, 404 192, 420 192 H660"/>
+  <text x="210" y="262" class="mid s">dip: area ∝ C</text>
+  <text x="300" y="140" class="mid s">peak: area ∝ L</text>
+  <text x="390" y="262" class="mid s">dip: area ∝ C</text>
+  <text x="660" y="236" class="end s m">time (round trip) →</text>
+</svg>
+<div class="key-row"><span><i class="sw m-metal"></i>pads and via / bump</span><span><i class="sw line" style="border-top-color:var(--c-elec)"></i>50 Ω line (top) and its TDR trace (bottom)</span></div>
+<figcaption><b>Drawn:</b> top, a transition between two 50 Ω lines: pad (excess $C$), via / bump (excess $L$), pad (excess $C$); below, aligned with it, its TDR trace (impedance against round-trip time): a dip at each pad and a peak at the via, about $Z_0$. Pads pull the trace below $Z_0$, the via pushes it above. A compensated transition is nearly flat.</figcaption>
+</figure>
+
+<p>A series inductor or a shunt capacitor reflects only while the edge is passing through it, so it shows as a short pulse on the trace. The area of that pulse is proportional to $L$ or $C$ and contains no rise time, which makes it the quantity to measure.</p>
+
+<div class="eq" data-label="Inductance and capacitance from the TDR area" data-src="Hall &amp; Heck (2009) Eqs. (3-114), (3-115)" data-cite="2">
+$$ L = \frac{4Z_0\,A_{\mathrm{ind}}}{v_s}, \qquad C = \frac{4A_{\mathrm{cap}}}{v_s\,Z_0} $$
+<div class="where">$A$ area (V·s) of the peak or dip · $v_s$ open-circuit source voltage (the line sees $v_s/2$)</div>
+</div>
+<p>The height does depend on the edge. Spreading the same area over a ramp of duration $t_r$ gives a peak of about the area divided by $t_r$.</p>
+
+<div class="eq" data-label="Height of the peak or dip for a ramp edge" data-src="Derived: Γ = sL/(2Z₀ + sL) and Γ = −sCZ₀/(2 + sCZ₀) driven by a linear ramp; matches Bogatin (2018) Eqs. (8-22), (8-36)" data-cite="1">
+$$ \rho_L \approx \frac{L}{2Z_0\,t_r}, \qquad \rho_C \approx -\frac{Z_0\,C}{2\,t_r} \qquad \Big(\tfrac{L}{2Z_0},\; \tfrac{Z_0 C}{2} \ll t_r\Big) $$
+<div class="where">$\rho$ peak reflection / step · $t_r$ ramp duration. A slower edge makes a feature smaller.</div>
+</div>
+<div class="ex" data-title="what a 10 ps TDR sees">
+<p>$t_r = 10\un{ps}$: a 60 pH bump gives $\rho_L \approx L/(2Z_0\,t_r)$ (J4.10) $= 60\e{-12}/(100 \times 10\e{-12}) = +6\,\%$; a 30 fF pad $\rho_C \approx -Z_0\,C/(2\,t_r)$ (J4.10) $= -50 \times 30\e{-15}/(2 \times 10\e{-12}) = -7.5\,\%$. A 1 nH wire has $\tau = L/2Z_0 = 10\un{ps}$: the exact ramp response $\tfrac{\tau}{t_r}(1 - e^{-t_r/\tau})$ peaks at 63 %.</p>
+</div>
+</section>
+
+<section class="sec" id="bumps">
+<h2>Bump fields: how many grounds</h2>
+<p class="lead">Lanes in a bump array share returns; eliminating the grounds from the partial-inductance matrix gives every loop inductance and coupling at once.</p>
+
+<p>Start from the partial-inductance matrix of all the bumps, with $L_p$ on the diagonal and $M$ off it. The ground bumps are tied together at both ends and carry the return, so their currents can be eliminated, leaving a smaller matrix for the signal bumps alone.</p>
+
+<div class="eq" data-label="Ground elimination (Schur complement) with all return current in the grounds" data-src="Schur complement: chapter J3, (J3.13) · the rank-one KCL term is derived here (grounds shorted at both ends, Σ I_G = −Σ I_S)">
+$$ \mathbf L_{\mathrm{loop}} = \underbrace{\mathbf L_{SS} - \mathbf L_{SG}\mathbf L_{GG}^{-1}\mathbf L_{GS}}_{\text{ideal grounds}} + \frac{\mathbf b\,\mathbf b^{\mathsf T}}{a}, \qquad a = \mathbf 1^{\mathsf T}\mathbf L_{GG}^{-1}\mathbf 1, \quad \mathbf b = \mathbf L_{SG}\mathbf L_{GG}^{-1}\mathbf 1 - \mathbf 1 $$
+<div class="where">$\mathbf L_{SS}, \mathbf L_{SG}, \mathbf L_{GG}$ partial-inductance blocks ($S$ signal, $G$ ground) · $\mathbf 1$ ones · diagonal: loop inductances; off-diagonal: coupling. One signal, one ground: $L_a + L_b - 2M$.</div>
+</div>
+<p>An off-diagonal entry divided by the victim's own loop inductance is the coupling ratio $k$. It is a ratio of inductances, not of voltages: the voltage induced in the victim is scaled again by $\omega L_{\mathrm{loop}}/2Z_0$, which is small for a bump.</p>
+
+<div class="eq" data-label="Coupling ratio is not crosstalk" data-src="Derived: induced EMF k·jωL·I across the victim loop, split between two matched ends">
+$$ \frac{V_{\mathrm{victim}}}{V_{\mathrm{inc}}} \approx k\,\frac{\omega L_{\mathrm{loop}}}{2Z_0}, \qquad k = \frac{L_{\mathrm{loop},vj}}{L_{\mathrm{loop},vv}} $$
+<div class="where">$k$ coupling from aggressor $j$ to victim $v$ · $V_{\mathrm{inc}}$ wave on the aggressor</div>
+</div>
+
+<div class="demo" id="demo-bumps"></div>
+<script>
+Course.demo('#demo-bumps', {
+  title: 'A 5 × 5 micro-bump field: signal-to-ground pattern and pitch',
+  plots: 2,
+  controls: [
+    { key: 'pat', type: 'select', label: 'Pattern', options: [['checker', '1 : 1 checkerboard'], ['r2', '2 grounds per signal'], ['r3', '3 grounds per signal'], ['none', 'all signal (no grounds)']], value: 'checker' },
+    { key: 'p', label: 'Pitch', min: 26, max: 200, value: 40, log: true, fmt: function (v) { return v.toFixed(0); }, unit: 'µm' },
+    { key: 'h', label: 'Bump height', min: 20, max: 100, value: 25, log: true, fmt: function (v) { return v.toFixed(0); }, unit: 'µm' }
+  ],
+  render: function (v, ui) {
+    var mu = 4e-7 * Math.PI, R = 12.5e-6, n = 5, H = v.h * 1e-6, fN = 53.125e9, Z0 = 50;
+    var isG = function (i, j) { return v.pat === 'checker' ? (i + j) % 2 === 1 : v.pat === 'r2' ? ((j - i) % 3 + 3) % 3 !== 0 : v.pat === 'r3' ? (i + j) % 4 !== 0 : false; };
+    var Lp = mu * H / (2 * Math.PI) * (Math.log(2 * H / R) - 0.75);
+    var Mg = function (d) { var a = H / d; return mu * H / (2 * Math.PI) * (Math.log(a + Math.sqrt(1 + a * a)) - Math.sqrt(1 + 1 / (a * a)) + 1 / a); };
+    var solve = function (A, B) { /* Gauss-Jordan, A n×n, B n×m */
+      var N = A.length, m = B[0].length, M = A.map(function (r, i) { return r.concat(B[i]); });
+      for (var c = 0; c < N; c++) { var p = c; for (var r = c + 1; r < N; r++) if (Math.abs(M[r][c]) > Math.abs(M[p][c])) p = r; var tmp = M[c]; M[c] = M[p]; M[p] = tmp;
+        for (r = 0; r < N; r++) if (r !== c) { var fct = M[r][c] / M[c][c]; for (var k = c; k < N + m; k++) M[r][k] -= fct * M[c][k]; } }
+      return M.map(function (r, i) { return r.slice(N).map(function (x) { return x / M[i][i]; }); });
+    };
+    var field = function (P) {
+      var pos = [], S = [], G = [];
+      for (var i = 0; i < n; i++) for (var j = 0; j < n; j++) { pos.push([i * P, j * P]); (isG(i, j) ? G : S).push(i * n + j); }
+      var Lm = function (a, b) { return a === b ? Lp : Mg(Math.hypot(pos[a][0] - pos[b][0], pos[a][1] - pos[b][1])); };
+      var LSS = S.map(function (a) { return S.map(function (b) { return Lm(a, b); }); }), Lo = LSS, v0 = S.indexOf(12);
+      if (G.length) {
+        var LGG = G.map(function (a) { return G.map(function (b) { return Lm(a, b); }); }), LGS = G.map(function (a) { return S.map(function (b) { return Lm(a, b); }); });
+        var X = solve(LGG, LGS.map(function (r) { return r.concat([1]); })), ns = S.length;
+        var bvec = S.map(function (s, i) { var t = 0; for (var g = 0; g < G.length; g++) t += LGS[g][i] * X[g][ns]; return t - 1; });
+        var aa = 0; for (var g = 0; g < G.length; g++) aa += X[g][ns];
+        Lo = S.map(function (s, i) { return S.map(function (t, j) { var c = 0; for (var g = 0; g < G.length; g++) c += LGS[g][i] * X[g][j]; return LSS[i][j] - c + bvec[i] * bvec[j] / aa; }); });
+      }
+      var Lv = Lo[v0][v0], kmax = 0, ks = 0;
+      for (var j = 0; j < Lo.length; j++) if (j !== v0) { var k = Math.abs(Lo[v0][j] / Lv); ks += k * k; if (k > kmax) kmax = k; }
+      return { L: Lv, kw: kmax, kp: Math.sqrt(ks), nS: S.length, nG: G.length };
+    };
+    var ok = 2 * R < v.p * 1e-6 && H > 1.5 * R, now = field(v.p * 1e-6), sw = [], sL = [];
+    Course.math.logspace(26, 200, 40).forEach(function (p) { var r = field(p * 1e-6); sw.push([p, 20 * Math.log10(r.kp)]); sL.push([p, r.L * 1e12]); });
+    var xt = function (k) { return 20 * Math.log10(k * 2 * Math.PI * fN * now.L / (2 * Z0)); }, d1 = function (x) { return x.toFixed(1).replace('-', '−'); };
+    var kp = 20 * Math.log10(now.kp), wl = 20 * Math.log10(2 * Math.PI * fN * now.L / 100), yL = Math.ceil(2.2 * Lp * 1e12);
+    /* left: the coupling at this pitch on its curve, with the strongest single k and the resulting crosstalk under it;
+       right: the centre-bump L on its curve with ωL/2Z₀ at 53 GHz */
+    var S0 = LabelSpot({ w: 440, h: 310, x: [26, 200], logx: true, y: [-45, 10] }, [sw]), S1 = LabelSpot({ w: 440, h: 310, x: [26, 200], logx: true, y: [0, yL] }, [sL]);
+    var good = ok && now.L > 0, bad = { text: 'outside the formula\'s validity', at: [60, -40], anchor: 'middle' }, badR = { text: 'outside the formula\'s validity', at: [60, 0.1 * yL], anchor: 'middle' };
+    var c2 = []; [[0, 24], [0, 40], [0, -8], [0, -24], [0, 56]].forEach(function (q) { c2.push(['start', q[0], q[1]], ['end', q[0], q[1]]); });
+    var mA = S0.pt([v.p, kp], 'k = ' + d1(kp) + ' dB (strongest ' + d1(20 * Math.log10(now.kw)) + ')', 2, c2);
+    var mB = S0.text('crosstalk ' + d1(xt(now.kp)) + ' dB', [[mA.anchor === 'start' ? v.p * 1.04 : v.p / 1.04, kp, mA.anchor, mA.dy + 9], [mA.anchor === 'start' ? v.p * 1.04 : v.p / 1.04, kp, mA.anchor, mA.dy - 23], [v.p * 1.04, kp, 'start', 40], [v.p / 1.04, kp, 'end', 40]], 2);
+    ui.plot(0, { title: 'Power-summed coupling into the centre bump', x: { label: 'Pitch (µm)', log: true, min: 26, max: 200, short: 'pitch (µm)' }, y: { label: 'k, power sum (dB)', min: -45, max: 10 },
+      series: [{ name: 'k (power sum)', pts: sw, color: 2, width: 2.4 }], marks: good ? [mA, mB] : [bad] });
+    ui.plot(1, { title: v.pat === 'none' ? 'Partial self-inductance (no return defined)' : 'Loop inductance of the centre bump', x: { label: 'Pitch (µm)', log: true, min: 26, max: 200, short: 'pitch (µm)' }, y: { label: 'Inductance (pH)', min: 0, max: yL },
+      series: [{ name: 'L of the centre bump', pts: sL, color: 1, width: 2.4 }], marks: good ? [S1.pt([v.p, now.L * 1e12], 'L = ' + (now.L * 1e12).toFixed(2) + ' pH, ωL/2Z₀ = ' + d1(wl) + ' dB', 1, c2)] : [badR] });
+    ui.badge(ok ? (v.pat === 'none' ? 'No return: partial values only' : now.nS + ' signals, ' + now.nG + ' grounds') : 'Outside the formula\'s validity', ok ? (v.pat === 'none' ? 'warn' : 'good') : 'bad');
+    ui.readout([['Bumps used per signal', (25 / now.nS).toFixed(2)]]);
+    ui.note('Model: 5 × 5 field, 12.5 µm bump radius, Eq. (6-6) and Grover; grounds shorted at both ends and carrying all the return current; inductive coupling only. Runs for pitch &gt; diameter, height &gt; 1.5 r; at height = 2r Eq. (6-6) is ≈ 1.6 × low. Ideal grounds held at zero volts (the model of chapter J3, Fig J3.3) make 2 : 1 and 3 : 1 look ≈ 5 dB better.');
+  }
+});
+</script>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>40 µm pitch, 25 µm tall</th><th class="num">Signals / grounds</th><th class="num">Centre $L_{\mathrm{loop}}$</th><th class="num">Strongest $k$</th><th class="num">Power-sum $k$</th><th class="num">Crosstalk at 53 GHz</th></tr></thead>
+<tbody>
+<tr><td>All signal (no return)</td><td class="num">25 / 0</td><td class="num">3.18 pH (partial)</td><td class="num">−6.4 dB</td><td class="num">+3.3 dB</td><td class="num">—</td></tr>
+<tr><td>1 : 1 checkerboard</td><td class="num">13 / 12</td><td class="num">1.68 pH</td><td class="num">−30.0 dB</td><td class="num">−23.4 dB</td><td class="num">−68.4 dB</td></tr>
+<tr><td>2 grounds per signal</td><td class="num">9 / 16</td><td class="num">1.67 pH</td><td class="num">−39.4 dB</td><td class="num">−34.7 dB</td><td class="num">−79.7 dB</td></tr>
+<tr><td>3 grounds per signal</td><td class="num">7 / 18</td><td class="num">1.67 pH</td><td class="num">−39.1 dB</td><td class="num">−32.7 dB</td><td class="num">−77.8 dB</td></tr>
+</tbody></table></div>
+
+<div class="ex" data-title="coupling −23 dB, crosstalk −68 dB">
+<p>Checkerboard, $V_{\mathrm{victim}}/V_{\mathrm{inc}} \approx k\,\omega L_{\mathrm{loop}}/2Z_0$ (J4.12): $\omega L_{\mathrm{loop}}/2Z_0 = 2\pi \times 53.1\e9 \times 1.68\e{-12}/100 = -45.0\un{dB}$; with $k = -23.4\un{dB}$ the crosstalk is $-45.0 - 23.4 = -68.4\un{dB}$.</p>
+</div>
+</section>
+
+<section class="sec" id="ssn">
+<h2>Simultaneous switching noise</h2>
+<p class="lead">Drivers switching together push their combined $\dd I/\dd t$ through shared ground and supply inductance, shifting every local reference.</p>
+
+<p>The return leg carries its own share of the loop inductance: its partial self-inductance less the mutual to the signal leg. A changing loop current drops a voltage across that share, and the die ground moves by that amount.</p>
+
+<div class="eq" data-label="Ground bounce" data-src="Bogatin (2018) Eq. (6-11)" data-cite="1">
+$$ V_{\mathrm{gb}} = L_{\mathrm{total}}\,\frac{\dd I}{\dd t} = (L_b - L_{ab})\,\frac{\dd I}{\dd t} $$
+<div class="where">$L_b$ return-leg partial self-inductance · $L_{ab}$ mutual to the signal leg · $I$ loop current</div>
+</div>
+<p>With $N$ drivers on the same return their current steps add, so the rate of change is about $N\Delta I/t_r$. Spreading the return over $n$ ground bumps puts their self-inductances in parallel, but the mutual inductance between the bumps does not divide down, which leaves a floor of $kL$.</p>
+
+<div class="eq key" data-label="SSN: many drivers on shared ground returns" data-src="Parallel return pins: Bogatin (2018) Eq. (6-27), generalised to n equal pins with equal mutual M (derived)" data-cite="1">
+$$ V_{\mathrm{SSN}} \approx N\,\frac{\Delta I}{t_r}\,L_{\mathrm{eff}}, \qquad L_{\mathrm{eff}} = \frac{L + (n-1)M}{n} = L\,\frac{1+(n-1)k}{n} $$
+<div class="where">$N$ drivers · $\Delta I$ step per driver · $t_r$ edge · $n$ ground bumps, each $L$, mutual $M = kL$. Large $n$: $L_{\mathrm{eff}} \to kL$.</div>
+</div>
+<p>Where (J4.14) comes from: the $n$ ground bumps are in parallel, so they share one voltage and, being identical, split the return current equally. The voltage across any one of them is its own $L\,\dd I/\dd t$ plus the mutual terms from the other $n-1$, following Bogatin's two-pin case, Eq. (6-27) <a class="cite" href="#src-1">[1]</a>, with $n$ pins in place of two.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ I_{\mathrm{tot}} = N\,I_{\mathrm{drv}}, \qquad \frac{\dd I_{\mathrm{tot}}}{\dd t} \approx \frac{N\,\Delta I}{t_r} $$</div><div class="dw">$N$ drivers switch together, each stepping by $\Delta I$ on a linear edge of duration $t_r$</div></div>
+<div class="dl"><div class="dm">$$ I_j = \frac{I_{\mathrm{tot}}}{n}, \qquad j = 1 \dots n $$</div><div class="dw">identical bumps with equal pairwise mutual $M$: by symmetry each carries the same share</div></div>
+<div class="dl"><div class="dm">$$ V_j = L\,\frac{\dd I_j}{\dd t} + \sum_{i \ne j} M\,\frac{\dd I_i}{\dd t} = \frac{L + (n-1)M}{n}\,\frac{\dd I_{\mathrm{tot}}}{\dd t} $$</div><div class="dw">voltage across bump $j$: its own flux plus that linked from the $n-1$ others, all carrying current the same way</div></div>
+<div class="dl"><div class="dm">$$ L_{\mathrm{eff}} = \frac{V_j}{\dd I_{\mathrm{tot}}/\dd t} = \frac{L + (n-1)M}{n} = L\,\frac{1+(n-1)k}{n} $$</div><div class="dw">the parallel bundle behaves as one inductor; $M = kL$. For $n = 2$ this is Bogatin's $(L+M)/2$</div></div>
+<div class="dl"><div class="dm">$$ V_{\mathrm{SSN}} = L_{\mathrm{eff}}\,\frac{\dd I_{\mathrm{tot}}}{\dd t} \approx N\,\frac{\Delta I}{t_r}\,L_{\mathrm{eff}} $$</div><div class="dw">the bounce of the shared ground node: equation (J4.14). The mutual to the signal legs, $L_{ab}$ in (J4.13), is left out, so this is the upper value</div></div>
+<div class="dl"><div class="dm">$$ \lim_{n\to\infty} L\,\frac{1+(n-1)k}{n} = kL $$</div><div class="dw">the mutual part does not divide by $n$: the floor</div></div>
+</div>
+<p>Equal pairwise $k$ is exact only for two or three bumps placed symmetrically; for a larger field, $k$ is the average coupling between ground bumps.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 280" role="img" aria-label="Left: several single-ended drivers share one ground node that connects through the inductance of the ground bumps to the board; their switching currents add and the voltage across that inductance is the ground bounce. Right: a differential current-mode driver draws a constant tail current, so the current through the shared ground hardly changes when it switches.">
+  <text x="20" y="22" class="t">Single-ended: currents add</text>
+  <text x="440" y="22" class="t">Differential: current steers</text>
+  <!-- left drivers -->
+  <path d="M60 60 L84 72 L60 84 Z"/><path d="M60 110 L84 122 L60 134 Z"/><path d="M60 160 L84 172 L60 184 Z"/>
+  <line class="elec" x1="84" y1="72" x2="170" y2="72" marker-end="url(#arr-elec)"/><line class="elec" x1="84" y1="122" x2="170" y2="122" marker-end="url(#arr-elec)"/><line class="elec" x1="84" y1="172" x2="170" y2="172" marker-end="url(#arr-elec)"/>
+  <text x="178" y="76" class="s">lane 1</text><text x="178" y="126" class="s">lane 2</text><text x="178" y="176" class="s">lane N</text>
+  <path d="M72 78 V94 H240 M72 128 V144 H240 M72 178 V194 H240 M240 94 V194"/>
+  <use href="#s-dot" x="240" y="144"/>
+  <text x="252" y="140" class="s">die ground</text>
+  <use href="#s-ind" class="ctrl" transform="translate(240,224) rotate(90)"/>
+
+  <use href="#s-gnd" x="240" y="254"/>
+  <text x="256" y="220" class="ctrl">L<tspan dy="4" font-size="10">eff</tspan></text>
+  <text x="256" y="238" class="s ctrl">v = N·ΔI·L<tspan dy="3" font-size="9">eff</tspan><tspan dy="-3"> / tᵣ</tspan></text>
+  <text x="256" y="256" class="s m">n ground bumps in parallel</text>
+  <!-- right: CML -->
+  <use href="#s-res" transform="translate(500,92) rotate(90)"/><use href="#s-res" transform="translate(600,92) rotate(90)"/>
+  <path d="M500 62 V50 H600 V62"/><text x="550" y="44" class="mid s">V<tspan dy="3" font-size="9">dd</tspan></text>
+  <use href="#s-nmos" x="488" y="146"/><use href="#s-nmos" x="612" y="146" transform="translate(1224,0) scale(-1,1)"/>
+  <use href="#s-dot" x="500" y="122"/><use href="#s-dot" x="600" y="122"/>
+  <path class="elec" d="M500 122 H454" marker-end="url(#arr-elec)"/><path class="elec" d="M600 122 H648" marker-end="url(#arr-elec)"/>
+  <text x="474" y="114" class="mid s elec">out</text><text x="628" y="114" class="mid s elec">out</text>
+  <path d="M500 168 V184 H600 V168"/>
+  <use href="#s-isrc" transform="translate(550,214) rotate(90)"/>
+  <use href="#s-gnd" x="550" y="244"/>
+  <text x="572" y="218" class="s">I<tspan dy="3" font-size="9">tail</tspan><tspan dy="-3"> constant</tspan></text>
+  <text x="456" y="150" class="end s">in+</text><text x="644" y="150" class="s">in−</text>
+
+  <text x="572" y="240" class="s m">dI/dt ≈ 0, except</text><text x="572" y="254" class="s m">for imbalance</text>
+</svg>
+<div class="key-row"><span><i class="sw c-elec"></i>signal</span><span><i class="sw c-ctrl"></i>shared return inductance</span></div>
+<figcaption><b>Drawn:</b> left, $N$ single-ended lanes returning through one shared die ground of inductance $L_{\mathrm{eff}}$; right, a CML differential pair with a constant tail current $I_{\mathrm{tail}}$ steered between the two outputs. Why fast drivers are differential current-mode logic (CML): the tail current only moves sides, so the ground sees almost no $\dd I/\dd t$.</figcaption>
+</figure>
+
+<div class="demo" id="demo-ssn"></div>
+<script>
+Course.demo('#demo-ssn', {
+  title: 'Ground bounce calculator',
+  controls: [
+    { key: 'N', label: 'Drivers switching together N', min: 1, max: 64, step: 1, value: 16, fmt: function (v) { return v.toFixed(0); } },
+    { key: 'dI', label: 'Current step per driver ΔI', min: 1, max: 40, value: 20, log: true, fmt: function (v) { return v.toFixed(0); }, unit: 'mA' },
+    { key: 'tr', label: 'Edge time tᵣ', min: 3, max: 50, value: 8, log: true, fmt: function (v) { return v.toFixed(0); }, unit: 'ps' },
+    { key: 'L', label: 'Partial L per ground bump', min: 2, max: 200, value: 20, log: true, fmt: function (v) { return v.toFixed(0); }, unit: 'pH' },
+    { key: 'ng', label: 'Ground bumps n', min: 1, max: 32, step: 1, value: 4, fmt: function (v) { return v.toFixed(0); } },
+    { key: 'k', label: 'Mutual coupling between them k', min: 0, max: 0.6, step: 0.01, value: 0.3, fmt: function (v) { return v.toFixed(2); } }
+  ],
+  render: function (v, ui) {
+    var Leff = function (n) { return v.L * 1e-12 * (1 + (n - 1) * v.k) / n; }, dIdt = v.N * v.dI * 1e-3 / (v.tr * 1e-12), imb = 0.05;
+    var se = [], df = [];
+    for (var n = 1; n <= 32; n++) { se.push([n, 1e3 * dIdt * Leff(n)]); df.push([n, 1e3 * imb * dIdt * Leff(n)]); }
+    var ng = Math.round(v.ng), V = 1e3 * dIdt * Leff(ng), Vf = 1e3 * dIdt * v.k * v.L * 1e-12, f0 = function (x) { return x >= 100 ? x.toFixed(0) : x >= 10 ? x.toFixed(1) : x.toFixed(2); };
+    /* both bounces at the chosen n on their curves (with L_eff), the 45 mV limit, and the n → ∞ floor kL as a dashed line */
+    var inF = Vf > 0.12 && Vf < 9000, LS = LabelSpot({ x: [1, 32], logx: true, y: [0.1, 10000], logy: true }, [se, df, [[1, 45], [32, 45]]].concat(inF ? [[[1, Vf], [32, Vf]]] : [])), mk = [{ h: 45 }];
+    function on(val, txt, col) {      // a value on its curve, or a note at the edge when it is off the scale
+      if (val > 0.12 && val < 9000) return LS.pt([ng, val], txt + ' ' + f0(val) + ' mV' + (col === 8 ? ' (L_eff = ' + (Leff(ng) * 1e12).toFixed(2) + ' pH)' : ''), col, cd);
+      return LS.text(txt + ' ' + (val >= 9000 ? Course.eng(val / 1e3, 'V', 3) + ', above the plot' : f0(val) + ' mV, below the plot'), [[1.05, val >= 9000 ? 6000 : 0.16, 'start'], [31, val >= 9000 ? 2500 : 0.16, 'end'], [1.05, val >= 9000 ? 2500 : 0.4, 'start'], [31, val >= 9000 ? 1000 : 0.4, 'end']], col);
+    }
+    var cd = []; [-4, 24, -18, 38].forEach(function (dy) { cd.push(['start', 0, dy], ['end', 0, dy]); });
+    var o1 = V > 0.12 && V < 9000 ? on(V, 'single-ended', 8) : null, o2 = on(imb * V, 'differential', 1);
+    mk.push(o1 || on(V, 'single-ended', 8), o2);
+    mk.push(LS.text('45 mV = 5 % of 0.9 V', [[1.05, 45, 'start', -6], [1.05, 45, 'start', 16], [31, 45, 'end', -6], [31, 45, 'end', 16]]));
+    if (inF) mk.push({ h: Vf, color: 8 }, LS.text('floor for n → ∞: kL = ' + (v.k * v.L).toFixed(1) + ' pH, ' + f0(Vf) + ' mV', [[31, Vf, 'end', 16], [31, Vf, 'end', -6], [1.05, Vf, 'start', 16], [1.05, Vf, 'start', -6]], 8));
+    ui.plot({ x: { label: 'Ground bumps in parallel n', min: 1, max: 32, log: true, short: 'n' }, y: { label: 'Ground bounce (mV)', log: true, min: 0.1, max: 10000 },
+      series: [{ name: 'Single-ended drivers', pts: se, color: 8, width: 2.4 }, { name: 'Differential CML, 5 % imbalance', pts: df, color: 1, width: 2.4 }],
+      marks: mk });
+    ui.badge(V < 45 ? 'Single-ended OK' : imb * V < 45 ? 'Needs differential drivers' : 'Too much even differential', V < 45 ? 'good' : imb * V < 45 ? 'warn' : 'bad');
+    ui.readout([['Total current slew N·ΔI/tᵣ', Course.fmt(dIdt / 1e9, 3) + ' A/ns']]);
+    ui.note('Model: V = N·ΔI·L_eff/tᵣ, linear current ramp; n identical ground bumps with equal pairwise k; supply path not included (it adds a similar term). Differential: constant tail current, 5 % imbalance.');
+  }
+});
+</script>
+
+<div class="ex" data-title="16 single-ended lanes at 8 ps">
+<p>SSN of $N$ drivers on $n$ ground returns (J4.14), $V_{\mathrm{SSN}} \approx N\,(\Delta I/t_r)\,L_{\mathrm{eff}}$. The current slope: $N\Delta I/t_r = 16 \times 20\un{mA}/8\un{ps} = 40\un{A/ns}$. Four ground bumps of 20 pH with $k = 0.3$: $L_{\mathrm{eff}} = L\,\frac{1+(n-1)k}{n}$ (J4.14) $= 20 \times (1 + 3 \times 0.3)/4 = 9.5\un{pH}$, so</p>
+$$ V_{\mathrm{SSN}} \approx N\,\frac{\Delta I}{t_r}\,L_{\mathrm{eff}} \;\text{(J4.14)} = 40\e{9} \times 9.5\e{-12} = 0.38\un{V} $$
+<p>Sixteen bumps only reach 0.28 V (the $kL$ floor, $L_{\mathrm{eff}} \to kL$, is 0.24 V); differential CML with 5 % imbalance, $0.05\,V_{\mathrm{SSN}}$: 19 mV.</p>
+</div>
+</section>
+
+<section class="sec" id="pdn">
+<h2>Target impedance and the power distribution network</h2>
+<p class="lead">The die sees the PDN as one impedance; transient current times that impedance is supply noise.</p>
+
+<div class="eq key" data-label="Target impedance" data-src="Bogatin (2018) Eqs. (13-3), (13-5), (13-6)" data-cite="1">
+$$ Z_{\mathrm{PDN}}(f) \lt Z_{\mathrm{target}} = \frac{V_{dd}\cdot\text{ripple}}{I_{\mathrm{transient}}}, \qquad I_{\mathrm{transient}} \sim \tfrac12 I_{\max} $$
+<div class="where">$V_{dd}$ supply voltage · ripple: allowed fraction (e.g. 5 %) · $I_{\mathrm{transient}}$ worst current change · $I_{\max}$ maximum current. Flat from DC up unless the current spectrum is known.</div>
+</div>
+<p>Capacitors keep the impedance low, but each one is a series resistor, inductor and capacitor, and above its self-resonance it behaves as an inductor. Placing $n$ in parallel divides the inductance and resistance by $n$ and multiplies the capacitance by $n$.</p>
+
+<div class="grid2">
+<div class="eq" data-label="Self-resonance of one capacitor" data-src="Bogatin (2018) Eq. (13-22)" data-cite="1">
+$$ f_{\mathrm{SRF}} = \frac{1}{2\pi\sqrt{\mathrm{ESL}\cdot C}} $$
+<div class="where">ESL equivalent series inductance, with mounting</div>
+</div>
+<div class="eq" data-label="n identical capacitors in parallel" data-src="Bogatin (2018) Eqs. (13-37)–(13-39)" data-cite="1">
+$$ C_n = nC, \quad \mathrm{ESR}_n = \frac{\mathrm{ESR}}{n}, \quad \mathrm{ESL}_n = \frac{\mathrm{ESL}}{n} $$
+<div class="where">ESR equivalent series resistance</div>
+</div>
+</div>
+<p>Where one stage is already inductive and the next is still capacitive, the two form a parallel resonant circuit. The impedance peaks there.</p>
+
+<div class="eq key" data-label="Anti-resonance between two stages" data-src="Bogatin (2018) Eqs. (13-40), (13-42)" data-cite="1">
+$$ f_{\mathrm{PRF}} \approx \frac{1}{2\pi\sqrt{L_1 C_2}}, \qquad Z_{\mathrm{peak}} \sim \frac{L_1}{C_2}\cdot\frac{1}{R_1 + R_2} $$
+<div class="where">$L_1$ upstream inductance (ESL or package) · $C_2$ downstream capacitance · $R_1, R_2$ their resistances</div>
+</div>
+<p>Where (J4.18) comes from: Bogatin <a class="cite" href="#src-1">[1]</a> gives Eqs. (13-40) and (13-42) as approximations without a derivation; they follow from the two stages as two branches in parallel across the rail, the upstream one reduced to $R_1 + j\omega L_1$ and the downstream one to $R_2 + 1/(j\omega C_2)$.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ Z_1 = R_1 + j\omega L_1, \qquad Z_2 = R_2 + \frac{1}{j\omega C_2} $$</div><div class="dw">upstream stage far above its self-resonance (its capacitance is a short), downstream stage far below its own (its ESL is negligible)</div></div>
+<div class="dl"><div class="dm">$$ Z = \frac{Z_1 Z_2}{Z_1 + Z_2} $$</div><div class="dw">the die looks into both stages in parallel</div></div>
+<div class="dl"><div class="dm">$$ Z_1 + Z_2 = (R_1 + R_2) + j\Big(\omega L_1 - \frac{1}{\omega C_2}\Big) $$</div><div class="dw">the denominator; its reactive part cancels at one frequency</div></div>
+<div class="dl"><div class="dm">$$ \omega_0 L_1 = \frac{1}{\omega_0 C_2} \;\Rightarrow\; f_{\mathrm{PRF}} \approx \frac{1}{2\pi\sqrt{L_1 C_2}} $$</div><div class="dw">smallest denominator, so largest $|Z|$; "≈" because the resistances shift the peak slightly</div></div>
+<div class="dl"><div class="dm">$$ Z_1 Z_2 \approx j\omega_0 L_1 \cdot \frac{1}{j\omega_0 C_2} = \frac{L_1}{C_2} $$</div><div class="dw">numerator at $\omega_0$, with $R_1, R_2 \ll \omega_0 L_1 = \sqrt{L_1/C_2}$</div></div>
+<div class="dl"><div class="dm">$$ Z_{\mathrm{peak}} \approx \frac{L_1}{C_2}\cdot\frac{1}{R_1 + R_2} $$</div><div class="dw">numerator over the purely resistive denominator: equation (J4.18)</div></div>
+<div class="dl"><div class="dm">$$ Z_{\mathrm{peak}} = Q\,\sqrt{\frac{L_1}{C_2}}, \qquad Q = \frac{\sqrt{L_1/C_2}}{R_1 + R_2} $$</div><div class="dw">same result written with the tank's characteristic impedance and quality factor</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} f_{\mathrm{PRF}} &= \frac{1}{2\pi\sqrt{L_1 C_2}} \\ &= \frac{1}{2\pi\sqrt{230\times10^{-12}\ \mathrm{H} \times 50\times10^{-9}\ \mathrm{F}}} \\ &= 47\ \mathrm{MHz} \\ \sqrt{L_1/C_2} &= \sqrt{\frac{230\times10^{-12}\ \mathrm{H}}{50\times10^{-9}\ \mathrm{F}}} = 68\ \mathrm{m}\Omega \end{aligned} $$</div><div class="dw">check with the 0.8 V rail example below: 230 pH of package ahead of 50 nF on the die</div></div>
+</div>
+<p>The package inductance lies in series between the board capacitors and the die, so nothing on the board can bring the impedance below $2\pi f L_{\mathrm{pkg}}$. Above the frequency where that line crosses the target, only capacitance on the package or on the die helps.</p>
+
+<div class="eq" data-label="The package barrier" data-src="Bogatin (2018) Eqs. (13-19)–(13-20)" data-cite="1">
+$$ Z_{\mathrm{target}} \lt 2\pi L_{\mathrm{pkg}} f_{\max} $$
+<div class="where">$L_{\mathrm{pkg}}$ loop inductance of all package power paths · $f_{\max}$ highest frequency where board capacitors still help</div>
+</div>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 286" role="img" aria-label="Ladder circuit of a power distribution network from left to right: the voltage regulator with its output inductance; bulk capacitors; ceramic capacitors; the board, ball and via inductance; on-package capacitors; the package and bump inductance; and the on-die capacitance with its resistance, in parallel with the chip's switching current. Each stage covers a band of frequency.">
+  <text x="140" y="22" class="mid t">board</text><text x="420" y="22" class="mid t">package</text><text x="610" y="22" class="mid t">die</text>
+  <path class="dim" d="M30 32 H262 M330 32 H500 M540 32 H690"/>
+  <!-- rail -->
+  <path d="M60 70 H80 M140 70 H300 M360 70 H420 M480 70 H640"/>
+  <use href="#s-vsrc" transform="translate(50,140) rotate(-90)"/>
+  <path d="M50 110 V70 H80 M50 170 V230"/>
+  <use href="#s-ind" x="110" y="70"/><text x="110" y="52" class="mid s">L<tspan dy="3" font-size="9">VRM</tspan></text>
+  <text x="34" y="144" class="end s">VRM</text>
+  <!-- bulk -->
+  <use href="#s-dot" x="170" y="70"/><path d="M170 70 V110 M170 170 V230"/>
+  <use href="#s-cap" transform="translate(170,140) rotate(90)"/><text x="190" y="136" class="s">bulk</text><text x="190" y="152" class="s m">ESR, ESL</text>
+  <!-- MLCC -->
+  <use href="#s-dot" x="262" y="70"/><path d="M262 70 V110 M262 170 V230"/>
+  <use href="#s-cap" transform="translate(262,140) rotate(90)"/><text x="280" y="136" class="s">MLCC</text><text x="280" y="152" class="s m">× n</text>
+  <!-- board/BGA L -->
+  <use href="#s-ind" x="330" y="70"/><text x="330" y="52" class="mid s">L<tspan dy="3" font-size="9">via+BGA</tspan></text>
+  <!-- on-package caps -->
+  <use href="#s-dot" x="390" y="70"/><path d="M390 70 V110 M390 170 V230"/>
+  <use href="#s-cap" transform="translate(390,140) rotate(90)"/><text x="410" y="136" class="s">on-pkg</text><text x="410" y="152" class="s m">caps</text>
+  <!-- package + bump L -->
+  <use href="#s-ind" x="450" y="70"/><text x="450" y="52" class="mid s">L<tspan dy="3" font-size="9">pkg+bump</tspan></text>
+  <!-- die C + R -->
+  <use href="#s-dot" x="540" y="70"/><path d="M540 70 V80 M540 200 V230"/>
+  <use href="#s-res" transform="translate(540,110) rotate(90)"/>
+  <use href="#s-cap" transform="translate(540,170) rotate(90)"/>
+  <text x="556" y="114" class="s">R<tspan dy="3" font-size="9">die</tspan></text><text x="556" y="174" class="s">C<tspan dy="3" font-size="9">die</tspan></text>
+  <!-- chip current -->
+  <use href="#s-dot" x="640" y="70"/><path d="M640 70 V110 M640 170 V230"/>
+  <use href="#s-isrc" class="elec" transform="translate(640,140) rotate(90)"/>
+  <text x="660" y="136" class="s elec">I(f)</text><text x="660" y="152" class="s elec">chip</text>
+  <!-- ground rail -->
+  <path d="M50 230 H640"/><use href="#s-gnd" x="345" y="230"/>
+  <!-- bands -->
+  <text x="80" y="266" class="mid s m">DC – ~10 kHz</text>
+  <text x="210" y="266" class="mid s m">10 kHz – ~100 MHz</text>
+  <text x="390" y="266" class="mid s m">10s – 100s MHz</text>
+  <text x="590" y="266" class="mid s m">above ~100 MHz</text>
+</svg>
+<div class="key-row"><span><i class="sw line" style="border-top-color:var(--ink)"></i>supply network: sources, inductances, capacitor banks</span><span><i class="sw line" style="border-top-color:var(--c-elec)"></i>the chip's current draw I(f)</span></div>
+<figcaption><b>Drawn:</b> the PDN as a ladder circuit from the board (left) to the die (right): VRM, bulk capacitors, MLCC bank, on-package capacitors and on-die $C_{\mathrm{die}}$, separated by series inductances; the die draws current $I(f)$, and the label under each bank is the frequency band it covers. VRM voltage regulator module, MLCC multilayer ceramic capacitor. Each bank covers about one band (after Bogatin §13.6 <a class="cite" href="#src-1">[1]</a>); between bands one stage's L resonates with the next stage's C.</figcaption>
+</figure>
+
+<div class="demo" id="demo-pdn"></div>
+<script>
+Course.demo('#demo-pdn', {
+  title: 'PDN impedance seen by the die, against the target',
+  controls: [
+    { key: 'dI', label: 'Transient current ΔI (0.8 V rail, 5 % ripple)', min: 0.2, max: 20, value: 2, log: true, fmt: function (v) { return v.toFixed(v < 1 ? 1 : 0); }, unit: 'A' },
+    { key: 'nm', label: 'Board MLCCs (10 µF each)', min: 0, max: 40, step: 1, value: 10, fmt: function (v) { return v.toFixed(0); } },
+    { key: 'np', label: 'On-package caps (1 µF each)', min: 0, max: 16, step: 1, value: 4, fmt: function (v) { return v.toFixed(0); } },
+    { key: 'Lpk', label: 'Package + bump loop L', min: 2, max: 200, value: 30, log: true, fmt: function (v) { return v.toFixed(0); }, unit: 'pH' },
+    { key: 'Cd', label: 'On-die capacitance', min: 5, max: 1000, value: 50, log: true, fmt: function (v) { return v.toFixed(0); }, unit: 'nF' },
+    { key: 'Rd', label: 'On-die decap resistance', min: 1, max: 50, value: 5, log: true, fmt: function (v) { return v.toFixed(v < 10 ? 1 : 0); }, unit: 'mΩ' }
+  ],
+  render: function (v, ui) {
+    var add = function (a, b) { return [a[0] + b[0], a[1] + b[1]]; }, inv = function (a) { var d = a[0] * a[0] + a[1] * a[1]; return [a[0] / d, -a[1] / d]; };
+    var par = function (list) { var y = [0, 0]; list.forEach(function (z) { if (z) y = add(y, inv(z)); }); return inv(y); };
+    var rlc = function (w, R, L, C) { return [R, w * L - (C ? 1 / (w * C) : 0)]; };
+    var Lbd = 200e-12, Lpk = v.Lpk * 1e-12, Cd = v.Cd * 1e-9, Rd = v.Rd * 1e-3;
+    var Z = function (f) { var w = 2 * Math.PI * f;
+      var z = par([rlc(w, 0.5e-3, 30e-9, 0), rlc(w, 5e-3, 1.5e-9, 660e-6), v.nm > 0 ? rlc(w, 3e-3 / v.nm, 0.5e-9 / v.nm, 10e-6 * v.nm) : null]);
+      z = add(z, [0.5e-3, w * Lbd]);
+      if (v.np > 0) z = par([z, rlc(w, 10e-3 / v.np, 60e-12 / v.np, 1e-6 * v.np)]);
+      z = add(z, [0.2e-3, w * Lpk]);
+      return Math.hypot.apply(null, par([z, rlc(w, Rd, 0, Cd)])); };
+    var pts = [], peaks = [], Zt = 0.8 * 0.05 / v.dI;
+    for (var i = 0; i <= 700; i++) { var f = Math.pow(10, 3 + 7 * i / 700); pts.push([f, 1e3 * Z(f)]); }
+    for (i = 1; i < pts.length - 1; i++) if (pts[i][1] > pts[i - 1][1] && pts[i][1] >= pts[i + 1][1]) peaks.push(pts[i]);
+    var worst = pts.reduce(function (m, p) { return p[1] > m[1] ? p : m; }, [0, 0]);
+    /* the target on its line; every peak above half the target with its frequency, the worst one with its value and the
+       noise it makes; the package barrier frequency Z_t/(2πL) as a tick on the frequency axis */
+    var fb = Zt / (2 * Math.PI * (Lbd + Lpk)), LS = LabelSpot({ x: [1e3, 1e10], logx: true, y: [0.3, 3000], logy: true }, [pts, [[1e3, 1e3 * Zt], [1e10, 1e3 * Zt]], [[fb, 0.3], [fb, 0.75]]]);
+    var mk = [{ h: 1e3 * Zt }], cd = [['start', 0, -6], ['end', 0, -6], ['start', 0, -20], ['end', 0, -20], ['start', 4, 10], ['end', -4, 10], ['start', 4, 24], ['end', -4, 24]];
+    mk.push(LS.pt([worst[0], Math.min(worst[1], 2000)], 'worst ' + (worst[1] < 1000 ? worst[1].toFixed(1) : worst[1].toFixed(0)) + ' mΩ at ' + Course.eng(worst[0], 'Hz', 3) + ': noise ' + (worst[1] * v.dI).toFixed(0) + ' mV', 8, cd));
+    peaks.forEach(function (p) { if (p !== worst && p[1] > 0.5 * 1e3 * Zt) mk.push(LS.pt(p, Course.eng(p[0], 'Hz', 2), 2, cd)); });
+    mk.push(LS.text('Z_target = ' + (1e3 * Zt).toFixed(1) + ' mΩ', [[1.3e3, 1e3 * Zt, 'start', -6], [1.3e3, 1e3 * Zt, 'start', 16], [7e9, 1e3 * Zt, 'end', -6], [7e9, 1e3 * Zt, 'end', 16]]));
+    mk.push(LS.text('package barrier Z_t/(2πL) = ' + Course.eng(fb, 'Hz', 2), [[fb * 1.15, 0.42, 'start'], [fb / 1.15, 0.42, 'end'], [fb * 1.15, 0.6, 'start'], [fb / 1.15, 0.6, 'end']]));
+    ui.plot({ x: { label: 'Frequency (Hz)', log: true, min: 1e3, max: 1e10, fmt: function (x) { return Course.eng(x, 'Hz', 2); }, short: 'f' },
+      y: { label: '|Z_PDN| (mΩ)', log: true, min: 0.3, max: 3000 },
+      series: [{ name: '|Z| seen by the die', pts: pts, color: 1, width: 2.6 }, { pts: [[fb, 0.3], [fb, 0.75]], color: 'var(--ink-2)', width: 1.6, hover: false }], marks: mk });
+    var pass = worst[1] <= 1e3 * Zt;
+    ui.badge(pass ? 'Below target everywhere' : 'Exceeds target ' + (worst[1] / (1e3 * Zt)).toFixed(1) + ' ×', pass ? 'good' : 'bad');
+    ui.readout([['Package–die resonance without on-package caps', Course.eng(1 / (2 * Math.PI * Math.sqrt((Lbd + Lpk) * Cd)), 'Hz', 3)]]);
+    ui.note('Model (typical values, no specific product): VRM 0.5 mΩ + 30 nH; 2 × 330 µF bulk (10 mΩ, 3 nH); MLCC 10 µF, 3 mΩ, 0.5 nH; board vias + BGA 200 pH; on-package caps 1 µF, 10 mΩ, 60 pH. One passing set: 16 on-package caps, 300 nF and 15 mΩ on die.');
+  }
+});
+</script>
+
+<div class="ex" data-title="a 0.8 V engine rail">
+<p>Electronic IC (EIC) rail, 0.8 V, 5 %, 2 A step: $Z_{\mathrm{target}} = V_{dd}\cdot\text{ripple}/I_{\mathrm{transient}}$ (J4.15) $= 0.8 \times 0.05/2 = 20\,\mathrm{m}\Omega$. Through 230 pH of via, ball and package:</p>
+$$ f_{\max} = \frac{Z_{\mathrm{target}}}{2\pi L_{\mathrm{pkg}}} \;\text{(J4.19)} = \frac{0.02}{2\pi \times 230\e{-12}} = 13.8\un{MHz} $$
+<p>Above that, 50 nF on die resonates with 230 pH at $f_{\mathrm{PRF}} \approx 1/(2\pi\sqrt{L_1 C_2})$ (J4.18) $= 47\un{MHz}$, $\sqrt{L/C} = 68\,\mathrm{m}\Omega$: 3.4 × the target before any $Q$. Bulk capacitance, $C_{\mathrm{bulk}} = 1/(2\pi f\, Z_{\mathrm{target}})$ (Bogatin Eq. (13-14) <a class="cite" href="#src-1">[1]</a>), at $f = 1\un{kHz}$: $1/(2\pi \times 10^{3} \times 0.02) = 8\,000\un{\mu F}$.</p>
+</div>
+
+
+<div class="trap"><p><b>Lower ESR can make it worse.</b> The peak scales as $1/(R_1 + R_2)$: low-loss parts make a high-$Q$ tank. Bogatin <a class="cite" href="#src-1">[1]</a> recommends controlled-ESR capacitors, parallel ESR just below the target.</p></div>
+</section>
+
+<section class="sec" id="interposer">
+<h2>Interposers, RDL and glass</h2>
+<p class="lead">Between the bumps run thin-film redistribution-layer (RDL) wires: short, but resistive as well as inductive.</p>
+
+<p>The resistance per length of a line is its resistivity over its cross-section. A TSV is a copper cylinder separated from the silicon by a thin oxide liner, so it forms a coaxial capacitor to the substrate.</p>
+
+<div class="eq" data-label="Thin-film line resistance and TSV capacitance" data-src="Resistance: definition · TSV: coaxial capacitor through an oxide liner (derived; upper bound, depletion in the silicon lowers it)">
+$$ R' = \frac{\rho}{w\,t}, \qquad C_{\mathrm{TSV}} \le \frac{2\pi\varepsilon_{\mathrm{ox}}\,\ell}{\ln\!\big((r+t_{\mathrm{ox}})/r\big)} $$
+<div class="where">$w \times t$ line section · $\varepsilon_{\mathrm{ox}} = 3.9\,\varepsilon_0$ · $\ell$ depth · $r$ copper radius · $t_{\mathrm{ox}}$ liner</div>
+</div>
+<div class="ex" data-title="RDL line and TSV">
+<p>2 × 2 µm Cu, $R' = \rho/(w\,t)$ (J4.20): $1.72\e{-8}/(2\e{-6})^2 = 4.3\,\Omega\mathrm{/mm}$. TSV, $r = 2.5\um$, 0.5 µm oxide, 50 µm deep: $C_{\mathrm{TSV}} \le 2\pi\varepsilon_{\mathrm{ox}}\,\ell/\ln\!\big((r+t_{\mathrm{ox}})/r\big)$ (J4.20) $= 2\pi \times 3.9 \times 8.85\e{-12} \times 50\e{-6}/\ln 1.2 = 59.5\un{fF}$.</p>
+</div>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Carrier</th><th>What it gives</th><th>What it costs</th></tr></thead>
+<tbody>
+<tr><td>Organic substrate</td><td>Thick copper, low loss, large, cheap</td><td>Coarse pitch; warpage; thermal-expansion (CTE) mismatch</td></tr>
+<tr><td>Silicon interposer</td><td>Fine RDL and micro-bump pitch; CTE matched</td><td>Resistive lines; TSV capacitance; size</td></tr>
+<tr><td>Glass core</td><td>Flat, CTE near silicon; room for waveguides (taken further in <a data-ch-link="K4"></a>, Course 4)</td><td>New process chain; Intel (2023) targets the second half of this decade</td></tr>
+<tr><td>Hybrid bonding (3D)</td><td>Sub-pH joints, µm pitch</td><td>No rework; heat through the stack</td></tr>
+</tbody></table></div>
+</section>
+
+<section class="sec" id="engine">
+<h2>Power and noise in an optical engine</h2>
+<p class="lead">A driver swings volts while, a few hundred µm away, a transimpedance amplifier (TIA) resolves microamps. Three paths connect them.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 380" role="img" aria-label="Receiver front end of an optical engine: the photodiode cathode is biased through an RC filter and its anode drives a feedback TIA. The TIA supply pin reaches the shared supply rail through package inductance and a ripple source; the same rail feeds the driver. The TIA ground and the driver ground join at one node that reaches the board through a shared ground inductance, which carries the driver current. Three numbered coupling paths are marked.">
+  <!-- ① photodiode bias with RC filter -->
+  <text x="40" y="34" class="s">V<tspan dy="3" font-size="9">PD</tspan><tspan dy="-3"> bias</tspan></text>
+  <path d="M60 44 V62 H80 M140 62 H170 V100"/>
+  <use href="#s-res" x="110" y="62"/><text x="110" y="46" class="mid s">R<tspan dy="3" font-size="9">f</tspan></text>
+  <use href="#s-dot" x="170" y="62"/>
+  <path d="M170 62 H220 V90"/>
+  <use href="#s-cap" transform="translate(220,120) rotate(90)"/><path d="M220 150 V160"/><use href="#s-gnd" x="220" y="160"/>
+  <text x="236" y="124" class="s">C<tspan dy="3" font-size="9">f</tspan></text>
+  <use href="#s-pd" class="opt" transform="translate(170,130) rotate(-90)"/>
+  <text x="186" y="150" class="s opt">PD</text>
+  <text x="40" y="122" class="s ctrl">① bias ripple</text><text x="40" y="138" class="s ctrl">through C<tspan dy="3" font-size="9">PD</tspan></text>
+  <path d="M170 160 V200 H300"/>
+  <use href="#s-dot" x="270" y="200"/>
+  <!-- TIA block: amplifier with feedback resistor, supply and ground pins on the block -->
+  <rect class="mute dash" x="250" y="146" width="180" height="136" rx="6"/>
+  <text x="258" y="164" class="s m">TIA</text>
+  <use href="#s-amp" x="334" y="200"/><text x="330" y="204" class="mid s">−A</text>
+  <path d="M270 200 V246 H300 M360 246 H398 V200"/>
+  <use href="#s-res" x="330" y="246"/><text x="330" y="270" class="mid s">R<tspan dy="3" font-size="9">F</tspan></text>
+  <use href="#s-dot" x="398" y="200"/>
+  <path d="M368 200 H470" marker-end="url(#arr)"/>
+  <text x="476" y="204" class="s">v<tspan dy="3" font-size="9">out</tspan></text>
+  <text x="406" y="166" class="s m">V<tspan dy="3" font-size="9">DD</tspan></text>
+  <text x="406" y="274" class="s m">gnd</text>
+  <!-- ② TIA supply through package L from a rippling shared rail -->
+  <path d="M400 146 V120 H440 M500 120 H540 V110"/>
+  <use href="#s-ind" x="470" y="120"/><text x="470" y="104" class="mid s">L<tspan dy="3" font-size="9">pkg</tspan></text>
+  <use href="#s-vac" class="ctrl" transform="translate(540,80) rotate(-90)"/>
+  <text x="560" y="84" class="s ctrl">② ripple v<tspan dy="3" font-size="9">dd</tspan></text>
+  <path d="M540 50 V36 H650 V120"/>
+  <text x="595" y="26" class="mid s">shared supply rail</text>
+  <!-- driver -->
+  <path d="M630 110 L666 128 L630 146 Z"/>
+  <text x="622" y="132" class="end s">driver</text>
+  <path class="elec" d="M666 128 H704" marker-end="url(#arr-elec)"/>
+  <!-- ③ shared ground: TIA and driver grounds join, then one inductance to the board -->
+  <path d="M400 282 V296 H650 V136"/>
+  <use href="#s-dot" x="560" y="296"/>
+  <use href="#s-ind" class="ctrl" transform="translate(560,326) rotate(90)"/>
+  <use href="#s-gnd" x="560" y="356"/>
+  <text x="416" y="314" class="s m">TIA ground</text>
+  <text x="576" y="324" class="s ctrl">L<tspan dy="3" font-size="9">g</tspan><tspan dy="-3"> shared ground</tspan></text>
+  <text x="576" y="342" class="s ctrl">③ v = L<tspan dy="3" font-size="9">g</tspan><tspan dy="-3">·dI/dt</tspan></text>
+  <line class="ctrl thin" x1="666" y1="190" x2="666" y2="240" marker-end="url(#arr-ctrl)"/>
+  <text x="674" y="220" class="s ctrl">I<tspan dy="3" font-size="9">drv</tspan></text>
+</svg>
+<div class="key-row"><span><i class="sw c-opt"></i>photodiode</span><span><i class="sw c-ctrl"></i>noise source / coupling path</span><span><i class="sw c-elec"></i>driver output</span></div>
+<figcaption><b>Drawn:</b> schematic of a photodiode, TIA and driver sharing bias, supply and ground; the circled numbers ①–③ mark the three noise injection paths. ① bias ripple through the diode capacitance; ② supply ripple through finite supply rejection; ③ driver current through a shared ground.</figcaption>
+</figure>
+
+<p>In the first path, ripple on the bias appears across the photodiode capacitance and drives a current $C\,\dd V/\dd t$ into the TIA input; an RC filter on the bias line attenuates the ripple above its corner $f_c$.</p>
+
+<div class="eq" data-label="① Bias ripple through the photodiode" data-src="Derived: i = C·dV/dt for a sinusoid">
+$$ i_{\mathrm{bias}} = 2\pi f\,C_{\mathrm{PD}}\,v_{\mathrm{bias}}, \qquad \text{with an RC filter: } \times \frac{1}{\sqrt{1+(f/f_c)^2}}, \;\; f_c = \frac{1}{2\pi R_f C_f} $$
+<div class="where">$C_{\mathrm{PD}}$ photodiode capacitance · $v_{\mathrm{bias}}$ bias ripple · $R_f$, $C_f$ filter</div>
+</div>
+<p>In the second path, ripple on the TIA supply reaches the output divided by $1 + g_{m1}R_D$. Dividing again by the transimpedance $Z_T$ refers it to the input, where it can be compared with the TIA noise. The third path is the ground bounce of the earlier section, with the driver as the aggressor and the TIA reference as the victim.</p>
+
+<div class="eq" data-label="② Supply-to-output gain of a single-ended feedback TIA" data-src="Razavi (2012) Eq. (4.152), §4.4" data-cite="3">
+$$ \frac{\partial v_{\mathrm{out}}}{\partial V_{DD}} = \frac{1}{1 + g_{m1}R_D}, \qquad i_{\mathrm{eq}} = \frac{v_{dd}}{(1+g_{m1}R_D)\,Z_T} $$
+<div class="where">$g_{m1}$, $R_D$ input-transistor transconductance and load · $v_{dd}$ supply ripple · $Z_T$ transimpedance · $i_{\mathrm{eq}}$ equivalent input current</div>
+</div>
+<div class="eq" data-label="③ Shared ground" data-src="Bogatin (2018) Eq. (6-11)" data-cite="1">
+$$ v_{\mathrm{gnd}} = L_g\,\frac{\dd I_{\mathrm{drv}}}{\dd t} $$
+<div class="where">$L_g$ ground inductance shared by driver and TIA</div>
+</div>
+
+<div class="ex" data-title="three leaks">
+<p>Against about 2 µA rms TIA noise (<a data-ch-link="H2"></a>):</p>
+$$ \text{①}\;\; i_{\mathrm{bias}} = 2\pi f\,C_{\mathrm{PD}}\,v_{\mathrm{bias}} \;\text{(J4.21)} = 2\pi \times 1\un{GHz} \times 20\un{fF} \times 10\un{mV} = 1.26\un{\mu A} $$
+$$ R_f = 500\,\Omega,\, C_f = 10\un{pF} \Rightarrow f_c = \frac{1}{2\pi R_f C_f} = 32\un{MHz},\; \times \frac{1}{\sqrt{1+(f/f_c)^2}} \;\text{(J4.21)} = \times 0.032 = 40\un{nA} $$
+$$ \text{②}\;\; g_{m1}R_D = 5,\; v_{dd} = 5\un{mV},\; Z_T = 1\,\mathrm{k}\Omega: \;\; i_{\mathrm{eq}} = \frac{v_{dd}}{(1+g_{m1}R_D)\,Z_T} \;\text{(J4.22)} = \frac{5\un{mV}}{6 \times 1\,\mathrm{k}\Omega} = 0.83\un{\mu A} $$
+$$ \text{③}\;\; v_{\mathrm{gnd}} = L_g\,\frac{\dd I_{\mathrm{drv}}}{\dd t} \;\text{(J4.23)} = 5\un{pH} \times \frac{20\un{mA}}{8\un{ps}} = 12.5\un{mV} $$
+<p>① and ② are comparable with the noise; ③ is a millivolt step on the TIA's reference. Hence filtered bias, differential TIAs (Razavi §4.4 <a class="cite" href="#src-3">[3]</a>), separate transmit and receive supplies and grounds.</p>
+</div>
+
+<div class="industry" data-title="power in, heat out, pins everywhere">
+<p><span class="co">Intel</span><span class="co">TSMC</span><span class="co">UCIe</span> Power moves to the die backside: Intel 18A PowerVia (in volume production; "up to 10 ×" lower worst-case droop, vendor figure), TSMC A16 backside power rail. Intel announced glass-core substrates in 2023 for "the second half of this decade". Universal Chiplet Interconnect Express (UCIe) 2.0 (2024) added hybrid-bonded 3D from 10–25 µm to ≤ 1 µm pitch; 3.0 (2025) reached 64 GT/s; 4.0 came in November 2026.</p>
+<p><b>The shared challenge:</b> sub-volt rails push the target impedance towards micro-ohms (0.75 V, 3 %, a 100 A step: $Z_{\mathrm{target}} = V_{dd}\cdot\text{ripple}/I_{\mathrm{transient}}$ (J4.15) $= 225\,\mu\Omega$), and every bump given to power is lost to signals. <span class="asof">As of 2026.</span></p>
+</div>
+<div class="industry" data-title="supply and return inside the optical engine">
+<p><span class="co">TSMC</span><span class="co">NVIDIA</span><span class="co">Broadcom</span> TSMC's COUPE (Compact Universal Photonic Engine) hybrid-bonds the EIC onto the PIC (SoIC-X, its 3D stacking), removing the bump between driver and modulator; NVIDIA's Quantum-X and Spectrum-X Photonics switches use TSMC silicon-photonics engines with SoIC 3D stacking (NVIDIA, March 2025); Broadcom offers co-packaged switches (Bailly 2024, Tomahawk 6–Davisson 2025) (more in <a data-ch-link="L1"></a>, Course 4).</p>
+<p><b>The shared challenge:</b> dozens of drivers and TIAs share one die and package; in linear-drive links (no digital signal processor) ripple, ground bounce and driver-to-TIA coupling go straight into the eye, so each lane's supply and return are budgeted like its signal. <span class="asof">As of 2026.</span></p>
+</div>
+</section>
+
+<section class="sec check" id="check">
+<h2>Check yourself</h2>
+<details><summary>Why is "thicker bond wire" not a fix for a 30 GHz link?</summary><p>$|Z_L| = 2\pi f L$ is already 191 × $R_{\mathrm{ac}} \approx \rho\,\ell/(2\pi r\,\delta)$ (J4.5) at 30 GHz <b>for the 1 mm gold wire of the table (693 pH, $r = 12.5\um$)</b>: $130.6\,\Omega/0.684\,\Omega = 191$, and in $L_p = \frac{\mu_0\,\ell}{2\pi}\left[\ln\frac{2\ell}{r} - \frac34\right]$ (J4.1) $L$ depends on $r$ only through $\ln(2\ell/r)$: doubling $r$ takes $\ln(2\ell/r) - 0.75$ from 4.33 to 3.63, −16 %. Shortening cuts $L$ in proportion.</p></details>
+<details><summary>For 20 dB return loss at 26.6 GHz (100G PAM4), what L and C may a joint have?</summary><p>$L_{\max} = Z_0/(10\pi f)$ (J4.6) $= 50/(10\pi \times 26.6\e9) = 60\un{pH}$; $C_{\max} = 1/(10\pi f Z_0)$ (J4.6) $= 1/(10\pi \times 26.6\e9 \times 50) = 24\un{fF}$, each alone. Together, if $Z_\pi = \sqrt{L/C_{\mathrm{tot}}} = \sqrt{L/2C}$ (J4.8) $\approx 50\,\Omega$, they partly cancel.</p></details>
+<details><summary>A 2 V, 50 Ω TDR shows an inductive spike of 4 × 10⁻¹² V·s. What is L, and its peak with a 15 ps edge?</summary><p>$L = 4Z_0A_{\mathrm{ind}}/v_s$ (J4.9) $= 4 \times 50 \times 4\e{-12}/2 = 400\un{pH}$. $\rho_L \approx L/(2Z_0 t_r)$ (J4.10) $= 400\e{-12}/(100 \times 15\e{-12}) = 27\,\%$; the exact ramp response $\tfrac{\tau}{t_r}(1 - e^{-t_r/\tau})$, $\tau = L/2Z_0 = 4\un{ps}$, gives 26 %.</p></details>
+<details><summary>More ground bumps under 16 single-ended drivers barely cut the bounce. Why?</summary><p>$L_{\mathrm{eff}} = L(1 + (n-1)k)/n$ (J4.14) $\to kL$, not 0. With $k = 0.3$, 4 → 16 bumps only takes 9.5 to 6.9 pH. Lower $k$ or differential drivers do more.</p></details>
+<details><summary>A 1 V, 1 W device: estimate its target impedance. Now the package adds 0.1 nH. Up to what frequency can board capacitors help?</summary><p>Target impedance $Z_{\mathrm{target}} = V_{dd}\cdot\text{ripple}/I_{\mathrm{transient}}$ (J4.15) with <b>5 % ripple and $I_{\mathrm{transient}} = \tfrac12 I_{\max}$</b>, $I_{\max} = P/V_{dd}$: $Z_{\mathrm{target}} = 0.05\,V_{dd} \cdot 2V_{dd}/P = 0.1\,V_{dd}^2/P$ (Bogatin Eq. (13-9) <a class="cite" href="#src-1">[1]</a>) $= 0.1 \times 1^2/1 = 0.1\,\Omega$. Package barrier, $Z_{\mathrm{target}} \lt 2\pi L_{\mathrm{pkg}} f_{\max}$ (J4.19): $f_{\max} = Z_{\mathrm{target}}/(2\pi L) = 0.1/(2\pi \times 0.1\e{-9}) = 159\un{MHz}$.</p></details>
+<details><summary>Why does a checkerboard lower each signal bump's loop inductance, not just the aggressor count?</summary><p>Four ground neighbours at one pitch carry the return in parallel, and their mutual with the signal subtracts, $L_{\mathrm{loop}} = L_a + L_b - 2M_{ab}$ (J4.3, Bogatin Eq. 6-12), generalised by the ground elimination (J4.11): $L_{\mathrm{loop}}$ falls from 3.3 to 1.68 pH and coupling by ≈ 27 dB. Counting removed aggressors predicts 3 dB.</p></details>
+</section>
+
+<section class="sec appendix" id="appendix"><h2>Appendix</h2>
+<h3>The target impedance of an I/O rail</h3>
+<p>The target impedance (J4.15) of section 7 applied to an I/O rail: the transient current is set by the outputs that switch into their lines at once.</p>
+<div class="eq" data-label="Target impedance of an I/O rail" data-src="Bogatin (2018) Eqs. (13-11)–(13-12)" data-cite="1" data-num="A1" id="eq-A1">
+$$ I_{\mathrm{transient}} = n\,\frac{V_{cc}}{Z_0}, \qquad Z_{\mathrm{target}} \lt \frac{V_{cc}\cdot\text{ripple}}{I_{\mathrm{transient}}} = \underbrace{\text{ripple}}_{0.05}\,\frac{Z_0}{n} = 0.05\,\frac{Z_0}{n} $$
+<div class="where">$n$ outputs into lines of $Z_0$ · $V_{cc}$ I/O rail · the general target $V_{cc}\cdot\text{ripple}/I_{\mathrm{transient}}$ with this $I_{\mathrm{transient}}$: $V_{cc}$ cancels, and the ripple is taken as 5 % · 16 lanes, 50 Ω: $0.05 \times 50/16 = 0.16\,\Omega$.</div>
+</div>
+<h3>IR drop and on-die capacitance</h3>
+<p>Two more numbers for the power distribution network of section 7: the DC drop across the power bumps, and the capacitance the die itself provides, the $C_{\mathrm{die}}$ at the right end of Fig J4.7.</p>
+<div class="eq" data-label="IR drop and on-die capacitance" data-src="Ohm's law · gate-oxide capacitance per area: Bogatin (2018) Eqs. (13-16)–(13-18)" data-cite="1" data-num="A2" id="eq-A2">
+$$ \Delta V_{\mathrm{IR}} = I\,\frac{2R_{\mathrm{bump}}}{N_{\mathrm{pairs}}}, \qquad \frac{C}{A} = \frac{\varepsilon_0\,D_k}{h} $$
+<div class="where">$R_{\mathrm{bump}}$ per bump with contacts · $N_{\mathrm{pairs}}$ power/ground pairs; factor 2: the current goes out through a power bump and back through a ground bump · $D_k$, $h$ gate-dielectric constant and thickness. Bogatin <a class="cite" href="#src-1">[1]</a>: 1.3 µF/cm² of gate at 130 nm; 10 % gate area → 130 nF/cm².</div>
+</div>
+</section>
+
+<section class="sec sources" id="sources">
+<h2>Sources</h2>
+<ol class="srclist"><li id="src-1"><a data-book="bogatin">E. Bogatin, <i>Signal and Power Integrity — Simplified</i>, 3rd ed. (2018)</a>: ch. 6 (partial and loop inductance, ground bounce), ch. 8 (discontinuities, compensation), ch. 13 (PDN). Every equation number cited in the cards was read in this edition.</li><li id="src-2"><a data-book="hallheck">S. H. Hall and H. L. Heck, <i>Advanced Signal Integrity for High-Speed Digital Designs</i> (Wiley, 2009)</a>: §3.6.2 TDR area method; §10.2 return paths.</li><li id="src-3"><a data-book="razavi">B. Razavi, <i>Design of Integrated Circuits for Optical Communications</i>, 2nd ed. (Wiley, 2012)</a>: §4.4 supply rejection; §5.5.1 T-coils.</li><li id="src-4">F. W. Grover, <i>Inductance Calculations</i> (1946; Dover reprint): parallel-filament mutual inductance; its expansion checked against Bogatin Eq. (6-8).</li><li id="src-5">Study notes, <a data-note="day11">Day 11</a> and <a data-note="day12">Day 12</a>, all numbers recomputed here. Three values differ from the notes: Grover's far limit is $\mu_0\ell^2/(4\pi d)$; the 5 × 5 checkerboard gives −68 dB of crosstalk (the notes' −88 dB was for a 3 × 3 field); 30 fF pads give only 8 dB return loss at 53 GHz.</li><li id="src-6">UCIe Consortium press releases: 2.0 specification (6 Aug 2024), 3.0 (5 Aug 2025), 4.0 (12 Nov 2026), uciexpress.org.</li><li id="src-7">Intel Newsroom, "Intel unveils industry-leading glass substrates" (18 Sep 2023); Intel Foundry 18A process page (PowerVia), accessed Nov 2026; TSMC A16 technology page, accessed Nov 2026.</li><li id="src-8">TSMC COUPE, NVIDIA Quantum-X / Spectrum-X Photonics and Broadcom CPO facts as sourced and dated in chapters <a data-ch-link="K4"></a> and <a data-ch-link="L1"></a> (Course 4).</li>
+<li id="src-9"><a data-book="pozar">D. M. Pozar, <i>Microwave Engineering</i>, 4th ed. (2012)</a>, Eq. (12.3a).</li></ol>
+</section>
+
+</main>
+</body>
+</html>

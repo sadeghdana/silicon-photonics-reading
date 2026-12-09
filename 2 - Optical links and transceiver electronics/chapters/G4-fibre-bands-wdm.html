@@ -1,0 +1,658 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>G4 · Fibre, bands and WDM grids</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/chapters.js"></script>
+<script src="../assets/plot.js"></script>
+<script src="../assets/course.js"></script>
+</head>
+<body data-chapter="G4">
+<main>
+
+<div class="bg">
+  <dl>
+    <dt>dB and dB/km</dt><dd>Loss adds in decibels: 2 km at 0.35 dB/km is 0.7 dB. <a data-ch-link="F1"></a></dd>
+    <dt>Wavelength ↔ frequency</dt><dd>$\Delta f = c\,\Delta\lambda/\lambda^2$. 100 GHz is 0.80 nm at 1550 nm and 0.57 nm at 1310 nm. <a data-ch-link="F1"></a></dd>
+    <dt>Group velocity</dt><dd>Speed of a pulse envelope, $v_g = c/\ng$. If it depends on wavelength, the pulse spreads. <a data-ch-link="A1"></a></dd>
+    <dt>Link budget</dt><dd>Transmit power minus losses must exceed receiver sensitivity plus penalties. <a data-ch-link="G1"></a></dd>
+  </dl>
+</div>
+
+<div class="bigpic">
+<figure class="fig" style="border:0;padding:0;margin:0">
+<svg class="sch" viewBox="0 0 720 282" role="img" aria-label="Wavelength map from 1260 to 1675 nanometres showing the six fibre bands O, E, S, C, L and U, with the fibre loss curve above and the dispersion curve below. Dispersion is zero in the O-band near 1310 nm; loss is lowest in the C-band near 1550 nm.">
+  <text x="40" y="20" class="t">O-band · dispersion ≈ 0 · data centres</text>
+  <text x="680" y="20" class="t end">C-band · lowest loss · amplifiers · long haul</text>
+  <!-- loss curve -->
+  <text x="40" y="52" class="m">fibre loss</text>
+  <polyline class="thick" points="40,68 117,75 179,80 217,76 230,70 244,77 287,88 348,94 410,99 487,102 564,100 641,92 680,86"/>
+  <circle class="f-ink nostroke" cx="117" cy="75" r="3.6"/>
+  <circle class="f-ink nostroke" cx="487" cy="102" r="3.6"/>
+  <text x="250" y="62" class="s">water peak (legacy fibre)</text>
+  <text x="117" y="96" class="s mid">0.32 dB/km</text>
+  <text x="487" y="90" class="s mid">0.19 dB/km</text>
+  <!-- bands -->
+  <rect class="box-opt" x="40" y="118" width="154.2" height="56"/>
+  <rect class="box" x="194.2" y="118" width="154.2" height="56"/>
+  <rect class="box" x="348.4" y="118" width="108" height="56"/>
+  <rect class="box-elec" x="456.4" y="118" width="53.9" height="56"/>
+  <rect class="box" x="510.3" y="118" width="92.6" height="56"/>
+  <rect class="box" x="602.9" y="118" width="77.1" height="56"/>
+  <text x="48" y="136" class="t">O</text><text x="202" y="136" class="t">E</text><text x="356" y="136" class="t">S</text>
+  <text x="464" y="136" class="t">C</text><text x="518" y="136" class="t">L</text><text x="611" y="136" class="t">U</text>
+  <!-- CWDM4 lanes in O, DWDM comb in C -->
+  <text x="68" y="136" class="s">4 CWDM lanes</text>
+  <path class="opt thick" d="M57 146 V168 M87.8 146 V168 M118.6 146 V168 M149.5 146 V168"/>
+  <text x="448" y="162" class="s end">DWDM comb →</text>
+  <path class="elec thin" d="M469 146 V168 M474 146 V168 M479 146 V168 M484 146 V168 M489 146 V168 M494 146 V168 M499 146 V168 M504 146 V168"/>
+  <!-- wavelength ticks -->
+  <text x="40" y="191" class="s mid">1260</text><text x="194" y="191" class="s mid">1360</text><text x="348" y="191" class="s mid">1460</text>
+  <text x="456" y="191" class="s mid">1530</text><text x="511" y="191" class="s mid">1565</text><text x="603" y="191" class="s mid">1625</text><text x="676" y="191" class="s mid">1675 nm</text>
+  <!-- dispersion curve -->
+  <text x="40" y="226" class="m">chromatic dispersion</text>
+  <line class="dim dash" x1="40" y1="256" x2="680" y2="256"/>
+  <polyline class="ctrl thick" points="40,263.4 117,256 256,244.3 410,233.8 487,228.6 603,221.9 680,217.8"/>
+  <circle cx="117" cy="256" r="4" class="f-ctrl nostroke"/>
+  <circle cx="487" cy="228.6" r="4" class="f-ctrl nostroke"/>
+  <text x="126" y="273" class="s ctrl">D = 0 near 1310 nm</text>
+  <text x="487" y="217" class="s ctrl mid">D ≈ +17 ps/(nm·km)</text>
+</svg>
+<div class="key-row"><span><i class="sw c-opt"></i>O-band and its four CWDM lanes</span><span><i class="sw c-elec"></i>C-band and its DWDM comb</span><span><i class="sw c-ctrl"></i><bdi>chromatic dispersion <i>D</i></bdi></span></div>
+<figcaption><b>Drawn:</b> a wavelength map from 1260 to 1675 nm with the six fibre bands O, E, S, C, L, U; above it the fibre loss against wavelength (with the water peak of legacy fibre), below it the chromatic dispersion $D$, zero near 1310 nm; the 4 CWDM lanes and the DWDM comb are marked on their bands. Standard single-mode fibre has two sweet spots that do not coincide: no pulse spreading near 1310 nm, least loss near 1550 nm.</figcaption>
+</figure>
+<ul class="take">
+  <li><b>O-band = no dispersion</b>Short, unamplified, intensity-modulated links inside and between data-centre buildings.</li>
+  <li><b>C-band = no loss</b>0.2 dB/km plus erbium amplifiers. The large dispersion is undone digitally by coherent receivers.</li>
+  <li><b>Grid spacing sets the laser</b>20 nm lanes tolerate an uncooled laser; 0.8 nm lanes need the wavelength held to a fraction of a nanometre.</li>
+</ul>
+</div>
+
+<section class="sec" id="anatomy">
+<h2>The fibre itself</h2>
+<p class="lead">A glass core of slightly higher index guides light; its diameter decides whether one mode travels or hundreds.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 250" role="img" aria-label="Cross-sections to scale of single-mode fibre with a 9 micrometre core and multimode fibre with a 50 micrometre core. Both have a 125 micrometre cladding and a 245 micrometre coating.">
+  <!-- scale 0.718 px per µm. SMF -->
+  <text x="120" y="18" class="t mid">Single-mode (OS2, G.652)</text>
+  <circle class="m-poly" cx="120" cy="128" r="88"/>
+  <circle class="m-glass" cx="120" cy="128" r="45"/>
+  <circle class="f-opt nostroke" cx="120" cy="128" r="3.3"/>
+  <polyline class="thin" points="150,98 170,80 220,80"/><circle class="f-ink nostroke" cx="150" cy="98" r="2.2"/>
+  <text x="226" y="84">cladding 125 µm</text>
+  <line class="thin" x1="126" y1="128" x2="220" y2="128"/>
+  <text x="226" y="126">core 8–9 µm</text>
+  <text x="226" y="142" class="s m">mode field 9.2 µm at 1310 nm</text>
+  <line class="thin" x1="170" y1="190" x2="220" y2="190"/><circle class="f-ink nostroke" cx="170" cy="190" r="2.2"/>
+  <text x="226" y="194">coating 245 µm</text>
+  <text x="120" y="240" class="s mid">one mode above the ≈ 1260 nm cut-off</text>
+  <!-- MMF -->
+  <text x="490" y="18" class="t mid">Multimode (OM3 / OM4 / OM5)</text>
+  <circle class="m-poly" cx="490" cy="128" r="88"/>
+  <circle class="m-glass" cx="490" cy="128" r="45"/>
+  <circle class="f-opt nostroke" cx="490" cy="128" r="18"/>
+  <polyline class="thin" points="520,98 540,80 590,80"/><circle class="f-ink nostroke" cx="520" cy="98" r="2.2"/>
+  <text x="596" y="84">cladding 125 µm</text>
+  <line class="thin" x1="500" y1="128" x2="590" y2="128"/><circle class="f-ink nostroke" cx="500" cy="128" r="2.2"/>
+  <text x="596" y="126">core 50 µm</text>
+  <text x="596" y="142" class="s m">graded index</text>
+  <line class="thin" x1="540" y1="190" x2="590" y2="190"/><circle class="f-ink nostroke" cx="540" cy="190" r="2.2"/>
+  <text x="596" y="194">coating 245 µm</text>
+  <text x="490" y="240" class="s mid">hundreds of modes at 850 nm</text>
+</svg>
+<div class="key-row"><span><i class="sw c-opt"></i>core (light is guided here)</span><span><i class="sw m-glass"></i>silica cladding</span><span><i class="sw m-poly"></i>polymer coating</span></div>
+<figcaption><b>Drawn:</b> to scale, cross-sections of single-mode fibre (8–9 µm core) and multimode fibre (50 µm graded-index core), both with a 125 µm cladding and a 245 µm coating. The single-mode mode spills into the cladding, so the mode-field diameter (MFD), not the core diameter, sets coupling loss (<a data-ch-link="B5"></a>).</figcaption>
+</figure>
+
+<p>The index step between core and cladding is what confines the light, and the numerical aperture measures its size. Combining it with the core radius and the wavelength gives one dimensionless number, $V$, which decides how many modes the fibre guides.</p>
+
+<div class="grid2">
+<div class="eq" data-label="Numerical aperture" data-src="Agrawal, Fiber-Optic Communication Systems 5e, Eqs. (2.1.3)–(2.1.4)" data-cite="1">
+$$ \mathrm{NA} = \sqrt{n_1^2 - n_2^2} \approx n_1\sqrt{2\Delta}, \qquad \Delta = \frac{n_1 - n_2}{n_1} $$
+<div class="where">$n_1$ core index · $n_2$ cladding index · $\Delta \approx 0.3\,\%$ for single-mode fibre</div>
+</div>
+<div class="eq" data-label="Single-mode condition" data-src="Agrawal 5e §2.2.3" data-cite="1">
+$$ V = \frac{2\pi a}{\lambda}\,\mathrm{NA} \;\lt\; 2.405 $$
+<div class="where">$a$ core radius · $\lambda$ wavelength · $V$ normalised frequency · below the cut-off wavelength (≤ 1260 nm for G.652 cable) a second mode appears</div>
+</div>
+</div>
+
+<p>The core radius $a$ sits in the numerator of $V$ and the wavelength in the denominator. A small core with a small index step keeps $V$ below 2.405 at every wavelength above the cut-off; a larger core or a shorter wavelength raises $V$ and more modes are guided.</p>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Fibre</th><th>Core</th><th>Used at</th><th>What limits reach</th><th>Typical use</th></tr></thead>
+<tbody>
+<tr><td>Single-mode, OS2 (ITU-T G.652.D, G.657 bend-insensitive)</td><td>≈ 9 µm, MFD 9.2 ± 0.4 µm at 1310 nm</td><td>1260–1625 nm</td><td>loss, chromatic dispersion</td><td>500 m to 80 km links: DR 500 m, FR 2 km, LR 10 km, ZR 80 km and beyond (reach classes named in <a data-ch-link="G5"></a>)</td></tr>
+<tr><td>Multimode, OM3 / OM4 / OM5</td><td>50 µm graded index</td><td>850 nm (OM5: 850–953 nm)</td><td>modal dispersion (modes arrive at different times)</td><td>vertical-cavity laser (VCSEL) links to 100 m (<a data-ch-link="C6"></a>)</td></tr>
+</tbody></table></div>
+</section>
+
+<section class="sec" id="loss">
+<h2>Loss versus wavelength</h2>
+<p class="lead">Rayleigh scattering falls as $\lambda^{-4}$, infrared absorption of silica rises beyond 1.6 µm: the minimum between them is at 1550 nm.</p>
+
+<p>Power decays exponentially along the fibre, and loss is quoted in decibels per kilometre, so the first card converts the attenuation coefficient $\alpha$ into that unit. The second card gives Rayleigh scattering, which accounts for most of the loss in the bands used here.</p>
+
+<div class="grid2">
+<div class="eq" data-label="Attenuation in dB/km" data-src="Agrawal 5e Eq. (2.5.3)" data-cite="1">
+$$ \alpha_{\mathrm{dB}} = -\frac{10}{L}\log_{10}\frac{P_{\mathrm{out}}}{P_{\mathrm{in}}} = \frac{10}{\ln 10}\,\alpha \approx 4.343\,\alpha $$
+<div class="where">$P_{\mathrm{in}}$, $P_{\mathrm{out}}$ launched and received power · $L$ length in km · $\alpha$ power attenuation coefficient in km⁻¹: $P_{\mathrm{out}} = P_{\mathrm{in}}\,e^{-\alpha L}$, so $\log_{10}(P_{\mathrm{out}}/P_{\mathrm{in}}) = -\alpha L/\ln 10$</div>
+</div>
+<div class="eq key" data-label="Rayleigh scattering" data-src="Agrawal 5e Eq. (2.5.4)" data-cite="1">
+$$ \alpha_R = \frac{C}{\lambda^4}, \qquad C = 0.7\text{–}0.9\ \mathrm{dB\,km^{-1}\,\mu m^{4}} $$
+<div class="where">$\lambda$ in µm · 0.12–0.16 dB/km at 1.55 µm; twice that at 1.31 µm because $(1.55/1.31)^4 = 1.96$</div>
+</div>
+</div>
+<p>Where (G4.4) comes from: Agrawal §2.5.3 traces the loss to frozen-in density fluctuations, regions much smaller than $\lambda$ whose index differs slightly from the glass around them, and states that their scattering cross-section varies as $\lambda^{-4}$. Each region acts as a small induced dipole, and a dipole radiates in proportion to $\omega^4$; that is where the $\lambda^{-4}$ comes from. The constant $C$ is measured, not derived.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ p = \varepsilon_0\,\Delta\varepsilon_r\,V\,E_0 $$</div><div class="dw">a region of volume $V \ll \lambda^3$ with a small permittivity excess $\Delta\varepsilon_r$ sees a uniform field $E_0$ and becomes a dipole of amplitude $p$; nothing here depends on $\lambda$ (quasi-static, weak contrast)</div></div>
+<div class="dl"><div class="dm">$$ P_s = \frac{\omega^4\,|p|^2}{12\pi\,\varepsilon_0\,c^3} $$</div><div class="dw">time-averaged power radiated by a dipole oscillating at $\omega$ (Larmor); the index of the glass only changes constant factors</div></div>
+<div class="dl"><div class="dm">$$ \sigma_s = \frac{P_s}{I}, \qquad I = \tfrac12\,\varepsilon_0\,c\,|E_0|^2 $$</div><div class="dw">scattering cross-section: scattered power divided by the incident intensity</div></div>
+<div class="dl"><div class="dm">$$ \sigma_s = \frac{\omega^4\,(\Delta\varepsilon_r V)^2}{6\pi\,c^4} = \frac{8\pi^3\,(\Delta\varepsilon_r V)^2}{3\,\lambda^4} $$</div><div class="dw">substitute $p$ and $I$; then $\omega = 2\pi c/\lambda$, so $\omega^4/c^4 = (2\pi)^4/\lambda^4$</div></div>
+<div class="dl"><div class="dm">$$ \alpha = N\,\sigma_s \;\propto\; \frac{1}{\lambda^4} $$</div><div class="dw">with $N$ such regions per unit volume, the fraction of power removed per unit length is $N\sigma_s$</div></div>
+<div class="dl"><div class="dm">$$ \alpha_R = 4.343\,\alpha = \frac{C}{\lambda^4} $$</div><div class="dw">convert to dB/km with (G4.3); $C$ collects $N$, $V$ and $\Delta\varepsilon_r$, which are set by the glass and its dopants and are measured: equation (G4.4)</div></div>
+<div class="dl"><div class="dm">$$ \frac{\alpha_R(1.31\ \mu\mathrm{m})}{\alpha_R(1.55\ \mu\mathrm{m})} = \left(\frac{1.55}{1.31}\right)^4 = 1.96 $$</div><div class="dw">check: the O-band has twice the Rayleigh loss of the C-band</div></div>
+<div class="dl"><div class="dm">$$ \alpha_R(1.55) = \frac{C}{\lambda^4} = \frac{0.8\ \mathrm{dB\,km^{-1}\,\mu m^4}}{(1.55\ \mu\mathrm{m})^4} = 0.14\ \mathrm{dB/km} $$</div><div class="dw">with the middle value $C = 0.8$: inside the 0.12–0.16 dB/km range on the card</div></div>
+</div>
+
+<p>Because of the $\lambda^{-4}$ dependence, moving from 1.31 µm to 1.55 µm halves the Rayleigh loss. The total loss follows the Rayleigh term with a small offset through the O-band and departs from it at long wavelengths, where the infrared absorption of silica rises. The demo after the dispersion fit (G4.6) plots both against wavelength.</p>
+
+<p>Real fibre, as datasheet maxima from fibre to cable: single-mode 0.32–0.35 dB/km at 1310 nm and 0.19–0.22 dB/km at 1550 nm; multimode ≈ 2.3–3.5 dB/km at 850 nm (OM4 fibre datasheets to cabled; Agrawal Table 5.1 <a class="cite" href="#src-1">[1]</a> uses 3.5). The lowest solid-core loss cited by Agrawal <a class="cite" href="#src-1">[1]</a> is 0.1419 dB/km (pure-silica core, 1560 nm, 2017).</p>
+<figure class="fig">
+<div id="plot-fibreloss"></div>
+<figcaption><b>Plotted:</b> fibre loss $\alpha_{\mathrm{dB}}L$ (G4.3) against length on log axes, at the upper ends of the datasheet maxima quoted above: single-mode 0.35 dB/km at 1310 nm and 0.22 dB/km at 1550 nm, and multimode 3.5 dB/km at 850 nm (to 1 km). A 500 m data-centre link loses 0.18 dB in the glass at 1310 nm; an 80 km span loses 28 dB at 1310 nm but 17.6 dB at 1550 nm. Loss per wavelength decides long-haul links, not data-centre ones.</figcaption>
+</figure>
+<script>
+(function () {
+  function ln(a, Lmax) { var p = []; for (var e = -1; e <= Math.log10(Lmax) + 1e-9; e += 0.05) { var L = Math.pow(10, e); p.push([L, a * L]); } return p; }
+  Course.plot('#plot-fibreloss', { h: 300, title: 'Glass loss against length',
+    x: { label: 'Fibre length L (km)', short: 'L (km)', min: 0.1, max: 100, log: true }, y: { label: 'Fibre loss α_dB L (dB)', min: 0.01, max: 400, log: true, tickMax: 100 },
+    series: [{ name: 'MMF 850 nm, 3.5 dB/km', pts: ln(3.5, 1), color: 3, width: 2.5 },
+             { name: 'SMF 1310 nm, 0.35 dB/km', pts: ln(0.35, 100), color: 1, width: 2.5 },
+             { name: 'SMF 1550 nm, 0.22 dB/km', pts: ln(0.22, 100), color: 2, width: 2.5 }],
+    marks: [{ v: 0.5, label: '500 m' }, { v: 80, label: '80 km span' },
+            { pt: [0.5, 0.175], color: 1, label: '0.18 dB', anchor: 'end', dx: -8, dy: -8 },
+            { pt: [80, 28], color: 1, label: '28 dB', anchor: 'end', dx: -10, dy: -10 },
+            { pt: [80, 17.6], color: 2, label: '17.6 dB', anchor: 'end', dx: -6, dy: 36 }] });
+})();
+</script>
+
+
+<div class="trap"><p><b>Inside a data centre, fibre loss is not the problem.</b> A 500 m link loses 0.2 dB in the glass; the 3 dB loss budget that IEEE 802.3 allows a 500 m (DR) link goes to connectors and patch panels (reach budgets in <a data-ch-link="G5"></a>). Lowest-loss wavelength is a long-haul argument.</p></div>
+</section>
+
+<section class="sec" id="dispersion">
+<h2>Chromatic dispersion</h2>
+<p class="lead">Wavelengths travel at different group velocities, and a modulated signal has spectral width, so its pulses spread in proportion to distance.</p>
+
+<p>The delay of a pulse per unit length of fibre is $1/v_g$. The dispersion parameter $D$ is the rate at which that delay changes with wavelength, which is why its unit is picoseconds per nanometre of spectral width and per kilometre of fibre. The same quantity written against frequency is $\beta_2$; the two are related by the factor $-2\pi c/\lambda^2$ and so have opposite signs.</p>
+
+<div class="eq" data-label="Dispersion parameter" data-src="Agrawal 5e Eq. (2.3.5)" data-cite="1">
+$$ D = \frac{\dd}{\dd\lambda}\!\left(\frac{1}{v_g}\right) = -\frac{2\pi c}{\lambda^2}\,\beta_2 \qquad \left[\mathrm{ps/(nm\cdot km)}\right] $$
+<div class="where">$v_g$ group velocity · $\beta$ propagation constant · $\omega$ angular frequency · $\beta_2 = \dd^2\beta/\dd\omega^2$ group-velocity dispersion in ps²/km · $D = 17.1$ ps/(nm·km) ⇔ $\beta_2 = -21.8$ ps²/km at 1550 nm</div>
+</div>
+<p>Where (G4.5) comes from: the delay is the derivative of the propagation constant with frequency, and wavelength and frequency are tied by $\omega = 2\pi c/\lambda$, so a change of wavelength is a change of frequency with a minus sign.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ \frac{1}{v_g} = \frac{\mathrm{d}\beta}{\mathrm{d}\omega} \equiv \beta_1 $$</div><div class="dw">delay per unit length: the group velocity is $\mathrm{d}\omega/\mathrm{d}\beta$</div></div>
+<div class="dl"><div class="dm">$$ D = \frac{\mathrm{d}\beta_1}{\mathrm{d}\lambda} = \frac{\mathrm{d}\beta_1}{\mathrm{d}\omega}\,\frac{\mathrm{d}\omega}{\mathrm{d}\lambda} $$</div><div class="dw">definition of $D$, then the chain rule through $\omega$</div></div>
+<div class="dl"><div class="dm">$$ \frac{\mathrm{d}\beta_1}{\mathrm{d}\omega} = \frac{\mathrm{d}^2\beta}{\mathrm{d}\omega^2} = \beta_2 $$</div><div class="dw">the second derivative of $\beta$ is the group-velocity dispersion</div></div>
+<div class="dl"><div class="dm">$$ \omega = \frac{2\pi c}{\lambda} \;\Rightarrow\; \frac{\mathrm{d}\omega}{\mathrm{d}\lambda} = -\frac{2\pi c}{\lambda^2} $$</div><div class="dw">longer wavelength means lower frequency: the minus sign</div></div>
+<div class="dl"><div class="dm">$$ D = -\frac{2\pi c}{\lambda^2}\,\beta_2 $$</div><div class="dw">multiply the two factors: equation (G4.5)</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} \frac{2\pi c}{\lambda^2} &= \frac{2\pi \times 2.998\times10^{8}\ \mathrm{m/s}}{(1.55\times10^{-6}\ \mathrm{m})^2} \\ &= 7.84\times10^{20}\ \mathrm{m^{-2}\,s^{-1}} \end{aligned} $$</div><div class="dw">check at 1550 nm: the factor first</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} D &= -\frac{2\pi c}{\lambda^2}\,\beta_2 \\ &= -7.84\times10^{20} \times \left(-2.18\times10^{-26}\ \mathrm{s^2/m}\right) \\ &= 1.71\times10^{-5}\ \mathrm{s/m^2} = 17.1\ \mathrm{ps/(nm\cdot km)} \end{aligned} $$</div><div class="dw">with $\beta_2 = -21.8\ \mathrm{ps^2/km} = -2.18\times10^{-26}\ \mathrm{s^2/m}$; $1\ \mathrm{ps/(nm\cdot km)} = 10^{-6}\ \mathrm{s/m^2}$</div></div>
+</div>
+<p>So $D$ and $\beta_2$ always have opposite signs: standard fibre at 1550 nm has $\beta_2 &lt; 0$ (anomalous dispersion) and $D &gt; 0$.</p>
+
+<div class="eq key" data-label="Dispersion of standard fibre (G.652)" data-src="ITU-T G.652 chromatic-dispersion fit (also used in the IEEE 802.3 fibre tables); limits from ITU-T G.652 (08/2024) Table 2">
+$$ D(\lambda) = \frac{S_0}{4}\left(\lambda - \frac{\lambda_0^4}{\lambda^3}\right), \qquad 1300 \le \lambda_0 \le 1324\ \mathrm{nm}, \quad S_0 \le 0.092\ \mathrm{ps/(nm^2\,km)} $$
+<div class="where">$\lambda_0$ zero-dispersion wavelength · $S_0$ slope at $\lambda_0$. With $\lambda_0 = 1310$ nm and $S_0 = 0.09$: $D(1550) = 17.1$, $D(1271) = -3.7$, $D(1331) = +1.8$ ps/(nm·km).</div>
+</div>
+<p>The demo puts the two halves of the trade side by side: the loss of the previous section (left) and this dispersion fit (right), at a probe wavelength you choose.</p>
+
+<div class="demo" id="demo-fibre"></div>
+<script>
+/* Fit(plot): after a plot is drawn, move each mark label the least distance that keeps it inside the plot box and clear of
+   the curves, the mark lines, the points and the labels placed before it (so labels stay readable at any slider setting). */
+window.Fit = window.Fit || function (res, opt) {
+  opt = opt || {};
+  var svg = res && res.svg, cr = svg && svg.querySelector('clipPath rect'); if (!cr) return;
+  var B = { l: +cr.getAttribute('x') + 2, t: +cr.getAttribute('y') + 2 }; B.r = B.l + +cr.getAttribute('width') - 4; B.b = B.t + +cr.getAttribute('height') - 4;
+  var segs = [], rects = [];
+  function poly(p) { for (var i = 1; i < p.length; i++) segs.push([p[i - 1][0], p[i - 1][1], p[i][0], p[i][1]]); }
+  svg.querySelectorAll('path').forEach(function (p) {
+    var st = p.getAttribute('stroke'), fl = p.getAttribute('fill'); if (!st || st === 'none' || (fl && fl !== 'none')) return;
+    var re = /([MLVH])\s*(-?[\d.]+)(?:[ ,]+(-?[\d.]+))?/g, m, cur = [], d = p.getAttribute('d') || '';
+    while ((m = re.exec(d))) { if (m[1] === 'M') { poly(cur); cur = []; } if (m[1] === 'M' || m[1] === 'L') cur.push([+m[2], +m[3]]); }
+    poly(cur);
+  });
+  svg.querySelectorAll('line').forEach(function (l) {
+    if (l.classList.contains('grid') || l.classList.contains('rt-bar') || l.getAttribute('visibility') === 'hidden') return;
+    segs.push(['x1', 'y1', 'x2', 'y2'].map(function (k) { return +l.getAttribute(k); }));
+  });
+  svg.querySelectorAll('circle').forEach(function (c) { if (c.getAttribute('visibility') === 'hidden') return; var x = +c.getAttribute('cx'), y = +c.getAttribute('cy'); rects.push({ l: x - 5, r: x + 5, t: y - 5, b: y + 5 }); });
+  function hitSeg(q, s) {   // Liang–Barsky: does segment s cross rectangle q?
+    var x0 = s[0], y0 = s[1], dx = s[2] - x0, dy = s[3] - y0, t0 = 0, t1 = 1, P = [-dx, dx, -dy, dy], Q = [x0 - q.l, q.r - x0, y0 - q.t, q.b - y0];
+    for (var i = 0; i < 4; i++) { if (P[i] === 0) { if (Q[i] < 0) return false; } else { var r = Q[i] / P[i]; if (P[i] < 0) { if (r > t1) return false; if (r > t0) t0 = r; } else { if (r < t0) return false; if (r < t1) t1 = r; } } }
+    return true;
+  }
+  function over(a, b) { return a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b; }
+  function ring(mx, my, st) {
+    var c = []; for (var dx = -mx; dx <= mx; dx += st) for (var dy = -my; dy <= my; dy += st * 0.75) c.push([dx, dy]);
+    return c.sort(function (a, b) { return (a[0] * a[0] + 2 * a[1] * a[1]) - (b[0] * b[0] + 2 * b[1] * b[1]); });
+  }
+  var near = ring(opt.mx || 110, opt.my || 64, 4), far = ring(2 * (opt.mx || 110), 2 * (opt.my || 64), 8);
+  svg.querySelectorAll('text.mark-text').forEach(function (t) {
+    var dot = t.previousElementSibling;   // a point's label takes the point's colour, a coloured line's label the line's
+    if (opt.tint !== false && dot && !t.style.fill) { if (dot.tagName === 'circle') t.style.fill = dot.getAttribute('fill'); else if (dot.tagName === 'line' && dot.style.stroke) t.style.fill = dot.style.stroke; }
+    var bb = t.getBBox(), pad = 1.5, b0 = { l: bb.x - pad, r: bb.x + bb.width + pad, t: bb.y - 1, b: bb.y + bb.height - 1 };
+    function ok(q, curves) {
+      if (q.l < B.l || q.r > B.r || q.t < B.t - 1 || q.b > B.b) return false;
+      for (var i = 0; i < rects.length; i++) if (over(q, rects[i])) return false;
+      if (curves) for (i = 0; i < segs.length; i++) if (hitSeg(q, segs[i])) return false;
+      return true;
+    }
+    var best = null;   // nearest clear place; then a wider search; then clear of text only (opt.keep: labels left in place)
+    if (!(opt.keep && opt.keep(t))) [[near, true], [far, true], [far, false]].some(function (pass) {
+      return pass[0].some(function (c) { var q = { l: b0.l + c[0], r: b0.r + c[0], t: b0.t + c[1], b: b0.b + c[1] }; if (ok(q, pass[1])) { best = c; return true; } return false; });
+    });
+    if (!best && !(opt.keep && opt.keep(t))) best = [Math.max(B.l - b0.l, Math.min(0, B.r - b0.r)), Math.max(B.t - b0.t, Math.min(0, B.b - b0.b))];   // at least inside the box
+    if (best && (best[0] || best[1])) {
+      t.setAttribute('x', +t.getAttribute('x') + best[0]); t.setAttribute('y', +t.getAttribute('y') + best[1]);
+      t.querySelectorAll('.rt-r').forEach(function (r) { var bar = r.__bar; if (bar) ['1', '2'].forEach(function (k) { bar.setAttribute('x' + k, +bar.getAttribute('x' + k) + best[0]); bar.setAttribute('y' + k, +bar.getAttribute('y' + k) + best[1]); }); });
+    }
+    var c = best || [0, 0]; rects.push({ l: b0.l + c[0] - 2, r: b0.r + c[0] + 2, t: b0.t + c[1] - 2, b: b0.b + c[1] + 2 });
+  });
+};
+</script>
+<script>
+(function () {
+  var BANDS = [[1260, 1360, 'O'], [1360, 1460, 'E'], [1460, 1530, 'S'], [1530, 1565, 'C'], [1565, 1625, 'L'], [1625, 1675, 'U']];
+  window.B4 = {
+    bands: function () { return BANDS.filter(function (b, i) { return i % 2 === 0; }).map(function (b) { return { band: [b[0], b[1]], label: b[2] }; }).concat(BANDS.filter(function (b, i) { return i % 2 === 1; }).map(function (b) { return { text: b[2], at: [(b[0] + b[1]) / 2, NaN] }; })); },
+    D: function (l, l0, s0) { return s0 / 4 * (l - Math.pow(l0, 4) / Math.pow(l, 3)); },
+    loss: function (l, legacy) { var u = l / 1000; return 0.8 / Math.pow(u, 4) + 7.81e11 * Math.exp(-48.48 / u) + 0.03 + (legacy ? 1.0 : 0.012) * Math.exp(-Math.pow((l - 1383) / 14, 2)); }
+  };
+  Course.demo('#demo-fibre', {
+    title: 'Standard single-mode fibre: loss and dispersion across the bands',
+    plots: 2,
+    controls: [
+      { key: 'lam', label: 'Probe wavelength', min: 1260, max: 1675, step: 1, value: 1310, unit: 'nm' },
+      { key: 'l0', label: 'Zero-dispersion wavelength λ₀', min: 1300, max: 1324, step: 1, value: 1310, unit: 'nm' },
+      { key: 's0', label: 'Dispersion slope S₀', min: 0.073, max: 0.092, step: 0.001, value: 0.09, fmt: function (v) { return v.toFixed(3); }, unit: 'ps/(nm²·km)' },
+      { key: 'oh', type: 'toggle', label: 'Legacy fibre with water peak', value: false }
+    ],
+    render: function (v, ui) {
+      var ls = Course.math.linspace(1260, 1675, 208), B = window.B4;
+      var bandMarks = [{ band: [1260, 1360], label: 'O' }, { band: [1460, 1530], label: 'S' }, { band: [1565, 1625], label: 'L' }];
+      var a = B.loss(v.lam, v.oh), d = B.D(v.lam, v.l0, v.s0), band = function (t) { return t.textContent.length < 2; };
+      var mi = function (x, n) { return x.toFixed(n).replace(/^-(?=0?\.?0*$)/, '').replace('-', '−'); };
+      /* the probe's values sit on the curves; what they add up to over 2 km and 80 km is in each plot's title */
+      Fit(ui.plot(0, {
+        title: 'Attenuation at ' + v.lam + ' nm: ' + a.toFixed(3) + ' dB/km, so ' + (2 * a).toFixed(2) + ' dB over 2 km and ' + (80 * a).toFixed(1) + ' dB over 80 km',
+        x: { label: 'Wavelength (nm)', min: 1260, max: 1675, short: 'λ (nm)' }, y: { label: 'Loss (dB/km)', log: true, min: 0.1, max: 2 },
+        series: [{ name: 'Loss', pts: ls.map(function (l) { return [l, B.loss(l, v.oh)]; }), color: 1 },
+                 { name: 'Rayleigh only', pts: ls.map(function (l) { return [l, 0.8 / Math.pow(l / 1000, 4)]; }), color: 3, dash: true }],
+        marks: bandMarks.concat([{ text: 'E', at: [1405, 1.69] }, { text: 'C', at: [1541, 1.69] }, { text: 'U', at: [1645, 1.69] }, { pt: [v.lam, a], label: a.toFixed(3) + ' dB/km', color: 1 }])
+      }), { keep: band });
+      Fit(ui.plot(1, {
+        title: 'Chromatic dispersion at ' + v.lam + ' nm: D = ' + mi(d, 2) + ' ps/(nm·km), so ' + mi(2 * d, 1) + ' ps/nm over 2 km and ' + mi(80 * d, 0) + ' ps/nm over 80 km',
+        x: { label: 'Wavelength (nm)', min: 1260, max: 1675, short: 'λ (nm)' }, y: { label: 'D (ps/(nm·km))', min: -8, max: 26 },
+        series: [{ name: 'D', pts: ls.map(function (l) { return [l, B.D(l, v.l0, v.s0)]; }), color: 7 }],
+        marks: bandMarks.concat([{ h: 0 }, { text: 'E', at: [1405, 24.5] }, { text: 'C', at: [1541, 24.5] }, { text: 'U', at: [1645, 24.5] }, { pt: [v.lam, d], label: 'D = ' + mi(d, 2), color: 7 }])
+      }), { keep: band });
+      ui.readout([]);
+      ui.note('Loss model (illustrative, bare fibre — about 0.02 dB/km below cabled datasheet values at 1310 nm): Rayleigh 0.8/λ⁴ + infrared absorption tail + 0.03 dB/km of imperfections; the water peak at 1383 nm is all but gone in modern low-water-peak fibre (G.652.D). Dispersion is the ITU-T G.652 fit with λ₀ and S₀ inside the allowed ranges. Over 2 km the O-to-C loss difference is 0.2 dB. Over 80 km it is 9 dB — and the accumulated dispersion at 1550 nm is 1 370 ps/nm.');
+    }
+  });
+})();
+</script>
+
+<p>$D$ is negative below $\lambda_0$, zero at $\lambda_0$ and positive above it, and it keeps growing towards the C-band. Two wavelengths $\Delta\lambda$ apart therefore arrive $|D|\,L\,\Delta\lambda$ apart in time, which is the pulse spread. Requiring the spread to stay a small fraction of the symbol period gives a limit on the product of rate and length.</p>
+<div class="eq" data-label="Pulse spreading" data-src="Agrawal 5e Eqs. (2.3.4), (2.4.26)" data-cite="1">
+$$ \Delta\tau = |D|\,L\,\Delta\lambda, \qquad\qquad B\,L\,|D|\,\sigma_\lambda \le \tfrac14 \quad \text{(source spectrum wider than the modulation)} $$
+<div class="where">$\Delta\tau$ pulse spread · $L$ length · $\Delta\lambda$ source spectral width · $\sigma_\lambda$ its rms value · $B$ the book's rate symbol; in the course convention $B = f_{\mathrm{baud}}$, the symbol rate (Bd)</div>
+</div>
+<p>That limit holds when the source spectrum is wider than the modulation. For a narrow-line laser the spectral width is set by the modulation itself and grows with $B$, so $B$ enters twice and the limit becomes one on $B^2 L$.</p>
+<div class="eq key" data-label="Dispersion limit for a narrow-line laser" data-src="Agrawal 5e Eq. (2.4.30); criterion: rms pulse width ≤ ¼ of the symbol slot, chirp-free Gaussian pulses" data-cite="1">
+$$ B\,\sqrt{|\beta_2|\,L} \le \tfrac14 \qquad\Longrightarrow\qquad L_{\max} = \frac{1}{16\,B^2\,|\beta_2|} $$
+<div class="where">$L_{\max}$ dispersion-limited length · the modulation itself sets the spectral width, so reach falls as $1/B^2$: double the symbol rate, quarter the distance · $B = f_{\mathrm{baud}}$ as above</div>
+</div>
+<p>Where (G4.8) comes from: following Agrawal §2.4.3, start from the rms width of an unchirped Gaussian pulse after a length $L$ of fibre, choose the input width that makes the output narrowest, and require the result to fit in a quarter of the symbol slot.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ \sigma^2 = \sigma_0^2 + \left(\frac{\beta_2 L}{2\sigma_0}\right)^2 $$</div><div class="dw">Agrawal Eq. (2.4.29): output rms width $\sigma$ of a Gaussian pulse of input rms width $\sigma_0$, for a source narrower than the modulation, no chirp, and $\beta_3$ neglected (away from $\lambda_0$)</div></div>
+<div class="dl"><div class="dm">$$ \frac{\mathrm{d}\sigma^2}{\mathrm{d}\sigma_0} = 2\sigma_0 - \frac{\beta_2^2 L^2}{2\sigma_0^3} = 0 \;\Rightarrow\; \sigma_0^2 = \frac{|\beta_2|\,L}{2} $$</div><div class="dw">a short pulse has a wide spectrum and spreads fast, a long pulse starts wide: there is a best input width</div></div>
+<div class="dl"><div class="dm">$$ \sigma^2 = \frac{|\beta_2|\,L}{2} + \frac{|\beta_2|\,L}{2} = |\beta_2|\,L $$</div><div class="dw">put the best $\sigma_0$ back: the narrowest possible output pulse</div></div>
+<div class="dl"><div class="dm">$$ \sigma \le \frac{T_B}{4} = \frac{1}{4B} $$</div><div class="dw">criterion: the rms width stays within a quarter of the symbol slot $T_B = 1/B$, so at least 95 % of a Gaussian pulse's energy stays in its slot</div></div>
+<div class="dl"><div class="dm">$$ B\,\sqrt{|\beta_2|\,L} \le \tfrac14 \qquad\Longrightarrow\qquad L_{\max} = \frac{1}{16\,B^2\,|\beta_2|} $$</div><div class="dw">insert $\sigma = \sqrt{|\beta_2| L}$, then square and solve for $L$: equation (G4.8)</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} L_{\max} &amp;= \frac{1}{16\,B^2\,|\beta_2|} \\ &amp;= \frac{1}{16 \times (53.125\times10^{9}\ \mathrm{s^{-1}})^2 \times 2.18\times10^{-26}\ \mathrm{s^2/m}} \\ &amp;= 1.0\ \mathrm{km} \end{aligned} $$</div><div class="dw">check at 1550 nm, 53.125 GBd, $|\beta_2| = 21.8\ \mathrm{ps^2/km} = 2.18\times10^{-26}\ \mathrm{s^2/m}$: about 1 km, short of a 2 km link</div></div>
+</div>
+
+<p>The demo evaluates $L_{\max}$ across the bands for a chosen symbol rate. $|\beta_2|$ is smallest near $\lambda_0$, so the curve peaks there and falls on both sides. The horizontal line is the link length: the link is within the limit wherever the curve lies above it.</p>
+
+<div class="demo" id="demo-reach"></div>
+<script>
+Course.demo('#demo-reach', {
+  title: 'Dispersion-limited reach — where can a given symbol rate go?',
+  controls: [
+    { key: 'B', label: 'Symbol rate', min: 10, max: 240, value: 53.125, log: true, fmt: function (v) { return v.toFixed(1); }, unit: 'GBd' },
+    { key: 'lam', label: 'Wavelength', min: 1260, max: 1625, step: 0.5, value: 1271, unit: 'nm' },
+    { key: 'L', label: 'Link length', min: 0.1, max: 100, value: 2, log: true, fmt: function (v) { return v < 10 ? v.toFixed(1) : v.toFixed(0); }, unit: 'km' },
+    { key: 'l0', label: 'Fibre λ₀', min: 1300, max: 1324, step: 1, value: 1310, unit: 'nm' }
+  ],
+  render: function (v, ui) {
+    var c = Course.math.c, S0 = 0.09, B = v.B * 1e9;
+    var b3 = (S0 * 1e3) * Math.pow(v.l0 * 1e-9, 4) / Math.pow(2 * Math.PI * c, 2);            // s^3/m
+    var lmax = function (l) {
+      var D = window.B4.D(l, v.l0, S0), b2 = Math.abs(D * 1e-6 * Math.pow(l * 1e-9, 2) / (2 * Math.PI * c));  // s^2/m
+      var L2 = 1 / (16 * B * B * Math.max(b2, 1e-40)), L3 = Math.pow(0.324 / B, 3) / b3;
+      return Math.min(L2, L3) / 1000;
+    };
+    var ls = Course.math.linspace(1260, 1625, 366), D = window.B4.D(v.lam, v.l0, S0), Lm = lmax(v.lam);
+    var dl = Math.pow(v.lam * 1e-9, 2) * B / c * 1e9, spread = Math.abs(D) * v.L * dl, ui_ps = 1e12 / B;
+    /* on the plot: L_max at the chosen wavelength (dot on the curve, with D there) and, on your link's line, what the link
+       accumulates there: |D|·L and the pulse spread |D|·L·Δλ as a share of the symbol period */
+    var Dt = D.toFixed(2).replace(/^-(?=0\.00$)/, '').replace('-', '−'), Lt = Lm >= 100 ? Lm.toFixed(0) : Lm >= 1 ? Lm.toFixed(1) : Lm.toPrecision(2);
+    var mk = [{ band: [1260, 1360], label: 'O-band' }, { band: [1530, 1565], label: 'C' }, { h: v.L, label: 'your link: ' + (v.L < 10 ? v.L.toFixed(1) : v.L.toFixed(0)) + ' km', left: true },
+      { pt: [v.lam, v.L], label: '|D|·L = ' + (Math.abs(D) * v.L).toFixed(1) + ' ps/nm, spread ' + spread.toFixed(1) + ' ps = ' + (100 * spread / ui_ps).toFixed(0) + ' % of UI', color: 'var(--ink)', dy: 28 }];
+    if (Lm >= 0.1) mk.push({ pt: [v.lam, Lm], label: 'L_max ' + Lt + ' km', color: 7 });
+    else mk.push({ text: 'L_max ' + Lt + ' km here, below the axis', at: [v.lam > 1450 ? v.lam - 4 : v.lam + 4, 0.13], anchor: v.lam > 1450 ? 'end' : 'start', color: 'var(--s7)' });
+    Fit(ui.plot({
+      title: 'At ' + v.lam + ' nm: D = ' + Dt + ' ps/(nm·km)',
+      x: { label: 'Wavelength (nm)', min: 1260, max: 1625, short: 'λ (nm)' },
+      y: { label: 'Dispersion-limited length (km)', log: true, min: 0.1, max: 10000 },
+      series: [{ name: 'L_max', pts: ls.map(function (l) { return [l, lmax(l)]; }), color: 7 }],
+      marks: mk
+    }));
+    var ok = v.L <= Lm;
+    ui.badge(ok ? (v.L < Lm / 4 ? 'Dispersion negligible' : 'Within the limit') : 'Exceeds the limit', ok ? (v.L < Lm / 4 ? 'good' : 'warn') : 'bad');
+    ui.readout([['Signal spectral width Δλ ≈ λ²·f_baud/c', dl.toFixed(2) + ' nm'], ['Symbol period (unit interval, UI)', ui_ps.toFixed(1) + ' ps']]);
+    ui.note('Criterion: Agrawal Eq. (2.4.30), with the third-order limit (2.4.33) taking over at λ₀; S₀ = 0.09 ps/(nm²·km). It is deliberately conservative: standards allow a dispersion penalty of a decibel or two, receiver equalisers recover some spreading, and transmitter chirp can help or hurt depending on its sign. Use it to see the shape: the open window is the O-band, and it narrows as 1/f_baud².');
+  }
+});
+</script>
+
+<div class="ex" data-title="53 GBd at 1550 nm versus the O-band">
+<p>Four-level modulation (PAM4) at 53.125 GBd, a 100 Gb/s lane, over 2 km. At 1550 nm, $|\beta_2| = 21.8$ ps²/km. Dispersion limit for a <b>narrow-line, chirp-free laser</b>, $B\,\sqrt{|\beta_2|\,L} \le \tfrac14$ (G4.8), solved for the symbol rate:</p>
+$$ f_{\mathrm{baud,max}} = \frac{1}{4\sqrt{|\beta_2|\,L}} = \frac{1}{4\sqrt{21.8 \times 2}\ \mathrm{ps}} = 38\ \mathrm{GBd} \;\lt\; 53\ \mathrm{GBd} \quad\text{— fails without compensation.} $$
+<p>Outermost CWDM4 lane edge, $\lambda = 1264.5$ nm, on worst-case fibre ($\lambda_0 = 1324$ nm, $S_0 = 0.092$ ps/(nm²·km)): $D(\lambda) = \frac{S_0}{4}\left(\lambda - \lambda_0^4/\lambda^3\right)$ (G4.6) $= 0.023 \times (1264.5 - 1324^4/1264.5^3) = -5.9$ ps/(nm·km); $|\beta_2| = \lambda^2|D|/(2\pi c)$ from (G4.5) $= (1264.5\ \mathrm{nm})^2 \times 5.9\ \mathrm{ps/(nm\cdot km)}/(2\pi \times 2.998\e{8}\ \mathrm{m/s}) = 5.0$ ps²/km; so $f_{\mathrm{baud,max}} = 1/(4\sqrt{|\beta_2|\,L})$ (G4.8) $= 1/(4\sqrt{5.0 \times 2}\ \mathrm{ps}) = 79$ GBd over 2 km, but only $1/(4\sqrt{5.0 \times 10}\ \mathrm{ps}) = 35$ GBd over 10 km. Hence 20 nm spacing at 2 km, and wavelengths packed close to $\lambda_0$ at 10 km.</p>
+</div>
+
+<p>Chromatic dispersion is not the only cause of spreading. A single-mode fibre carries two polarisations, and random birefringence gives them slightly different delays. Because the spread grows as $\sqrt{L}$ and $D_p$ is small, it stays far below a symbol period over data-centre distances.</p>
+
+<div class="eq" data-label="Polarisation-mode dispersion" data-src="Agrawal 5e Eq. (2.3.17)" data-cite="1">
+$$ \sigma_T \approx D_p\,\sqrt{L}, \qquad D_p \lt 0.1\ \mathrm{ps/\sqrt{km}} \text{ for modern fibre} $$
+<div class="where">$\sigma_T$ rms pulse broadening · $D_p$ PMD parameter · random birefringence walks the two polarisations apart as $\sqrt L$: 0.3 ps over 10 km, irrelevant in a data centre, real in long-haul</div>
+</div>
+</section>
+
+<section class="sec" id="o-vs-c">
+<h2>O-band versus C-band</h2>
+<p class="lead">Two bands, two engineering cultures, split by one question: is the link limited by dispersion or by loss?</p>
+
+<p>The two previous sections answer the question for each band. Over a few kilometres in the O-band both loss and dispersion are small, so the link needs neither an amplifier nor compensation. Over 80 km spans in the C-band the loss is restored by amplifiers while the dispersion keeps accumulating, so the receiver must be able to undo it.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 372" role="img" aria-label="Top: an O-band data-centre link: transmitter, 2 km of fibre, photodiode receiver, with no amplifier and no dispersion compensation. Bottom: a C-band long-haul link: coherent transmitter, repeated 80 km spans each followed by an erbium-doped fibre amplifier, and a coherent receiver whose DSP removes the accumulated dispersion. Under it, the optical power falls 16 dB per span and is restored by each amplifier, while the accumulated dispersion keeps rising.">
+  <text x="20" y="22" class="t">O-band · intensity modulation, direct detection</text>
+  <rect class="box-elec" x="20" y="38" width="150" height="50" rx="6"/>
+  <text x="95" y="59" class="mid">laser + modulator</text><text x="95" y="76" class="mid s">often uncooled, 1310 nm</text>
+  <line class="opt thick" x1="170" y1="63" x2="548" y2="63" marker-end="url(#arr-opt)"/>
+  <text x="359" y="52" class="mid s">500 m – 10 km of fibre · 0.2 – 3.5 dB · |D|·L ≤ ≈ 60 ps/nm</text>
+  <text x="359" y="82" class="mid s m">no optical amplifier · no dispersion compensation</text>
+  <rect class="box-elec" x="550" y="38" width="150" height="50" rx="6"/>
+  <text x="625" y="59" class="mid">photodiode + TIA</text><text x="625" y="76" class="mid s">detects power only</text>
+  <text x="360" y="110" class="mid m">cost and power per port decide</text>
+
+  <line class="dim" x1="20" y1="128" x2="700" y2="128"/>
+  <text x="20" y="154" class="t">C-band · coherent, amplified</text>
+  <rect class="box-elec" x="20" y="170" width="130" height="50" rx="6"/>
+  <text x="85" y="191" class="mid">IQ modulator</text><text x="85" y="208" class="mid s">tunable laser, DWDM</text>
+  <line class="opt thick" x1="150" y1="195" x2="252" y2="195"/>
+  <text x="201" y="185" class="mid s">80 km · 16 dB</text>
+  <path class="box-opt" d="M254 177 L290 195 L254 213 Z"/>
+  <text x="272" y="232" class="mid s">EDFA</text>
+  <line class="opt thick" x1="290" y1="195" x2="392" y2="195"/>
+  <text x="341" y="185" class="mid s">80 km · 16 dB</text>
+  <path class="box-opt" d="M394 177 L430 195 L394 213 Z"/>
+  <text x="412" y="232" class="mid s">EDFA</text>
+  <line class="opt thick dash" x1="430" y1="195" x2="536" y2="195" marker-end="url(#arr-opt)"/>
+  <text x="483" y="185" class="mid s">… N spans</text>
+  <rect class="box-elec" x="540" y="170" width="160" height="50" rx="6"/>
+  <text x="620" y="191" class="mid">coherent receiver + DSP</text><text x="620" y="208" class="mid s">detects field; undoes D·L</text>
+  <!-- what happens along the line: power sawtooth, dispersion ramp -->
+  <text x="20" y="274" class="s">optical power</text>
+  <polyline class="opt" points="150,254 254,286 272,254 394,286 412,254"/>
+  <line class="opt dash" x1="412" y1="254" x2="536" y2="286"/>
+  <text x="548" y="266" class="s opt">−16 dB per span,</text><text x="548" y="281" class="s opt">restored by each EDFA</text>
+  <text x="20" y="324" class="s">accumulated D·L</text>
+  <line class="ctrl" x1="150" y1="334" x2="412" y2="310"/>
+  <line class="ctrl dash" x1="412" y1="310" x2="536" y2="298.6"/>
+  <text x="548" y="312" class="s ctrl">≈ +1 360 ps/nm</text><text x="548" y="327" class="s ctrl">per span</text>
+  <text x="360" y="360" class="mid m">each EDFA also adds noise · reach is set by optical signal-to-noise ratio</text>
+</svg>
+<figcaption><b>Drawn:</b> two links as block chains: top, an O-band direct-detection data-centre link (laser and modulator, 500 m – 10 km of fibre, photodiode and TIA); bottom, a C-band coherent link of repeated 80 km spans, each followed by an amplifier, with the optical power (falling 16 dB per span, restored by each amplifier) and the accumulated dispersion $D\cdot L$ (rising) drawn underneath. O-band: nothing needs fixing over a few kilometres. C-band: erbium-doped fibre amplifiers (EDFAs) restore power every span; a coherent receiver measures the optical field, so its digital signal processor (DSP) removes the dispersion. TIA: transimpedance amplifier.</figcaption>
+</figure>
+
+<p>In the lower half of the figure the power follows a sawtooth, while the accumulated dispersion rises in a straight line.</p>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th></th><th>O-band (1260–1360 nm)</th><th>C-band (1530–1565 nm)</th></tr></thead>
+<tbody>
+<tr><td>Fibre loss</td><td>≈ 0.32–0.35 dB/km</td><td>≈ 0.19–0.22 dB/km</td></tr>
+<tr><td>Dispersion</td><td>|D| ≤ ≈ 6 ps/(nm·km), zero near 1310 nm</td><td>≈ 16–19 ps/(nm·km)</td></tr>
+<tr><td>Optical amplifier</td><td>none in common use (semiconductor amplifiers in niches)</td><td>EDFA: tens of nm of gain, low noise</td></tr>
+<tr><td>Modulation and detection</td><td>intensity modulation (two-level NRZ, four-level PAM4), direct detection</td><td>coherent (QPSK, 16QAM, both polarisations)</td></tr>
+<tr><td>Reach</td><td>metres to 10 km (40 km with avalanche photodiode or amplifier)</td><td>80 km to thousands of km</td></tr>
+<tr><td>Wavelength plan</td><td>one λ per fibre, CWDM (20 nm), LAN-WDM (800 GHz), emerging DWDM</td><td>DWDM on the 193.1 THz grid (100 / 50 GHz, flexible)</td></tr>
+<tr><td>Laser</td><td>often uncooled; continuous-wave or directly modulated</td><td>temperature-controlled, tunable, narrow linewidth</td></tr>
+<tr><td>Silicon photonics notes</td><td>Ge photodiodes absorb more strongly; free-carrier index change ≈ 30 % smaller than at 1550 nm (phase per unit length ≈ 15 % smaller) (<a data-ch-link="D1"></a>)</td><td>Ge absorption edge is close (<a data-ch-link="E1"></a>); stronger plasma-dispersion effect</td></tr>
+<tr><td>Where</td><td>inside and between data-centre buildings (<a data-ch-link="G5"></a>)</td><td>metro, long-haul, submarine, ZR interconnect</td></tr>
+</tbody></table></div>
+</section>
+
+<section class="sec" id="grids">
+<h2>WDM grids: CWDM, LAN-WDM, DWDM</h2>
+<p class="lead">Wavelength-division multiplexing (WDM) puts several lasers of different colour on one fibre: coarse (CWDM), local-area-network (LAN-WDM) or dense (DWDM). The grid spacing is the single number that drives laser and filter cost.</p>
+
+<p>Coarse grids are specified in nanometres and dense grids in gigahertz, so a conversion between the two is needed. It follows from $f = c/\lambda$ by differentiating; the sign is dropped because only the size of the spacing matters.</p>
+
+<div class="grid2">
+<div class="eq key" data-label="Spacing: wavelength ↔ frequency" data-src="Derived from f = c/λ">
+$$ \Delta\lambda = -\frac{\lambda^2}{c}\,\Delta f, \qquad |\Delta\lambda| = \frac{\lambda^2}{c}\,|\Delta f| $$
+<div class="where">$\Delta\lambda$, $\Delta f$ spacing in wavelength and in frequency; from $f = c/\lambda$, $\mathrm{d}f/\mathrm{d}\lambda = -c/\lambda^2$: a higher frequency is a shorter wavelength, hence the minus sign; grid spacings are quoted as magnitudes · 100 GHz = 0.80 nm at 1550 nm = 0.57 nm at 1310 nm · 800 GHz = 4.5 nm at 1302 nm · 20 nm = 3.5 THz at 1310 nm</div>
+</div>
+<div class="eq" data-label="DWDM frequency grid" data-src="ITU-T G.694.1 (fixed grid)">
+$$ \begin{aligned} f_n &amp;= 193.1\ \mathrm{THz} + n\,\Delta f \\ \Delta f &amp;\in \{12.5,\ 25,\ 50,\ 100\}\ \mathrm{GHz} \end{aligned} $$
+<div class="where">$f_n$ channel frequency · $n$ integer, positive or negative · the anchor 193.1 THz is 1552.52 nm · the C-band (191.6–195.9 THz) holds 44 channels at 100 GHz, twice that at 50 GHz</div>
+</div>
+</div>
+
+<p>The factor $\lambda^2$ means that a given frequency spacing is fewer nanometres in the O-band than in the C-band.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 282" role="img" aria-label="Three wavelength grids drawn on the same O-band wavelength axis from 1260 to 1340 nm. CWDM4: four lanes 20 nm apart, each with a 13 nm window. LAN-WDM: four lanes 4.5 nm apart with 2 nm windows, plus four more used by eight-lane links. Dense O-band WDM: eight lines 2.25 nm apart.">
+  <!-- x = 40 + (λ-1260)*8 -->
+  <text x="40" y="20" class="t">CWDM</text><text x="96" y="20" class="s">20 nm spacing · ±6.5 nm lane window · uncooled lasers · 100G-CWDM4, 400GBASE-FR4</text>
+  <rect class="box-opt" x="76" y="30" width="104" height="30" rx="3"/><rect class="box-opt" x="236" y="30" width="104" height="30" rx="3"/>
+  <rect class="box-opt" x="396" y="30" width="104" height="30" rx="3"/><rect class="box-opt" x="556" y="30" width="104" height="30" rx="3"/>
+  <path class="opt thick" d="M128 30 V60 M288 30 V60 M448 30 V60 M608 30 V60"/>
+  <text x="128" y="74" class="s mid">1271</text><text x="288" y="74" class="s mid">1291</text><text x="448" y="74" class="s mid">1311</text><text x="608" y="74" class="s mid">1331</text>
+
+  <text x="40" y="104" class="t">LAN-WDM</text><text x="122" y="104" class="s">800 GHz ≈ 4.5 nm · ≈ ±1 nm window · temperature-controlled · 100GBASE-LR4, 400GBASE-LR8</text>
+  <rect class="box" x="140" y="114" width="16.5" height="30" rx="2"/><rect class="box" x="174.9" y="114" width="16.5" height="30" rx="2"/>
+  <rect class="box" x="209.8" y="114" width="16.5" height="30" rx="2"/><rect class="box" x="245" y="114" width="16.5" height="30" rx="2"/>
+  <rect class="box-opt" x="316.2" y="114" width="16.5" height="30" rx="2"/><rect class="box-opt" x="352.2" y="114" width="16.5" height="30" rx="2"/>
+  <rect class="box-opt" x="388.4" y="114" width="16.5" height="30" rx="2"/><rect class="box-opt" x="424.9" y="114" width="16.5" height="30" rx="2"/>
+  <path class="mute thick" d="M148.3 114 V144 M183.1 114 V144 M218.1 114 V144 M253.3 114 V144"/>
+  <path class="opt thick" d="M324.5 114 V144 M360.4 114 V144 M396.6 114 V144 M433.1 114 V144"/>
+  <text x="200" y="159" class="s mid m">1273.54 · 1277.89 · 1282.26 · 1286.66 nm</text>
+  <text x="200" y="172" class="s mid m">(added by 8-lane links)</text>
+  <text x="454" y="126" class="s">1295.56 · 1300.05 · 1304.58 · 1309.14 nm</text>
+  <text x="454" y="141" class="s m">(the four LR4 lanes)</text>
+
+  <text x="40" y="204" class="t">Dense O-band WDM</text><text x="184" y="204" class="s">e.g. 8 λ at 400 GHz ≈ 2.25 nm · ±100 GHz channel · ring-based optical I/O</text>
+  <path class="opt thick" d="M306.6 214 V242 M324.5 214 V242 M342.4 214 V242 M360.4 214 V242 M378.5 214 V242 M396.6 214 V242 M414.8 214 V242 M433.1 214 V242"/>
+  <text x="446" y="226" class="s m">229.0 – 231.8 THz, 1293.32 – 1309.14 nm</text>
+  <text x="446" y="240" class="s m">(CW-WDM MSA, 16 nm span)</text>
+  <!-- axis -->
+  <line x1="40" y1="256" x2="680" y2="256"/>
+  <path d="M40 256 V262 M120 256 V262 M200 256 V262 M280 256 V262 M360 256 V262 M440 256 V262 M520 256 V262 M600 256 V262 M680 256 V262"/>
+  <text x="40" y="275" class="s mid">1260</text><text x="200" y="275" class="s mid">1280</text><text x="360" y="275" class="s mid">1300</text><text x="520" y="275" class="s mid">1320</text><text x="676" y="275" class="s mid">1340 nm</text>
+</svg>
+<figcaption><b>Drawn:</b> three wavelength grids on one O-band axis from 1260 to 1340 nm, the same 80 nm used three ways: CWDM (20 nm spacing), LAN-WDM (≈ 4.5 nm) and dense O-band WDM (≈ 2.25 nm); a box is a lane window, a line a lane centre. Closer lanes fit more channels near the zero-dispersion wavelength, but each laser must be held on its lane more tightly.</figcaption>
+</figure>
+
+<p>The table gives the same grids in numbers, with the C-band DWDM grid added for comparison. Read down the lane-window and laser columns together: as the window shrinks from ±6.5 nm to a few GHz, the laser goes from uncooled to wavelength-locked.</p>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Grid</th><th>Spacing</th><th>Lane centres</th><th>Lane window</th><th>Laser</th><th>Defined in</th><th>Used by</th></tr></thead>
+<tbody>
+<tr><td>CWDM</td><td>20 nm (≈ 3.5 THz)</td><td>1271, 1291, 1311, 1331 nm (four of the 18 from 1271 to 1611 nm)</td><td>±6.5 nm</td><td>uncooled</td><td>ITU-T G.694.2; CWDM4 MSA; IEEE 802.3</td><td>100G-CWDM4, 400GBASE-FR4, 400GBASE-LR4-6, 400G-LR4-10 (MSA, 10 km); 800GBASE-FR4 (IEEE P802.3dj draft)</td></tr>
+<tr><td>LAN-WDM (LWDM)</td><td>800 GHz (≈ 4.5 nm)</td><td>1295.56, 1300.05, 1304.58, 1309.14 nm (229.0–231.4 THz); eight-lane adds 1273.54–1286.66 nm (233.0–235.4 THz)</td><td>≈ ±1.03 nm</td><td>temperature-controlled</td><td>IEEE 802.3 (100GBASE-LR4 lane table)</td><td>100GBASE-LR4/ER4, 400GBASE-FR8/LR8/ER8; 800GBASE-LR4 (IEEE P802.3dj draft)</td></tr>
+<tr><td>Dense O-band (CW-WDM)</td><td>100–800 GHz, e.g. 400 or 200 GHz for 8 λ</td><td>8-, 16- and 32-wavelength grids around 1300.05 nm (230.6 THz)</td><td>channel bandwidth = half the spacing (±100 GHz at 400 GHz)</td><td>locked array or comb shared by many rings</td><td>CW-WDM multi-source agreement (MSA): laser-source specification, 2021</td><td>microring-based optical I/O and co-packaged optics</td></tr>
+<tr><td>DWDM</td><td>100 / 50 GHz, or flexible</td><td>193.1 THz + n·Δf</td><td>a few GHz</td><td>wavelength-locked, tunable</td><td>ITU-T G.694.1</td><td>coherent C-band: 400ZR, metro, long-haul</td></tr>
+</tbody></table></div>
+<div class="trap"><p><b>CWDM and DWDM differ by a factor of 25–50 in spacing, not in principle.</b> "Coarse" means the lanes are wide enough that nobody has to control temperature.</p></div>
+</section>
+
+<section class="sec" id="temperature">
+<h2>Spacing versus laser temperature</h2>
+<p class="lead">A distributed-feedback (DFB) laser drifts about 0.1 nm per kelvin. The lane window divided by that number is the temperature swing the link survives.</p>
+
+<p>The laser must stay inside its lane window over the whole operating temperature range. Part of the window is already used by the as-made wavelength tolerance $\pm\delta\lambda_{\mathrm{fab}}$, so $2\,\delta\lambda_{\mathrm{fab}}$ is subtracted. What remains, divided by the drift per kelvin, is the allowed swing.</p>
+
+<div class="eq key" data-label="Allowed temperature swing" data-src="Derived; DFB drift coefficient ≈ 0.1 nm/K from C4">
+$$ \Delta T_{\max} = \frac{W_{\mathrm{lane}} - 2\,\delta\lambda_{\mathrm{fab}}}{\dd\lambda/\dd T}, \qquad \frac{\dd\lambda}{\dd T} \approx 0.1\ \mathrm{nm/K}\ \text{(DFB)} $$
+<div class="where">$\Delta T_{\max}$ swing that keeps the laser in its lane · $W_{\mathrm{lane}}$ full lane window · $\delta\lambda_{\mathrm{fab}}$ as-made wavelength tolerance of the laser (± value) · $\dd\lambda/\dd T$ wavelength drift</div>
+</div>
+
+<p>In the demo, raising the temperature moves all laser lines together towards longer wavelength while the lane windows stay where they are. The margin arrow on the second lane is the distance left to the window edge.</p>
+
+<div class="demo" id="demo-grid"></div>
+<script>
+Course.demo('#demo-grid', {
+  title: 'Grid visualiser — heat the laser and watch it walk across the lanes',
+  controls: [
+    { key: 'g', type: 'select', label: 'Grid', options: [['cwdm', 'CWDM4 (20 nm)'], ['lwdm', 'LAN-WDM4 (800 GHz)'], ['d400', 'Dense O-band, 8 λ at 400 GHz'], ['d200', 'Dense O-band, 8 λ at 200 GHz']], value: 'cwdm' },
+    { key: 'dT', label: 'Laser temperature rise', min: 0, max: 70, step: 1, value: 0, unit: 'K' },
+    { key: 'k', label: 'Laser drift', min: 0.06, max: 0.12, step: 0.005, value: 0.1, fmt: function (v) { return v.toFixed(3); }, unit: 'nm/K' },
+    { key: 'tec', type: 'toggle', label: 'Temperature-controlled laser', value: false }
+  ],
+  render: function (v, ui) {
+    var G = {
+      cwdm: { c: [1271, 1291, 1311, 1331], hw: 6.5, pad: 19 },
+      lwdm: { c: [1295.56, 1300.05, 1304.58, 1309.14], hw: 1.03, pad: 4, ghz: 800 },
+      d400: { c: [1293.32, 1295.56, 1297.80, 1300.05, 1302.31, 1304.58, 1306.85, 1309.14], hw: 0.56, pad: 3.9, ghz: 400 },
+      d200: { c: [1296.68, 1297.80, 1298.93, 1300.05, 1301.18, 1302.31, 1303.45, 1304.58], hw: 0.28, pad: 2.4, ghz: 200 }
+    }[v.g];
+    var drift = v.tec ? 0 : v.k * v.dT, sp = G.c[1] - G.c[0];
+    var x0 = G.c[0] - G.pad, x1 = G.c[G.c.length - 1] + G.pad + (v.g === 'cwdm' ? 0 : sp), win = [], las = [];
+    G.c.forEach(function (c0) {
+      for (var i = 0; i <= 60; i++) { var x = c0 - 1.6 * G.hw + 3.2 * G.hw * i / 60; win.push([x, Math.exp(-Math.pow((x - c0) / G.hw, 8) * 0.69)]); }
+      win.push([NaN, NaN]);
+      las.push([c0 + drift, 0], [c0 + drift, 1.12], [NaN, NaN]);
+    });
+    var margin = G.hw - Math.abs(drift), wrong = Math.abs(drift) > sp / 2, c0 = G.c[0], c1 = G.c[1], ink = 'var(--ink)';
+    /* dimension arrows: lane spacing between the first two lane centres (top), the half-power window of lane 1 (±, at half
+       transmission), and on lane 2 the laser's drift from its centre and the margin left to the window edge */
+    var mk = [{ dim: [c0, c1], y: 1.32, color: ink, label: 'spacing ' + sp.toFixed(2) + ' nm = ' + (G.ghz || Course.math.c * sp * 1e-9 / Math.pow((c0 + c1) / 2 * 1e-9, 2) / 1e9).toFixed(0) + ' GHz' },   // grids defined in frequency show their nominal spacing
+      { dim: [c0 - G.hw, c0 + G.hw], y: 0.5, color: ink }, { text: '±' + G.hw.toFixed(2) + ' nm', at: [c0 - G.hw - 0.06 * sp, 0.47], anchor: 'end', bold: true }];
+    if (drift > 0.005) mk.push({ dim: [c1, c1 + drift], y: 1.19, color: 'var(--s8)', label: 'drift ' + drift.toFixed(2) + ' nm' });
+    if (!wrong) mk.push({ dim: [Math.min(c1 + drift, c1 + G.hw), Math.max(c1 + drift, c1 + G.hw)], y: 1.06, color: margin >= 0 ? ink : 'var(--bad)', label: margin >= 0 ? 'margin ' + margin.toFixed(2) + ' nm' : 'outside by ' + (-margin).toFixed(2) + ' nm' });
+    Fit(ui.plot({
+      x: { label: 'Wavelength (nm)', min: x0, max: x1, short: 'λ (nm)' }, y: { label: 'Lane filter transmission', min: 0, max: 1.42, tickMax: 1.2 },
+      series: [{ name: 'Lane windows (receiver filter)', pts: win, color: 1, area: true }, { name: 'Laser lines', pts: las, color: 8, width: 2.4 }], hover: false, marks: mk
+    }), { mx: 60, my: 30 });
+    ui.badge(wrong ? 'In the neighbouring lane' : margin >= 0 ? 'Inside the lane' : 'Outside the lane', wrong ? 'bad' : margin >= 0 ? (margin < 0.25 * G.hw ? 'warn' : 'good') : 'bad');
+    ui.readout([['Temperature swing that fits the full window, 2 × half-window ÷ drift', (2 * G.hw / v.k).toFixed(0) + ' K']]);
+    if (!ui.noted) ui.note('Lasers start at the lane centre (no fabrication offset), so a one-way rise uses half the window. CWDM takes 65 K one way, 130 K if the laser is centred mid-range — that is the point of 20 nm lanes. LAN-WDM takes about 10 K one way (20 K in all), so the laser sits on a thermoelectric cooler. On a dense grid a few kelvin puts the line on the edge, so lasers and ring filters are actively locked to each other (<a data-ch-link="D6"></a>). Dense-grid centres and channel bandwidths (half the spacing) are from the CW-WDM MSA.'); ui.noted = true;   // written once, so its chapter link keeps the text and target the page gave it
+  }
+});
+</script>
+
+<div class="ex" data-title="Why 20 nm">
+<p><b>An uncooled module spans roughly 0 to 70 °C case temperature</b>, $\Delta T = 70$ K. The allowed swing (G4.12), solved for the tolerance it leaves, with the 13 nm CWDM lane window and 0.1 nm/K:</p>
+$$ \Delta T_{\max} = \frac{W_{\mathrm{lane}} - 2\,\delta\lambda_{\mathrm{fab}}}{\mathrm{d}\lambda/\mathrm{d}T}\ \text{(G4.12)} \;\Rightarrow\; 2\,\delta\lambda_{\mathrm{fab}} = W_{\mathrm{lane}} - \frac{\mathrm{d}\lambda}{\mathrm{d}T}\,\Delta T = 13\ \mathrm{nm} - 0.1\ \mathrm{nm/K} \times 70\ \mathrm{K} = 6\ \mathrm{nm} $$
+<p>The laser drifts 7 nm and may be made ±3 nm off its lane centre. LAN-WDM's ≈ 2.06 nm window allows only</p>
+$$ \Delta T_{\max} = \frac{W_{\mathrm{lane}} - 2\,\delta\lambda_{\mathrm{fab}}}{\mathrm{d}\lambda/\mathrm{d}T}\ \text{(G4.12)} \approx \frac{2.06\ \mathrm{nm}}{0.1\ \mathrm{nm/K}} \approx 20\ \mathrm{K} \quad\text{before any tolerance is subtracted,} $$
+<p>so a thermoelectric cooler (TEC) holds it. The cooler costs electrical power: one reason 2 km links stayed on CWDM.</p>
+</div>
+
+</section>
+
+<section class="sec" id="limits">
+<h2>What else limits a wavelength plan</h2>
+<p class="lead">Zero dispersion has side effects, and every connector takes a slice of the budget.</p>
+
+<p>Three channels at different frequencies can combine in the fibre to produce light at a fourth frequency. The first card gives that frequency and the phase mismatch $\Delta$ between the four waves; the new wave builds up along the fibre only if $\Delta$ stays close to zero.</p>
+
+<div class="eq" data-label="Four-wave mixing" data-src="Agrawal 5e §2.6.3, Eq. (2.6.19)" data-cite="1">
+$$ \omega_4 = \omega_1 + \omega_2 - \omega_3, \qquad \Delta = \beta(\omega_3) + \beta(\omega_4) - \beta(\omega_1) - \beta(\omega_2) $$
+<div class="where">$\omega_1,\omega_2,\omega_3$ channel frequencies · $\omega_4$ generated frequency · $\Delta$ phase mismatch (not the index step of Eq. G4.1). The Kerr nonlinearity makes three channels generate a fourth, which grows only when $\Delta \approx 0$: evenly spaced channels near the zero-dispersion wavelength.</div>
+</div>
+<p>The second card is bookkeeping in decibels: the fibre loss over the length, plus a fixed loss for every connector and every splice. Over the short links inside a data centre the connector term is the largest of the three.</p>
+<div class="eq" data-label="Channel loss inventory" data-src="Agrawal 5e §5.2 (power budget) and §2.7.3 (splices below 0.1 dB, connectors ≈ 0.3 dB on average); IEC 61753-1 connector grades" data-cite="1">
+$$ \mathrm{IL}_{\mathrm{channel}} = \alpha_{\mathrm{dB}}\,L + N_{\mathrm{con}}\,\alpha_{\mathrm{con}} + N_{\mathrm{splice}}\,\alpha_{\mathrm{splice}} $$
+<div class="where">$N_{\mathrm{con}}$, $N_{\mathrm{splice}}$ number of connectors and splices · $\alpha_{\mathrm{con}} \approx 0.2$–$0.5$ dB per mated connector pair (LC duplex, or MPO for parallel fibre) · $\alpha_{\mathrm{splice}} \lt 0.1$ dB per fusion splice</div>
+</div>
+<figure class="fig">
+<div id="plot-ilbudget"></div>
+<figcaption><b>Plotted:</b> channel loss (G4.14) of a 500 m single-mode link at 1310 nm against the number of mated connector pairs, $\mathrm{IL} = 0.35 \times 0.5 + N_{\mathrm{con}}\,\alpha_{\mathrm{con}}$, for the two ends of the connector range, $\alpha_{\mathrm{con}} = 0.2$ and 0.5 dB (splices left out), against the 3 dB budget IEEE 802.3 allows a 500 m (DR) link. The glass costs 0.18 dB; the budget then admits 5 connector pairs at 0.5 dB (2.68 dB) or 14 at 0.2 dB (2.98 dB). Connectors, not fibre, use up the budget.</figcaption>
+</figure>
+<script>
+(function () {
+  var f = 0.35 * 0.5;
+  function ln(a) { return [[0, f], [15, f + 15 * a]]; }
+  Course.plot('#plot-ilbudget', { h: 290, title: 'Where a 500 m link budget goes',
+    x: { label: 'Mated connector pairs N_con', short: 'N_con', min: 0, max: 15 }, y: { label: 'Channel loss IL (dB)', min: 0, max: 4.5 },
+    series: [{ name: 'α_con = 0.5 dB', pts: ln(0.5), color: 2, width: 2.5 },
+             { name: 'α_con = 0.2 dB', pts: ln(0.2), color: 1, width: 2.5 }],
+    marks: [{ h: 3, label: '3 dB budget, 500 m (DR)', left: true },
+            { h: f, label: 'fibre alone: 0.18 dB' }, { pt: [0, f], color: 3 },
+            { pt: [5, f + 2.5], color: 2, label: '5 pairs: 2.68 dB', anchor: 'start', dx: 10, dy: 10 },
+            { pt: [14, f + 14 * 0.2], color: 1, label: '14 pairs: 2.98 dB', anchor: 'end', dx: -8, dy: -10 }] });
+})();
+</script>
+
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Effect</th><th>Scales with</th><th>Matters when</th></tr></thead>
+<tbody>
+<tr><td>Chromatic dispersion</td><td>$|D|\,L\,f_{\mathrm{baud}}^2$</td><td>outer CWDM lanes at ≥ 100 GBd; C-band beyond a few km without coherent detection</td></tr>
+<tr><td>Four-wave mixing</td><td>launch power, channel count, equal spacing, low $|D|$</td><td>dense, evenly spaced O-band WDM at high power per channel</td></tr>
+<tr><td>Polarisation-mode dispersion</td><td>$D_p\sqrt{L}\,f_{\mathrm{baud}}$</td><td>long-haul only</td></tr>
+<tr><td>Bend loss</td><td>bend radius, longer wavelength</td><td>tight routing; G.657 fibre tolerates 7.5–10 mm radii</td></tr>
+<tr><td>Connector loss and reflections</td><td>number of mated pairs</td><td>always inside a data centre; reflections cause multipath interference for PAM4 (<a data-ch-link="G3"></a>)</td></tr>
+<tr><td>Modal dispersion (multimode only)</td><td>$L \times f_{\mathrm{baud}}$ against the fibre's modal bandwidth</td><td>VCSEL links: ≈ 100 m at 50 GBd on OM4</td></tr>
+</tbody></table></div>
+
+<div class="trap"><p><b>"Zero dispersion" does not mean "no penalty".</b> With $D = 0$ all channels travel together, so mixing products stay phase-matched and land on neighbouring channels. Long-haul fibre is deliberately operated with non-zero dispersion for this reason, and dense O-band plans budget for it.</p></div>
+
+<div class="industry" data-title="dense wavelengths come to the O-band">
+<p><span class="co">CW-WDM MSA</span> A consortium drafting since mid-2020 ratified a specification in June 2021 for the <i>laser source</i> only (8, 16 and 32 O-band wavelengths, several grid spacings), not for a complete link. Its grids sit on multiples of 100 GHz around 230.6 THz and contain the four 100GBASE-LR4 frequencies. <span class="co">Ayar Labs</span> has reported an MSA-compliant 8-wavelength source built on <span class="co">Sivers</span> DFB arrays (<a data-ch-link="C4"></a>).</p>
+<p><b>The challenge:</b> microring transmitters (<a data-ch-link="D5"></a>) want many wavelengths per fibre, but an O-band grid at 200–400 GHz has lanes of about one nanometre. Laser array or comb (<a data-ch-link="C5"></a>), ring modulators and ring filters each drift at a different rate with temperature, so the wavelength plan becomes a control problem, with no optical amplifier to cover the extra loss. <span class="asof">As of 2026.</span></p>
+</div>
+</section>
+
+<section class="sec check" id="check">
+<h2>Check yourself</h2>
+<details><summary>A 2 km link loses about 0.7 dB of fibre at 1310 nm and 0.4 dB at 1550 nm. Why does everyone still use 1310 nm?</summary><p>Because 0.3 dB is irrelevant and dispersion is not. At 1550 nm, $D \approx 17$ ps/(nm·km); 53 GBd over 2 km exceeds the simple dispersion limit, $B\,\sqrt{|\beta_2|\,L} \le \tfrac14$ (G4.8), i.e. $f_{\mathrm{baud,max}} = 1/(4\sqrt{|\beta_2|\,L}) = 1/(4\sqrt{21.8\ \mathrm{ps^2/km} \times 2\ \mathrm{km}}) = 1/(26.4\ \mathrm{ps}) \approx 38$ GBd, with $|\beta_2| = 21.8$ ps²/km at 1550 nm. Near 1310 nm $|D|$ is a few ps/(nm·km): ample margin with no compensation, no amplifier and an uncooled laser.</p></details>
+<details><summary>Convert a 200 GHz channel spacing to nanometres at 1310 nm and at 1550 nm.</summary><p>$|\Delta\lambda| = \frac{\lambda^2}{c}\,|\Delta f|$ (G4.10): $(1.31\e{-6})^2 \times 2\e{11}/3\e{8} = 1.14$ nm at 1310 nm; $(1.55\e{-6})^2 \times 2\e{11}/3\e{8} = 1.60$ nm at 1550 nm. Same frequency spacing, fewer nanometres in the O-band.</p></details>
+<details><summary>How much dispersion accumulates over ten 80 km spans at 1550 nm, and what removes it?</summary><p>Accumulated dispersion $|D|\,L$, the delay per nanometre of spectral width in $\Delta\tau = |D|\,L\,\Delta\lambda$ (G4.7): $17 \times 800 = 13\,600$ ps/nm. A coherent receiver measures the optical field, so its DSP applies the inverse (all-pass, quadratic-phase) filter. Direct detection cannot: the photodiode discards the phase.</p></details>
+<details><summary>Why do 100GBASE-LR4 and 800GBASE-LR4 (10 km) use the LAN-WDM grid instead of CWDM?</summary><p>The dispersion limit (G4.8), $L_{\max} = 1/(16\,B^2\,|\beta_2|)$ with $B = f_{\mathrm{baud}}$: reach scales as $1/(f_{\mathrm{baud}}^2|\beta_2|)$. Over 10 km the outer CWDM lane edges (1264.5 and 1337.5 nm, worst-case fibre) accumulate too much dispersion at high symbol rates. LAN-WDM puts all four lanes within 14 nm, close to $\lambda_0$, at the price of temperature-controlled lasers and narrower filters. CWDM is not excluded at 10 km: at 53 GBd it reaches 6 km in IEEE (400GBASE-LR4-6) and 10 km in the 100G Lambda MSA (400G-LR4-10), <a data-ch-link="G5"></a>.</p></details>
+<details><summary>An uncooled DFB has a ±2 nm manufacturing tolerance. What temperature range fits a CWDM lane?</summary><p>$\Delta T_{\max} = \frac{W_{\mathrm{lane}} - 2\,\delta\lambda_{\mathrm{fab}}}{\mathrm{d}\lambda/\mathrm{d}T}$ (G4.12) $= (13 - 2\times 2)/0.1 = 90$ K. A 0–70 °C module fits with 20 K to spare.</p></details>
+<details><summary>What does the trailing "4" mean in CWDM4, and how many fibres does such a link use?</summary><p>Four wavelengths (1271, 1291, 1311, 1331 nm) on one fibre per direction: two fibres in total (a duplex pair), whatever the lane count. Parallel-fibre DR4 (four lanes, each on its own fibre pair) uses eight (<a data-ch-link="G5"></a>).</p></details>
+</section>
+
+<section class="sec sources" id="sources">
+<h2>Sources</h2>
+<ol class="srclist"><li id="src-1"><a data-book="agrawal">G. P. Agrawal, <i>Fiber-Optic Communication Systems</i>, 5th ed. (Wiley, 2021)</a>: §2.1–2.2 (numerical aperture, single-mode condition), §2.3 (dispersion; Eqs. 2.3.4, 2.3.5, 2.3.17; Table 2.1 gives λ<sub>ZD</sub> 1302–1322 nm, D 16–19 ps/(km·nm) and slope 0.090 for SMF-28), §2.4.3 (bit-rate limits, Eqs. 2.4.26, 2.4.30, 2.4.33), §2.5 (loss, Eqs. 2.5.3–2.5.4; 0.1419 dB/km, ref. [38] Tamura et al., OFC 2017 Th5D.1), §5.2 (Table 5.1, 3.5 dB/km cabled at 850 nm), §2.6.3 (four-wave mixing), §6.1 (bands and the ITU grid). Equation numbers were read in this edition.</li><li id="src-2">ITU-T Recommendation G.652, <i>Characteristics of a single-mode optical fibre and cable</i> (current edition 08/2024). Limits read in its Table 2 (G.652.D): λ<sub>0</sub> 1300–1324 nm, S<sub>0</sub> 0.073–0.092 ps/(nm²·km), MFD at 1310 nm nominal 8.6–9.2 µm with tolerance ± 0.4 µm (the 9.2 ± 0.4 µm quoted above is a product value at the top of that range, from a Prysmian G.652.D cable datasheet, which also gives ≤ 0.36 / ≤ 0.22 dB/km cabled at 1310 / 1550 nm), cable cut-off ≤ 1260 nm, cabled loss ≤ 0.40 dB/km (1310–1625 nm) and ≤ 0.30 dB/km (1530–1565 nm); an IEEE 802.3ca contribution (Parsons, May 2018) quotes the same λ<sub>0</sub> range and the slope limits 0.073–0.092 from ITU-T G.652.D and G.657.A. ITU-T G.657 (08/2024): design bend radius 10 mm (A1), 7.5 mm (A2), 5 mm (B3).</li><li id="src-3">ITU-T G.694.1 (DWDM frequency grid, 193.1 THz anchor) and G.694.2 (CWDM wavelength grid, 20 nm); ITU-T G-series Supplement 39 (spectral bands O, E, S, C, L, U).</li><li id="src-4">IEEE Std 802.3: 100GBASE-LR4 lane wavelengths (Clause 88) and the eight-lane LAN-WDM set of 400GBASE-FR8/LR8 (Clause 122); CWDM4 MSA Technical Specification (lane centres and ±6.5 nm ranges). The 800GBASE-FR4 (CWDM) and 800GBASE-LR4 (LAN-WDM) lane plans are from IEEE P802.3dj task-force baselines (2023–2024); the IEEE 802.3 pages still listed P802.3dj as an active task force in November 2026 (task-force meetings to October 2026), so it is cited as a draft, and a published lane table was not read.</li><li id="src-5">CW-WDM MSA, Technical Specification Rev 1.0 (ratified 4 June 2021; revision history from draft 0.1 of 15 June 2020), cw-wdm.org; press release of 8 June 2021. Ayar Labs, “An uncooled CW-WDM MSA compliant multi-wavelength laser source,” <i>Proc. SPIE</i> 12007 (2022). Tables 2-1 to 2-3 (lane centres) and 2-5 (8 λ at 200/400/800 GHz, 16 λ at 100/200/400 GHz, 32 λ at 100/200 GHz; channel bandwidth half the spacing) were read in the specification.</li><li id="src-6">Fibre infrared-absorption term in the loss demo, 7.81×10<sup>11</sup>·exp(−48.48/λ[µm]) dB/km: empirical fit found in lecture notes; its primary source was not traced, so it is shown for illustration only. The 0.03 dB/km floor follows Agrawal §2.5 (imperfection scattering typically below 0.03 dB/km). Connector grades (IEC 61753-1, single-mode, random mating: grade B ≤ 0.12 dB mean / ≤ 0.25 dB for 97 %; grade C ≤ 0.25 / ≤ 0.5 dB) and multimode and single-mode loss maxima are from vendor datasheets and guides, not from the standards themselves.</li></ol>
+</section>
+
+</main>
+</body>
+</html>

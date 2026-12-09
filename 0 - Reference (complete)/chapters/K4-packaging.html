@@ -1,0 +1,939 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>K4 · Packaging</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/chapters.js"></script>
+<script src="../assets/plot.js"></script>
+<script src="../assets/course.js"></script>
+</head>
+<body data-chapter="K4">
+<main>
+
+<div class="bg">
+  <dl>
+    <dt>PIC and EIC</dt><dd>Photonic integrated circuit (waveguides, modulators, photodiodes); electronic integrated circuit (drivers, transimpedance amplifiers). <a data-ch-link="H5"></a></dd>
+    <dt>Interconnect parasitics</dt><dd>Every wire or bump is a series $L$ and a shunt $C$; together they resonate. <a data-ch-link="J4"></a></dd>
+    <dt>Mode-field diameter (MFD)</dt><dd>Width of the light spot: about 9–10 µm in standard fibre, about 0.5 µm in a silicon waveguide. <a data-ch-link="B5"></a></dd>
+    <dt>Ring thermal drift</dt><dd>A silicon ring resonance moves ≈ 65–85 pm per kelvin (70 pm/K is used here). <a data-ch-link="B4"></a></dd>
+  </dl>
+</div>
+
+<div class="bigpic">
+<figure class="fig" style="border:0;padding:0;margin:0">
+<svg class="sch" viewBox="0 0 720 296" role="img" aria-label="Cross-section of a co-packaged optics assembly: a switch chip in the centre of a package substrate with an optical engine on each side under one cold plate. Short electrical traces in the substrate link chip and engines; fibres leave sideways; the laser sits outside.">
+  <!-- cold plate + TIM -->
+  <rect class="m-sub" x="140" y="34" width="440" height="26" rx="3"/>
+  <text x="360" y="52" class="mid s">cold plate</text>
+  <rect class="m-poly" x="270" y="60" width="180" height="6"/>
+  <rect class="m-poly" x="164" y="60" width="68" height="10"/>
+  <rect class="m-poly" x="488" y="60" width="68" height="10"/>
+  <!-- ASIC -->
+  <rect class="m-si" x="270" y="66" width="180" height="44"/>
+  <text x="360" y="93" class="mid t">Switch ASIC</text>
+  <circle class="m-solder" cx="286" cy="116" r="6"/><circle class="m-solder" cx="311" cy="116" r="6"/><circle class="m-solder" cx="336" cy="116" r="6"/><circle class="m-solder" cx="360" cy="116" r="6"/><circle class="m-solder" cx="384" cy="116" r="6"/><circle class="m-solder" cx="409" cy="116" r="6"/><circle class="m-solder" cx="434" cy="116" r="6"/>
+  <!-- left engine -->
+  <rect class="m-si" x="164" y="70" width="68" height="20"/><text x="198" y="84" class="mid s">EIC</text>
+  <rect class="m-metal" x="172" y="90" width="5" height="6"/><rect class="m-metal" x="186" y="90" width="5" height="6"/><rect class="m-metal" x="200" y="90" width="5" height="6"/><rect class="m-metal" x="214" y="90" width="5" height="6"/>
+  <rect class="m-si" x="150" y="96" width="96" height="20"/><text x="198" y="110" class="mid s">PIC</text>
+  <circle class="m-solder" cx="160" cy="119" r="3"/><circle class="m-solder" cx="179" cy="119" r="3"/><circle class="m-solder" cx="198" cy="119" r="3"/><circle class="m-solder" cx="217" cy="119" r="3"/><circle class="m-solder" cx="236" cy="119" r="3"/>
+  <rect class="m-glass" x="126" y="96" width="24" height="20"/>
+  <!-- right engine -->
+  <rect class="m-si" x="488" y="70" width="68" height="20"/><text x="522" y="84" class="mid s">EIC</text>
+  <rect class="m-metal" x="496" y="90" width="5" height="6"/><rect class="m-metal" x="510" y="90" width="5" height="6"/><rect class="m-metal" x="524" y="90" width="5" height="6"/><rect class="m-metal" x="538" y="90" width="5" height="6"/>
+  <rect class="m-si" x="474" y="96" width="96" height="20"/><text x="522" y="110" class="mid s">PIC</text>
+  <circle class="m-solder" cx="484" cy="119" r="3"/><circle class="m-solder" cx="503" cy="119" r="3"/><circle class="m-solder" cx="522" cy="119" r="3"/><circle class="m-solder" cx="541" cy="119" r="3"/><circle class="m-solder" cx="560" cy="119" r="3"/>
+  <rect class="m-glass" x="570" y="96" width="24" height="20"/>
+  <!-- substrate with traces -->
+  <rect class="m-org" x="110" y="122" width="500" height="34"/>
+  <path class="elec thick" d="M286 122 V138 H236 V122"/>
+  <path class="elec thick" d="M434 122 V138 H484 V122"/>
+  <text x="360" y="150" class="mid s">package substrate</text>
+  <circle class="m-solder" cx="128" cy="164" r="7"/><circle class="m-solder" cx="161" cy="164" r="7"/><circle class="m-solder" cx="194" cy="164" r="7"/><circle class="m-solder" cx="227" cy="164" r="7"/><circle class="m-solder" cx="260" cy="164" r="7"/><circle class="m-solder" cx="293" cy="164" r="7"/><circle class="m-solder" cx="326" cy="164" r="7"/><circle class="m-solder" cx="360" cy="164" r="7"/><circle class="m-solder" cx="394" cy="164" r="7"/><circle class="m-solder" cx="427" cy="164" r="7"/><circle class="m-solder" cx="460" cy="164" r="7"/><circle class="m-solder" cx="493" cy="164" r="7"/><circle class="m-solder" cx="526" cy="164" r="7"/><circle class="m-solder" cx="559" cy="164" r="7"/><circle class="m-solder" cx="592" cy="164" r="7"/>
+  <rect class="m-org" x="40" y="172" width="640" height="26"/>
+  <text x="360" y="190" class="mid s">system board</text>
+  <!-- optics -->
+  <rect class="box-opt" x="14" y="88" width="78" height="36" rx="5"/>
+  <text x="53" y="103" class="mid s">external</text><text x="53" y="117" class="mid s">laser</text>
+  <line class="opt thick" x1="92" y1="106" x2="124" y2="106" marker-end="url(#arr-opt)"/>
+  <line class="opt thick" x1="594" y1="106" x2="704" y2="106" marker-end="url(#arr-opt)"/>
+  <text x="606" y="96" class="s opt">fibres to front panel</text>
+  <!-- heat -->
+  <line class="heat thick" x1="300" y1="64" x2="300" y2="14" marker-end="url(#arr-heat)"/>
+  <line class="heat thick" x1="420" y1="64" x2="420" y2="14" marker-end="url(#arr-heat)"/>
+  <line class="heat" x1="198" y1="64" x2="198" y2="20" marker-end="url(#arr-heat)"/>
+  <line class="heat" x1="522" y1="64" x2="522" y2="20" marker-end="url(#arr-heat)"/>
+  <text x="432" y="24" class="s heat">hundreds of W</text>
+  <!-- callouts -->
+  <circle cx="261" cy="147" r="7" class="f-surface"/><text x="261" y="151" class="mid s">1</text>
+  <circle cx="650" cy="122" r="8" class="f-surface"/><text x="650" y="126" class="mid s">2</text>
+  <circle cx="360" cy="20" r="8" class="f-surface"/><text x="360" y="24" class="mid s">3</text>
+  <text x="24" y="232" class="t">1 · Electrical</text>
+  <text x="24" y="250" class="s">ASIC bump → substrate trace → engine</text>
+  <text x="24" y="265" class="s">bump: tens of mm instead of 200+ mm</text>
+  <text x="24" y="280" class="s">to a front panel. No retimer.</text>
+  <text x="262" y="232" class="t">2 · Optical</text>
+  <text x="262" y="250" class="s">PIC → fibre array → front panel.</text>
+  <text x="262" y="265" class="s">Sub-µm to few-µm alignment that must</text>
+  <text x="262" y="280" class="s">survive assembly heat and cycling.</text>
+  <text x="500" y="232" class="t">3 · Thermal</text>
+  <text x="500" y="250" class="s">Engines share substrate and cold</text>
+  <text x="500" y="265" class="s">plate with the hottest chip. Rings</text>
+  <text x="500" y="280" class="s">drift; lasers move out of the package.</text>
+</svg>
+<div class="key-row"><span><i class="sw m-si"></i>silicon die</span><span><i class="sw m-org"></i>organic substrate / board</span><span><i class="sw m-solder"></i>solder</span><span><i class="sw m-metal"></i>copper pillar</span><span><i class="sw m-poly"></i>thermal interface material</span><span><i class="sw m-glass"></i>fibre array block</span><span><i class="sw m-sub"></i>cold plate (liquid or air)</span><span><i class="sw c-elec"></i>electrical</span><span><i class="sw c-opt"></i>optical</span><span><i class="sw c-heat"></i>heat</span></div>
+<figcaption><b>Drawn:</b> cross-section, not to scale, of a co-packaged optics assembly: a switch ASIC (application-specific integrated circuit) and two optical engines (EIC on PIC) on one package substrate on the system board, under a cold plate, with an external laser and fibres to the front panel; numbered 1–3 are the electrical, optical and thermal paths, each described in the text under the drawing. Three problems share a few cubic centimetres: electrical path, optical path, heat.</figcaption>
+</figure>
+<ul class="take">
+  <li><b>Pitch sets parasitics</b>Wirebond → solder bump → copper pillar → hybrid bond: each step cuts L and C by roughly ten.</li>
+  <li><b>Light needs microns</b>A single-mode joint loses 1 dB at about half a mode radius of offset. Position tolerance trades against angle tolerance.</li>
+  <li><b>Heat and mismatch move things</b>10 mm on an organic substrate shifts tens of µm over a solder reflow; a ring shifts a linewidth in a few kelvin.</li>
+</ul>
+</div>
+
+<section class="sec" id="ladder">
+<h2>The interconnect ladder</h2>
+<p class="lead">Five ways to join two pieces of metal. Finer pitch means shorter current paths: less inductance and capacitance, and less chance to rework.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 294" role="img" aria-label="Five interconnect types side by side: a wirebond loop, a solder bump, a copper pillar with solder cap, direct hybrid-bonded copper pads, and a through-silicon via.">
+  <text x="14" y="26" class="t">finer pitch, lower parasitics, harder to rework</text>
+  <line class="dim" x1="14" y1="40" x2="706" y2="40" marker-end="url(#arr-mute)"/>
+  <!-- 1 wirebond -->
+  <rect class="m-org" x="14" y="126" width="124" height="22"/><text x="60" y="142" class="mid s">substrate</text>
+  <rect class="m-si" x="24" y="100" width="62" height="26"/><text x="46" y="118" class="mid s">die</text>
+  <rect class="m-metal" x="72" y="96" width="12" height="4"/><rect class="m-metal" x="112" y="122" width="14" height="4"/>
+  <path class="elec thick" d="M78 96 C84 52 116 56 119 122"/>
+  <text x="76" y="172" class="mid t">Wirebond</text>
+  <text x="76" y="190" class="mid s">loop 0.5–1.5 mm</text>
+  <text x="76" y="206" class="mid s">≈ 1 nH per mm</text>
+  <!-- 2 C4 -->
+  <rect class="m-si" x="166" y="82" width="104" height="26"/><text x="218" y="100" class="mid s">die</text>
+  <circle class="m-solder" cx="188" cy="117" r="9"/><circle class="m-solder" cx="218" cy="117" r="9"/><circle class="m-solder" cx="248" cy="117" r="9"/>
+  <rect class="m-org" x="156" y="126" width="124" height="22"/><text x="218" y="142" class="mid s">substrate</text>
+  <text x="218" y="172" class="mid t">Solder bump (C4)</text>
+  <text x="218" y="190" class="mid s">pitch ≈ 130–150 µm</text>
+  <text x="218" y="206" class="mid s">tens of pH</text>
+  <!-- 3 Cu pillar -->
+  <rect class="m-si" x="308" y="82" width="104" height="26"/><text x="360" y="100" class="mid s">die</text>
+  <rect class="m-metal" x="318" y="108" width="7" height="10"/><rect class="m-metal" x="334" y="108" width="7" height="10"/><rect class="m-metal" x="350" y="108" width="7" height="10"/><rect class="m-metal" x="366" y="108" width="7" height="10"/><rect class="m-metal" x="382" y="108" width="7" height="10"/><rect class="m-metal" x="398" y="108" width="7" height="10"/>
+  <rect class="m-solder" x="318" y="118" width="7" height="6" rx="2"/><rect class="m-solder" x="334" y="118" width="7" height="6" rx="2"/><rect class="m-solder" x="350" y="118" width="7" height="6" rx="2"/><rect class="m-solder" x="366" y="118" width="7" height="6" rx="2"/><rect class="m-solder" x="382" y="118" width="7" height="6" rx="2"/><rect class="m-solder" x="398" y="118" width="7" height="6" rx="2"/>
+  <rect class="m-si" x="298" y="124" width="124" height="24"/><text x="360" y="141" class="mid s">die or interposer</text>
+  <text x="360" y="172" class="mid t">Cu pillar / µbump</text>
+  <text x="360" y="190" class="mid s">pitch ≈ 25–50 µm</text>
+  <text x="360" y="206" class="mid s">≈ 10–30 pH</text>
+  <!-- 4 hybrid bond -->
+  <rect class="m-si" x="450" y="82" width="104" height="30"/><text x="502" y="100" class="mid s">die</text>
+  <rect class="m-si" x="440" y="112" width="124" height="36"/><text x="502" y="140" class="mid s">die</text>
+  <rect class="m-metal" x="458" y="108" width="5" height="8"/><rect class="m-metal" x="470" y="108" width="5" height="8"/><rect class="m-metal" x="482" y="108" width="5" height="8"/><rect class="m-metal" x="494" y="108" width="5" height="8"/><rect class="m-metal" x="506" y="108" width="5" height="8"/><rect class="m-metal" x="518" y="108" width="5" height="8"/><rect class="m-metal" x="530" y="108" width="5" height="8"/><rect class="m-metal" x="542" y="108" width="5" height="8"/>
+  <text x="502" y="172" class="mid t">Hybrid bond</text>
+  <text x="502" y="190" class="mid s">pitch ≤ 10 µm, no solder</text>
+  <text x="502" y="206" class="mid s">≪ 1 pH, &lt; 1 fF</text>
+  <!-- 5 TSV -->
+  <rect class="m-si" x="592" y="82" width="104" height="46"/>
+  <rect class="m-metal" x="606" y="82" width="6" height="46"/><rect class="m-metal" x="630" y="82" width="6" height="46"/><rect class="m-metal" x="654" y="82" width="6" height="46"/><rect class="m-metal" x="678" y="82" width="6" height="46"/>
+  <circle class="m-solder" cx="609" cy="134" r="6"/><circle class="m-solder" cx="633" cy="134" r="6"/><circle class="m-solder" cx="657" cy="134" r="6"/><circle class="m-solder" cx="681" cy="134" r="6"/>
+  <text x="644" y="172" class="mid t">Through-silicon via</text>
+  <text x="644" y="190" class="mid s">through a thinned die</text>
+  <text x="644" y="206" class="mid s">tens of pH, tens of fF</text>
+  <!-- legends, one per panel -->
+<line class="mute thin" x1="14" y1="218" x2="138" y2="218"/><line class="mute thin" x1="156" y1="218" x2="280" y2="218"/><line class="mute thin" x1="298" y1="218" x2="422" y2="218"/><line class="mute thin" x1="440" y1="218" x2="564" y2="218"/><line class="mute thin" x1="592" y1="218" x2="716" y2="218"/>
+  <rect class="m-si" x="14" y="228" width="14" height="10"/><text x="34" y="236" class="s">silicon</text><rect class="m-org" x="14" y="245" width="14" height="10"/><text x="34" y="253" class="s">organic substrate</text><rect class="m-metal" x="14" y="262" width="14" height="10"/><text x="34" y="270" class="s">copper</text><line class="elec thick" x1="14" y1="284" x2="28" y2="284"/><text x="34" y="287" class="s">bond wire</text>
+  <rect class="m-si" x="156" y="228" width="14" height="10"/><text x="176" y="236" class="s">silicon</text><rect class="m-solder" x="156" y="245" width="14" height="10"/><text x="176" y="253" class="s">solder</text><rect class="m-org" x="156" y="262" width="14" height="10"/><text x="176" y="270" class="s">organic substrate</text>
+  <rect class="m-si" x="298" y="228" width="14" height="10"/><text x="318" y="236" class="s">silicon</text><rect class="m-metal" x="298" y="245" width="14" height="10"/><text x="318" y="253" class="s">copper</text><rect class="m-solder" x="298" y="262" width="14" height="10"/><text x="318" y="270" class="s">solder</text>
+  <rect class="m-si" x="440" y="228" width="14" height="10"/><text x="460" y="236" class="s">silicon</text><rect class="m-metal" x="440" y="245" width="14" height="10"/><text x="460" y="253" class="s">copper</text>
+  <rect class="m-si" x="592" y="228" width="14" height="10"/><text x="612" y="236" class="s">silicon</text><rect class="m-metal" x="592" y="245" width="14" height="10"/><text x="612" y="253" class="s">copper</text><rect class="m-solder" x="592" y="262" width="14" height="10"/><text x="612" y="270" class="s">solder</text>
+</svg>
+<figcaption><b>Drawn:</b> the interconnect ladder (not to a common scale): wirebond, C4 solder bump (C4 = controlled-collapse chip connection), Cu pillar / micro-bump, hybrid bond and through-silicon via in cross-section, left to right from coarse to fine, each with typical pitch and parasitics; colours: silicon, organic substrate, copper, solder, bond wire. Parasitics are typical orders of magnitude; the real number depends on the return path as much as on the joint.</figcaption>
+</figure>
+
+<p>Electrically, each joint is a small series inductance $L$ that lands on a shunt capacitance $C$. For a bond wire the inductance is set mainly by the length of the wire, which gives the rule of thumb below. The two parasitics together form a resonant circuit, and the signal band has to stay below its resonance frequency.</p>
+
+<div class="grid2">
+<div class="eq" data-label="Wirebond rule of thumb" data-src="Bogatin, Signal and Power Integrity — Simplified (2018), inductance chapter: 'about 25 nH/inch, or 1 nH/mm'" data-cite="2">
+$$ L_{\mathrm{wire}} \approx 1\un{nH/mm} $$
+</div>
+<div class="eq key" data-label="Self-resonance of a joint" data-src="Series L with shunt C (standard LC result)">
+$$ f_{\mathrm{res}} = \frac{1}{2\pi\sqrt{L\,C}} $$
+<div class="where">$L$ series inductance of the joint · $C$ shunt capacitance it lands on (pad + device)</div>
+</div>
+</div>
+
+<p>Where (K4.2) comes from: the joint is a voltage divider, the series $L$ feeding the shunt $C$, and the voltage on $C$ grows without bound where the two reactances cancel.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ Z_L = j\omega L, \qquad Z_C = \frac{1}{j\omega C} $$</div><div class="dw">impedances of the two parasitics at angular frequency $\omega$</div></div>
+<div class="dl"><div class="dm">$$ \frac{V_C}{V_{\mathrm{in}}} = \frac{Z_C}{Z_L + Z_C} = \frac{1/(j\omega C)}{j\omega L + 1/(j\omega C)} $$</div><div class="dw">divider: the same current flows through $L$ and into $C$</div></div>
+<div class="dl"><div class="dm">$$ \frac{V_C}{V_{\mathrm{in}}} = \frac{1}{1 - \omega^2 L C} $$</div><div class="dw">multiply top and bottom by $j\omega C$</div></div>
+<div class="dl"><div class="dm">$$ \omega_{\mathrm{res}}^2 L C = 1 \;\Rightarrow\; \omega_{\mathrm{res}} = \frac{1}{\sqrt{L C}} $$</div><div class="dw">the denominator vanishes: $\omega L = 1/(\omega C)$. Source and load resistance turn the infinite peak into a finite one at nearly the same frequency</div></div>
+<div class="dl"><div class="dm">$$ f_{\mathrm{res}} = \frac{\omega_{\mathrm{res}}}{2\pi} = \frac{1}{2\pi\sqrt{L\,C}} $$</div><div class="dw">convert to hertz: equation (K4.2)</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} f_{\mathrm{res}} &= \frac{1}{2\pi\sqrt{L\,C}} = \frac{1}{2\pi\sqrt{1\times10^{-9}\ \mathrm{H} \times 30\times10^{-15}\ \mathrm{F}}} \\ &= 29\ \mathrm{GHz} \end{aligned} $$</div><div class="dw">check, a 1 mm wirebond ($L \approx 1$ nH, (K4.1)) on a 30 fF pad</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} f_{\mathrm{res}} &= \frac{1}{2\pi\sqrt{L\,C}} = \frac{1}{2\pi\sqrt{50\times10^{-12}\ \mathrm{H} \times 30\times10^{-15}\ \mathrm{F}}} \\ &= 130\ \mathrm{GHz} \end{aligned} $$</div><div class="dw">same pad on a solder bump ($L \approx 50$ pH, a typical bump)</div></div>
+</div>
+
+<p>The resonance depends on the product $L\,C$, so cutting both by ten raises $f_{\mathrm{res}}$ by ten. The table gives typical values for each rung of the ladder. The wirebond, like the board-level ball or socket, has an inductance in nanohenries, where bumps, pillars and vias sit in the picohenry range.</p>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Interconnect</th><th class="num">Typical pitch</th><th class="num">Series L</th><th class="num">Shunt C</th><th>Where it is used</th></tr></thead>
+<tbody>
+<tr><td>Wirebond</td><td class="num">pads 40–60 µm, loop 0.5–1.5 mm</td><td class="num">0.5–1.5 nH</td><td class="num">20–50 fF (pad)</td><td>Classic pluggables; DC and control everywhere</td></tr>
+<tr><td>Solder bump (C4, controlled-collapse chip connection)</td><td class="num">≈ 130–150 µm</td><td class="num">≈ 30–100 pH</td><td class="num">≈ 20–50 fF</td><td>Die to package substrate</td></tr>
+<tr><td>Copper pillar / micro-bump</td><td class="num">≈ 25–50 µm</td><td class="num">≈ 10–30 pH</td><td class="num">≈ 5–15 fF</td><td>EIC on PIC; die on interposer</td></tr>
+<tr><td>Hybrid bond (Cu–Cu)</td><td class="num">&lt; 10 µm (foundry roadmaps go lower)</td><td class="num">≪ 1 pH</td><td class="num">&lt; 1 fF</td><td>Wafer-level EIC-on-PIC stacks</td></tr>
+<tr><td>Through-silicon via (TSV)</td><td class="num">≈ 5–10 µm wide, 50–100 µm deep</td><td class="num">≈ 20–50 pH</td><td class="num">≈ 20–50 fF</td><td>Through a PIC or interposer</td></tr>
+<tr><td>Ball-grid array (BGA) ball / land-grid array (LGA) socket</td><td class="num">0.8–1 mm</td><td class="num">≈ 0.3–1 nH</td><td class="num">≈ 100+ fF</td><td>Package to board; socketed engines</td></tr>
+</tbody></table></div>
+<p>Pitches: 2022–2026 industry reports. L and C: typical orders of magnitude; formulas and extraction in <a data-ch-link="J4"></a>.</p>
+
+<div class="ex" data-title="Why wirebonds stop at about 50 GBd">
+<p>1 mm bond wire ($L \approx 1\un{nH}$ from $L_{\mathrm{wire}} \approx 1\un{nH/mm}$ (K4.1)) onto pad + photodiode, $50\un{fF}$. Self-resonance (K4.2):</p>
+$$ f_{\mathrm{res}} = \frac{1}{2\pi\sqrt{L\,C}} \;\text{(K4.2)} = \frac{1}{2\pi\sqrt{1\e{-9} \times 50\e{-15}}} = 22.5\un{GHz} $$
+<p>Below the 26.6 GHz Nyquist frequency of a 53 GBd lane. A copper pillar with $30\un{pH}$ and $30\un{fF}$, by the same equation:</p>
+$$ f_{\mathrm{res}} = \frac{1}{2\pi\sqrt{L\,C}} \;\text{(K4.2)} = \frac{1}{2\pi\sqrt{30\e{-12} \times 30\e{-15}}} = 168\un{GHz} $$
+<p>Out of band even for 200 Gb/s lanes.</p>
+</div>
+
+</section>
+
+<section class="sec" id="stacks">
+<h2>Four ways to join an EIC and a PIC</h2>
+<p class="lead">The driver must sit within a fraction of a millimetre of the modulator, and the amplifier of the photodiode. How you get there defines the optical engine.</p>
+
+<p>The four assemblies below use rungs of the ladder above for the joint between EIC and PIC: bond wire, micro-bump, micro-bump with through-silicon vias, hybrid bond. For each one, note what carries the high-speed signal between the two chips and how power and control leave the PIC.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 560" role="img" aria-label="Four assemblies in cross-section. One: PIC and EIC side by side joined by wirebonds. Two: EIC flip-chipped on the PIC with micro-bumps, PIC wire-bonded to the board. Three: PIC with through-silicon vias on solder bumps, EIC on top. Four: EIC hybrid-bonded directly to the PIC.">
+  <line class="dim" x1="20" y1="140" x2="700" y2="140"/><line class="dim" x1="20" y1="280" x2="700" y2="280"/><line class="dim" x1="20" y1="420" x2="700" y2="420"/>
+
+  <!-- ROW 1: side by side, wire-bonded (y0 = 0) -->
+  <rect class="m-org" x="30" y="92" width="390" height="22"/>
+  <rect class="m-si" x="62" y="66" width="76" height="26"/><text x="100" y="84" class="mid s">EIC</text>
+  <rect class="m-si" x="170" y="66" width="130" height="26"/><text x="235" y="84" class="mid s">PIC</text>
+  <line class="opt" x1="196" y1="70" x2="300" y2="70"/>
+  <path class="elec thick" d="M130 66 C138 34 168 34 178 66"/>
+  <path class="elec thick" d="M70 66 C62 40 44 50 42 92"/>
+  <text x="154" y="28" class="mid s elec">bond wires</text>
+  <rect class="m-glass" x="300" y="64" width="26" height="28"/>
+  <line class="opt thick" x1="326" y1="72" x2="420" y2="72" marker-end="url(#arr-opt)"/>
+  <text x="372" y="62" class="mid s opt">fibre</text>
+  <text x="446" y="36" class="t">1 · Side by side, wire-bonded</text>
+  <text x="446" y="58" class="s">0.5–1 nH per bond between the chips.</text>
+  <text x="446" y="76" class="s">Each die is tested alone; easy rework.</text>
+  <text x="446" y="94" class="s">Bandwidth and channel count are limited.</text>
+  <text x="446" y="116" class="s m">The classic pluggable-module assembly.</text>
+
+  <!-- ROW 2: EIC on PIC, PIC wire-bonded (y0 = 140) -->
+  <rect class="m-org" x="30" y="232" width="390" height="22"/>
+  <rect class="m-si" x="90" y="206" width="210" height="26"/><text x="250" y="224" class="mid s">PIC</text>
+  <line class="opt" x1="120" y1="210" x2="300" y2="210"/>
+  <rect class="m-si" x="118" y="172" width="100" height="24"/><text x="168" y="189" class="mid s">EIC</text>
+  <circle class="m-solder" cx="130" cy="201" r="4.5"/><circle class="m-solder" cx="149" cy="201" r="4.5"/><circle class="m-solder" cx="168" cy="201" r="4.5"/><circle class="m-solder" cx="187" cy="201" r="4.5"/><circle class="m-solder" cx="206" cy="201" r="4.5"/>
+  <path class="elec thick" d="M98 206 C90 178 54 186 50 232"/>
+  <text x="22" y="176" class="s elec">bond wire</text>
+  <text x="226" y="197" class="s">micro-bumps</text>
+  <rect class="m-glass" x="300" y="204" width="26" height="28"/>
+  <line class="opt thick" x1="326" y1="212" x2="420" y2="212" marker-end="url(#arr-opt)"/>
+  <text x="446" y="176" class="t">2 · EIC flip-chipped on the PIC</text>
+  <text x="446" y="198" class="s">Micro-bumps: ≈ 10–30 pH, a few fF.</text>
+  <text x="446" y="216" class="s">The RF path is short; power and control</text>
+  <text x="446" y="234" class="s">still leave the PIC through wirebonds.</text>
+  <text x="446" y="256" class="s m">Common in 100G-per-lane silicon engines.</text>
+
+  <!-- ROW 3: PIC with TSVs (y0 = 280) -->
+  <rect class="m-org" x="30" y="382" width="390" height="22"/>
+  <rect class="m-si" x="90" y="346" width="210" height="24"/><text x="264" y="363" class="mid s">PIC</text>
+  <line class="opt" x1="230" y1="350" x2="300" y2="350"/>
+  <rect class="m-metal" x="106" y="346" width="5" height="24"/><rect class="m-metal" x="134" y="346" width="5" height="24"/><rect class="m-metal" x="162" y="346" width="5" height="24"/><rect class="m-metal" x="190" y="346" width="5" height="24"/><rect class="m-metal" x="218" y="346" width="5" height="24"/>
+  <circle class="m-solder" cx="108" cy="376" r="5.5"/><circle class="m-solder" cx="136" cy="376" r="5.5"/><circle class="m-solder" cx="164" cy="376" r="5.5"/><circle class="m-solder" cx="192" cy="376" r="5.5"/><circle class="m-solder" cx="220" cy="376" r="5.5"/><circle class="m-solder" cx="250" cy="376" r="5.5"/><circle class="m-solder" cx="280" cy="376" r="5.5"/>
+  <text x="58" y="362" class="end s">TSVs</text><line class="thin" x1="62" y1="358" x2="104" y2="358"/>
+  <rect class="m-si" x="100" y="312" width="130" height="24"/><text x="165" y="329" class="mid s">EIC</text>
+  <circle class="m-solder" cx="108" cy="341" r="4.5"/><circle class="m-solder" cx="136" cy="341" r="4.5"/><circle class="m-solder" cx="164" cy="341" r="4.5"/><circle class="m-solder" cx="192" cy="341" r="4.5"/><circle class="m-solder" cx="220" cy="341" r="4.5"/>
+  <rect class="m-glass" x="300" y="342" width="26" height="28"/>
+  <line class="opt thick" x1="326" y1="352" x2="420" y2="352" marker-end="url(#arr-opt)"/>
+  <text x="446" y="316" class="t">3 · PIC with through-silicon vias</text>
+  <text x="446" y="338" class="s">No wirebonds: signals and power go</text>
+  <text x="446" y="356" class="s">straight down through the thinned PIC.</text>
+  <text x="446" y="374" class="s">The PIC acts as a small interposer.</text>
+  <text x="446" y="396" class="s m">The route to dense co-packaged engines.</text>
+
+  <!-- ROW 4: hybrid bonded (y0 = 420) -->
+  <rect class="m-org" x="30" y="522" width="390" height="22"/>
+  <rect class="m-si" x="90" y="484" width="210" height="26"/><text x="264" y="502" class="mid s">PIC</text>
+  <line class="opt" x1="236" y1="488" x2="300" y2="488"/>
+  <rect class="m-si" x="100" y="458" width="130" height="26"/><text x="165" y="475" class="mid s">EIC</text>
+  <rect class="m-metal" x="108" y="480" width="4" height="8"/><rect class="m-metal" x="120" y="480" width="4" height="8"/><rect class="m-metal" x="132" y="480" width="4" height="8"/><rect class="m-metal" x="144" y="480" width="4" height="8"/><rect class="m-metal" x="156" y="480" width="4" height="8"/><rect class="m-metal" x="168" y="480" width="4" height="8"/><rect class="m-metal" x="180" y="480" width="4" height="8"/><rect class="m-metal" x="192" y="480" width="4" height="8"/><rect class="m-metal" x="204" y="480" width="4" height="8"/><rect class="m-metal" x="216" y="480" width="4" height="8"/>
+  <circle class="m-solder" cx="108" cy="516" r="5.5"/><circle class="m-solder" cx="136" cy="516" r="5.5"/><circle class="m-solder" cx="164" cy="516" r="5.5"/><circle class="m-solder" cx="192" cy="516" r="5.5"/><circle class="m-solder" cx="220" cy="516" r="5.5"/><circle class="m-solder" cx="250" cy="516" r="5.5"/><circle class="m-solder" cx="280" cy="516" r="5.5"/>
+  <text x="58" y="488" class="end s">Cu pads</text><line class="thin" x1="62" y1="484" x2="106" y2="484"/>
+  <rect class="m-glass" x="300" y="482" width="26" height="28"/>
+  <line class="opt thick" x1="326" y1="490" x2="420" y2="490" marker-end="url(#arr-opt)"/>
+  <text x="446" y="456" class="t">4 · EIC hybrid-bonded to the PIC</text>
+  <text x="446" y="478" class="s">Copper pads fuse directly at ≤ 10 µm</text>
+  <text x="446" y="496" class="s">pitch: under 1 fF, built at wafer level.</text>
+  <text x="446" y="514" class="s">Lowest parasitics; no rework at all.</text>
+  <text x="446" y="536" class="s m">Example: TSMC COUPE (SoIC-X bonding).</text>
+</svg>
+<div class="key-row"><span><i class="sw m-si"></i>silicon die</span><span><i class="sw m-org"></i>substrate</span><span><i class="sw m-solder"></i>solder bump</span><span><i class="sw m-metal"></i>copper (TSV, bond pad)</span><span><i class="sw m-glass"></i>fibre array block</span><span><i class="sw c-elec"></i>bond wire</span><span><i class="sw c-opt"></i>light</span></div>
+<figcaption><b>Drawn:</b> four ways to join the EIC to the PIC, in cross-section from top to bottom: side by side and wire-bonded, EIC flip-chipped on the PIC, PIC with through-silicon vias, EIC hybrid-bonded to the PIC; text beside each gives parasitics and trade-offs. Top to bottom, the EIC–PIC joint shrinks from a millimetre of wire to a micron of copper; testability and rework shrink with it, so assembly yield becomes a first-order cost (<a data-ch-link="L4"></a>).</figcaption>
+</figure>
+
+<p>Going down the figure the parasitics of the joint fall. The ability to test each die alone and to replace a bad one falls with them.</p>
+
+<div class="trap"><p><b>"3D" does not mean "better" by itself.</b> The stacked EIC puts watts of amplifier heat on temperature-sensitive rings and covers the PIC surface a grating coupler or wafer-level optical probe needs. Floor-plan the stack electrically, optically and thermally at once.</p></div>
+</section>
+
+<section class="sec" id="cpo">
+<h2>The co-packaged assembly</h2>
+<p class="lead">In co-packaged optics (CPO) the optical engines sit on the same substrate as the switch or accelerator chip. The package edge, the "shoreline", is the scarce resource.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 300" role="img" aria-label="Top view of a co-packaged switch: a square substrate with the switch chip in the centre and sixteen optical engines around its four sides, fibre ribbons leaving outward.">
+  <rect class="m-org" x="40" y="20" width="270" height="260" rx="4"/>
+  <rect class="m-si" x="125" y="100" width="100" height="100"/>
+  <text x="175" y="147" class="mid t">ASIC</text><text x="175" y="164" class="mid s">512 lanes</text>
+  
+    <rect class="m-si" x="84" y="40" width="34" height="24"/><rect class="m-si" x="128" y="40" width="34" height="24"/><rect class="m-si" x="172" y="40" width="34" height="24"/><rect class="m-si" x="216" y="40" width="34" height="24"/>
+    <rect class="m-si" x="84" y="236" width="34" height="24"/><rect class="m-si" x="128" y="236" width="34" height="24"/><rect class="m-si" x="172" y="236" width="34" height="24"/><rect class="m-si" x="216" y="236" width="34" height="24"/>
+    <rect class="m-si" x="58" y="72" width="24" height="34"/><rect class="m-si" x="58" y="114" width="24" height="34"/><rect class="m-si" x="58" y="156" width="24" height="34"/><rect class="m-si" x="58" y="198" width="24" height="34"/>
+    <rect class="m-si" x="268" y="72" width="24" height="34"/><rect class="m-si" x="268" y="114" width="24" height="34"/><rect class="m-si" x="268" y="156" width="24" height="34"/><rect class="m-si" x="268" y="198" width="24" height="34"/>
+  
+  <path class="elec" d="M145 100 L101 64"/><path class="elec" d="M165 100 L145 64"/><path class="elec" d="M185 100 L189 64"/><path class="elec" d="M205 100 L233 64"/><path class="elec" d="M145 200 L101 236"/><path class="elec" d="M165 200 L145 236"/><path class="elec" d="M185 200 L189 236"/><path class="elec" d="M205 200 L233 236"/><path class="elec" d="M125 120 L82 89"/><path class="elec" d="M125 140 L82 131"/><path class="elec" d="M125 160 L82 173"/><path class="elec" d="M125 180 L82 215"/><path class="elec" d="M225 120 L268 89"/><path class="elec" d="M225 140 L268 131"/><path class="elec" d="M225 160 L268 173"/><path class="elec" d="M225 180 L268 215"/>
+  <path class="opt" d="M101 40 V8"/><path class="opt" d="M145 40 V8"/><path class="opt" d="M189 40 V8"/><path class="opt" d="M233 40 V8"/><path class="opt" d="M101 260 V292"/><path class="opt" d="M145 260 V292"/><path class="opt" d="M189 260 V292"/><path class="opt" d="M233 260 V292"/><path class="opt" d="M58 89 H18"/><path class="opt" d="M58 131 H18"/><path class="opt" d="M58 173 H18"/><path class="opt" d="M58 215 H18"/><path class="opt" d="M292 89 H332"/><path class="opt" d="M292 131 H332"/><path class="opt" d="M292 173 H332"/><path class="opt" d="M292 215 H332"/>
+  <!-- labels -->
+  <line class="thin" x1="312" y1="44" x2="352" y2="44"/>
+  <text x="358" y="48">package edge = the "shoreline"</text>
+  <text x="344" y="93" class="opt">fibre ribbon → front panel</text>
+  <line class="thin" x1="294" y1="162" x2="352" y2="162"/>
+  <text x="358" y="166">optical engine (PIC + EIC)</text>
+  <text x="358" y="196" class="elec">substrate trace: a few mm, ASIC edge → engine</text>
+  <line class="dim" x1="358" y1="212" x2="706" y2="212"/>
+  <text x="358" y="234" class="s">Example · Broadcom Bailly: eight 6.4 Tb/s engines</text>
+  <text x="358" y="250" class="s">around a 51.2 Tb/s Tomahawk 5 chip.</text>
+  <text x="358" y="274" class="s m">Sixteen engines drawn for illustration.</text>
+</svg>
+<div class="key-row"><span><i class="sw m-org"></i>package substrate</span><span><i class="sw m-si"></i>switch chip and optical engines</span><span><i class="sw c-elec"></i>electrical escape (substrate trace)</span><span><i class="sw c-opt"></i>fibre ribbons</span></div>
+<figcaption><b>Drawn:</b> plan view of a co-packaged switch: the ASIC in the centre, sixteen optical engines (PIC + EIC) around the package edge (the "shoreline"), each with a fibre ribbon to the front panel. Every engine is a few millimetres from the ASIC edge. Architecture comparison and shoreline arithmetic: <a data-ch-link="L1"></a>.</figcaption>
+</figure>
+
+<p>How much data can leave the package is a counting argument. One edge holds a number of engines, each engine a number of fibres, each fibre a number of wavelengths, and each wavelength carries one lane.</p>
+
+<div class="eq" data-label="Capacity leaving one package edge" data-src="Counting argument stated in this chapter; worked with numbers in chapter L1">
+$$ C_{\mathrm{edge}} = N_{\mathrm{eng}} \times N_{\mathrm{fib}} \times N_{\lambda} \times R_{\mathrm{lane}} $$
+<div class="where">$N_{\mathrm{eng}}$ engines per edge · $N_{\mathrm{fib}}$ fibres per engine · $N_\lambda$ wavelengths per fibre · $R_{\mathrm{lane}}$ lane rate. Fibres at 127 µm pitch, bumps at 130 µm pitch and kilowatt-class cooling all compete for the same perimeter; the package total is the sum over its edges.</div>
+</div>
+
+<p>The four factors multiply, so doubling any one of them doubles the capacity of the edge. The first two are limited by the length of the edge, because the engines and their fibres have to fit along it.</p>
+
+<div class="industry" data-title="wafer-level optical engines">
+<ul>
+<li><span class="co">TSMC</span> COUPE ("compact universal photonic engine"): electronic die on photonic die with SoIC-X (system on integrated chips) hybrid bonding. 2024 roadmap: first an engine for 1.6 Tb/s pluggable modules, then engines on a CoWoS (chip-on-wafer-on-substrate) substrate as co-packaged optics.</li>
+<li><span class="co">NVIDIA</span> states that its Quantum-X and Spectrum-X Photonics switches use COUPE-based engines with micro-ring modulators at 200 Gb/s per lane.</li>
+<li><span class="co">Broadcom</span> has announced three generations of co-packaged switches: Humboldt (25.6 Tb/s, with Tencent, 2022), Bailly (51.2 Tb/s, delivered 2024) and Davisson (102.4 Tb/s, 2025).</li>
+</ul>
+<p><b>The shared challenge:</b> every engine must be known-good before it joins a package with a very expensive ASIC: optical test at wafer level, before any fibre is attached. <span class="asof">Vendor announcements, as of 2026.</span></p>
+</div>
+</section>
+
+<section class="sec" id="optical-io">
+<h2>Getting light in and out</h2>
+<p class="lead">Two Gaussian spots couple well only if they have the same size, the same axis, the same direction, and touch. Each condition has a closed-form penalty.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 20 720 290" role="img" aria-label="Five ways to attach fibre to a photonic chip: butt coupling in a V-groove, grating coupler with an angled fibre array, expanded-beam lenses, a photonic wire bond, and a detachable connector.">
+  <!-- a) V-groove edge -->
+  <rect class="m-si" x="14" y="92" width="62" height="30"/><text x="45" y="117" class="mid s">PIC</text>
+  <line class="opt" x1="20" y1="100" x2="76" y2="100"/>
+  <rect class="m-glass" x="78" y="90" width="52" height="20" rx="3"/>
+  <line class="opt thick" x1="78" y1="100" x2="130" y2="100"/>
+  <rect class="m-si" x="78" y="110" width="52" height="12"/>
+  <text x="104" y="80" class="mid s">fibre in groove</text>
+  <text x="72" y="150" class="mid t">Edge, V-groove</text>
+  <text x="72" y="168" class="mid s">fibre butted to a</text>
+  <text x="72" y="183" class="mid s">spot-size converter</text>
+  <text x="72" y="204" class="mid s m">± 0.5–2 µm</text>
+  <!-- b) grating coupler -->
+  <rect class="m-si" x="158" y="100" width="116" height="22"/><text x="186" y="117" class="mid s">PIC</text>
+  <line class="opt" x1="164" y1="104" x2="216" y2="104"/>
+  <path class="thin" d="M216 100 v6 M221 100 v6 M226 100 v6 M231 100 v6 M236 100 v6 M241 100 v6"/>
+  <path class="m-glass" d="M222 96 L240 96 L252 34 L234 34 Z"/>
+  <line class="opt thick" x1="230" y1="98" x2="243" y2="34"/>
+  <text x="218" y="60" class="end s">fibre</text>
+  <text x="216" y="150" class="mid t">Grating coupler</text>
+  <text x="216" y="168" class="mid s">fibre array from above,</text>
+  <text x="216" y="183" class="mid s">tilted ≈ 8°</text>
+  <text x="216" y="204" class="mid s m">± 2–3 µm</text>
+  <text x="216" y="219" class="mid s m">≈ 30–40 nm band</text>
+  <!-- c) expanded beam -->
+  <rect class="m-si" x="302" y="92" width="40" height="30"/><text x="322" y="117" class="mid s">PIC</text>
+  <line class="opt" x1="306" y1="100" x2="342" y2="100"/>
+  <ellipse class="m-glass" cx="350" cy="100" rx="6" ry="16"/>
+  <ellipse class="m-glass" cx="384" cy="100" rx="6" ry="16"/>
+  <rect class="glow" x="354" y="86" width="26" height="28"/>
+  <rect class="m-glass" x="392" y="92" width="26" height="16" rx="3"/>
+  <line class="opt thick" x1="392" y1="100" x2="418" y2="100"/>
+  <text x="367" y="74" class="mid s">lenses</text>
+  <text x="360" y="150" class="mid t">Expanded beam</text>
+  <text x="360" y="168" class="mid s">two lenses, wide</text>
+  <text x="360" y="183" class="mid s">collimated beam</text>
+  <text x="360" y="204" class="mid s m">± 10+ µm</text>
+  <text x="360" y="219" class="mid s m">but ± 0.5° tilt</text>
+  <!-- d) photonic wire bond -->
+  <rect class="m-si" x="446" y="96" width="44" height="26"/><text x="468" y="117" class="mid s">PIC</text>
+  <line class="opt" x1="450" y1="100" x2="488" y2="100"/>
+  <path class="opt thick" d="M488 100 C500 60 520 60 532 96"/>
+  <rect class="m-glass" x="532" y="88" width="28" height="16" rx="3"/>
+  <line class="opt thick" x1="532" y1="96" x2="560" y2="96"/>
+  <text x="510" y="58" class="mid s">polymer wire</text>
+  <text x="504" y="150" class="mid t">Photonic wire bond</text>
+  <text x="504" y="168" class="mid s">polymer waveguide written</text>
+  <text x="504" y="183" class="mid s">between the facets</text>
+  <text x="504" y="204" class="mid s m">placement ± 10s of µm</text>
+  <!-- e) detachable -->
+  <rect class="m-si" x="590" y="96" width="40" height="26"/><text x="610" y="117" class="mid s">PIC</text>
+  <line class="opt" x1="594" y1="100" x2="630" y2="100"/>
+  <rect class="m-metal" x="630" y="86" width="14" height="30"/>
+  <rect class="m-glass" x="660" y="90" width="44" height="20" rx="3"/>
+  <line class="opt thick" x1="660" y1="100" x2="704" y2="100"/>
+  <line class="dim" x1="646" y1="78" x2="700" y2="78" marker-start="url(#arr-mute)" marker-end="url(#arr-mute)"/>
+  <text x="673" y="68" class="mid s">plug / unplug</text>
+  <text x="648" y="150" class="mid t">Detachable</text>
+  <text x="648" y="168" class="mid s">receptacle on the chip,</text>
+  <text x="648" y="183" class="mid s">plug mated after reflow</text>
+  <text x="648" y="204" class="mid s m">serviceable in the field</text>
+  <!-- legends, one per panel -->
+<line class="mute thin" x1="14" y1="232" x2="130" y2="232"/><line class="mute thin" x1="158" y1="232" x2="274" y2="232"/><line class="mute thin" x1="302" y1="232" x2="418" y2="232"/><line class="mute thin" x1="446" y1="232" x2="562" y2="232"/><line class="mute thin" x1="590" y1="232" x2="706" y2="232"/>
+  <rect class="m-si" x="14" y="242" width="14" height="10"/><text x="34" y="250" class="s">photonic chip</text><rect class="m-glass" x="14" y="259" width="14" height="10"/><text x="34" y="267" class="s">fibre / glass block</text><line class="opt" x1="14" y1="281" x2="28" y2="281"/><text x="34" y="284" class="s">guided light</text>
+  <rect class="m-si" x="158" y="242" width="14" height="10"/><text x="178" y="250" class="s">photonic chip</text><rect class="m-glass" x="158" y="259" width="14" height="10"/><text x="178" y="267" class="s">fibre / glass block</text><line class="opt" x1="158" y1="281" x2="172" y2="281"/><text x="178" y="284" class="s">guided light</text>
+  <rect class="m-si" x="302" y="242" width="14" height="10"/><text x="322" y="250" class="s">photonic chip</text><rect class="m-glass" x="302" y="259" width="14" height="10"/><text x="322" y="267" class="s">lens / fibre block</text><line class="opt" x1="302" y1="281" x2="316" y2="281"/><text x="322" y="284" class="s">guided light</text>
+  <rect class="m-si" x="446" y="242" width="14" height="10"/><text x="466" y="250" class="s">photonic chip</text><rect class="m-glass" x="446" y="259" width="14" height="10"/><text x="466" y="267" class="s">fibre / glass block</text><line class="opt" x1="446" y1="281" x2="460" y2="281"/><text x="466" y="284" class="s">guided light</text>
+  <rect class="m-si" x="590" y="242" width="14" height="10"/><text x="610" y="250" class="s">photonic chip</text><rect class="m-glass" x="590" y="259" width="14" height="10"/><text x="610" y="267" class="s">fibre / glass block</text><rect class="m-metal" x="590" y="276" width="14" height="10"/><text x="610" y="284" class="s">receptacle</text><line class="opt" x1="590" y1="298" x2="604" y2="298"/><text x="610" y="301" class="s">guided light</text>
+</svg>
+<figcaption><b>Drawn:</b> five fibre-attach schemes side by side, each a side-view sketch of photonic chip and fibre / glass block with the guided light: edge V-groove, grating coupler, expanded beam, photonic wire bond and detachable connector; under each, its alignment tolerance (for the wire bond its placement tolerance, for the connector its serviceability). The mode size at the joint decides them. Coupler physics (gratings, inverse tapers) is in <a data-ch-link="B5"></a>.</figcaption>
+</figure>
+
+<p>The tolerances in the figure all follow from one model. Treat the mode on each side of the joint as a Gaussian spot with radius $w_1$ or $w_2$ and take the overlap of the two fields. With the axes parallel and the facets touching, the efficiency is a product of two factors.</p>
+
+<div class="eq key" data-label="Coupling between two Gaussian modes" data-src="D. Marcuse, 'Loss analysis of single-mode fiber splices', Bell Syst. Tech. J. 56, 703 (1977)" data-cite="3">
+$$ \eta = \underbrace{\left(\frac{2w_1w_2}{w_1^2+w_2^2}\right)^{2}}_{\text{size mismatch}} \times \underbrace{\exp\!\left(-\frac{2d^2}{w_1^2+w_2^2}\right)}_{\text{lateral offset } d} $$
+<div class="where">$\eta$ power coupling efficiency · $w_1, w_2$ mode-field radii (MFD/2, at $1/e^2$ intensity) · $d$ lateral offset between the axes · loss in dB $= -10\log_{10}\eta$</div>
+</div>
+<p>Where (K4.4) comes from: the power that crosses the joint is the normalised overlap integral of the two mode fields; with both modes taken as Gaussians with flat phase fronts (axes parallel, facets touching), the integral is done in closed form. This is the Gaussian approximation Marcuse uses <a class="cite" href="#src-3">[3]</a>.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ \eta = \frac{\left|\iint E_1 E_2^{*}\,\dd x\,\dd y\right|^2}{\iint |E_1|^2\,\dd x\,\dd y \;\iint |E_2|^2\,\dd x\,\dd y} $$</div><div class="dw">fraction of the incoming mode $E_1$ that projects onto the outgoing mode $E_2$</div></div>
+<div class="dl"><div class="dm">$$ E_1 = e^{-(x^2+y^2)/w_1^2}, \qquad E_2 = e^{-[(x-d)^2+y^2]/w_2^2} $$</div><div class="dw">fundamental modes as Gaussians of field radius $w$ ($1/e^2$ in intensity), the second shifted by $d$ along $x$</div></div>
+<div class="dl"><div class="dm">$$ \iint |E_i|^2\,\dd x\,\dd y = \frac{\pi w_i^2}{2} $$</div><div class="dw">normalisation, from $\int e^{-2x^2/w^2}\dd x = \sqrt{\pi/2}\,w$</div></div>
+<div class="dl"><div class="dm">$$ \frac{1}{a^2} = \frac{1}{w_1^2} + \frac{1}{w_2^2} \;\Rightarrow\; a^2 = \frac{w_1^2 w_2^2}{w_1^2+w_2^2} $$</div><div class="dw">the product $E_1E_2$ is a Gaussian of width $a$; collect the $x^2$ terms of its exponent</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} \int e^{-x^2/w_1^2 - (x-d)^2/w_2^2}\,\dd x &= \sqrt{\pi}\,a\;e^{-d^2/(w_1^2+w_2^2)} \\ \int e^{-y^2/a^2}\,\dd y &= \sqrt{\pi}\,a \end{aligned} $$</div><div class="dw">complete the square in $x$; what is left outside the square is the offset term</div></div>
+<div class="dl"><div class="dm">$$ \eta = \frac{\pi^2 a^4\,e^{-2d^2/(w_1^2+w_2^2)}}{\pi^2 w_1^2 w_2^2/4} = \frac{4\,w_1^2 w_2^2}{(w_1^2+w_2^2)^2}\,e^{-2d^2/(w_1^2+w_2^2)} $$</div><div class="dw">square the overlap, divide by the two normalisations, insert $a^2$</div></div>
+<div class="dl"><div class="dm">$$ \eta = \left(\frac{2w_1w_2}{w_1^2+w_2^2}\right)^{2} \exp\!\left(-\frac{2d^2}{w_1^2+w_2^2}\right) $$</div><div class="dw">equation (K4.4)</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} \eta_{\mathrm{size}} &= \left(\frac{2w_1w_2}{w_1^2+w_2^2}\right)^{2} = \left(\frac{2 \times 1.5 \times 4.6}{1.5^2+4.6^2}\right)^{2} \\ &= 0.35 \;\Rightarrow\; 4.6\ \mathrm{dB} \end{aligned} $$</div><div class="dw">check: a 3 µm spot ($w_1 = 1.5$ µm) butted onto standard fibre at 1310 nm ($w_2 = 4.6$ µm), no offset</div></div>
+</div>
+<p>The first factor is one when $w_1 = w_2$ and falls as the radii differ, which is why a spot-size converter is placed between the waveguide and the fibre. The second factor is a Gaussian in the offset $d$, measured against the mode radii. Tilt and gap each add a further penalty factor, written below for equal radii $w$.</p>
+
+<div class="grid2">
+<div class="eq" data-label="Tilt (equal mode radii w)" data-src="Marcuse (1977); small-angle form" data-cite="3">
+$$ \eta_\theta = \exp\!\left[-\left(\frac{\pi w\,\theta}{\lambda}\right)^{2}\right] $$
+<div class="where">$\theta$ tilt between the two beam axes (radians, in the gap medium) · $\lambda$ wavelength</div>
+</div>
+<div class="eq" data-label="Gap (equal mode radii w)" data-src="Marcuse (1977)" data-cite="3">
+$$ \eta_z = \frac{1}{1 + \left(z/2z_R\right)^2}, \qquad z_R = \frac{\pi w^2}{\lambda} $$
+<div class="where">$z$ gap between the facets · $z_R$ Rayleigh range</div>
+</div>
+</div>
+<p>The mode radius enters the tilt penalty the opposite way round from the offset penalty: a larger $w$ makes the joint more sensitive to angle. The gap is measured against the Rayleigh range $z_R$, which grows as $w^2$, so a wide beam tolerates a long gap. Setting the offset and the tilt exponentials each to a 1 dB loss gives the two tolerances below.</p>
+
+<div class="eq key" data-label="1 dB tolerances — and why you cannot win both" data-src="Derived: set each exponential above to 10^(−0.1)">
+$$ d_{1\mathrm{dB}} = \underbrace{\sqrt{0.1\ln 10}}_{0.48}\,w, \qquad \theta_{1\mathrm{dB}} = 0.48\,\frac{\lambda}{\pi w} \qquad\Longrightarrow\qquad d_{1\mathrm{dB}}\cdot\theta_{1\mathrm{dB}} = 0.073\,\lambda $$
+<div class="where">$d_{1\mathrm{dB}}$, $\theta_{1\mathrm{dB}}$ offset and tilt that each cost 1 dB (equal radii $w$) · $0.48 = \sqrt{0.1\ln 10}$, from $e^{-x^2} = 10^{-0.1}$ (1 dB). Expanding the beam buys lateral tolerance and pays for it in angular tolerance, one for one.</div>
+</div>
+<p>Where (K4.7) comes from: put $w_1 = w_2 = w$ in the offset factor of (K4.4) and in the tilt factor (K4.5), and ask what offset or tilt alone brings each down to $10^{-0.1}$, a 1 dB loss.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ \exp\!\left(-\frac{2d^2}{w^2+w^2}\right) = e^{-d^2/w^2} $$</div><div class="dw">offset factor of (K4.4) with equal radii</div></div>
+<div class="dl"><div class="dm">$$ e^{-d_{1\mathrm{dB}}^2/w^2} = 10^{-0.1} \;\Rightarrow\; \frac{d_{1\mathrm{dB}}^2}{w^2} = 0.1\ln 10 = 0.230 $$</div><div class="dw">1 dB means $-10\log_{10}\eta = 1$; take the natural log of both sides</div></div>
+<div class="dl"><div class="dm">$$ d_{1\mathrm{dB}} = \sqrt{0.230}\;w = 0.48\,w $$</div><div class="dw">offset tolerance</div></div>
+<div class="dl"><div class="dm">$$ \left(\frac{\pi w\,\theta_{1\mathrm{dB}}}{\lambda}\right)^{2} = 0.230 \;\Rightarrow\; \theta_{1\mathrm{dB}} = 0.48\,\frac{\lambda}{\pi w} $$</div><div class="dw">same condition on the tilt factor (K4.5)</div></div>
+<div class="dl"><div class="dm">$$ d_{1\mathrm{dB}}\cdot\theta_{1\mathrm{dB}} = 0.230\,\frac{\lambda}{\pi} = 0.073\,\lambda $$</div><div class="dw">multiply: $w$ cancels, equation (K4.7)</div></div>
+</div>
+
+<p>The offset tolerance is proportional to $w$ and the tilt tolerance to $1/w$, so their product does not contain $w$ and depends on the wavelength alone. In the demo, compare the three mode sizes in the two plots: the curve that is flattest against offset is the steepest against tilt.</p>
+
+<div class="demo" id="demo-align"></div>
+<script>
+/* freeSpot(o, cands, taken): a text mark for plot o at the first candidate spot that stays inside the plot box and
+   that no curve, dot, level line, dimension arrow or earlier label (boxes in taken) crosses; if none is clear, the one with the fewest crossings.
+   A candidate is { at: [x, y] (data), dx, dy (px), anchor, text }; the result is a { text, at, anchor, bold } mark.
+   text may be an array of lines (15 px apart): the result then carries the other lines in .more (see putSpot). */
+function freeSpot(o, cands, taken) {
+  var W = o.w || 640, H = o.h || 340, l = o.ml || 64, t = o.mt || 12, pw = W - l - (o.mr || 18), ph = H - t - 46, X = o.x, Y = o.y;
+  function f(ax, v) { return ax.log ? Math.log10(v) : v; }
+  function sx(v) { return l + (f(X, v) - f(X, X.min)) / (f(X, X.max) - f(X, X.min)) * pw; }
+  function sy(v) { return t + ph - (f(Y, v) - f(Y, Y.min)) / (f(Y, Y.max) - f(Y, Y.min)) * ph; }
+  function ix(p) { var a = f(X, X.min) + (p - l) / pw * (f(X, X.max) - f(X, X.min)); return X.log ? Math.pow(10, a) : a; }
+  function iy(p) { var a = f(Y, Y.min) + (t + ph - p) / ph * (f(Y, Y.max) - f(Y, Y.min)); return Y.log ? Math.pow(10, a) : a; }
+  function hits(b) {
+    var n = b[0] >= l && b[2] <= l + pw && b[1] >= t && b[3] <= t + ph ? 0 : 100;
+    (taken || []).forEach(function (k) { if (b[0] < k[2] && k[0] < b[2] && b[1] < k[3] && k[1] < b[3]) n += 3; });
+    (o.marks || []).forEach(function (mk) {
+      if (mk.pt) { var x = sx(mk.pt[0]), y = sy(mk.pt[1]); if (x > b[0] - 5 && x < b[2] + 5 && y > b[1] - 5 && y < b[3] + 5) n += 2; }
+      if (mk.h != null) { var yh = sy(mk.h); if (yh > b[1] && yh < b[3]) n += 1; }
+      if (mk.v != null) { var xv = sx(mk.v); if (xv > b[0] && xv < b[2]) n += 1; }
+      if (mk.dim) { var yd = sy(mk.y), xa = Math.min(sx(mk.dim[0]), sx(mk.dim[1])), xb = Math.max(sx(mk.dim[0]), sx(mk.dim[1])); if (yd > b[1] - 3 && yd < b[3] + 3 && xb > b[0] && xa < b[2]) n += 1; }
+      if (mk.vdim) { var xd = sx(mk.x), ya = Math.min(sy(mk.vdim[0]), sy(mk.vdim[1])), yb = Math.max(sy(mk.vdim[0]), sy(mk.vdim[1])); if (xd > b[0] - 3 && xd < b[2] + 3 && yb > b[1] && ya < b[3]) n += 1; }
+    });
+    (o.series || []).forEach(function (s) {
+      for (var i = 1; i < s.pts.length; i++) {
+        var a = s.pts[i - 1], c = s.pts[i]; if (!a || !c) continue;
+        var p = [sx(a[0]), sy(a[1])], q = [sx(c[0]), sy(c[1])]; if (![p[0], p[1], q[0], q[1]].every(isFinite)) continue;
+        for (var k = 0; k <= 8; k++) { var x = p[0] + (q[0] - p[0]) * k / 8, y = p[1] + (q[1] - p[1]) * k / 8; if (x > b[0] && x < b[2] && y > b[1] && y < b[3]) { n += 1; return; } }
+      }
+    });
+    return n;
+  }
+  var best = null;
+  for (var i = 0; i < cands.length; i++) {
+    var c = cands[i], L = [].concat(c.text), x = sx(c.at[0]) + (c.dx || 0), y = sy(c.at[1]) + (c.dy || 0);
+    var w = Math.max.apply(null, L.map(function (s) { return 6.9 * String(s).replace(/[_^{}]/g, '').length; }));
+    var x0 = c.anchor === 'end' ? x - w : c.anchor === 'middle' ? x - w / 2 : x, b = [x0 - 2, y - 12, x0 + w + 2, y + 4 + 15 * (L.length - 1)], n = hits(b);
+    if (!best || n < best[2]) best = [{ text: L[0], at: [ix(x), iy(y)], anchor: c.anchor || 'start', bold: true,
+      more: L.slice(1).map(function (s, k) { return { text: s, at: [ix(x), iy(y + 15 * (k + 1))], anchor: c.anchor || 'start' }; }) }, b, n];
+    if (n === 0) break;
+  }
+  if (taken && best) taken.push(best[1]);
+  if (best) best[0].hits = best[2];   /* 0 when the spot is clear */
+  return best && best[0];
+}
+/* putSpot(o, mark, style): add a placed mark (and its further lines) to plot o, with the same colour and weight */
+function putSpot(o, m, color, bold) {
+  [m].concat(m.more || []).forEach(function (k) { if (color != null) k.color = color; k.bold = bold !== false; o.marks.push(k); });
+}
+Course.demo('#demo-align', {
+  title: 'Coupling loss versus misalignment for three mode sizes',
+  plots: 2,
+  controls: [
+    { key: 'lam', type: 'select', label: 'Wavelength', options: [['1.31', '1310 nm (fibre MFD 9.2 µm)'], ['1.55', '1550 nm (fibre MFD 10.4 µm)']], value: '1.31' },
+    { key: 'tilt', label: 'Fixed tilt, offset plot', min: 0, max: 3, step: 0.05, value: 0, unit: '°' },
+    { key: 'off', label: 'Fixed offset, tilt plot', min: 0, max: 10, step: 0.1, value: 0, unit: 'µm' },
+    { key: 'gap', label: 'Air gap, both plots', min: 0, max: 200, step: 2, value: 0, unit: 'µm' }
+  ],
+  render: function (v, ui) {
+    var lam = +v.lam, wf = lam < 1.4 ? 4.6 : 5.2, K = 10 / Math.LN10;
+    var modes = [{ n: '3 µm spot (converter + lensed fibre)', w: 1.5, c: 1 }, { n: 'standard fibre, ' + (2 * wf).toFixed(1) + ' µm', w: wf, c: 2 }, { n: '50 µm expanded beam', w: 25, c: 3 }];
+    /* each penalty in dB: offset K(d/w)², tilt K(πwθ/λ)², gap 10 log10(1 + (z/2z_R)²) */
+    function dOff(w, d) { return K * d * d / (w * w); }
+    function dTilt(w, thDeg) { var a = Math.PI * w * thDeg * Math.PI / 180 / lam; return K * a * a; }
+    function dGap(w, z) { var zR = Math.PI * w * w / lam; return 10 * Math.log10(1 + Math.pow(z / (2 * zR), 2)); }
+    function loss(w, d, thDeg, z) { return dOff(w, d) + dTilt(w, thDeg) + dGap(w, z); }
+    var xs = Course.math.linspace(0, 15, 151), ts = Course.math.linspace(0, 3, 121);
+    var o0 = { w: 440, h: 310, title: 'Loss versus lateral offset',
+      x: { label: 'Lateral offset (µm)', short: 'offset (µm)', min: 0, max: 15 }, y: { label: 'Coupling loss (dB)', min: 0, max: 6 },
+      series: modes.map(function (m) { return { name: m.n, color: m.c, pts: xs.map(function (d) { return [d, loss(m.w, d, v.tilt, v.gap)]; }) }; }), marks: [{ h: 1 }] };
+    var o1 = { w: 440, h: 310, title: 'Loss versus tilt',
+      x: { label: 'Tilt between beam axes (degrees)', short: 'tilt (°)', min: 0, max: 3 }, y: { label: 'Coupling loss (dB)', min: 0, max: 6 },
+      series: modes.map(function (m) { return { name: m.n, color: m.c, pts: ts.map(function (t) { return [t, loss(m.w, v.off, t, v.gap)]; }) }; }), marks: [{ h: 1 }] };
+    /* the dot where each curve crosses 1 dB, its value beside it; candidate spots: beside the dot, else higher up beside the curve */
+    function mark(o, takenBoxes, m, x1, xAt, unit, dig, xmax) {
+      var lab = '±' + x1.toFixed(dig) + unit, c = [];
+      if (x1 > xmax) return;
+      o.marks.push({ pt: [x1, 1], color: m.c });
+      c.push({ at: [x1, 1], dx: 8, dy: 17, text: lab }, { at: [x1, 1], dx: -8, dy: -7, anchor: 'end', text: lab });
+      [2.5, 3.2, 4, 4.8, 5.5].forEach(function (y) { var xc = xAt(y); if (isFinite(xc) && xc < xmax) c.push({ at: [xc, y], dx: 8, dy: 4, text: lab }); });
+      var mk = freeSpot(o, c, takenBoxes); mk.color = m.c; o.marks.push(mk);
+    }
+    var tk0 = [], tk1 = [];
+    modes.forEach(function (m) {
+      var B0 = dTilt(m.w, v.tilt) + dGap(m.w, v.gap), B1 = dOff(m.w, v.off) + dGap(m.w, v.gap);
+      if (B0 < 1) mark(o0, tk0, m, m.w * Math.sqrt((1 - B0) / K), function (y) { return y > B0 ? m.w * Math.sqrt((y - B0) / K) : NaN; }, ' µm', m.w < 3 ? 2 : 1, 15);
+      if (B1 < 1) mark(o1, tk1, m, lam / (Math.PI * m.w) * Math.sqrt((1 - B1) / K) * 180 / Math.PI, function (y) { return y > B1 ? lam / (Math.PI * m.w) * Math.sqrt((y - B1) / K) * 180 / Math.PI : NaN; }, '°', m.w > 10 ? 2 : 1, 3);
+    });
+    /* the 3 µm spot meets 1 dB of tilt far beyond 3°: say so in the empty upper right */
+    var bs = modes[0], B1s = dOff(bs.w, v.off) + dGap(bs.w, v.gap), th1 = lam / (Math.PI * bs.w) * Math.sqrt(Math.max(0, 1 - B1s) / K) * 180 / Math.PI;
+    if (B1s < 1 && th1 > 3) { var tx = '3 µm spot: ±' + th1.toFixed(1) + '° for 1 dB', ms = freeSpot(o1, [2.4, 3, 3.6, 4.2].map(function (y) { return { at: [3, y], dx: -6, anchor: 'end', text: tx }; }), tk1); ms.color = 1; o1.marks.push(ms); }
+    [[o0, tk0, 15], [o1, tk1, 3]].forEach(function (q) {
+      var c = [{ at: [q[2], 1], dx: -4, dy: 17, anchor: 'end', text: '1 dB' }, { at: [q[2], 1], dx: -4, dy: -6, anchor: 'end', text: '1 dB' }, { at: [q[2] * 0.45, 1], dx: 0, dy: -6, anchor: 'middle', text: '1 dB' }, { at: [q[2] * 0.6, 1], dx: 0, dy: 17, anchor: 'middle', text: '1 dB' }];
+      var mk = freeSpot(q[0], c, q[1]); mk.bold = false; q[0].marks.push(mk);
+    });
+    ui.plot(0, o0); ui.plot(1, o1);
+    ui.readout(modes.map(function (m) {
+      return ['Air gap costing 1 dB: ' + m.n.split(' (')[0], Course.fmt(1.018 * Math.PI * m.w * m.w / lam, 2) + ' µm'];
+    }));
+    ui.note('Dots: where each curve crosses 1 dB, with that offset or tilt. Model: two identical Gaussian modes in air; the three penalties are multiplied (valid for small simultaneous errors). Facet reflection and aberrations ignored. Small spot: forgiving in angle, brutal in position. Expanded beam: the reverse, and its gap tolerance is what makes a connector possible.');
+  }
+});
+</script>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Scheme</th><th>Alignment</th><th>Typical loss per facet</th><th>Survives solder reflow?</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td>Edge coupling, V-groove or fibre array</td><td>active, sub-µm to ± 1–2 µm</td><td>1–2 dB</td><td>not with standard epoxies</td><td>Broadband, both polarisations; needs a facet</td></tr>
+<tr><td>Grating coupler + fibre array</td><td>± 2–3 µm (± 2.3 µm in Chrostowski's example <a class="cite" href="#src-1">[1]</a>)</td><td>2–4 dB</td><td>not with standard epoxies</td><td>Wafer-level testable; band- and polarisation-limited</td></tr>
+<tr><td>Expanded beam (micro-lenses)</td><td>± 10 µm or more; tilt ± 0.5°</td><td>1–2 dB</td><td>lens stays, fibre mates later</td><td>Basis of most detachables</td></tr>
+<tr><td>Photonic wire bond</td><td>written to fit after placement</td><td>1–2 dB reported</td><td>after assembly</td><td>Serial writing step per joint</td></tr>
+<tr><td>Detachable connector</td><td>passive, mechanical</td><td>vendors quote ≈ 0.5–1.5 dB</td><td>receptacle yes; plug added after</td><td>Engine testable, fibre replaceable</td></tr>
+</tbody></table></div>
+
+<div class="ex" data-title="Tolerance of a standard-fibre joint at 1310 nm">
+<p>MFD $= 9.2\um$, so $w = 4.6\um$:</p>
+<p>1 dB tolerances (K4.7), where $0.48 = \sqrt{0.1\ln 10}$ is the offset, in units of $w$, at which a Gaussian factor falls to $10^{-0.1}$ (1 dB):</p>
+$$ \begin{aligned} d_{1\mathrm{dB}} &= 0.48\,w \;\text{(K4.7)} = 0.48 \times 4.6 = 2.2\um \\ \theta_{1\mathrm{dB}} &= 0.48\,\frac{\lambda}{\pi w} \;\text{(K4.7)} = 0.48 \times \frac{1.31}{\pi \times 4.6} = 43\un{mrad} = 2.5^\circ \end{aligned} $$
+<p>The same equations for a 3 µm spot (compact converter, $w = 1.5\um$) and a 50 µm expanded beam ($w = 25\um$):</p>
+$$ \begin{aligned} w = 1.5\um&: \quad d_{1\mathrm{dB}} = 0.48 \times 1.5 = 0.72\um \\ w = 25\um&: \quad d_{1\mathrm{dB}} = 0.48 \times 25 = 12\um, \quad \theta_{1\mathrm{dB}} = 0.48 \times \frac{1.31}{\pi \times 25} = 8.0\un{mrad} = 0.46^\circ \end{aligned} $$
+</div>
+
+<div class="trap"><p><b>Solder reflow is hotter than fibre glue likes.</b> Lead-free solder peaks near 260 °C, and a pigtail glued on before board soldering must survive that with its epoxy and 250 µm acrylate coating. Hence detachable connectors and reflow-rated fibre parts: attach the glass after the heat.</p></div>
+
+<div class="industry" data-title="detachable fibre for co-packaged optics">
+<p><span class="co">Senko</span> (with <span class="co">GlobalFoundries</span>, <span class="co">Marvell</span> and <span class="co">Lightmatter</span>), <span class="co">Molex</span> (with Teramount technology) and <span class="co">Furukawa Electric</span> announced detachable or reflow-compatible fibre connectors for co-packaged engines during 2025–2026. Furukawa quotes 260 °C reflow compatibility with under 0.5 dB connection loss.</p>
+<p><b>The shared challenge:</b> a passive connector, repeatable to a fraction of a dB over hundreds of matings, low enough to sit under a cold plate, dense enough for dozens of fibres per engine. <span class="asof">Vendor claims, as of 2026.</span></p>
+</div>
+</section>
+
+<section class="sec" id="thermal">
+<h2>Heat</h2>
+<p class="lead">Heat flows from the junction to the coolant through a chain of thermal resistances. Each layer adds a temperature step proportional to the power crossing it.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 270" role="img" aria-label="Left: a die under a thermal interface layer and cold plate, with heat flowing upward and a smaller part spreading sideways through the substrate to a neighbouring optical engine. Right: the equivalent chain of thermal resistors from coolant temperature to junction temperature.">
+  <!-- physical stack -->
+  <rect class="m-sub" x="30" y="40" width="330" height="30" rx="3"/><text x="195" y="60" class="mid s">cold plate</text>
+  <rect class="m-poly" x="120" y="70" width="150" height="10"/>
+  <rect class="m-si" x="120" y="80" width="150" height="44"/><text x="195" y="107" class="mid">ASIC, power P</text>
+  <circle class="m-solder" cx="136" cy="131" r="6"/><circle class="m-solder" cx="166" cy="131" r="6"/><circle class="m-solder" cx="195" cy="131" r="6"/><circle class="m-solder" cx="224" cy="131" r="6"/><circle class="m-solder" cx="254" cy="131" r="6"/>
+  <rect class="m-org" x="30" y="138" width="330" height="30"/><text x="195" y="158" class="mid s">substrate</text>
+  <rect class="m-poly" x="296" y="70" width="52" height="24"/>
+  <rect class="m-si" x="296" y="94" width="52" height="30"/><text x="322" y="113" class="mid s">engine</text>
+  <circle class="m-solder" cx="308" cy="131" r="5"/><circle class="m-solder" cx="322" cy="131" r="5"/><circle class="m-solder" cx="336" cy="131" r="5"/>
+  <line class="heat thick" x1="146" y1="78" x2="146" y2="16" marker-end="url(#arr-heat)"/>
+  <line class="heat thick" x1="244" y1="78" x2="244" y2="16" marker-end="url(#arr-heat)"/>
+  <path class="heat" d="M250 126 C262 162 300 162 314 134" marker-end="url(#arr-heat)"/>
+  <text x="256" y="24" class="s heat">most of the heat</text>
+  <text x="196" y="190" class="s heat">a little spreads sideways and</text>
+  <text x="196" y="205" class="s heat">warms the optical engine</text>
+  <text x="96" y="78" class="s end">TIM</text>
+  <line class="dim" x1="98" y1="75" x2="118" y2="75"/>
+  <!-- resistor chain -->
+  <text x="430" y="30" class="t">Thermal circuit</text>
+  <line x1="520" y1="46" x2="520" y2="60"/>
+  <use href="#s-res" class="heat" transform="translate(520,90) rotate(90)"/>
+  <use href="#s-res" class="heat" transform="translate(520,150) rotate(90)"/>
+  <use href="#s-res" class="heat" transform="translate(520,210) rotate(90)"/>
+  <line x1="520" y1="240" x2="520" y2="252"/>
+  <use href="#s-dot" x="520" y="46"/><use href="#s-dot" x="520" y="120"/><use href="#s-dot" x="520" y="180"/><use href="#s-dot" x="520" y="252"/>
+  <text x="508" y="50" class="end">T<tspan dy="4" font-size="10">coolant</tspan></text>
+  <text x="508" y="256" class="end">T<tspan dy="4" font-size="10">junction</tspan></text>
+  <text x="544" y="94">R<tspan dy="4" font-size="10">cold plate</tspan></text>
+  <text x="544" y="154">R<tspan dy="4" font-size="10">TIM</tspan><tspan dy="-4"> = t / (k·A)</tspan></text>
+  <text x="544" y="214">R<tspan dy="4" font-size="10">die</tspan><tspan dy="-4"> = t / (k·A)</tspan></text>
+  <line class="heat thick" x1="476" y1="236" x2="476" y2="66" marker-end="url(#arr-heat)"/>
+  <text x="468" y="156" class="end heat">P</text>
+</svg>
+<div class="key-row"><span><i class="sw m-si"></i>silicon die</span><span><i class="sw m-poly"></i>thermal interface material (TIM)</span><span><i class="sw m-sub"></i>cold plate</span><span><i class="sw m-org"></i>substrate</span><span><i class="sw c-heat"></i>heat flow</span></div>
+<figcaption><b>Drawn:</b> left, cross-section of the heat path from the ASIC (power $P$) through the TIM into the cold plate, with a little heat spreading sideways to the optical engine; right, its thermal circuit: $P$ as a current source driving $T_{\mathrm{junction}}$ through $R_{\mathrm{die}}$, $R_{\mathrm{TIM}}$ and $R_{\mathrm{cold\ plate}}$ to $T_{\mathrm{coolant}}$. Temperature ↔ voltage, power ↔ current, thermal resistance in K/W.</figcaption>
+</figure>
+
+<p>The resistor chain in the figure can be written as a sum. Each layer is a slab of thickness $t$, area $A$ and conductivity $k$, and the temperature step across it is the power crossing it times its thermal resistance.</p>
+
+<div class="eq key" data-label="Junction temperature" data-src="One-dimensional thermal resistance model (standard); conductivities from Chrostowski &amp; Hochberg §6.5.2 (k_Si = 149, k_SiO₂ = 1.4 W/m·K), heater model parameters" data-cite="1">
+$$ T_j = T_{\mathrm{coolant}} + P\sum_i R_{\mathrm{th},i}, \qquad R_{\mathrm{th}} = \frac{t}{k\,A} $$
+<div class="where">$T_j$ junction temperature · $T_{\mathrm{coolant}}$ coolant temperature · $P$ power through the layer (W) · $R_{\mathrm{th}}$ thermal resistance (K/W) · $t$ layer thickness · $A$ area · $k$ thermal conductivity: silicon 149, SiO₂ 1.4, copper ≈ 400, thermal interface materials ≈ 3–10, organic substrate ≈ 0.3–1 W/(m·K)</div>
+</div>
+<p>Where (K4.8) comes from: Fourier's law of conduction across one slab gives the step $\Delta T = P\,t/(kA)$; in steady state the same power crosses every layer in turn, so the steps add like voltages across resistors in series.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ \frac{P}{A} = -k\,\frac{\dd T}{\dd x} $$</div><div class="dw">Fourier's law for a heat flux uniform over the area $A$ (one-dimensional: no heat leaves through the sides)</div></div>
+<div class="dl"><div class="dm">$$ \Delta T = T(0) - T(t) = \frac{P}{k\,A}\,t $$</div><div class="dw">$P$, $k$, $A$ constant through the slab: integrate across its thickness $t$</div></div>
+<div class="dl"><div class="dm">$$ R_{\mathrm{th}} \equiv \frac{\Delta T}{P} = \frac{t}{k\,A} $$</div><div class="dw">temperature step per watt, the analogue of $R = V/I$</div></div>
+<div class="dl"><div class="dm">$$ T_j - T_{\mathrm{coolant}} = \sum_i \Delta T_i = \sum_i P\,R_{\mathrm{th},i} $$</div><div class="dw">steady state: no heat is stored, so the same $P$ flows through each layer from junction to coolant</div></div>
+<div class="dl"><div class="dm">$$ T_j = T_{\mathrm{coolant}} + P\sum_i R_{\mathrm{th},i}, \qquad R_{\mathrm{th}} = \frac{t}{k\,A} $$</div><div class="dw">equation (K4.8); the worked example below puts in the numbers</div></div>
+</div>
+<p>Temperature matters to the optics because the resonance of a silicon ring moves with it. A change $\Delta T$ at the ring, whatever its source, shifts the resonance in proportion.</p>
+
+<div class="eq" data-label="What a temperature change does to a ring" data-src="Resonance sensitivity from chapter B4 (≈ 65–85 pm/K in silicon; 70 pm/K used)">
+$$ \Delta\lambda_{\mathrm{res}} = \frac{\dd\lambda}{\dd T}\,\Delta T \approx 70\un{pm/K}\times\Delta T $$
+<div class="where">$\Delta\lambda_{\mathrm{res}}$ shift of the ring resonance · $\Delta T$ temperature change at the ring</div>
+</div>
+
+<p>A thin layer is not automatically a small resistance: $R_{\mathrm{th}}$ scales with $t/k$, and the conductivity of a thermal interface material is far below that of silicon. The demo stacks the temperature steps for an engine and adds the heat arriving from the ASIC. The label under that last step converts its swing into ring drift and ring linewidths.</p>
+
+<div class="demo" id="demo-thermal"></div>
+<script>
+Course.demo('#demo-thermal', {
+  title: 'Thermal stack of an optical engine next to a hot ASIC',
+  controls: [
+    { key: 'Pa', label: 'ASIC power', min: 100, max: 1500, step: 10, value: 500, unit: 'W' },
+    { key: 'th', label: 'Cross-heating at the engine', min: 0, max: 6, step: 0.1, value: 2, unit: 'K per 100 W' },
+    { key: 'Pe', label: 'Engine power', min: 2, max: 30, step: 0.5, value: 8, unit: 'W' },
+    { key: 'A', label: 'Engine footprint', min: 20, max: 200, step: 5, value: 80, unit: 'mm²' },
+    { key: 't', label: 'TIM thickness', min: 20, max: 300, step: 10, value: 100, unit: 'µm' },
+    { key: 'k', label: 'TIM conductivity', min: 1, max: 80, value: 5, log: true, fmt: function (x) { return x.toFixed(x < 10 ? 1 : 0); }, unit: 'W/m·K' },
+    { key: 'Rs', label: 'Cold plate to coolant', min: 0.05, max: 3, value: 0.5, log: true, fmt: function (x) { return x.toFixed(2); }, unit: 'K/W' },
+    { key: 'Tc', label: 'Coolant temperature', min: 20, max: 55, step: 1, value: 40, unit: '°C' },
+    { key: 'sw', label: 'ASIC load swing', min: 0, max: 100, step: 5, value: 50, unit: '%' }
+  ],
+  render: function (v, ui) {
+    var A = v.A * 1e-6, Rdie = 0.5e-3 / (149 * A), Rtim = v.t * 1e-6 / (v.k * A);
+    var dS = v.Pe * v.Rs, dT = v.Pe * Rtim, dD = v.Pe * Rdie, dX = v.th * v.Pa / 100;
+    var t0 = v.Tc, t1 = t0 + dS, t2 = t1 + dT, t3 = t2 + dD, t4 = t3 + dX;
+    var swing = dX * v.sw / 100, drift = 70 * swing;
+    var bb = ui.bars({
+      y: { label: 'Temperature (°C)', min: 0, max: Math.max(100, Math.ceil(t4 / 20) * 20 + 20) }, connect: true, barWidth: 40, mb: 88,
+      groups: [
+        { label: 'Coolant', value: t0.toFixed(0) + ' °C', segs: [{ from: 0, to: t0, color: 1, name: 'coolant' }] },
+        { label: 'Cold plate\n' + v.Rs.toFixed(2) + ' K/W', value: '+' + dS.toFixed(1), segs: [{ from: t0, to: t1, color: 4, name: 'cold plate rise' }] },
+        { label: 'TIM\n' + Rtim.toFixed(2) + ' K/W', value: '+' + dT.toFixed(1), segs: [{ from: t1, to: t2, color: 4, name: 'TIM rise' }] },
+        { label: 'Die stack\n' + Rdie.toFixed(3) + ' K/W', value: '+' + dD.toFixed(1), segs: [{ from: t2, to: t3, color: 4, name: 'conduction in silicon' }] },
+        { label: 'ASIC\ncross-heat\nswing ' + swing.toFixed(1) + ' K\n= ' + drift.toFixed(0) + ' pm ring drift\n= ' + (drift / 262).toFixed(1) + ' linewidths', value: '+' + dX.toFixed(1), segs: [{ from: t3, to: t4, color: 2, name: 'heat arriving from the ASIC' }] },
+        { label: 'Engine', value: t4.toFixed(1) + ' °C', segs: [{ from: 0, to: t4, color: 8, name: 'engine temperature' }] }
+      ],
+      marks: [{ h: 85, label: 'typical 85 °C limit for lasers and many optical parts' }]
+    });
+    /* the load swing: a bracket beside the top of the cross-heat bar, the part that comes and goes with the ASIC load */
+    if (bb && bb.svg && swing > 0) {
+      var S = Course.svg, xb = 64 + (640 - 64 - 16) / 6 * 4.5 + 20 + 7, ya = bb.sy(t4), yb = bb.sy(t4 - swing);
+      S('line', { x1: xb, x2: xb, y1: ya, y2: yb, stroke: 'var(--ink)', 'stroke-width': 1.4 }, bb.svg);
+      [ya, yb].forEach(function (y) { S('line', { x1: xb - 5, x2: xb + 5, y1: y, y2: y, stroke: 'var(--ink)', 'stroke-width': 1.2 }, bb.svg); });
+    }
+    ui.badge(t4 > 85 ? 'Too hot for an on-board laser' : 'Engine at ' + t4.toFixed(0) + ' °C', t4 > 85 ? 'bad' : t4 > 70 ? 'warn' : 'good');
+    ui.note('Model: one-dimensional conduction through a 0.5 mm silicon stack and the TIM into a cold plate, plus a lumped lateral term for heat from the ASIC (the "K per 100 W" slider: an illustrative coupling, not a measured value). Ring sensitivity 70 pm/K; ring linewidth λ/Q = 1310 nm / 5 000 = 262 pm. Absolute temperature decides whether a laser can live here; the <b>swing</b> decides how hard the ring control loops work.');
+  }
+});
+</script>
+
+<div class="ex" data-title="How much does the TIM cost?">
+<p>An 8 W engine, 80 mm² footprint, under 100 µm of TIM with $k = 5\un{W/(m\cdot K)}$:</p>
+<p>Layer resistance $R_{\mathrm{th}} = t/(k\,A)$ and its temperature step $\Delta T = P\,R_{\mathrm{th}}$ (K4.8):</p>
+$$ R_{\mathrm{TIM}} = \frac{t}{k\,A} \;\text{(K4.8)} = \frac{100\e{-6}}{5 \times 80\e{-6}} = 0.25\un{K/W} \;\Rightarrow\; \Delta T = P\,R_{\mathrm{TIM}} = 8 \times 0.25 = 2.0\un{K} $$
+<p>The 0.5 mm of silicon ($k = 149\un{W/(m\cdot K)}$) adds only</p>
+$$ R_{\mathrm{Si}} = \frac{t}{k\,A} \;\text{(K4.8)} = \frac{0.5\e{-3}}{149 \times 80\e{-6}} = 0.042\un{K/W} $$
+<p>The interfaces are the resistance, not the silicon.</p>
+</div>
+
+</section>
+
+<section class="sec" id="cte">
+<h2>Warpage and thermal expansion</h2>
+<p class="lead">Bonded materials grow by different amounts when heated; the difference becomes displacement, stress and bow.</p>
+
+<p>A material expands in proportion to its coefficient of thermal expansion, the temperature change and its length. Two bonded materials therefore try to move relative to each other by the difference of the two expansions.</p>
+
+<div class="eq key" data-label="Thermal-expansion mismatch" data-src="Linear thermal expansion (standard)">
+$$ \Delta L = (\alpha_1 - \alpha_2)\,\Delta T\,L $$
+<div class="where">$\alpha$ coefficient of thermal expansion (CTE), ppm/K · $\Delta T$ temperature excursion · $L$ distance from the neutral point (usually the die centre). Typical CTE: silicon 2.6 · SiO₂ 0.5 · low-expansion glass 3–4 · organic substrate 12–17 · copper 17 · epoxies 30–60 ppm/K.</div>
+</div>
+
+<p>The displacement grows linearly with the distance $L$ from the neutral point, so the parts furthest from the die centre move most. In the demo, compare each line with the dashed lines, which mark the lateral offsets that cost 1 dB in the optical joint.</p>
+
+<div class="demo" id="demo-cte"></div>
+<script>
+Course.demo('#demo-cte', {
+  title: 'Displacement from thermal-expansion mismatch',
+  controls: [
+    { key: 'dT', label: 'Temperature excursion ΔT', min: 10, max: 260, step: 5, value: 235, unit: 'K' },
+    { key: 'L', label: 'Distance from neutral point', min: 1, max: 40, step: 0.5, value: 10, unit: 'mm' }
+  ],
+  render: function (v, ui) {
+    var pairs = [{ n: 'Si on organic substrate (Δα ≈ 11.4 ppm/K)', a: 11.4, c: 2 }, { n: 'Si on copper (Δα ≈ 14.4)', a: 14.4, c: 8 }, { n: 'Si on low-expansion glass (Δα ≈ 1.2)', a: 1.2, c: 3 }];
+    var xs = Course.math.logspace(0.5, 40, 60);
+    var o = {
+      x: { label: 'Distance from the neutral point (mm)', log: true, min: 0.5, max: 40, short: 'L (mm)' },
+      y: { label: 'Relative displacement (µm)', log: true, min: 0.05, max: 300 },
+      series: pairs.map(function (p) { return { name: p.n, color: p.c, pts: xs.map(function (L) { return [L, p.a * 1e-6 * v.dT * L * 1e3]; }) }; }),
+      marks: [{ h: 2.2 }, { h: 0.72 }, { v: v.L }]
+    };
+    /* a dot on each line at the chosen distance, its displacement beside it: copper above-left, organic below-right */
+    var tk = [];
+    pairs.forEach(function (p, i) {
+      var y = p.a * 1e-6 * v.dT * v.L * 1e3, lab = y.toFixed(1) + ' µm'; if (y < 0.05 || y > 300) return;
+      o.marks.push({ pt: [v.L, y], color: p.c });
+      var up = { at: [v.L, y], dx: -8, dy: -7, anchor: 'end', text: lab }, dn = { at: [v.L, y], dx: 8, dy: 17, text: lab },
+          dnL = { at: [v.L, y], dx: -8, dy: 34, anchor: 'end', text: lab }, upR = { at: [v.L, y], dx: 8, dy: -7, text: lab };
+      var mk = freeSpot(o, i === 1 ? [up, upR] : i === 0 ? [dn, dnL] : [up, dn, upR, dnL], tk); mk.color = p.c; o.marks.push(mk);
+    });
+    /* the two 1 dB lines: their labels where no line, dot or number sits */
+    var lx = 64 + Math.log10(v.L / 0.5) / Math.log10(80) * 558;
+    pairs.forEach(function (p) { var y = p.a * 1e-6 * v.dT * v.L * 1e3, py = 12 + 282 * Math.log10(300 / y) / Math.log10(6000); tk.push([lx - 6, py - 6, lx + 6, py + 6]); });
+    [[2.2, '1 dB: fibre, 2.2 µm'], [0.72, '1 dB: 3 µm spot, 0.72 µm']].forEach(function (h) {
+      var c = []; [[40, -6, 'end'], [0.5, 6, 'start'], [6, 0, 'middle'], [2, 0, 'middle'], [20, 0, 'middle'], [1.2, 0, 'middle'], [3.5, 0, 'middle'], [11, 0, 'middle']].forEach(function (q) { c.push({ at: [q[0], h[0]], dx: q[1], dy: -5, anchor: q[2], text: h[1] }, { at: [q[0], h[0]], dx: q[1], dy: 15, anchor: q[2], text: h[1] }); });
+      var mk = freeSpot(o, c, tk); mk.bold = false; o.marks.push(mk);
+    });
+    ui.plot(o);
+    ui.note('ΔL = Δα·ΔT·L with typical CTE values (Si 2.6, organic 14, Cu 17, glass 3.8 ppm/K). Dashed lines: lateral offset that costs 1 dB. 235 K is a lead-free reflow cooling to room temperature; 60 K is a typical operating swing. Real assemblies bow rather than slide freely, so this is the displacement the joints and underfill must absorb.');
+  }
+});
+</script>
+
+<div class="ex" data-title="Why the fibre must be referenced to the PIC, not to the substrate">
+<p>Fibre block 10 mm from the centre of a silicon die on an organic substrate, cooling from reflow ($\Delta T = 235\un{K}$):</p>
+<p>Thermal-expansion mismatch (K4.10), with <b>organic substrate $\alpha_1 = 14\un{ppm/K}$ (middle of its 12–17 range) and silicon $\alpha_2 = 2.6\un{ppm/K}$</b>, so $\alpha_1 - \alpha_2 = 14 - 2.6 = 11.4\un{ppm/K}$:</p>
+$$ \Delta L = (\alpha_1 - \alpha_2)\,\Delta T\,L \;\text{(K4.10)} = 11.4\e{-6} \times 235 \times 10\un{mm} = 27\um $$
+<p>More than ten times the 2.2 µm that costs 1 dB. Even a 60 K operating swing, by the same equation:</p>
+$$ \Delta L = (\alpha_1 - \alpha_2)\,\Delta T\,L \;\text{(K4.10)} = 11.4\e{-6} \times 60 \times 10\un{mm} = 6.8\um $$
+<p>So the optical joint lives entirely on silicon or glass (V-grooves etched in the PIC, glass fibre blocks), and solder bumps plus underfill take up the mismatch to the substrate.</p>
+</div>
+
+<p>The same mismatch strains the solder joints on every temperature cycle, and repeated cycles fatigue them. A qualification test uses a larger temperature swing than the field does, and the acceleration factor says how many field cycles one test cycle is worth.</p>
+
+<div class="eq" data-label="Temperature-cycling acceleration" data-src="Coffin–Manson model as tabulated in JEDEC JEP122 (failure mechanisms and models)">
+$$ \mathrm{AF} = \left(\frac{\Delta T_{\mathrm{test}}}{\Delta T_{\mathrm{use}}}\right)^{n}, \qquad n \approx 1\text{–}3 \text{ for solder fatigue} $$
+<div class="where">AF acceleration factor: one test cycle ages the joint like AF field cycles · $\Delta T_{\mathrm{test}}$, $\Delta T_{\mathrm{use}}$ temperature swing in test and in the field · $n$ fatigue exponent. A −40/+85 °C test ($\Delta T = 125$ K) against <b>a 40 K field swing, with $n = 2$ assumed</b>, gives $\mathrm{AF} = (\Delta T_{\mathrm{test}}/\Delta T_{\mathrm{use}})^{n} = (125/40)^2 = 3.13^2 = 9.8 \approx 10$.</div>
+</div>
+
+<p>The swing ratio is raised to the power $n$, so the acceleration factor is sensitive to the exponent assumed for the joint.</p>
+</section>
+
+<section class="sec" id="reliability">
+<h2>Reliability and serviceability</h2>
+<p class="lead">Optical parts are qualified by accelerated stress. Co-packaging adds a question: what happens when one engine of sixteen fails?</p>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Stress (Telcordia GR-468 family)</th><th>Typical condition</th><th>What it finds</th></tr></thead>
+<tbody>
+<tr><td>High-temperature operating life / storage</td><td>85 °C, 2 000 h (often extended to 5 000 h)</td><td>Laser wear-out, epoxy creep, contact degradation</td></tr>
+<tr><td>Temperature cycling</td><td>−40 °C ↔ +85 °C, hundreds of cycles</td><td>Solder fatigue, fibre shift (CTE), delamination</td></tr>
+<tr><td>Damp heat</td><td>85 °C / 85 % relative humidity, 500–1 000 h</td><td>Moisture in epoxies, facet and coating corrosion</td></tr>
+<tr><td>Mechanical shock and vibration; fibre pull</td><td>per device class</td><td>Fibre attach strength, wirebond and bump integrity</td></tr>
+</tbody></table></div>
+<p>Conditions as summarised by test-equipment vendors; governing document: Telcordia GR-468-CORE.</p>
+
+<p>The first table lists the stresses; its temperature-cycling row is the test the acceleration factor above applies to. The second table compares three ways of mounting the optics by what a failure costs.</p>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th></th><th>Soldered engine</th><th>Socketed engine (LGA)</th><th>Pluggable module</th></tr></thead>
+<tbody>
+<tr><td>Electrical path</td><td>shortest</td><td>+ socket contact (≈ nH, 100+ fF)</td><td>longest: board trace + connector</td></tr>
+<tr><td>Replace in the field?</td><td>no — whole package or board</td><td>engine swap by a technician</td><td>seconds, hot-swap</td></tr>
+<tr><td>Laser</td><td colspan="2">external laser small form-factor pluggable (ELSFP) module: the part most likely to wear out stays replaceable</td><td>inside the module</td></tr>
+<tr><td>Cost of a late defect</td><td>very high</td><td>moderate</td><td>one module</td></tr>
+</tbody></table></div>
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 300" role="img" aria-label="Three ways to mount the optics, side by side. Soldered engine: engine and switch chip on one substrate, the whole package is the replaceable unit. Socketed engine: the engine sits in a land-grid-array socket and can be swapped alone. Pluggable module: the switch chip drives a long board trace to a module in the front panel that holds its own laser. In the first two the laser is a separate replaceable module at the front panel.">
+  <text x="120" y="22" class="mid t">Soldered engine</text>
+  <rect class="m-org" x="12" y="150" width="216" height="12"/>
+  <line class="mute thick" x1="208" y1="56" x2="208" y2="176"/>
+  <text x="208" y="190" class="mid s m">front panel</text>
+  <rect class="m-org" x="22" y="132" width="150" height="16"/>
+  <rect class="m-si" x="32" y="106" width="62" height="26"/>
+  <text x="63" y="123" class="mid s">ASIC</text>
+  <rect class="m-si" x="118" y="106" width="40" height="26"/>
+  <line class="elec thick" x1="94" y1="140" x2="118" y2="140"/>
+  <text x="114" y="101" class="s end">engine</text>
+  <rect class="box-opt" x="194" y="58" width="28" height="18"/>
+  <text x="208" y="50" class="mid s opt">ELSFP laser</text>
+  <path class="opt" d="M194 67 C168 67 154 80 150 106"/>
+  <path class="opt" d="M158 116 H228"/>
+  <rect class="ctrl dash thick" x="189" y="53" width="38" height="28" rx="3"/>
+  <rect class="ctrl dash thick" x="17" y="88" width="160" height="76" rx="4"/>
+  <text x="120" y="214" class="mid s">path: shortest</text>
+  <text x="120" y="232" class="mid s">replace: whole package or board</text>
+  <text x="120" y="250" class="mid s">late defect: very high</text>
+  <text x="360" y="22" class="mid t">Socketed engine (LGA)</text>
+  <rect class="m-org" x="252" y="150" width="216" height="12"/>
+  <line class="mute thick" x1="448" y1="56" x2="448" y2="176"/>
+  <text x="448" y="190" class="mid s m">front panel</text>
+  <rect class="m-org" x="262" y="132" width="150" height="16"/>
+  <rect class="m-si" x="272" y="106" width="62" height="26"/>
+  <text x="303" y="123" class="mid s">ASIC</text>
+  <rect class="box" x="354" y="122" width="48" height="10"/>
+  <rect class="m-si" x="358" y="104" width="40" height="18"/>
+  <line class="elec thick" x1="334" y1="140" x2="354" y2="140"/>
+  <text x="354" y="97" class="s end">engine</text>
+  <rect class="box-opt" x="434" y="58" width="28" height="18"/>
+  <text x="448" y="50" class="mid s opt">ELSFP laser</text>
+  <path class="opt" d="M434 67 C408 67 394 80 390 104"/>
+  <path class="opt" d="M398 116 H468"/>
+  <rect class="ctrl dash thick" x="429" y="53" width="38" height="28" rx="3"/>
+  <rect class="ctrl dash thick" x="351" y="99" width="54" height="36" rx="3"/>
+  <text x="308" y="176" class="mid s">+ socket ≈ nH, 100+ fF</text>
+  <line class="thin" x1="332" y1="166" x2="356" y2="131"/>
+  <text x="360" y="214" class="mid s">path: + socket contact</text>
+  <text x="360" y="232" class="mid s">replace: engine, by a technician</text>
+  <text x="360" y="250" class="mid s">late defect: moderate</text>
+  <text x="600" y="22" class="mid t">Pluggable module</text>
+  <rect class="m-org" x="492" y="150" width="216" height="12"/>
+  <line class="mute thick" x1="664" y1="48" x2="664" y2="95"/><line class="mute thick" x1="664" y1="139" x2="664" y2="176"/>
+  <text x="664" y="190" class="mid s m">front panel</text>
+  <rect class="m-org" x="502" y="132" width="90" height="16"/>
+  <rect class="m-si" x="516" y="106" width="62" height="26"/>
+  <text x="547" y="123" class="mid s">ASIC</text>
+  <path class="elec thick" d="M578 140 H598 V156 H640"/>
+  <text x="618" y="176" class="mid s elec">board trace</text>
+  <rect class="box-opt" x="640" y="100" width="50" height="34"/>
+  <text x="665" y="114" class="mid s">module</text>
+  <line class="elec thick" x1="640" y1="156" x2="648" y2="134"/><text x="665" y="128" class="mid s opt">+ laser</text>
+  
+  <path class="opt" d="M690 115 H712"/>
+  <rect class="ctrl dash thick" x="635" y="95" width="60" height="44" rx="3"/>
+  <text x="600" y="214" class="mid s">path: longest (trace + connector)</text>
+  <text x="600" y="232" class="mid s">replace: module, seconds (hot-swap)</text>
+  <text x="600" y="250" class="mid s">late defect: one module</text>
+  <line class="dim" x1="248" y1="40" x2="248" y2="264"/><line class="dim" x1="488" y1="40" x2="488" y2="264"/>
+  <text x="340" y="278" class="s end">shorter electrical path</text><line x1="356" y1="286" x2="40" y2="286" marker-end="url(#arr)"/>
+  <text x="380" y="278" class="s">easier repair</text><line x1="364" y1="286" x2="680" y2="286" marker-end="url(#arr)"/>
+</svg>
+<div class="key-row"><span><i class="sw m-si"></i>switch chip and optical engine</span><span><i class="sw m-org"></i>package substrate and board</span><span><i class="sw c-elec"></i>electrical path</span><span><i class="sw c-opt"></i>light: laser feed and fibre</span><span><i class="sw c-ctrl"></i>dashed: unit replaced after a failure</span></div>
+<figcaption><b>Drawn:</b> the three mountings of the second table, not to scale. Dashed boxes mark what is replaced when the optics fail: the whole package for a soldered engine, the engine alone for a socketed one (at the cost of a socket contact of about a nanohenry and 100+ fF), one module for a pluggable. In both co-packaged cases the laser, the part most likely to wear out, sits in a separate ELSFP module at the front panel. Moving left shortens the electrical path; moving right eases repair.</figcaption>
+</figure>
+
+
+<div class="industry" data-title="reliability data from the field">
+<ul>
+<li><span class="co">Broadcom</span> and <span class="co">Meta</span> reported in October 2025 (ECOC, the European Conference on Optical Communication) one million cumulative 400G-equivalent port device-hours of co-packaged operation without a link flap in Meta's high-temperature test environment.</li>
+<li>Broadcom's third-generation Davisson switch uses field-replaceable ELSFP laser modules.</li>
+<li><span class="co">Micas Networks</span> builds 51.2 Tb/s co-packaged switches on the same engine technology.</li>
+</ul>
+<p><b>The shared challenge:</b> prove with field statistics, not qualification tests, that a link with no pluggable connector and no laser in the package fails less often than a pluggable, by enough to pay for the lost hot-swap. <span class="asof">Vendor-reported, as of 2026.</span></p>
+</div>
+</section>
+
+<section class="sec check" id="check">
+<h2>Check yourself</h2>
+<details><summary>A photodiode pad is 40 fF. What is the longest bond wire that keeps the LC resonance above 40 GHz?</summary><p>Self-resonance $f_{\mathrm{res}} = 1/(2\pi\sqrt{L\,C})$ (K4.2), solved for $L$: $L = 1/((2\pi f)^2 C) = 1/((2\pi \times 40\e{9})^2 \times 40\e{-15}) = 0.40\un{nH}$, so about 0.4 mm of wire at $L_{\mathrm{wire}} \approx 1\un{nH/mm}$ (K4.1): shorter than a practical loop, which pushes 100G-and-faster lanes to flip-chip.</p></details>
+<details><summary>Two fibres with 9.2 µm mode-field diameter are joined with a 1.5 µm lateral offset. What is the loss?</summary><p>$w = \mathrm{MFD}/2 = 4.6\um$. Offset factor of (K4.4), $\exp(-2d^2/(w_1^2+w_2^2))$, with $w_1 = w_2 = w$: $\eta = \exp(-d^2/w^2) = \exp(-(1.5/4.6)^2) = 0.899$; loss $= -10\log_{10}\eta$ (K4.4) $= -10\log_{10}0.899 = 0.46$ dB.</p></details>
+<details><summary>Why does an expanded-beam connector tolerate dust and gaps but demand precise angle?</summary><p>Larger $w$: long Rayleigh range $z_R = \pi w^2/\lambda$ (K4.6) (gap-tolerant) and large $d_{1\mathrm{dB}} = 0.48w$ (K4.7) (offset-tolerant), but $\theta_{1\mathrm{dB}} = 0.48\lambda/(\pi w)$ (K4.7) shrinks in proportion: the product $d\cdot\theta$ is fixed at $0.073\lambda$.</p></details>
+<details><summary>An engine dissipates 12 W into a path of 0.9 K/W to a 45 °C coolant, and the ASIC adds 15 K at the engine site. Engine temperature? Can a typical 85 °C-rated laser sit there?</summary><p>Junction temperature $T_j = T_{\mathrm{coolant}} + P\sum_i R_{\mathrm{th},i}$ (K4.8), plus the ASIC's $\Delta T_{\mathrm{ASIC}}$: $T = 45 + 12 \times 0.9 + 15 = 70.8^{\circ}$C. Under 85 °C, but with little margin and a lifetime penalty from running hot: one reason lasers move to an external module at the cooler front panel.</p></details>
+<details><summary>The ASIC load steps by 300 W and the cross-heating is 2 K per 100 W. How far does a ring move, and why does that matter at Q = 5 000?</summary><p>Ring shift (K4.9), $\Delta\lambda_{\mathrm{res}} = \frac{\dd\lambda}{\dd T}\,\Delta T$, with the temperature change at the ring $\Delta T = (\text{cross-heating per W}) \times \Delta P_{\mathrm{ASIC}} = (2\un{K}/100\un{W}) \times 300\un{W} = 6\un{K}$: $$ \Delta\lambda_{\mathrm{res}} = \frac{\dd\lambda}{\dd T}\,\Delta T \;\text{(K4.9)} = 70\un{pm/K} \times 6\un{K} = 420\un{pm} $$ Ring linewidth $\delta\lambda = \lambda/Q$, <b>assuming an O-band ring at $\lambda = 1310\un{nm}$</b>: $\delta\lambda = 1310\un{nm}/5\,000 = 262\un{pm}$, so the ring walks $420/262 = 1.6$ linewidths off its laser line without a control loop. Control loops: <a data-ch-link="D6"></a>.</p></details>
+<details><summary>Why are fibres attached to V-grooves in the silicon rather than to a holder on the organic substrate?</summary><p>Thermal-expansion mismatch (K4.10), with <b>organic substrate $\alpha_1 \approx 14\un{ppm/K}$, silicon $\alpha_2 = 2.6\un{ppm/K}$ (so $\alpha_1 - \alpha_2 = 11.4\un{ppm/K}$) and a point $L = 10\un{mm}$ from the die centre</b>: $$ \begin{aligned} \Delta L &= (\alpha_1 - \alpha_2)\,\Delta T\,L \;\text{(K4.10)} = 11.4\e{-6} \times 235 \times 10\un{mm} = 27\um \quad \text{(reflow, } \Delta T = 235\un{K}) \\ \Delta L &= 11.4\e{-6} \times 60 \times 10\un{mm} = 6.8\um \quad \text{(60 K operating swing)} \end{aligned} $$ Both are far beyond the 2.2 µm offset that costs 1 dB on standard fibre ($d_{1\mathrm{dB}} = 0.48\,w$, $w = 4.6\um$). On the silicon itself the fibre and the waveguide expand together.</p></details>
+</section>
+
+<section class="sec appendix" id="appendix"><h2>Appendix</h2>
+<h3>What comes next</h3>
+<p>An outlook, not needed for the rest of the chapter: where the fibre joint of Section 4 and the expansion mismatch of Section 6 are heading.</p>
+<p class="lead">The trend is to move the optical joint from the chip edge into the package itself.</p>
+
+<figure class="fig narrow" data-num="A1">
+<svg class="sch" viewBox="0 0 560 190" role="img" aria-label="Outlook: a glass-core package substrate with an embedded optical waveguide. Light leaves the optical engine downward into the waveguide and travels inside the substrate to a connector at the package edge.">
+  <rect class="m-glass" x="30" y="110" width="500" height="34"/>
+  <text x="280" y="164" class="mid s">glass-core substrate with an embedded waveguide</text>
+  <path class="opt thick" d="M182 110 V127 H486" marker-end="url(#arr-opt)"/>
+  <rect class="m-si" x="60" y="70" width="140" height="22"/><text x="118" y="85" class="mid s">PIC</text>
+  <rect class="m-si" x="76" y="38" width="96" height="22"/><text x="124" y="53" class="mid s">EIC</text>
+  <rect class="m-metal" x="86" y="60" width="4" height="10"/><rect class="m-metal" x="104" y="60" width="4" height="10"/><rect class="m-metal" x="122" y="60" width="4" height="10"/><rect class="m-metal" x="140" y="60" width="4" height="10"/><rect class="m-metal" x="158" y="60" width="4" height="10"/>
+  <circle class="m-solder" cx="76" cy="101" r="6"/><circle class="m-solder" cx="104" cy="101" r="6"/><circle class="m-solder" cx="132" cy="101" r="6"/><circle class="m-solder" cx="160" cy="101" r="6"/>
+  <line class="opt thick" x1="182" y1="92" x2="182" y2="110"/>
+  <rect class="m-si" x="310" y="60" width="150" height="32"/><text x="385" y="80" class="mid s">ASIC</text>
+  <circle class="m-solder" cx="326" cy="101" r="6"/><circle class="m-solder" cx="356" cy="101" r="6"/><circle class="m-solder" cx="385" cy="101" r="6"/><circle class="m-solder" cx="414" cy="101" r="6"/><circle class="m-solder" cx="444" cy="101" r="6"/>
+  <rect class="m-metal" x="490" y="98" width="40" height="46"/>
+  <text x="510" y="88" class="mid s">connector</text>
+  <text x="194" y="104" class="s opt">vertical coupler</text>
+</svg>
+<div class="key-row"><span><i class="sw m-glass"></i>glass</span><span><i class="sw m-si"></i>silicon die</span><span><i class="sw m-solder"></i>solder</span><span><i class="sw m-metal"></i>copper / connector body</span><span><i class="sw c-opt"></i>light</span></div>
+<figcaption><b>Drawn:</b> cross-section of a glass-core substrate carrying the ASIC, EIC and PIC, with an optical waveguide embedded in the glass that runs from a vertical coupler under the PIC to a connector at the package edge. Glass-core substrates (CTE close to silicon, very flat) carry optical waveguides as well as copper, so fibres connect at the package edge instead of at every chip.</figcaption>
+</figure>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Direction</th><th>What it changes</th><th>Open problem</th></tr></thead>
+<tbody>
+<tr><td>Glass-core substrates with waveguides</td><td>CTE near silicon; optical routing inside the package</td><td>Low-loss chip-to-glass coupling at production yield</td></tr>
+<tr><td>Optical interposers (photonic layer under the dies)</td><td>Light launched anywhere under the chip, not only at the edge</td><td>Heat through the photonic layer; known-good interposer</td></tr>
+<tr><td>Detachable, expanded-beam fibre interfaces</td><td>Engines tested, reflowed and serviced like electrical parts</td><td>Loss and repeatability across dozens of channels</td></tr>
+<tr><td>Hybrid bonding at 6 µm and below</td><td>EIC-on-PIC parasitics become negligible</td><td>No rework; wafer-level known-good-die</td></tr>
+</tbody></table></div>
+</section>
+
+<section class="sec sources" id="sources">
+<h2>Sources</h2>
+<ol class="srclist"><li id="src-1"><a data-book="chrostowski">Chrostowski &amp; Hochberg, <i>Silicon Photonics Design</i></a>: §12.1 (optical and electrical interfaces: grating and edge couplers, fibre arrays, wire bonding, flip-chip); §5.2–5.3 (grating-coupler alignment sensitivity example ± 2.3 µm; edge couplers); thermal conductivities of Si, SiO₂ in the heater model.</li><li id="src-2"><a data-book="bogatin">Bogatin, <i>Signal and Power Integrity — Simplified</i>, 3rd ed.</a>, inductance chapter: "about 25 nH/inch, or 1 nH/mm" for a wire.</li><li id="src-3">D. Marcuse, "Loss analysis of single-mode fiber splices," <i>Bell System Technical Journal</i> 56(5), 703–718 (1977) — Gaussian-mode offset, tilt and gap losses.</li><li id="src-4">Telcordia GR-468-CORE, <i>Generic Reliability Assurance Requirements for Optoelectronic Devices</i> (test conditions quoted from vendor summaries); JEDEC JEP122, <i>Failure Mechanisms and Models for Semiconductor Devices</i> (Coffin–Manson exponents).</li><li id="src-5">TSMC North America Technology Symposium, April 2024 (COUPE roadmap, as reported by AnandTech and Tom's Hardware); hybrid-bond pitch: industry reports, 2022–2026.</li><li id="src-6">Broadcom press releases: Humboldt with Tencent (22 Aug 2022); Bailly 51.2 Tb/s CPO delivered (14 Mar 2024); Tomahawk 6 – Davisson (8 Oct 2025); CPO reliability with Meta (Oct 2025). NVIDIA press release and developer blog on Quantum-X / Spectrum-X Photonics (Mar 2025).</li><li id="src-7">Vendor announcements on detachable fibre connectors, 2025–2026: Senko with GlobalFoundries, Marvell and Lightmatter; Molex TeraVERSE; Furukawa Electric.</li></ol>
+</section>
+
+</main>
+</body>
+</html>

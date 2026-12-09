@@ -1,0 +1,838 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C6 · MicroLEDs and VCSELs</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/chapters.js"></script>
+<script src="../assets/plot.js"></script>
+<script src="../assets/course.js"></script>
+</head>
+<body data-chapter="C6">
+<main>
+
+<div class="bg">
+  <dl>
+    <dt>Spontaneous versus stimulated emission</dt><dd>An electron–hole pair recombines on its own (random phase and direction) or is triggered by a photon (copy of that photon). A laser needs gain above loss: threshold. <a data-ch-link="C1"></a></dd>
+    <dt>Carrier rate equation, $A$, $B$, $C$</dt><dd>$\dd N/\dd t = \eta_i I/qV - (AN + BN^2 + CN^3)$: defect, radiative and Auger recombination. <a data-ch-link="C1"></a></dd>
+    <dt id="bg-multimode-fibre">Multimode fibre</dt><dd>A 50 µm graded-index core guides hundreds of modes; their different delays (modal dispersion) limit length × bit rate. The fibre class states this limit as an effective modal bandwidth, a bandwidth–length product: OM4 has 4 700 MHz·km at 850 nm. This page derives the modal delay and the reach itself.</dd>
+    <dt id="bg-responsivity">Responsivity</dt><dd>Photocurrent per optical watt, at most one electron per photon: $\mathcal{R} = \eta q/(hf) = \eta/E_{\mathrm{ph}}[\mathrm{eV}] = \eta\,\lambda[\mu\mathrm{m}]/1.24$ A/W, with $\eta$ the quantum efficiency and $E_{\mathrm{ph}} = 1.24/\lambda[\mu\mathrm{m}]$ eV <a data-ch-link="A3" data-hash="#bg-photon-energy"></a>. For $\eta = 1$: $\mathcal{R} = 0.85/1.24 = 0.69\un{A/W}$ at 850 nm, and $\mathcal{R} = 1/2.88 = 0.35\un{A/W}$ for a 2.88 eV blue photon.</dd>
+    <dt id="bg-energy-per-bit">Energy per bit</dt><dd>Power divided by bit rate, $E_b = P/R_b$, so 1 pJ/bit is 1 mW per Gb/s, or 1 W per Tb/s. Example, one LED lane at 80 fJ/bit and 4 Gb/s: $P = E_b R_b = 80\e{-15}\un{J}\times 4\e{9}\un{s^{-1}} = 0.32\un{mW}$.</dd>
+  </dl>
+</div>
+
+<div class="bigpic">
+<figure class="fig" style="border:0;padding:0;margin:0">
+<svg class="sch" viewBox="0 34 720 266" role="img" aria-label="A microLED link: a CMOS driver die carries a two-dimensional array of blue microLEDs; micro-optics image the array into one imaging fibre with thousands of cores; at the far end a second lens images the fibre onto a silicon photodiode array on a CMOS receiver die.">
+  <!-- transmitter -->
+  <text x="88" y="56" class="mid s">microLED array (blue GaN)</text>
+  <rect class="box-elec" x="30" y="70" width="46" height="160" rx="4"/>
+  <rect class="m-iiiv" x="76" y="88" width="10" height="12"/><rect class="m-iiiv" x="76" y="112" width="10" height="12"/>
+  <rect class="m-iiiv" x="76" y="136" width="10" height="12"/><rect class="m-iiiv" x="76" y="160" width="10" height="12"/>
+  <rect class="m-iiiv" x="76" y="184" width="10" height="12"/><rect class="m-iiiv" x="76" y="208" width="10" height="12"/>
+  <text x="53" y="250" class="mid s">CMOS</text><text x="53" y="265" class="mid s">driver die</text>
+  <!-- tx rays and lens -->
+  <path class="opt thin" d="M86 94 L145 98 L210 130 M86 118 L145 120 L210 138 M86 142 L145 143 L210 146 M86 166 L145 165 L210 154 M86 190 L145 188 L210 162 M86 214 L145 210 L210 170"/>
+  <ellipse cx="148" cy="154" rx="9" ry="66"/>
+  <text x="148" y="238" class="mid s">micro-optics</text>
+  <!-- fibre -->
+  <text x="355" y="108" class="mid s">imaging fibre: thousands of cores</text>
+  <rect class="m-glass" x="210" y="122" width="290" height="56" rx="6"/>
+  <path class="opt thin" d="M210 130 H500 M210 138 H500 M210 146 H500 M210 154 H500 M210 162 H500 M210 170 H500"/>
+  <!-- end face inset -->
+  <line class="dim dash" x1="300" y1="180" x2="336" y2="232"/>
+  <circle class="m-glass" cx="355" cy="252" r="26"/>
+  <circle class="glow" cx="345" cy="244" r="7"/><circle class="glow" cx="364" cy="244" r="7"/>
+  <circle class="glow" cx="345" cy="262" r="7"/><circle class="glow" cx="364" cy="262" r="7"/>
+  <path class="thin" d="M341 241 h1 M349 241 h1 M345 248 h1 M360 241 h1 M368 241 h1 M364 248 h1 M341 259 h1 M349 259 h1 M345 266 h1 M360 259 h1 M368 259 h1 M364 266 h1 M355 234 h1 M355 270 h1 M337 252 h1 M373 252 h1"/>
+  <text x="392" y="248" class="s">end face: each lane</text>
+  <text x="392" y="264" class="s">lights a few cores</text>
+  <!-- rx lens and rays -->
+  <ellipse cx="562" cy="154" rx="9" ry="66"/>
+  <path class="opt thin" d="M500 130 L565 98 L624 94 M500 138 L565 120 L624 118 M500 146 L565 143 L624 142 M500 154 L565 165 L624 166 M500 162 L565 188 L624 190 M500 170 L565 210 L624 214"/>
+  <text x="562" y="238" class="mid s">micro-optics</text>
+  <!-- receiver -->
+  <text x="636" y="56" class="mid s">Si photodiode array</text>
+  <rect class="m-si" x="624" y="88" width="10" height="12"/><rect class="m-si" x="624" y="112" width="10" height="12"/>
+  <rect class="m-si" x="624" y="136" width="10" height="12"/><rect class="m-si" x="624" y="160" width="10" height="12"/>
+  <rect class="m-si" x="624" y="184" width="10" height="12"/><rect class="m-si" x="624" y="208" width="10" height="12"/>
+  <rect class="box-elec" x="634" y="70" width="46" height="160" rx="4"/>
+  <text x="657" y="250" class="mid s">CMOS</text><text x="657" y="265" class="mid s">receiver die</text>
+  <text x="360" y="292" class="mid s m">example: 800 Gb/s = 400 lanes × 2 Gb/s NRZ · no laser, no DSP, no cooler</text>
+</svg>
+<div class="key-row"><span><i class="sw m-iiiv"></i>GaN microLED</span><span><i class="sw m-si"></i>silicon photodiode</span><span><i class="sw m-glass"></i>fibre glass</span><span><i class="sw c-opt"></i>light, one lane per path</span><span><i class="sw c-elec"></i>CMOS electronics</span></div>
+<figcaption><b>Drawn:</b> a microLED link, left to right: a blue GaN microLED array on a CMOS driver die, micro-optics, an imaging fibre with thousands of cores (end face inset), micro-optics and a silicon photodiode array on a CMOS receiver die; colours in the key, one light path per lane. A microLED (micro light-emitting diode) link: a gallium-nitride (GaN) emitter array on a CMOS (complementary metal–oxide–semiconductor) driver is imaged through one multicore fibre onto a photodiode array. Each lane is slow (2–4 Gb/s non-return-to-zero, NRZ, no digital signal processor, DSP); the lane count carries the bandwidth.</figcaption>
+</figure>
+<ul class="take">
+  <li><b>No threshold, no cavity</b>An LED's speed is its carrier lifetime: $f_{3\mathrm{dB}} = 1/(2\pi\tau_d)$. Small mesas run at kA/cm² for Gb/s lanes, paid for with efficiency (droop).</li>
+  <li><b>Broad and incoherent</b>Lambertian emission over tens of nm needs a large-étendue fibre; chromatic and modal dispersion cap the link at tens of metres at a few Gb/s per lane.</li>
+  <li><b>The VCSEL is a 1-λ laser</b>A vertical-cavity surface-emitting laser: 99.5 % mirrors give sub-mA thresholds and 25–30 GHz; multimode-fibre modal bandwidth caps reach × rate (100 m at 25–53 GBd).</li>
+</ul>
+</div>
+
+<section class="sec" id="led-vs-laser">
+<h2>LED versus laser</h2>
+<p class="lead">Same diode, same active layer; without mirrors there is no gain clamping and no threshold. Every recombining pair emits independently, so the light is broad in angle and wavelength.</p>
+
+<p>Each electron of the current $I$ must reach the active layer, recombine radiatively, and send its photon into the receiving aperture. The three efficiencies therefore multiply.</p>
+
+<div class="eq key" data-label="LED output power" data-src="Coldren, Corzine &amp; Mašanović (2012) Eqs. (2.6)–(2.8) · Agrawal 5e Eq. (3.5.1)" data-cite="1,2">
+$$ P_{\mathrm{LED}} = \eta_c\,\eta_i\,\eta_r\,\frac{h\nu}{q}\,I = \eta_{ex}\,\frac{h\nu}{q}\,I, \qquad \eta_r = \frac{R_{sp}}{R_{sp} + R_{nr} + R_l} $$
+<div class="where">$\eta_i$ injection · $\eta_r$ radiative (internal quantum efficiency, IQE) · $\eta_c$ extraction into the receiving aperture · $\eta_{ex}$ external quantum efficiency (EQE) · $R_{sp}$, $R_{nr}$, $R_l$ spontaneous, non-radiative, leakage rates · $h\nu$ photon energy · $q$ electron charge · linear in $I$ from zero: no threshold</div>
+</div>
+
+<p>Two geometric limits keep $\eta_c$ small: only rays inside the escape cone leave a flat face, and a fibre accepts the fraction $\mathrm{NA}^2$ of the Lambertian pattern that does leave.</p>
+
+<div class="grid2">
+<div class="eq" data-label="Lambertian emission and fibre capture" data-src="Pattern: Agrawal 5e §3.5.1 · capture fraction derived by integrating it" data-cite="2">
+$$ S(\theta) = S_0\cos\theta \;\;\Rightarrow\;\; \eta_{\mathrm{capt}} = \sin^2\theta_a = \mathrm{NA}^2 $$
+<div class="where">$S$ radiant intensity, $S_0$ on the normal · $\eta_{\mathrm{capt}}$ fraction captured · $\theta_a$ acceptance half-angle in air · NA numerical aperture · valid when the emitter is smaller than the core: NA = 0.3 captures 9 %</div>
+</div>
+<div class="eq" data-label="Escape cone of a flat surface" data-src="Agrawal 5e Eqs. (3.5.2)–(3.5.3)" data-cite="2">
+$$ \theta_c = \sin^{-1}\frac{1}{n}, \qquad \eta_{\mathrm{ext}} \approx \frac{1}{n\,(n+1)^2} $$
+<div class="where">$\theta_c$ critical angle · $\eta_{\mathrm{ext}}$ fraction escaping · $n$ semiconductor index · one flat face · $n = 3.5$: 1.4 % · $n = 2.5$ (GaN at 450 nm: 2.49, Barker &amp; Ilegems 1973): 3.3 %, $\theta_c = 24°$ · roughened or shaped surfaces: 70–80 % (Coldren §2.3 <a class="cite" href="#src-1">[1]</a>)</div>
+</div>
+</div>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 300" role="img" aria-label="Three sources compared. LED: Lambertian emission pattern and a broad spectrum tens of nanometres wide. VCSEL: a narrow circular beam and a few closely spaced transverse-mode lines. DFB laser: an elliptical beam from the cleaved facet and one spectral line.">
+  <line class="dim" x1="240" y1="12" x2="240" y2="290"/><line class="dim" x1="480" y1="12" x2="480" y2="290"/>
+  <text x="120" y="22" class="mid t">LED</text>
+  <text x="120" y="40" class="mid s">spontaneous, no cavity</text>
+  <text x="360" y="22" class="mid t">VCSEL</text>
+  <text x="360" y="40" class="mid s">stimulated, vertical 1-λ cavity</text>
+  <text x="600" y="22" class="mid t">DFB laser</text>
+  <text x="600" y="40" class="mid s">stimulated, in-plane grating cavity</text>
+  <!-- emitters -->
+  <circle class="opt" cx="120" cy="98" r="40"/>
+  <line class="dim dash" x1="120" y1="138" x2="120" y2="52"/>
+  <line class="opt thin" x1="120" y1="138" x2="160" y2="98" marker-end="url(#arr-opt)"/>
+  <text x="129" y="112" class="s">θ</text>
+  <text x="172" y="96" class="s m">I(θ)</text>
+  <rect class="m-iiiv" x="95" y="138" width="50" height="12"/>
+  <text x="120" y="170" class="mid s">I(θ) = I₀ cos θ: half the sky</text>
+  <ellipse class="opt" cx="360" cy="104" rx="11" ry="34"/>
+  <rect class="m-iiiv" x="335" y="138" width="50" height="12"/>
+  <text x="360" y="170" class="mid s">small, circular beam</text>
+  <rect class="m-iiiv" x="520" y="112" width="70" height="22"/>
+  <ellipse class="opt" cx="624" cy="123" rx="34" ry="12"/>
+  <text x="600" y="170" class="mid s">elliptical beam from the facet</text>
+  <!-- spectra -->
+  <path class="thin" d="M30 262 H210 M270 262 H450 M510 262 H690"/>
+  <path class="opt thick" d="M36 260.7 L42 259.8 L48 258.3 L54 256.0 L60 252.9 L66 248.6 L72 243.0 L78 236.2 L84 228.4 L90 219.9 L96 211.5 L102 203.7 L108 197.5 L114 193.4 L120 192.0 L126 193.4 L132 197.5 L138 203.7 L144 211.5 L150 219.9 L156 228.4 L162 236.2 L168 243.0 L174 248.6 L180 252.9 L186 256.0 L192 258.3 L198 259.8 L204 260.7"/>
+  <path class="opt thick" d="M346 262 V226 M354 262 V196 M362 262 V204 M370 262 V236"/>
+  <path class="opt thick" d="M600 262 V192"/>
+  <text x="214" y="266" class="s m">λ</text><text x="454" y="266" class="s m">λ</text><text x="694" y="266" class="s m">λ</text>
+  <text x="120" y="282" class="mid s">Δλ: tens of nm, no fine structure</text>
+  <text x="360" y="282" class="mid s">a few transverse-mode lines</text>
+  <text x="600" y="282" class="mid s">one line (linewidth: C3)</text>
+</svg>
+<div class="key-row"><span><i class="sw m-iiiv"></i>emitter chip</span><span><i class="sw c-opt"></i>emitted beam (top) and spectral lines (bottom)</span></div>
+<figcaption><b>Drawn:</b> three sources side by side, an LED, a VCSEL and a DFB laser, each with its beam shape (top, emitted intensity against angle $\theta$) and a sketch of its spectrum (bottom, against wavelength $\lambda$, each on its own scale). Spontaneous emission spans about 10 THz at room temperature (Agrawal §3.5.1 <a class="cite" href="#src-2">[2]</a>), so $\Delta\lambda = \lambda^2\Delta\nu/c$ is only 7 nm at 450 nm; InGaN microLEDs are broader (MOSAIC: &gt; 10 nm).</figcaption>
+</figure>
+
+<div class="trap"><p><b>A broad spectrum is a dispersion problem, not only a coherence one.</b> Tens of nm of width means tens of nm of chromatic spread on every bit; that, not optical power, sets the microLED link length (section 4).</p></div>
+</section>
+
+<section class="sec" id="speed">
+<h2>How fast an LED can blink</h2>
+<p class="lead">With no photons stored in a cavity, only the carriers have memory: the light follows the current with one pole set by the differential carrier lifetime.</p>
+
+<div class="eq" data-label="LED carrier rate equation" data-src="Coldren (2012) Eqs. (2.3c), (2.4), (2.9), with R_st = 0" data-cite="1">
+$$ \frac{\dd N}{\dd t} = \frac{J}{q\,d} - \left(AN + BN^2 + CN^3\right), \qquad J = \frac{\eta_i I}{\text{area}} $$
+<div class="where">$N$ carrier density · $J$ current density reaching the active layer · $d$ active-layer thickness (all quantum wells) · $A$ defect (Shockley–Read–Hall), $B$ radiative, $C$ Auger coefficient</div>
+</div>
+<p>Linearise the recombination rate $R$ about the operating point. The slope $\partial R/\partial N$ is the rate at which a small excess of carriers decays, so the response has a single pole.</p>
+
+<div class="eq key" data-label="Differential lifetime and LED bandwidth" data-src="Small-signal form derived from Coldren Eq. (2.9); single-pole response Coldren Eq. (2.10); differential-lifetime analysis: David &amp; Grundmann, APL 96, 103504 (2010)" data-cite="1">
+$$ \frac{1}{\tau_d} = \frac{\partial R}{\partial N} = A + 2BN + 3CN^2, \qquad H(f) = \frac{1}{1 + j2\pi f\tau_d}, \qquad f_{3\mathrm{dB}} = \frac{1}{2\pi\tau_d} $$
+<div class="where">$R = AN + BN^2 + CN^3$ recombination rate · $\tau_d$ differential (small-signal) lifetime, shorter than $N/R$ · $H$ optical-power response · $f_{3\mathrm{dB}}$ where the detected electrical power falls by half ($|H| = 1/\sqrt2$)</div>
+</div>
+
+<p>Where (C6.5) comes from: following Coldren <a class="cite" href="#src-1">[1]</a> §2.3, Eqs. (2.9)–(2.10), but linearised: put a small sinusoidal current on top of the bias in the rate equation (C6.4), keep the recombination rate to first order in the carrier change, and solve for the carrier and light response.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ J = J_0 + J_1 e^{j\omega t}, \qquad N = N_0 + N_1 e^{j\omega t}, \qquad \frac{J_0}{q\,d} = R(N_0) $$</div><div class="dw">bias plus a small signal; at the bias point (C6.4) is in steady state</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} R(N_0 + N_1) &\approx R(N_0) + \frac{\partial R}{\partial N}\bigg|_{N_0} N_1 \\ \frac{\partial R}{\partial N}\bigg|_{N_0} &= A + 2BN_0 + 3CN_0^2 \equiv \frac{1}{\tau_d} \end{aligned} $$</div><div class="dw">Taylor expansion to first order in $N_1$; the slope is what a small excess of carriers decays at</div></div>
+<div class="dl"><div class="dm">$$ j\omega N_1 = \frac{J_1}{q\,d} - \frac{N_1}{\tau_d} $$</div><div class="dw">subtract the steady state from (C6.4); $\dd/\dd t \to j\omega$</div></div>
+<div class="dl"><div class="dm">$$ N_1 = \frac{J_1\,\tau_d}{q\,d}\,\frac{1}{1 + j\omega\tau_d} $$</div><div class="dw">solve for $N_1$: one pole at $\omega = 1/\tau_d$</div></div>
+<div class="dl"><div class="dm">$$ P \propto BN^2 \;\Rightarrow\; P_1 \propto 2BN_0\,N_1 \;\Rightarrow\; H(f) = \frac{P_1(f)}{P_1(0)} = \frac{1}{1 + j2\pi f\tau_d} $$</div><div class="dw">the light is the radiative part; its small signal is proportional to $N_1$, so it has the same pole ($\omega = 2\pi f$)</div></div>
+<div class="dl"><div class="dm">$$ |H|^2 = \frac{1}{1 + (2\pi f\tau_d)^2} = \frac12 \;\Rightarrow\; f_{3\mathrm{dB}} = \frac{1}{2\pi\tau_d} $$</div><div class="dw">detected electrical power $\propto |H|^2$ halves: equation (C6.5)</div></div>
+<div class="dl"><div class="dm">$$ \frac{N}{R} = \frac{1}{A + BN + CN^2} \;\gt\; \frac{1}{A + 2BN + 3CN^2} = \tau_d $$</div><div class="dw">why $\tau_d$ is shorter than the total lifetime $N/R$: the $B$ and $C$ terms count two and three times in the slope</div></div>
+</div>
+<p>The $B$ and $C$ terms of $1/\tau_d$ grow with $N$, so driving harder makes the LED faster. Only the $BN^2$ part of the recombination produces light, which sets the efficiency.</p>
+
+<div class="eq" data-label="Internal quantum efficiency (ABC model)" data-src="Coldren (2012) Eq. (2.6) with Eq. (2.3c); peak position derived" data-cite="1">
+$$ \eta_{\mathrm{IQE}} = \frac{BN^2}{AN + BN^2 + CN^3}, \qquad \text{peak at } N^\ast = \sqrt{A/C}: \quad \eta_{\max} = \frac{B}{B + 2\sqrt{AC}} $$
+<div class="where">$N^\ast$ carrier density of peak efficiency $\eta_{\max}$ · below $N^\ast$ defects win; above it Auger wins: efficiency <b>droop</b> at high current density</div>
+</div>
+
+<p>Bandwidth keeps rising with $N$, while efficiency peaks at $N^\ast$ and then falls. The demo below plots both against current density.</p>
+
+<div class="trap"><p><b>Two definitions of "3 dB".</b> Coldren <a class="cite" href="#src-1">[1]</a>'s $f_{3\mathrm{dB}} = 1/(2\pi\tau)$ is where the received electrical power halves. Agrawal Eq. (3.5.8) <a class="cite" href="#src-2">[2]</a> uses the optical-power response falling to one half, $f = \sqrt3/(2\pi\tau_c)$, which is 1.73× larger for the same device. Say which one you quote.</p></div>
+
+<script>
+/* PL(plot, items): writes value labels onto a drawn plot. Each item { at: [x, y], text, color, bold, dot, cand } gets a dot at
+   its point and a label beside it, at the first of several positions where the label stays inside the plot box and
+   touches no curve, no line and no other text (cand: preferred positions [dx, dy, anchor], tried first). A label set far from its dot gets a thin leader line. */
+window.PL = window.PL || function (P, items) {
+  if (!P || !P.svg) return;
+  var svg = P.svg, S = Course.svg, cr = svg.querySelector('clipPath rect'); if (!cr) return;
+  var B = { l: +cr.getAttribute('x'), t: +cr.getAttribute('y') }; B.r = B.l + +cr.getAttribute('width'); B.b = B.t + +cr.getAttribute('height');
+  var pts = [], taken = [];
+  svg.querySelectorAll('path, line').forEach(function (g) {
+    if (g.closest('defs') || g.classList.contains('grid') || g.classList.contains('frame') || g.getAttribute('visibility') === 'hidden') return;
+    if (g.getAttribute('stroke') === 'none' && g.tagName === 'path' && !g.getAttribute('fill')) return;
+    var len = 0, op = parseFloat(g.getAttribute('opacity')), w = op < 0.5 ? 0.1 : 1; try { len = g.getTotalLength(); } catch (e) { return; }
+    for (var d = 0; d <= len; d += 2) { var p = g.getPointAtLength(d); if (p.x >= B.l - 2 && p.x <= B.r + 2 && p.y >= B.t - 2 && p.y <= B.b + 2) pts.push([p.x, p.y, w]); }
+  });
+  svg.querySelectorAll('circle').forEach(function (c) { if (c.getAttribute('visibility') === 'hidden') return; var x = +c.getAttribute('cx'), y = +c.getAttribute('cy'); for (var a = 0; a < 6.3; a += 0.8) pts.push([x + 5 * Math.cos(a), y + 5 * Math.sin(a), 1]); });
+  svg.querySelectorAll('text').forEach(function (t) { if (t.closest('[transform]')) return; try { var b = t.getBBox(); if (b.width > 0) taken.push(b); } catch (e) { } });
+  var C0 = [[9, -8, 'start'], [9, 17, 'start'], [-9, -8, 'end'], [-9, 17, 'end'], [0, -13, 'middle'], [0, 24, 'middle'],
+    [16, -24, 'start'], [-16, -24, 'end'], [16, 33, 'start'], [-16, 33, 'end'], [0, -30, 'middle'], [0, 40, 'middle'],
+    [26, 5, 'start'], [-26, 5, 'end'], [0, -46, 'middle'], [0, 56, 'middle'], [40, -36, 'start'], [-40, -36, 'end'], [40, 45, 'start'], [-40, 45, 'end'], [0, -64, 'middle'], [0, 74, 'middle'], [60, -56, 'start'], [-60, -56, 'end'], [60, 65, 'start'], [-60, 65, 'end']];
+  function col(c) { return c == null ? null : typeof c === 'string' ? c : 'var(--s' + (((c - 1) % 8) + 1) + ')'; }
+  (items || []).forEach(function (it) {
+    var px = P.sx(it.at[0]), py = P.sy(it.at[1]); if (!isFinite(px) || !isFinite(py)) return;
+    var c = col(it.color);
+    if (it.dot !== false) { S('circle', { cx: px, cy: py, r: 4.5, fill: c || 'var(--ink)', stroke: 'var(--surface)', 'stroke-width': 2 }, svg); for (var a = 0; a < 6.3; a += 0.8) pts.push([px + 5 * Math.cos(a), py + 5 * Math.sin(a), 1]); }
+    if (!it.text) return;
+    var g = S('g', null, svg), t = S('text', { class: 'mark-text', x: px, y: py }, g); t.textContent = it.text;
+    if (c) t.style.fill = c; if (it.bold !== false) t.style.fontWeight = 600;
+    Course.svgSup(g);
+    var best = null, bestN = Infinity;
+    (it.cand || []).concat(C0).some(function (k) {
+      t.setAttribute('x', px + k[0]); t.setAttribute('y', py + k[1] + 4); t.setAttribute('text-anchor', k[2]);
+      var b = t.getBBox(), n = 0;
+      if (b.x < B.l + 2 || b.x + b.width > B.r - 2 || b.y < B.t + 1 || b.y + b.height > B.b - 1) return false;
+      taken.forEach(function (q) { if (b.x < q.x + q.width + 2 && q.x < b.x + b.width + 2 && b.y < q.y + q.height && q.y < b.y + b.height) n += 50; });
+      pts.forEach(function (p) { if (p[0] > b.x - 1 && p[0] < b.x + b.width + 1 && p[1] > b.y + 1 && p[1] < b.y + b.height - 1) n += p[2]; });
+      if (it.dot !== false && Math.abs(k[0]) + Math.abs(k[1]) > 30) {   // a leader would be drawn: it must not cross another label
+        var lx = Math.max(b.x, Math.min(px, b.x + b.width)), ly = Math.max(b.y + 2, Math.min(py, b.y + b.height - 2));
+        taken.forEach(function (q) { for (var u = 0.1; u < 0.95; u += 0.05) { var X = px + u * (lx - px), Y = py + u * (ly - py); if (X > q.x && X < q.x + q.width && Y > q.y && Y < q.y + q.height) { n += 30; break; } } });
+      }
+      if (n < bestN) { bestN = n; best = k; }
+      return n <= 0.3;
+    });
+    if (!best) best = C0[0];
+    t.setAttribute('x', px + best[0]); t.setAttribute('y', py + best[1] + 4); t.setAttribute('text-anchor', best[2]);
+    if (Course.rootBars) Course.rootBars(g);   // a root bar (√x) follows its text to the chosen place
+    var bb = t.getBBox(); taken.push(bb);
+    if (it.dot !== false && Math.abs(best[0]) + Math.abs(best[1]) > 30) {   // far from its dot: a thin leader to the label
+      var lx = Math.max(bb.x, Math.min(px, bb.x + bb.width)), ly = Math.max(bb.y + 2, Math.min(py, bb.y + bb.height - 2));
+      var dx = lx - px, dy = ly - py, L = Math.hypot(dx, dy) || 1;
+      S('line', { x1: px + 6 * dx / L, y1: py + 6 * dy / L, x2: lx - 2 * dx / L, y2: ly - 2 * dy / L, stroke: c || 'var(--ink-3)', 'stroke-width': 0.9, opacity: 0.7 }, svg);
+      for (var u = 0.1; u < 0.95; u += 0.04) pts.push([px + u * dx, py + u * dy, 1]);
+    }
+  });
+};
+</script>
+<div class="demo" id="demo-abc"></div>
+<script>
+Course.demo('#demo-abc', {
+  title: 'MicroLED bandwidth and efficiency versus current density (ABC model)',
+  plots: 2,
+  controls: [
+    { key: 'J', label: 'Operating current density J', min: 1, max: 30000, value: 1000, log: true, fmt: function (v) { return v < 100 ? v.toFixed(1) : v.toFixed(0); }, unit: 'A/cm²' },
+    { key: 'd', label: 'Active thickness d', min: 2, max: 30, step: 0.5, value: 5, unit: 'nm' },
+    { key: 'D', label: 'Mesa diameter', min: 2, max: 40, step: 0.5, value: 5, unit: 'µm' },
+    { key: 'A', label: 'A (defects)', min: 1e6, max: 1e8, value: 1e7, log: true, fmt: function (v) { return Course.fmt(v, 2); }, unit: 's⁻¹' },
+    { key: 'B', label: 'B (radiative)', min: 3e-12, max: 1e-10, value: 1e-11, log: true, fmt: function (v) { return Course.fmt(v, 2); }, unit: 'cm³/s' },
+    { key: 'C', label: 'C (Auger)', min: 3e-31, max: 1e-29, value: 1.5e-30, log: true, fmt: function (v) { return Course.fmt(v, 2); }, unit: 'cm⁶/s' }
+  ],
+  render: function (v, ui) {
+    var q = 1.602e-19, d = v.d * 1e-7, A = v.A, B = v.B, C = v.C;
+    var solveN = function (J) { var G = J / (q * d), lo = 1e10, hi = 1e22; for (var i = 0; i < 120; i++) { var n = Math.sqrt(lo * hi); if (A * n + B * n * n + C * n * n * n > G) hi = n; else lo = n; } return Math.sqrt(lo * hi); };
+    var stat = function (J) { var n = solveN(J), td = 1 / (A + 2 * B * n + 3 * C * n * n); return { n: n, td: td, f: 1 / (2 * Math.PI * td), iqe: B * n * n / (A * n + B * n * n + C * n * n * n) }; };
+    var fs = [], es = [];
+    for (var i = 0; i <= 240; i++) { var J = Math.pow(10, 4.4771 * i / 240), s = stat(J); fs.push([J, s.f / 1e6]); es.push([J, 100 * s.iqe]); }
+    var o = stat(v.J), ns = Math.sqrt(A / C), Jpk = q * d * (A * ns + B * ns * ns + C * ns * ns * ns);
+    var P0 = ui.plot(0, { title: 'Carrier-limited 3-dB bandwidth', x: { label: 'Current density J (A/cm²)', log: true, min: 1, max: 30000, short: 'J' }, y: { label: 'f_{3dB} (MHz)', log: true, min: 1, max: 10000 },
+      series: [{ name: 'f_{3dB} = 1/(2πτ_d)', pts: fs, color: 1 }],
+      marks: [{ h: 1000, label: '1 GHz', left: true }] });
+    /* the operating point on each curve: f_{3dB} in both conventions, and the IQE; the IQE peak as a vertical line */
+    PL(P0, [{ at: [v.J, o.f / 1e6], color: 2, text: 'f_{3dB} = ' + Course.fmt(o.f / 1e6, 3) + ' MHz (√3 convention: ' + Course.fmt(Math.sqrt(3) * o.f / 1e6, 3) + ' MHz)', cand: [[-9, -8, 'end'], [9, 17, 'start']] }]);
+    var P1 = ui.plot(1, { title: 'Internal quantum efficiency', x: { label: 'Current density J (A/cm²)', log: true, min: 1, max: 30000, short: 'J' }, y: { label: 'IQE (%)', min: 0, max: 100 },
+      series: [{ name: 'IQE', pts: es, color: 6 }],
+      marks: [{ v: Jpk, label: 'peak IQE at J = ' + Course.fmt(Jpk, 2) + ' A/cm²' }] });
+    PL(P1, [{ at: [v.J, 100 * o.iqe], color: 2, text: 'IQE = ' + (100 * o.iqe).toFixed(1) + ' %' }]);
+    var I = v.J * Math.PI * Math.pow(v.D * 1e-4 / 2, 2);
+    ui.readout([['Carrier density N', Course.fmt(o.n, 3) + ' cm⁻³'], ['Differential lifetime τ_d', (o.td * 1e9).toFixed(3) + ' ns'], ['Drive current', (I * 1e6).toFixed(0) + ' µA']]);
+    ui.badge(v.J > 10 * Jpk ? 'Fast, in droop' : v.J > Jpk ? 'Past the efficiency peak' : 'Efficient but slow', v.J > 10 * Jpk ? 'warn' : v.J > Jpk ? 'good' : 'bad');
+    ui.note('f_{3dB} in Coldren’s convention (electrical, |H|² halves); in brackets the same device in Agrawal’s √3 convention. Illustrative coefficients, not fitted to one device: C = 1.5×10⁻³⁰ cm⁶/s is inside the 1.4–2.0×10⁻³⁰ range measured for InGaN by Shen et al. (2007); A and B are round orders of magnitude. Carrier-limited only: RC and carrier transport are ignored, as are the drop of B and C at high density. The trend is the lesson: bandwidth needs high J, and high J is where Auger recombination eats the efficiency. Thinner active layers (smaller d) reach the same N at lower J.');
+  }
+});
+</script>
+
+<div class="ex" data-title="lifetime to bandwidth">
+<p>A microLED with $\tau_d = 0.5\un{ns}$: $f_{3\mathrm{dB}} = 1/(2\pi\tau_d)$ (C6.5) $= 1/(2\pi\times 0.5\e{-9}) = 318\un{MHz}$ (Agrawal <a class="cite" href="#src-2">[2]</a>'s convention, $\sqrt3\,f_{3\mathrm{dB}}$: 551 MHz). At $\tau_d = 0.2\un{ns}$, same (C6.5): 796 MHz. Agrawal <a class="cite" href="#src-2">[2]</a> quotes 2–5 ns (55–140 MHz in his convention, $\sqrt3/(2\pi\tau_d)$) for InGaAsP LEDs; the microLED's lifetime is 4–25× shorter because it runs at kA/cm².</p>
+</div>
+</section>
+
+<section class="sec" id="microled">
+<h2>The microLED</h2>
+<p class="lead">A GaN mesa a few to tens of µm across, flip-chip bonded to its CMOS driver. Small area turns 0.1 mA into hundreds of A/cm²: fast carriers at sub-milliwatt drive power.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 30 720 270" role="img" aria-label="Cross-section of a microLED flip-chip bonded to a CMOS driver: silicon die, metal pads and solder bumps, p contact and mirror, p-GaN, InGaN quantum wells, n-GaN with an n contact on a step, a polymer microlens, and imaging-fibre cores above it receiving the light.">
+  <!-- fibre above -->
+  <rect class="m-glass" x="200" y="40" width="200" height="56"/>
+  <rect class="f-opt" x="212" y="40" width="6" height="56" opacity=".35"/><rect class="f-opt" x="232" y="40" width="6" height="56" opacity=".35"/>
+  <rect class="f-opt" x="252" y="40" width="6" height="56" opacity=".8"/><rect class="f-opt" x="272" y="40" width="6" height="56" opacity=".8"/>
+  <rect class="f-opt" x="292" y="40" width="6" height="56" opacity=".8"/><rect class="f-opt" x="312" y="40" width="6" height="56" opacity=".8"/>
+  <rect class="f-opt" x="332" y="40" width="6" height="56" opacity=".35"/><rect class="f-opt" x="352" y="40" width="6" height="56" opacity=".35"/>
+  <rect class="f-opt" x="372" y="40" width="6" height="56" opacity=".35"/>
+  <!-- microlens -->
+  <path class="m-poly" d="M243 150 A40 20 0 0 1 323 150 Z"/>
+  <!-- n-GaN -->
+  <rect class="m-n" x="220" y="150" width="260" height="54"/>
+  <rect class="m-n" x="380" y="204" width="100" height="28"/>
+  <!-- mesa -->
+  <rect class="m-iiiv" x="240" y="204" width="86" height="10"/>
+  <ellipse class="glow" cx="283" cy="209" rx="40" ry="7"/>
+  <rect class="m-p" x="240" y="214" width="86" height="18"/>
+  <rect class="m-metal" x="240" y="232" width="86" height="8"/>
+  <rect class="m-ox" x="232" y="204" width="8" height="36"/><rect class="m-ox" x="326" y="204" width="8" height="36"/>
+  <rect class="m-metal" x="410" y="232" width="46" height="8"/>
+  <!-- light: from the wells up through n-GaN and the lens into the cores -->
+  <path class="opt" d="M283 204 V104" marker-end="url(#arr-opt)"/>
+  <path class="opt" d="M266 204 L254 104" marker-end="url(#arr-opt)"/>
+  <path class="opt" d="M300 204 L312 104" marker-end="url(#arr-opt)"/>
+  <!-- bumps, pads, die -->
+  <rect class="m-solder" x="267" y="240" width="32" height="14"/><rect class="m-solder" x="417" y="240" width="32" height="14"/>
+  <rect class="m-metal" x="263" y="254" width="40" height="8"/><rect class="m-metal" x="413" y="254" width="40" height="8"/>
+  <rect class="m-si" x="60" y="262" width="440" height="28"/>
+  <text x="80" y="281" class="s">CMOS driver die (silicon)</text>
+  <!-- labels left -->
+  <line class="dim" x1="214" y1="203" x2="238" y2="208"/><text x="210" y="207" class="end s">InGaN quantum wells</text>
+  <line class="dim" x1="214" y1="220" x2="238" y2="222"/><text x="210" y="224" class="end s">p-GaN</text>
+  <line class="dim" x1="214" y1="237" x2="238" y2="236"/><text x="210" y="241" class="end s">p contact = mirror</text>
+  <line class="dim" x1="214" y1="254" x2="264" y2="248"/><text x="210" y="258" class="end s">solder bump</text>
+  <line class="dim" x1="214" y1="172" x2="236" y2="172"/>
+  <text x="210" y="168" class="end s">n-GaN (light</text><text x="210" y="183" class="end s">exits here)</text>
+  <!-- labels right -->
+  <line class="dim" x1="402" y1="68" x2="508" y2="68"/><text x="514" y="72" class="s">imaging-fibre cores</text>
+  <line class="dim" x1="330" y1="140" x2="508" y2="140"/><text x="514" y="144" class="s">polymer microlens</text>
+  <line class="dim" x1="458" y1="236" x2="508" y2="236"/><text x="514" y="240" class="s">n contact</text>
+</svg>
+<div class="key-row"><span><i class="sw m-n"></i>n-GaN</span><span><i class="sw m-iiiv"></i>InGaN wells</span><span><i class="sw m-p"></i>p-GaN</span><span><i class="sw m-metal"></i>metal</span><span><i class="sw m-ox"></i>passivation</span><span><i class="sw m-solder"></i>solder</span><span><i class="sw m-si"></i>CMOS silicon</span><span><i class="sw m-poly"></i>microlens</span><span><i class="sw m-glass"></i>fibre glass</span><span><i class="sw c-opt"></i>light (arrows, lit cores; glow: emission in the wells)</span></div>
+<figcaption><b>Drawn:</b> cross-section of a microLED flip-chip bonded to its CMOS driver die (materials in the key): solder bumps and the p contact (also the mirror) face the die, light leaves upward through the n-GaN and a polymer microlens into the imaging-fibre cores. Generic flip-chip microLED, not to scale: both contacts face the CMOS die, so the driver sits microns from the emitter. MOSAIC plans 10 µm emitters and sensor arrays bonded on one transceiver chip.</figcaption>
+</figure>
+
+<p>A small mesa reaches the high current density that bandwidth needs with a small current, because $J$ is the current divided by the mesa area.</p>
+
+<div class="eq" data-label="Current density of a small mesa" data-src="Definition">
+$$ J = \frac{I}{\pi D^2/4} \qquad\Rightarrow\qquad I = 100\un{\mu A},\; D = 5\um: \; J = 509\un{A/cm^2} $$
+<div class="where">$D$ mesa diameter · the area shrinks as $D^2$, so microamps give kA/cm²: the operating point of the demo above</div>
+</div>
+
+</section>
+
+<section class="sec" id="fibre">
+<h2>Getting incoherent light into fibre</h2>
+<p class="lead">Lenses cannot squeeze a Lambertian emitter into a small, low-NA core: étendue is conserved. Large-étendue fibre then brings modal and chromatic dispersion with it.</p>
+
+<div class="eq" data-label="Étendue: the coupling bound" data-src="Derived: étendue G = π·A·NA² is conserved by passive optics; Lambertian source has NA = 1 · SMF 9 µm core, NA 0.14: Chrostowski §5.1, §5.3.1" data-cite="12">
+$$ \eta_{\mathrm{couple}} \le \frac{G_{\mathrm{fibre}}}{G_{\mathrm{LED}}} = \frac{A_{\mathrm{core}}\,\mathrm{NA}_f^{2}}{A_{\mathrm{LED}}\cdot 1} $$
+<div class="where">$G$ étendue · $A$ areas · $\mathrm{NA}_f$ fibre NA · 5 µm LED into a 9 µm, NA 0.14 core: ≤ 6.4 % · into a 50 µm, NA 0.2 core: the bound exceeds 1, so a good lens can collect most of the light</div>
+</div>
+
+<p>A larger core removes the coupling limit, but a pulse then spreads in time for two reasons, given after the figure: rays at different angles travel different path lengths, and different wavelengths travel at different group velocities.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 296" role="img" aria-label="End faces compared. Single-mode fibre: one small core. OM4 multimode fibre: one 50 micrometre core. Imaging fibre: thousands of small cores in one glass rod; each microLED spot covers several cores.">
+  <text x="120" y="24" class="mid t">Single-mode (G.652)</text>
+  <circle class="m-glass" cx="120" cy="110" r="62"/><circle class="f-opt" cx="120" cy="110" r="4.5" opacity=".9"/>
+  <text x="120" y="196" class="mid s">9 µm core, NA ≈ 0.14</text>
+  <text x="120" y="212" class="mid s">one mode: needs a laser</text>
+  <text x="360" y="24" class="mid t">Multimode (OM3/OM4/OM5)</text>
+  <circle class="m-glass" cx="360" cy="110" r="62"/><circle class="f-opt" cx="360" cy="110" r="25" opacity=".55"/>
+  <text x="360" y="196" class="mid s">50 µm graded-index core</text>
+  <text x="360" y="212" class="mid s">hundreds of modes: VCSEL</text>
+  <text x="600" y="24" class="mid t">Imaging fibre</text>
+  <circle class="m-glass" cx="600" cy="110" r="62"/>
+  <g class="f-opt" opacity=".35">
+    <circle cx="570" cy="80" r="3"/><circle cx="585" cy="80" r="3"/><circle cx="600" cy="80" r="3"/><circle cx="615" cy="80" r="3"/><circle cx="630" cy="80" r="3"/>
+    <circle cx="562" cy="95" r="3"/><circle cx="577" cy="95" r="3"/><circle cx="592" cy="95" r="3"/><circle cx="607" cy="95" r="3"/><circle cx="622" cy="95" r="3"/><circle cx="637" cy="95" r="3"/>
+    <circle cx="555" cy="110" r="3"/><circle cx="570" cy="110" r="3"/><circle cx="585" cy="110" r="3"/><circle cx="600" cy="110" r="3"/><circle cx="615" cy="110" r="3"/><circle cx="630" cy="110" r="3"/><circle cx="645" cy="110" r="3"/>
+    <circle cx="562" cy="125" r="3"/><circle cx="577" cy="125" r="3"/><circle cx="592" cy="125" r="3"/><circle cx="607" cy="125" r="3"/><circle cx="622" cy="125" r="3"/><circle cx="637" cy="125" r="3"/>
+    <circle cx="570" cy="140" r="3"/><circle cx="585" cy="140" r="3"/><circle cx="600" cy="140" r="3"/><circle cx="615" cy="140" r="3"/><circle cx="630" cy="140" r="3"/>
+  </g>
+  <circle class="glow" cx="581" cy="88" r="13"/><circle class="glow" cx="619" cy="88" r="13"/>
+  <circle class="glow" cx="581" cy="132" r="13"/><circle class="glow" cx="619" cy="132" r="13"/>
+  <text x="600" y="196" class="mid s">thousands of cores, one rod</text>
+  <text x="600" y="212" class="mid s">one LED spot → a few cores</text>
+  <!-- legends, one per panel -->
+  <line class="mute thin" x1="20" y1="228" x2="220" y2="228"/><line class="mute thin" x1="260" y1="228" x2="460" y2="228"/><line class="mute thin" x1="500" y1="228" x2="700" y2="228"/>
+  <rect class="m-glass" x="60" y="238" width="14" height="10"/><text x="81" y="246" class="s">cladding glass</text>
+  <circle class="f-opt" cx="67" cy="261" r="4.5" opacity=".9"/><text x="81" y="264" class="s">core / guided light</text>
+  <rect class="m-glass" x="300" y="238" width="14" height="10"/><text x="321" y="246" class="s">cladding glass</text>
+  <circle class="f-opt" cx="307" cy="261" r="4.5" opacity=".9"/><text x="321" y="264" class="s">core / guided light</text>
+  <rect class="m-glass" x="540" y="238" width="14" height="10"/><text x="561" y="246" class="s">cladding glass</text>
+  <circle class="f-opt" cx="547" cy="261" r="3" opacity=".35"/><text x="561" y="264" class="s">core / guided light</text>
+  <circle class="glow" cx="547" cy="279" r="6"/><text x="561" y="282" class="s">one microLED spot</text>
+</svg>
+<figcaption><b>Drawn:</b> fibre end faces side by side: single-mode (G.652, 9 µm core), multimode (OM3/OM4/OM5, 50 µm core) and an imaging fibre with thousands of cores, where one microLED spot covers a few cores. Not to scale; OM3–OM5 are the optical-multimode fibre classes. Imaging fibres (made for endoscopy) carry up to about 10 000 cores (MOSAIC §3.3); several cores per LED relax alignment, and one shared draw makes lane skew negligible.</figcaption>
+</figure>
+
+<div class="grid2">
+<div class="eq" data-label="Modal delay, step-index core" data-src="Agrawal 5e Eq. (2.1.5); restricted-launch form derived from the ray picture of §2.1.1" data-cite="2">
+$$ \Delta T_{\mathrm{mod}} = \frac{L\,n_1^2}{c\,n_2}\Delta \;\approx\; \frac{L\,\mathrm{NA}_{\ell}^2}{2\,n_1 c} $$
+<div class="where">$\Delta T_{\mathrm{mod}}$ spread of arrival times · $L$ length · $n_1$, $n_2$ core and cladding index · $\Delta = (n_1-n_2)/n_1$ · second form: rays launched only up to $\mathrm{NA}_\ell$ (air) and no mode mixing · NA$_\ell$ = 0.1: 11 ps/m</div>
+</div>
+<div class="eq key" data-label="Chromatic delay of a broad source" data-src="Agrawal 5e Eqs. (2.3.4), (5.2.12); material D from Eq. (2.3.9) with n_g = n − λ dn/dλ" data-cite="2">
+$$ \Delta T_{\mathrm{chr}} = |D|\,L\,\Delta\lambda, \qquad D = -\frac{\lambda}{c}\frac{\dd^2 n}{\dd\lambda^2} $$
+<div class="where">$\Delta T_{\mathrm{chr}}$ delay spread · $D$ dispersion parameter, ps/(nm·km) (material term only, which dominates far below 1.3 µm) · $n$ glass index · $\Delta\lambda$ source full width at half maximum (FWHM)</div>
+</div>
+</div>
+
+<p>Where (C6.10) comes from: following Agrawal <a class="cite" href="#src-2">[2]</a> §2.3, Eqs. (2.3.1)–(2.3.4) and (2.3.9), each wavelength travels at its own group velocity, so the arrival time depends on $\lambda$; its slope times the source width is the spread. For the glass alone the group index is $n_g = n - \lambda\,\dd n/\dd\lambda$. Pulse spreading in single-mode fibre is taken further in <a data-ch-link="G4"></a> (G4.7, Course 2).</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ T(\lambda) = \frac{L}{v_g} = \frac{L\,n_g(\lambda)}{c}, \qquad n_g = n - \lambda\frac{\dd n}{\dd\lambda} $$</div><div class="dw">transit time of a wavelength through length $L$ at the group velocity</div></div>
+<div class="dl"><div class="dm">$$ \frac{\dd n_g}{\dd\lambda} = \frac{\dd n}{\dd\lambda} - \frac{\dd n}{\dd\lambda} - \lambda\frac{\dd^2 n}{\dd\lambda^2} = -\lambda\frac{\dd^2 n}{\dd\lambda^2} $$</div><div class="dw">product rule; the first-derivative terms cancel</div></div>
+<div class="dl"><div class="dm">$$ D \equiv \frac{1}{L}\frac{\dd T}{\dd\lambda} = \frac{1}{c}\frac{\dd n_g}{\dd\lambda} = -\frac{\lambda}{c}\frac{\dd^2 n}{\dd\lambda^2} $$</div><div class="dw">delay per unit length per unit wavelength (Agrawal's $D_M$, Eq. (2.3.9)): second part of (C6.10)</div></div>
+<div class="dl"><div class="dm">$$ \Delta T_{\mathrm{chr}} = \left|\frac{\dd T}{\dd\lambda}\right|\Delta\lambda = |D|\,L\,\Delta\lambda $$</div><div class="dw">the two edges of a source $\Delta\lambda$ wide arrive this far apart: equation (C6.10)</div></div>
+<div class="dl"><div class="dm">$$ \lambda = 450\ \mathrm{nm}: \quad \frac{\dd^2 n}{\dd\lambda^2} = 0.512\ \mathrm{\mu m^{-2}} = 5.12\times10^{11}\ \mathrm{m^{-2}} $$</div><div class="dw">check: second derivative of the Malitson <a class="cite" href="#src-11">[11]</a> silica fit, the curve in the plot below</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} D &= -\frac{\lambda}{c}\frac{\dd^2 n}{\dd\lambda^2} = -\frac{4.5\times10^{-7}\ \mathrm{m}}{2.998\times10^{8}\ \mathrm{m/s}} \times 5.12\times10^{11}\ \mathrm{m^{-2}} \\ &= -7.68\times10^{-4}\ \mathrm{s/m^2} = -768\ \mathrm{ps/(nm\cdot km)} \end{aligned} $$</div><div class="dw">formula, numbers, result; $1\ \mathrm{ps/(nm\cdot km)} = 10^{-6}\ \mathrm{s/m^2}$: the value used in the example below</div></div>
+</div>
+
+<p>Both spreads grow in proportion to $L$. The chromatic one also scales with $|D|$, which the plot gives for silica: it is largest at the short-wavelength end, where the microLED emits.</p>
+
+<figure class="fig">
+<div id="plot-disp"></div>
+<figcaption><b>Plotted:</b> material dispersion $D$ (ps/(nm·km)) of fused silica against wavelength (nm), 400–1600 nm, with the values at 450, 850 and 1310 nm marked and a line at $D = 0$. Material dispersion of fused silica from the Malitson <a class="cite" href="#src-11">[11]</a> Sellmeier fit. In the blue, $|D| = 768\un{ps/(nm\cdot km)}$, about nine times the 84 at 850 nm. Near 1310 nm it is almost zero: it crosses zero at 1273 nm and is only +3.6 at 1310 nm, about 200 times smaller in size than in the blue, and of opposite sign.</figcaption>
+</figure>
+<script>
+(function () {
+  var nS = function (l) { var l2 = l * l; return Math.sqrt(1 + 0.6961663 * l2 / (l2 - 0.0046791) + 0.4079426 * l2 / (l2 - 0.0135120) + 0.8974794 * l2 / (l2 - 97.934) ); };
+  var Dps = function (l) { var h = 1e-3, d2 = (nS(l + h) - 2 * nS(l) + nS(l - h)) / (h * h); return -(l * 1e-6 / 2.998e8) * d2 * 1e12 * 1e6; };
+  var pts = []; for (var l = 0.40; l <= 1.6001; l += 0.005) pts.push([l * 1000, Dps(l)]);
+  Course.plot('#plot-disp', { h: 300, x: { label: 'Wavelength (nm)', min: 400, max: 1600, short: 'λ' }, y: { label: 'D (ps/(nm·km))', min: -1200, max: 200 },
+    series: [{ name: 'fused silica', pts: pts, color: 1 }],
+    marks: [{ h: 0 }, { pt: [450, Dps(0.45)], label: '450 nm: ' + Dps(0.45).toFixed(0).replace('-', '−'), color: 1, anchor: 'start', dx: 6, dy: 24 }, { pt: [850, Dps(0.85)], label: '850 nm: ' + Dps(0.85).toFixed(0).replace('-', '−'), color: 2, anchor: 'start', dy: 30 }, { pt: [1310, Dps(1.31)], label: '1310 nm: ≈ 0', color: 3, anchor: 'end', dy: -8 }] });
+})();
+</script>
+
+<div class="ex" data-title="two Gb/s over twenty metres">
+<p>450 nm, $\Delta\lambda = 20\un{nm}$, $|D| = 768\un{ps/(nm\,km)}$, $L = 20\un{m}$; launch NA 0.1 into a step-index core with $n_1 = 1.46$:</p>
+$$ \begin{aligned} \Delta T_{\mathrm{chr}} &= |D|\,L\,\Delta\lambda \;\text{(C6.10)} = 768 \times 0.02 \times 20 = 307\un{ps} \\[4pt] \Delta T_{\mathrm{mod}} &\approx \frac{L\,\mathrm{NA}_{\ell}^2}{2\,n_1 c} \;\text{(C6.9)} = \frac{20 \times 0.1^2}{2\times1.46\times 3\e{8}} = 228\un{ps} \\[4pt] \Delta T &= \sqrt{\Delta T_{\mathrm{chr}}^2 + \Delta T_{\mathrm{mod}}^2} = \sqrt{307^2 + 228^2} = 383\un{ps} \end{aligned} $$
+<p>Against a 500 ps bit ($T_b = 1/R_b$) at 2 Gb/s: where MOSAIC's prototype sat (2 Gb/s at 20 m, 1.6 Gb/s at 30 m). The paper blames the 30 m shortfall on prototype limits, and credits the better bit-error ratio (BER) at lower rate and length to less chromatic dispersion of the &gt; 10 nm spectrum.</p>
+</div>
+</section>
+
+<section class="sec" id="receiver">
+<h2>Blue light on silicon</h2>
+<p class="lead">At 430–450 nm silicon absorbs in a fraction of a micron, so the receiver can be an ordinary CMOS image-sensor photodiode: no germanium, no thick absorber, short transit times.</p>
+
+<div class="eq" data-label="Responsivity and absorbed fraction" data-src="Agrawal 5e Eqs. (4.1.3)–(4.1.4)" data-cite="2">
+$$ \mathcal{R} = \eta\,\frac{q}{h\nu} = \eta\,\frac{\lambda[\mu\mathrm{m}]}{1.24}, \qquad \frac{P_{\mathrm{abs}}}{P_{\mathrm{in}}} = 1 - e^{-\alpha W} $$
+<div class="where">$\mathcal{R}$ responsivity (A/W) · $\eta$ quantum efficiency · $\alpha$ absorption coefficient · $W$ absorbing depth · blue photons carry 2.88 eV, so the ideal responsivity is only 0.35 A/W</div>
+</div>
+
+<p>The table evaluates both expressions for silicon. Responsivity favours the longer wavelength, but absorption favours the blue: one micron of silicon takes nearly all of it.</p>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>λ in silicon</th><th class="num">α (cm⁻¹)</th><th class="num">1/α</th><th class="num">Absorbed in 1 µm</th><th class="num">ℛ if η = 0.7</th></tr></thead>
+<tbody>
+<tr><td>430 nm (blue)</td><td class="num">3.9 × 10⁴</td><td class="num">0.26 µm</td><td class="num">98 %</td><td class="num">0.24 A/W</td></tr>
+<tr><td>450 nm (blue)</td><td class="num">2.55 × 10⁴</td><td class="num">0.39 µm</td><td class="num">92 %</td><td class="num">0.25 A/W</td></tr>
+<tr><td>850 nm (VCSEL)</td><td class="num">5.4 × 10²</td><td class="num">19 µm</td><td class="num">5 %</td><td class="num">0.48 A/W</td></tr>
+</tbody></table></div>
+<p>At 850 nm silicon would need ~20 µm of absorber, so VCSEL receivers use GaAs. Germanium at 1310 nm comes later, in <a data-ch-link="E1"></a>.</p>
+</section>
+
+<section class="sec" id="link">
+<h2>Link arithmetic: lanes, spares, clock, energy</h2>
+<p class="lead">Each lane is a driver, an LED, a photodiode and a transimpedance amplifier (TIA): no data converters (DAC, ADC), no DSP, no clock-and-data recovery (CDR). The design questions become how many lanes, how many spares, and what the whole thing burns.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 250" role="img" aria-label="One microLED lane: a CMOS switch transistor drives current through the microLED from the supply; light crosses the imaging fibre to a silicon photodiode feeding a transimpedance amplifier with feedback resistor and a latch. A separate lane carries the forwarded clock to the latch.">
+  <!-- tx -->
+  <line x1="60" y1="40" x2="220" y2="40"/><text x="64" y="32" class="s">V<tspan dy="4" font-size="10">DD</tspan></text>
+  <line x1="140" y1="40" x2="140" y2="60"/>
+  <use href="#s-ld" class="opt" transform="translate(140,90) rotate(90)"/>
+  <text x="168" y="118" class="s">GaN microLED</text>
+  <line x1="140" y1="120" x2="140" y2="126"/>
+  <use href="#s-nmos" x="128" y="150"/>
+  <use href="#s-gnd" x="140" y="174"/>
+  <line class="elec" x1="40" y1="150" x2="104" y2="150"/>
+  <text x="40" y="140" class="s elec">data, NRZ</text>
+  <text x="100" y="206" class="s">CMOS switch</text>
+  <!-- optical path -->
+  <path class="opt dash" d="M172 94 L196 80 H412 L436 104" marker-end="url(#arr-opt)"/>
+  <text x="306" y="70" class="mid s">imaging fibre, 10–50 m</text>
+  <!-- rx -->
+  <line x1="400" y1="40" x2="620" y2="40"/><text x="404" y="32" class="s">V<tspan dy="4" font-size="10">bias</tspan></text>
+  <line x1="460" y1="40" x2="460" y2="90"/>
+  <use href="#s-pd" class="opt" transform="translate(460,120) rotate(-90)"/>
+  <text x="470" y="96" class="s">Si PD</text>
+  <line x1="460" y1="150" x2="496" y2="150"/>
+  <use href="#s-dot" x="480" y="150"/>
+  <path d="M480 150 V110 H500 M560 110 H580 V150"/>
+  <use href="#s-res" x="530" y="110"/>
+  <text x="530" y="98" class="mid s">R<tspan dy="4" font-size="10">F</tspan></text>
+  <use href="#s-amp" x="530" y="150"/>
+  <use href="#s-dot" x="580" y="150"/>
+  <text x="530" y="190" class="mid s">TIA</text>
+  <line x1="564" y1="150" x2="610" y2="150"/>
+  <rect class="box-elec" x="604" y="134" width="72" height="32" rx="4"/>
+  <text x="640" y="155" class="mid s">latch</text>
+  <path class="elec" d="M676 150 H704" marker-end="url(#arr-elec)"/>
+  <text x="640" y="124" class="mid s">bits out</text>
+  <!-- clock -->
+  <path class="ctrl" d="M250 222 H650 V170" marker-end="url(#arr-ctrl)"/>
+  <text x="256" y="214" class="s ctrl">forwarded clock: one more LED/PD lane, no CDR</text>
+</svg>
+<div class="key-row"><span><i class="sw c-opt"></i>light: microLED, photodiode and the optical path (dashed)</span><span><i class="sw c-elec"></i>electrical data in and bits out, latch</span><span><i class="sw c-ctrl"></i>forwarded clock</span></div>
+<figcaption><b>Drawn:</b> circuit of one microLED lane, transmitter left (a CMOS switch driving the GaN microLED from $V_{DD}$ with NRZ data), the imaging fibre (10–50 m), receiver right (silicon photodiode, TIA with feedback resistor $R_F$, latch); the forwarded clock runs on one more LED/photodiode lane. One data lane and the clock lane: a switch and an LED send; a photodiode, a TIA and a latch receive, clocked by the forwarded clock (MOSAIC §4.2).</figcaption>
+</figure>
+
+<p>The number of data lanes is the aggregate rate divided by the lane rate. Each block of $b$ data lanes then gets enough parity lanes that the $p$ parity bits can point to any single failed lane among the $b + p$, or to none.</p>
+
+<div class="eq" data-label="Lanes and Hamming parity lanes" data-src="Benyahya et al., SIGCOMM 2025 (MOSAIC) §4.1; Hamming bound" data-cite="4">
+$$ k = \left\lceil \frac{R_{\mathrm{tot}}}{R_{\mathrm{lane}}} \right\rceil, \qquad n = \frac{k}{b}\,p, \qquad 2^p \ge b + p + 1 $$
+<div class="where">$R_{\mathrm{tot}}$ aggregate rate · $R_{\mathrm{lane}}$ lane rate · $k$ data lanes · $b$ data lanes per code block · $p$ parity lanes per block (single-error correction across lanes) · $n$ parity lanes · 800 Gb/s at 2 Gb/s: $k = 400$; $b = 40$, $p = 6$: $n = 60$, 460 lanes (15 %)</div>
+</div>
+<p>Every lane, data or not, costs the analog energy per bit at the lane rate; the digital and fixed parts are added on top.</p>
+
+<div class="eq" data-label="Link power per end" data-src="Definition (L2); breakdown values from MOSAIC Fig. 8">
+$$ P = E_{\mathrm{lane}}\,R_{\mathrm{lane}}\,(k + n + n_s) + E_{\mathrm{dig}}\,R_{\mathrm{tot}} + P_{0} $$
+<div class="where">$P$ power at one end · $E_{\mathrm{lane}}$ analog energy per lane-bit (driver, LED, TIA) · $n_s$ spare and clock lanes · $E_{\mathrm{dig}}$ gearbox and parity logic · $P_0$ host interface, controller, DC/DC</div>
+</div>
+
+<figure class="fig">
+<div id="bars-mosaic"></div>
+<figcaption><b>Plotted:</b> stacked bars of power at one end of an 800 Gb/s link (W) for today's 800G module (lasers + DSP, 12.0 W) and the MOSAIC microLED design (5.3 W), split into host interface, DSP/ADC/DAC/CDR, drivers/amplifiers/emitters and MCU/DC-DC (legend colours). MOSAIC's estimate (not a measured module) for one end of an 800 Gb/s pluggable link; host interface at its 2.4 W pluggable value (0.2 W co-packaged), MCU = microcontroller. The saving is DSP, data converters, clock recovery and lasers, not the host interface.</figcaption>
+</figure>
+<script>
+Course.bars('#bars-mosaic', {
+  h: 300, y: { label: 'Power, one end (W)', min: 0, max: 13 }, barWidth: 60,
+  legend: [{ name: 'Host interface', color: 4 }, { name: 'DSP, ADC/DAC, CDR / gearbox, parity', color: 7 }, { name: 'Drivers, amplifiers, emitters', color: 2 }, { name: 'MCU, DC/DC', color: 3 }],
+  groups: [
+    { label: "Today's 800G\n(lasers + DSP)", value: '12.0 W', segs: [{ from: 0, to: 2.4, color: 4 }, { from: 2.4, to: 5.9, color: 7 }, { from: 5.9, to: 10.6, color: 2 }, { from: 10.6, to: 12.0, color: 3 }] },
+    { label: 'MOSAIC 800G\n(microLEDs)', value: '5.3 W', segs: [{ from: 0, to: 2.4, color: 4 }, { from: 2.4, to: 2.8, color: 7 }, { from: 2.8, to: 4.0, color: 2 }, { from: 4.0, to: 5.3, color: 3 }] }
+  ]
+});
+</script>
+
+<div class="demo" id="demo-planner"></div>
+<script>
+Course.demo('#demo-planner', {
+  title: 'Lane planner: aggregate rate → lanes, array size and power',
+  plots: 2,
+  controls: [
+    { key: 'T', type: 'select', label: 'Aggregate rate, one direction', options: [['400', '400 Gb/s'], ['800', '800 Gb/s'], ['1600', '1.6 Tb/s'], ['3200', '3.2 Tb/s']], value: '800' },
+    { key: 'R', label: 'Lane rate', min: 1, max: 8, step: 0.1, value: 2, unit: 'Gb/s' },
+    { key: 'b', type: 'select', label: 'Data lanes per Hamming block', options: [['0', 'no parity lanes'], ['16', '16'], ['40', '40'], ['64', '64'], ['120', '120']], value: '40' },
+    { key: 'sp', label: 'Hot spares', min: 0, max: 10, step: 1, value: 0, unit: '%' },
+    { key: 'pitch', label: 'Emitter pitch', min: 10, max: 100, step: 1, value: 40, unit: 'µm' },
+    { key: 'El', label: 'Analog energy per lane-bit', min: 0.2, max: 5, value: 1.3, log: true, fmt: function (v) { return v.toFixed(2); }, unit: 'pJ/bit' },
+    { key: 'Ed', label: 'Digital (gearbox, parity)', min: 0.1, max: 2, value: 0.5, log: true, fmt: function (v) { return v.toFixed(2); }, unit: 'pJ/bit' }
+  ],
+  render: function (v, ui) {
+    var T = +v.T, b = +v.b, k = Math.ceil(T / v.R - 1e-9), p = 0;
+    if (b > 0) { p = 1; while (Math.pow(2, p) < b + p + 1) p++; }
+    var n = b > 0 ? Math.ceil(k / b) * p : 0, s = Math.ceil(k * v.sp / 100), tot = k + n + s + 1, side = Math.ceil(Math.sqrt(tot));
+    var Pan = v.El * 1e-12 * v.R * 1e9 * tot, Pd = v.Ed * 1e-12 * T * 1e9, Pmb = 8.2 * T / 800;
+    var el = ui.slot(0); el.innerHTML = '';
+    var row = function (a, x) { return '<tr><td>' + a + '</td><td class="num">' + x + '</td></tr>'; };
+    el.innerHTML = '<table class="tbl" style="margin:0"><tbody>' +
+      row('Data lanes k', k) + row('Parity lanes n (p = ' + p + ' per block)', n) + row('Hot spares', s) + row('Forwarded-clock lane', 1) +
+      row('Total lanes', tot + ' (' + (100 * (tot - k) / k).toFixed(1) + ' % overhead)') +
+      row('Array', side + ' × ' + side + ' at ' + v.pitch + ' µm = ' + (side * v.pitch / 1000).toFixed(2) + ' mm square') +
+      row('Optics power, one end', (Pan + Pd).toFixed(2) + ' W') +
+      row('Energy per data bit', ((Pan + Pd) / (T * 1e9) * 1e12).toFixed(2) + ' pJ/bit') + '</tbody></table>';
+    ui.bars(1, { title: 'One end, host interface and MCU excluded', y: { label: 'W', min: 0 }, barWidth: 50,
+      legend: [{ name: 'Analog + emitters', color: 2 }, { name: 'Digital', color: 7 }],
+      groups: [{ label: 'MicroLED lanes\n' + tot + ' × ' + v.R.toFixed(1) + ' Gb/s', value: (Pan + Pd).toFixed(1) + ' W', segs: [{ from: 0, to: Pan, color: 2 }, { from: Pan, to: Pan + Pd, color: 7 }] },
+               { label: "Today's optics\n(scaled)", value: Pmb.toFixed(1) + ' W', segs: [{ from: 0, to: 4.7 * T / 800, color: 2 }, { from: 4.7 * T / 800, to: Pmb, color: 7 }] }] });
+    ui.badge(side * v.pitch > 1500 ? 'Array > 1.5 mm: several fibres' : 'Fits one fibre-sized array', side * v.pitch > 1500 ? 'warn' : 'good');
+    ui.note('Defaults reproduce MOSAIC: 800 Gb/s at 2 Gb/s → 400 data + 60 parity lanes; 1.3 pJ per lane-bit is its 1.2 W analog estimate spread over 460 lanes at 2 Gb/s, 0.5 pJ/bit its 0.4 W digital back end. "Today\'s optics" scales MOSAIC\'s 8.2 W (3.5 W DSP/converters/CDR + 4.7 W drivers, amplifiers, lasers) per 800 Gb/s linearly with rate, a crude assumption. One clock lane and the 1.5 mm badge threshold are illustrative. Raise the lane rate: lanes fall as 1/R_lane, but the analog energy per bit would not stay constant in a real design.');
+  }
+});
+</script>
+</section>
+
+<section class="sec" id="vcsel">
+<h2>The VCSEL</h2>
+<p class="lead">A vertical-cavity surface-emitting laser (VCSEL) puts a one-wavelength cavity between two epitaxial distributed Bragg reflectors (DBRs). The gain path is a few quantum wells, ~25 nm, so the mirrors must reflect more than 99.5 %.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 34 720 286" role="img" aria-label="VCSEL cross-section: GaAs substrate with bottom contact, an n-type distributed Bragg reflector, a one-wavelength cavity with three quantum wells, an oxide aperture layer with an opening in the centre, a p-type Bragg reflector mesa and a top ring contact; light leaves upward through the ring.">
+  <!-- substrate & bottom contact -->
+  <rect class="m-iiiv" x="160" y="272" width="300" height="28"/>
+  <rect class="m-metal" x="160" y="300" width="300" height="8"/>
+  <!-- n-DBR -->
+  <rect class="m-n" x="160" y="266" width="300" height="6"/><rect class="m-nn" x="160" y="260" width="300" height="6"/>
+  <rect class="m-n" x="160" y="254" width="300" height="6"/><rect class="m-nn" x="160" y="248" width="300" height="6"/>
+  <rect class="m-n" x="160" y="242" width="300" height="6"/><rect class="m-nn" x="160" y="236" width="300" height="6"/>
+  <rect class="m-n" x="160" y="230" width="300" height="6"/><rect class="m-nn" x="160" y="224" width="300" height="6"/>
+  <rect class="m-n" x="160" y="218" width="300" height="6"/><rect class="m-nn" x="160" y="212" width="300" height="6"/>
+  <rect class="m-n" x="160" y="206" width="300" height="6"/><rect class="m-nn" x="160" y="200" width="300" height="6"/>
+  <!-- cavity -->
+  <rect class="m-iiiv" x="230" y="184" width="160" height="16"/>
+  <path class="thin" d="M240 189 H380 M240 192 H380 M240 195 H380"/>
+  <!-- oxide aperture -->
+  <rect class="m-ox" x="230" y="176" width="58" height="8"/><rect class="m-ox" x="332" y="176" width="58" height="8"/>
+  <rect class="m-p" x="288" y="176" width="44" height="8"/>
+  <!-- p-DBR -->
+  <rect class="m-p" x="230" y="170" width="160" height="6"/><rect class="m-pp" x="230" y="164" width="160" height="6"/>
+  <rect class="m-p" x="230" y="158" width="160" height="6"/><rect class="m-pp" x="230" y="152" width="160" height="6"/>
+  <rect class="m-p" x="230" y="146" width="160" height="6"/><rect class="m-pp" x="230" y="140" width="160" height="6"/>
+  <rect class="m-p" x="230" y="134" width="160" height="6"/><rect class="m-pp" x="230" y="128" width="160" height="6"/>
+  <rect class="m-p" x="230" y="122" width="160" height="6"/><rect class="m-pp" x="230" y="116" width="160" height="6"/>
+  <rect class="m-p" x="230" y="110" width="160" height="6"/><rect class="m-pp" x="230" y="104" width="160" height="6"/>
+  <!-- top ring contact -->
+  <rect class="m-metal" x="230" y="96" width="58" height="8"/><rect class="m-metal" x="332" y="96" width="58" height="8"/>
+  <!-- mode and beam -->
+  <ellipse class="glow" cx="310" cy="160" rx="20" ry="62"/>
+  <path class="opt thick" d="M310 94 V44" marker-end="url(#arr-opt)"/>
+  <path class="opt thin" d="M300 94 L292 48 M320 94 L328 48"/>
+  <text x="342" y="56" class="s">light out: small, round beam</text>
+  <!-- current -->
+  <path class="elec" d="M262 106 Q268 150 300 178" marker-end="url(#arr-elec)"/>
+  <text x="150" y="128" class="end s elec">current funnels</text><text x="150" y="143" class="end s elec">into the aperture</text>
+  <line class="dim" x1="154" y1="134" x2="264" y2="140"/>
+  <!-- right labels -->
+  <line class="dim" x1="392" y1="100" x2="470" y2="100"/><text x="476" y="104" class="s">top ring contact</text>
+  <line class="dim" x1="392" y1="137" x2="470" y2="137"/><text x="476" y="141" class="s">p-DBR, R &gt; 99.5 %</text>
+  <line class="dim" x1="392" y1="180" x2="470" y2="172"/><text x="476" y="176" class="s">oxide aperture (AlOₓ)</text>
+  <line class="dim" x1="392" y1="192" x2="470" y2="196"/><text x="476" y="200" class="s">1-λ cavity, 3 quantum wells</text>
+  <line class="dim" x1="462" y1="236" x2="470" y2="236"/><text x="476" y="240" class="s">n-DBR (bottom mirror)</text>
+  <line class="dim" x1="462" y1="286" x2="470" y2="286"/><text x="476" y="290" class="s">GaAs substrate, contact</text>
+  <line class="dim" x1="156" y1="199" x2="238" y2="192"/>
+  <text x="150" y="196" class="end s">standing wave</text><text x="150" y="211" class="end s">peaks on the wells</text>
+</svg>
+<div class="key-row"><span><i class="sw m-p"></i><i class="sw m-pp"></i>p-AlGaAs pairs</span><span><i class="sw m-n"></i><i class="sw m-nn"></i>n-AlGaAs pairs</span><span><i class="sw m-iiiv"></i>GaAs cavity, substrate</span><span><i class="sw m-ox"></i>oxidised AlAs</span><span><i class="sw m-metal"></i>contacts</span><span><i class="sw c-opt"></i>optical mode</span><span><i class="sw c-elec"></i>current</span></div>
+<figcaption><b>Drawn:</b> cross-section of an oxide-confined 850 nm VCSEL (materials in the key): GaAs substrate, n-DBR bottom mirror, a one-wavelength cavity with three quantum wells, the oxide aperture, the p-DBR and a top ring contact; arrows show current funnelling into the aperture and light leaving upward; the shaded ellipse is the optical mode, and a label marks the wells, where its standing wave peaks. (6 pairs per mirror drawn; real mirrors have about two dozen). The oxidised AlAs layer funnels current and acts as a weak lens that confines the mode (Coldren §1.7 <a class="cite" href="#src-1">[1]</a>). The record 30 GHz device of Haglund et al. (2015) <a class="cite" href="#src-8">[8]</a> has a 3.5 µm aperture.</figcaption>
+</figure>
+
+<p>Each quarter-wave pair adds a small reflection in phase with the others, so the reflectivity approaches one as pairs are added. How close it must come is set by the mirror loss, which rises as the cavity gets shorter.</p>
+
+<div class="grid2">
+<div class="eq key" data-label="Bragg mirror reflectivity" data-src="Coldren (2012) Eq. (3.56)" data-cite="1">
+$$ r_g = \frac{1 - (n_1/n_2)^{2m}}{1 + (n_1/n_2)^{2m}}, \qquad R = r_g^2 $$
+<div class="where">$r_g$ amplitude, $R$ power reflectivity · $n_1 \lt n_2$ the two layer indices · $m$ number of quarter-wave pairs · at the Bragg wavelength, lossless</div>
+</div>
+<div class="eq" data-label="Mirror loss of a short cavity" data-src="Coldren (2012) Eq. (2.26), as in C1" data-cite="1">
+$$ \alpha_m = \frac{1}{2L}\ln\frac{1}{R_1 R_2} $$
+<div class="where">$\alpha_m$ mirror loss · $R_1$, $R_2$ mirror reflectivities · $L$ effective cavity length including mirror penetration · $\alpha_m$ must be supplied by the gain of only ~25 nm of wells</div>
+</div>
+</div>
+
+<p>Where (C6.14) comes from: following Coldren <a class="cite" href="#src-1">[1]</a> §3.5, Eqs. (3.44)–(3.56), cascade the transmission matrices of $m$ periods. At the Bragg wavelength every layer is a quarter wave thick, all the interface reflections add in phase, and the field falls by the same factor in each period.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ r = \frac{n_2 - n_1}{n_2 + n_1} \;\Rightarrow\; \frac{1 + r}{1 - r} = \frac{n_2}{n_1} $$</div><div class="dw">Fresnel amplitude reflection of one interface at normal incidence</div></div>
+<div class="dl"><div class="dm">$$ \xi = j\pi + \ln\frac{1 + r}{1 - r} = j\pi + \ln\frac{n_2}{n_1} $$</div><div class="dw">Coldren's discrete propagation constant at the Bragg wavelength, Eq. (3.52), no loss: a phase of $\pi$ per period and a field decay $e^{-\ln(n_2/n_1)} = n_1/n_2$ per period</div></div>
+<div class="dl"><div class="dm">$$ r_g = \tanh\!\left(m\ln\frac{1 + r}{1 - r}\right) = \tanh\!\left(m\ln\frac{n_2}{n_1}\right) $$</div><div class="dw">reflectivity of $m$ cascaded periods at the Bragg wavelength, Coldren Eq. (3.55)</div></div>
+<div class="dl"><div class="dm">$$ \tanh x = \frac{1 - e^{-2x}}{1 + e^{-2x}}, \qquad e^{-2m\ln(n_2/n_1)} = \left(\frac{n_1}{n_2}\right)^{2m} $$</div><div class="dw">write tanh with exponentials</div></div>
+<div class="dl"><div class="dm">$$ r_g = \frac{1 - (n_1/n_2)^{2m}}{1 + (n_1/n_2)^{2m}}, \qquad R = r_g^2 $$</div><div class="dw">equation (C6.14); each of the $2m$ interfaces contributes one factor $n_1/n_2$</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} (n_1/n_2)^{2m} &= 0.838^{38} = 1.21\times10^{-3} \\ r_g &= \frac{1 - 1.21\times10^{-3}}{1 + 1.21\times10^{-3}} = 0.99758, \quad R = r_g^2 = 99.52\ \% \end{aligned} $$</div><div class="dw">check with the example's AlAs/GaAs mirror, $m = 19$ pairs</div></div>
+</div>
+
+<div class="ex" data-title="how many mirror pairs, and why">
+<p>AlAs/GaAs, $n_1/n_2 = 2.95/3.52 = 0.838$ (indices at 980 nm from Coldren <a class="cite" href="#src-1">[1]</a> Example 3.4). For $R = 99.5\,\%$, $r_g = \sqrt{R}$ (C6.14) $= 0.9975$. Inverting (C6.14):</p>
+$$ \begin{aligned} (n_1/n_2)^{2m} &= \frac{1 - r_g}{1 + r_g}:\quad (0.838)^{2m} = 1.25\e{-3} \\ \Rightarrow\; m &= \frac{\ln[(1-r_g)/(1+r_g)]}{2\ln(n_1/n_2)} = 18.9 \;\to\; 19 \text{ pairs } (R = 99.52\,\%) \end{aligned} $$
+<p>99.9 % needs 24 pairs. Lower index contrast (Al₀.₁₅/Al₀.₈₅GaAs at 850 nm) needs "about two dozen" (Coldren §1.8 <a class="cite" href="#src-1">[1]</a>). Why: mirror loss $\alpha_m = \frac{1}{2L}\ln\frac{1}{R_1 R_2}$ (C6.15); with $L = 1.5\um$, $R_1 = 99.9\,\%$ and $R_2 = 99.5\,\%$ give $\alpha_m = 20\un{cm^{-1}}$; cleaved facets ($R = 0.3$) on the same cavity would give $8\,000\un{cm^{-1}}$, far beyond any gain.</p>
+</div>
+
+<p>The small aperture and thin wells give a small active volume $V$. Threshold current scales with $V$ and, at fixed $\Gamma$ and fixed current above threshold, the relaxation frequency as $1/\sqrt{V}$, so the same small volume gives low threshold and speed at low current.</p>
+
+<div class="eq" data-label="Threshold current" data-src="Coldren (2012) Eq. (2.35), as in C1" data-cite="1">
+$$ I_{th} = \frac{qV}{\eta_i}\,\frac{N_{th}}{\tau} $$
+<div class="where">$V$ active volume · $N_{th}$ threshold carrier density · $\tau$ carrier lifetime · $\eta_i$ injection efficiency · C1's $N_{th} = 1.89\e{18}\un{cm^{-3}}$, $\tau = 1\un{ns}$, $\eta_i = 1$: 3.5 µm aperture, 3 × 8 nm wells ($V = 2.3\e{-13}\un{cm^3}$) → 70 µA; C1's edge emitter ($V = 4\e{-12}\un{cm^3}$) → 1.21 mA. Real devices sit higher (current spreading, leakage).</div>
+</div>
+<div class="eq key" data-label="Relaxation frequency and bandwidth" data-src="Coldren (2012) Eqs. (2.55)–(2.56)" data-cite="1">
+$$ \omega_R = \left[\frac{\Gamma\,v_g\,a}{qV}\,\eta_i\,(I - I_{th})\right]^{1/2}, \qquad f_{3\mathrm{dB}} \approx 1.55\,f_R \;\;\text{(light damping)} $$
+<div class="where">$\omega_R = 2\pi f_R$ relaxation frequency · $\Gamma$ confinement · $v_g$ group velocity · $a$ differential gain · small $V$ = high $f_R$ at low current: the VCSEL reached 25 GHz at 1.8 mA and 30 GHz peak (Haglund et al. 2015) <a class="cite" href="#src-8">[8]</a>. Dynamics: <a data-ch-link="C2"></a></div>
+</div>
+
+<p>Where (C6.17) comes from: the same small-signal laser analysis as <a data-ch-link="C2"></a> (Coldren <a class="cite" href="#src-1">[1]</a> §5.3.1, Chapter 2 form Eqs. (2.55)–(2.56)): take the relaxation frequency (C2.8), write the mode volume through the confinement factor, and find where the undamped response (C2.4) falls by 3 dB.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ \omega_R^2 \approx \frac{v_g\,a}{q\,V_p}\,\eta_i\,(I - I_{th}) $$</div><div class="dw">relaxation frequency above threshold, (C2.8)</div></div>
+<div class="dl"><div class="dm">$$ V_p = \frac{V}{\Gamma} \;\Rightarrow\; \omega_R = \left[\frac{\Gamma\,v_g\,a}{qV}\,\eta_i\,(I - I_{th})\right]^{1/2} $$</div><div class="dw">mode volume from the active volume and the confinement factor; square root: first part of (C6.17)</div></div>
+<div class="dl"><div class="dm">$$ H(\omega) = \frac{\omega_R^2}{\omega_R^2 - \omega^2 + j\omega\gamma} \;\xrightarrow{\;\gamma \,\ll\, \omega_R\;}\; |H|^2 = \frac{\omega_R^4}{(\omega_R^2 - \omega^2)^2} $$</div><div class="dw">modulation response (C2.4) with light damping</div></div>
+<div class="dl"><div class="dm">$$ |H|^2 = \frac12 \;\Rightarrow\; (\omega^2 - \omega_R^2)^2 = 2\,\omega_R^4 \;\Rightarrow\; \omega_{3\mathrm{dB}}^2 = (1 + \sqrt2)\,\omega_R^2 $$</div><div class="dw">the root above the resonance, where the response finally falls</div></div>
+<div class="dl"><div class="dm">$$ f_{3\mathrm{dB}} = \sqrt{1 + \sqrt2}\;f_R = 1.55\,f_R $$</div><div class="dw">$\omega = 2\pi f$: second part of (C6.17), as (C2.12)</div></div>
+</div>
+
+<p>Like an in-plane laser, the VCSEL drifts with temperature: about 0.1 nm/K for its cavity mode and 0.5 nm/K for its gain peak (Coldren §1.8 <a class="cite" href="#src-1">[1]</a>; <a data-ch-link="C4"></a>).</p>
+</section>
+
+<section class="sec" id="mmf">
+<h2>Multimode fibre and reach versus lane rate</h2>
+<p class="lead">A VCSEL launches into 50 µm graded-index fibre. Its effective modal bandwidth (EMB, in MHz·km) is a bandwidth–length product: double the lane rate and the reach roughly halves.</p>
+
+<div class="eq" data-label="Rise-time budget" data-src="Agrawal 5e Eqs. (5.2.7)–(5.2.12) · receiver bandwidth ≈ (0.6–0.7)·R_b: Säckinger Eq. (4.66) · EMB/L: bandwidth–length product, no mode mixing" data-cite="2,3">
+$$ T_r^2 = T_{tx}^2 + T_{\mathrm{mod}}^2 + T_{\mathrm{chr}}^2 + T_{rx}^2 \;\le\; \left(\frac{0.7}{R_b}\right)^2_{\mathrm{NRZ}}, \qquad T = \frac{0.35}{\Delta f}, \qquad \Delta f_{\mathrm{MMF}} \approx \frac{\mathrm{EMB}}{L} $$
+<div class="where">$T_r$ system 10–90 % rise time · $T_{tx}$, $T_{rx}$ from source and receiver bandwidths · $T_{\mathrm{mod}}$, $T_{\mathrm{chr}}$ modal and chromatic terms · $R_b$ bit rate (Agrawal <a class="cite" href="#src-2">[2]</a>’s $B$) · $\Delta f$ 3-dB bandwidth · EMB effective modal bandwidth · MMF multimode fibre · $L$ length</div>
+</div>
+
+<p>The rise times of the separate parts add as squares, and the total must stay below a fixed fraction of the bit period. The modal bandwidth is EMB divided by length, so $T_{\mathrm{mod}}$ grows in proportion to $L$.</p>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Fibre class (ISO/IEC 11801)</th><th class="num">EMB at 850 nm</th><th class="num">EMB at 953 nm</th><th>Used for</th></tr></thead>
+<tbody>
+<tr><td>OM3, 50 µm</td><td class="num">2 000 MHz·km</td><td class="num">—</td><td>850 nm VCSEL links</td></tr>
+<tr><td>OM4, 50 µm</td><td class="num">4 700 MHz·km</td><td class="num">—</td><td>850 nm, longer reach</td></tr>
+<tr><td>OM5, 50 µm (wideband)</td><td class="num">4 700 MHz·km</td><td class="num">2 470 MHz·km</td><td>short-wavelength division multiplexing (SWDM), 850–950 nm</td></tr>
+</tbody></table></div>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Physical layer, PHY (standard)</th><th>Lanes × signalling</th><th class="num">OM3</th><th class="num">OM4</th><th class="num">OM5</th></tr></thead>
+<tbody>
+<tr><td>10GBASE-SR (802.3 Clause 52, from 802.3ae)</td><td>1 lane, 10.3 Gb/s NRZ</td><td class="num" style="white-space:nowrap">300 m</td><td class="num" style="white-space:nowrap">400 m</td><td class="num" style="white-space:nowrap">—</td></tr>
+<tr><td>100GBASE-SR4 (802.3bm)</td><td>4 lanes (8 fibres), 25.8 GBd NRZ</td><td class="num" style="white-space:nowrap">70 m</td><td class="num" style="white-space:nowrap">100 m</td><td class="num" style="white-space:nowrap">—</td></tr>
+<tr><td>100G-SWDM4 (multi-source agreement, MSA, 2017)</td><td>4 λ (850–940 nm) in one fibre each way, 25.8 GBd NRZ</td><td class="num" style="white-space:nowrap">75 m</td><td class="num" style="white-space:nowrap">100 m</td><td class="num" style="white-space:nowrap">150 m</td></tr>
+<tr><td>400GBASE-SR4.2 (802.3cm)</td><td>8 lanes on 8 fibres, 2 λ (≈ 850 and ≈ 910 nm) per fibre, 26.6 GBd PAM4 (4-level pulse-amplitude modulation)</td><td class="num" style="white-space:nowrap">70 m</td><td class="num" style="white-space:nowrap">100 m</td><td class="num" style="white-space:nowrap">150 m</td></tr>
+<tr><td>400GBASE-SR4, 800GBASE-SR8 (802.3db, .3df)</td><td>4 or 8 lanes (8 or 16 fibres), 53.1 GBd PAM4</td><td class="num" style="white-space:nowrap">60 m</td><td class="num" style="white-space:nowrap">100 m</td><td class="num" style="white-space:nowrap">100 m</td></tr>
+<tr><td>P802.3ds objectives (Nov 2025)</td><td>200 Gb/s per fibre pair</td><td colspan="3" class="num">≥ 30 m and ≥ 50 m PHYs</td></tr>
+</tbody></table></div>
+
+<div class="demo" id="demo-reach"></div>
+<script>
+Course.demo('#demo-reach', {
+  title: 'Reach versus lane rate: microLED + imaging fibre against VCSEL + OM3/OM4 (NRZ rise-time budget)',
+  controls: [
+    { key: 'lam', type: 'select', label: 'MicroLED wavelength', options: [['0.405', '405 nm (violet)'], ['0.45', '450 nm (blue)'], ['0.52', '520 nm (green)']], value: '0.45' },
+    { key: 'fl', label: 'MicroLED 3-dB bandwidth', min: 0.3, max: 4, value: 2, log: true, fmt: function (v) { return v.toFixed(2); }, unit: 'GHz' },
+    { key: 'dl', label: 'MicroLED spectral width (FWHM)', min: 5, max: 40, step: 1, value: 20, unit: 'nm' },
+    { key: 'na', label: 'Launch NA into the cores', min: 0.03, max: 0.3, step: 0.01, value: 0.1 },
+    { key: 'fv', label: 'VCSEL 3-dB bandwidth', min: 10, max: 35, step: 0.5, value: 25, unit: 'GHz' },
+    { key: 'dv', label: 'VCSEL spectral width (FWHM)', min: 0.2, max: 2, step: 0.05, value: 1, unit: 'nm' }
+  ],
+  render: function (v, ui) {
+    var c = 2.998e8;
+    var nS = function (l) { var l2 = l * l; return Math.sqrt(1 + 0.6961663 * l2 / (l2 - 0.0046791) + 0.4079426 * l2 / (l2 - 0.0135120) + 0.8974794 * l2 / (l2 - 97.934)); };
+    var Dsm = function (l) { var h = 1e-3, d2 = (nS(l + h) - 2 * nS(l) + nS(l - h)) / (h * h); return Math.abs((l * 1e-6 / c) * d2 * 1e12); }; /* s/m^2 */
+    var mLm = v.na * v.na / (2 * 1.46 * c), cLm = Dsm(+v.lam) * v.dl * 1e-9;
+    var cV = Dsm(0.85) * v.dv * 1e-9, m3 = 0.35 / 2.0e12, m4 = 0.35 / 4.7e12;
+    var reach = function (Bg, fsrc, mper, cper) {
+      var B = Bg * 1e9, a2 = Math.pow(0.7 / B, 2) - Math.pow(0.35 / (2 * B / 3), 2) - Math.pow(0.35 / (fsrc * 1e9), 2);
+      return a2 > 0 ? Math.sqrt(a2) / Math.sqrt(mper * mper + cper * cper) : NaN;
+    };
+    var led = [], om3 = [], om4 = [];
+    for (var i = 0; i <= 300; i++) { var Bg = Math.pow(10, Math.log10(0.5) + i / 300 * (Math.log10(100) - Math.log10(0.5)));
+      led.push([Bg, reach(Bg, v.fl, mLm, cLm)]); om3.push([Bg, reach(Bg, v.fv, m3, cV)]); om4.push([Bg, reach(Bg, v.fv, m4, cV)]); }
+    var P = ui.plot({ x: { label: 'Lane rate, NRZ (Gb/s)', log: true, min: 0.5, max: 100, short: 'rate' }, y: { label: 'Reach (m)', log: true, min: 1, max: 3000 },
+      series: [{ name: 'MicroLED + imaging fibre (model)', pts: led, color: 1 }, { name: 'VCSEL + OM3 (model)', pts: om3, color: 2 }, { name: 'VCSEL + OM4 (model)', pts: om4, color: 3 },
+        { name: 'IEEE SR reach, OM3', pts: [[10.3125, 300], [25.78, 70]], color: 2, line: false, points: true, hover: false },
+        { name: 'IEEE SR reach, OM4', pts: [[10.3125, 400], [25.78, 100]], color: 3, line: false, points: true, hover: false },
+        { name: 'MOSAIC prototype (measured)', pts: [[2, 20], [1.6, 30]], color: 1, line: false, points: true, hover: false }] });
+    var L2 = reach(2, v.fl, mLm, cLm), L4 = reach(4, v.fl, mLm, cLm), f = function (x) { return isFinite(x) ? (x < 10 ? x.toFixed(1) : x.toFixed(0)) + ' m' : 'none'; };
+    /* the model reach at the rates that matter: microLED at 2 and 4 Gb/s, VCSEL at 10.3 and 25.8 Gb/s (an absent reach is written at the bottom) */
+    var lab = [], at = function (x, L, col, t, cand) { lab.push(isFinite(L) && L >= 1 ? { at: [x, L], color: col, text: t + f(L), cand: cand } : { at: [x, 1.3], dot: false, color: col, text: t + 'none', cand: [[4, 0, 'start'], [0, -10, 'middle']] }); };
+    at(2, L2, 1, '2 Gb/s: ', [[-9, 17, 'end'], [9, 17, 'start']]); at(4, L4, 1, '4 Gb/s: ', [[9, -8, 'start'], [9, 17, 'start']]);
+    at(10.3125, reach(10.3125, v.fv, m4, cV), 3, 'OM4, 10.3 Gb/s: ', [[-9, -8, 'end'], [0, -13, 'middle']]);
+    at(25.78, reach(25.78, v.fv, m4, cV), 3, 'OM4, 25.8 Gb/s: ', [[9, -8, 'start'], [-9, -8, 'end']]);
+    at(25.78, reach(25.78, v.fv, m3, cV), 2, 'OM3, 25.8 Gb/s: ', [[-9, 17, 'end'], [9, 17, 'start']]);
+    PL(P, lab);
+    ui.readout([['MicroLED delay per metre: modal / chromatic', (mLm * 1e12).toFixed(1) + ' / ' + (cLm * 1e12).toFixed(1) + ' ps/m']]);
+    ui.badge(cLm > mLm ? 'MicroLED: chromatic-limited' : 'MicroLED: modal-limited', 'warn');
+    ui.note('Agrawal\'s rise-time budget with linear length scaling: receiver bandwidth 2R_b/3 (Säckinger), source rise time 0.35/f_{3dB}, MMF bandwidth EMB/L, chromatic term |D|·L·Δλ with D from the silica Sellmeier fit (−768 ps/(nm·km) at 450 nm, −84 at 850 nm). MicroLED modal term assumes rays launched up to the set NA in a step-index core with no mode mixing. No equalisation, no FEC, no power budget. Labelled dots: the model reach at 2, 4, 10.3 and 25.8 Gb/s. Plain dots: IEEE reaches, and MOSAIC measurements (its design adds analog equalisation, not modelled here), which beat the microLED estimate by about 2.5×: treat the model as a conservative first cut. Default microLED bandwidth and spectral widths are illustrative.');
+  }
+});
+</script>
+
+<div class="trap"><p><b>EMB is a minimum, measured with a laser launch.</b> Older datasheets print smaller overfilled-launch bandwidths (1 500 and 3 500 MHz·km for OM3 and OM4), measured with an LED-like launch. An LED overfills the core, so for an LED that smaller number is the relevant one.</p></div>
+</section>
+
+<section class="sec" id="compare">
+<h2>Three short-reach sources compared</h2>
+<p class="lead">The microLED trades lane rate for lane count and simplicity; the VCSEL is the mature middle; silicon photonics with a DFB is the only one that leaves the room (the energy argument is made in <a data-ch-link="L2"></a>, Course 4).</p>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th></th><th>MicroLED + imaging fibre</th><th>VCSEL + multimode fibre</th><th>Si-photonics modulator + DFB + single-mode fibre</th></tr></thead>
+<tbody>
+<tr><td>Wavelength</td><td>visible, blue (≈ 400–520 nm)</td><td>850 nm (SWDM to 940 nm)</td><td>1310 nm O-band</td></tr>
+<tr><td>Rate per lane</td><td>1.6–4 Gb/s NRZ shown (2025)</td><td>25.8 GBd NRZ to 53 GBd PAM4 (standards)</td><td>100–200 Gb/s PAM4</td></tr>
+<tr><td>Reach</td><td>&gt; 10 m (Avicena); 20–30 m measured, 50 m projected (MOSAIC)</td><td>60–100 m at 53 GBd; 300–400 m at 10 Gb/s</td><td>500 m–2 km and beyond (<a data-ch-link="G5"></a>)</td></tr>
+<tr><td>Fibre</td><td>multicore imaging fibre, lanes share one cable</td><td>50 µm OM3/OM4/OM5, one fibre per lane or SWDM</td><td>single-mode, 1 to 8 λ per fibre</td></tr>
+<tr><td>Receiver</td><td>Si photodiode in a CMOS image-sensor process</td><td>GaAs photodiode (“Detectors” §4.3)</td><td>Ge-on-Si photodiode (<a data-ch-link="E1"></a>)</td></tr>
+<tr><td>Electronics</td><td>NRZ, no DSP; raw BER 10⁻¹² without forward error correction, FEC (Avicena); forwarded clock</td><td>NRZ or PAM4; Reed–Solomon FEC on the PAM4 PHYs</td><td>PAM4, DSP or linear drive, FEC</td></tr>
+<tr><td>Energy (as reported)</td><td>LED+driver 80–200 fJ/bit; whole module 3.9–6.6 pJ/bit est. (MOSAIC)</td><td>VCSEL heat &lt; 0.1 pJ/bit (2015 record device, laser only)</td><td>≈ 17 pJ/bit pluggable, 4–7 pJ/bit co-packaged (Broadcom, <a data-ch-link="L2"></a>)</td></tr>
+<tr><td>Temperature</td><td>no stabilisation needed (vendor)</td><td>uncooled (<a data-ch-link="C4"></a>)</td><td>uncooled DFB or remote laser (<a data-ch-link="C4"></a>)</td></tr>
+<tr><td>Maturity</td><td>evaluation kits 2026; first product targeted 2027</td><td>in Ethernet since Gigabit Ethernet (Coldren §1.8 <a class="cite" href="#src-1">[1]</a>)</td><td>high-volume DR/FR modules</td></tr>
+</tbody></table></div>
+<figure class="fig">
+<div id="plot-ladder"></div>
+<figcaption><b>Plotted:</b> reach against rate per lane for the three sources, the rate and reach rows of the table above (reported values, not a model). MicroLED dots: Avicena 4 Gb/s over &gt; 10 m, MOSAIC 2 Gb/s at 20 m and 1.6 Gb/s at 30 m. VCSEL bars: 10 Gb/s over 300–400 m and 53 GBd PAM4 (106 Gb/s) over 60–100 m (the table gives no reach for 25.8 GBd NRZ). Silicon photonics box: 100–200 Gb/s PAM4 over 500 m–2 km and beyond. The ladder climbs to the upper right; the VCSEL bars slope the other way, buying speed with metres.</figcaption>
+</figure>
+<script>
+(function () {
+  Course.plot('#plot-ladder', {
+    w: 640, h: 360,
+    x: { label: 'Rate per lane (Gb/s)', log: true, min: 1, max: 400, short: 'R' }, y: { label: 'Reach (m)', log: true, min: 5, max: 5000 },
+    series: [
+      { name: 'microLED + imaging fibre', pts: [[4, 10], [2, 20], [1.6, 30]], color: 1, line: false, points: true },
+      { name: 'VCSEL + multimode fibre', pts: [[10, 300], [10, 400], [NaN, NaN], [106, 60], [106, 100]], color: 2, width: 6 },
+      { name: 'Si photonics + DFB + single-mode fibre', pts: [[100, 500], [200, 500], [200, 2000], [100, 2000], [100, 500]], color: 3, width: 2.4, area: false }
+    ],
+    marks: [
+      { text: 'Avicena 4 Gb/s, > 10 m', at: [4.6, 9], anchor: 'start' },
+      { text: 'MOSAIC 2 Gb/s, 20 m', at: [2.3, 18.5], anchor: 'start' },
+      { text: 'MOSAIC 1.6 Gb/s, 30 m', at: [1.85, 30], anchor: 'start' },
+      { text: '10 Gb/s, 300–400 m', at: [12, 345], anchor: 'start' },
+      { text: '53 GBd PAM4, 60–100 m', at: [92, 77], anchor: 'end' },
+      { text: '100–200 Gb/s, 0.5–2 km', at: [141, 2700], anchor: 'middle' }
+    ]
+  });
+})();
+</script>
+
+
+
+<div class="industry" data-title="who is building microLED links">
+<p><span class="co">Avicena</span> LightBundle: microLED and silicon-photodiode arrays on CMOS chiplets, joined by multicore fibre.</p>
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>When</th><th>Avicena milestone</th></tr></thead>
+<tbody>
+<tr><td>April 2025</td><td>&gt; 1 Tb/s/mm of shoreline, &lt; 1 pJ/bit, &gt; 10 m; <span class="co">TSMC</span> optimising the photodiode arrays</td></tr>
+<tr><td>ECOC (European Conference on Optical Communication), September 2025</td><td>4 Gb/s lane at 0.25 mA, 200 fJ/bit transmitter power, raw BER &lt; 10⁻¹² without FEC, received in a modified camera-sensor process</td></tr>
+<tr><td>SC25, November 2025</td><td>100 µA and 80 fJ/bit per LED</td></tr>
+<tr><td>March 2026</td><td>evaluation kit, 320 microLED channels (256 active, 64 spare, up to 3.5 Gb/s)</td></tr>
+<tr><td>August 2026</td><td>335-channel, 1 Tb/s raw kit shipping</td></tr>
+<tr><td>24 November 2026</td><td>$100 M Series C; first product planned for the following year</td></tr>
+</tbody></table></div>
+<p><span class="co">Microsoft Research</span> MOSAIC (SIGCOMM 2025 best paper, with industry partners): 100-channel prototype at 2 Gb/s per channel, BER &lt; 10⁻⁶ at 20 m, 1.6 Gb/s at 30 m; an envisioned 800 Gb/s pluggable with 460 channels of 10 µm microLEDs, 50 m reach, 56–68 % less power per end than today's 800 G optics (estimate).</p>
+<p><b>The challenges they work on:</b> capturing Lambertian light without crosstalk (MOSAIC's total-internal-reflection micro-lenses couple &gt; 2× more than a microlens array); chromatic dispersion of a &gt; 10 nm spectrum, which sets reach; edge cores of the imaging fibre losing about 1 dB more; GHz photodiodes in camera-sensor processes; lane failures, handled with spares and cross-lane parity. <span class="asof">As of November 2026.</span></p>
+</div>
+
+<div class="industry" data-title="VCSEL links get faster and shorter">
+<p><span class="co">IEEE 802.3</span> multimode reach fell from 300–400 m at 10 Gb/s to 100 m at 53 GBd PAM4. The P802.3ds task force (objectives approved 13 November 2025) targets 200 Gb/s per fibre pair with ≥ 30 m and ≥ 50 m variants; its adopted timeline (January 2026) runs to publication in 2028. <span class="co">Chalmers University</span> showed the 30 GHz, &lt; 100 fJ/bit 850 nm VCSEL in 2015.</p>
+<p><b>The challenge:</b> doubling the symbol rate roughly halves the modal-bandwidth-limited reach (section 8), so every generation buys speed with metres. <span class="asof">As of November 2026.</span></p>
+</div>
+</section>
+
+<section class="sec check" id="check">
+<h2>Check yourself</h2>
+<details><summary>Why does an LED have no threshold, and what sets its speed?</summary><p>No mirrors, so no round-trip gain condition to satisfy: every injected carrier that recombines radiatively gives a photon, from the first microamp. With no cavity storing photons, the only memory is the carrier population, so the response is a single pole, $f_{3\mathrm{dB}} = 1/(2\pi\tau_d)$ with $1/\tau_d = A + 2BN + 3CN^2$ (C6.5).</p></details>
+<details><summary>A microLED has $\tau_d = 0.5$ ns. Which bandwidth do you quote, and what would Agrawal <a class="cite" href="#src-2">[2]</a>'s convention give?</summary><p>Electrical 3 dB, $f_{3\mathrm{dB}} = 1/(2\pi\tau_d)$ (C6.5): $1/(2\pi \times 0.5\e{-9}) = 318$ MHz. Agrawal <a class="cite" href="#src-2">[2]</a>'s "optical power halves" definition, $\sqrt3\,f_{3\mathrm{dB}}$: $\sqrt3 \times 318 = 551$ MHz. Same device; always state which.</p></details>
+<details><summary>Why not couple a 5 µm microLED into standard single-mode fibre?</summary><p>Étendue, $\eta_{\mathrm{couple}} \le A_{\mathrm{core}}\,\mathrm{NA}_f^{2}/(A_{\mathrm{LED}}\cdot 1)$ (C6.8), with areas in the ratio of diameters squared: $(9/5)^2 \times 0.14^2 = 6.4\,\%$ at best, before any other loss, and the broad spectrum would then meet the dispersion of a narrow core anyway. A large-NA, large-area multicore imaging fibre accepts most of the light.</p></details>
+<details><summary>At 450 nm, 20 nm FWHM, how long can a 4 Gb/s NRZ lane be if chromatic dispersion alone may use half a bit?</summary><p>Half a bit is $T_b/2 = 1/(2R_b) = 125$ ps. From $\Delta T_{\mathrm{chr}} = |D|\,L\,\Delta\lambda$ (C6.10), $L = \Delta T_{\mathrm{chr}}/(|D|\,\Delta\lambda) = 125\un{ps}/(768\un{ps/(nm\,km)} \times 20\un{nm}) = 8.1\e{-3}$ km ≈ 8 m. Narrower spectra or longer (green) wavelengths, where $|D|$ is smaller, buy reach.</p></details>
+<details><summary>How many lanes for 1.6 Tb/s at 4 Gb/s with 40-lane Hamming blocks?</summary><p>$k = \lceil R_{\mathrm{tot}}/R_{\mathrm{lane}} \rceil$ (C6.12) $= 1600/4 = 400$. Smallest $p$ with $2^p \ge b + p + 1$ (C6.12), $2^p \ge 40 + p + 1$, is 6 ($64 \ge 47$), so $n = (k/b)\,p$ (C6.12) $= 10 \times 6 = 60$: 460 lanes, plus a clock lane. Same count as MOSAIC's 800 G at 2 Gb/s; doubling the lane rate doubled the throughput of the array.</p></details>
+<details><summary>Why do microLED receivers use silicon, while 850 nm VCSEL receivers use GaAs?</summary><p>Silicon's absorption length is 0.26 µm at 430 nm but 19 µm at 850 nm. Blue light is absorbed in a shallow CMOS photodiode, which is fast and cheap; at 850 nm a silicon diode would need a thick, slow absorber, so a direct-gap GaAs photodiode is used.</p></details>
+<details><summary>Lane rate on OM4 doubles from 100 to 200 Gb/s at the same modulation format. What happens to the modal-limited reach, and does the standard agree?</summary><p>The bandwidth needed scales with symbol rate and the fibre's bandwidth is $\Delta f_{\mathrm{MMF}} \approx \mathrm{EMB}/L$ (C6.18), so reach roughly halves: ~100 m → ~50 m. The P802.3ds objectives for 200 Gb/s per fibre pair are ≥ 30 m and ≥ 50 m.</p></details>
+</section>
+
+<section class="sec appendix" id="appendix"><h2>Appendix</h2>
+
+<h3>What a vendor's numbers imply</h3>
+<p>This part belongs to Section 3, The microLED: a check of a vendor's reported energy per bit against the diode voltage, with the energy per bit of the background box.</p>
+<div class="ex" data-title="what Avicena's numbers imply">
+<p>Avicena reported (SC25, November 2025) 4 Gb/s per lane at 100 µA per LED and "80 fJ/bit per LED". Energy per bit is power over rate:</p>
+$$ E_b = \frac{I\,V}{R_b} \;\Rightarrow\; V = \frac{E_b R_b}{I} = \frac{80\e{-15}\times 4\e{9}}{100\e{-6}} = 3.2\un{V} $$
+<p>Above the 2.88 eV of a 430 nm photon: a GaN diode drop plus driver headroom. The ECOC 2025 (European Conference on Optical Communication) figure, 200 fJ/bit at 0.25 mA and 4 Gb/s, gives the same 3.2 V (arithmetic ours; mesa size not disclosed).</p>
+</div>
+</section>
+
+<section class="sec sources" id="sources">
+<h2>Sources</h2>
+<ol class="srclist"><li id="src-1"><a data-book="coldren">L. A. Coldren, S. W. Corzine, M. L. Mašanović, <i>Diode Lasers and Photonic Integrated Circuits</i>, 2nd ed. (Wiley, 2012)</a>: §1.7–1.8 (VCSEL structures, oxide aperture, mode ≈ 0.1 nm/°C and gain ≈ 0.5 nm/°C, "about two dozen" mirror periods); Eqs. (2.3c), (2.4), (2.6)–(2.10) (LED rate equation, efficiencies, single-pole response), (2.26), (2.35), (2.55)–(2.56); Eq. (3.56) and Example 3.4 (Bragg mirror, AlAs/GaAs indices). Equation numbers checked against the text.</li><li id="src-2"><a data-book="agrawal">G. P. Agrawal, <i>Fiber-Optic Communication Systems</i>, 5th ed. (Wiley, 2021)</a>: Eqs. (2.1.5)–(2.1.10) (modal dispersion), (2.3.4)–(2.3.6), (2.3.9) (chromatic), §3.5 and Eqs. (3.5.1)–(3.5.8) (LEDs, Lambertian emission, √3 bandwidth convention), (4.1.3)–(4.1.4) (responsivity), (5.2.7)–(5.2.12) (rise-time budget). Checked against the text.</li><li id="src-3"><a data-book="saeckinger">E. Säckinger, <i>Analysis and Design of Transimpedance Amplifiers for Optical Receivers</i> (Wiley, 2018)</a>, Eq. (4.66): NRZ receiver bandwidth ≈ 0.6–0.7 $R_b$ (his $B$).</li><li id="src-4">K. Benyahya et al., “MOSAIC: Breaking the optics versus copper trade-off with a wide-and-slow architecture and microLEDs,” ACM SIGCOMM 2025 (Coimbra, September 2025): §3.3–3.5, §4.1–4.2, §5 Fig. 8, §6–7. Microsoft Research blog “Breaking the networking wall in AI infrastructure” (9 September 2025).</li><li id="src-5">Avicena press releases (avicena.tech): LightBundle platform, &gt; 1 Tb/s/mm, &lt; 1 pJ/bit (31 March 2025); TSMC photodiode arrays (22 April 2025); ECOC 2025 200 fJ/bit demonstration (29 September 2025); SC25 80 fJ/bit (17 November 2025); eKit launch, 256 active + 64 spare channels (12 March 2026); 1 Tb/s eKit shipments, 335 channels at 3 Gb/s (18 August 2026); $100 M Series C (24 November 2026). Vendor claims.</li><li id="src-6">B. Pezeshki et al., “304 channel microLED based CMOS transceiver IC with aggregate 1 Tbps and sub-pJ per bit capability,” OFC 2024, paper M3A.1: 16 nm CMOS, 304 lanes at 3.3 Gb/s, about 1 pJ/bit (abstract).</li><li id="src-7">Y. C. Shen et al., “Auger recombination in InGaN measured by photoluminescence,” <i>Appl. Phys. Lett.</i> 91, 141101 (2007): C = 1.4–2.0 × 10⁻³⁰ cm⁶/s. A. David, M. J. Grundmann, “Droop in InGaN light-emitting diodes: a differential carrier lifetime analysis,” <i>Appl. Phys. Lett.</i> 96, 103504 (2010).</li><li id="src-8">E. Haglund, P. Westbergh, J. S. Gustavsson, E. P. Haglund, A. Larsson (Chalmers) et al., “30 GHz bandwidth 850 nm VCSEL with sub-100 fJ/bit energy dissipation at 25–50 Gbit/s,” <i>Electronics Letters</i> 51(14), 1096–1098 (2015).</li><li id="src-9">IEEE 802.3 multimode PHYs: 802.3 Clause 52 (10GBASE-SR, from 802.3ae; OM4 postdates 802.3ae), 802.3bm (100GBASE-SR4), 802.3cm (400GBASE-SR4.2), 802.3db-2022 and 802.3df-2024 (SR4/SR8 at 53 GBd), reach values as summarised in Wikipedia's Ethernet tables (standard texts not opened); SWDM MSA 100G-SWDM4 Technical Spec. rev. 1.0.1 (6 November 2017), Tables 2-1 (lanes 850/880/910/940 nm) and 2-2 (75/100/150 m); 400GBASE-SR4.2 bands 844–863 and 900–918 nm from P802.3cm C1.1 Table 150-7 (murty_3cm_01_0119, ieee802.org/3/cm), unchanged in IEEE Std 802.3-2022 Clause 150 as cited in vendor module specifications. IEEE P802.3ds objectives (approved 13 November 2025) and adopted timeline (21 January 2026), ieee802.org/3/ds.</li><li id="src-10">ISO/IEC 11801 multimode classes OM3–OM5 (EMB 2 000 / 4 700 / 4 700 MHz·km at 850 nm: SWDM MSA spec. Table 4-2, citing IEC 60793-2-10 A1a.2–A1a.4; OM5 2 470 MHz·km at 953 nm and the overfilled-launch values 1 500 / 3 500 MHz·km from vendor datasheets citing TIA-492AAAx and IEC 60793-2-10 (Corning ClearCurve OM3 PI-1468; Prysmian BendBright OM5, 2024), standard texts not opened).</li><li id="src-11">I. H. Malitson, “Interspecimen comparison of the refractive index of fused silica,” <i>J. Opt. Soc. Am.</i> 55, 1205 (1965) — Sellmeier fit used for D(λ). Silicon absorption: M. A. Green and M. J. Keevers, “Optical properties of intrinsic silicon at 300 K,” <i>Progress in Photovoltaics</i> (1995), as tabulated by PV Education. GaN index: A. S. Barker, M. Ilegems, <i>Phys. Rev. B</i> 7, 743 (1973), ordinary-ray Sellmeier fit via refractiveindex.info.</li>
+<li id="src-12">L. Chrostowski and M. Hochberg, <i>Silicon Photonics Design</i>, Cambridge University Press, 2015. Fibre array attachment and grating coupler testing.</li></ol>
+</section>
+
+</main>
+</body>
+</html>

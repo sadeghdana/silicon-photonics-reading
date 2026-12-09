@@ -1,0 +1,740 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C4 · Temperature and laser architectures</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/chapters.js"></script>
+<script src="../assets/plot.js"></script>
+<script src="../assets/course.js"></script>
+</head>
+<body data-chapter="C4">
+<main>
+
+<div class="bg">
+  <dl>
+    <dt>Threshold and slope</dt><dd>Above the threshold current $I_{th}$ the output rises linearly: $P = \eta_d\,(h\nu/q)\,(I - I_{th})$. <a data-ch-link="C1"></a></dd>
+    <dt>DFB laser</dt><dd>Distributed-feedback laser: a grating along the gain region selects one wavelength, $\lambda_B = 2\neff\Lambda$. <a data-ch-link="C1"></a></dd>
+    <dt>Thermo-optic effect</dt><dd>Refractive index rises with temperature, so every resonant wavelength (laser, ring, filter) moves. <a data-ch-link="B4"></a></dd>
+    <dt>dB arithmetic</dt><dd>A power ratio in dB is $10\log_{10}(P_2/P_1)$, and losses of elements in a row add in dB. <a data-ch-link="A1" data-hash="#bg-decibels"></a> dBm is power relative to 1 mW, so a chain reads $P_{\mathrm{out}}[\mathrm{dBm}] = P_{\mathrm{in}}[\mathrm{dBm}] + \sum_i G_i[\mathrm{dB}]$. <a data-ch-link="B8" data-hash="#bg-dbm"></a> A 1:N power split leaves $1/N$ of the power in each arm, so it costs $10\log_{10}N$ dB: 3 dB for 1:2, 6 dB for 1:4, 9 dB for 1:8.</dd>
+    <dt>WDM grid</dt><dd>Allowed channel wavelengths in wavelength-division multiplexing (WDM); a coarse-WDM (CWDM) channel is 20 nm from its neighbour with a ±6.5 nm (13 nm) passband, wide enough for an uncooled laser. <a data-ch-link="B6" data-hash="#bg-wdm-grids"></a></dd>
+  </dl>
+</div>
+
+<div class="bigpic">
+<figure class="fig" style="border:0;padding:0;margin:0">
+<svg class="sch" viewBox="0 0 720 272" role="img" aria-label="An external laser source at the cool faceplate feeds a silicon photonic chip inside the hot switch package through polarisation-maintaining fibre. On the chip the light is split one to four and each branch is modulated. The optical power budget is written along the light path: +17 dBm at the laser, −0.5 dB connector, −1.5 dB fibre-to-chip, −6.2 dB for the 1:4 split, +8.8 dBm at each modulator.">
+  <!-- external laser source -->
+  <rect class="box" x="14" y="44" width="192" height="160" rx="8"/>
+  <text x="26" y="66" class="t">External laser source</text>
+  <text x="26" y="83" class="s">faceplate: cool, replaceable</text>
+  <rect class="m-iiiv" x="36" y="122" width="80" height="22"/><text x="76" y="137" class="mid s">DFB laser</text>
+  <rect class="m-iiiv" x="36" y="162" width="80" height="22"/><text x="76" y="177" class="mid s">DFB laser</text>
+  <line class="opt" x1="116" y1="133" x2="206" y2="133"/>
+  <text x="161" y="124" class="mid">+17 dBm</text>
+  <line class="opt dash" x1="116" y1="173" x2="206" y2="173"/>
+  <!-- fibres -->
+  <line class="opt thick" x1="206" y1="133" x2="421" y2="133" marker-end="url(#arr-opt)"/>
+  <text x="262" y="124" class="mid">PM fibre</text>
+  <text x="284" y="151" class="mid s">polarisation-maintaining</text>
+  <text x="402" y="94" class="end s">−0.5 dB connector</text>
+  <text x="402" y="109" class="end s">−1.5 dB fibre-to-chip</text>
+  <line class="opt dash" x1="206" y1="173" x2="394" y2="173" marker-end="url(#arr-opt)"/>
+  <text x="308" y="191" class="mid s">second fibre, to another chip</text>
+  <!-- switch package -->
+  <rect class="box" x="410" y="26" width="298" height="236" rx="8"/>
+  <text x="422" y="48" class="t">Switch package</text>
+  <text x="422" y="65" class="s">hot: next to the switch chip</text>
+  <!-- silicon chip -->
+  <rect class="m-si" x="424" y="78" width="272" height="100"/>
+  <path class="opt" d="M424 133 H452 L490 106 H518 M452 133 L490 124 H518 M452 133 L490 142 H518 M452 133 L490 160 H518"/>
+  <text x="428" y="96" class="s">−6.2 dB 1:4</text>
+  <rect class="f-surface" x="518" y="99" width="56" height="14" rx="3"/><rect class="f-surface" x="518" y="117" width="56" height="14" rx="3"/>
+  <rect class="f-surface" x="518" y="135" width="56" height="14" rx="3"/><rect class="f-surface" x="518" y="153" width="56" height="14" rx="3"/>
+  <text x="546" y="110" class="mid s">mod</text><text x="546" y="128" class="mid s">mod</text><text x="546" y="146" class="mid s">mod</text><text x="546" y="164" class="mid s">mod</text>
+  <line class="opt" x1="574" y1="106" x2="688" y2="106" marker-end="url(#arr-opt)"/><line class="opt" x1="574" y1="124" x2="688" y2="124" marker-end="url(#arr-opt)"/>
+  <line class="opt" x1="574" y1="142" x2="688" y2="142" marker-end="url(#arr-opt)"/><line class="opt" x1="574" y1="160" x2="688" y2="160" marker-end="url(#arr-opt)"/>
+  <text x="546" y="94" class="mid s">+8.8 dBm each</text>
+  <text x="652" y="94" class="mid s">to the link</text>
+  <text x="424" y="196" class="s">silicon photonic chip</text>
+  <!-- switch chip and its heat -->
+  <rect class="box-elec" x="566" y="214" width="130" height="38" rx="4"/><text x="631" y="237" class="mid">switch chip (ASIC)</text>
+  <line class="heat" x1="596" y1="214" x2="596" y2="186" marker-end="url(#arr-heat)"/><line class="heat" x1="631" y1="214" x2="631" y2="186" marker-end="url(#arr-heat)"/><line class="heat" x1="666" y1="214" x2="666" y2="186" marker-end="url(#arr-heat)"/>
+  <text x="584" y="204" class="s end heat">heat</text>
+</svg>
+<div class="key-row"><span><i class="sw m-iiiv"></i>DFB laser</span><span><i class="sw m-si"></i>silicon photonic chip</span><span><i class="sw c-opt"></i>light (dashed: a second fibre to another chip)</span><span><i class="sw c-elec"></i>switch chip (ASIC)</span><span><i class="sw c-heat"></i>heat</span></div>
+<figcaption><b>Drawn:</b> block diagram of an external laser source: DFB lasers at the cool faceplate feed the silicon photonic chip inside the hot switch package over polarisation-maintaining (PM) fibre, where a 1:4 splitter drives four modulators. The optical power budget is written along the light path: +17 dBm leaves the laser, the connector takes 0.5 dB and the fibre-to-chip coupling 1.5 dB, the 1:4 split 6.2 dB (6.0 dB of sharing plus 0.2 dB excess), so +8.8 dBm reaches each modulator. The laser is the most temperature-sensitive and least reliable part of a link. Piping its light in from outside the hot package and sharing it among modulators costs about 8–10 dB of optical power between laser and modulator (8.2 dB here) and buys a cool, serviceable source.</figcaption>
+</figure>
+<ul class="take">
+  <li><b>Threshold grows exponentially</b>$I_{th} \propto e^{T/T_0}$. A small $T_0$ (InP: 50–70 K) means a hot laser needs far more current for the same light.</li>
+  <li><b>Wavelength walks</b>A DFB line moves ≈ 0.1 nm/K. A silicon filter moves at a different rate, so they drift apart.</li>
+  <li><b>So the laser moves out</b>External laser sources trade optical power for temperature, reliability and serviceability.</li>
+</ul>
+</div>
+
+<section class="sec" id="threshold">
+<h2>Threshold and efficiency versus temperature</h2>
+<p class="lead">Heat spreads carriers over more energy states, lowers gain, and feeds Auger recombination and leakage. The net effect is fitted by two exponentials, each with one characteristic temperature.</p>
+
+<p>The threshold current is measured at several temperatures and fitted with an exponential. The fit has one parameter that matters, the characteristic temperature $T_0$: a temperature rise of $T_0$ multiplies the threshold by $e$.</p>
+
+<div class="eq key" data-label="Threshold current versus temperature" data-src="Coldren, Corzine &amp; Mašanović (2012) Eq. (2.69) · Agrawal (2021) Eq. (3.3.5)" data-cite="1,2">
+$$ I_{th}(T) = I_0\,e^{T/T_0} \qquad\Longrightarrow\qquad \frac{I_{th}(T_2)}{I_{th}(T_1)} = e^{(T_2 - T_1)/T_0} $$
+<div class="where">$I_0$ fitted prefactor · $T$ temperature · $T_0$ characteristic temperature of the threshold, in kelvin · large $T_0$ = insensitive · $\dd I_{th}/\dd T = I_{th}/T_0$</div>
+</div>
+<p>The same kind of fit is applied above threshold. The current needed above $I_{th}$ to hold a fixed output power grows as $e^{T/T_\eta}$. Since the output power is the slope times $I - I_{th}$, this is the same statement as the slope efficiency $\eta_d$ falling as $e^{-T/T_\eta}$.</p>
+
+<div class="eq" data-label="Current above threshold and slope efficiency" data-src="Coldren (2012) Eqs. (2.70), (2.72)" data-cite="1">
+$$ I - I_{th} = I_{p0}\,e^{T/T_\eta} \;\;\text{(for a fixed output power)} \qquad\Longleftrightarrow\qquad \frac{\eta_d(T_2)}{\eta_d(T_1)} = e^{-(T_2-T_1)/T_\eta} $$
+<div class="where">$I_{p0}$ fitted prefactor · $\eta_d$ differential quantum efficiency (slope of the light–current, L–I, curve) · $T_\eta$ its characteristic temperature, generally two to three times $T_0$</div>
+</div>
+<div class="eq" data-label="Measuring T₀ from two thresholds" data-src="Coldren (2012) Eq. (4.110)" data-cite="1">
+$$ T_0 = \frac{T_2 - T_1}{\ln\!\left(I_{th,2}/I_{th,1}\right)} $$
+<div class="where">$I_{th,1}$, $I_{th,2}$ thresholds measured at $T_1$, $T_2$</div>
+</div>
+
+<p>The table lists $T_0$ for the common gain materials. The InP-based wells used at 1.3–1.55 µm have the smallest values, so their threshold is the most sensitive to temperature. The example puts numbers on that.</p>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Gain material</th><th>Wavelength</th><th class="num">$T_0$</th><th>Consequence</th><th>Source</th></tr></thead>
+<tbody>
+<tr><td>InGaAsP / InP wells</td><td>1.3–1.55 µm</td><td class="num">50–70 K</td><td>threshold × 2.4–3.3 from 25 to 85 °C; often cooled</td><td>Coldren §2.8.4 <a class="cite" href="#src-1">[1]</a>, Agrawal <a class="cite" href="#src-2">[2]</a> §3.3</td></tr>
+<tr><td>InP-based in-plane (range)</td><td>1.3–1.55 µm</td><td class="num">50–100 K</td><td>measured range for in-plane lasers</td><td>Coldren §4.6.7 <a class="cite" href="#src-1">[1]</a> (range)</td></tr>
+<tr><td>GaAs / AlGaAs wells</td><td>≈ 850 nm</td><td class="num">150–180 K</td><td>uncooled operation is routine (vertical-cavity lasers, VCSELs)</td><td>Coldren <a class="cite" href="#src-1">[1]</a> §2.8.4</td></tr>
+<tr><td>Strained InGaAs / AlGaAs wells</td><td>≈ 980 nm</td><td class="num">≥ 200 K</td><td>the least temperature-sensitive quantum wells in this table</td><td>Coldren <a class="cite" href="#src-1">[1]</a> §2.8.4</td></tr>
+<tr><td>InAs / GaAs quantum dots, p-doped</td><td>1.3 µm</td><td class="num">$T_0 \to \infty$ reported near room temperature</td><td>why quantum dots suit hot, uncooled sources — <a data-ch-link="C5"></a></td><td>Fathpour et al. (2004) <a class="cite" href="#src-3">[3]</a></td></tr>
+</tbody></table></div>
+
+<figure class="fig"><div id="plot-t0"></div>
+<figcaption><b>Plotted:</b> threshold relative to its 25 °C value, $I_{th}(T)/I_{th}(25\,°\mathrm{C}) = e^{(T-25\,°\mathrm{C})/T_0}$ (C4.1), for the $T_0$ values of the table: InGaAsP/InP wells at $T_0 = 60$ K (thin dashed: the 50 and 70 K ends of its range), GaAs/AlGaAs at 150 K, strained InGaAs at 200 K, and p-doped quantum dots with $T_0 \to \infty$ (flat). At 85 °C the ratios are 2.72 (60 K; 2.36–3.32 over 50–70 K), 1.49 (150 K) and 1.35 (200 K). The 60 K laser doubles its threshold after $T_0\ln 2 = 42$ K, at 66.6 °C.</figcaption>
+</figure>
+<script>
+(function () {
+  function c(T0) { var p = []; for (var T = 25; T <= 85.01; T += 1) p.push([T, Math.exp((T - 25) / T0)]); return p; }
+  Course.plot('#plot-t0', { h: 320, title: 'Threshold growth from 25 to 85 °C for each gain material',
+    x: { label: 'Temperature T (°C)', short: 'T (°C)', min: 25, max: 85 }, y: { label: 'I_th(T) / I_th(25 °C)', min: 0.8, max: 3.6 },
+    series: [{ name: 'InGaAsP/InP, T_0 = 60 K', pts: c(60), color: 2, width: 2.5 },
+             { name: 'InGaAsP/InP range, T_0 = 50 and 70 K', pts: c(50), color: 2, width: 1.2, dash: true },
+             { pts: c(70), color: 2, width: 1.2, dash: true, hover: false },
+             { name: 'GaAs/AlGaAs, T_0 = 150 K', pts: c(150), color: 1, width: 2.5 },
+             { name: 'strained InGaAs, T_0 = 200 K', pts: c(200), color: 3, width: 2.5 },
+             { name: 'p-doped quantum dots, T_0 → ∞', pts: [[25, 1], [85, 1]], color: 6, width: 2.5 }],
+    marks: [{ pt: [85, Math.E], color: 2, label: '2.72', anchor: 'end', dy: -4 },
+            { pt: [85, Math.exp(60 / 150)], color: 1, label: '1.49', anchor: 'end', dy: -4 },
+            { pt: [85, Math.exp(60 / 200)], color: 3, label: '1.35', anchor: 'end', dy: 22 },
+            { h: 2, label: 'threshold doubled', left: true },
+            { v: 25 + 60 * Math.LN2, label: '66.6 °C = 25 °C + T_0 ln 2' }] });
+})();
+</script>
+
+
+
+<div class="ex" data-title="What 60 K of ambient swing costs">
+<p>An InGaAsP DFB with $T_0 = 60\un{K}$ goes from 25 °C to 85 °C. Threshold ratio, $I_{th}(T_2)/I_{th}(T_1) = e^{(T_2 - T_1)/T_0}$ (C4.1):</p>
+$$ \frac{I_{th}(85)}{I_{th}(25)} = e^{60/60} = 2.72, \qquad\text{while a laser with } T_0 = 150\un{K}\text{ gives } e^{60/150} = 1.49 $$
+<p>Setting that ratio to 2 in (C4.1), the threshold doubles every $T_2 - T_1 = T_0\ln 2 = 42\un{K}$ for $T_0 = 60\un{K}$. Measured the other way, with $T_0 = (T_2 - T_1)/\ln(I_{th,2}/I_{th,1})$ (C4.3): 10 mA at 25 °C and 22 mA at 75 °C give $T_0 = 50/\ln 2.2 = 63\un{K}$.</p>
+</div>
+</section>
+
+<section class="sec" id="self-heating">
+<h2>Self-heating and roll-over</h2>
+<p class="lead">The junction is hotter than the package. Power that does not leave as light heats the active region, which raises the threshold, which wastes more power.</p>
+
+<p>The temperature in the two fits above is that of the junction, and the laser's own dissipation raises it. The electrical input power has a resistive part and a diode part. Whatever does not leave as light is heat, and that heat flowing through the thermal impedance $Z_T$ gives the temperature rise $\Delta T$.</p>
+
+<div class="eq key" data-label="Dissipated power and junction temperature rise" data-src="Coldren (2012) Eqs. (2.63)–(2.65)" data-cite="1">
+$$ P_{in} = I^2R_s + I\,V_d, \qquad P_D = P_{in} - P_{out} = P_{in}\,(1 - \eta_{wp}), \qquad \Delta T = P_D\,Z_T $$
+<div class="where">$P_{in}$ electrical input power at drive current $I$ · $P_D$ dissipated power · $R_s$ series resistance · $V_d$ diode voltage (≈ photon energy in volts, clamped above threshold; Coldren <a class="cite" href="#src-1">[1]</a>'s extra series-voltage term $IV_s$ is omitted) · $\eta_{wp} = P_{out}/P_{in}$ wall-plug efficiency · $Z_T$ thermal impedance in K/W (Coldren <a class="cite" href="#src-1">[1]</a>'s symbol; written $R_{\mathrm{th}}$ in <a data-ch-link="D6"></a> and <a data-ch-link="H5"></a>; not the transimpedance $Z_T$ of <a data-ch-link="H1"></a>)</div>
+</div>
+<p>$Z_T$ is set by the geometry and material of the heat path. For a narrow stripe on a thick substrate the heat spreads out as it flows down, so the ratio $h/w$ enters only through a logarithm, while the thermal conductivity $\xi$ and the stripe length $l$ enter directly.</p>
+
+<div class="eq" data-label="Thermal impedance of a stripe laser on a thick substrate" data-src="Coldren (2012) Eq. (2.67)" data-cite="1">
+$$ Z_T \approx \frac{\ln(4h/w)}{\pi\,\xi\,l} $$
+<div class="where">$w$, $l$ stripe width and length · $h$ substrate thickness · $\xi$ thermal conductivity (InP ≈ 0.68, InGaAsP ≈ 0.06 W/cm·K). Longer laser, lower impedance: $Z_T \propto 1/l$.</div>
+</div>
+
+<figure class="fig narrow">
+<svg class="sch" viewBox="0 0 560 206" role="img" aria-label="Heat path of a laser chip: heat generated in the active stripe flows down through solder, submount, optional thermoelectric cooler and heat sink. Beside it the equivalent circuit: a heat source in parallel with a thermal impedance.">
+  <rect class="m-iiiv" x="190" y="26" width="120" height="34"/>
+  <ellipse class="glow" cx="250" cy="55" rx="18" ry="5"/>
+  <rect class="m-solder" x="190" y="60" width="120" height="6"/>
+  <rect class="m-glass" x="170" y="66" width="160" height="30"/>
+  <rect class="m-poly" x="150" y="96" width="200" height="34"/>
+  <rect class="m-metal" x="130" y="130" width="240" height="30"/>
+  <line class="heat" x1="228" y1="64" x2="228" y2="154" marker-end="url(#arr-heat)"/><line class="heat" x1="250" y1="64" x2="250" y2="154" marker-end="url(#arr-heat)"/><line class="heat" x1="272" y1="64" x2="272" y2="154" marker-end="url(#arr-heat)"/>
+  <line class="opt" x1="310" y1="48" x2="350" y2="48" marker-end="url(#arr-opt)"/>
+  <text x="356" y="52" class="s opt">P<tspan dy="3" font-size="9">out</tspan></text>
+  <text x="182" y="40" class="s end">laser chip</text>
+  <text x="182" y="54" class="s end">active stripe down</text>
+  <text x="162" y="85" class="s end">submount</text>
+  <text x="142" y="110" class="s end">thermoelectric</text>
+  <text x="142" y="124" class="s end">cooler (if cooled)</text>
+  <text x="122" y="149" class="s end">heat sink</text>
+  <text x="250" y="180" class="mid s heat">heat flow</text>
+  <!-- thermal circuit -->
+  <use href="#s-isrc" class="heat" transform="translate(446,104) rotate(-90)"/>
+  <use href="#s-res" transform="translate(506,104) rotate(90)"/>
+  <path d="M446 74 H506 M446 134 H506"/>
+  <use href="#s-gnd" x="476" y="134"/>
+  <text x="424" y="108" class="end heat">P<tspan dy="4" font-size="10">D</tspan></text>
+  <text x="522" y="108">Z<tspan dy="4" font-size="10">T</tspan></text>
+  <text x="476" y="62" class="mid s">junction T<tspan dy="3" font-size="9">j</tspan></text>
+  <text x="476" y="172" class="mid s">heat-sink temperature</text>
+  <text x="476" y="194" class="mid s">ΔT = P<tspan dy="3" font-size="9">D</tspan><tspan dy="-3"> · Z</tspan><tspan dy="3" font-size="9">T</tspan></text>
+</svg>
+<div class="key-row"><span><i class="sw m-iiiv"></i>III-V laser chip</span><span><i class="sw m-solder"></i>solder</span><span><i class="sw m-glass"></i>ceramic submount</span><span><i class="sw m-poly"></i>cooler</span><span><i class="sw m-metal"></i>metal heat sink</span><span><i class="sw c-opt"></i>light out, P<sub>out</sub></span><span><i class="sw c-heat"></i>heat flow</span></div>
+<figcaption><b>Drawn:</b> left, cross-section of a laser chip mounted active-stripe down on solder, submount, optional thermoelectric cooler and heat sink (materials in the key), with downward arrows for heat flow; right, its thermal circuit: dissipated power $P_D$ through the thermal impedance $Z_T$ lifts the junction temperature $T_j$ above the heat sink by $\Delta T = P_D Z_T$. Heat flows from the active stripe to the sink through the thermal impedance $Z_T$. Mounting the chip junction-side down shortens the path.</figcaption>
+</figure>
+
+<p>The demo closes the loop described in the lead. The junction temperature sets the threshold and the slope through the two exponentials, these set the output power, and the output power sets the dissipation and so the junction temperature. The loop is solved at each current. With the thermal impedance at zero the curves are straight lines; raising it bends them over.</p>
+
+<script>
+/* PL(plot, items): writes value labels onto a drawn plot. Each item { at: [x, y], text, color, bold, dot, cand } gets a dot at
+   its point and a label beside it, at the first of several positions where the label stays inside the plot box and
+   touches no curve, no line and no other text (cand: preferred positions [dx, dy, anchor], tried first). A label set far from its dot gets a thin leader line. */
+window.PL = window.PL || function (P, items) {
+  if (!P || !P.svg) return;
+  var svg = P.svg, S = Course.svg, cr = svg.querySelector('clipPath rect'); if (!cr) return;
+  var B = { l: +cr.getAttribute('x'), t: +cr.getAttribute('y') }; B.r = B.l + +cr.getAttribute('width'); B.b = B.t + +cr.getAttribute('height');
+  var pts = [], taken = [];
+  svg.querySelectorAll('path, line').forEach(function (g) {
+    if (g.closest('defs') || g.classList.contains('grid') || g.classList.contains('frame') || g.getAttribute('visibility') === 'hidden') return;
+    if (g.getAttribute('stroke') === 'none' && g.tagName === 'path' && !g.getAttribute('fill')) return;
+    var len = 0, op = parseFloat(g.getAttribute('opacity')), w = op < 0.5 ? 0.1 : 1; try { len = g.getTotalLength(); } catch (e) { return; }
+    for (var d = 0; d <= len; d += 2) { var p = g.getPointAtLength(d); if (p.x >= B.l - 2 && p.x <= B.r + 2 && p.y >= B.t - 2 && p.y <= B.b + 2) pts.push([p.x, p.y, w]); }
+  });
+  svg.querySelectorAll('circle').forEach(function (c) { if (c.getAttribute('visibility') === 'hidden') return; var x = +c.getAttribute('cx'), y = +c.getAttribute('cy'); for (var a = 0; a < 6.3; a += 0.8) pts.push([x + 5 * Math.cos(a), y + 5 * Math.sin(a), 1]); });
+  svg.querySelectorAll('text').forEach(function (t) { if (t.closest('[transform]')) return; try { var b = t.getBBox(); if (b.width > 0) taken.push(b); } catch (e) { } });
+  var C0 = [[9, -8, 'start'], [9, 17, 'start'], [-9, -8, 'end'], [-9, 17, 'end'], [0, -13, 'middle'], [0, 24, 'middle'],
+    [16, -24, 'start'], [-16, -24, 'end'], [16, 33, 'start'], [-16, 33, 'end'], [0, -30, 'middle'], [0, 40, 'middle'],
+    [26, 5, 'start'], [-26, 5, 'end'], [0, -46, 'middle'], [0, 56, 'middle'], [40, -36, 'start'], [-40, -36, 'end'], [40, 45, 'start'], [-40, 45, 'end'], [0, -64, 'middle'], [0, 74, 'middle'], [60, -56, 'start'], [-60, -56, 'end'], [60, 65, 'start'], [-60, 65, 'end']];
+  function col(c) { return c == null ? null : typeof c === 'string' ? c : 'var(--s' + (((c - 1) % 8) + 1) + ')'; }
+  (items || []).forEach(function (it) {
+    var px = P.sx(it.at[0]), py = P.sy(it.at[1]); if (!isFinite(px) || !isFinite(py)) return;
+    var c = col(it.color);
+    if (it.dot !== false) { S('circle', { cx: px, cy: py, r: 4.5, fill: c || 'var(--ink)', stroke: 'var(--surface)', 'stroke-width': 2 }, svg); for (var a = 0; a < 6.3; a += 0.8) pts.push([px + 5 * Math.cos(a), py + 5 * Math.sin(a), 1]); }
+    if (!it.text) return;
+    var g = S('g', null, svg), t = S('text', { class: 'mark-text', x: px, y: py }, g); t.textContent = it.text;
+    if (c) t.style.fill = c; if (it.bold !== false) t.style.fontWeight = 600;
+    Course.svgSup(g);
+    var best = null, bestN = Infinity;
+    (it.cand || []).concat(C0).some(function (k) {
+      t.setAttribute('x', px + k[0]); t.setAttribute('y', py + k[1] + 4); t.setAttribute('text-anchor', k[2]);
+      var b = t.getBBox(), n = 0;
+      if (b.x < B.l + 2 || b.x + b.width > B.r - 2 || b.y < B.t + 1 || b.y + b.height > B.b - 1) return false;
+      taken.forEach(function (q) { if (b.x < q.x + q.width + 2 && q.x < b.x + b.width + 2 && b.y < q.y + q.height && q.y < b.y + b.height) n += 50; });
+      pts.forEach(function (p) { if (p[0] > b.x - 1 && p[0] < b.x + b.width + 1 && p[1] > b.y + 1 && p[1] < b.y + b.height - 1) n += p[2]; });
+      if (it.dot !== false && Math.abs(k[0]) + Math.abs(k[1]) > 30) {   // a leader would be drawn: it must not cross another label
+        var lx = Math.max(b.x, Math.min(px, b.x + b.width)), ly = Math.max(b.y + 2, Math.min(py, b.y + b.height - 2));
+        taken.forEach(function (q) { for (var u = 0.1; u < 0.95; u += 0.05) { var X = px + u * (lx - px), Y = py + u * (ly - py); if (X > q.x && X < q.x + q.width && Y > q.y && Y < q.y + q.height) { n += 30; break; } } });
+      }
+      if (n < bestN) { bestN = n; best = k; }
+      return n <= 0.3;
+    });
+    if (!best) best = C0[0];
+    t.setAttribute('x', px + best[0]); t.setAttribute('y', py + best[1] + 4); t.setAttribute('text-anchor', best[2]);
+    if (Course.rootBars) Course.rootBars(g);   // a root bar (√x) follows its text to the chosen place
+    var bb = t.getBBox(); taken.push(bb);
+    if (it.dot !== false && Math.abs(best[0]) + Math.abs(best[1]) > 30) {   // far from its dot: a thin leader to the label
+      var lx = Math.max(bb.x, Math.min(px, bb.x + bb.width)), ly = Math.max(bb.y + 2, Math.min(py, bb.y + bb.height - 2));
+      var dx = lx - px, dy = ly - py, L = Math.hypot(dx, dy) || 1;
+      S('line', { x1: px + 6 * dx / L, y1: py + 6 * dy / L, x2: lx - 2 * dx / L, y2: ly - 2 * dy / L, stroke: c || 'var(--ink-3)', 'stroke-width': 0.9, opacity: 0.7 }, svg);
+      for (var u = 0.1; u < 0.95; u += 0.04) pts.push([px + u * dx, py + u * dy, 1]);
+    }
+  });
+};
+</script>
+<div class="demo" id="demo-li"></div>
+<script>
+Course.demo('#demo-li', {
+  title: 'L–I curves versus temperature, with self-heating',
+  controls: [
+    { key: 'T0', label: 'T_0 (threshold)', min: 40, max: 250, step: 5, value: 60, unit: 'K' },
+    { key: 'Te', label: 'T_η (slope)', min: 80, max: 500, step: 10, value: 150, unit: 'K' },
+    { key: 'ZT', label: 'Thermal impedance', min: 0, max: 200, step: 5, value: 100, unit: 'K/W' },
+    { key: 'Rs', label: 'Series resistance', min: 1, max: 12, step: 0.5, value: 6, unit: 'Ω' }
+  ],
+  render: function (v, ui) {
+    var Ith0 = 10e-3, S0 = 0.30, Vd = 0.95;                      /* at 25 °C: 10 mA, 0.30 W/A, 1310 nm photon = 0.95 V */
+    function solve(I, Ta) {
+      var Tj = Ta, P = 0, Ith = 0;
+      for (var k = 0; k < 80; k++) {
+        Ith = Ith0 * Math.exp((Tj - 25) / v.T0);
+        var S = S0 * Math.exp(-(Tj - 25) / v.Te);
+        P = Math.max(0, S * (I - Ith));
+        var Tn = Ta + v.ZT * (I * I * v.Rs + I * Vd - P);
+        Tj = 0.6 * Tj + 0.4 * Tn;
+        if (Tj > 400) { Tj = 400; }
+      }
+      return { P: P, Tj: Tj, Ith: Ith, Pin: I * I * v.Rs + I * Vd };
+    }
+    var temps = [25, 50, 75, 100], cols = [1, 3, 2, 8], series = [];
+    temps.forEach(function (Ta, j) {
+      var pts = [];
+      for (var i = 0; i <= 300; i += 2) { var I = i * 1e-3; pts.push([i, solve(I, Ta).P * 1e3]); }
+      series.push({ name: Ta + ' °C ambient', pts: pts, color: cols[j] });
+    });
+    var a = solve(0.1, 25), b = solve(0.1, 75), top = 0, I75 = 10 * Math.exp(50 / v.T0);
+    var pk = 0, ipk = 0; for (var i = 0; i <= 400; i++) { var p = solve(i * 1e-3, 75).P; if (p > pk) { pk = p; ipk = i; } }
+    series.forEach(function (s) { s.pts.forEach(function (q) { if (q[1] > top) top = q[1]; }); });
+    var ym = Math.ceil(top * 1.15 / 10) * 10;
+    var P = ui.plot({ x: { label: 'Drive current (mA)', min: 0, max: 300, short: 'I (mA)' }, y: { label: 'Output power (mW)', min: 0, max: ym }, series: series,
+      marks: [{ text: 'cold threshold: 10.0 mA at 25 °C → ' + I75.toFixed(1) + ' mA at 75 °C', at: [4, 0.92 * ym] }] });
+    /* the thresholds on the current axis; at 100 mA the junction rise and the wall-plug efficiency; the roll-over peak at 75 °C */
+    var lab = [{ at: [10, 0], color: 1 }, { at: [Math.min(I75, 300), 0], color: 2 },
+      { at: [100, a.P * 1e3], color: 1, text: 'at 100 mA: ΔT_j = ' + (a.Tj - 25).toFixed(1) + ' K', cand: [[-9, -24, 'end'], [-9, -8, 'end']] },
+      { at: [100, a.P * 1e3], color: 1, dot: false, text: 'wall-plug ' + (100 * a.P / a.Pin).toFixed(1) + ' %', cand: [[-9, -8, 'end'], [-9, 8, 'end']] },
+      { at: [100, b.P * 1e3], color: 2, text: 'wall-plug ' + (100 * b.P / b.Pin).toFixed(1) + ' %', cand: [[9, 17, 'start']] }];
+    if (ipk < 300) lab.push({ at: [ipk, pk * 1e3], color: 2, text: 'roll-over peak ' + (pk * 1e3).toFixed(1) + ' mW at ' + ipk + ' mA', cand: [[0, -13, 'middle'], [-9, -8, 'end']] });
+    PL(P, lab);
+    ui.readout(ipk < 300 ? [] : [['Roll-over peak at 75 °C', ipk >= 400 ? 'none below 400 mA' : (pk * 1e3).toFixed(1) + ' mW at ' + ipk + ' mA']]);
+    ui.note('Model: I_th = 10 mA·exp((T_j − 25)/T_0), slope 0.30 W/A·exp(−(T_j − 25)/T_η), P_in = I²R_s + I·0.95 V, T_j = T_ambient + Z_T·(P_in − P_out), solved self-consistently at each current (Coldren §2.8.3–2.8.4). <b>Roll-over</b>: the curve bends over when extra current makes more heat than light. Thermal impedance 0 gives the ideal straight lines.');
+  }
+});
+</script>
+
+<div class="ex" data-title="Coldren's Example 2.5, reproduced">
+<p>A 250 µm long, 3 µm wide ridge laser ($l = 250\um$, $w = 3\um$) on a 100 µm InP substrate ($h = 100\um$, $\xi = 0.6\un{W/cm\cdot K}$ in Coldren's numbers): $I_{th} = 15\un{mA}$, $\eta_d = 0.482$ (both facets), $h\nu/q = 0.8\un{V}$, $R_s = 50\,\Omega$, $V_d = 0.88\un{V}$, $T_0 = 25\un{K}$, $T_\eta = 110\un{K}$, driven at 50 mA. Thermal impedance, (C4.5):</p>
+$$ Z_T \approx \frac{\ln(4h/w)}{\pi\,\xi\,l}\;\text{(C4.5)} = \frac{\ln(4 \times 100/3)}{\pi \times 0.6 \times 0.025} = 103.8\un{K/W} $$
+<p>Then the loop, with the output power $P_{out} = \eta_d\,(h\nu/q)\,(I - I_{th})$ of the background box:</p>
+$$ \begin{aligned}
+\text{first pass:}\quad & P_D \approx P_{in} = I^2R_s + I\,V_d \;\text{(C4.4)} = (0.05)^2(50) + (0.05)(0.88) = 169\un{mW} \\
+& \Delta T = P_D\,Z_T \;\text{(C4.4)} = 0.169 \times 103.8 = 17.5\un{K} \\
+& I_{th}(T_2) = I_{th}(T_1)\,e^{(T_2 - T_1)/T_0} \;\text{(C4.1)}:\; I_{th} \to 30.3\un{mA} \\
+& \eta_d(T_2) = \eta_d(T_1)\,e^{-(T_2-T_1)/T_\eta} \;\text{(C4.2)}:\; \eta_d:\; 0.48 \to 0.41 \\
+& P_{out} = \eta_d\,(h\nu/q)\,(I - I_{th}) = 0.41 \times 0.8 \times (50 - 30.3) = 6.5\un{mW} \\
+\text{self-consistent:}\quad & \Delta T = 16.8\un{K}, \qquad P_{out} = 6.8\un{mW} \quad\text{(instead of 13.5 mW with no heating)}
+\end{aligned} $$
+<p>The self-consistent line repeats the loop with $P_D = P_{in} - P_{out}$ until it settles. Without heating, $P_{out} = 0.482 \times 0.8 \times (50 - 15) = 13.5$ mW. Half the light is lost to 17 K of self-heating. The device is deliberately bad (high $R_s$, low $T_0$).</p>
+</div>
+
+<div class="trap"><p><b>"25 °C" on a datasheet is the case, not the junction.</b> Lifetime, wavelength and threshold follow the junction temperature $T_j = T_{case} + P_D Z_T$. A laser dissipating 1 W through 20 K/W runs 20 K hotter than its package says.</p></div>
+</section>
+
+<section class="sec" id="drift">
+<h2>Wavelength drift</h2>
+<p class="lead">Two things move with temperature at different rates: the cavity mode (through the refractive index) and the gain peak (through the bandgap).</p>
+
+<p>The DFB wavelength is fixed by the Bragg condition, so it can move only as far as $\neff$ and the grating period $\Lambda$ move. Differentiating with respect to temperature and dividing by $\lambda$ gives two fractional terms: the thermo-optic change of the index and the thermal expansion of the period.</p>
+
+<div class="eq key" data-label="Thermal tuning of a single-mode (DFB) laser" data-src="Derived from the Bragg condition λ = 2·n_eff·Λ; DFB rate ≈ 0.1 nm/K is the typical value for an InP DFB laser; Coldren (2012) §1.8 states the same mode rate, and the gain-peak rate, for a VCSEL" data-cite="1">
+$$ \lambda_B = 2\,\neff\,\Lambda \quad\Longrightarrow\quad \frac{1}{\lambda}\frac{\dd\lambda}{\dd T} = \frac{1}{\neff}\frac{\dd \neff}{\dd T} + \alpha_L \qquad\Rightarrow\qquad \frac{\dd\lambda}{\dd T} \approx 0.1\un{nm/K} $$
+<div class="where">$\Lambda$ grating period · $\alpha_L$ thermal expansion (small next to the index term) · the gain peak moves ≈ 0.5 nm/K, five times faster, so a Fabry–Perot spectrum drifts and hops with the gain</div>
+</div>
+<p>Where (C4.6) comes from: the Bragg condition is a product of two temperature-dependent factors, so its logarithmic derivative splits into a sum of fractional rates, one for the index and one for the period. Approximation: the wavelength dependence (dispersion) of $\neff$ is neglected; keeping it, as in Coldren's differential of the mode condition (Eq. (5.71) <a class="cite" href="#src-1">[1]</a>), multiplies the right-hand side by $\neff/n_g$.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ \lambda_B = 2\,\neff(T)\,\Lambda(T) $$</div><div class="dw">Bragg condition of the DFB grating; both the effective index and the period change with temperature, and $\lambda = \lambda_B$ is the lasing wavelength</div></div>
+<div class="dl"><div class="dm">$$ \ln\lambda_B = \ln 2 + \ln\neff + \ln\Lambda $$</div><div class="dw">take the logarithm: the product becomes a sum</div></div>
+<div class="dl"><div class="dm">$$ \frac{1}{\lambda}\frac{\dd\lambda}{\dd T} = \frac{1}{\neff}\frac{\dd\neff}{\dd T} + \frac{1}{\Lambda}\frac{\dd\Lambda}{\dd T} $$</div><div class="dw">differentiate with respect to $T$; $\ln 2$ is constant, and $\dd(\ln x)/\dd T = (1/x)\,\dd x/\dd T$</div></div>
+<div class="dl"><div class="dm">$$ \frac{1}{\Lambda}\frac{\dd\Lambda}{\dd T} = \alpha_L $$</div><div class="dw">the grating is etched into the crystal, so its period stretches with the lattice: the linear thermal-expansion coefficient</div></div>
+<div class="dl"><div class="dm">$$ \frac{1}{\lambda}\frac{\dd\lambda}{\dd T} = \frac{1}{\neff}\frac{\dd \neff}{\dd T} + \alpha_L $$</div><div class="dw">substitute: equation (C4.6)</div></div>
+<div class="dl"><div class="dm">$$ \frac{1}{\neff}\frac{\dd \neff}{\dd T} + \alpha_L = \frac{1}{\lambda}\frac{\dd\lambda}{\dd T} = \frac{0.1\un{nm/K}}{1550\un{nm}} = 6.5\e{-5}\un{K^{-1}} $$</div><div class="dw">check, read backwards with the page's numbers: the typical 0.1 nm/K DFB rate at 1550 nm means the two fractional terms add up to $6.5\e{-5}$ per kelvin, almost all of it from the index</div></div>
+</div>
+
+<p>The index term dominates, and the result is about 0.1 nm/K. The table sets this beside the other elements of a link: the gain peak moves five times faster, and a silicon ring or filter somewhat slower.</p>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Element</th><th class="num">Drift</th><th>Set by</th><th>Source</th></tr></thead>
+<tbody>
+<tr><td>Cavity mode of a DFB / DBR laser (InP)</td><td class="num">≈ 0.1 nm/K</td><td>index of the III-V waveguide</td><td>typical value for an InP DFB (0.100 nm/K used below); same rate in Coldren §1.8 <a class="cite" href="#src-1">[1]</a> for a VCSEL mode</td></tr>
+<tr><td>Gain peak (Fabry–Perot envelope)</td><td class="num">≈ 0.5 nm/K</td><td>bandgap shrinkage</td><td>Coldren §1.8 <a class="cite" href="#src-1">[1]</a> (stated for a VCSEL gain peak); InP Fabry–Perot datasheets quote 0.4–0.6 nm/K typical (≈ 0.4 at 1.3 µm, ≈ 0.6 at 1.55 µm)</td></tr>
+<tr><td>Short-wavelength lasers (≈ 1 µm emission)</td><td class="num">0.06–0.08 nm/K</td><td>index; shorter wavelength</td><td>Coldren <a class="cite" href="#src-1">[1]</a> §5.3.3</td></tr>
+<tr><td>Silicon ring or filter at 1550 nm</td><td class="num">≈ 0.065–0.085 nm/K</td><td>silicon thermo-optic effect</td><td><a data-ch-link="B4"></a></td></tr>
+</tbody></table></div>
+
+<p>The laser and the silicon filter drift in the same direction but at different rates, so the gap between them grows in proportion to the temperature rise. The walk-off is the difference of the two rates multiplied by $\Delta T$.</p>
+
+<div class="eq" data-label="Laser–filter walk-off" data-src="Derived; typical DFB rate 0.100 nm/K (table above); ring rate 0.070 nm/K as in chapter B4">
+$$ \Delta\lambda_{\mathrm{walk}} = \left(\frac{\dd\lambda_{\mathrm{laser}}}{\dd T} - \frac{\dd\lambda_{\mathrm{filter}}}{\dd T}\right)\Delta T = (0.100 - 0.070)\un{nm/K}\times 70\un{K} = 2.1\un{nm} $$
+<div class="where">2.1 nm ≈ 2.6 channels of a 100 GHz grid at 1550 nm (0.8 nm each). Laser and filter do not track even at the same temperature.</div>
+</div>
+
+<div class="demo" id="demo-drift"></div>
+<script>
+Course.demo('#demo-drift', {
+  title: 'Laser line versus filter as the temperature rises',
+  controls: [
+    { key: 'dl', label: 'Laser drift', min: 0.05, max: 0.5, step: 0.005, value: 0.1, unit: 'nm/K' },
+    { key: 'df', label: 'Filter / ring drift', min: 0, max: 0.1, step: 0.002, value: 0.07, unit: 'nm/K' },
+    { key: 'dT', label: 'Temperature rise', min: 5, max: 100, step: 1, value: 70, unit: 'K' },
+    { key: 'Q', label: 'Ring loaded Q', min: 2000, max: 50000, value: 10000, log: true, fmt: function (x) { return Math.round(x / 100) * 100; } },
+    { key: 'band', type: 'select', label: 'Band', options: [['1310', 'O-band, 1310 nm'], ['1550', 'C-band, 1550 nm']], value: '1550' }
+  ],
+  render: function (v, ui) {
+    var lam = +v.band, ch = lam * lam * 1e-18 * 100e9 / 299792458 * 1e9, fw = lam / v.Q;
+    var T = Course.math.linspace(0, 100, 101);
+    var P = ui.plot({
+      x: { label: 'Temperature rise (K)', min: 0, max: 100, short: 'ΔT (K)' }, y: { label: 'Wavelength shift (nm)', min: 0, max: 14 },
+      series: [
+        { name: 'Laser line', pts: T.map(function (t) { return [t, v.dl * t]; }), color: 2 },
+        { name: 'Silicon filter / ring', pts: T.map(function (t) { return [t, v.df * t]; }), color: 1 },
+        { name: 'Walk-off between them', pts: T.map(function (t) { return [t, Math.abs(v.dl - v.df) * t]; }), color: 7, dash: true }
+      ],
+      marks: [{ h: 6.5, label: 'edge of a CWDM passband (±6.5 nm)', left: true }, { v: v.dT, label: 'ΔT = ' + v.dT + ' K' }]
+    });
+    var walk = Math.abs(v.dl - v.df) * v.dT, te = 6.5 / v.dl;
+    /* the three shifts at ΔT, the walk-off in channels and ring linewidths, and where the laser leaves the CWDM passband */
+    var lab = [{ at: [v.dT, v.dl * v.dT], color: 2, text: 'laser ' + (v.dl * v.dT).toFixed(2) + ' nm' },
+      { at: [v.dT, v.df * v.dT], color: 1, text: 'filter ' + (v.df * v.dT).toFixed(2) + ' nm' },
+      { at: [v.dT, walk], color: 7, text: 'walk-off ' + walk.toFixed(2) + ' nm', cand: [[9, 17, 'start'], [-9, 17, 'end'], [9, -8, 'start']] }];
+    if (te <= 100) lab.push({ at: [te, 6.5], color: 2, text: 'leaves at +' + te.toFixed(0) + ' K', cand: [[-40, -36, 'end'], [-9, -8, 'end'], [9, 17, 'start']] });
+    PL(P, lab);
+    ui.readout([
+      ['Walk-off in 100 GHz channels · in ring linewidths λ/Q', (walk / ch).toFixed(1) + ' · ' + (walk / fw).toFixed(1)],
+      ['Kelvin per ring linewidth (walk-off)', (fw / Math.max(1e-9, Math.abs(v.dl - v.df))).toFixed(1) + ' K'],
+      ['Uncooled span inside one CWDM passband (13 nm / laser drift)', (13 / v.dl).toFixed(0) + ' K']
+    ]);
+    ui.note('Straight-line drifts. An uncooled 0.1 nm/K DFB stays inside a 13 nm CWDM passband over 130 K if it sits at the passband edge at the lowest temperature (±65 K about the centre, as marked on the plot), so CWDM needs no cooler. A dense grid or a ring with a 0.1–0.3 nm linewidth needs a cooler, a tracking loop (chapter D6), or both.');
+  }
+});
+</script>
+
+</section>
+
+<section class="sec" id="reliability">
+<h2>Reliability: why temperature is a lifetime specification</h2>
+<p class="lead">Laser wear-out is thermally activated. Lifetime is measured hot and extrapolated to the operating temperature with an Arrhenius law.</p>
+
+<p>In an Arrhenius law the time to failure varies as $e^{E_a/k_BT}$: the hotter the junction, the shorter the life. Taking the ratio of the times to failure at the use temperature and at the stress temperature cancels the unknown prefactor and leaves the acceleration factor.</p>
+
+<div class="eq key" data-label="Arrhenius acceleration factor" data-src="Derived from the Arrhenius relation in Agrawal (2021) §3.6.3, which quotes E_a ≈ 1 eV as typical" data-cite="2">
+$$ \mathrm{AF} = \frac{t_F(T_{\mathrm{use}})}{t_F(T_{\mathrm{stress}})} = \exp\!\left[\frac{E_a}{k_B}\left(\frac{1}{T_{\mathrm{use}}} - \frac{1}{T_{\mathrm{stress}}}\right)\right] $$
+<div class="where">$t_F$ time to failure · $E_a$ activation energy of the degradation mechanism · $k_B = 8.617\e{-5}\un{eV/K}$ · temperatures in kelvin, at the junction</div>
+</div>
+<p>The acceleration factor converts a lifetime measured hot into a lifetime in use. For a system the quantity of interest is the failure rate, counted in FIT. With a constant rate per laser the rates of $N$ lasers add, and the mean time between failures is the reciprocal of the sum.</p>
+
+<div class="eq" data-label="Failure rate of many lasers" data-src="Definition of FIT (failures in time)">
+$$ 1\un{FIT} = \frac{1\ \text{failure}}{10^9\ \text{device-hours}}, \qquad \lambda_{\mathrm{system}} = N\cdot\mathrm{FIT}, \qquad \mathrm{MTBF} = \frac{10^9\un{h}}{N\cdot\mathrm{FIT}} $$
+<div class="where">FIT failures in time, per laser · $N$ lasers in the system · $\lambda_{\mathrm{system}}$ system failure rate · MTBF mean time between failures</div>
+</div>
+
+<div class="demo" id="demo-life"></div>
+<script>
+Course.demo('#demo-life', {
+  title: 'Lifetime versus junction temperature, and what it means for N lasers',
+  controls: [
+    { key: 'Ea', label: 'Activation energy', min: 0.3, max: 1.2, step: 0.05, value: 0.7, unit: 'eV' },
+    { key: 'Tu', label: 'Junction temperature in use', min: 25, max: 120, step: 1, value: 55, unit: '°C' },
+    { key: 'fit', label: 'Failure rate at 85 °C', min: 10, max: 2000, value: 200, log: true, fmt: function (x) { return x.toFixed(0); }, unit: 'FIT' },
+    { key: 'N', label: 'Lasers in the system', min: 1, max: 4096, value: 512, log: true, fmt: function (x) { return Math.round(x); } }
+  ],
+  render: function (v, ui) {
+    var k = 8.617333e-5, af = function (Tc) { return Math.exp(v.Ea / k * (1 / (Tc + 273.15) - 1 / (85 + 273.15))); };
+    var Ts = Course.math.linspace(25, 120, 96), a = af(v.Tu), fitU = v.fit / a, N = Math.round(v.N);
+    var P = ui.plot({
+      x: { label: 'Junction temperature (°C)', min: 25, max: 120, short: 'T_j (°C)' }, y: { label: 'Lifetime relative to 85 °C', log: true, min: 0.01, max: 1000 },
+      series: [{ name: 'Relative lifetime', pts: Ts.map(function (t) { return [t, af(t)]; }), color: 1 }],
+      marks: [{ h: 1, label: '85 °C reference', left: true }]
+    });
+    PL(P, [{ at: [v.Tu, a], color: 2, text: 'lifetime × ' + Course.fmt(a, 3) + ' → ' + Course.fmt(fitU, 3) + ' FIT per laser' }]);
+    var perYear = N * fitU * 8760 / 1e9;
+    ui.readout([
+      ['System failure rate', Course.fmt(N * fitU, 3) + ' FIT'], ['Expected laser failures', Course.fmt(perYear, 2) + ' per year'],
+      ['Mean time between failures', Course.fmt(1e9 / (N * fitU) / 8760, 3) + ' years']
+    ]);
+    ui.note('Illustrative: one activation energy, constant failure rate (no infant mortality or wear-out knee). The 85 °C failure rate is an input, not a property of any particular product. The point is the leverage: at 0.7 eV, running 40 K cooler makes lasers last about 17 times longer.');
+  }
+});
+</script>
+
+<div class="ex" data-title="Forty kelvin cooler">
+<p>Stress at 85 °C (358 K), use at 45 °C (318 K), in the acceleration factor (C4.8):</p>
+$$ \begin{aligned} \mathrm{AF} &= \exp\!\left[\frac{E_a}{k_B}\left(\frac{1}{T_{\mathrm{use}}} - \frac{1}{T_{\mathrm{stress}}}\right)\right] = \exp\!\left[\frac{E_a}{8.617\e{-5}\un{eV/K}}\left(\frac{1}{318.15\un{K}}-\frac{1}{358.15\un{K}}\right)\right] \\ &= 5.1\ (E_a = 0.4\un{eV}),\qquad 17.3\ (0.7\un{eV}),\qquad 58.8\ (1.0\un{eV}) \end{aligned} $$
+<p>A switch with 512 lasers at 100 FIT each has a system rate $\lambda_{\mathrm{system}} = N\cdot\mathrm{FIT}$ (C4.9) $= 512 \times 100 = 51\,200\un{FIT}$. With $\mathrm{MTBF} = 10^9\un{h}/(N\cdot\mathrm{FIT})$ (C4.9): one laser failure every 2.2 years on average ($0.45$ per year). That number drives the demand for field-replaceable laser modules.</p>
+</div>
+</section>
+
+<section class="sec" id="els">
+<h2>The external laser source</h2>
+<p class="lead">Co-packaged optics put the photonic chip next to a switch chip (ASIC, application-specific integrated circuit) that dissipates hundreds of watts. The laser is taken out of that environment and its light is delivered by fibre.</p>
+
+<p>Moving the laser out adds loss between it and the modulators. In decibels the budget is a subtraction: start from the laser power, take off the connector and the fibre-to-chip coupling, then the $10\log_{10}N$ of sharing one fibre among $N$ modulators, then the excess loss of the splitter.</p>
+
+<div class="eq key" data-label="Optical power budget of a remote laser" data-src="Derived (dB bookkeeping): losses of elements in a row add in dB">
+$$ \begin{aligned} P_{\mathrm{mod}}\,[\mathrm{dBm}] &= P_{\mathrm{laser}} - L_{\mathrm{conn}} - L_{\mathrm{fibre\to chip}} - 10\log_{10}N - L_{\mathrm{excess}} \\[4pt] \Longleftrightarrow\quad P_{\mathrm{laser}} &= N\cdot P_{\mathrm{mod}}\cdot\prod(\text{losses}) \end{aligned} $$
+<div class="where">$P_{\mathrm{mod}}$ power at each modulator input · $P_{\mathrm{laser}}$ laser power per fibre · first line in dB, second in linear units · $N$ modulators fed from one laser fibre · $L_{\mathrm{conn}}$ connector loss · $L_{\mathrm{fibre\to chip}}$ coupling loss into the silicon chip (<a data-ch-link="B5"></a>) · $L_{\mathrm{excess}}$ splitter excess loss</div>
+</div>
+<p>Read the other way, the second line gives the laser power needed for a required power at each modulator. That optical power has to be made from electrical power. The wall-plug efficiency sets the ratio, and a cooler, if there is one, adds its own consumption.</p>
+
+<div class="eq" data-label="Electrical cost of the light" data-src="Definition of wall-plug efficiency, Coldren (2012) §2.8.3" data-cite="1">
+$$ P_{\mathrm{elec}} = \frac{P_{\mathrm{laser}}}{\eta_{wp}} \;(+\,P_{\mathrm{cooler}}), \qquad \eta_{wp} = \frac{P_{\mathrm{out}}}{I\,V} $$
+<div class="where">$P_{\mathrm{elec}}$ electrical power drawn · $P_{\mathrm{cooler}}$ thermoelectric-cooler power, if cooled · $I$, $V$ laser current and voltage</div>
+</div>
+
+<p>ELSFP = external laser small form-factor pluggable (Optical Internetworking Forum, OIF): a front-panel laser module with a blind-mate optical connector at the rear, so high optical power is not exposed at the faceplate. Classes from OIF-ELSFP-02.0 (January 2025), Table 6, per wavelength per core, ±1.5 dB tolerance; the first edition, 01.0, is dated August 2023.</p>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>OIF ELSFP optical power class</th><th class="num">Nominal power per fibre core</th><th class="num">In mW</th></tr></thead>
+<tbody>
+<tr><td>Low power (LP)</td><td class="num">11 dBm</td><td class="num">13</td></tr>
+<tr><td>Medium power (MP)</td><td class="num">14 dBm</td><td class="num">25</td></tr>
+<tr><td>High power (HP)</td><td class="num">17 dBm</td><td class="num">50</td></tr>
+<tr><td>Very high power (VHP)</td><td class="num">20 dBm</td><td class="num">100</td></tr>
+<tr><td>Ultra high power (UHP)</td><td class="num">23 dBm</td><td class="num">200</td></tr>
+<tr><td>Super high power (SHP)</td><td class="num">26 dBm</td><td class="num">400</td></tr>
+</tbody></table></div>
+
+<p>Adjacent classes in the table are 3 dB apart, a factor of two in milliwatts. The demo carries the budget past the modulator to the launched channel and compares the result with a required launch power. It also converts the laser power into electrical power with the second card.</p>
+
+<div class="demo" id="demo-els"></div>
+<script>
+Course.demo('#demo-els', {
+  title: 'External-laser power budget: from the laser to the transmitted channel',
+  controls: [
+    { key: 'P', type: 'select', label: 'Laser power class', options: [['11', 'LP · 11 dBm'], ['14', 'MP · 14 dBm'], ['17', 'HP · 17 dBm'], ['20', 'VHP · 20 dBm'], ['23', 'UHP · 23 dBm'], ['26', 'SHP · 26 dBm']], value: '17' },
+    { key: 'N', type: 'select', label: 'Channels per laser fibre', options: [['1', '1'], ['2', '2'], ['4', '4'], ['8', '8'], ['16', '16']], value: '4' },
+    { key: 'Lc', label: 'Connectors', min: 0, max: 2, step: 0.1, value: 0.5, unit: 'dB' },
+    { key: 'Lf', label: 'Fibre-to-chip coupling', min: 0.5, max: 4, step: 0.1, value: 1.5, unit: 'dB' },
+    { key: 'Lm', label: 'Modulator + routing (incl. modulation loss)', min: 2, max: 12, step: 0.5, value: 6.5, unit: 'dB' },
+    { key: 'Lo', label: 'Mux + chip-to-fibre', min: 0.5, max: 5, step: 0.1, value: 2.5, unit: 'dB' },
+    { key: 'eta', label: 'Laser wall-plug efficiency', min: 5, max: 40, step: 1, value: 15, unit: '%' },
+    { key: 'tgt', label: 'Required launch power per channel', min: -8, max: 6, step: 0.5, value: 0, unit: 'dBm' }
+  ],
+  render: function (v, ui) {
+    var P = +v.P, N = +v.N, split = 10 * Math.log10(N) + 0.1 * Math.log2(N), lo = -12;
+    var steps = [['Connectors', v.Lc], ['Fibre\nto chip', v.Lf], ['1:' + N + '\nsplit', split], ['Modulator\n+ routing', v.Lm], ['Mux +\nout-couple', v.Lo]];
+    var groups = [{ label: 'Laser', value: P + ' dBm', segs: [{ from: lo, to: P, color: 1, name: 'level', tip: P + ' dBm' }], end: P }], lvl = P, pmod = 0;
+    steps.forEach(function (s, i) {
+      var n = lvl - s[1];
+      groups.push({ label: s[0], value: '−' + s[1].toFixed(1), segs: [{ from: n, to: lvl, color: 2, name: 'loss', tip: s[1].toFixed(1) + ' dB' }], end: n });
+      lvl = n; if (i === 2) pmod = lvl;
+    });
+    groups.push({ label: 'Launched\nper channel', value: lvl.toFixed(1).replace('-', '−') + ' dBm', segs: [{ from: lo, to: lvl, color: 3, name: 'level', tip: lvl.toFixed(1).replace('-', '−') + ' dBm' }] });
+    var B = ui.bars({ y: { label: 'Optical power (dBm)', min: lo, max: 28 }, groups: groups, connect: true, legend: [{ name: 'power level', color: 1 }, { name: 'loss of one stage', color: 2 }, { name: 'launched per channel', color: 3 }], marks: [{ h: v.tgt }] });
+    var m = lvl - v.tgt, pe = Math.pow(10, P / 10) / (v.eta / 100), mm = function (x) { return x.toFixed(1).replace('-', '−'); };
+    /* drawn on the chart: the power at each modulator input under the split bar, the total loss as an arrow from the laser
+       level down to the launched level (left of the last bar), and the required launch power on its dashed line */
+    if (B && B.svg) {
+      var sv = B.svg, S = Course.svg, vb = sv.viewBox.baseVal, G = groups.length, band = (vb.width - 80) / G, bw = Math.min(34, band * 0.62);
+      var cx = function (i) { return 64 + band * (i + 0.5); }, sy = B.sy, xa = cx(G - 1) - bw / 2 - 20;
+      var tx = function (x, y, t, anc, col) { var e = S('text', { class: 'mark-text', x: x, y: y, 'text-anchor': anc }, sv); e.textContent = t; e.style.fontWeight = 600; if (col) e.style.fill = col; return e; };
+      tx(cx(3) + bw / 2, sy(pmod) + 15, 'modulator input ' + mm(pmod) + ' dBm', 'end');
+      S('line', { x1: cx(G - 3) + bw / 2 + 6, x2: xa + 5, y1: sy(P), y2: sy(P), stroke: 'var(--ink-3)', 'stroke-width': 1, 'stroke-dasharray': '2 3' }, sv);
+      S('line', { x1: xa, x2: xa, y1: sy(P) + 1, y2: sy(lvl) - 1, stroke: 'var(--ink)', 'stroke-width': 1.4, 'marker-start': 'url(#c4arr)', 'marker-end': 'url(#c4arr)' }, sv);
+      var d = S('defs', null, sv), mk = S('marker', { id: 'c4arr', viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto-start-reverse' }, d); S('path', { d: 'M0 1 L10 5 L0 9 Z', fill: 'var(--ink)' }, mk);
+      tx(xa - 6, sy((P + lvl) / 2) + 4, 'total loss ' + (P - lvl).toFixed(1) + ' dB', 'end');
+      tx(cx(1) - bw / 2, sy(v.tgt) + 15, 'required ' + mm(v.tgt) + ' dBm per channel', 'start', 'var(--ink-2)');
+    }
+    ui.badge(m >= 0 ? 'Margin ' + m.toFixed(1) + ' dB' : 'Short by ' + (-m).toFixed(1) + ' dB', m >= 1 ? 'good' : m >= 0 ? 'warn' : 'bad');
+    ui.readout([['Laser electrical power', Course.fmt(pe, 3) + ' mW'], ['Electrical power per channel', Course.fmt(pe / N, 3) + ' mW']]);
+    ui.note('Loss values are typical placeholders — replace them with your platform\'s numbers. Splitter: 10·log₁₀N plus 0.1 dB excess per 1:2 stage. Each doubling of the channel count per laser costs 3 dB, i.e. one power class.');
+  }
+});
+</script>
+
+<div class="trap"><p><b>More power per fibre is not free.</b> Silicon waveguides lose light to two-photon and free-carrier absorption above a few tens of milliwatts (<a data-ch-link="B1"></a>), so a 23 dBm fibre must be split before the light enters narrow silicon. The fibre must also preserve polarisation, because the chip's couplers and modulators accept one polarisation only.</p></div>
+</section>
+
+<section class="sec" id="cavities">
+<h2>Laser cavity types</h2>
+<p class="lead">All diode lasers share the same gain physics. They differ in what provides the feedback, and that decides the spectrum and its drift.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 264" role="img" aria-label="Side views of four laser types: Fabry–Perot with two cleaved facets, DFB with a grating along the gain section, DBR with passive grating mirrors at the ends, and EML with a DFB followed by an electro-absorption modulator.">
+  <!-- FP -->
+  <text x="30" y="20" class="t">Fabry–Perot (FP)</text>
+  <text x="36" y="42" class="s">facet mirror</text><text x="175" y="42" class="mid s">gain</text><text x="314" y="42" class="s end">facet mirror</text>
+  <rect class="m-iiiv" x="30" y="52" width="290" height="26"/>
+  <line class="opt thin" x1="30" y1="68" x2="320" y2="68"/>
+  <line class="thick" x1="30" y1="49" x2="30" y2="81"/><line class="thick" x1="320" y1="49" x2="320" y2="81"/>
+  <line class="opt" x1="320" y1="68" x2="350" y2="68" marker-end="url(#arr-opt)"/>
+  <text x="30" y="100" class="s">two cleaved-facet mirrors · many modes</text>
+  <text x="30" y="115" class="s">spectrum follows the gain peak, ≈ 0.5 nm/K</text>
+  <!-- DFB -->
+  <text x="390" y="20" class="t">Distributed feedback (DFB)</text>
+  <text x="535" y="42" class="mid s">gain and grating in one section</text>
+  <rect class="m-iiiv" x="390" y="52" width="290" height="26"/>
+  <line class="opt thin" x1="390" y1="68" x2="680" y2="68"/>
+  <line x1="392" y1="57" x2="678" y2="57" style="stroke-width:6;stroke-dasharray:4 4;stroke-linecap:butt"/>
+  <line class="opt" x1="680" y1="68" x2="710" y2="68" marker-end="url(#arr-opt)"/>
+  <text x="390" y="100" class="s">grating along the gain · one mode</text>
+  <text x="390" y="115" class="s">line follows the index, ≈ 0.1 nm/K</text>
+  <!-- DBR -->
+  <text x="30" y="158" class="t">Distributed Bragg reflector (DBR)</text>
+  <text x="65" y="180" class="mid s">mirror</text><text x="165" y="180" class="mid s">gain</text><text x="275" y="180" class="mid s">mirror</text>
+  <rect class="m-i" x="30" y="190" width="70" height="26"/><rect class="m-iiiv" x="100" y="190" width="130" height="26"/><rect class="m-i" x="230" y="190" width="90" height="26"/>
+  <line class="opt thin" x1="30" y1="206" x2="320" y2="206"/>
+  <line x1="32" y1="195" x2="98" y2="195" style="stroke-width:6;stroke-dasharray:4 4;stroke-linecap:butt"/>
+  <line x1="232" y1="195" x2="318" y2="195" style="stroke-width:6;stroke-dasharray:4 4;stroke-linecap:butt"/>
+  <line class="opt" x1="320" y1="206" x2="350" y2="206" marker-end="url(#arr-opt)"/>
+  <text x="30" y="238" class="s">passive grating mirrors + separate gain</text>
+  <text x="30" y="253" class="s">mirrors can be tuned by current or heat</text>
+  <!-- EML -->
+  <text x="390" y="158" class="t">Electro-absorption modulated laser (EML)</text>
+  <text x="487" y="180" class="mid s">DFB, constant current</text><text x="628" y="180" class="mid s">absorber</text>
+  <rect class="m-iiiv" x="390" y="190" width="194" height="26"/><rect class="m-ge" x="584" y="190" width="96" height="26"/>
+  <line class="opt thin" x1="390" y1="206" x2="680" y2="206"/>
+  <line x1="392" y1="195" x2="582" y2="195" style="stroke-width:6;stroke-dasharray:4 4;stroke-linecap:butt"/>
+  <line class="opt" x1="680" y1="206" x2="710" y2="206" marker-end="url(#arr-opt)"/>
+  <line class="elec" x1="668" y1="150" x2="668" y2="187" marker-end="url(#arr-elec)"/><text x="676" y="166" class="s elec">data</text>
+  <text x="390" y="238" class="s">DFB + electro-absorption modulator on one chip</text>
+  <text x="390" y="253" class="s">the laser stays quiet; the absorber carries the data</text>
+</svg>
+<div class="key-row"><span><i class="sw m-iiiv"></i>III-V gain section</span><span><i class="sw m-i"></i>passive waveguide section</span><span><i class="sw m-ge"></i>electro-absorption section</span><span><i class="sw c-opt"></i>guided light</span><span><i class="sw line"></i>grating / mirror</span></div>
+<figcaption><b>Drawn:</b> side views of four laser types along the light path: Fabry–Perot (FP), distributed feedback (DFB), distributed Bragg reflector (DBR) and electro-absorption modulated laser (EML); colours mark gain, passive and electro-absorption sections (key), and the line under each names its feedback and its temperature drift. Facet feedback gives a comb of modes; grating feedback picks one. Silicon photonics almost always uses a continuous-wave DFB and modulates the light afterwards on the silicon chip.</figcaption>
+</figure>
+
+<h3>Tunable external cavity with silicon rings</h3>
+<p class="lead">A III-V chip supplies gain; two silicon rings of slightly different size form the mirror. Lasing happens only where a resonance of each ring coincides.</p>
+<p>Each ring passes a comb of resonances spaced by its free spectral range. Because the two spacings differ, the combs slip against each other by $|\mathrm{FSR}_1 - \mathrm{FSR}_2|$ at every step. They line up again only after $\mathrm{FSR}_2/|\mathrm{FSR}_1 - \mathrm{FSR}_2|$ periods of the first ring, which is the Vernier free spectral range.</p>
+
+<div class="eq" data-label="Vernier free spectral range of two rings" data-src="Derived (coincidence of two combs); Vernier-tuned lasers are treated in Coldren (2012) §8.2" data-cite="1">
+$$ \mathrm{FSR}_{\mathrm{Vernier}} = \frac{\mathrm{FSR}_1\,\mathrm{FSR}_2}{\left|\mathrm{FSR}_1 - \mathrm{FSR}_2\right|} \qquad\text{e.g. } \frac{200 \times 220}{20} = 2200\un{GHz} $$
+<div class="where">$\mathrm{FSR}_{1,2}$ free spectral ranges of the two rings, here in frequency ($\Delta f_{\mathrm{FSR}}$ of <a data-ch-link="B4"></a>) · a small heater shift of one ring moves the coincidence by a whole ring FSR: wide tuning from little heat · the long, low-loss silicon cavity also narrows the linewidth (<a data-ch-link="C3"></a>).</div>
+</div>
+
+<p>In the example the two spacings differ by 20 GHz and the combs coincide every 2200 GHz, eleven periods of the first ring. The figure shows the layout and, below it, the two combs with the coincidences boxed.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 300" role="img" aria-label="Top view of an external-cavity tunable laser: a III-V gain chip butt-coupled to a silicon chip with a phase heater, two ring resonators of different radius, each with a heater, and a loop mirror. Below, the two combs of ring resonances, which coincide at only one wavelength per Vernier free spectral range.">
+  <rect class="m-iiiv" x="44" y="92" width="120" height="40"/>
+  <text x="104" y="116" class="mid s">III-V gain chip</text>
+  <line class="opt" x1="44" y1="112" x2="12" y2="112" marker-end="url(#arr-opt)"/>
+  <text x="6" y="102" class="s">output</text>
+  <rect class="m-si" x="190" y="24" width="514" height="152" rx="4"/>
+  <text x="200" y="42" class="s">silicon chip</text>
+  <!-- light path: gain chip, bus, ring 1, bus, ring 2, bus, loop mirror -->
+  <path class="opt thick" d="M164 112 C180 112 176 140 192 140 H372"/>
+  <circle class="opt thick" cx="320" cy="105" r="33"/>
+  <path class="opt thick" d="M270 70 H520"/>
+  <circle class="opt thick" cx="470" cy="101" r="29"/>
+  <path class="opt thick" d="M420 132 H586 C616 132 620 106 652 106 C688 106 688 158 652 158 C620 158 616 132 586 132"/>
+  <!-- heaters -->
+  <circle class="heat dash" cx="320" cy="105" r="24"/><circle class="heat dash" cx="470" cy="101" r="20"/>
+  <rect class="heat dash" x="210" y="131" width="44" height="18" rx="3"/>
+  <text x="232" y="166" class="mid s">phase heater</text>
+  <text x="278" y="102" class="s end">ring 1</text><text x="278" y="116" class="s end">+ heater</text>
+  <text x="508" y="98" class="s">ring 2</text><text x="508" y="112" class="s">+ heater</text>
+  <text x="650" y="92" class="mid s">loop mirror</text>
+  <!-- combs -->
+  <text x="40" y="218" class="s">ring 1 resonances</text>
+  <path d="M200 206 V222 M240 206 V222 M280 206 V222 M320 206 V222 M360 206 V222 M400 206 V222 M440 206 V222 M480 206 V222 M520 206 V222 M560 206 V222 M600 206 V222 M640 206 V222 M680 206 V222"/>
+  <text x="40" y="246" class="s ctrl">ring 2 resonances</text>
+  <path class="ctrl" d="M200 234 V250 M244 234 V250 M288 234 V250 M332 234 V250 M376 234 V250 M420 234 V250 M464 234 V250 M508 234 V250 M552 234 V250 M596 234 V250 M640 234 V250 M684 234 V250"/>
+  <rect class="dash opt" x="192" y="200" width="16" height="56" rx="4"/><rect class="dash opt" x="632" y="200" width="16" height="56" rx="4"/>
+  <line class="dim" x1="204" y1="270" x2="636" y2="270" marker-start="url(#arr-mute)" marker-end="url(#arr-mute)"/>
+  <text x="420" y="290" class="mid s">Vernier FSR: the combs coincide once, and only that wavelength lases</text>
+</svg>
+<div class="key-row"><span><i class="sw m-iiiv"></i>III-V gain</span><span><i class="sw m-si"></i>silicon</span><span><i class="sw c-opt"></i>waveguide; dashed boxes: where the combs coincide</span><span><i class="sw c-heat"></i>heater (dashed)</span><span><i class="sw line"></i>ring 1 comb</span><span><i class="sw c-ctrl"></i>ring 2 comb</span></div>
+<figcaption><b>Drawn:</b> top view of a hybrid external-cavity laser: a III-V gain chip butt-coupled to a silicon chip with a phase heater, two rings with heaters and a loop mirror (heaters dashed); below, the two combs of ring resonances on a common wavelength axis, which coincide at only one wavelength per Vernier FSR. The gain chip's left facet is the output mirror; ring pair and loop mirror form a tunable, narrow-band back mirror.</figcaption>
+</figure>
+
+</section>
+
+<section class="sec" id="integration">
+<h2>Getting III-V light onto silicon</h2>
+<p class="lead">Silicon has an indirect bandgap and cannot lase efficiently, so every silicon photonic transmitter imports its gain. Four ways are in use or development.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 352" role="img" aria-label="Four ways to integrate a III-V laser with silicon photonics, drawn as cross-sections: heterogeneous wafer bonding, flip-chip of a finished laser into a trench, micro-transfer printing of small coupons, and direct growth of quantum-dot material on silicon.">
+  <!-- panel 1: heterogeneous bonding (cross-section across the waveguide) -->
+  <text x="97" y="22" class="mid t">Heterogeneous bonding</text><text x="97" y="38" class="mid s">III-V film bonded on wafer</text>
+  <rect class="m-sub" x="15" y="196" width="165" height="30"/><rect class="m-ox" x="15" y="156" width="165" height="40"/>
+  <rect class="m-si" x="65" y="144" width="65" height="12"/>
+  <rect class="m-iiiv" x="50" y="108" width="95" height="36"/><rect class="m-metal" x="80" y="100" width="35" height="8"/>
+  <line class="opt thin" x1="50" y1="128" x2="145" y2="128"/>
+  <ellipse class="glow" cx="97" cy="140" rx="30" ry="15"/>
+  <text x="97" y="246" class="mid s">mode shared by III-V and Si</text><text x="97" y="261" class="mid s">aligned by lithography</text>
+  <!-- panel 2: flip-chip (side view along the light path) -->
+  <text x="274" y="22" class="mid t">Flip-chip in a trench</text><text x="274" y="38" class="mid s">finished laser, butt-coupled</text>
+  <rect class="m-sub" x="192" y="196" width="165" height="30"/><rect class="m-sub" x="197" y="174" width="85" height="22"/>
+  <rect class="m-ox" x="287" y="156" width="70" height="40"/>
+  <rect class="m-solder" x="206" y="164" width="16" height="10"/><rect class="m-solder" x="256" y="164" width="16" height="10"/>
+  <rect class="m-iiiv" x="202" y="128" width="78" height="36"/>
+  <rect class="m-si" x="287" y="144" width="70" height="12"/>
+  <line class="opt thin" x1="202" y1="150" x2="280" y2="150"/>
+  <line class="opt" x1="280" y1="150" x2="300" y2="150" marker-end="url(#arr-opt)"/>
+  <text x="274" y="246" class="mid s">laser tested before assembly</text><text x="274" y="261" class="mid s">sub-µm placement needed</text>
+  <!-- panel 3: micro-transfer printing -->
+  <text x="451" y="22" class="mid t">Micro-transfer printing</text><text x="451" y="38" class="mid s">µm-scale coupons stamped on</text>
+  <rect class="m-sub" x="369" y="196" width="165" height="30"/><rect class="m-ox" x="369" y="156" width="165" height="40"/>
+  <rect class="m-si" x="419" y="144" width="65" height="12"/>
+  <rect class="m-poly" x="412" y="140" width="80" height="4"/>
+  <rect class="m-iiiv" x="420" y="114" width="64" height="26"/>
+  <line class="opt thin" x1="420" y1="128" x2="484" y2="128"/>
+  <ellipse class="glow" cx="451" cy="140" rx="26" ry="13"/>
+  <path class="dim" d="M451 76 V108" marker-end="url(#arr-mute)"/><text x="459" y="88" class="s">stamp</text>
+  <text x="451" y="246" class="mid s">III-V only where needed</text><text x="451" y="261" class="mid s">thin adhesive or direct bond</text>
+  <!-- panel 4: monolithic QD -->
+  <text x="628" y="22" class="mid t">Direct growth</text><text x="628" y="38" class="mid s">quantum dots grown on silicon</text>
+  <rect class="m-sub" x="546" y="196" width="165" height="30"/><rect class="m-ox" x="641" y="156" width="70" height="40"/>
+  <rect class="m-iiiv" x="551" y="118" width="85" height="78"/>
+  <rect class="m-si" x="641" y="144" width="70" height="12"/>
+  <g><circle class="f-opt nostroke" cx="560" cy="142" r="2"/><circle class="f-opt nostroke" cx="570" cy="142" r="2"/><circle class="f-opt nostroke" cx="580" cy="142" r="2"/><circle class="f-opt nostroke" cx="590" cy="142" r="2"/><circle class="f-opt nostroke" cx="600" cy="142" r="2"/><circle class="f-opt nostroke" cx="610" cy="142" r="2"/><circle class="f-opt nostroke" cx="620" cy="142" r="2"/><circle class="f-opt nostroke" cx="630" cy="142" r="2"/>
+  <circle class="f-opt nostroke" cx="565" cy="150" r="2"/><circle class="f-opt nostroke" cx="575" cy="150" r="2"/><circle class="f-opt nostroke" cx="585" cy="150" r="2"/><circle class="f-opt nostroke" cx="595" cy="150" r="2"/><circle class="f-opt nostroke" cx="605" cy="150" r="2"/><circle class="f-opt nostroke" cx="615" cy="150" r="2"/><circle class="f-opt nostroke" cx="625" cy="150" r="2"/>
+  <circle class="f-opt nostroke" cx="560" cy="158" r="2"/><circle class="f-opt nostroke" cx="570" cy="158" r="2"/><circle class="f-opt nostroke" cx="580" cy="158" r="2"/><circle class="f-opt nostroke" cx="590" cy="158" r="2"/><circle class="f-opt nostroke" cx="600" cy="158" r="2"/><circle class="f-opt nostroke" cx="610" cy="158" r="2"/><circle class="f-opt nostroke" cx="620" cy="158" r="2"/><circle class="f-opt nostroke" cx="630" cy="158" r="2"/></g>
+  <line class="opt" x1="636" y1="150" x2="656" y2="150" marker-end="url(#arr-opt)"/>
+  <text x="593" y="186" class="mid s">buffer layers</text>
+  <text x="628" y="246" class="mid s">no bonding or placement</text><text x="628" y="261" class="mid s">dots tolerate growth defects</text>
+  <!-- legends, one per panel -->
+  <line class="mute thin" x1="15" y1="273" x2="180" y2="273"/><line class="mute thin" x1="192" y1="273" x2="357" y2="273"/><line class="mute thin" x1="369" y1="273" x2="534" y2="273"/><line class="mute thin" x1="546" y1="273" x2="711" y2="273"/>
+  <rect class="m-iiiv" x="15" y="282" width="14" height="10"/><text x="36" y="290" class="s">III-V (InP or GaAs)</text>
+  <rect class="m-si" x="15" y="299" width="14" height="10"/><text x="36" y="307" class="s">Si waveguide</text><rect class="m-metal" x="110" y="299" width="14" height="10"/><text x="131" y="307" class="s">contact</text>
+  <rect class="m-ox" x="15" y="316" width="14" height="10"/><text x="36" y="324" class="s">buried oxide</text>
+  <rect class="m-sub" x="15" y="333" width="14" height="10"/><text x="36" y="341" class="s">Si substrate</text>
+  <rect class="m-iiiv" x="192" y="282" width="14" height="10"/><text x="213" y="290" class="s">III-V (InP or GaAs)</text>
+  <rect class="m-si" x="192" y="299" width="14" height="10"/><text x="213" y="307" class="s">Si waveguide</text><rect class="m-solder" x="287" y="299" width="14" height="10"/><text x="308" y="307" class="s">solder</text>
+  <rect class="m-ox" x="192" y="316" width="14" height="10"/><text x="213" y="324" class="s">buried oxide</text>
+  <rect class="m-sub" x="192" y="333" width="14" height="10"/><text x="213" y="341" class="s">Si substrate</text>
+  <rect class="m-iiiv" x="369" y="282" width="14" height="10"/><text x="390" y="290" class="s">III-V (InP or GaAs)</text>
+  <rect class="m-si" x="369" y="299" width="14" height="10"/><text x="390" y="307" class="s">Si waveguide</text><rect class="m-poly" x="464" y="299" width="14" height="10"/><text x="485" y="307" class="s">adhesive</text>
+  <rect class="m-ox" x="369" y="316" width="14" height="10"/><text x="390" y="324" class="s">buried oxide</text>
+  <rect class="m-sub" x="369" y="333" width="14" height="10"/><text x="390" y="341" class="s">Si substrate</text>
+  <rect class="m-iiiv" x="546" y="282" width="14" height="10"/><text x="567" y="290" class="s">III-V (InP or GaAs)</text>
+  <rect class="m-si" x="546" y="299" width="14" height="10"/><text x="567" y="307" class="s">Si waveguide</text>
+  <rect class="m-ox" x="546" y="316" width="14" height="10"/><text x="567" y="324" class="s">buried oxide</text>
+  <rect class="m-sub" x="546" y="333" width="14" height="10"/><text x="567" y="341" class="s">Si substrate</text>
+</svg>
+<div class="key-row"><span><i class="sw c-opt"></i>light: guided path, arrows, the optical mode (shaded glow) and, in panel 4, the quantum dots (red dots)</span><span><i class="sw m-poly"></i>adhesive (panel 3)</span></div>
+<figcaption><b>Drawn:</b> four ways to put a III-V laser on silicon, one panel each: heterogeneous bonding, flip-chip in a trench, micro-transfer printing and direct growth; panels 1 and 3 are cross-sections across the waveguide (light travels into the page), panels 2 and 4 side views along the light path.</figcaption>
+</figure>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Approach</th><th>Coupling</th><th>Alignment</th><th>Heat path</th><th>Test before commitment</th><th>Examples</th></tr></thead>
+<tbody>
+<tr><td>External laser + fibre</td><td>fibre-to-chip, 1–3 dB typical</td><td>fibre attach</td><td>laser is somewhere cool</td><td>fully tested module</td><td>ELSFP modules for co-packaged switches</td></tr>
+<tr><td>Flip-chip / laser in trench</td><td>butt, mode-size converters</td><td>mechanical, sub-µm</td><td>through solder to the substrate</td><td>known-good laser die</td><td>many pluggable modules</td></tr>
+<tr><td>Heterogeneous bonding</td><td>evanescent taper, low loss</td><td>lithographic</td><td>through buried oxide: poor unless engineered</td><td>only on the finished wafer</td><td>Intel; OpenLight and Scintil on Tower's processes</td></tr>
+<tr><td>Micro-transfer printing</td><td>evanescent</td><td>stamp, ≈ µm</td><td>as bonded</td><td>coupons can be screened</td><td>research and pilot lines</td></tr>
+<tr><td>Direct quantum-dot growth</td><td>butt</td><td>lithographic</td><td>to the silicon substrate: good</td><td>after growth</td><td>university groups; Quintessent (heterogeneous quantum-dot first)</td></tr>
+</tbody></table></div>
+
+<div class="industry" data-title="who puts lasers where">
+<p><span class="co">Intel</span> bonds InP material onto 300 mm silicon wafers; in 2022 Intel Labs announced an eight-wavelength DFB array made this way, with the gratings defined in the silicon. <span class="co">OpenLight</span> offers InP lasers, amplifiers and modulators on <span class="co">Tower Semiconductor</span>'s PH18DA silicon photonics process. <span class="co">Scintil Photonics</span> offers LEAF Light, a single-chip source with 8 or 16 wavelengths per port at 200 or 100 GHz spacing; in February 2026 Tower and Scintil announced that Scintil's SHIP heterogeneous-integration technology is validated on Tower's silicon photonics platform.</p>
+<p><span class="co">Ayar Labs</span> takes the opposite route: its SuperNova is a remote source with up to 16 wavelengths on up to 16 ports.</p>
+<p><b>The shared challenge:</b> enough optical power per wavelength, on the grid, over the whole temperature range, at a failure rate that hundreds of lasers per switch can tolerate, with a way to replace the one that fails. <span class="asof">Company facts from press releases and conference papers, as of 2026.</span></p>
+</div>
+</section>
+
+<section class="sec check" id="check">
+<h2>Check yourself</h2>
+<details><summary>A laser's threshold is 8 mA at 20 °C and 20 mA at 80 °C. What is T₀, and what is the threshold at 100 °C?</summary><p>$T_0 = (T_2 - T_1)/\ln(I_{th,2}/I_{th,1})$ (C4.3) $= 60/\ln(20/8) = 65.5\un{K}$. At 100 °C, $I_{th}(T_2) = I_{th}(T_1)\,e^{(T_2 - T_1)/T_0}$ (C4.1): $20\un{mA}\times e^{20/65.5} = 27.1\un{mA}$.</p></details>
+<details><summary>Why does the L–I curve roll over instead of just shifting to the right?</summary><p>The junction temperature depends on the current: by (C4.4), $P_{in} = I^2R_s + IV_d$ grows faster than the current, most of the extra input power is heat, and the junction warms by $\Delta T = P_DZ_T$. That raises $I_{th}$ and lowers $\eta_d$; beyond some current the lost efficiency outweighs the extra current and the output falls.</p></details>
+<details><summary>A laser dissipates 400 mW through 40 K/W. With $E_a = 0.7$ eV, how much lifetime is lost compared with a design at 15 K/W, both in a 50 °C package?</summary><p>Junction temperatures, $T_j = T_{case} + \Delta T$ with $\Delta T = P_D\,Z_T$ (C4.4): $50 + 16 = 66$ °C and $50 + 6 = 56$ °C. $\mathrm{AF} = \exp\!\left[\frac{E_a}{k_B}\left(\frac{1}{T_{\mathrm{use}}} - \frac{1}{T_{\mathrm{stress}}}\right)\right]$ (C4.8) $= \exp[(0.7/8.617\e{-5})(1/329.15 - 1/339.15)] = \exp(0.728) = 2.07$. The poorer heat path halves the lifetime.</p></details>
+<details><summary>One laser fibre must feed eight modulators with +7 dBm each. Connector 0.5 dB, fibre-to-chip 1.5 dB, splitter excess 0.3 dB. Which ELSFP class is needed?</summary><p>Rearranging (C4.10), $P_{\mathrm{laser}} = P_{\mathrm{mod}} + 10\log_{10}N + L_{\mathrm{excess}} + L_{\mathrm{fibre\to chip}} + L_{\mathrm{conn}}$ $= 7 + 9.0 + 0.3 + 1.5 + 0.5 = 18.3\un{dBm}$ (with $10\log_{10}8 = 9.0$). The 17 dBm class is 1.3 dB short at nominal; the 20 dBm (VHP) class is needed, or four modulators per fibre.</p></details>
+<details><summary>Why can coarse-WDM (CWDM) transmitters run uncooled while dense-WDM (DWDM) transmitters cannot?</summary><p>A DFB drifts $\dd\lambda/\dd T \approx 0.1\un{nm/K}$ (C4.6), so $\Delta\lambda = (\dd\lambda/\dd T)\,\Delta T = 0.1 \times 70 =$ 7 nm over 70 K: inside a 13 nm CWDM passband (20 nm spacing), but nine channels of a 100 GHz grid at 1550 nm (0.8 nm each). Dense grids need a thermoelectric cooler or a filter that tracks the laser.</p></details>
+<details><summary>Two rings have free spectral ranges of 300 GHz and 320 GHz. What is the Vernier FSR and why is it useful?</summary><p>$\mathrm{FSR}_{\mathrm{Vernier}} = \mathrm{FSR}_1\,\mathrm{FSR}_2/\left|\mathrm{FSR}_1 - \mathrm{FSR}_2\right|$ (C4.12) $= 300 \times 320/20 = 4800\un{GHz}$ (about 27 nm at 1310 nm). The mirror reflects at only one wavelength in that span, so the laser is single-mode; shifting one ring by 20 GHz hops the coincidence by a full 300 GHz.</p></details>
+</section>
+
+<section class="sec appendix" id="appendix"><h2>Appendix</h2>
+
+<h3>Semiconductor optical amplifier (SOA)</h3>
+<p class="lead">A laser chip with the mirrors removed (anti-reflection facets) amplifies light in a single pass. It can win back the splitting and coupling loss of the budget in Section 5, at the price of added noise and saturation.</p>
+<p>The small-signal gain is the exponential of the net gain per unit length, $\Gamma g_0$ minus the internal loss $\alpha_i$, multiplied by the length. As the output power approaches the saturation power $P_s$ the gain falls. The second expression gives the saturated gain $G$ implicitly, since $G$ appears on both sides.</p>
+
+<div class="eq" data-label="Single-pass gain and its saturation" data-src="Saturation: Agrawal, 3rd ed. (2002) Eq. (6.1.10), written there with G₀ = exp(g₀L); noise-figure limit Eq. (6.1.19)" data-cite="2" data-num="A1" id="eq-A1">
+$$ G_0 = \exp\!\big[(\Gamma g_0 - \alpha_i)L\big], \qquad G = G_0\,\exp\!\left[-\frac{(G-1)}{G}\frac{P_{\mathrm{out}}}{P_s}\right] $$
+<div class="where">$G_0$ small-signal gain · $\Gamma$ confinement factor · $g_0$ small-signal material gain · $\alpha_i$ internal loss · $L$ length · $G$ saturated gain at output power $P_{\mathrm{out}}$ · $P_s$ saturation power of the gain medium · noise figure ≥ 3 dB for a high-gain amplifier</div>
+</div>
+</section>
+
+<section class="sec sources" id="sources">
+<h2>Sources</h2>
+<ol class="srclist"><li id="src-1"><a data-book="coldren">Coldren, Corzine &amp; Mašanović, <i>Diode Lasers and Photonic Integrated Circuits</i>, 2nd ed. (2012)</a>: §1.8 (mode ≈ 0.1 nm/°C, gain peak ≈ 0.5 nm/°C, quoted for a VCSEL); §2.8.3 efficiency and heat flow, Eqs. (2.63)–(2.68); §2.8.4 temperature dependence, Eqs. (2.69)–(2.72), $T_0$ values and Example 2.5; §4.6.7, Eq. (4.110) and the $T_0$ ranges that follow it; §5.3.3 (thermal tuning 0.06–0.08 nm/K at 1 µm); §8.2 for Vernier-tuned lasers. Equation numbers were read in this edition.</li><li id="src-2"><a data-book="agrawal">Agrawal, <i>Fiber-Optic Communication Systems</i>, 5th ed. (2021)</a>: Eq. (3.3.5) and $T_0$ = 50–70 K for InGaAsP; §3.6.3 reliability (Arrhenius extrapolation, $E_a \approx 1$ eV). Amplifier gain saturation and noise figure: 3rd ed. (2002), Eqs. (6.1.10) and (6.1.19).</li><li id="src-3">S. Fathpour et al., “The role of Auger recombination in the temperature-dependent output characteristics ($T_0 = \infty$) of p-doped 1.3 µm quantum dot lasers,” <i>Applied Physics Letters</i> 85, 5164 (2004).</li><li id="src-4">Optical Internetworking Forum, <i>External Laser Small Form Factor Pluggable (ELSFP) Implementation Agreement</i>, OIF-ELSFP-01.0 (August 2023); revision 02.0 (8 January 2025). Power classes read in 02.0, §3.5, Table 6.</li><li id="src-5">Intel Labs, “Eight-wavelength DFB laser array fully integrated on a silicon wafer,” announcement (2022); the uniformity figures were not re-checked against the release.</li><li id="src-6">OpenLight / Tower Semiconductor material on the PH18DA platform with integrated lasers; Scintil Photonics, LEAF Light product page; Tower–Scintil DWDM laser announcement (17 February 2026).</li><li id="src-7">Ayar Labs, SuperNova light-source product page (up to 16 wavelengths, up to 16 ports).</li><li id="src-8"><a data-note="sprint1">Study notes, Sprint 1: Lasers in one day</a>: typical DFB drift rate (0.100 nm/K) and the external-laser loss chain used in the big picture.</li></ol>
+</section>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,17 @@
+window.GLOSSARY.push(
+  { t: 'T₀', full: 'Characteristic temperature of the threshold', d: 'Fit parameter in I_th(T) = I₀·exp(T/T₀). Large T₀ means a threshold that hardly moves with temperature. InGaAsP/InP 50–70 K; GaAs/AlGaAs 150–180 K.', c: 'C4' },
+  { t: 'T_η', full: 'Characteristic temperature of the slope efficiency', d: 'Fit parameter for the fall of differential efficiency with temperature, η_d ∝ exp(−T/T_η). Generally two to three times T₀.', c: 'C4' },
+  { t: 'Thermal impedance', full: 'Thermal impedance Z_T', d: 'Junction temperature rise per watt dissipated: ΔT = P_D·Z_T, in K/W (Coldren’s symbol; written R_th in chapters D6 and H5). For a stripe laser on a thick substrate Z_T ≈ ln(4h/w)/(π·ξ·l).', c: 'C4' },
+  { t: 'Roll-over', full: 'Thermal roll-over of the L–I curve', d: 'The bend and eventual fall of output power at high current, when extra current heats the junction more than it adds light.', c: 'C4' },
+  { t: 'Wall-plug efficiency', full: 'Wall-plug efficiency η_wp', d: 'Optical output power divided by electrical input power, η_wp = P_out/(I·V). The rest, P_in·(1 − η_wp), is heat.', c: 'C4' },
+  { t: 'Walk-off', full: 'Laser–filter walk-off', d: 'Wavelength mismatch that builds up because laser and filter drift at different rates: Δλ = (dλ_laser/dT − dλ_filter/dT)·ΔT. About 2.1 nm over 70 K for an InP DFB against a silicon ring.', c: 'C4' },
+  { t: 'Acceleration factor', full: 'Arrhenius acceleration factor', d: 'Ratio of lifetime at the use temperature to lifetime at the stress temperature: AF = exp[(E_a/k_B)(1/T_use − 1/T_stress)], temperatures in kelvin at the junction.', c: 'C4' },
+  { t: 'FIT', full: 'Failures in time', d: 'One failure per 10⁹ device-hours. N devices fail at N·FIT, so the mean time between failures is 10⁹ h/(N·FIT).', c: 'C4' },
+  { t: 'ELS', full: 'External laser source', d: 'A laser placed outside the hot switch package, at the faceplate, whose continuous-wave light reaches the silicon chip through polarisation-maintaining fibre. Costs optical power, buys temperature, reliability and serviceability.', c: 'C4' },
+  { t: 'ELSFP', full: 'External laser small form-factor pluggable', d: 'OIF implementation agreement for a front-panel pluggable laser module with a blind-mate optical connector at the rear. Power classes from 11 dBm (LP) to 26 dBm (SHP) per fibre core.', c: 'C4' },
+  { t: 'PM fibre', full: 'Polarisation-maintaining fibre', d: 'Fibre that preserves the polarisation of the light it carries; needed between a remote laser and a silicon chip whose couplers and modulators accept one polarisation only.', c: 'C4' },
+  { t: 'DBR laser', full: 'Distributed Bragg reflector laser', d: 'Laser whose mirrors are passive grating sections at the ends of a separate gain section. The mirrors can be tuned by current or heat.', c: 'C4' },
+  { t: 'EML', full: 'Electro-absorption modulated laser', d: 'A DFB laser run at constant current with an electro-absorption modulator on the same chip; the absorber, not the laser, carries the data.', c: 'C4' },
+  { t: 'Vernier FSR', full: 'Vernier free spectral range', d: 'Spacing between coincidences of two ring combs: FSR₁·FSR₂/|FSR₁ − FSR₂|. Sets the tuning range of a two-ring external-cavity laser.', c: 'C4' },
+  { t: 'SOA', full: 'Semiconductor optical amplifier', d: 'A laser chip with anti-reflection facets that amplifies light in a single pass, G₀ = exp[(Γg₀ − α_i)L]. Gain compresses near the saturation power; noise figure at least 3 dB.', c: 'C4' }
+);

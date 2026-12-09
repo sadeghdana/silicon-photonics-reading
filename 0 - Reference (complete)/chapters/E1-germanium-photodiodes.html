@@ -1,0 +1,677 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E1 · Germanium photodiodes</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/chapters.js"></script>
+<script src="../assets/plot.js"></script>
+<script src="../assets/course.js"></script>
+</head>
+<body data-chapter="E1">
+<main>
+
+<div class="bg">
+  <dl>
+    <dt>Bandgap and cut-off</dt><dd>A photon is absorbed only if its energy exceeds the gap: $\lambda \le 1.24/E_g\,[\mathrm{eV}]$ µm. <a data-ch-link="A3"></a></dd>
+    <dt>Reverse-biased PIN junction</dt><dd>p-i-n (PIN): the undoped ("i", intrinsic) layer is emptied of carriers and takes the whole bias as a strong field; it is also a capacitor $C = \varepsilon A/d$. <a data-ch-link="A3"></a></dd>
+    <dt>Saturation velocity</dt><dd>At high field carriers drift at a fixed speed $v_{\mathrm{sat}} \approx 10^{5}$ m/s.</dd>
+    <dt>Combining bandwidths</dt><dd>Two low-pass limits in cascade multiply: $|H|^2 = 1/[(1 + f^2/f_1^2)(1 + f^2/f_2^2)]$. Setting $|H|^2 = 1/2$ and dropping the $f^4$ term (small when one limit is much lower than the other) gives $1/f^2 \approx 1/f_1^2 + 1/f_2^2$, always below the smaller limit. Example, $f_1 = 60$ GHz and $f_2 = 80$ GHz: $f = 1/\sqrt{60^{-2} + 80^{-2}}\un{GHz} = 48$ GHz (the exact solution is 44 GHz: the rule is slightly optimistic). Single-pole low-pass responses: <a data-ch-link="C2" data-hash="#bg-low-pass"></a></dd>
+    <dt>Waveguide mode</dt><dd>Light travels in a 220 nm silicon strip and leaks evanescently into anything placed on top. <a data-ch-link="B1"></a></dd>
+  </dl>
+</div>
+
+<div class="bigpic">
+<figure class="fig" style="border:0;padding:0;margin:0">
+<svg class="sch" viewBox="0 0 720 340" role="img" aria-label="Side view of a waveguide-coupled germanium-on-silicon PIN photodiode. Light arrives in the silicon waveguide and is absorbed along the length of the germanium; the generated electrons and holes drift vertically across its thickness.">
+  <text x="40" y="24" class="t">Waveguide-coupled Ge-on-Si PIN photodiode — side view</text>
+  <text x="40" y="42" class="s">Photons are absorbed along the length L. Carriers are collected across the thickness d.</text>
+  <!-- cladding + BOX, substrate -->
+  <rect class="m-ox" x="40" y="56" width="640" height="234"/>
+  <rect class="m-sub" x="40" y="290" width="640" height="30"/>
+  <!-- silicon waveguide, p-doped under the Ge -->
+  <rect class="m-si" x="40" y="220" width="640" height="22"/>
+  <rect class="m-p" x="280" y="220" width="280" height="22"/>
+  <!-- germanium + n+ top + contact -->
+  <rect class="m-ge" x="300" y="150" width="240" height="70"/>
+  <rect class="m-nn" x="300" y="138" width="240" height="12"/>
+  <rect class="m-metal" x="390" y="108" width="60" height="30"/>
+  <!-- absorbed light: decaying wedge -->
+  <path class="glow" d="M300 162 L530 212 L300 218 Z"/>
+  <line class="opt thick" x1="52" y1="231" x2="274" y2="231" marker-end="url(#arr-opt)"/>
+  <text x="52" y="210" class="opt">light in the Si waveguide</text>
+  <!-- electron / hole -->
+  <circle cx="480" cy="184" r="5" class="f-elec nostroke"/><circle cx="496" cy="184" r="5" class="f-surface elec"/>
+  <line class="elec" x1="480" y1="177" x2="480" y2="156" marker-end="url(#arr-elec)"/>
+  <line class="elec" x1="496" y1="191" x2="496" y2="214" marker-end="url(#arr-elec)"/>
+  <text x="471" y="170" class="s end elec">e⁻</text>
+  <text x="505" y="200" class="s elec">h⁺</text>
+  <!-- labels -->
+  <text x="390" y="168" class="mid">intrinsic Ge</text>
+  <text x="460" y="127" class="s">metal contact → amplifier (TIA)</text>
+  <text x="550" y="148" class="s">n⁺ Ge</text>
+  <text x="420" y="260" class="mid s">p-doped Si — the second contact</text>
+  <text x="52" y="76" class="s">SiO₂ cladding</text>
+  <text x="52" y="276" class="s">buried oxide (BOX)</text>
+  <text x="52" y="310" class="s">Si substrate</text>
+  <!-- dimensions -->
+  <line class="dim" x1="302" y1="92" x2="538" y2="92" marker-start="url(#arr-mute)" marker-end="url(#arr-mute)"/>
+  <text x="420" y="84" class="mid s">absorption length L ≈ 10–20 µm</text>
+  <line class="dim" x1="556" y1="154" x2="556" y2="216" marker-start="url(#arr-mute)" marker-end="url(#arr-mute)"/>
+  <text x="566" y="182" class="s">transit distance</text>
+  <text x="566" y="197" class="s">d ≈ 0.3–0.5 µm</text>
+</svg>
+<div class="key-row"><span><i class="sw m-ge"></i>Ge (absorber)</span><span><i class="sw m-nn"></i>n⁺</span><span><i class="sw m-p"></i>p-doped Si</span><span><i class="sw m-si"></i>Si</span><span><i class="sw m-ox"></i>SiO₂</span><span><i class="sw m-sub"></i>Si substrate</span><span><i class="sw m-metal"></i>metal</span><span><i class="sw c-opt"></i>light</span><span><i class="sw c-elec"></i>carriers / current</span></div>
+<figcaption><b>Drawn:</b> side view of a waveguide-coupled Ge-on-Si PIN photodiode: light (red) enters in the Si waveguide; layers bottom to top are Si substrate, buried oxide, p-doped Si (one contact), intrinsic Ge and n⁺ Ge under the metal contact to the TIA; photons are absorbed along the length $L$, and the electrons ($e^-$) and holes ($h^+$) drift across the thickness $d$. Each photon absorbed in the germanium makes one electron–hole pair, swept to the contacts in a few picoseconds and on to the transimpedance amplifier (TIA, <a data-ch-link="H1"></a>).</figcaption>
+</figure>
+<ul class="take">
+  <li><b>One photon, at most one electron</b>$\mathcal{R} = \eta\lambda/1.24$. The ceiling is 1.06 A/W at 1310 nm and 1.25 A/W at 1550 nm.</li>
+  <li><b>Two speed limits</b>Transit time wants a thin absorber, RC a thick one: the bandwidth has an optimum thickness.</li>
+  <li><b>The waveguide trick</b>Absorb along the length, collect across the thickness.</li>
+</ul>
+</div>
+
+<section class="sec" id="why-ge">
+<h2>Why germanium</h2>
+<p class="lead">Silicon is transparent at 1310 and 1550 nm: good waveguides, no detectors. Germanium absorbs both and can be grown in a CMOS (complementary metal-oxide-semiconductor) fab.</p>
+
+<p>A photon can lift an electron across the gap only if it carries at least the gap energy. Writing the photon energy as $hc/\lambda$ turns that condition into a longest wavelength the material can absorb.</p>
+<div class="eq" data-label="Absorption threshold" data-src="“Detectors” chapter (2009) §4.3">
+$$ \begin{aligned} E_{\mathrm{ph}} = \frac{hc}{\lambda} \ge E_g \quad\Longrightarrow\quad \lambda &\le \frac{hc}{E_g} = \underbrace{\frac{hc}{1\un{eV}}}_{1.24\um}\,\frac{1\un{eV}}{E_g} \\[4pt] \lambda\,[\mu\mathrm{m}] &\le \frac{1.24}{E_g\,[\mathrm{eV}]} \end{aligned} $$
+<div class="where">$E_{\mathrm{ph}}$ photon energy · $\lambda$ wavelength · $E_g$ bandgap of the absorber · $h$ Planck's constant · $c$ speed of light<br>Reference: $hc/(1\un{eV}) = 1.24\um$, the wavelength of a 1 eV photon.</div>
+</div>
+
+<p>With $hc$ expressed in eV·µm the constant is 1.24, so the cut-off wavelength follows directly from the gap in eV. The ladder below places the 1310 and 1550 nm photons against the gaps of silicon and germanium.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 250" role="img" aria-label="Energy ladder comparing the photon energies at 1310 and 1550 nanometres with the bandgaps of silicon and germanium. Both photons lie below the silicon gap and above the strained germanium direct gap.">
+  <!-- energy axis: y = 226 - (E - 0.6) * 310 -->
+  <line x1="90" y1="34" x2="90" y2="230" marker-start="url(#arr)"/>
+  <text x="84" y="230" class="s end">0.6</text><line class="dim" x1="86" y1="226" x2="94" y2="226"/>
+  <text x="84" y="168" class="s end">0.8</text><line class="dim" x1="86" y1="164" x2="94" y2="164"/>
+  <text x="84" y="106" class="s end">1.0</text><line class="dim" x1="86" y1="102" x2="94" y2="102"/>
+  <text x="84" y="44" class="s end">1.2</text><line class="dim" x1="86" y1="40" x2="94" y2="40"/>
+  <text x="30" y="24" class="s">energy (eV)</text>
+  <text x="185" y="24" class="mid t">Photon</text>
+  <text x="500" y="24" class="mid t">Gap it must exceed</text>
+  <!-- photons -->
+  <line class="opt thick" x1="112" y1="118.7" x2="258" y2="118.7"/>
+  <text x="112" y="110" class="s opt">1310 nm · 0.95 eV</text>
+  <line class="opt thick" x1="112" y1="164" x2="258" y2="164"/>
+  <text x="112" y="155" class="s opt">1550 nm · 0.80 eV</text>
+  <!-- gaps -->
+  <line class="thick" x1="300" y1="64.8" x2="690" y2="64.8"/>
+  <text x="300" y="56" class="s">Si: 1.12 eV — both photons pass straight through (cut-off 1.11 µm)</text>
+  <line class="thick" x1="300" y1="164" x2="690" y2="164"/>
+  <text x="300" y="155" class="s">Ge direct gap, bulk: 0.80 eV — 1550 nm sits exactly on the edge</text>
+  <line class="ctrl thick dash" x1="300" y1="173.3" x2="690" y2="173.3"/>
+  <text x="300" y="190" class="s ctrl">Ge grown on Si, ≈ 0.2 % tensile strain: ≈ 0.77 eV (edge ≈ 1.61 µm)</text>
+  <line class="dim dash" x1="300" y1="207.4" x2="690" y2="207.4"/>
+  <text x="300" y="224" class="s">Ge indirect gap: 0.66 eV — weak, phonon-assisted absorption only</text>
+</svg>
+<div class="key-row"><span><i class="sw c-opt"></i>photon energy</span><span><i class="sw line"></i>band gap</span><span><i class="sw line" style="border-top-color:var(--c-ctrl);border-top-style:dashed"></i>direct gap of Ge strained on Si</span><span><i class="sw line" style="border-top-color:var(--ink-3);border-top-style:dashed"></i>Ge indirect gap</span></div>
+<figcaption><b>Plotted:</b> an energy ladder, energy (eV) on the vertical axis: left, the photon energies at 1310 and 1550 nm (red); right, the gaps they must exceed: Si (1.12 eV), the bulk Ge direct gap (0.80 eV), the direct gap of Ge strained on Si (≈ 0.77 eV, dashed purple) and the Ge indirect gap (0.66 eV, dashed grey). Strong absorption needs the photon to clear the <i>direct</i> gap. Tensile strain from cooling after growth narrows that gap and pulls the whole C-band inside the edge.</figcaption>
+</figure>
+
+<p>At 1550 nm the photon (0.80 eV) sits right on the bulk direct gap, so bulk germanium absorbs only weakly there: $\mathrm{Im}\,n = 0.00567$ gives $\alpha = 4\pi\,\mathrm{Im}\,n/\lambda = 460\un{cm^{-1}}$ (Chrostowski &amp; Hochberg Fig. 7.6 <a class="cite" href="#src-2">[2]</a>). The tensile strain of Ge grown on Si moves the edge out to about 1.6 µm and brings the C-band inside it.</p>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Absorber on a silicon platform</th><th>Gap</th><th>Reaches</th><th>Processing</th><th>Performance</th></tr></thead>
+<tbody>
+<tr><td>Silicon (defect or surface states)</td><td>sub-bandgap</td><td>variable</td><td>easy</td><td>low</td></tr>
+<tr><td><b>Germanium</b></td><td>indirect, direct edge near 0.8 eV</td><td>up to ≈ 1570 nm in use (band edge ≈ 1.6 µm)</td><td>medium (epitaxy in the CMOS line)</td><td>high</td></tr>
+<tr><td>III-V (InGaAs), bonded</td><td>direct</td><td>variable</td><td>hard</td><td>high</td></tr>
+</tbody></table></div>
+<p class="lead">After Chrostowski &amp; Hochberg Table 7.2. <a class="cite" href="#src-2">[2]</a> The price: 4 % lattice mismatch → threading dislocations → dark current.</p>
+</section>
+
+<section class="sec" id="responsivity">
+<h2>Responsivity and quantum efficiency</h2>
+<p class="lead">Power is a stream of photons, photocurrent a stream of electrons; the photon energy fixes the exchange rate.</p>
+
+<p>A power $P_{\mathrm{opt}}$ delivers $P_{\mathrm{opt}}/(hc/\lambda)$ photons per second, and a fraction $\eta$ of them each put one charge $q$ into the external circuit. Dividing that current by the power gives the responsivity.</p>
+<div class="eq key" data-label="Responsivity" data-src="Chrostowski &amp; Hochberg Eqs. (7.1)–(7.2) · “Detectors” chapter Eqs. (4.8)–(4.9)" data-cite="2">
+$$ \begin{aligned} \mathcal{R} \equiv \frac{I_{\mathrm{ph}}}{P_{\mathrm{opt}}} = \eta\,\frac{q\lambda}{hc} &= \eta\,\underbrace{\frac{q\,(1\um)}{hc}}_{1/1.24\ \mathrm{A/W}}\,\frac{\lambda}{1\um} \\[4pt] &= \eta\,\frac{\lambda\,[\mu\mathrm{m}]}{1.24} \;\;\left[\mathrm{A/W}\right] \end{aligned} $$
+<div class="where">$\mathcal{R}$ responsivity (A/W) · $I_{\mathrm{ph}}$ photocurrent · $P_{\mathrm{opt}}$ optical power in the waveguide · $\eta$ quantum efficiency (electrons collected per photon, ≤ 1) · $q$ electron charge<br>Reference: $q\,(1\um)/hc = 1/1.24$ A/W, the responsivity at $\eta = 1$ for a 1 µm wavelength.</div>
+</div>
+<p>The quantum efficiency $\eta$ is itself a product of three steps, each of which can lose photons or carriers: the light must enter the germanium, be absorbed within its length, and the pairs it creates must reach the contacts.</p>
+<div class="eq" data-label="Efficiency chain of a waveguide photodiode" data-src="Absorption term: Chrostowski &amp; Hochberg Eqs. (7.18)–(7.19); coupling and collection factors added here" data-cite="2">
+$$ \eta = \eta_{c}\;\bigl(1 - e^{-\alpha_m L}\bigr)\;\eta_{\mathrm{coll}} $$
+<div class="where">$\eta_c$ fraction of the light that enters the Ge · $\alpha_m$ modal absorption (material absorption × mode overlap with Ge) · $L$ Ge length · $\eta_{\mathrm{coll}}$ fraction of pairs collected (the rest recombine before reaching a contact)</div>
+</div>
+
+<p>The absorption term saturates with length: each further stretch of germanium absorbs a fixed fraction of the light that is left. The plot shows the responsivity against wavelength for three values of $\eta$; the top line is the ceiling for a photodiode without gain.</p>
+
+<figure class="fig narrow">
+<div id="plot-rmax"></div>
+<figcaption><b>Plotted:</b> responsivity $\mathcal{R}$ (A/W) against wavelength (nm) for quantum efficiency $\eta = 1$ (the ceiling, thick line), 0.8 and 0.6; vertical marks at 1310 and 1550 nm, where the ceiling reads 1.06 and 1.25 A/W. Longer wavelength → lower-energy photons → more photons per watt → more current. A datasheet value above the $\eta = 1$ line means internal gain (<a data-ch-link="E2"></a>).</figcaption>
+</figure>
+<script>
+(function () {
+  var ls = Course.math.linspace(1.2, 1.65, 46);
+  var mk = function (eta) { return ls.map(function (l) { return [l * 1000, eta * l / 1.2398]; }); };
+  Course.plot('#plot-rmax', {
+    w: 560, h: 300,
+    x: { label: 'Wavelength (nm)', min: 1200, max: 1650, short: 'λ (nm)' }, y: { label: 'Responsivity (A/W)', min: 0.4, max: 1.4 },
+    series: [{ name: 'η = 1 (ceiling)', pts: mk(1), color: 1, width: 2.6 }, { name: 'η = 0.8', pts: mk(0.8), color: 2 }, { name: 'η = 0.6', pts: mk(0.6), color: 3 }],
+    marks: [{ v: 1310, label: '1310 nm' }, { v: 1550, label: '1550 nm' }, { pt: [1310, 1.31 / 1.2398], label: '1.06 A/W', color: 1, anchor: 'end' }, { pt: [1550, 1.55 / 1.2398], label: '1.25 A/W', color: 1 }]
+  });
+})();
+</script>
+
+<p>The efficiency chain can be turned around to give the length needed for a chosen absorbed fraction. Setting $1 - e^{-\alpha_m L} = 0.95$ gives $e^{-\alpha_m L} = 1/20$, which is where the $\ln 20$ in the example comes from.</p>
+<div class="ex" data-title="How long must the germanium be?">
+<p>Measured $\alpha_m = 0.22\un{\mu m^{-1}}$ (Chrostowski &amp; Hochberg §7.4.2 <a class="cite" href="#src-2">[2]</a>, 2 V reverse bias; wavelength not stated there, the chapter's other data are C-band). For 95 % absorption, the absorption term of the efficiency chain (E1.3), solved for $L$:</p>
+$$ \eta = \eta_{c}\,\bigl(1 - e^{-\alpha_m L}\bigr)\,\eta_{\mathrm{coll}} \;\;\text{(E1.3)}: \qquad 1 - e^{-\alpha_m L} = 0.95 \;\Rightarrow\; L = \frac{\ln 20}{\alpha_m} = \frac{3.0}{0.22\un{\mu m^{-1}}} = 13.6\um $$
+<p>The responsivity (E1.2) with that $\eta$, for <b>assumed $\eta_c = 0.9$, $\eta_{\mathrm{coll}} = 1$</b> at 1550 nm:</p>
+$$ \mathcal{R} = \eta\,\frac{\lambda\,[\mu\mathrm{m}]}{1.24} \;\;\text{(E1.2)} = \eta_{c}\,\bigl(1 - e^{-\alpha_m L}\bigr)\,\eta_{\mathrm{coll}}\,\frac{\lambda\,[\mu\mathrm{m}]}{1.24} $$
+$$ \mathcal{R} = 0.9 \times 0.95 \times 1 \times \frac{1.55}{1.24} = 0.9 \times 0.95 \times 1.25 = 1.07\un{A/W} $$
+<p>Reported: 0.8–1.05 A/W at 1550 nm (Chrostowski &amp; Hochberg §1.4.3 <a class="cite" href="#src-2">[2]</a>). Doubling $L$ adds only the last 5 % of the light but doubles capacitance and dark current.</p>
+</div>
+
+</section>
+
+<section class="sec" id="structures">
+<h2>Device structures</h2>
+<p class="lead">Lit from the top, one thickness sets absorption, transit time and capacitance. Feeding the light in sideways from a waveguide removes the first job.</p>
+
+<p>In a waveguide photodiode the junction can be oriented in two ways. The figure shows both in cross-section; in each, $d$ marks the distance the carriers drift between the doped regions.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 404" role="img" aria-label="Cross-sections of two waveguide germanium photodiodes. Left: vertical PIN with n-plus germanium on top and p-type silicon below; the field is vertical. Right: lateral PIN with p-plus and n-plus regions at the two sides of the germanium; the field is horizontal.">
+  <text x="185" y="26" class="mid t">Vertical PIN</text>
+  <text x="535" y="26" class="mid t">Lateral PIN</text>
+  <!-- LEFT panel -->
+  <rect class="m-ox" x="20" y="44" width="330" height="226"/>
+  <rect class="m-sub" x="20" y="270" width="330" height="30"/>
+  <rect class="m-p" x="50" y="190" width="270" height="24"/>
+  <rect class="m-pp" x="50" y="190" width="60" height="24"/><rect class="m-pp" x="260" y="190" width="60" height="24"/>
+  <rect class="m-ge" x="135" y="110" width="100" height="80"/>
+  <rect class="m-nn" x="135" y="96" width="100" height="14"/>
+  <rect class="m-metal" x="165" y="60" width="40" height="36"/>
+  <rect class="m-metal" x="62" y="140" width="36" height="50"/><rect class="m-metal" x="272" y="140" width="36" height="50"/>
+  <ellipse class="glow" cx="188" cy="160" rx="30" ry="18"/>
+  <line class="elec" x1="148" y1="116" x2="148" y2="182" marker-end="url(#arr-elec)"/>
+  <text x="156" y="128" class="s elec">E</text>
+  <text x="196" y="130" class="mid s">i-Ge</text>
+  <text x="127" y="107" class="s end">n⁺ Ge</text>
+  <text x="185" y="206" class="mid s">p-Si</text>
+  <text x="80" y="206" class="mid s">p⁺⁺</text><text x="290" y="206" class="mid s">p⁺⁺</text>
+  <line class="dim" x1="248" y1="113" x2="248" y2="187" marker-start="url(#arr-mute)" marker-end="url(#arr-mute)"/>
+  <text x="256" y="128" class="s">d</text>
+  <text x="30" y="256" class="s">BOX</text><text x="30" y="290" class="s">Si substrate</text>
+  <text x="185" y="322" class="mid s m">d = Ge thickness · light travels into the page</text>
+  <!-- RIGHT panel -->
+  <rect class="m-ox" x="370" y="44" width="330" height="226"/>
+  <rect class="m-sub" x="370" y="270" width="330" height="30"/>
+  <rect class="m-si" x="400" y="190" width="270" height="24"/>
+  <rect class="m-ge" x="495" y="110" width="80" height="80"/>
+  <rect class="m-pp" x="455" y="110" width="40" height="80"/><rect class="m-nn" x="575" y="110" width="40" height="80"/>
+  <rect class="m-metal" x="461" y="62" width="28" height="48"/><rect class="m-metal" x="581" y="62" width="28" height="48"/>
+  <ellipse class="glow" cx="535" cy="166" rx="30" ry="16"/>
+  <line class="elec" x1="571" y1="141" x2="501" y2="141" marker-end="url(#arr-elec)"/>
+  <text x="566" y="134" class="s end elec">E</text>
+  <text x="528" y="128" class="mid s">i-Ge</text>
+  <text x="475" y="154" class="mid s">p⁺</text><text x="595" y="154" class="mid s">n⁺</text>
+  <text x="535" y="206" class="mid s">Si</text>
+  <line class="dim" x1="498" y1="96" x2="572" y2="96" marker-start="url(#arr-mute)" marker-end="url(#arr-mute)"/>
+  <text x="535" y="88" class="mid s">d</text>
+  <text x="380" y="256" class="s">BOX</text><text x="380" y="290" class="s">Si substrate</text>
+  <text x="535" y="322" class="mid s m">d = gap between implants · light travels into the page</text>
+  <!-- legends, one per panel -->
+  <line class="mute thin" x1="20" y1="336" x2="350" y2="336"/><line class="mute thin" x1="370" y1="336" x2="700" y2="336"/>
+  <rect class="m-ge" x="20" y="344" width="14" height="10"/><text x="41" y="352" class="s">intrinsic Ge</text><rect class="m-nn" x="130" y="344" width="14" height="10"/><text x="151" y="352" class="s">n⁺</text><rect class="m-p" x="240" y="344" width="14" height="10"/><text x="261" y="352" class="s">p</text><rect class="m-pp" x="20" y="364" width="14" height="10"/><text x="41" y="372" class="s">p⁺⁺</text><rect class="m-ox" x="130" y="364" width="14" height="10"/><text x="151" y="372" class="s">SiO₂</text><rect class="m-metal" x="240" y="364" width="14" height="10"/><text x="261" y="372" class="s">metal</text><ellipse class="glow" cx="27" cy="389" rx="8" ry="5"/><text x="41" y="392" class="s">optical mode</text><line class="elec" x1="130" y1="389" x2="146" y2="389"/><text x="151" y="392" class="s">field E</text>
+  <rect class="m-ge" x="370" y="344" width="14" height="10"/><text x="391" y="352" class="s">intrinsic Ge</text><rect class="m-nn" x="480" y="344" width="14" height="10"/><text x="501" y="352" class="s">n⁺</text><rect class="m-pp" x="590" y="344" width="14" height="10"/><text x="611" y="352" class="s">p⁺</text><rect class="m-si" x="370" y="364" width="14" height="10"/><text x="391" y="372" class="s">Si</text><rect class="m-ox" x="480" y="364" width="14" height="10"/><text x="501" y="372" class="s">SiO₂</text><rect class="m-metal" x="590" y="364" width="14" height="10"/><text x="611" y="372" class="s">metal</text><ellipse class="glow" cx="377" cy="389" rx="8" ry="5"/><text x="391" y="392" class="s">optical mode</text><line class="elec" x1="480" y1="389" x2="496" y2="389"/><text x="501" y="392" class="s">field E</text>
+</svg>
+<figcaption><b>Drawn:</b> two cross-sections transverse to the light (light travels into the page), colours as in the keys: left, a vertical PIN, intrinsic Ge between n⁺ Ge on top and p-Si below, field $E$ vertical; right, a lateral PIN, p⁺ and n⁺ implants at the two sides of the Ge, field $E$ horizontal; $d$ marks the transit distance in each. Vertical: $d$ is the germanium thickness, fixed by epitaxy. Lateral: $d$ is the gap between the two implants, fixed by lithography.</figcaption>
+</figure>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th></th><th>Vertical PIN</th><th>Lateral PIN</th></tr></thead>
+<tbody>
+<tr><td>Transit distance $d$</td><td>Ge thickness (epitaxy)</td><td>gap between implants (lithography)</td></tr>
+<tr><td>Current path</td><td>crosses the defective Si / Ge interface</td><td>stays inside the Ge, away from the interface</td></tr>
+<tr><td>Consequence</td><td>higher dark current, lower responsivity</td><td>may need more bias to sweep carriers out in time</td></tr>
+<tr><td>Capacitance</td><td>$\varepsilon wL/d$ — plate area is the footprint</td><td>$\varepsilon hL/d$ — plate area is only the Ge sidewall</td></tr>
+</tbody></table></div>
+<p class="lead">After Chrostowski &amp; Hochberg §7.4.1 <a class="cite" href="#src-2">[2]</a>; the capacitance row is a parallel-plate estimate derived here ($w$, $h$: Ge width and height). Light enters by butt-coupling (waveguide ends at the Ge) or evanescently (Ge on top of the waveguide, as in the first figure).</p>
+</section>
+
+<section class="sec" id="bandwidth">
+<h2>Bandwidth: transit time against RC</h2>
+<p class="lead">A pair induces current only while it drifts, so the response lasts as long as the slowest carrier takes to cross.</p>
+
+<p>A carrier moving at its saturation velocity crosses the intrinsic layer in a time of order $d/v$, and the bandwidth is of the order of the inverse of that time. The mean velocity $\bar v$ accounts for electrons and holes drifting at different speeds.</p>
+<div class="eq" data-label="Transit-time-limited bandwidth" data-src="“Detectors” chapter §4.9.3 (thin diode, uniform generation); the same 3.5·v/(2πW) form is used in Säckinger (2018) Eq. (3.1)" data-cite="3">
+$$ f_{\mathrm{tr}} = \frac{3.5\,\bar v}{2\pi\,d} \approx 0.56\,\frac{\bar v}{d}, \qquad \frac{1}{\bar v^{4}} = \frac12\left(\frac{1}{v_{n,\mathrm{sat}}^{4}} + \frac{1}{v_{h,\mathrm{sat}}^{4}}\right) $$
+<div class="where">$d$ intrinsic thickness · $v_{n,\mathrm{sat}}$, $v_{h,\mathrm{sat}}$ electron and hole saturation velocities · $\bar v$ effective mean, dominated by the slower carrier. Ge: $0.70$ and $0.63\times10^{5}$ m/s → $\bar v = 0.66\times10^{5}$ m/s (Chrostowski &amp; Hochberg Table 7.1 <a class="cite" href="#src-2">[2]</a>)</div>
+</div>
+<p>The second limit is electrical. The junction is a capacitor that has to be charged and discharged through the series and load resistances, which gives an RC bandwidth.</p>
+<div class="eq" data-label="Capacitance-limited bandwidth" data-src="“Detectors” chapter §4.9.4">
+$$ f_{RC} = \frac{1}{2\pi\,(R_s + R_L)\,(C_j + C_p)}, \qquad C_j = \frac{\varepsilon_s A}{d} $$
+<div class="where">$R_s$ series (contact) resistance · $R_L$ load (50 Ω, or the TIA input resistance) · $C_j$ junction capacitance · $C_p$ parasitics: pad, bump, electrostatic-discharge (ESD) protection · $A$ junction area · $\varepsilon_s = 16\,\varepsilon_0$ for Ge</div>
+</div>
+<p>For scale, 50 Ω with 50 fF: $f_{RC} = 1/[2\pi(R_s + R_L)(C_j + C_p)]$ (E1.5) $= 1/(2\pi \times 50\,\Omega \times 50\un{fF}) = 64\un{GHz}$.</p>
+<p>Both limits act on the same signal, so they combine like the two low-pass limits in the background box. What matters is how each depends on $d$: a thinner junction shortens the transit but raises $C_j$.</p>
+<div class="eq key" data-label="Total bandwidth" data-src="“Detectors” chapter Eq. (4.49) · Chrostowski &amp; Hochberg Eq. (7.7)" data-cite="2">
+$$ f_{3\mathrm{dB}} \approx \frac{1}{\sqrt{f_{RC}^{-2} + f_{\mathrm{tr}}^{-2}}}, \qquad f_{\mathrm{tr}} \propto \frac1d, \quad f_{RC} \propto d \;\;(\text{fixed area}) $$
+<div class="where">$f_{3\mathrm{dB}}$ 3-dB bandwidth of the photodiode · opposite slopes in $d$ → an optimum thickness (demo below)</div>
+</div>
+<p>Where (E1.6) comes from: the transit roll-off and the RC roll-off act one after the other on the same current, so their responses multiply; the 3 dB point of the product follows the cascade rule $1/f^2 \approx 1/f_1^2 + 1/f_2^2$ of the background box, derived below (stated for any number of blocks as (F2.11) in <a data-ch-link="F2"></a>, Course 2). The “Detectors” chapter <a class="cite" href="#src-1">[1]</a> quotes it as an approximate circuit-level result, Eq. (4.49), without the steps.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ H(f) = H_{\mathrm{tr}}(f)\,H_{RC}(f), \qquad H_{RC}(f) = \frac{1}{1 + j f/f_{RC}} $$</div><div class="dw">the transit response shapes the current source, the RC pole acts on it at the load, with $f_{RC}$ from (E1.5)</div></div>
+<div class="dl"><div class="dm">$$ |H_i(f)|^2 \approx \exp\!\left(-\ln 2\,\frac{f^2}{f_i^2}\right), \qquad i = \mathrm{tr},\ RC $$</div><div class="dw">model each smooth, non-peaking roll-off as a Gaussian with the same 3 dB point: at $f = f_i$ it gives $e^{-\ln 2} = \tfrac12$</div></div>
+<div class="dl"><div class="dm">$$ |H(f)|^2 = \exp\!\left[-\ln 2\; f^2\left(\frac{1}{f_{RC}^2} + \frac{1}{f_{\mathrm{tr}}^2}\right)\right] $$</div><div class="dw">the product of two Gaussians: the exponents add</div></div>
+<div class="dl"><div class="dm">$$ |H(f_{3\mathrm{dB}})|^2 = \tfrac12 \;\Rightarrow\; f_{3\mathrm{dB}}^2\left(f_{RC}^{-2} + f_{\mathrm{tr}}^{-2}\right) = 1 $$</div><div class="dw">half power at the 3 dB point: the exponent must equal $-\ln 2$</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} &\frac{1}{\bigl(1 + f^2/f_{RC}^2\bigr)\bigl(1 + f^2/f_{\mathrm{tr}}^2\bigr)} = \tfrac12 \\ &\Rightarrow\; f^2\left(f_{RC}^{-2} + f_{\mathrm{tr}}^{-2}\right) + \frac{f^4}{f_{RC}^2 f_{\mathrm{tr}}^2} = 1 \end{aligned} $$</div><div class="dw">cross-check with two single poles instead: dropping the $f^4$ term gives the same result. The dropped term is small when one limit is much lower than the other; with $f_{RC} = f_{\mathrm{tr}}$ the exact condition $(1 + f^2/f_{RC}^2)^2 = 2$ gives $f = f_{RC}\sqrt{\sqrt2 - 1} = 0.644\,f_{RC}$ against $f_{RC}/\sqrt2 = 0.707\,f_{RC}$ from the rule, so the rule is slightly optimistic</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} f_{\mathrm{tr}} &= \frac{3.5\,\bar v}{2\pi\,d} \propto \frac1d \\ f_{RC} &= \frac{1}{2\pi (R_s + R_L)\,\varepsilon_s A/d} = \frac{d}{2\pi (R_s + R_L)\,\varepsilon_s A} \propto d \end{aligned} $$</div><div class="dw">the $d$ dependence: (E1.4), and (E1.5) at fixed area $A$ while $C_j \gg C_p$ (once $C_p$ dominates, $f_{RC}$ stops rising)</div></div>
+<div class="dl"><div class="dm">$$ f_{3\mathrm{dB}} \approx \frac{1}{\sqrt{f_{RC}^{-2} + f_{\mathrm{tr}}^{-2}}}, \qquad f_{\mathrm{tr}} \propto \frac1d, \quad f_{RC} \propto d \;\;(\text{fixed area}) $$</div><div class="dw">take the positive root: equation (E1.6)</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} f_{3\mathrm{dB}} &\approx \frac{1}{\sqrt{f_{RC}^{-2} + f_{\mathrm{tr}}^{-2}}} \\ &= \frac{1}{\sqrt{(57.2\ \mathrm{GHz})^{-2} + (85.6\ \mathrm{GHz})^{-2}}} \\ &= 47.5\ \mathrm{GHz} \end{aligned} $$</div><div class="dw">check at one design point: area 78 µm², 30 fF of pads, $R_s + R_L = 50\ \Omega$, $d = 0.43\um$. Then $f_{\mathrm{tr}} = 85.6$ GHz from (E1.4); $C_j = \varepsilon_s A/d = 25.7$ fF, $C_j + C_p = 55.7$ fF, $f_{RC} = 57.2$ GHz from (E1.5). The same point is the bandwidth optimum over $d$ with this transit model, (E1.4) (48 GHz, rounded); the appendix compares three transit models at this design point</div></div>
+</div>
+
+<p>The lower of the two limits dominates the sum. A thin junction is RC-limited and a thick one is transit-limited, so the bandwidth passes through a maximum in between.</p>
+
+<p>The first demo goes back to the length $L$ of section 2, where doubling $L$ adds only the last 5 % of the light but doubles the capacitance. Responsivity (E1.3) saturates with $L$; the junction capacitance $C_j = \varepsilon_s A/d$ (E1.5), with area $A = wL$, grows in proportion to $L$ and pulls the RC limit down; the transit limit (E1.4) does not depend on $L$.</p>
+<div class="demo" id="demo-length"></div>
+<script>
+/* plotLabels(ctx, series, list, avoid): write numbers onto a plot (call it from draw(ctx)). Each label goes next to
+   its point, at the first spot where it crosses no curve, no other label and stays inside the plot box.
+   list item: { at: [x, y] or [[x, y], ...] (tried in turn), text ('\n' = new line), color: 1..8 | css,
+                dot: true (draw the point), dirs: 'ne nw se sw e w n s' (order tried) }
+   avoid: [{ v: x }, { h: y }, { seg: [x1, y1, x2, y2] }] lines the labels must not cross besides the curves. */
+window.plotLabels = window.plotLabels || function (ctx, series, list, avoid) {
+  var B = ctx.box, segs = [], used = [];
+  function px(p) { return [ctx.sx(p[0]), ctx.sy(p[1])]; }
+  (series || []).forEach(function (s) {
+    if (!s || !s.pts || s.line === false) return; var q = null;
+    s.pts.forEach(function (p) { var P = p ? px(p) : null; if (!P || !isFinite(P[0]) || !isFinite(P[1])) { q = null; return; } if (q) segs.push([q[0], q[1], P[0], P[1]]); q = P; });
+  });
+  (avoid || []).forEach(function (a) {
+    if (a.v != null) segs.push([ctx.sx(a.v), B.y, ctx.sx(a.v), B.y + B.h]);
+    if (a.h != null) segs.push([B.x, ctx.sy(a.h), B.x + B.w, ctx.sy(a.h)]);
+    if (a.seg) { var p1 = px([a.seg[0], a.seg[1]]), p2 = px([a.seg[2], a.seg[3]]); segs.push([p1[0], p1[1], p2[0], p2[1]]); }
+  });
+  function cross(r, s) {                    // does segment s touch rectangle r (Liang-Barsky)
+    var x0 = s[0], y0 = s[1], dx = s[2] - x0, dy = s[3] - y0, t0 = 0, t1 = 1, P = [-dx, dx, -dy, dy], Q = [x0 - r.l, r.r - x0, y0 - r.t, r.b - y0];
+    for (var i = 0; i < 4; i++) {
+      if (P[i] === 0) { if (Q[i] < 0) return false; continue; }
+      var t = Q[i] / P[i];
+      if (P[i] < 0) { if (t > t1) return false; if (t > t0) t0 = t; } else { if (t < t0) return false; if (t < t1) t1 = t; }
+    }
+    return true;
+  }
+  function cost(r) {
+    var n = 0;
+    if (r.l < B.x + 2 || r.r > B.x + B.w - 2 || r.t < B.y + 1 || r.b > B.y + B.h - 1) n += 1000;
+    segs.forEach(function (s) { if (cross(r, s)) n++; });
+    used.forEach(function (u) { if (r.l < u.r && r.r > u.l && r.t < u.b && r.b > u.t) n += 100; });
+    return n;
+  }
+  (list || []).forEach(function (L) { if (L && L.dot && typeof L.at[0] === 'number') { var A = px(L.at); used.push({ l: A[0] - 6, r: A[0] + 6, t: A[1] - 6, b: A[1] + 6 }); } });
+  function col(c) { return c == null ? null : typeof c === 'string' ? c : 'var(--s' + c + ')'; }
+  (list || []).forEach(function (L) {
+    if (!L) return;
+    var ats = typeof L.at[0] === 'number' ? [L.at] : L.at, lines = String(L.text).split('\n'), lh = 16;
+    var t = ctx.S('text', { class: 'mark-text' }, ctx.svg), w = 0; t.style.fontWeight = 600;   // bold before measuring, so the width is right
+    var spans = lines.map(function (s) { var e = ctx.S('tspan', {}, t); e.textContent = s; return e; });
+    spans.forEach(function (e, i) { var x = 0; try { x = e.getComputedTextLength(); } catch (er) { } w = Math.max(w, x || 6.6 * lines[i].length); });
+    var h = lh * lines.length - 2, best = null, dirs = (L.dirs || 'ne nw se sw e w n s').split(' '), gaps = L.gaps || [6, 12, 20, 32, 48, 70, 95, 125];
+    for (var gi = 0; gi < gaps.length && !(best && best.n === 0); gi++) for (var ai = 0; ai < ats.length && !(best && best.n === 0); ai++) {
+      var A = px(ats[ai]); if (!isFinite(A[0]) || !isFinite(A[1])) continue;
+      for (var di = 0; di < dirs.length; di++) {
+        var d = dirs[di], g = gaps[gi], x, y;
+        x = /e/.test(d) ? A[0] + g : /w/.test(d) ? A[0] - g - w : A[0] - w / 2;
+        y = /^n/.test(d) ? A[1] - g - h : /^s/.test(d) ? A[1] + g : A[1] - h / 2;
+        var r = { l: x - 2, r: x + w + 2, t: y - 1, b: y + h + 1 }, n = cost(r);
+        if (!best || n < best.n) best = { n: n, x: x, y: y, r: r, A: A, g: g };
+        if (n === 0) break;
+      }
+    }
+    if (best && best.n > 0) {    // nothing free near the point: the nearest free spot in the whole box
+      var A0 = best.A, bd = Infinity;
+      for (var yy = B.y + 2; yy + h < B.y + B.h - 2; yy += 5) for (var xx = B.x + 3; xx + w < B.x + B.w - 3; xx += 6) {
+        var rr = { l: xx - 2, r: xx + w + 2, t: yy - 1, b: yy + h + 1 }, ex = Math.max(rr.l - A0[0], 0, A0[0] - rr.r), ey = Math.max(rr.t - A0[1], 0, A0[1] - rr.b), dd = ex * ex + ey * ey;
+        if (dd < bd && cost(rr) === 0) { bd = dd; best = { n: 0, x: xx, y: yy, r: rr, A: A0, g: 99 }; }
+      }
+    }
+    if (!best) { t.remove(); return; }
+    spans.forEach(function (e, i) { e.setAttribute('x', best.x); e.setAttribute('y', best.y + 10 + i * lh); });
+    if (L.color != null) t.style.fill = col(L.color);
+    used.push(best.r);
+    if (best.g >= 32 && L.leader !== false) {     // far from its point: a thin leader line to it
+      var r = best.r, cx = Math.max(r.l, Math.min(r.r, best.A[0])), cy = Math.max(r.t, Math.min(r.b, best.A[1]));
+      ctx.S('line', { x1: best.A[0], y1: best.A[1], x2: cx, y2: cy, stroke: col(L.color) || 'var(--ink-3)', 'stroke-width': 0.9, opacity: 0.7 }, ctx.svg);
+    }
+    if (L.dot) { ctx.S('circle', { cx: best.A[0], cy: best.A[1], r: 4.5, fill: col(L.color) || 'var(--ink)', stroke: 'var(--surface)', 'stroke-width': 2 }, ctx.svg); }
+  });
+};
+
+Course.demo('#demo-length', {
+  title: 'Length of a waveguide photodiode — responsivity up, RC bandwidth down',
+  plots: 2,
+  controls: [
+    { key: 'L', label: 'Ge length L', min: 2, max: 40, step: 0.5, value: 14, unit: 'µm' },
+    { key: 'am', label: 'Modal absorption α_m', min: 0.05, max: 1, value: 0.22, log: true, fmt: function (v) { return v.toFixed(2); }, unit: 'µm⁻¹' },
+    { key: 'ec', label: 'Coupling efficiency η_c', min: 0.5, max: 1, step: 0.01, value: 0.9 },
+    { key: 'w', label: 'Ge width w', min: 2, max: 10, step: 0.5, value: 4, unit: 'µm' },
+    { key: 'd', label: 'Intrinsic thickness d', min: 0.2, max: 1, step: 0.02, value: 0.4, unit: 'µm' },
+    { key: 'band', type: 'select', label: 'Wavelength', options: [['1.55', '1550 nm'], ['1.31', '1310 nm']], value: '1.55' }
+  ],
+  render: function (v, ui) {
+    var lam = +v.band, eps = 16 * 8.854e-12, vbar = 6.6e4, Rtot = 70, Cp = 10e-15;
+    var Rof = function (L) { return v.ec * (1 - Math.exp(-v.am * L)) * lam / 1.2398; };
+    var Cj = function (L) { return eps * v.w * 1e-6 * L * 1e-6 / (v.d * 1e-6); };
+    var frc = function (L) { return 1 / (2 * Math.PI * Rtot * (Cj(L) + Cp)); };
+    var ftr = 3.5 * vbar / (2 * Math.PI * v.d * 1e-6);
+    var tot = function (L) { return 1 / Math.sqrt(1 / (frc(L) * frc(L)) + 1 / (ftr * ftr)); };
+    var Ls = Course.math.linspace(1, 40, 118);
+    var s0 = [{ name: 'ℛ(L)', pts: Ls.map(function (L) { return [L, Rof(L)]; }), color: 1 }];
+    ui.plot(0, { title: 'Responsivity against length',
+      x: { label: 'Ge length L (µm)', min: 0, max: 40, short: 'L (µm)' }, y: { label: 'Responsivity (A/W)', min: 0, max: 1.4 },
+      series: s0,
+      marks: [{ h: lam / 1.2398, label: 'η = 1 ceiling ' + (lam / 1.2398).toFixed(2) + ' A/W' }],
+      draw: function (ctx) { plotLabels(ctx, s0, [{ at: [v.L, Rof(v.L)], dot: true, color: 1, dirs: 'se s e sw', text: 'L = ' + v.L + ' µm: ℛ = ' + Rof(v.L).toFixed(2) + ' A/W\nη = ' + (100 * Rof(v.L) * 1.2398 / lam).toFixed(0) + ' %' }], [{ h: lam / 1.2398 }, { seg: [22, lam / 1.2398 + 0.04, 40, lam / 1.2398 + 0.04] }]); } });
+    var ftG = ftr / 1e9, s1 = [
+        { name: 'Combined', pts: Ls.map(function (L) { return [L, tot(L) / 1e9]; }), color: 1, width: 2.6 },
+        { name: 'RC limit', pts: Ls.map(function (L) { return [L, frc(L) / 1e9]; }), color: 2, dash: true },
+        { name: 'Transit limit', pts: Ls.map(function (L) { return [L, Math.min(ftG, 199)]; }), color: 3, dash: true }];
+    ui.plot(1, { title: 'Bandwidth against length',
+      x: { label: 'Ge length L (µm)', min: 0, max: 40, short: 'L (µm)' }, y: { label: 'Bandwidth (GHz)', min: 0, max: 200 },
+      series: s1,
+      draw: function (ctx) { plotLabels(ctx, s1, [
+        { at: [v.L, tot(v.L) / 1e9], dot: true, color: 1, dirs: 'sw s se w e', text: 'combined ' + (tot(v.L) / 1e9).toFixed(0) + ' GHz' },
+        { at: [v.L, Math.min(frc(v.L) / 1e9, 199)], dot: true, color: 2, dirs: 'ne e n nw', text: 'RC ' + (frc(v.L) / 1e9).toFixed(0) + ' GHz (C_j = ' + (Cj(v.L) * 1e15).toFixed(1) + ' fF)' },
+        { at: [[38, Math.min(ftG, 199)], [20, Math.min(ftG, 199)]], color: 3, dirs: 'nw sw n s', gaps: [3, 6, 12], text: 'transit ' + ftG.toFixed(0) + ' GHz' + (ftG > 199 ? ' (above the plot)' : '') }], [{ v: v.L }]); } });
+    ui.note('Model: vertical PIN, η = η_c(1 − e^(−α_m·L)), C_j = εwL/d with ε = 16ε₀, 10 fF of pad capacitance, 70 Ω total (50 Ω load + 20 Ω series), transit limit 3.5·v̄/(2πd) with v̄ = 6.6×10⁴ m/s. α_m is the modal absorption at the chosen wavelength: 0.12–0.22 µm⁻¹ was measured (C&H §7.4.2, wavelength not stated); it is larger in the O-band.');
+  }
+});
+</script>
+
+<div class="trap"><p><b>The transit constant depends on who you read.</b></p>
+$$ f_{\mathrm{tr}} = k\,\frac{v}{d}, \qquad k = \begin{cases} 0.56 &amp; \text{uniform generation, both carriers } (\bar v) \\ 0.44 &amp; \text{thick absorber lit from one side} \\ 0.38 &amp; \text{Chrostowski \&amp; Hochberg Eq. (7.5)} \\ 0.45 &amp; \text{a rounded design value} \end{cases} $$
+<p>Säckinger <a class="cite" href="#src-3">[3]</a> lists numerators from 2.4 to 3.5 over $2\pi$, and $v_{\mathrm{sat}}$ in Ge is tabulated at 6.3–7 × 10⁶ cm/s (Chrostowski &amp; Hochberg Table 7.1 <a class="cite" href="#src-2">[2]</a>) while generic textbook examples use a round 10⁷ cm/s. A transit bandwidth is good to about ± 30 %: state the constant and the velocity you used.</p></div>
+
+<p>The second demo plots both limits and their combination against $d$ on logarithmic axes. The transit line falls as $1/d$; the RC line rises with $d$ only while $C_j$ is larger than $C_p$, and flattens once the pad capacitance takes over.</p>
+<div class="demo" id="demo-thickness"></div>
+<script>
+Course.demo('#demo-thickness', {
+  title: 'Bandwidth versus intrinsic thickness — the optimum',
+  controls: [
+    { key: 'A', label: 'Junction area A', min: 10, max: 400, value: 78, log: true, fmt: function (v) { return v.toFixed(0); }, unit: 'µm²' },
+    { key: 'R', label: 'Resistance R_s + R_L', min: 20, max: 150, step: 5, value: 50, unit: 'Ω' },
+    { key: 'Cp', label: 'Pad / bump capacitance C_p', min: 0, max: 60, step: 1, value: 30, unit: 'fF' },
+    { key: 'm', type: 'select', label: 'Transit model', options: [['a', '3.5·v̄/(2πd), v̄ = 6.6×10⁴ m/s'], ['b', '0.45·v/d, v = 6.5×10⁴ m/s (rounded design value)'], ['c', '0.38·v/d, v = 7×10⁴ m/s (C&H)']], value: 'a' }
+  ],
+  render: function (v, ui) {
+    var eps = 16 * 8.854e-12, a = v.m === 'a' ? 3.5 * 6.604e4 / (2 * Math.PI) : v.m === 'b' ? 0.45 * 6.5e4 : 0.38 * 7e4;
+    var f = function (dum) {
+      var d = dum * 1e-6, ftr = a / d, C = v.Cp * 1e-15 + eps * v.A * 1e-12 / d, frc = 1 / (2 * Math.PI * v.R * C);
+      return { ftr: ftr / 1e9, frc: frc / 1e9, f: 1 / Math.sqrt(1 / (ftr * ftr) + 1 / (frc * frc)) / 1e9, Cj: eps * v.A * 1e-12 / d * 1e15 };
+    };
+    var ds = Course.math.logspace(0.1, 2, 160), best = [0, 0];
+    ds.forEach(function (d) { var r = f(d).f; if (r > best[1]) best = [d, r]; });
+    var o = f(best[0]), s0 = [
+        { name: 'Combined', pts: ds.map(function (d) { return [d, f(d).f]; }), color: 1, width: 2.6 },
+        { name: 'RC limit (∝ d when C_j dominates)', pts: ds.map(function (d) { return [d, f(d).frc]; }), color: 2, dash: true },
+        { name: 'Transit limit (∝ 1/d)', pts: ds.map(function (d) { return [d, f(d).ftr]; }), color: 3, dash: true }];
+    ui.plot({ title: 'Bandwidth against thickness: the optimum',
+      x: { label: 'Intrinsic thickness d (µm)', log: true, min: 0.1, max: 2, short: 'd (µm)' }, y: { label: 'Bandwidth (GHz)', log: true, min: 5, max: 400 },
+      series: s0,
+      marks: [{ v: best[0] }],
+      draw: function (ctx) { plotLabels(ctx, s0, [
+        { at: best, dot: true, color: 1, dirs: 's sw se', gaps: [10, 16, 24, 34, 48], text: 'optimum d = ' + best[0].toFixed(2) + ' µm\n' + best[1].toFixed(0) + ' GHz' },
+        { at: [best[0], o.frc], dot: true, color: 2, dirs: 'e ne se w', text: 'RC ' + o.frc.toFixed(0) + ' GHz (C_j = ' + o.Cj.toFixed(0) + ' fF)' },
+        { at: [best[0], o.ftr], dot: true, color: 3, dirs: 'ne e nw n', text: 'transit ' + o.ftr.toFixed(0) + ' GHz' }], [{ v: best[0] }]); }
+    });
+    ui.note('Model: f_RC = 1/(2πR(C_p + εA/d)), ε = 16ε₀; total from 1/f² = 1/f_RC² + 1/f_tr². Set C_p to zero and the RC line becomes a straight ∝ d; with 30 fF of pads it flattens — beyond the optimum, the package is the capacitor, not the diode. Shrinking the area moves the optimum to thinner, faster devices.');
+  }
+});
+</script>
+
+</section>
+
+<section class="sec" id="circuit">
+<h2>Equivalent circuit: what the TIA sees</h2>
+<p class="lead">Electrically the photodiode is a current source with a capacitor across it; everything between it and the amplifier adds capacitance or inductance.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 210" role="img" aria-label="Equivalent circuit of a photodiode driving a transimpedance amplifier: photocurrent source in parallel with junction capacitance, series resistance, pad capacitance, bump or bond inductance, then the shunt-feedback amplifier.">
+  <rect class="dash mute" x="34" y="40" width="278" height="152" rx="10"/>
+  <text x="44" y="58" class="m">photodiode</text>
+  <use href="#s-isrc" class="opt" transform="translate(96,124) rotate(-90)"/>
+  <use href="#s-cap" transform="translate(176,124) rotate(90)"/>
+  <path d="M96 94 V74 H240 M176 74 V94 M96 154 V174 H336 V154 M176 154 V174"/>
+  <use href="#s-res" x="270" y="74"/>
+  <path d="M300 74 H416"/>
+  <use href="#s-cap" transform="translate(336,124) rotate(90)"/>
+  <path d="M336 74 V94"/>
+  <use href="#s-ind" x="446" y="74"/>
+  <path d="M476 74 H532 M510 74 V34 H536 M596 34 H622 V74 M600 74 H672" marker-end="url(#arr)"/>
+  <use href="#s-amp" x="566" y="74"/>
+  <use href="#s-res" x="566" y="34"/>
+  <use href="#s-gnd" x="216" y="174"/>
+  <use href="#s-dot" x="176" y="74"/><use href="#s-dot" x="336" y="74"/><use href="#s-dot" x="510" y="74"/><use href="#s-dot" x="622" y="74"/><use href="#s-dot" x="176" y="174"/>
+  <text x="76" y="120" class="end opt">ℛ·P(t)</text>
+  <text x="192" y="128">C<tspan dy="4" font-size="10">j</tspan></text>
+  <text x="270" y="60" class="mid">R<tspan dy="4" font-size="10">s</tspan></text>
+  <text x="352" y="122">C<tspan dy="4" font-size="10">p</tspan></text>
+  <text x="352" y="138" class="s">pad, ESD</text>
+  <text x="446" y="56" class="mid s">bump / bond L<tspan dy="3" font-size="9">b</tspan></text>
+  <text x="566" y="20" class="mid">R<tspan dy="4" font-size="10">F</tspan></text>
+  <text x="566" y="112" class="mid s">TIA</text>
+  <text x="648" y="66" class="s">v<tspan dy="3" font-size="9">out</tspan></text>
+</svg>
+<div class="key-row"><span><i class="sw c-opt"></i>photocurrent source, driven by the light</span><span><i class="sw line"></i>circuit</span><span><i class="sw line" style="border-top-color:var(--ink-3);border-top-style:dashed"></i>photodiode boundary</span></div>
+<figcaption><b>Drawn:</b> the circuit from photodiode to amplifier: the photocurrent source $\mathcal{R}P(t)$ with junction capacitance $C_j$, series resistance $R_s$, pad and ESD capacitance $C_p$, bump or bond inductance $L_b$ (not the Ge length $L$), then the TIA with feedback resistor $R_F$ giving $v_\mathrm{out}$. The transit-time roll-off lives inside the current source; $R_s$, $C_j$ and $C_p$ make the RC limit. The same $C_j + C_p$ is the $C_D$ that sets the amplifier noise in <a data-ch-link="H2"></a>: every femtofarad costs bandwidth and sensitivity.</figcaption>
+</figure>
+
+<p>The frequency response can be read from the circuit. The photocurrent, already shaped by the transit-time response $H_{\mathrm{tr}}$, has to charge $C_j$ and $C_p$ through the resistances on its way to the load; with the inductance neglected this is, to a good approximation, a single pole.</p>
+<div class="eq" data-label="Photodiode loaded by a resistance" data-src="Derived from the circuit above (single pole, inductance neglected)">
+$$ \frac{I_{\mathrm{out}}(f)}{\mathcal{R}\,P_{\mathrm{opt}}(f)} = \frac{H_{\mathrm{tr}}(f)}{1 + j\,2\pi f\,(R_s + R_L)(C_j + C_p)} $$
+<div class="where">$\mathcal{R}$ (script) responsivity in A/W, (E1.2), used again in <a data-ch-link="F1"></a> and <a data-ch-link="H1"></a>; plain $R_s$, $R_L$ are resistances · $I_{\mathrm{out}}$ current delivered to the load · $H_{\mathrm{tr}}(f)$ transit-time response of the current source · $R_L$ input resistance of the amplifier (for a shunt-feedback TIA, $R_F/(A+1)$, see <a data-ch-link="H1"></a>)</div>
+</div>
+</section>
+
+<section class="sec" id="dark">
+<h2>Dark current</h2>
+<p class="lead">A reverse-biased germanium diode conducts a little even with no light. The current is harmless; its shot noise is what counts.</p>
+
+<p>Dark current is generated at defects, and the defects sit in two places: in the volume of the germanium and at its surface. The first contribution scales with the device area and the second with its perimeter; $\sqrt{4\pi A}$ is the perimeter of a circular device of area $A$.</p>
+<div class="eq" data-label="Dark current: bulk plus surface" data-src="Chrostowski &amp; Hochberg Eq. (7.8)" data-cite="2">
+$$ I_{\mathrm{dark}} = J_{\mathrm{bulk}}\,A + J_{\mathrm{surf}}\,\sqrt{4\pi A} $$
+<div class="where">$J_{\mathrm{bulk}}$ generation at dislocations in the Ge, per area · $J_{\mathrm{surf}}$ generation at the poorly passivated Ge surface, per perimeter · $A$ device area. Both rise with bias and steeply with temperature.</div>
+</div>
+<p>For scale: a Ge waveguide PIN at 1 V and room temperature has about 300 nA of dark current (the device cited by Säckinger <a class="cite" href="#src-3">[3]</a>).</p>
+<p>A steady current is carried by discrete charges and therefore fluctuates; that fluctuation is shot noise. Its rms value depends on the dark current above and on the bandwidth over which the receiver collects noise.</p>
+<div class="eq key" data-label="Shot noise of the dark current" data-src="Chrostowski &amp; Hochberg Eq. (7.9)" data-cite="2">
+$$ i_{n,\mathrm{dark}}^{\mathrm{rms}} = \sqrt{2q\,I_{\mathrm{dark}}\,BW} $$
+<div class="where">$q$ electron charge · $BW$ noise bandwidth of the receiver (the book’s symbol; $\mathrm{BW}_n$ in the course convention)</div>
+</div>
+<p>Where (E1.9) comes from: the dark-current carriers cross the junction one at a time, at independent random moments, so the number that crosses in any interval is Poisson-distributed and its variance equals its mean. Averaging over a window turns that count into a current with a known noise bandwidth. Chrostowski &amp; Hochberg <a class="cite" href="#src-2">[2]</a> state the result; the same white density, two-sided $qI$, is Agrawal (2021) Eqs. (4.4.2)–(4.4.3), and it returns in <a data-ch-link="G3"></a> (Course 2) as (G3.2).</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ \avg{N} = \frac{I_{\mathrm{dark}}\,T}{q}, \qquad \sigma_N^2 = \avg{N} $$</div><div class="dw">$N$ charges cross in a window $T$; a Poisson count has variance equal to its mean</div></div>
+<div class="dl"><div class="dm">$$ i_T = \frac{q\,N}{T} \;\Rightarrow\; \sigma_{i}^2 = \frac{q^2}{T^2}\,\sigma_N^2 = \frac{q^2}{T^2}\,\frac{I_{\mathrm{dark}}\,T}{q} = \frac{q\,I_{\mathrm{dark}}}{T} $$</div><div class="dw">the current seen by a receiver that averages over $T$ is the charge per window divided by $T$</div></div>
+<div class="dl"><div class="dm">$$ |H(f)|^2 = \left[\frac{\sin(\pi f T)}{\pi f T}\right]^2 \;\Rightarrow\; BW = \int_0^{\infty} |H(f)|^2\,\dd f = \frac{1}{2T} $$</div><div class="dw">averaging over $T$ is a filter with this response, $H(0) = 1$; its noise bandwidth, the integral of $|H|^2$ (the width of an ideal brick-wall filter passing the same noise power; defined as (G3.5) in G3, Course 2), is $1/(2T)$</div></div>
+<div class="dl"><div class="dm">$$ \sigma_i^2 = 2q\,I_{\mathrm{dark}}\,BW $$</div><div class="dw">substitute $1/T = 2\,BW$. The density $2qI_{\mathrm{dark}}$ per Hz does not depend on $T$, so it is white, and any other receiver response gives the same form with its own noise bandwidth</div></div>
+<div class="dl"><div class="dm">$$ i_{n,\mathrm{dark}}^{\mathrm{rms}} = \sqrt{2q\,I_{\mathrm{dark}}\,BW} $$</div><div class="dw">the rms value is the square root of the variance: equation (E1.9)</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} i_{n,\mathrm{dark}}^{\mathrm{rms}} &= \sqrt{2q\,I_{\mathrm{dark}}\,BW} \\ &= \sqrt{2 \times 1.602\e{-19}\ \mathrm{C} \times 10^{-5}\ \mathrm{A} \times 10^{10}\ \mathrm{Hz}} \\ &= 1.79\e{-7}\ \mathrm{A} = 179\ \mathrm{nA\ rms} \end{aligned} $$</div><div class="dw">check with Chrostowski &amp; Hochberg's own example, 10 µA in 10 GHz: their 180 nA</div></div>
+</div>
+
+<p>The noise grows only as the square root of $I_{\mathrm{dark}}$, so a hundredfold increase in dark current raises the noise current tenfold. Whether that matters is decided by comparing it with the input noise of the amplifier, as in the example.</p>
+
+<figure class="fig"><div id="plot-darknoise"></div>
+<figcaption><b>Plotted:</b> dark-current shot noise $i_{n,\mathrm{dark}}^{\mathrm{rms}} = \sqrt{2qI_{\mathrm{dark}}BW}$ (E1.9) against dark current on log axes, for $BW = 40$ GHz (the example) and 10 GHz (Chrostowski &amp; Hochberg's check, 10 µA → 179 nA), with the assumed 1.74 µA rms TIA input noise of the example. At 40 GHz: 300 nA (the room-temperature Ge PIN cited by Säckinger) gives 0.062 µA, 1 µA gives 0.11 µA and 100 µA gives 1.1 µA. The slope is ½: a decade of dark current is a factor 3.2 in noise, and the dark-current noise reaches the TIA's only at 236 µA.</figcaption>
+</figure>
+<script>
+(function () {
+  var q = Course.math.q;
+  function c(B) { var p = []; for (var i = 0; i <= 60; i++) { var I = 1e-8 * Math.pow(10, 5 * i / 60); p.push([I * 1e6, Math.sqrt(2 * q * I * B) * 1e6]); } return p; }
+  function n(I, B) { return Math.sqrt(2 * q * I * 1e-6 * B) * 1e6; }
+  Course.plot('#plot-darknoise', { h: 320, title: 'Shot noise of the dark current against the amplifier noise',
+    x: { label: 'Dark current I_dark (µA)', short: 'I_dark (µA)', min: 0.01, max: 1000, log: true }, y: { label: 'Noise current, rms (µA)', min: 0.005, max: 5, log: true },
+    series: [{ name: 'BW = 40 GHz', pts: c(40e9), color: 1, width: 2.5 }, { name: 'BW = 10 GHz', pts: c(10e9), color: 3, width: 2.5 }],
+    marks: [{ h: 1.74, label: 'assumed TIA input noise 1.74 µA rms', left: true },
+            { pt: [0.3, n(0.3, 40e9)], color: 1 }, { pt: [1, n(1, 40e9)], color: 1 }, { pt: [100, n(100, 40e9)], color: 1 },
+            { pt: [236.2, 1.74], color: 1 }, { pt: [10, n(10, 10e9)], color: 3 },
+            { text: '40 GHz dots: 0.3 µA → 0.062 µA, 1 µA → 0.11 µA', at: [900, 0.032], anchor: 'end', color: 1 },
+            { text: '100 µA (hot corner) → 1.1 µA; equals the TIA at 236 µA', at: [900, 0.017], anchor: 'end', color: 1 },
+            { text: '10 GHz dot: 10 µA → 179 nA', at: [900, 0.009], anchor: 'end', color: 3 }] });
+})();
+</script>
+
+
+
+<div class="ex" data-title="Is one microampere of dark current a problem at 40 GHz?">
+$$ i_{n,\mathrm{dark}}^{\mathrm{rms}} = \sqrt{2q\,I_{\mathrm{dark}}\,BW} \;\;\text{(E1.9)} = \sqrt{2 \times 1.6\e{-19} \times 10^{-6} \times 40\e{9}} = 0.11\un{\mu A\ rms} $$
+<p>Against a TIA with <b>an assumed 1.74 µA rms</b> of input-referred noise, that is $(i_{n,\mathrm{dark}}/i_{n,\mathrm{TIA}})^2 = (0.11/1.74)^2 = 0.4\,\%$ of the noise power: negligible. A hundred times more dark current, possible at the hot corner, gives ($i_{n,\mathrm{dark}} \propto \sqrt{I_{\mathrm{dark}}}$, (E1.9)) 1.1 µA rms and is not. Dark current is a high-temperature specification.</p>
+</div>
+</section>
+
+<section class="sec" id="saturation">
+<h2>Saturation: the failure a bandwidth test cannot see</h2>
+<p class="lead">At high optical power the drifting carriers are themselves a significant charge. Their field opposes the applied one: the middle of the junction sags, carriers slow down and the response compresses.</p>
+
+<p>The figure shows the field across the intrinsic layer in the two cases. Holes drift towards the p side and electrons towards the n side, so each edge holds a net charge of one sign; the field rises at the edges and drops in the middle.</p>
+
+<figure class="fig narrow">
+<svg class="sch" viewBox="0 0 560 300" role="img" aria-label="Electric field across the intrinsic layer at low and at high optical power. At low power the field is flat. At high power the photo-generated space charge lowers the field in the middle and raises it at the edges.">
+  <!-- device strip -->
+  <text x="124" y="24" class="s elec">holes pile up here</text>
+  <text x="436" y="24" class="s end elec">electrons pile up here</text>
+  <rect class="m-pp" x="70" y="34" width="50" height="44"/>
+  <rect class="m-ge" x="120" y="34" width="320" height="44"/>
+  <rect class="m-nn" x="440" y="34" width="50" height="44"/>
+  <text x="95" y="60" class="mid s">p⁺</text><text x="465" y="60" class="mid s">n⁺</text>
+  <text x="280" y="60" class="mid s">intrinsic Ge</text>
+  <circle class="f-surface elec" cx="132" cy="46" r="4"/><circle class="f-surface elec" cx="136" cy="66" r="4"/><circle class="f-surface elec" cx="147" cy="55" r="4"/><circle class="f-surface elec" cx="159" cy="44" r="4"/><circle class="f-surface elec" cx="163" cy="66" r="4"/><circle class="f-surface elec" cx="178" cy="54" r="4"/>
+  <circle class="f-elec nostroke" cx="428" cy="46" r="4"/><circle class="f-elec nostroke" cx="424" cy="66" r="4"/><circle class="f-elec nostroke" cx="413" cy="55" r="4"/><circle class="f-elec nostroke" cx="401" cy="44" r="4"/><circle class="f-elec nostroke" cx="397" cy="66" r="4"/><circle class="f-elec nostroke" cx="382" cy="54" r="4"/>
+  <line class="elec" x1="232" y1="56" x2="198" y2="56" marker-end="url(#arr-elec)"/>
+  <line class="elec" x1="328" y1="56" x2="362" y2="56" marker-end="url(#arr-elec)"/>
+  <!-- field profile, same horizontal scale -->
+  <line class="dim dash" x1="440" y1="78" x2="440" y2="262"/>
+  <line x1="120" y1="262" x2="120" y2="98" marker-end="url(#arr)"/>
+  <line x1="120" y1="262" x2="440" y2="262"/>
+  <text x="110" y="108" class="s end">|E|</text>
+  <text x="110" y="266" class="s end">0</text>
+  <line class="thick" x1="120" y1="180" x2="440" y2="180"/>
+  <text x="280" y="168" class="mid s">low power: E = V / d everywhere</text>
+  <path class="ctrl thick" d="M120 122 C 200 250, 360 250, 440 122"/>
+  <text x="280" y="242" class="mid s ctrl">high power: field collapses in the middle</text>
+  <text x="280" y="126" class="mid s ctrl">… and rises at both edges</text>
+  <text x="95" y="282" class="mid s">p⁺</text><text x="465" y="282" class="mid s">n⁺</text>
+  <text x="280" y="282" class="mid s">position across the intrinsic layer (thickness d)</text>
+</svg>
+<div class="key-row"><span><i class="sw line"></i>field at low power</span><span><i class="sw c-ctrl"></i>field at high power</span><span><i class="sw m-ge"></i>intrinsic Ge</span><span><i class="sw m-pp"></i>p⁺</span><span><i class="sw m-nn"></i>n⁺</span><span><i class="sw c-elec"></i>carriers in transit (open = holes, filled = electrons)</span></div>
+<figcaption><b>Plotted:</b> a sketch of the field magnitude $|E|$ against position across the intrinsic layer (thickness $d$), between the p⁺ and n⁺ contacts drawn above it: the flat black line is low power ($E = V/d$), the purple curve high power, with the places where holes and electrons pile up marked on the strip. Both curves enclose the same area (the applied voltage). Where the field drops below the saturation field, carriers slow and the current pulse stretches.</figcaption>
+</figure>
+
+<p>An estimate of the current density at which this happens follows in three steps. The charge density in transit is the current density divided by the carrier velocity; Poisson&rsquo;s equation turns that charge over a thickness $d$ into a field change $\Delta E$; and saturation sets in when $\Delta E$ becomes comparable with the applied field $(V_R + V_{bi})/d$.</p>
+<div class="eq" data-label="Space-charge-limited current density (order of magnitude)" data-src="Derived from Poisson's equation with the transit charge ρ = J/v_sat (order of magnitude); the “Detectors” chapter Eq. (4.38) gives ΔE = J W/(2ε_s v) when electrons and holes share the current; dynamic model §4.9.2">
+$$ \rho = \frac{J}{v_{\mathrm{sat}}}, \qquad \Delta E \sim \frac{\rho\,d}{\varepsilon_s} = \frac{J\,d}{\varepsilon_s v_{\mathrm{sat}}} \;\;\Rightarrow\;\; J_{\mathrm{sat}} \sim \frac{\varepsilon_s\,v_{\mathrm{sat}}\,(V_R + V_{bi})}{d^{2}} $$
+<div class="where">$J$ photocurrent density · $\rho$ charge density in transit · $\Delta E$ the field it produces · $V_R$ reverse bias · $V_{bi}$ built-in voltage. Thin junctions and higher bias saturate later.</div>
+</div>
+
+<p>The $1/d^{2}$ dependence is the main result. One factor of $d$ appears because the same voltage gives a weaker field across a thicker junction, the other because the charge in transit acts over a longer distance.</p>
+
+<p>The demo turns this current density into a saturation current for one device and plots photocurrent against optical power: at low power the curve follows the ideal line $I = \mathcal{R}P$, and near the 1 dB compression mark it bends away from it.</p>
+<div class="demo" id="demo-sat"></div>
+<script>
+Course.demo('#demo-sat', {
+  title: 'Photocurrent compression at high optical power',
+  controls: [
+    { key: 'V', label: 'Reverse bias V_R', min: 0, max: 4, step: 0.1, value: 2, unit: 'V' },
+    { key: 'd', label: 'Intrinsic thickness d', min: 0.2, max: 1, step: 0.02, value: 0.4, unit: 'µm' },
+    { key: 'w', label: 'Ge width w', min: 2, max: 10, step: 0.5, value: 4, unit: 'µm' },
+    { key: 'am', label: 'Modal absorption α_m', min: 0.05, max: 1, value: 0.22, log: true, fmt: function (v) { return v.toFixed(2); }, unit: 'µm⁻¹' },
+    { key: 'R', label: 'Small-signal responsivity', min: 0.5, max: 1.2, step: 0.01, value: 1.07, unit: 'A/W' }
+  ],
+  render: function (v, ui) {
+    var eps = 16 * 8.854e-12, vs = 6.6e4, L = 14e-6, d = v.d * 1e-6;
+    var Jsat = eps * vs * (v.V + 0.4) / (d * d);
+    var Aeff = v.w * 1e-6 * (1 - Math.exp(-v.am * 1e6 * L)) / (v.am * 1e6);
+    var Isat = Jsat * Aeff;
+    var Ps = Course.math.logspace(0.01, 30, 120);
+    var comp = function (PmW) { var lin = v.R * PmW * 1e-3; return lin / Math.sqrt(1 + Math.pow(lin / Isat, 2)); };
+    var P1 = 0.5088 * Isat / v.R;
+    var s0 = [{ name: 'With space-charge compression', pts: Ps.map(function (p) { return [p, comp(p) * 1e3]; }), color: 1, width: 2.6 },
+               { name: 'Ideal: I = ℛ·P', pts: Ps.map(function (p) { return [p, v.R * p]; }), color: 2, dash: true }], P1m = P1 * 1e3, I1 = comp(P1m) * 1e3;
+    var mW = function (x) { return x < 1 ? x.toFixed(2) : x.toFixed(1); };
+    ui.plot({
+      x: { label: 'Optical power in the waveguide (mW)', log: true, min: 0.01, max: 30, short: 'P (mW)' }, y: { label: 'Photocurrent (mA)', log: true, min: 0.01, max: 30 },
+      series: s0,
+      marks: [{ v: P1m }, { h: Isat * 1e3 }],
+      draw: function (ctx) {
+        /* the saturation current on its line (or, when it is above the plot, at the top), with the current density that sets it */
+        var Im = Isat * 1e3, on = Im <= 30, lab = [{ at: on ? [[0.0105, Im], [0.2, Im], [2, Im]] : [0.0105, 30], color: 'var(--ink-2)', dirs: on ? 'ne se' : 'se', gaps: [3, 6, 12, 20, 32],
+          text: 'saturation current I_sat = ' + mW(Im) + ' mA' + (on ? '' : ' (above the plot)') + '\nfrom J_sat = ' + (Jsat * 1e-6).toFixed(0) + ' µA/µm²' }];
+        if (P1m <= 30) lab.unshift({ at: [P1m, I1], dot: true, color: 1, dirs: 'se e s', gaps: [8, 14, 22, 32, 48], text: '1 dB compression at\n' + mW(P1m) + ' mW (' + Course.math.dBm(P1).toFixed(1).replace('-', '−') + ' dBm)' });
+        plotLabels(ctx, s0, lab, [{ v: P1m }, { h: Im }]); }
+    });
+    ui.readout([['Field across the junction (V_R + V_bi)/d', ((v.V + 0.4) / d / 1e5).toFixed(0) + ' kV/cm']]);
+    ui.note('Illustrative order-of-magnitude model, not a device simulation: J_sat = ε·v_sat·(V_R + 0.4 V)/d²; absorption is front-loaded (∝ e^(−α_m·z)) over a 14 µm device, so the entrance saturates first: I_sat = J_sat·w·(1 − e^(−α_m·L))/α_m; soft compression I = I_lin/√(1 + (I_lin/I_sat)²). A <i>small-signal</i> bandwidth measurement at modest power would report this device as perfect.');
+  }
+});
+</script>
+
+<div class="trap"><p><b>A photodiode can pass every small-signal specification and still fail the link.</b> Compression appears only at high received power — the regime of linear-drive links without a digital signal processor (DSP) — and in 4-level pulse-amplitude modulation (PAM4) it squeezes the top eye first (level mismatch, <a data-ch-link="G2"></a>).</p>
+<p><b>Remedies:</b> more bias · thinner junction · longer device with weaker absorption per length (spreads the photocurrent) · uni-travelling-carrier design, in which only fast electrons cross the drift layer.</p></div>
+</section>
+
+<section class="sec" id="spec">
+<h2>What a foundry photodiode looks like</h2>
+<p class="lead">Every silicon-photonics process offers a waveguide Ge PIN as a library cell; its datasheet is the handful of numbers from this chapter.</p>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Parameter</th><th>Set by</th><th>Order of magnitude</th><th>Where it bites</th></tr></thead>
+<tbody>
+<tr><td>Responsivity</td><td>$\eta_c$, $\alpha_m L$, wavelength</td><td>0.8–1.05 A/W reported at 1550 nm; ceiling 1.25 (1.06 at 1310)</td><td>link budget, dB for dB</td></tr>
+<tr><td>Bandwidth</td><td>$d$, area, $R_s$, pads</td><td>tens of GHz routinely; 265 GHz demonstrated in 2021 (narrow fin, 0.3 A/W internal)</td><td>baud rate; trades against responsivity</td></tr>
+<tr><td>Capacitance</td><td>area / $d$ plus pad</td><td>femtofarads to tens of fF</td><td>TIA noise and bandwidth</td></tr>
+<tr><td>Dark current</td><td>dislocations, surface, bias, temperature</td><td>nA at room temperature to µA hot</td><td>hot-corner noise, avalanche-photodiode (APD) bias</td></tr>
+<tr><td>Saturation power</td><td>$d$, bias, absorption profile</td><td>around a milliwatt and up</td><td>linear (DSP-less) links, PAM4 level mismatch</td></tr>
+<tr><td>Wavelength range</td><td>strain-shifted direct edge</td><td>O- and C-band; falls off in the L-band</td><td>L-band and long-wavelength coarse-WDM (CWDM) channels</td></tr>
+</tbody></table></div>
+
+<div class="industry" data-title="detectors for 200G and 400G lanes">
+<p><span class="co">IHP</span> reported what was then a record-speed germanium photodiode in 2021: 265 GHz 3-dB bandwidth at 1 mA photocurrent, from a narrow Ge fin between in-situ-doped silicon (Lischke et al. <a class="cite" href="#src-5">[5]</a>, <i>Nature Photonics</i> 2021), at 0.3 A/W internal responsivity at 1550 nm. <span class="co">GlobalFoundries</span>, <span class="co">Tower Semiconductor</span>, <span class="co">imec</span> and <span class="co">AMF</span> all ship waveguide Ge photodiodes as standard cells in their process design kits.</p>
+<p><b>The shared challenge:</b> a 400 Gb/s PAM4 lane (≈ 200 GBd or more) needs of order 100 GHz of receiver bandwidth; the exact figure depends on modulation format and equalisation. That pushes $d$ and area down — and with them responsivity and saturation power — while dark current must stay harmless at the elevated temperatures next to a switch chip and the diode must stay linear at the high powers of DSP-less links. <span class="asof">As of 2026.</span></p>
+</div>
+</section>
+
+<section class="sec check" id="check">
+<h2>Check yourself</h2>
+<details><summary>Why does the maximum responsivity rise with wavelength?</summary><p>A watt of longer-wavelength light contains more (lower-energy) photons: $\mathcal{R}_{\max} = q\lambda/hc$ ((E1.2) with $\eta = 1$) $= \lambda[\mu\mathrm{m}]/1.24$, i.e. 1.06 A/W at 1310 nm and 1.25 A/W at 1550 nm. Past the absorption edge $\mathcal{R}$ collapses.</p></details>
+<details><summary>A photodiode is specified at 0.90 A/W at 1310 nm. What is its quantum efficiency?</summary><p>From $\mathcal{R} = \eta\,\lambda\,[\mu\mathrm{m}]/1.24$ (E1.2): $\eta = \mathcal{R} \times 1.24/\lambda = 0.90 \times 1.24/1.31 = 0.85$. The rest is lost to coupling, incomplete absorption, metal or recombination.</p></details>
+<details><summary>Why does a waveguide photodiode escape the bandwidth–efficiency trade of a surface-illuminated one?</summary><p>Under normal incidence one thickness sets absorption ($1 - e^{-\alpha d}$, wants thick), transit time ($\propto d$, wants thin) and capacitance ($\propto 1/d$). In a waveguide device light is absorbed along $L$ while carriers cross $d$: efficiency is bought with length, speed with thinness. The milder transit-versus-RC trade remains.</p></details>
+<details><summary>Estimate the transit-limited bandwidth of a 0.5 µm thick germanium PIN.</summary><p>Transit limit, $f_{\mathrm{tr}} = 3.5\,\bar v/(2\pi d)$ (E1.4) $= 0.557 \times 6.6\e{4}/0.5\e{-6} \approx 74$ GHz. Chrostowski &amp; Hochberg's <a class="cite" href="#src-2">[2]</a> $f_{\mathrm{tr}} = 0.38\,v/d$ gives 53 GHz with $v = 0.7\e{5}$ m/s (the book itself quotes 60 GHz): quote the model with the number.</p></details>
+<details><summary>A diode has 100 nA of dark current. What shot noise does it add in a 50 GHz receiver, and does it matter against a 3 µA rms TIA?</summary><p>Shot noise, $i_{n,\mathrm{dark}}^{\mathrm{rms}} = \sqrt{2q\,I_{\mathrm{dark}}\,BW}$ (E1.9) $= \sqrt{2 \times 1.6\e{-19} \times 10^{-7} \times 5\e{10}} = 40$ nA rms. That is $(i_{n,\mathrm{dark}}/i_{n,\mathrm{TIA}})^2 = (0.04/3)^2 \approx 0.02\,\%$ of the TIA noise power: irrelevant. It would take about 560 µA of dark current to match the amplifier ($I_{\mathrm{dark}} = i_{n,\mathrm{TIA}}^2/(2q\,BW)$, from (E1.9)).</p></details>
+<details><summary>A link meets its error-rate target at −6 dBm received power but degrades at +3 dBm, although the photodiode's measured bandwidth is fine. Where do you look first?</summary><p>Saturation. At +3 dBm (2 mW; photocurrent $I_{\mathrm{ph}} = \mathcal{R}P_{\mathrm{opt}}$ (E1.2) $= 1.07\un{A/W} \times 2\un{mW} \approx 2$ mA, with the 1.07 A/W of the worked example in Section 2) the transit charge screens the junction field; the response compresses and slows, squeezing the upper PAM4 eye, and a low-power small-signal response (S21) cannot show it. Check photocurrent linearity versus power and bias, then split the compression between the diode and the TIA's own overload.</p></details>
+</section>
+
+<section class="sec appendix" id="appendix"><h2>Appendix</h2>
+
+<h3>One design point, three transit models</h3>
+<p>This belongs to Section 4. It takes the design point checked under (E1.6) and finds its best thickness with each of three transit constants from the trap "The transit constant depends on who you read".</p>
+<div class="ex" data-title="One design point, three transit models">
+<p>Area 78 µm² (junction $C_j = \varepsilon_s A/d$ (E1.5): 11 fF at $d = 1\um$), 50 Ω, 30 fF of pads. Each row takes $f_{\mathrm{tr}}$ from its transit model, $f_{RC} = 1/[2\pi(R_s + R_L)(C_j + C_p)]$ (E1.5), and $f_{3\mathrm{dB}} \approx 1/\sqrt{f_{RC}^{-2} + f_{\mathrm{tr}}^{-2}}$ (E1.6), maximised over $d$.</p>
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Transit model</th><th class="num">Optimum $d$</th><th class="num">Transit / RC there</th><th class="num">Bandwidth</th></tr></thead>
+<tbody>
+<tr><td>$0.45\,v/d$, $v = 6.5\times10^{4}$ m/s (rounded design value)</td><td class="num">0.38 µm</td><td class="num">77 / 54 GHz</td><td class="num">44 GHz</td></tr>
+<tr><td>$3.5\,\bar v/(2\pi d)$, $\bar v = 6.6\times10^{4}$ m/s</td><td class="num">0.43 µm</td><td class="num">85 / 57 GHz</td><td class="num">48 GHz</td></tr>
+<tr><td>$0.38\,v/d$, $v = 7\times10^{4}$ m/s</td><td class="num">0.36 µm</td><td class="num">74 / 52 GHz</td><td class="num">43 GHz</td></tr>
+</tbody></table></div>
+<p>The three agree within about 12 % because RC is the tighter limit at the optimum. At $d = 1\um$: 11 fF of junction against 30 fF of pads — the package outweighs the diode.</p>
+</div>
+</section>
+
+<section class="sec sources" id="sources">
+<h2>Sources</h2>
+<ol class="srclist"><li id="src-1"><a data-book="detectors">“Detectors”, chapter 4 of a 2009 optoelectronics textbook (on disk)</a>: §4.3 materials and absorption threshold; §4.4.2 responsivity, Eqs. (4.8)–(4.9); §4.9.2 space-charge effects; §4.9.3 transit-time analysis ($0.443\,v/W$ and $3.5\,\bar v/2\pi W$); §4.9.4 capacitance limit and Eq. (4.49); §4.9.5 bandwidth–efficiency trade-off; §4.10 waveguide and uni-travelling-carrier photodiodes. Equation numbers checked in this text.</li><li id="src-2"><a data-book="chrostowski">Chrostowski &amp; Hochberg, <i>Silicon Photonics Design</i></a>, chapter 7: Eqs. (7.1)–(7.2), (7.5)–(7.9), (7.18)–(7.20); Table 7.1 (Si and Ge velocities); Table 7.2; Fig. 7.6 (bulk Ge absorption); §7.4.1–7.4.2 (junction orientation, measured modal absorption 0.12–0.22 µm⁻¹). Checked in the text.</li><li id="src-3"><a data-book="saeckinger">Säckinger, <i>Analysis and Design of Transimpedance Amplifiers for Optical Receivers</i></a>, chapter 3: Eq. (3.1) and the remark on the 2.4–3.5 transit constant; dark-current discussion around Eq. (3.10); the CMOS-compatible Ge photodetector example (0.9 A/W, ≈ 300 nA at 1 V).</li><li id="src-4">J. Michel, J. Liu, L. C. Kimerling, “High-performance Ge-on-Si photodetectors,” <i>Nature Photonics</i> 4, 527–534 (2010) — tensile strain and the shifted direct edge.</li><li id="src-5">S. Lischke et al., “Ultra-fast germanium photodiode with 3-dB bandwidth of 265 GHz,” <i>Nature Photonics</i> 15, 925–931 (2021).</li><li id="src-6">Study notes, sprint 4: <a data-note="sprint4">Ge photodiodes and the receiver chain</a> — the 78 µm² / 50 Ω / 30 fF design point reproduced under (E1.6) and in the appendix example.</li></ol>
+</section>
+
+</main>
+</body>
+</html>

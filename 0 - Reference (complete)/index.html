@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Silicon Photonics &amp; High-Speed Links — course map</title>
+<link rel="stylesheet" href="assets/course.css">
+<script src="assets/chapters.js"></script>
+<script src="assets/plot.js"></script>
+<script src="assets/course.js"></script>
+<script src="assets/pathmap.js"></script>
+<style>
+  .map a rect { transition: stroke-width .12s; }
+  .how { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 22px auto 30px; padding: 0; list-style: none; font: 14px/1.45 var(--font-ui); color: var(--ink-2); }
+  .how li { background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; padding: 10px 14px; }
+  .how b { display: block; color: var(--ink); }
+  .stats { font: 14px var(--font-ui); color: var(--ink-3); margin: 0 0 18px; }
+  h2.band { font-size: 22px; margin: 34px auto 12px; }
+  #dl table.tbl td a, #more table.tbl td a { white-space: nowrap; margin-right: 10px; }
+  #dl .blurb, #more .blurb { font: 14px/1.5 var(--font-ui); color: var(--ink-2); margin: 0 0 10px; }
+  /* prerequisite map (assets/pathmap.js) */
+  .pm-c1 { --cc: var(--c-opt); } .pm-c2 { --cc: var(--c-elec); } .pm-c3 { --cc: var(--c-ctrl); } .pm-c4 { --cc: var(--c-heat); }
+  .pm-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 8px; font-family: var(--font-ui); }
+  .pm-lab { font-size: 13px; color: var(--ink-3); margin-right: 4px; }
+  .pm-hl { font: 14.5px var(--font-ui); color: var(--ink); background: var(--surface); border: 1px solid var(--rule); border-left: 4px solid var(--cc, var(--accent)); border-radius: 9px; padding: 5px 12px; cursor: pointer; }
+  .pm-hl small { color: var(--ink-3); margin-left: 6px; font-size: 11.5px; }
+  .pm-hl[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--cc, var(--accent)); }
+  .pm-legend { display: flex; flex-wrap: wrap; gap: 4px 18px; font: 14px var(--font-ui); color: var(--ink-3); margin: 0 0 10px; }
+  .pm-legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .pm-body { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; align-items: start; }
+  .pm-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--rule); border-radius: 14px; padding: 14px; }
+  .pm-map { position: relative; display: grid; grid-template-columns: repeat(var(--pm-cols), minmax(0, 1fr)); grid-auto-rows: minmax(64px, auto); gap: 40px 18px; min-width: 640px; }
+  .pm-edges { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; }
+  .pm-edges > path { fill: none; stroke: var(--ink-3); stroke-width: 1.5; opacity: .6; transition: opacity .15s; }
+  .pm-map.focus .pm-edges > path { opacity: .1; }
+  .pm-m path { fill: var(--ink-3); stroke: none; } .pm-m.k-pre path { fill: var(--accent); } .pm-m.k-anc path { fill: var(--accent); opacity: .5; } .pm-m.k-post path { fill: var(--good); }
+  .pm-map .pm-edges > path.k-pre, .pm-legend .k-pre { stroke: var(--accent); stroke-width: 3.4; opacity: 1; }
+  .pm-map .pm-edges > path.k-anc, .pm-legend .k-anc { stroke: var(--accent); stroke-width: 1.3; opacity: .5; }
+  .pm-map .pm-edges > path.k-post, .pm-legend .k-post { stroke: var(--good); stroke-width: 3.4; opacity: 1; }
+  .pm-route path { fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; opacity: .85; }
+  .pm-m.route path { fill: var(--ink); }
+  .pm-node { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 1px; padding: 9px 12px 10px; background: var(--surface-2); border: 1px solid var(--rule); border-top: 4px solid var(--cc); border-radius: 10px; color: var(--ink); font: 15.5px/1.3 var(--font-ui); text-decoration: none; transition: opacity .12s, box-shadow .12s; }
+  .pm-node:hover, .pm-node:focus-visible { text-decoration: none; }
+  .pm-id { font-weight: 700; font-size: 14.5px; color: var(--cc); }
+  .pm-id small { font-weight: 500; color: var(--ink-3); margin-left: 8px; font-size: 12.5px; }
+  .pm-node.done .pm-id { color: var(--good); }
+  .pm-node.dim { opacity: .28; }
+  .pm-node.sel { box-shadow: 0 0 0 3px var(--accent); font-weight: 700; }
+  .pm-node.pre { box-shadow: 0 0 0 2px var(--accent); background: var(--accent-soft); }
+  .pm-node.anc { box-shadow: 0 0 0 1px var(--accent); }
+  .pm-node.post { box-shadow: 0 0 0 2px var(--good); }
+  .pm-node.inhl { box-shadow: 0 0 0 2px var(--cc); }
+  .pm-ord:not(:empty) { position: absolute; top: -12px; right: -10px; min-width: 24px; height: 24px; border-radius: 12px; background: var(--ink); color: var(--bg); font: 700 13.5px/24px var(--font-ui); text-align: center; padding: 0 4px; }
+  .pm-ancbox { display: inline-block; width: 18px; height: 11px; border-radius: 3px; box-shadow: 0 0 0 1px var(--accent); }
+  .pm-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .pm-detail { position: sticky; top: calc(var(--top-h, 56px) + 12px); background: var(--surface); border: 1px solid var(--rule); border-radius: 14px; padding: 12px 14px; font: 15px/1.5 var(--font-ui); color: var(--ink-2); }
+  .pm-detail h3 { margin: 2px 0 4px; font-size: 18px; color: var(--ink); }
+  .pm-detail p { margin: 0 0 8px; }
+  .pm-k { font-size: 11.5px; text-transform: uppercase; letter-spacing: .04em; color: var(--ink-3); margin: 10px 0 4px !important; }
+  .pm-list a { display: block; padding: 1px 0; }
+  .pm-note { font-size: 12.5px; color: var(--ink-3); }
+  .pm-go { font-weight: 650; }
+  @media (max-width: 900px) { .pm-body { grid-template-columns: 1fr; } .pm-detail { position: static; } }
+</style>
+</head>
+<body data-page="index">
+<main>
+
+<div class="hero wide">
+  <h1 id="hero-title">Silicon Photonics &amp; High-Speed Links</h1>
+  <p id="hero-tag">From the pn junction to co-packaged optics. Every chapter is equations, schematics and live demonstrations first, with sources for every formula.</p>
+  <p class="stats" id="stats"></p>
+</div>
+
+<figure class="fig wide map">
+<svg class="sch" viewBox="0 0 1000 376" role="img" aria-label="The signal path of an optical link, each block linking to the part of the course that covers it">
+  <!-- top bands -->
+  <a href="chapters/A1-light.html"><rect class="box" x="18" y="14" width="250" height="48" rx="8"/>
+    <text x="32" y="35" class="t">A · Foundations</text><text x="32" y="52" class="s">light, reflection, semiconductors</text></a>
+  <a href="chapters/F1-units-db.html"><rect class="box" x="282" y="14" width="250" height="48" rx="8"/>
+    <text x="296" y="35" class="t">F · Units and signals</text><text x="296" y="52" class="s">decibels, rates, spectra, noise</text></a>
+  <a href="chapters/G1-link-anatomy.html"><rect class="box" x="546" y="14" width="436" height="48" rx="8"/>
+    <text x="560" y="35" class="t">G · The link and its signals</text><text x="560" y="52" class="s">power budget · NRZ vs PAM4 · noise · bands and WDM · reaches</text></a>
+
+  <!-- signal chain -->
+  <a href="chapters/I1-channel-isi.html"><rect class="box-elec" x="18" y="106" width="112" height="62" rx="8"/>
+    <text x="74" y="132" class="mid t">SerDes TX</text><text x="74" y="150" class="mid s">I · equalise, clock</text></a>
+  <a href="chapters/H4-modulator-drivers.html"><rect class="box-elec" x="160" y="106" width="112" height="62" rx="8"/>
+    <text x="216" y="132" class="mid t">Driver</text><text x="216" y="150" class="mid s">H4 · swing, power</text></a>
+  <a href="chapters/D1-eo-effects.html"><rect class="box-opt" x="302" y="106" width="112" height="62" rx="8"/>
+    <text x="358" y="132" class="mid t">Modulator</text><text x="358" y="150" class="mid s">D · MZM, ring, TFLN</text></a>
+  <a href="chapters/G4-fibre-bands-wdm.html"><rect class="box-opt" x="444" y="106" width="112" height="62" rx="8"/>
+    <text x="500" y="132" class="mid t">WDM + fibre</text><text x="500" y="150" class="mid s">G4 · B5 · B6</text></a>
+  <a href="chapters/E1-germanium-photodiodes.html"><rect class="box-opt" x="586" y="106" width="112" height="62" rx="8"/>
+    <text x="642" y="132" class="mid t">Photodiode</text><text x="642" y="150" class="mid s">E · Ge PIN, APD</text></a>
+  <a href="chapters/H1-tia.html"><rect class="box-elec" x="728" y="106" width="112" height="62" rx="8"/>
+    <text x="784" y="132" class="mid t">TIA</text><text x="784" y="150" class="mid s">H1–H3 · noise</text></a>
+  <a href="chapters/I2-equalisation.html"><rect class="box-elec" x="870" y="106" width="112" height="62" rx="8"/>
+    <text x="926" y="132" class="mid t">SerDes RX</text><text x="926" y="150" class="mid s">I · CDR, DSP, FEC</text></a>
+  <!-- arrows -->
+  <line class="elec thick" x1="130" y1="137" x2="158" y2="137" marker-end="url(#arr-elec)"/>
+  <line class="elec thick" x1="272" y1="137" x2="300" y2="137" marker-end="url(#arr-elec)"/>
+  <line class="opt thick" x1="414" y1="137" x2="442" y2="137" marker-end="url(#arr-opt)"/>
+  <line class="opt thick" x1="556" y1="137" x2="584" y2="137" marker-end="url(#arr-opt)"/>
+  <line class="elec thick" x1="698" y1="137" x2="726" y2="137" marker-end="url(#arr-elec)"/>
+  <line class="elec thick" x1="840" y1="137" x2="868" y2="137" marker-end="url(#arr-elec)"/>
+  <!-- laser -->
+  <a href="chapters/C1-laser-basics.html"><rect class="box-opt" x="302" y="212" width="112" height="56" rx="8"/>
+    <text x="358" y="236" class="mid t">Laser</text><text x="358" y="253" class="mid s">C · RIN, combs, QD</text></a>
+  <line class="opt thick" x1="358" y1="212" x2="358" y2="170" marker-end="url(#arr-opt)"/>
+  <text x="366" y="196" class="s opt">CW light</text>
+  <text x="74" y="92" class="mid m">bits in</text><text x="926" y="92" class="mid m">bits out</text>
+  <text x="216" y="92" class="mid s elec">electrical</text><text x="500" y="92" class="mid s opt">optical</text><text x="784" y="92" class="mid s elec">electrical</text>
+
+  <!-- what it is built on -->
+  <a href="chapters/J1-transmission-lines.html"><rect class="box" x="18" y="212" width="254" height="56" rx="8"/>
+    <text x="32" y="236" class="t">J · RF and signal integrity</text><text x="32" y="253" class="s">lines, S-parameters, crosstalk, PDN</text></a>
+  <a href="chapters/B1-waveguides.html"><rect class="box" x="444" y="212" width="254" height="56" rx="8"/>
+    <text x="458" y="236" class="t">B · Passive silicon photonics</text><text x="458" y="253" class="s">waveguides, couplers, rings, filters</text></a>
+  <a href="chapters/K1-foundry-process.html"><rect class="box" x="728" y="212" width="254" height="56" rx="8"/>
+    <text x="742" y="236" class="t">K · Platform, design, packaging</text><text x="742" y="253" class="s">foundry, PDK, EDA tools, test</text></a>
+  <a href="chapters/L1-pluggable-lpo-npo-cpo.html"><rect class="box-ctrl" x="18" y="296" width="964" height="56" rx="8"/>
+    <text x="32" y="320" class="t">L · Systems and economics</text><text x="32" y="337" class="s">pluggable → LPO → NPO → CPO · energy per bit, slow-and-wide vs fast-and-narrow · the AI data centre · cost and yield · roadmap to 400G per lane</text></a>
+</svg>
+<figcaption style="border:0;padding-top:4px">The signal path. Click any block to start there.</figcaption>
+</figure>
+
+<h2 class="band wide" id="routes">Routes through the course</h2>
+<p class="stats wide" style="margin-top:-4px">Read the map from the top. A chapter needs only chapters in rows above it; chapters in the same row can be read in either order.</p>
+<div class="wide" id="pathmap"></div>
+
+<ul class="how wide">
+  <li><b>Search everything</b>Press <code>/</code>. Finds chapters, equations, figures, demos, glossary terms, companies and your earlier notes.</li>
+  <li><b>Live demos</b>Boxes marked LIVE have sliders. Hover any plot for values.</li>
+  <li><b>Every equation is sourced</b>Under each equation card: the book section or paper it was checked against.</li>
+  <li><b>Track progress</b>“Mark done” at the end of a chapter; ticks appear in the sidebar and here.</li>
+</ul>
+
+<div class="wide" id="dl"></div>
+
+<h2 class="band wide" id="allhead">All chapters</h2>
+<div class="part-grid wide" id="parts"></div>
+
+<div class="wide" id="more"></div>
+
+</main>
+<script>
+(function () {
+  function esc(s) { return String(s).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); }
+  function draw() {
+    var host = document.getElementById('parts'), all = Course.chapters(), mins = 0, done = 0, ready = 0;
+    host.innerHTML = '';
+    window.COURSE.parts.forEach(function (p) {
+      var nd = p.chapters.filter(function (c) { return Course.isDone(c.id); }).length;
+      var html = '<h3><span class="pid">' + p.id + '</span>' + esc(p.title) + '</h3><p>' + esc(p.blurb) + '</p><div class="meter"><i style="width:' + (100 * nd / p.chapters.length) + '%"></i></div><ol>';
+      p.chapters.forEach(function (c) {
+        mins += c.mins || 0; if (Course.isDone(c.id)) done++; if (Course.isReady(c.id)) ready++;
+        html += '<li><a data-ch="' + c.id + '" class="' + (Course.isDone(c.id) ? 'done' : '') + '" href="' + Course.chUrl(c) + '" title="' + esc(c.sub) + '"><span class="cid' + (window.COURSE.lectures && c.lec ? ' lecn' : '') + '">' + (Course.isDone(c.id) ? '✓' : (window.COURSE.lectures && c.lec ? Course.lecNum(c) : c.id)) + '</span><span>' + (window.COURSE.lectures && c.lec ? '<small style="color:var(--ink-3);font-size:11px">' + c.id + '</small> ' : '') + esc(c.title) + '</span></a></li>';
+      });
+      var card = document.createElement('div'); card.className = 'part-card'; card.innerHTML = html + '</ol>' + (p.url ? '<p style="margin:10px 0 0"><a href="' + Course.url(p.url.split('/').map(encodeURIComponent).join('/')) + '">Open this course on its own →</a></p>' : ''); host.appendChild(card);
+    });
+    document.querySelectorAll('#parts [data-ch]').forEach(function (a) { if (!Course.isReady(a.getAttribute('data-ch'))) a.classList.add('planned'); });
+    var D = window.COURSE, more = document.getElementById('more'), h = '';
+    if (D.hero) { document.getElementById('hero-title').textContent = D.hero[0]; document.getElementById('hero-tag').textContent = D.hero[1]; document.title = D.hero[0]; }
+    // blocks of the signal-path map that belong to another course open in the reference
+    document.querySelectorAll('.map a').forEach(function (a) { var f = (a.getAttribute('href') || '').split('/').pop(), ok = all.some(function (c) { return c.file === f; });
+      if (!ok && D.external) for (var k in D.external) if (D.external[k].file === f) a.setAttribute('href', Course.chUrl(D.external[k])); });
+    function link(u, t) { return u ? '<a target="_blank" href="' + u + '">' + t + '</a>' : ''; }
+    if (D.downloads) {
+      h = '<h2 class="band">Lecture notes and slides</h2><p class="blurb">Every chapter as a PDF of lecture notes and as slides (Presentation: one item per click; Outline: one page per slide). The zip files hold the LaTeX sources and figures.</p><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Chapter</th><th>Lecture notes</th><th>Slides</th></tr></thead><tbody>';
+      var lastC = null;
+      all.forEach(function (c) { var d = Course.downloads(c);
+        if (D.lecCourse && c.course && c.course !== lastC) { lastC = c.course; h += '<tr class="grp"><td colspan="3"><b>Course ' + c.course + ' · ' + esc(c.courseTitle || '') + '</b></td></tr>'; }
+        h += '<tr><td><b>' + (D.lectures && c.lec ? Course.lecWord(c) + Course.lecNum(c) + ' · ' : '') + c.id + '</b> ' + esc(c.title) + '</td><td>' + link(d.notes, 'PDF') + link(d.notesZip, 'zip') + '</td><td>' + link(d.slides, 'Presentation') + link(d.outline, 'Outline') + link(d.slidesZip, 'zip') + '</td></tr>'; });
+      h += '</tbody></table></div>';
+      document.getElementById('dl').innerHTML = h; h = '';
+    }
+    (D.extras || []).forEach(function (x) {
+      h += '<h2 class="band">' + esc(x.title) + '</h2><p class="blurb">' + esc(x.blurb || '') + '</p><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Chapter</th><th>Lecture notes</th><th>Slides</th></tr></thead><tbody>';
+      x.items.forEach(function (it) { var e = function (u) { return Course.url(u.split('/').map(encodeURIComponent).join('/')); };
+        h += '<tr><td>' + esc(it.title) + '</td><td>' + (it.pdf ? link(e(it.pdf), 'PDF') : '') + (it.zip ? link(e(it.zip), 'zip') : '') + '</td><td>' + (it.slides ? link(e(it.slides), 'Presentation') : '') + (it.outline ? link(e(it.outline), 'Outline') : '') + (it.slidesZip ? link(e(it.slidesZip), 'zip') : '') + '</td></tr>'; });
+      h += '</tbody></table></div>';
+    });
+    if (D.courses) {
+      h += '<h2 class="band">The courses</h2><div class="notes-block">';
+      D.courses.forEach(function (c) { h += '<a href="' + Course.url(c.url.split('/').map(encodeURIComponent).join('/')) + '"' + (c.here ? ' style="border-color:var(--accent)"' : '') + '>' + esc(c.title) + '<small>' + esc(c.sub) + '</small></a>'; });
+      h += '</div>';
+    }
+    more.innerHTML = h;
+    document.getElementById('stats').textContent = all.length + ' chapters' + (window.COURSE.parts.length > 1 ? ' in ' + window.COURSE.parts.length + (window.COURSE.partLabel ? ' courses' : ' parts') : '') + (mins >= 60 ? ' · about ' + Math.round(mins / 60) + ' hours of study' : '') + ' · ' + done + ' done';
+  }
+  document.addEventListener('DOMContentLoaded', draw);
+  document.addEventListener('course-ready', draw);
+  function pm() { Course.pathMap(document.getElementById('pathmap')); }
+  document.addEventListener('DOMContentLoaded', pm);
+  document.addEventListener('course-ready', pm);
+})();
+</script>
+</body>
+</html>

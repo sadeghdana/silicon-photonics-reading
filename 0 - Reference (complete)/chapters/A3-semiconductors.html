@@ -1,0 +1,1057 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A3 · Semiconductor essentials</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/chapters.js"></script>
+<script src="../assets/plot.js"></script>
+<script src="../assets/course.js"></script>
+</head>
+<body data-chapter="A3">
+<main>
+
+<div class="bg">
+  <dl>
+    <dt id="bg-photon-energy">Photon energy</dt><dd>$E_{\mathrm{ph}} = hf = hc/\lambda_0$ (written $h\nu$ below), with $f = c/\lambda_0$ <a data-ch-link="A1" data-hash="#bg-wavelength-frequency"></a>. With $hc = 1.2398\un{eV\,\mu m}$: $E_{\mathrm{ph}} = 1.24/\lambda_0[\mu\mathrm{m}]$ eV, so $1.24/1.31 = 0.95\un{eV}$ at 1310 nm and $1.24/1.55 = 0.80\un{eV}$ at 1550 nm.</dd>
+    <dt id="bg-thermal-voltage">Thermal voltage</dt><dd>The thermal energy at $T = 300\un{K}$: $kT = 1.381\e{-23}\un{J/K}\times 300\un{K} = 4.14\e{-21}\un{J} = 25.9\un{meV}$. Divided by the electron charge $q = 1.602\e{-19}\un{C}$ it is the thermal voltage $V_T = kT/q = 25.9\un{mV}$.</dd>
+    <dt>Electron-volt</dt><dd>The energy one electron gains across 1 V: $1\un{eV} = 1.602\e{-19}\un{J}$.</dd>
+    <dt>Parallel-plate capacitor</dt><dd>$C = \varepsilon A/d$, and the field between the plates is $V/d$.</dd>
+  </dl>
+</div>
+
+<div class="bigpic">
+<figure class="fig" style="border:0;padding:0;margin:0">
+<svg class="sch" viewBox="0 0 720 360" role="img" aria-label="One pn junction used three ways. Forward bias injects electrons and holes that recombine and emit light: the laser. Reverse bias widens the carrier-free depletion region: the modulator. Reverse bias with light: an absorbed photon makes an electron-hole pair that the field sweeps out as current: the photodiode.">
+  <line class="dim" x1="240" y1="14" x2="240" y2="354"/><line class="dim" x1="480" y1="14" x2="480" y2="354"/>
+  <text x="120" y="26" class="mid t">Forward bias: inject</text>
+  <text x="360" y="26" class="mid t">Reverse bias: deplete</text>
+  <text x="600" y="26" class="mid t">Reverse bias + light: detect</text>
+
+  <!-- panel 1: forward -->
+  <rect class="m-p" x="24" y="96" width="88" height="40"/><rect class="m-i" x="112" y="96" width="16" height="40"/><rect class="m-n" x="128" y="96" width="88" height="40"/>
+  <text x="36" y="121" class="s">p</text><text x="204" y="121" class="s end">n</text>
+  <circle cx="72" cy="124" r="3.5" class="f-surface"/><line x1="78" y1="124" x2="108" y2="124" marker-end="url(#arr)"/>
+  <circle cx="168" cy="108" r="3.5" class="f-ink"/><line x1="162" y1="108" x2="132" y2="108" marker-end="url(#arr)"/>
+  <path class="opt" d="M120 140 q6 4 0 8 q-6 4 0 8 q6 4 0 8 v8" marker-end="url(#arr-opt)"/>
+  <text x="132" y="164" class="s opt">photon</text>
+  <text x="34" y="86" class="mid t">+</text><text x="206" y="86" class="mid t">−</text>
+  <text x="120" y="200" class="mid s">carriers flood in and recombine</text>
+  <text x="120" y="217" class="mid s">slow: set by carrier lifetime, ~ ns</text>
+  <text x="120" y="252" class="mid t opt">Laser · LED</text>
+  <text x="120" y="271" class="mid s">also the injection (PIN) modulator</text>
+
+  <!-- panel 2: reverse -->
+  <rect class="m-p" x="264" y="96" width="60" height="40"/><rect class="m-i" x="324" y="96" width="72" height="40"/><rect class="m-n" x="396" y="96" width="60" height="40"/>
+  <text x="276" y="121" class="s">p</text><text x="444" y="121" class="s end">n</text>
+  <text x="360" y="120" class="mid s">no carriers</text>
+  <line x1="346" y1="84" x2="326" y2="84" marker-end="url(#arr)"/><line x1="374" y1="84" x2="394" y2="84" marker-end="url(#arr)"/>
+  <text x="360" y="72" class="mid s">W grows with voltage</text>
+  <text x="274" y="86" class="mid t">−</text><text x="446" y="86" class="mid t">+</text>
+  <text x="360" y="164" class="mid s elec">only majority carriers move</text>
+  <text x="360" y="200" class="mid s">carriers pulled out of the junction</text>
+  <text x="360" y="217" class="mid s">fast: RC-limited, ~ ps</text>
+  <text x="360" y="252" class="mid t elec">Depletion modulator</text>
+  <text x="360" y="271" class="mid s">fewer carriers → higher index</text>
+
+  <!-- panel 3: photodiode -->
+  <rect class="m-p" x="504" y="96" width="60" height="40"/><rect class="m-i" x="564" y="96" width="72" height="40"/><rect class="m-n" x="636" y="96" width="60" height="40"/>
+  <text x="516" y="121" class="s">p</text><text x="684" y="121" class="s end">n</text>
+  <path class="opt" d="M600 48 q6 4 0 8 q-6 4 0 8 q6 4 0 8 q-6 4 0 8 v8" marker-end="url(#arr-opt)"/>
+  <text x="612" y="66" class="s opt">photon</text>
+  <circle cx="592" cy="116" r="3.5" class="f-surface"/><line x1="586" y1="116" x2="568" y2="116" marker-end="url(#arr)"/>
+  <circle cx="608" cy="116" r="3.5" class="f-ink"/><line x1="614" y1="116" x2="632" y2="116" marker-end="url(#arr)"/>
+  <text x="514" y="86" class="mid t">−</text><text x="686" y="86" class="mid t">+</text>
+  <text x="600" y="164" class="mid s elec">photocurrent proportional to power</text>
+  <text x="600" y="200" class="mid s">photon → electron–hole pair</text>
+  <text x="600" y="217" class="mid s">the field sweeps the pair apart</text>
+  <text x="600" y="252" class="mid t elec">Photodiode</text>
+  <text x="600" y="271" class="mid s">Ge on Si · InGaAs on InP</text>
+
+  <!-- legends, one per panel -->
+  <line class="mute thin" x1="16" y1="284" x2="224" y2="284"/>
+  <rect class="m-p" x="20" y="291" width="14" height="10"/><text x="41" y="299" class="s">p-type</text>
+  <rect class="m-n" x="120" y="291" width="14" height="10"/><text x="141" y="299" class="s">n-type</text>
+  <circle cx="27" cy="313" r="3.5" class="f-ink"/><text x="41" y="317" class="s">electron</text>
+  <circle cx="127" cy="313" r="3.5" class="f-surface"/><text x="141" y="317" class="s">hole</text>
+  <rect class="m-i" x="20" y="327" width="14" height="10"/><text x="41" y="335" class="s">depletion region</text><text x="41" y="349" class="s">(no free carriers)</text>
+  <line class="mute thin" x1="256" y1="284" x2="464" y2="284"/>
+  <rect class="m-p" x="260" y="291" width="14" height="10"/><text x="281" y="299" class="s">p-type</text>
+  <rect class="m-n" x="360" y="291" width="14" height="10"/><text x="381" y="299" class="s">n-type</text>
+  <rect class="m-i" x="260" y="309" width="14" height="10"/><text x="281" y="317" class="s">depletion region</text><text x="281" y="331" class="s">(no free carriers)</text>
+  <line class="mute thin" x1="496" y1="284" x2="704" y2="284"/>
+  <rect class="m-p" x="500" y="291" width="14" height="10"/><text x="521" y="299" class="s">p-type</text>
+  <rect class="m-n" x="600" y="291" width="14" height="10"/><text x="621" y="299" class="s">n-type</text>
+  <circle cx="507" cy="313" r="3.5" class="f-ink"/><text x="521" y="317" class="s">electron</text>
+  <circle cx="607" cy="313" r="3.5" class="f-surface"/><text x="621" y="317" class="s">hole</text>
+  <rect class="m-i" x="500" y="327" width="14" height="10"/><text x="521" y="335" class="s">depletion region</text><text x="521" y="349" class="s">(no free carriers)</text>
+</svg>
+<figcaption><b>Drawn:</b> one pn junction under three conditions, side by side: forward bias, reverse bias, and reverse bias with light shining on it; dots are electrons and holes, the shaded strip is the carrier-free depletion region. One structure, three devices: the bias direction decides whether a pn junction fills with carriers, empties, or collects the carriers that light creates.</figcaption>
+</figure>
+<ul class="take">
+  <li><b>The gap sets the colour</b>A material absorbs and emits only photons with $h\nu \gtrsim E_g$: $\lambda_g = 1.24/E_g$.</li>
+  <li><b>Direct or indirect sets the job</b>InP-family materials emit light. Silicon guides it. Germanium absorbs it.</li>
+  <li><b>Bias direction sets the speed</b>Forward bias stores charge (ns). Reverse bias moves a depletion edge (ps).</li>
+</ul>
+</div>
+
+<section class="sec" id="gap">
+<h2>Bands, bandgap and the cut-off wavelength</h2>
+<p class="lead">In a crystal, electrons occupy a filled <b>valence band</b> and an almost empty <b>conduction band</b>, separated by a forbidden gap $E_g$. A photon is absorbed only if it can lift an electron across that gap.</p>
+
+<div class="eq key" data-label="Cut-off wavelength" data-src="Ghione, “Detectors” (2009) §4.3 · Agrawal (2021) §4.1, with Eq. (4.1.3)" data-cite="4,3">
+$$ h\nu \ge E_g \quad\Longleftrightarrow\quad \lambda \le \lambda_g = \frac{hc}{E_g} = \frac{1.24\un{\mu m}}{E_g\,[\mathrm{eV}]} $$
+<div class="where">$h\nu$ photon energy · $E_g$ bandgap · $\lambda_g$ cut-off wavelength: longer wavelengths pass through, shorter ones are absorbed · $1.24\un{\mu m}\cdot\mathrm{eV}$ is $hc = 1.2398\un{eV\,\mu m}$</div>
+</div>
+
+<p>The condition is an energy balance for one photon and one electron. Written in wavelength, it gives each material a single cut-off $\lambda_g$: the larger the gap, the shorter the cut-off.</p>
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Material</th><th class="num">E<sub>g</sub> at 300 K (eV)</th><th>Gap</th><th class="num">λ<sub>g</sub> (µm)</th><th>Job in an optical link</th></tr></thead>
+<tbody>
+<tr><td><b>Si</b></td><td class="num">1.12</td><td>indirect</td><td class="num">1.11</td><td>Transparent waveguide at 1310 / 1550 nm; modulator</td></tr>
+<tr><td><b>Ge</b></td><td class="num">0.66 (0.80 direct)</td><td>indirect</td><td class="num">1.88 (1.55)</td><td>Photodiode on silicon — <a data-ch-link="E1"></a></td></tr>
+<tr><td>GaAs</td><td class="num">1.424</td><td>direct</td><td class="num">0.87</td><td>850 nm vertical-cavity surface-emitting lasers (VCSELs)</td></tr>
+<tr><td>InP</td><td class="num">1.351</td><td>direct</td><td class="num">0.92</td><td>Substrate and cladding of telecom lasers</td></tr>
+<tr><td>InGaAsP (1.3 µm)</td><td class="num">0.954</td><td>direct</td><td class="num">1.30</td><td>O-band laser active layer</td></tr>
+<tr><td>In<sub>0.53</sub>Ga<sub>0.47</sub>As</td><td class="num">0.748</td><td>direct</td><td class="num">1.66</td><td>Photodiode absorber on InP</td></tr>
+<tr><td>GaN</td><td class="num">3.39</td><td>direct</td><td class="num">0.37</td><td>Blue / ultraviolet emitters (not datacom)</td></tr>
+</tbody></table></div>
+
+<script>
+/* plotLabels(ctx, series, list, avoid): write numbers onto a plot (call it from draw(ctx)). Each label goes next to
+   its point, at the first spot where it crosses no curve, no other label and stays inside the plot box.
+   list item: { at: [x, y] or [[x, y], ...] (tried in turn), text ('\n' = new line), color: 1..8 | css,
+                dot: true (draw the point), dirs: 'ne nw se sw e w n s' (order tried) }
+   avoid: [{ v: x }, { h: y }, { seg: [x1, y1, x2, y2] }] lines the labels must not cross besides the curves. */
+window.plotLabels = window.plotLabels || function (ctx, series, list, avoid) {
+  var B = ctx.box, segs = [], used = [];
+  function px(p) { return [ctx.sx(p[0]), ctx.sy(p[1])]; }
+  (series || []).forEach(function (s) {
+    if (!s || !s.pts || s.line === false) return; var q = null;
+    s.pts.forEach(function (p) { var P = p ? px(p) : null; if (!P || !isFinite(P[0]) || !isFinite(P[1])) { q = null; return; } if (q) segs.push([q[0], q[1], P[0], P[1]]); q = P; });
+  });
+  (avoid || []).forEach(function (a) {
+    if (a.v != null) segs.push([ctx.sx(a.v), B.y, ctx.sx(a.v), B.y + B.h]);
+    if (a.h != null) segs.push([B.x, ctx.sy(a.h), B.x + B.w, ctx.sy(a.h)]);
+    if (a.seg) { var p1 = px([a.seg[0], a.seg[1]]), p2 = px([a.seg[2], a.seg[3]]); segs.push([p1[0], p1[1], p2[0], p2[1]]); }
+  });
+  function cross(r, s) {                    // does segment s touch rectangle r (Liang-Barsky)
+    var x0 = s[0], y0 = s[1], dx = s[2] - x0, dy = s[3] - y0, t0 = 0, t1 = 1, P = [-dx, dx, -dy, dy], Q = [x0 - r.l, r.r - x0, y0 - r.t, r.b - y0];
+    for (var i = 0; i < 4; i++) {
+      if (P[i] === 0) { if (Q[i] < 0) return false; continue; }
+      var t = Q[i] / P[i];
+      if (P[i] < 0) { if (t > t1) return false; if (t > t0) t0 = t; } else { if (t < t0) return false; if (t < t1) t1 = t; }
+    }
+    return true;
+  }
+  function cost(r) {
+    var n = 0;
+    if (r.l < B.x + 2 || r.r > B.x + B.w - 2 || r.t < B.y + 1 || r.b > B.y + B.h - 1) n += 1000;
+    segs.forEach(function (s) { if (cross(r, s)) n++; });
+    used.forEach(function (u) { if (r.l < u.r && r.r > u.l && r.t < u.b && r.b > u.t) n += 100; });
+    return n;
+  }
+  (list || []).forEach(function (L) { if (L && L.dot && typeof L.at[0] === 'number') { var A = px(L.at); used.push({ l: A[0] - 6, r: A[0] + 6, t: A[1] - 6, b: A[1] + 6 }); } });
+  function col(c) { return c == null ? null : typeof c === 'string' ? c : 'var(--s' + c + ')'; }
+  (list || []).forEach(function (L) {
+    if (!L) return;
+    var ats = typeof L.at[0] === 'number' ? [L.at] : L.at, lines = String(L.text).split('\n'), lh = 16;
+    var t = ctx.S('text', { class: 'mark-text' }, ctx.svg), w = 0;
+    var spans = lines.map(function (s) { var e = ctx.S('tspan', {}, t); e.textContent = s; return e; });
+    spans.forEach(function (e, i) { var x = 0; try { x = e.getComputedTextLength(); } catch (er) { } w = Math.max(w, x || 6.6 * lines[i].length); });
+    var h = lh * lines.length - 2, best = null, dirs = (L.dirs || 'ne nw se sw e w n s').split(' '), gaps = L.gaps || [6, 12, 20, 32, 48, 70, 95, 125];
+    for (var gi = 0; gi < gaps.length && !(best && best.n === 0); gi++) for (var ai = 0; ai < ats.length && !(best && best.n === 0); ai++) {
+      var A = px(ats[ai]); if (!isFinite(A[0]) || !isFinite(A[1])) continue;
+      for (var di = 0; di < dirs.length; di++) {
+        var d = dirs[di], g = gaps[gi], x, y;
+        x = /e/.test(d) ? A[0] + g : /w/.test(d) ? A[0] - g - w : A[0] - w / 2;
+        y = /^n/.test(d) ? A[1] - g - h : /^s/.test(d) ? A[1] + g : A[1] - h / 2;
+        var r = { l: x - 2, r: x + w + 2, t: y - 1, b: y + h + 1 }, n = cost(r);
+        if (!best || n < best.n) best = { n: n, x: x, y: y, r: r, A: A, g: g };
+        if (n === 0) break;
+      }
+    }
+    if (best && best.n > 0) {    // nothing free near the point: the nearest free spot in the whole box
+      var A0 = best.A, bd = Infinity;
+      for (var yy = B.y + 2; yy + h < B.y + B.h - 2; yy += 5) for (var xx = B.x + 3; xx + w < B.x + B.w - 3; xx += 6) {
+        var rr = { l: xx - 2, r: xx + w + 2, t: yy - 1, b: yy + h + 1 }, ex = Math.max(rr.l - A0[0], 0, A0[0] - rr.r), ey = Math.max(rr.t - A0[1], 0, A0[1] - rr.b), dd = ex * ex + ey * ey;
+        if (dd < bd && cost(rr) === 0) { bd = dd; best = { n: 0, x: xx, y: yy, r: rr, A: A0, g: 99 }; }
+      }
+    }
+    if (!best) { t.remove(); return; }
+    spans.forEach(function (e, i) { e.setAttribute('x', best.x); e.setAttribute('y', best.y + 10 + i * lh); });
+    if (L.color != null) t.style.fill = col(L.color);
+    t.style.fontWeight = 600;
+    used.push(best.r);
+    if (best.g >= 32 && L.leader !== false) {     // far from its point: a thin leader line to it
+      var r = best.r, cx = Math.max(r.l, Math.min(r.r, best.A[0])), cy = Math.max(r.t, Math.min(r.b, best.A[1]));
+      ctx.S('line', { x1: best.A[0], y1: best.A[1], x2: cx, y2: cy, stroke: col(L.color) || 'var(--ink-3)', 'stroke-width': 0.9, opacity: 0.7 }, ctx.svg);
+    }
+    if (L.dot) { ctx.S('circle', { cx: best.A[0], cy: best.A[1], r: 4.5, fill: col(L.color) || 'var(--ink)', stroke: 'var(--surface)', 'stroke-width': 2 }, ctx.svg); }
+  });
+};
+</script>
+<div class="demo" id="demo-edge"></div>
+<script>
+Course.demo('#demo-edge', {
+  title: 'Absorption-edge chart — which material sees which wavelength',
+  controls: [
+    { key: 'lam', label: 'Photon wavelength λ', min: 0.35, max: 2.0, step: 0.01, value: 1.31, unit: 'µm', fmt: function (v) { return v.toFixed(2); } }
+  ],
+  render: function (v, ui) {
+    var HC = 1.2398, E = HC / v.lam;
+    var mats = [
+      { n: 'GaN', Eg: 3.39, a: 'start', dy: 0 }, { n: 'GaAs', Eg: 1.424, a: 'end', dy: 20, dx: -12 }, { n: 'InP', Eg: 1.351, a: 'start', dy: 0 },
+      { n: 'Si', Eg: 1.12, a: 'start', dy: 0 }, { n: 'Ge (direct)', Eg: 0.80, a: 'end', dy: 20 }, { n: 'InGaAs', Eg: 0.748, a: 'start', dy: 0 },
+      { n: 'Ge (indirect)', Eg: 0.66, a: 'end', dy: 20 }
+    ];
+    var curve = Course.math.linspace(0.32, 2.1, 180).map(function (l) { return [l, HC / l]; });
+    var vl = [{ v: 0.85 }, { v: 1.31 }, { v: 1.55 }], marks = vl.concat([{ h: E }]), lab = [];
+    [['850 nm', 0.85], ['1310 nm', 1.31], ['1550 nm', 1.55]].forEach(function (q) { lab.push({ at: [[q[1], 4.6], [q[1], 3.9]], gaps: [4], dirs: 'e w', text: q[0] }); });
+    mats.forEach(function (m) {
+      var abs = m.Eg <= E + 1e-9;
+      lab.push({ at: [HC / m.Eg, m.Eg], dot: true, color: abs ? 2 : 'var(--ink-3)', dirs: m.a === 'start' ? 'ne e se' : 'sw w nw', gaps: [4, 8, 14], text: m.n });
+    });
+    var sl = [{ name: 'photon energy 1.24 / λ', pts: curve, color: 1 }];
+    lab.push({ at: [[1.95, E], [1.8, E], [0.55, E], [0.45, E], [1.1, E]], gaps: [4, 8], dirs: 'n s', leader: false, color: 1, text: 'hν = ' + E.toFixed(3) + ' eV\nE_g below this line: absorbed' });
+    ui.plot({
+      h: 360,
+      x: { label: 'Wavelength (µm)', min: 0.3, max: 2.1, short: 'λ (µm)' },
+      y: { label: 'Energy (eV)', log: true, min: 0.5, max: 5 },
+      series: sl, marks: marks.concat([{ pt: [v.lam, E], color: 1 }]),
+      draw: function (ctx) { plotLabels(ctx, sl, lab, marks); }
+    });
+    ui.note('Each marker sits at (λ<sub>g</sub>, E<sub>g</sub>) on the photon-energy curve. A material absorbs every wavelength to the <b>left</b> of its marker. Model: sharp edge at E<sub>g</sub>, 300 K gaps from the table; real edges are soft, and the indirect edge of Ge (and Si) absorbs only weakly.');
+  }
+});
+</script>
+
+<div class="ex" data-title="Why silicon photonics needs three materials">
+<p>At 1310 nm the photon carries $h\nu = hc/\lambda$ (A3.1), with $hc = 1.2398\un{eV\,\mu m}$: $1.2398/1.31 = 0.946\un{eV}$.</p>
+$$ \underbrace{1.12\un{eV}}_{\text{Si}} \gt 0.946\un{eV} \gt \underbrace{0.80\un{eV}}_{\text{Ge, direct}} \gt \underbrace{0.748\un{eV}}_{\text{InGaAs}} $$
+<p>Si is transparent: the waveguide. Ge and InGaAs absorb: the detector. Emitting 0.946 eV needs a direct gap of that size: an InP-based alloy.</p>
+</div>
+</section>
+
+<section class="sec" id="direct">
+<h2>Direct and indirect gaps</h2>
+<p class="lead">An electron in a crystal has an energy $E$ and a crystal momentum $\hbar k$. A photon carries plenty of energy but almost no momentum, so optical transitions are vertical on an $E$–$k$ diagram.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 318" role="img" aria-label="Energy versus crystal momentum. Left, direct gap: the conduction-band minimum sits directly above the valence-band maximum, so an electron drops vertically and emits a photon. Right, indirect gap: the lowest conduction-band valley is displaced in momentum, so recombination also needs a phonon; a higher valley at k equals zero still allows direct absorption.">
+  <line class="dim" x1="356" y1="14" x2="356" y2="306"/>
+  <text x="180" y="22" class="mid t">Direct gap</text><text x="180" y="40" class="mid s">GaAs · InP · InGaAs · InGaAsP</text>
+  <text x="540" y="22" class="mid t">Indirect gap</text><text x="540" y="40" class="mid s">Si · Ge</text>
+  <!-- LEFT axes -->
+  <line x1="40" y1="270" x2="40" y2="52" marker-end="url(#arr)"/><text x="48" y="60" class="s">E</text>
+  <line x1="40" y1="270" x2="326" y2="270" marker-end="url(#arr)"/><text x="330" y="288" class="s end">k</text>
+  <text x="180" y="288" class="mid s">k = 0</text><line class="dim" x1="180" y1="266" x2="180" y2="274"/>
+  <!-- bands -->
+  <path d="M110 58 Q180 162 250 58"/>
+  <path d="M100 258 Q180 142 260 258"/>
+  <text x="258" y="70" class="s">conduction band</text>
+  <text x="252" y="232" class="s">valence band</text>
+  <circle cx="172" cy="100" r="3.5" class="f-ink"/><circle cx="188" cy="100" r="3.5" class="f-ink"/>
+  <circle cx="172" cy="211" r="3.5" class="f-surface"/><circle cx="188" cy="211" r="3.5" class="f-surface"/>
+  <line x1="180" y1="116" x2="180" y2="192" marker-end="url(#arr)"/>
+  <path class="opt" d="M192 154 q5 -8 10 0 t10 0 t10 0 t10 0 h10" marker-end="url(#arr-opt)"/>
+  <text x="252" y="158" class="s opt">photon, hν ≈ E<tspan dy="3" font-size="10">g</tspan></text>
+  <line class="dim" x1="92" y1="110" x2="92" y2="200" marker-start="url(#arr-mute)" marker-end="url(#arr-mute)"/>
+  <text x="84" y="159" class="end">E<tspan dy="4" font-size="10">g</tspan></text>
+  <text x="180" y="308" class="mid s">a photon alone balances energy and momentum</text>
+  <!-- RIGHT axes -->
+  <line x1="396" y1="270" x2="396" y2="52" marker-end="url(#arr)"/><text x="404" y="60" class="s">E</text>
+  <line x1="396" y1="270" x2="690" y2="270" marker-end="url(#arr)"/><text x="694" y="288" class="s end">k</text>
+  <text x="470" y="288" class="mid s">k = 0 (Γ)</text><line class="dim" x1="470" y1="266" x2="470" y2="274"/>
+  <text x="600" y="288" class="mid s">side valley</text><line class="dim" x1="600" y1="266" x2="600" y2="274"/>
+  <path d="M424 56 C440 56 452 96 470 96 C488 96 505 66 530 66 C560 66 572 128 600 128 C626 128 640 84 652 58"/>
+  <path d="M390 258 Q470 142 550 258"/>
+  <circle cx="592" cy="118" r="3.5" class="f-ink"/><circle cx="608" cy="118" r="3.5" class="f-ink"/>
+  <circle cx="462" cy="211" r="3.5" class="f-surface"/><circle cx="478" cy="211" r="3.5" class="f-surface"/>
+  <line class="ctrl dash" x1="592" y1="134" x2="488" y2="194" marker-end="url(#arr-ctrl)"/>
+  <text x="572" y="184" class="s ctrl">recombination needs a</text>
+  <text x="572" y="200" class="s ctrl">phonon for the momentum</text>
+  <line class="opt" x1="470" y1="192" x2="470" y2="104" marker-end="url(#arr-opt)"/>
+  <text x="408" y="128" class="s opt">direct</text>
+  <text x="408" y="144" class="s opt">absorption</text>
+  <text x="540" y="308" class="mid s">Ge: side valley 0.66 eV, Γ valley 0.80 eV · Si: 1.12 eV and ≈ 3.4 eV</text>
+</svg>
+<div class="key-row"><span><i class="sw" style="background:var(--ink);border-radius:50%"></i>electron</span><span><i class="sw" style="border-radius:50%"></i>hole</span><span><i class="sw c-opt"></i>photon, direct transition</span><span><i class="sw line" style="border-top:2px dashed var(--c-ctrl)"></i>phonon-assisted recombination</span></div>
+<figcaption><b>Drawn:</b> a sketch of electron energy $E$ against crystal momentum $k$, for a direct-gap semiconductor (left: GaAs, InP, InGaAs) and an indirect-gap one (right: Si, Ge); the upper curve is the conduction band, the lower the valence band. Left: electrons and holes sit at the same $k$ and recombine into a photon. Right: the electrons collect at a different $k$, so recombination also needs a phonon (a lattice vibration); absorption at $k = 0$ stays strong above the direct gap.</figcaption>
+</figure>
+
+<p>How efficiently a material emits is a race between two ways for an electron–hole pair to recombine: radiatively, with lifetime $\tau_{rr}$, or without light, with lifetime $\tau_{nr}$. The two rates add to give the total rate $1/\tau_c$, and $\eta_{\mathrm{int}}$ is the radiative share of it.</p>
+<div class="eq" data-label="Internal quantum efficiency" data-src="Agrawal (2021) Eqs. (3.1.2)–(3.1.3)" data-cite="3">
+$$ \eta_{\mathrm{int}} = \frac{\tau_{nr}}{\tau_{rr} + \tau_{nr}}, \qquad \frac{1}{\tau_c} = \frac{1}{\tau_{rr}} + \frac{1}{\tau_{nr}} $$
+<div class="where">$\tau_{rr}$ radiative lifetime · $\tau_{nr}$ non-radiative lifetime · $\tau_c$ carrier lifetime</div>
+</div>
+
+<p>In a direct gap the radiative path is fast, so about half the pairs emit a photon: $\eta_{\mathrm{int}} \approx 0.5$ in GaAs and InP. In an indirect gap the need for a phonon makes $\tau_{rr}$ far longer than $\tau_{nr}$, and almost every pair recombines without light: $\eta_{\mathrm{int}} \sim 10^{-5}$ in Si and Ge (Agrawal <a class="cite" href="#src-3">[3]</a> §3.1.2).</p>
+<div class="trap"><p><b>Indirect does not mean “cannot absorb”</b>, only “cannot emit efficiently”. Germanium's direct valley is only 0.14 eV above its indirect one, so it absorbs strongly below about 1.55 µm: the detector of silicon photonics. Silicon's indirect gap (1.12 eV) already exceeds the photon energy and its direct gap is far higher, so at 1310 and 1550 nm it neither absorbs nor emits.</p></div>
+</section>
+
+<section class="sec" id="carriers">
+<h2>Electrons, holes and doping</h2>
+<p class="lead">Current is carried by electrons in the conduction band (density $n$) and by <b>holes</b>, missing electrons in the valence band (density $p$). The <b>Fermi level</b> $E_F$ is the energy at which a state is half full; its position sets both densities.</p>
+
+<p>The density of each carrier falls exponentially with the distance between the Fermi level and its band edge, measured in units of $kT$. The prefactors $N_c$ and $N_v$ count the states available near each edge.</p>
+<div class="eq" data-label="Carrier densities (Boltzmann limit)" data-src="Coldren, Corzine &amp; Mašanović (2012) book Appendix 1, Eqs. (A1.10)–(A1.11); the hole expression is the mirror image" data-cite="1">
+$$ \begin{aligned} n &= N_c\,e^{-(E_c - E_F)/kT}, \qquad p = N_v\,e^{-(E_F - E_v)/kT} \\[6pt] N_{c,v} &= 2\left(\frac{2\pi\,m^*_{c,v}\,kT}{h^2}\right)^{3/2} \\[6pt] &= \underbrace{2\left(\frac{2\pi\,m_0\,k\,(300\un{K})}{h^2}\right)^{3/2}}_{2.51\e{19}\un{cm^{-3}}}\left(\frac{m^*_{c,v}}{m_0}\right)^{3/2}\left(\frac{T}{300\un{K}}\right)^{3/2} \\[6pt] &= 2.51\e{19}\left(\frac{m^*_{c,v}}{m_0}\right)^{3/2}\left(\frac{T}{300\un{K}}\right)^{3/2}\un{cm^{-3}} \end{aligned} $$
+<div class="where">$E_c$, $E_v$ band edges · $N_c$, $N_v$ effective densities of states · $m^*$ density-of-states effective mass · $m_0$ free-electron mass · $h$ Planck's constant · the factor 2: two spin states per orbital state · lower two lines: the same formula, multiplied and divided by $m_0$ and by $300\un{K}$, so that the bracket is a fixed number: $2.51\e{19}\un{cm^{-3}}$, $N_c$ of a free electron ($m^* = m_0$) at 300 K; the two ratios then scale it to the real mass and temperature · valid while $E_F$ is more than a few $kT$ inside the gap</div>
+</div>
+<p>Where (A3.3) comes from: count the electron states in the conduction band per unit energy, multiply by the chance that each is occupied, and add them up, following Coldren, Corzine &amp; Mašanović (2012) App. 2. Near the band edge the band is a parabola, $E - E_c = \hbar^2k^2/2m^*_c$, with $\hbar = h/2\pi$.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ g_c(E) = \frac{1}{2\pi^2}\left(\frac{2m^*_c}{\hbar^2}\right)^{3/2}\sqrt{E - E_c} $$</div><div class="dw">density of states per unit volume and energy: the states inside a sphere of radius $k$ in $k$-space, $2\times(4\pi k^3/3)/(2\pi)^3$ (two spins), differentiated with respect to $E$</div></div>
+<div class="dl"><div class="dm">$$ f(E) = \frac{1}{1 + e^{(E - E_F)/kT}} \approx e^{-(E - E_F)/kT} $$</div><div class="dw">occupation: the Fermi function, which becomes the Boltzmann factor when $E - E_F \gg kT$ for every state in the band, i.e. $E_F$ a few $kT$ below $E_c$</div></div>
+<div class="dl"><div class="dm">$$ n = \int_{E_c}^{\infty} g_c(E)\,f(E)\,dE $$</div><div class="dw">electrons per unit volume: states times occupation, summed over the band</div></div>
+<div class="dl"><div class="dm">$$ n = \frac{1}{2\pi^2}\left(\frac{2m^*_c kT}{\hbar^2}\right)^{3/2} e^{-(E_c - E_F)/kT}\int_0^{\infty}\sqrt{x}\,e^{-x}\,dx $$</div><div class="dw">substitute $x = (E - E_c)/kT$, so $\sqrt{E - E_c}\,dE = (kT)^{3/2}\sqrt{x}\,dx$, and take the constant factor $e^{-(E_c - E_F)/kT}$ out</div></div>
+<div class="dl"><div class="dm">$$ \int_0^{\infty}\sqrt{x}\,e^{-x}\,dx = \Gamma\!\left(\tfrac{3}{2}\right) = \frac{\sqrt{\pi}}{2} $$</div><div class="dw">a standard integral (the gamma function)</div></div>
+<div class="dl"><div class="dm">$$ \frac{1}{2\pi^2}\,\frac{\sqrt{\pi}}{2}\left(\frac{2m^*_c kT}{\hbar^2}\right)^{3/2} = 2\left(\frac{m^*_c kT}{2\pi\hbar^2}\right)^{3/2} = 2\left(\frac{2\pi m^*_c kT}{h^2}\right)^{3/2} $$</div><div class="dw">collect the constants: $2^{3/2}/(4\pi^{3/2}) = 2/(2\pi)^{3/2}$; then $2\pi\hbar^2 = h^2/2\pi$</div></div>
+<div class="dl"><div class="dm">$$ n = N_c\,e^{-(E_c - E_F)/kT}, \qquad N_c = 2\left(\frac{2\pi m^*_c kT}{h^2}\right)^{3/2} $$</div><div class="dw">this prefactor is $N_c$, the effective density of states: equation (A3.3). Holes are the mirror image: empty states in the valence band, $1 - f \approx e^{-(E_F - E)/kT}$, giving $p$ with $N_v$ and $m^*_v$</div></div>
+</div>
+<p>Where $2.51\e{19}$ comes from: it is $N_c$ of (A3.3) for a free electron, $m^* = m_0$, at $T = 300\un{K}$. With $m_0 = 9.109\e{-31}\un{kg}$, $kT = 1.381\e{-23}\un{J/K}\times 300\un{K} = 4.14\e{-21}\un{J}$ and $h = 6.626\e{-34}\un{J\,s}$:</p>
+$$ \begin{aligned} 2\left(\frac{2\pi m_0\,kT}{h^2}\right)^{3/2} &= 2\left(\frac{2\pi\times 9.109\e{-31}\times 4.14\e{-21}}{(6.626\e{-34})^2}\right)^{3/2} \\[4pt] &= 2\left(5.40\e{16}\un{m^{-2}}\right)^{3/2} = 2.51\e{25}\un{m^{-3}} = 2.51\e{19}\un{cm^{-3}} \end{aligned} $$
+<p>A real band has its own mass and temperature, hence the two ratios: silicon's conduction band, $m^*_c = 1.08\,m_0$, gives $N_c = 2.51\e{19}\times 1.08^{3/2} = 2.8\e{19}\un{cm^{-3}}$ at 300 K.</p>
+<p>Multiply the two densities: the exponents add to $-(E_c - E_v)/kT = -E_g/kT$ and $E_F$ drops out. The product $np$ therefore depends only on the material and the temperature, not on the doping.</p>
+<div class="eq" data-label="Mass action and intrinsic density" data-src="Derived: product of the two expressions above (E_F cancels)">
+$$ n\,p = n_i^2, \qquad n_i = \sqrt{N_c N_v}\;e^{-E_g/2kT} $$
+<div class="where">$n_i$ intrinsic density: $n = p = n_i$ in a pure crystal · silicon at 300 K: $n_i \approx 1.0\e{10}\un{cm^{-3}}$, against $5\e{22}$ atoms per cm³</div>
+</div>
+<p>Each donor atom gives one electron, so $n$ is set by $N_D$, and mass action then forces $p$ down by the same factor. Inserting $n = N_D$ into the density expression gives the shift of the Fermi level away from mid-gap, towards the conduction band.</p>
+<div class="eq" data-label="Doping" data-src="Derived from mass action with charge neutrality, for N_D ≫ n_i (n-type); swap symbols for p-type">
+$$ n \approx N_D, \qquad p = \frac{n_i^2}{N_D}, \qquad E_F - E_i = kT\,\ln\frac{N_D}{n_i} $$
+<div class="where">$N_D$ donor density (phosphorus, arsenic: n-type) · $N_A$ acceptor density (boron: p-type) · $E_i$ Fermi level of the pure crystal, near mid-gap · majority carrier: the plentiful one; minority carrier: the other</div>
+</div>
+
+<div class="ex" data-title="n-type silicon at 10¹⁷ cm⁻³">
+<p>Two phosphorus atoms per million silicon atoms, $N_D = 10^{17}\un{cm^{-3}}$:</p>
+$$ \begin{aligned} n &\approx N_D = 10^{17}\un{cm^{-3}}, \qquad p = \frac{n_i^2}{N_D}\;\text{(A3.5)} = \frac{(10^{10})^2}{10^{17}} = 10^{3}\un{cm^{-3}} \\[4pt] E_c - E_F &= kT\ln\frac{N_c}{N_D}\;\text{(A3.3), with } n = N_D: \;\; 25.9\un{meV}\times\ln\frac{2.8\e{19}}{10^{17}} = 0.146\un{eV} \end{aligned} $$
+<p>Doping raised $n$ ten-million-fold and cut $p$ by the same factor. ($N_c = 2.8\e{19}\un{cm^{-3}}$ follows from $m^*_c = 1.08\,m_0$.)</p>
+</div>
+<figure class="fig narrow">
+<div id="plot-water"></div>
+<figcaption><b>Plotted:</b> electron and hole densities in silicon at 300 K against the Fermi level measured from mid-gap, $n = n_i e^{(E_F - E_i)/kT}$ and $p = n_i^2/n$, from (A3.3)–(A3.5) with $n_i = 10^{10}\un{cm^{-3}}$ and $kT = 25.9$ meV (Boltzmann limit; it fails within a few $kT$ of either band edge, about 0.56 eV away). The curves cross at $n_i$; $N_D = 10^{17}\un{cm^{-3}}$ puts $E_F$ 0.417 eV above $E_i$ (0.146 eV below $E_c$), where $n = 10^{17}$ and $p = 10^{3}\un{cm^{-3}}$. Each $kT$ of Fermi-level shift multiplies one density by e and divides the other by e.</figcaption>
+</figure>
+<script>
+(function () {
+  var kT = 0.0259, ni = 1e10, xs = Course.math.linspace(-0.5, 0.5, 101), x17 = kT * Math.log(1e17 / ni);
+  Course.plot('#plot-water', {
+    w: 560, h: 340,
+    x: { label: 'Fermi level from mid-gap, E_F − E_i (eV)', min: -0.5, max: 0.5, short: 'E_F − E_i' }, y: { label: 'Carrier density (cm^{-3})', log: true, min: 1e1, max: 1e19 },
+    series: [{ name: 'electrons n', pts: xs.map(function (x) { return [x, ni * Math.exp(x / kT)]; }), color: 1, width: 2.4 },
+             { name: 'holes p', pts: xs.map(function (x) { return [x, ni * Math.exp(-x / kT)]; }), color: 2, width: 2.4 }],
+    marks: [{ v: x17 },
+            { v: 0 }, { pt: [0, ni], color: 7 }, { text: 'intrinsic, E_F = E_i: n = p = n_i = 10^{10}', at: [-0.02, 40], anchor: 'end' },
+            { pt: [x17, 1e17], label: 'N_D = 10^{17}: n = 10^{17} at ' + x17.toFixed(3) + ' eV', color: 1, anchor: 'end', dx: -4, dy: -2 },
+            { pt: [x17, 1e3], label: 'p = 10^{3}', color: 2, anchor: 'end', dy: 24 }]
+  });
+})();
+</script>
+
+
+<p>Typical silicon doping: $10^{17}$–$10^{18}\un{cm^{-3}}$ in a modulator junction, $10^{20}\un{cm^{-3}}$ in the P++ and N++ contact regions. The intrinsic density is very sensitive to temperature: with $n_i \propto T^{3/2}e^{-E_g/2kT}$ (A3.3, A3.4), $\dd\ln n_i/\dd T = 3/(2T) + E_g/(2kT^2) = 0.005 + 0.072 = 0.077\un{K^{-1}}$ for silicon at 300 K, so $n_i$ doubles every $\ln 2/0.077 = 9\un{K}$.</p>
+<p class="lead">Free carriers also absorb light and lower the refractive index. That side effect is the silicon modulator: <a data-ch-link="D1"></a>.</p>
+</section>
+
+<section class="sec" id="transport">
+<h2>Drift, diffusion and resistance</h2>
+<p class="lead">Carriers move for two reasons: a field pushes them (drift), or there are more of them on one side (diffusion).</p>
+
+<div class="eq" data-label="Drift and velocity saturation" data-src="Chrostowski &amp; Hochberg (2015) Eqs. (7.3)–(7.4), Table 7.1" data-cite="2">
+$$ v = \mu E \;\;\text{(low field)}, \qquad v = \frac{\mu E}{\sqrt{1 + (\mu E/v_{\mathrm{sat}})^2}} \;\xrightarrow{\;E \gg v_{\mathrm{sat}}/\mu\;}\; v_{\mathrm{sat}} \approx 10^{7}\un{cm/s} $$
+<div class="where">$\mu$ mobility, cm²/V·s · $E$ electric field · $v_{\mathrm{sat}}$ saturation velocity: above a few kV/cm, carriers lose energy to the lattice as fast as the field supplies it</div>
+</div>
+
+<p>At low field the velocity is proportional to the field, with the mobility as the constant. The second form bends that straight line over so that the velocity never exceeds $v_{\mathrm{sat}}$. The plot shows the changeover for electrons and holes in silicon and germanium: the higher the mobility, the lower the field at which the curve flattens.</p>
+<figure class="fig narrow">
+<div id="plot-ve"></div>
+<figcaption><b>Plotted:</b> carrier drift velocity (cm/s) against electric field (V/cm), both on log axes, for electrons and holes in silicon and germanium; the legend gives each low-field mobility. At low field the velocity is $\mu E$ (a straight line of slope 1); at high field it saturates near $10^7$ cm/s. Curves: Eq. (7.4) of Chrostowski &amp; Hochberg <a class="cite" href="#src-2">[2]</a> with their Table 7.1 values (undoped). In a reverse-biased junction the field is 10⁵ V/cm or more, so carriers cross at $v_{\mathrm{sat}}$: 0.1 µm per picosecond.</figcaption>
+</figure>
+<script>
+(function () {
+  var Es = Course.math.logspace(1e2, 1e6, 120);
+  var mk = function (mu, vs) { return Es.map(function (E) { return [E, mu * E / Math.sqrt(1 + Math.pow(mu * E / vs, 2))]; }); };
+  Course.plot('#plot-ve', {
+    w: 560, h: 310,
+    x: { label: 'Electric field (V/cm)', log: true, min: 1e2, max: 1e6, short: 'E (V/cm)' },
+    y: { label: 'Drift velocity (cm/s)', log: true, min: 1e5, max: 2e7 },
+    series: [
+      { name: 'Si electrons (1400 cm²/V·s)', pts: mk(1400, 1e7), color: 1 },
+      { name: 'Si holes (500)', pts: mk(500, 0.7e7), color: 2 },
+      { name: 'Ge electrons (3900)', pts: mk(3900, 0.7e7), color: 3 },
+      { name: 'Ge holes (1900)', pts: mk(1900, 0.63e7), color: 4 }
+    ],
+    marks: [{ h: 1e7, label: '10⁷ cm/s', left: true }]
+  });
+})();
+</script>
+
+<p>The current density adds the two mechanisms. The drift term is charge times density times the velocity $\mu_n E$, and the diffusion term is proportional to the density gradient.</p>
+<div class="grid2">
+<div class="eq" data-label="Current density" data-src="Standard drift–diffusion form (Sze &amp; Ng, Physics of Semiconductor Devices, ch. 1)" data-cite="5">
+$$ \begin{aligned} J_n &= q\,n\,\mu_n E + q\,D_n\frac{\dd n}{\dd x} \\[4pt] \sigma &= q\,(n\mu_n + p\mu_p) \end{aligned} $$
+<div class="where">$D_n$ diffusion coefficient, cm²/s · $\sigma$ conductivity · same form for holes with $-qD_p\,\dd p/\dd x$</div>
+</div>
+<div class="eq" data-label="Einstein relation and diffusion length" data-src="Coldren et al. (2012) Appendix 2, text with book Appendix 1, Eq. (A1.15)" data-cite="1">
+$$ \frac{D}{\mu} = \frac{kT}{q}, \qquad L = \sqrt{D\,\tau} $$
+<div class="where">$\tau$ minority-carrier lifetime · $L$ average distance a minority carrier diffuses before it recombines</div>
+</div>
+</div>
+<p>For a thin doped layer the conductivity is best expressed per square. With one carrier type $\sigma = q\mu N$, and a square piece of a layer of thickness $t$ has resistance $1/(\sigma t)$ whatever its size. The total resistance is that value times the number of squares in series between the contacts.</p>
+<div class="eq" data-label="Sheet resistance" data-src="Derived: R = ρL/(Wt) with ρ = 1/(qμN); used in Chrostowski &amp; Hochberg Eq. (6.14)" data-cite="2">
+$$ R = R_{\mathrm{sh}}\,\frac{L}{W}, \qquad R_{\mathrm{sh}} = \frac{1}{q\,\mu\,N\,t} \quad [\Omega/\mathrm{sq}] $$
+<div class="where">$N$ carrier (doping) density · $t$ layer thickness · $L/W$ the number of squares between the contacts · this sets the series resistance of every modulator and photodiode: <a data-ch-link="K1"></a></div>
+</div>
+
+<div class="ex" data-title="Doping costs mobility">
+<p>Chrostowski &amp; Hochberg <a class="cite" href="#src-2">[2]</a> model a 220 nm rib with $R_{\mathrm{sh}} = 2.5\un{k\Omega/\mathrm{sq}}$ at $N_D = 3\e{17}$ and $4.0\un{k\Omega/\mathrm{sq}}$ at $N_A = 5\e{17}\un{cm^{-3}}$. The mobilities those numbers imply, with $q = 1.6\e{-19}\un{C}$, the densities in cm⁻³, $t = 220\un{nm} = 2.2\e{-5}\un{cm}$ and $R_{\mathrm{sh}}$ in Ω/sq:</p>
+$$ \begin{aligned} \mu_n &= \frac{1}{q N_D\,t\,R_{\mathrm{sh}}}\;\text{(A3.9)} \\ &= \frac{1}{1.6\e{-19}\times 3\e{17}\times 2.2\e{-5}\times 2500} \\ &\approx 380\un{cm^2/V\,s} \\[8pt] \mu_p &= \frac{1}{q N_A\,t\,R_{\mathrm{sh}}}\;\text{(A3.9)} \\ &= \frac{1}{1.6\e{-19}\times 5\e{17}\times 2.2\e{-5}\times 4000} \\ &\approx 140\un{cm^2/V\,s} \end{aligned} $$
+<p>Three to four times below the undoped 1400 and 500: ionised dopants scatter carriers. More doping lowers resistance less than proportionally, and adds optical loss.</p>
+</div>
+<p class="lead">A metal touching lightly doped silicon forms a rectifying barrier. Doping the surface to ~10²⁰ cm⁻³ makes the barrier thin enough to tunnel through: an <b>ohmic contact</b>, which is why every junction ends in P++ and N++ regions.</p>
+</section>
+
+<section class="sec" id="junction">
+<h2>The pn junction</h2>
+<p class="lead">Where p meets n, electrons and holes diffuse across and annihilate, leaving a layer of fixed, ionised dopants: the <b>depletion region</b>. Its charge builds a field that stops further diffusion.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 424" role="img" aria-label="Depletion approximation of an abrupt pn junction, stacked vertically: the junction with its depletion region of width W, the charge density (negative ionised acceptors on the p side, positive ionised donors on the n side, equal areas), the triangular electric field peaking at the junction, and the potential rising by the built-in voltage minus the applied voltage.">
+  <!-- device bar -->
+  <rect class="m-p" x="60" y="44" width="60" height="40"/><rect class="m-i" x="120" y="44" width="240" height="40"/><rect class="m-n" x="360" y="44" width="70" height="40"/>
+  <text x="90" y="69" class="mid">p</text><text x="395" y="69" class="mid">n</text>
+  <text x="160" y="69" class="mid">− − −</text><text x="280" y="69" class="mid">+   +   +   +</text>
+  <line class="dim" x1="120" y1="30" x2="360" y2="30" marker-start="url(#arr-mute)" marker-end="url(#arr-mute)"/>
+  <text x="240" y="22" class="mid">W</text>
+  <line class="dim dash" x1="120" y1="88" x2="120" y2="398"/><line class="dim dash" x1="200" y1="88" x2="200" y2="398"/><line class="dim dash" x1="360" y1="88" x2="360" y2="398"/>
+  <text x="120" y="414" class="mid s">−x<tspan dy="3" font-size="10">p</tspan></text><text x="200" y="414" class="mid s">0</text><text x="360" y="414" class="mid s">x<tspan dy="3" font-size="10">n</tspan></text>
+  <!-- charge -->
+  <text x="14" y="154" class="t">ρ(x)</text>
+  <line x1="60" y1="150" x2="430" y2="150"/>
+  <rect class="box-elec" x="120" y="150" width="80" height="32"/>
+  <rect class="box-ctrl" x="200" y="134" width="160" height="16"/>
+  <text x="160" y="198" class="mid s">−qN<tspan dy="3" font-size="10">A</tspan></text>
+  <text x="280" y="126" class="mid s">+qN<tspan dy="3" font-size="10">D</tspan></text>
+  <!-- field -->
+  <text x="14" y="244" class="t">E(x)</text>
+  <line x1="60" y1="240" x2="430" y2="240"/>
+  <path class="thick" d="M120 240 L200 292 L360 240"/>
+  <text x="212" y="308" class="s">−E<tspan dy="3" font-size="10">max</tspan></text>
+  <!-- potential -->
+  <text x="14" y="364" class="t">V(x)</text>
+  <path class="thick" d="M60 390 H120 Q160 390 200 370 Q280 330 360 330 H430"/>
+  <line class="dim" x1="446" y1="388" x2="446" y2="332" marker-start="url(#arr-mute)" marker-end="url(#arr-mute)"/>
+  <text x="446" y="406" class="mid s">V<tspan dy="3" font-size="10">bi</tspan><tspan dy="-3"> − V</tspan></text>
+  <!-- right column -->
+  <text x="470" y="60" class="t">Read it top to bottom</text>
+  <text x="470" y="128" class="s">Charge: dopant ions left behind.</text>
+  <text x="470" y="145" class="s">Neutral overall, so the areas match:</text>
+  <text x="470" y="163">N<tspan dy="4" font-size="10">A</tspan><tspan dy="-4"> x</tspan><tspan dy="4" font-size="10">p</tspan><tspan dy="-4"> = N</tspan><tspan dy="4" font-size="10">D</tspan><tspan dy="-4"> x</tspan><tspan dy="4" font-size="10">n</tspan></text>
+  <text x="470" y="181" class="s">The lighter-doped side depletes further.</text>
+  <text x="470" y="232" class="s">Field: integrate the charge (Gauss).</text>
+  <text x="470" y="249" class="s">It peaks at the junction:</text>
+  <text x="470" y="267">E<tspan dy="4" font-size="10">max</tspan><tspan dy="-4"> = q N</tspan><tspan dy="4" font-size="10">A</tspan><tspan dy="-4"> x</tspan><tspan dy="4" font-size="10">p</tspan><tspan dy="-4"> / ε</tspan></text>
+  <text x="470" y="338" class="s">Potential: integrate the field.</text>
+  <text x="470" y="355" class="s">Triangle area = total barrier:</text>
+  <text x="470" y="373">½ E<tspan dy="4" font-size="10">max</tspan><tspan dy="-4"> W = V</tspan><tspan dy="4" font-size="10">bi</tspan><tspan dy="-4"> − V</tspan></text>
+</svg>
+<div class="key-row"><span><i class="sw m-p"></i>p-type</span><span><i class="sw m-n"></i>n-type</span><span><i class="sw m-i"></i>depletion region</span><span><i class="sw" style="background:color-mix(in srgb, var(--c-elec) 12%, var(--surface));border-color:var(--c-elec)"></i>negative charge (ionised acceptors)</span><span><i class="sw" style="background:color-mix(in srgb, var(--c-ctrl) 12%, var(--surface));border-color:var(--c-ctrl)"></i>positive charge (ionised donors)</span></div>
+<figcaption><b>Drawn:</b> an abrupt pn junction and, stacked below it on the same position axis $x$, its charge density $\rho(x)$, electric field $E(x)$ and potential $V(x)$. The depletion approximation: no free carriers between $-x_p$ and $x_n$, neutral outside. Drawn for $N_A = 2N_D$. Everything about the junction follows from integrating the charge twice.</figcaption>
+</figure>
+
+<p>The built-in potential is the voltage the junction must develop for the Fermi level to be flat across it. It is the sum of the Fermi-level shifts on the two sides divided by $q$, each given by the doping expression of the earlier section, which is why the product $N_A N_D$ appears over $n_i^2$.</p>
+<div class="eq" data-label="Built-in potential" data-src="Chrostowski &amp; Hochberg (2015) Eq. (6.7) · Ghione (2009) Eq. (4.14)" data-cite="2,4">
+$$ V_{bi} = \frac{kT}{q}\,\ln\frac{N_A N_D}{n_i^2} $$
+</div>
+<p>Combining the peak field, charge neutrality and the triangle area leaves one equation for $W$. The barrier $V_{bi} - V$ sits under a square root, so reverse bias widens the region, but slowly.</p>
+<div class="eq key" data-label="Depletion width" data-src="Chrostowski &amp; Hochberg (2015) Eqs. (6.6), (6.8)" data-cite="2">
+$$ W = \sqrt{\frac{2\,\varepsilon_0\varepsilon_s}{q}\;\frac{N_A + N_D}{N_A N_D}\;(V_{bi} - V)}, \qquad x_p = \frac{W}{1 + N_A/N_D}, \quad x_n = \frac{W}{1 + N_D/N_A} $$
+<div class="where">$V$ applied voltage, positive = forward, negative = reverse ($V = -V_R$) · $\varepsilon_s$ relative permittivity, 11.7 for Si (texts quote 11.7 to 11.9) · valid for an abrupt junction and $V \lt V_{bi}$</div>
+</div>
+<p>Where (A3.11) comes from: the depletion approximation of the figure above. Chrostowski &amp; Hochberg <a class="cite" href="#src-2">[2]</a> state the result without derivation; here it follows from Gauss's law, integrating the fixed dopant charge once for the field and once more for the potential, with charge neutrality fixing how $W$ splits between the two sides.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ \frac{\dd E}{\dd x} = \frac{\rho}{\varepsilon_0\varepsilon_s}, \qquad \rho = \begin{cases} -qN_A, & -x_p \lt x \lt 0 \\ +qN_D, & 0 \lt x \lt x_n \end{cases} $$</div><div class="dw">Poisson (Gauss) in one dimension; only ionised dopants are left in the depleted region, no free carriers</div></div>
+<div class="dl"><div class="dm">$$ N_A\,x_p = N_D\,x_n, \qquad W = x_p + x_n $$</div><div class="dw">the junction is neutral overall: equal charge on the two sides (equal areas in the charge plot)</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} x_p &= \frac{N_D\,W}{N_A + N_D} = \frac{W}{1 + N_A/N_D} \\ x_n &= \frac{N_A\,W}{N_A + N_D} = \frac{W}{1 + N_D/N_A} \end{aligned} $$</div><div class="dw">solve the two relations for $x_p$ and $x_n$: the edges of (A3.11)</div></div>
+<div class="dl"><div class="dm">$$ E_{\max} = \frac{q N_A x_p}{\varepsilon_0\varepsilon_s} = \frac{q}{\varepsilon_0\varepsilon_s}\,\frac{N_A N_D}{N_A + N_D}\,W $$</div><div class="dw">integrate the charge from $-x_p$, where $E = 0$, to the junction; the field is linear on each side and peaks at $x = 0$</div></div>
+<div class="dl"><div class="dm">$$ V_{bi} - V = \int_{-x_p}^{x_n} |E|\,\dd x = \tfrac12\,E_{\max}\,W $$</div><div class="dw">integrate the field: the area of the field triangle is the total barrier, reduced by the applied voltage $V$</div></div>
+<div class="dl"><div class="dm">$$ V_{bi} - V = \frac{q}{2\,\varepsilon_0\varepsilon_s}\,\frac{N_A N_D}{N_A + N_D}\,W^2 $$</div><div class="dw">insert $E_{\max}$ from the row above</div></div>
+<div class="dl"><div class="dm">$$ W = \sqrt{\frac{2\,\varepsilon_0\varepsilon_s}{q}\;\frac{N_A + N_D}{N_A N_D}\;(V_{bi} - V)} $$</div><div class="dw">solve for $W$: equation (A3.11)</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} W &= \sqrt{\frac{2\,\varepsilon_0\varepsilon_s}{q}\;\frac{N_A + N_D}{N_A N_D}\;(V_{bi} - V)} \\ &= \sqrt{1.293\e{9}\un{V^{-1}m^{-1}} \times 4.0\e{-24}\un{m^3} \times 2.92\un{V}} \\ &= 1.23\e{-7}\un{m} = 123\un{nm} \end{aligned} $$</div><div class="dw">check with the example below: $N_A = N_D = 5\e{17}\un{cm^{-3}} = 5\e{23}\un{m^{-3}}$, $\varepsilon_s = 11.7$, $V_{bi} = 0.92$ V, $V = -2$ V</div></div>
+</div>
+<p>The peak field is the triangle-area relation solved for $E_{\max}$. The capacitance comes from the charge that a small voltage step adds at the two depletion edges, a distance $W$ apart, which is the parallel-plate formula with plate spacing $W$.</p>
+<div class="eq key" data-label="Peak field and junction capacitance" data-src="Derived by integrating the depletion charge (figure above); the capacitance agrees with the C_j expression beside Eq. (6.14) of Chrostowski &amp; Hochberg" data-cite="2">
+$$ E_{\max} = \frac{2\,(V_{bi} - V)}{W}, \qquad \frac{C_j}{A} = \frac{\varepsilon_0\varepsilon_s}{W} \;\propto\; \frac{1}{\sqrt{V_{bi} - V}} $$
+<div class="where">$A$ junction area · a reverse-biased junction is a parallel-plate capacitor whose plate spacing grows with voltage (a varactor)</div>
+</div>
+<p>Where (A3.12) comes from: the field is the triangle-area step of the (A3.11) derivation read backwards. The capacitance is the small-signal one, $C_j = \dd Q/\dd V$: the change of the depletion charge on one side when the voltage changes, using $W(V)$ from (A3.11).</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ V_{bi} - V = \tfrac12\,E_{\max}\,W \;\Rightarrow\; E_{\max} = \frac{2\,(V_{bi} - V)}{W} $$</div><div class="dw">area of the field triangle, solved for its height</div></div>
+<div class="dl"><div class="dm">$$ \frac{Q}{A} = q N_D x_n = q N_A x_p = \frac{q\,N_A N_D}{N_A + N_D}\,W $$</div><div class="dw">depletion charge per area on one side, with $x_n$ from (A3.11)</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} W^2 &= \frac{2\,\varepsilon_0\varepsilon_s}{q}\,\frac{N_A + N_D}{N_A N_D}\,(V_{bi} - V) \\ \Rightarrow\; 2W\,\frac{\dd W}{\dd V} &= -\frac{2\,\varepsilon_0\varepsilon_s}{q}\,\frac{N_A + N_D}{N_A N_D} \end{aligned} $$</div><div class="dw">square (A3.11) and differentiate with respect to $V$</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} \frac{C_j}{A} &= \left|\frac{\dd (Q/A)}{\dd V}\right| = \frac{q\,N_A N_D}{N_A + N_D}\,\left|\frac{\dd W}{\dd V}\right| \\ &= \frac{q\,N_A N_D}{N_A + N_D}\cdot\frac{\varepsilon_0\varepsilon_s}{q\,W}\,\frac{N_A + N_D}{N_A N_D} \end{aligned} $$</div><div class="dw">the charge changes only through $W$; insert $|\dd W/\dd V|$ from the row above</div></div>
+<div class="dl"><div class="dm">$$ \frac{C_j}{A} = \frac{\varepsilon_0\varepsilon_s}{W} \;\propto\; \frac{1}{\sqrt{V_{bi} - V}} $$</div><div class="dw">the doping factors cancel; $W \propto \sqrt{V_{bi} - V}$ gives the voltage law: equation (A3.12)</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} E_{\max} &= \frac{2\,(V_{bi} - V)}{W} = \frac{2 \times 2.92\un{V}}{1.23\e{-7}\un{m}} \\ &= 4.75\e{7}\un{V/m} = 4.7\e{5}\un{V/cm} \\[6pt] \frac{C_j}{A} &= \frac{\varepsilon_0\varepsilon_s}{W} = \frac{8.854\e{-12} \times 11.7\un{F/m}}{1.23\e{-7}\un{m}} \\ &= 8.4\e{-4}\un{F/m^2} = 0.84\un{fF/\mu m^2} \end{aligned} $$</div><div class="dw">check at 2 V reverse, $W = 123$ nm from the (A3.11) check: the 2 V row of the table below</div></div>
+</div>
+
+<p>Since $W$ grows as $\sqrt{V_{bi} - V}$, the peak field grows by the same factor and the capacitance falls by it. The demo plots $W$ and $C_j/A$ against voltage: both curves are steepest at the forward-bias end and flatten as the reverse bias increases.</p>
+<div class="demo" id="demo-pn"></div>
+<script>
+Course.demo('#demo-pn', {
+  title: 'pn junction explorer — abrupt silicon junction at 300 K',
+  plots: 2,
+  controls: [
+    { key: 'NA', label: 'Acceptors N_A (p side)', min: 1e16, max: 1e19, value: 5e17, log: true, fmt: function (v) { var p = v.toExponential(1).split('e'); return p[0] + '×10' + Course.sup(+p[1]); }, unit: 'cm⁻³' },
+    { key: 'ND', label: 'Donors N_D (n side)', min: 1e16, max: 1e19, value: 5e17, log: true, fmt: function (v) { var p = v.toExponential(1).split('e'); return p[0] + '×10' + Course.sup(+p[1]); }, unit: 'cm⁻³' },
+    { key: 'V', label: 'Applied voltage V', min: -10, max: 0.6, step: 0.1, value: -2, unit: 'V', fmt: function (v) { return v.toFixed(1); } }
+  ],
+  render: function (v, ui) {
+    var M = Course.math, VT = M.kB * 300 / M.q, eps = 11.7 * M.eps0, ni = 1e10;
+    var NA = v.NA * 1e6, ND = v.ND * 1e6, Vbi = VT * Math.log(v.NA * v.ND / (ni * ni));
+    var Wof = function (V) { return Math.sqrt(2 * eps / M.q * (NA + ND) / (NA * ND) * (Vbi - V)); };
+    var Vmax = Math.min(0.6, Vbi - 0.15), Vop = Math.min(v.V, Vmax);
+    var W = Wof(Vop), Emax = 2 * (Vbi - Vop) / W, C = eps / W;
+    var wp = [], cp = [];
+    for (var i = 0; i <= 212; i++) { var V = -10 + i * 0.05; if (V > Vmax + 1e-9) break; var w = Wof(V); wp.push([V, w * 1e9]); cp.push([V, eps / w * 1e3]); }
+    var Wtop = Wof(-10) * 1e9, Ctop = eps / Wof(Vmax) * 1e3;
+    var Neff = v.NA * v.ND / (v.NA + v.ND), Ecrit = 4e5 / (1 - Math.log10(Neff / 1e16) / 3);
+    var Ecm = Emax / 100, xp = W * 1e9 / (1 + v.NA / v.ND), xn = W * 1e9 / (1 + v.ND / v.NA);
+    var vb = [{ v: Vbi }], sW = [{ name: 'W', pts: wp, color: 1 }], sC = [{ name: 'C/A', pts: cp, color: 3 }];
+    function vbiLab(top) { return { at: [[Vbi, top * 0.9], [Vbi, top * 0.75], [Vbi, top * 0.6], [Vbi, top * 0.45], [Vbi, top * 0.3], [Vbi, top * 0.15]], gaps: [5], dirs: 'w', leader: false, text: 'V_bi = ' + Vbi.toFixed(3) + ' V' }; }
+    ui.plot(0, {
+      title: 'Depletion width',
+      x: { label: 'Applied voltage V (V)', min: -10, max: 1.2, short: 'V (V)' }, y: { label: 'W (nm)', min: 0, max: Wtop * 1.1 },
+      series: sW, marks: vb,
+      draw: function (ctx) { plotLabels(ctx, sW, [vbiLab(Wtop * 1.1),
+        { at: [Vop, W * 1e9], dot: true, color: 2, dirs: 'se s e sw ne', text: 'W = ' + (W * 1e9).toFixed(0) + ' nm (x_p = ' + xp.toFixed(0) + ', x_n = ' + xn.toFixed(0) + ' nm)\nE_max = 2(V_bi − V)/W = ' + (Ecm / 1e5).toFixed(2) + ' × 10⁵ V/cm' },
+        { at: [[-9.6, Wtop * 0.06], [-9.6, Wtop * 0.9]], gaps: [2], dirs: 'e', leader: false, text: '← reverse' }], vb); }
+    });
+    ui.plot(1, {
+      title: 'Junction capacitance per area',
+      x: { label: 'Applied voltage V (V)', min: -10, max: 1.2, short: 'V (V)' }, y: { label: 'C / A (fF/µm²)', min: 0, max: Ctop * 1.1 },
+      series: sC, marks: vb,
+      draw: function (ctx) { plotLabels(ctx, sC, [vbiLab(Ctop * 1.1),
+        { at: [Vop, C * 1e3], dot: true, color: 2, dirs: 'ne n e nw se', text: 'C/A = ' + (C * 1e3).toFixed(2) + ' fF/µm²\n= ' + (C * 1e3 * 220).toFixed(0) + ' fF/mm for a 220 nm-tall junction' }], vb); }
+    });
+    ui.badge(Vop > 0 ? 'Forward bias: junction conducts' : Ecm > Ecrit ? 'Beyond avalanche breakdown' : Ecm > 0.8 * Ecrit ? 'Close to breakdown' : 'Reverse bias: depleted', Vop > 0 ? 'warn' : Ecm > Ecrit ? 'bad' : Ecm > 0.8 * Ecrit ? 'warn' : 'good');
+    ui.note('Model: abrupt junction, depletion approximation, silicon at 300 K (ε<sub>s</sub> = 11.7, n<sub>i</sub> = 10¹⁰ cm⁻³), full ionisation. Curves stop 0.15 V short of V<sub>bi</sub>, where the approximation fails. The breakdown badge uses an empirical critical-field fit for one-sided abrupt silicon junctions (Sze &amp; Ng, ch. 2), applied here with the reduced doping N<sub>A</sub>N<sub>D</sub>/(N<sub>A</sub>+N<sub>D</sub>), and is indicative only. Make one side 100× heavier: the depletion region moves almost entirely into the lighter side.');
+  }
+});
+</script>
+
+<div class="ex" data-title="The junction inside a depletion modulator">
+<p>$N_A = N_D = 5\e{17}\un{cm^{-3}}$ in silicon (the design point of <a data-ch-link="D2"></a>):</p>
+$$ V_{bi} = \frac{kT}{q}\,\ln\frac{N_A N_D}{n_i^2}\;\text{(A3.10)} = 25.85\un{mV}\times\ln\frac{(5\e{17})^2}{(10^{10})^2} = 0.92\un{V} $$
+<p>The table uses $W$ (A3.11), then $E_{\max} = 2\,(V_{bi} - V)/W$ and $C_j/A = \varepsilon_0\varepsilon_s/W$ (A3.12), with $V = -V_R$:</p>
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Reverse bias</th><th class="num">W</th><th class="num">E<sub>max</sub></th><th class="num">C / A</th><th class="num">C, 220 nm tall, per mm</th></tr></thead>
+<tbody>
+<tr><td>0 V</td><td class="num">69 nm</td><td class="num">2.7 × 10⁵ V/cm</td><td class="num">1.50 fF/µm²</td><td class="num">331 fF</td></tr>
+<tr><td>2 V</td><td class="num">123 nm</td><td class="num">4.7 × 10⁵ V/cm</td><td class="num">0.84 fF/µm²</td><td class="num">186 fF</td></tr>
+<tr><td>4 V</td><td class="num">159 nm</td><td class="num">6.2 × 10⁵ V/cm</td><td class="num">0.65 fF/µm²</td><td class="num">143 fF</td></tr>
+</tbody></table></div>
+<p>The mode is about 400 nm wide, and 2 V moves the depletion edges by only 54 nm in total. That is why the effect is weak and modulators are millimetres long, or resonant.</p>
+</div>
+</section>
+
+<section class="sec" id="bias">
+<h2>Bias, current and speed</h2>
+<p class="lead">The built-in barrier holds back majority carriers. Forward bias lowers it and current rises exponentially; reverse bias raises it and only a small leakage flows.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 284" role="img" aria-label="Energy-band diagrams of a pn junction at zero bias, forward bias and reverse bias. At zero bias the Fermi level is flat and the barrier is q times the built-in potential. Forward bias lowers the barrier and splits the quasi-Fermi levels by qV, so electrons and holes are injected across. Reverse bias raises the barrier and widens the depletion region.">
+  <line class="dim" x1="240" y1="14" x2="240" y2="276"/><line class="dim" x1="480" y1="14" x2="480" y2="276"/>
+  <text x="120" y="22" class="mid t">Zero bias</text><text x="360" y="22" class="mid t">Forward bias, V &gt; 0</text><text x="600" y="22" class="mid t">Reverse bias, V = −V<tspan dy="4" font-size="10">R</tspan></text>
+  <text x="50" y="42" class="mid m">p side</text><text x="190" y="42" class="mid m">n side</text>
+  <!-- zero bias -->
+  <path d="M20 70 H90 C115 70 125 120 150 120 H220"/>
+  <path d="M20 150 H90 C115 150 125 200 150 200 H220"/>
+  <line class="ctrl dash" x1="20" y1="134" x2="220" y2="134"/>
+  <text x="22" y="63" class="s">E<tspan dy="3" font-size="10">c</tspan></text><text x="22" y="166" class="s">E<tspan dy="3" font-size="10">v</tspan></text>
+  <text x="120" y="128" class="mid s ctrl">E<tspan dy="3" font-size="10">F</tspan></text>
+  <circle cx="164" cy="113" r="3" class="f-ink"/><circle cx="178" cy="113" r="3" class="f-ink"/><circle cx="192" cy="113" r="3" class="f-ink"/>
+  <circle cx="50" cy="157" r="3" class="f-surface"/><circle cx="64" cy="157" r="3" class="f-surface"/><circle cx="78" cy="157" r="3" class="f-surface"/>
+  <line class="dim dash" x1="96" y1="70" x2="218" y2="70"/>
+  <line class="dim" x1="212" y1="73" x2="212" y2="117" marker-start="url(#arr-mute)" marker-end="url(#arr-mute)"/>
+  <text x="204" y="98" class="end s">qV<tspan dy="3" font-size="10">bi</tspan></text>
+  <text x="120" y="244" class="mid s">drift balances diffusion:</text>
+  <text x="120" y="261" class="mid s">no net current</text>
+  <!-- forward -->
+  <path d="M260 82 H340 C355 82 365 108 380 108 H460"/>
+  <path d="M260 162 H340 C355 162 365 188 380 188 H460"/>
+  <line class="ctrl dash" x1="260" y1="146" x2="384" y2="146"/><line class="ctrl dash" x1="336" y1="122" x2="460" y2="122"/>
+  <text x="262" y="140" class="s ctrl">E<tspan dy="3" font-size="10">Fp</tspan></text>
+  <text x="458" y="136" class="end s ctrl">E<tspan dy="3" font-size="10">Fn</tspan></text>
+  <line class="dim" x1="360" y1="125" x2="360" y2="143" marker-start="url(#arr-mute)" marker-end="url(#arr-mute)"/>
+  <text x="367" y="138" class="s">qV</text>
+  <circle cx="416" cy="101" r="3" class="f-ink"/><circle cx="430" cy="101" r="3" class="f-ink"/><circle cx="444" cy="101" r="3" class="f-ink"/>
+  <circle cx="276" cy="169" r="3" class="f-surface"/><circle cx="290" cy="169" r="3" class="f-surface"/><circle cx="304" cy="169" r="3" class="f-surface"/>
+  <line x1="404" y1="96" x2="330" y2="72" marker-end="url(#arr)"/>
+  <line x1="316" y1="174" x2="390" y2="198" marker-end="url(#arr)"/>
+  <text x="296" y="62" class="mid s">electrons injected</text>
+  <text x="424" y="216" class="mid s">holes injected</text>
+  <text x="360" y="244" class="mid s">barrier q(V<tspan dy="3" font-size="10">bi</tspan><tspan dy="-3"> − V): carriers pour</tspan></text>
+  <text x="360" y="261" class="mid s">across, I grows as exp(qV/kT)</text>
+  <!-- reverse -->
+  <path d="M500 50 H555 C590 50 610 140 645 140 H700"/>
+  <path d="M500 130 H555 C590 130 610 220 645 220 H700"/>
+  <line class="ctrl dash" x1="500" y1="114" x2="560" y2="114"/><line class="ctrl dash" x1="640" y1="154" x2="700" y2="154"/>
+  <text x="502" y="108" class="s ctrl">E<tspan dy="3" font-size="10">Fp</tspan></text>
+  <text x="698" y="168" class="end s ctrl">E<tspan dy="3" font-size="10">Fn</tspan></text>
+  <circle cx="662" cy="133" r="3" class="f-ink"/><circle cx="676" cy="133" r="3" class="f-ink"/>
+  <circle cx="516" cy="137" r="3" class="f-surface"/><circle cx="530" cy="137" r="3" class="f-surface"/>
+  <line class="dim dash" x1="562" y1="50" x2="700" y2="50"/>
+  <line class="dim" x1="692" y1="53" x2="692" y2="124" marker-start="url(#arr-mute)" marker-end="url(#arr-mute)"/>
+  <text x="684" y="80" class="end s">q(V<tspan dy="3" font-size="10">bi</tspan><tspan dy="-3"> + V</tspan><tspan dy="3" font-size="10">R</tspan><tspan dy="-3">)</tspan></text>
+  <text x="600" y="244" class="mid s">barrier grows, W widens:</text>
+  <text x="600" y="261" class="mid s">only leakage flows</text>
+</svg>
+<div class="key-row"><span><i class="sw" style="background:var(--ink);border-radius:50%"></i>electron</span><span><i class="sw" style="border-radius:50%"></i>hole</span><span><i class="sw line" style="border-top:2px solid var(--ink)"></i>conduction and valence band edges</span><span><i class="sw line" style="border-top:2px dashed var(--c-ctrl)"></i>Fermi level, quasi-Fermi levels</span><span><i class="sw line" style="border-top:2px dashed var(--ink-3)"></i>reference for the barrier height</span></div>
+<figcaption><b>Drawn:</b> energy-band diagrams of a pn junction at zero, forward and reverse bias: electron energy upward, position across the junction from the p side to the n side; the conduction-band edge $E_c$, the valence-band edge $E_v$ and the Fermi level. Under bias the single Fermi level splits into two <b>quasi-Fermi levels</b>, $E_{Fn}$ for electrons and $E_{Fp}$ for holes, separated by $qV$ at the junction.</figcaption>
+</figure>
+
+<p>The current follows from the barrier height. Lowering the barrier by $qV$ raises the number of carriers with enough energy to cross by $e^{qV/kT}$, and these injected minority carriers diffuse away from the junction and recombine. The prefactor $I_s$ collects the minority-carrier densities $n_i^2/N_A$ and $n_i^2/N_D$ and the diffusion velocity $D/L$ on each side.</p>
+<div class="eq key" data-label="Ideal diode (Shockley) equation" data-src="Standard result (Sze &amp; Ng, Physics of Semiconductor Devices, ch. 2); temperature law derived from n_i² = N_c N_v exp(−E_g/kT)" data-cite="5">
+$$ I = I_s\left(e^{\,qV/kT} - 1\right), \qquad I_s = qA\,n_i^2\left(\frac{D_n}{L_n N_A} + \frac{D_p}{L_p N_D}\right) \;\propto\; T^3\,e^{-E_g/kT} $$
+<div class="where">$I_s$ saturation current · $A$ junction area · $D$, $L$ minority-carrier diffusion coefficient and length on each side · $T^3 e^{-E_g/kT}$: from $n_i^2 = N_c N_v\,e^{-E_g/kT}$ (A3.4), with $N_c$ and $N_v$ each $\propto T^{3/2}$ (A3.3)</div>
+</div>
+<p>Where (A3.13) comes from: the standard long-diode derivation (Sze &amp; Ng ch. 2 <a class="cite" href="#src-5">[5]</a>). The bias sets the minority-carrier density at each depletion edge; those carriers diffuse into the neutral side and recombine, and the diffusion current at the edge is the diode current. Assumptions: low injection, no recombination inside the thin depletion region, neutral regions longer than $L$.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ n\,p = N_c N_v\,e^{-(E_g - qV)/kT} = n_i^2\,e^{qV/kT} $$</div><div class="dw">(A3.3) with the quasi-Fermi levels split by $qV$ (figure above), so $E_F$ no longer cancels as in (A3.4)</div></div>
+<div class="dl"><div class="dm">$$ n_p(-x_p) = \frac{n_i^2}{N_A}\,e^{qV/kT}, \qquad \Delta n(-x_p) = \frac{n_i^2}{N_A}\left(e^{qV/kT} - 1\right) $$</div><div class="dw">at the p-side edge $p = N_A$; subtract the equilibrium value $n_i^2/N_A$ of (A3.5) for the excess</div></div>
+<div class="dl"><div class="dm">$$ D_n\,\frac{\dd^2 \Delta n}{\dd x^2} = \frac{\Delta n}{\tau_n} \;\Rightarrow\; \Delta n(x) = \Delta n(-x_p)\,e^{(x + x_p)/L_n}, \quad x \lt -x_p $$</div><div class="dw">no field in the neutral region: diffusion balances recombination; $L_n = \sqrt{D_n\tau_n}$ (A3.8), decaying away from the junction</div></div>
+<div class="dl"><div class="dm">$$ J_n = q\,D_n\,\frac{\dd \Delta n}{\dd x}\bigg|_{-x_p} = \frac{q\,D_n\,n_i^2}{L_n N_A}\left(e^{qV/kT} - 1\right) $$</div><div class="dw">diffusion term of (A3.7) at the edge</div></div>
+<div class="dl"><div class="dm">$$ J_p = \frac{q\,D_p\,n_i^2}{L_p N_D}\left(e^{qV/kT} - 1\right) $$</div><div class="dw">the same for holes injected into the n side</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} I &= A\,(J_n + J_p) \\ &= qA\,n_i^2\left(\frac{D_n}{L_n N_A} + \frac{D_p}{L_p N_D}\right)\left(e^{qV/kT} - 1\right) \end{aligned} $$</div><div class="dw">no recombination in the depletion region, so both currents cross it unchanged and add: $I = I_s(e^{qV/kT} - 1)$, equation (A3.13)</div></div>
+<div class="dl"><div class="dm">$$ I_s \propto n_i^2 = N_c N_v\,e^{-E_g/kT} $$</div><div class="dw">the temperature dependence of $I_s$ sits in $n_i^2$, (A3.4); $D/L$ is taken as temperature-independent (it varies far more slowly than the exponential)</div></div>
+<div class="dl"><div class="dm">$$ N_c = 2\left(\frac{2\pi m^*_c kT}{h^2}\right)^{3/2} \propto T^{3/2}, \qquad N_v \propto T^{3/2} $$</div><div class="dw">(A3.3): each effective density of states grows as $T^{3/2}$, because the band states within reach, a few $kT$ wide, grow with $T$</div></div>
+<div class="dl"><div class="dm">$$ N_c N_v \propto T^{3/2}\cdot T^{3/2} = T^3 \quad\Rightarrow\quad I_s \propto T^3\,e^{-E_g/kT} $$</div><div class="dw">the product gives $T^3$; the exponential, not $T^3$, dominates: from 300 to 350 K, $T^3$ gives ×1.59 and the exponential ×487</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} \frac{I_s(T_2)}{I_s(T_1)} &= \left(\frac{T_2}{T_1}\right)^3 \exp\!\left[\frac{E_g}{k}\left(\frac{1}{T_1} - \frac{1}{T_2}\right)\right] \\ &= 1.588 \times \exp\!\left[12\,997\un{K}\times\left(\frac{1}{300\un{K}} - \frac{1}{350\un{K}}\right)\right] \\ &= 1.588 \times 487 \approx 770 \end{aligned} $$</div><div class="dw">check, silicon ($E_g = 1.12$ eV, $E_g/k = 12\,997$ K) from 300 to 350 K: the ×770 quoted below</div></div>
+</div>
+
+<p>In forward bias the exponential dominates and the $-1$ is negligible; in reverse bias the exponential vanishes and the current settles at $-I_s$. Temperature enters mainly through $n_i^2$, so $I_s$ rises steeply with $T$. The demo shows both effects on a logarithmic current axis: the forward curve shifts to lower voltage as the diode warms, and the reverse floor rises.</p>
+<p><b>What the demo below solves.</b> A voltage source $V$ drives the diode through a series resistance $R_s$: the resistance of the contacts and of the neutral p and n regions, which every real diode has (circuit below). The plotted quantity is the current $I$ through this circuit, for each applied voltage $V$.</p>
+<figure class="fig narrow">
+<svg class="sch" viewBox="24 14 440 120" role="img" aria-label="Circuit: a voltage source V, plus terminal at the top, in series with the resistor R_s and the diode; the current I flows round the loop; I R_s drops across the resistor and V_D across the diode junction.">
+  <use href="#s-vsrc" transform="translate(70,80) rotate(-90)"/>
+  <polyline points="70,50 70,40 160,40"/>
+  <use href="#s-res" x="190" y="40"/>
+  <line x1="220" y1="40" x2="290" y2="40"/>
+  <use href="#s-diode" x="320" y="40"/>
+  <polyline points="350,40 450,40 450,120 70,120 70,110"/>
+  <line x1="378" y1="40" x2="418" y2="40" marker-end="url(#arr)"/>
+  <text x="398" y="30" class="mid">I</text>
+  <text x="44" y="85" class="end">V</text>
+  <text x="190" y="66" class="mid">R_s</text>
+  <text x="190" y="84" class="mid s">drop I R_s</text>
+  <text x="320" y="66" class="mid">diode</text>
+  <text x="320" y="84" class="mid s">junction voltage V_D</text>
+</svg>
+<figcaption><b>Drawn:</b> the circuit the demo below solves: a voltage source $V$ (plus terminal at the top) in series with the resistance $R_s$ and the diode. The same current $I$ flows round the loop; $I R_s$ drops across the resistor, and only $V_D$ reaches the junction.</figcaption>
+</figure>
+<p>$I_s$ is not the plotted current: it is a fixed property of the diode, its saturation current, set by a slider. Only the part $V_D$ of the applied voltage that reaches the junction enters the exponential, so two equations hold at once:</p>
+$$ I = I_s(T)\left(e^{\,qV_D/kT} - 1\right)\;\text{(A3.13)}, \qquad V = V_D + I R_s, \qquad I_s(T) = I_s(300\un{K})\left(\frac{T}{300\un{K}}\right)^{3} e^{-\frac{E_g}{k}\left(\frac{1}{T} - \frac{1}{300\un{K}}\right)} $$
+<p>For each current the demo computes $V_D$ from the first equation and adds $I R_s$; the third equation is the temperature law of (A3.13), written relative to 300 K.</p>
+<p>The resistor matters only when its drop is comparable with $kT/q$, i.e. above $I \approx kT/(qR_s)$. <b>At 300 K</b>, $kT/q$ = 25.9 mV and, for $R_s = 10\,\Omega$, $kT/(qR_s) = 0.0259\un{V}/10\,\Omega = 2.6\un{mA}$. The demo opens <b>at 350 K</b>, where $kT/q$ = 30.2 mV and the marked line sits at $0.0302\un{V}/10\,\Omega = 3.02\un{mA}$.</p>
+<p>Below that the forward curve is the straight 60 mV-per-decade line of the ideal diode; above it every decade of current needs ten times more $I R_s$, so the curve bends over and needs far more voltage. In reverse bias $|I| \le I_s$ is tiny and $R_s$ drops nothing.</p>
+<div class="demo" id="demo-iv"></div>
+<script>
+Course.demo('#demo-iv', {
+  title: 'Diode I–V versus temperature (log scale)',
+  controls: [
+    { key: 'T', label: 'Temperature', min: 250, max: 400, step: 5, value: 350, unit: 'K' },
+    { key: 'Eg', type: 'select', label: 'Bandgap', options: [['1.12', 'Si, 1.12 eV'], ['0.748', 'InGaAs, 0.748 eV'], ['0.66', 'Ge, 0.66 eV']], value: '1.12' },
+    { key: 'Is', label: 'Saturation current I_s, 300\u00a0K', min: 1e-15, max: 1e-6, value: 1e-14, log: true, fmt: function (v) { return Course.eng(v, 'A'); } },
+    { key: 'Rs', label: 'Series resistance R_s', min: 0, max: 100, step: 1, value: 10, unit: 'Ω' }
+  ],
+  render: function (v, ui) {
+    var M = Course.math, kq = M.kB / M.q, Eg = +v.Eg;
+    var IsT = function (T) { return v.Is * Math.pow(T / 300, 3) * Math.exp(-Eg / kq * (1 / T - 1 / 300)); };
+    // I is the unknown: for each current, V_D from (A3.13), then the applied voltage V = V_D + I R_s
+    var curve = function (T, R) {
+      var VT = kq * T, Is = IsT(T), pts = [];
+      for (var V = -1; V < -0.004; V += 0.01) pts.push([V, Is * (1 - Math.exp(V / VT))]);
+      pts.push([NaN, NaN]);
+      M.logspace(1e-18, 1, 220).forEach(function (I) { var V = VT * Math.log(1 + I / Is) + I * R; if (V > 0.004 && V <= 1) pts.push([V, I]); });
+      return pts;
+    };
+    var Is = IsT(v.T), VT = kq * v.T, V1 = VT * Math.log(1 + 1e-3 / Is), dVdT = (V1 - Eg - 3 * VT) / v.T, Ik = VT / Math.max(v.Rs, 1e-9);
+    var V300 = kq * 300 * Math.log(1 + 1e-3 / v.Is) + 1e-3 * v.Rs, Vnow = V1 + 1e-3 * v.Rs;
+    var series = [{ name: '300 K', pts: curve(300, v.Rs), color: 1, dash: true }, { name: v.T + ' K', pts: curve(v.T, v.Rs), color: 8 }];
+    if (v.Rs > 0) series.push({ name: v.T + ' K without R_s', pts: curve(v.T, 0), color: 8, dash: '2 4', width: 1.2 });
+    var marks = [{ h: 1e-3 }], lab = [], av = [{ h: 1e-3 }];
+    if (v.Rs > 0 && Ik < 1) { marks.push({ h: Ik }); av.push({ h: Ik }); }
+    if (v.T !== 300) {
+      var i0 = Math.min(Math.max(v.Is, 1.5e-18), 0.5), i1 = Math.min(Math.max(Is, 1.5e-18), 0.5);
+      marks.push({ vdim: [i0, i1], x: -0.55, color: 8 }, { dim: [Vnow, V300], y: 1e-3, color: 8 });
+      av.push({ seg: [-0.55, i0, -0.55, i1] }, { seg: [Vnow, 1e-3, V300, 1e-3] });
+      lab.push({ at: [[-0.55, Math.sqrt(i0 * i1)]], gaps: [7, 12], dirs: 'e w', color: 8, text: 'I_s: ' + Course.eng(v.Is, 'A') + ' → ' + Course.eng(Is, 'A') + ' (× ' + Course.fmt(Is / v.Is, 3) + ')' });
+    }
+    lab.push({ at: [Vnow, 1e-3], dot: true, color: 8, dirs: 'nw w sw n', text: 'at 1 mA: V_D = ' + (V1 * 1e3).toFixed(0) + ' mV, V = V_D + I R_s = ' + (Vnow * 1e3).toFixed(0) + ' mV\ndV_D/dT = ' + (dVdT * 1e3).toFixed(2).replace('-', '−') + ' mV/K' });
+    var kUp = v.Rs > 0 && Ik < 1 && Ik > 1e-3;              // the two dashed lines: each label on its own side, away from the other line
+    lab.push({ at: [[-0.98, 1e-3]], gaps: [3], dirs: kUp ? 'se' : 'ne', leader: false, text: '1 mA' });
+    if (v.Rs > 0 && Ik < 1) lab.push({ at: [[-0.98, Ik], [-0.3, Ik]], gaps: [3], dirs: kUp ? 'ne' : 'se', leader: false, text: 'kT/(qR_s) = ' + Course.eng(Ik, 'A') + ':\nabove this R_s takes over' });
+    lab.push({ at: [[-0.95, 3e-17]], gaps: [2], dirs: 'e', leader: false, text: 'reverse: |I| → I_s' });
+    lab.push({ at: [[0.95, 3e-17]], gaps: [2], dirs: 'w', leader: false, text: 'forward: 60 mV per decade at 300 K (q/kT = 38.7 per volt)' });
+    lab.push({ at: [[0.95, 3e-16]], gaps: [2], dirs: 'w', leader: false, text: 'kT/q = ' + (VT * 1e3).toFixed(1) + ' mV at ' + v.T + ' K' });
+    ui.plot({
+      h: 360,
+      x: { label: 'Applied voltage V (V)', min: -1, max: 1, short: 'V (V)' },
+      y: { label: 'Current |I| (A)', log: true, min: 1e-18, max: 1 },
+      series: series, marks: marks,
+      draw: function (ctx) { plotLabels(ctx, series, lab, av); }
+    });
+    ui.note('Plotted: the current I for each applied voltage V, solving I = I<sub>s</sub>(T)(e<sup>qV<sub>D</sub>/kT</sup> − 1) (A3.13) together with V = V<sub>D</sub> + I R<sub>s</sub>. I<sub>s</sub> is the saturation current of the diode (slider, its 300 K value; not tied to the material), scaled with temperature in proportion to T³·exp(−E<sub>g</sub>/kT), with a temperature-independent gap. Ideality factor 1. Thin dashed: the same diode without R<sub>s</sub>. Real reverse leakage is higher than I<sub>s</sub>: carriers generated inside the depletion region add a current proportional to n<sub>i</sub>·W, which doubles about every 9 K in silicon.');
+  }
+});
+</script>
+
+
+<h3>Why bias direction sets the speed</h3>
+<p class="lead">Forward bias stores minority carriers that vanish only by recombination. Reverse bias stores charge only on the depletion capacitance, and majority carriers supply it.</p>
+
+<p>Speed is set by how much charge must be moved per volt, which is a capacitance. In forward bias the stored minority charge is $Q = I\tau$, and because $I$ rises exponentially with $V$, differentiating gives a capacitance proportional to the current.</p>
+<div class="eq" data-label="Two capacitances" data-src="Derived: stored minority charge Q = Iτ differentiated with respect to V (order of magnitude); junction term from the previous section">
+$$ \underbrace{C_{\mathrm{diff}} \approx \frac{\tau\,I}{kT/q}}_{\text{forward: stored charge}} \qquad\text{versus}\qquad \underbrace{C_j = \frac{\varepsilon_0\varepsilon_s A}{W}}_{\text{reverse: depletion}} $$
+<div class="where">$\tau$ minority-carrier lifetime, of order 1 ns in a silicon rib (1.8 ns measured in a PIN rib, Chrostowski &amp; Hochberg §6.4.1 <a class="cite" href="#src-2">[2]</a>) · at $I = 1\un{mA}$: $C_{\mathrm{diff}} \approx \tau I/(kT/q) \approx 10^{-9}\times 10^{-3}/0.0259 = 39\un{pF}$, two hundred times the 186 fF of a millimetre of reverse-biased junction</div>
+</div>
+<p>Where (A3.14) comes from: a capacitance is the charge that must be added per volt, $C = \dd Q/\dd V$. In forward bias that charge is the minority carriers stored in the neutral regions, so the forward capacitance follows from how fast the stored charge grows with voltage; this is where $kT/q$ enters. The reverse term is the parallel-plate result of (A3.12).</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ Q = I\,\tau $$</div><div class="dw">stored minority charge: carriers are injected at the rate $I/q$ and each lives $\tau$ on average before it recombines, so $(I/q)\,\tau$ of them are present at any time</div></div>
+<div class="dl"><div class="dm">$$ C_{\mathrm{diff}} = \frac{\dd Q}{\dd V} = \tau\,\frac{\dd I}{\dd V} $$</div><div class="dw">capacitance is charge per volt; $\tau$ does not depend on $V$</div></div>
+<div class="dl"><div class="dm">$$ I = I_s\left(e^{\,qV/kT} - 1\right) \;\Rightarrow\; \frac{\dd I}{\dd V} = \frac{q}{kT}\,I_s\,e^{\,qV/kT} = \frac{I + I_s}{kT/q} $$</div><div class="dw">differentiate the diode equation (A3.13): the derivative of $e^{qV/kT}$ brings down $q/kT$, i.e. one over the thermal voltage $kT/q$ (25.9 mV at 300 K)</div></div>
+<div class="dl"><div class="dm">$$ \frac{\dd I}{\dd V} \approx \frac{I}{kT/q} \qquad (I \gg I_s) $$</div><div class="dw">in forward bias $I_s$ is negligible: every $kT/q$ of extra voltage multiplies the current by $e$, so the slope is the current divided by $kT/q$ (the diode's small-signal conductance)</div></div>
+<div class="dl"><div class="dm">$$ C_{\mathrm{diff}} \approx \frac{\tau\,I}{kT/q} $$</div><div class="dw">equation (A3.14), forward term. A full long-diode treatment of the diffusing charge gives half of this at low frequency, $\tau I/(2\,kT/q)$ (Sze &amp; Ng ch. 2 <a class="cite" href="#src-5">[5]</a>); the card keeps the order of magnitude</div></div>
+<div class="dl"><div class="dm">$$ C_j = \frac{\varepsilon_0\varepsilon_s A}{W} $$</div><div class="dw">reverse term: the depletion region is a capacitor whose plates are the two depletion edges, a distance $W$ apart, (A3.12) times the area $A$</div></div>
+<div class="dl"><div class="dm">$$ C_{\mathrm{diff}} \approx \frac{10^{-9}\un{s}\times 10^{-3}\un{A}}{0.0259\un{V}} = 39\un{pF} $$</div><div class="dw">check, $\tau$ = 1 ns, $I$ = 1 mA, 300 K: the 39 pF on the card</div></div>
+</div>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th></th><th>Forward bias (injection)</th><th>Reverse bias (depletion)</th></tr></thead>
+<tbody>
+<tr><td>What moves</td><td>Minority carriers, by diffusion</td><td>Majority carriers at the depletion edge</td></tr>
+<tr><td>Carrier density change</td><td>Large: 10¹⁷–10¹⁸ cm⁻³ in the whole core</td><td>Small: only in a strip tens of nm wide</td></tr>
+<tr><td>Speed limit</td><td>Carrier lifetime: $f \approx 1/2\pi\tau$, 0.1–1 GHz</td><td>$R\,C_j$: tens of GHz</td></tr>
+<tr><td>Static power</td><td>mA of current</td><td>nA–µA of leakage</td></tr>
+<tr><td>Used in</td><td>Lasers, LEDs, slow attenuators and switches</td><td>High-speed modulators, photodiodes</td></tr>
+</tbody></table></div>
+
+<h3>The PIN structure and breakdown</h3>
+<p class="lead">An undoped (intrinsic, "i") layer between p and n fixes the depletion width at the layer thickness $d$, whatever the bias. Photodiodes and laser active regions are PIN structures.</p>
+<div class="eq" data-label="PIN diode" data-src="Parallel-plate result for a fully depleted i-layer · transit time: Agrawal (2021) Eq. (4.2.1)" data-cite="3">
+$$ E \approx \frac{V_{bi} + V_R}{d}, \qquad C = \frac{\varepsilon_0\varepsilon_s A}{d}, \qquad \tau_{tr} = \frac{d}{v_{\mathrm{sat}}} $$
+<div class="where">$d$ i-layer thickness · $\tau_{tr}$ transit time of a carrier across it · a thicker layer gives less capacitance but a longer transit: <a data-ch-link="E1"></a></div>
+</div>
+<p class="lead">At fields of several 10⁵ V/cm a carrier gains enough energy between collisions to knock a new electron–hole pair out of the lattice (<b>impact ionisation</b>); the pairs multiply and the reverse current runs away: avalanche breakdown. Held just below that point it is useful gain: <a data-ch-link="E2"></a>.</p>
+</section>
+
+<section class="sec" id="light">
+<h2>Absorption, emission and recombination</h2>
+<p class="lead">Light and carriers trade energy in three ways. A photodiode uses the first, a light-emitting diode (LED) the second, a laser the third.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 232" role="img" aria-label="Three optical processes between the valence and conduction bands. Absorption: a photon lifts an electron up and leaves a hole. Spontaneous emission: an electron drops and emits a photon in a random direction. Stimulated emission: a passing photon triggers the drop and leaves with an identical copy.">
+  <line class="dim" x1="240" y1="14" x2="240" y2="224"/><line class="dim" x1="480" y1="14" x2="480" y2="224"/>
+  <text x="120" y="24" class="mid t">Absorption</text><text x="360" y="24" class="mid t">Spontaneous emission</text><text x="600" y="24" class="mid t">Stimulated emission</text>
+  <!-- absorption -->
+  <line class="thick" x1="70" y1="62" x2="190" y2="62"/><line class="thick" x1="70" y1="150" x2="190" y2="150"/>
+  <text x="62" y="66" class="end s">E<tspan dy="3" font-size="10">c</tspan></text><text x="62" y="154" class="end s">E<tspan dy="3" font-size="10">v</tspan></text>
+  <path class="opt" d="M16 106 q5 -8 10 0 t10 0 t10 0 t10 0 t10 0 t10 0 h12" marker-end="url(#arr-opt)"/>
+  <text x="46" y="90" class="mid s opt">hν</text>
+  <line x1="130" y1="142" x2="130" y2="72" marker-end="url(#arr)"/>
+  <circle cx="150" cy="54" r="3.5" class="f-ink"/><circle cx="150" cy="158" r="3.5" class="f-surface"/>
+  <text x="120" y="188" class="mid s">photon in → electron–hole pair</text>
+  <text x="120" y="206" class="mid s opt">photodiode</text>
+  <!-- spontaneous -->
+  <line class="thick" x1="300" y1="62" x2="420" y2="62"/><line class="thick" x1="300" y1="150" x2="420" y2="150"/>
+  <circle cx="340" cy="54" r="3.5" class="f-ink"/><circle cx="340" cy="158" r="3.5" class="f-surface"/>
+  <line x1="360" y1="70" x2="360" y2="140" marker-end="url(#arr)"/>
+  <path class="opt" d="M376 106 q5 -8 10 0 t10 0 t10 0 t10 0 t10 0 t10 0 h12" marker-end="url(#arr-opt)"/>
+  <text x="416" y="90" class="mid s opt">hν</text>
+  <text x="360" y="188" class="mid s">random direction and phase</text>
+  <text x="360" y="206" class="mid s opt">LED · the noise of a laser</text>
+  <!-- stimulated -->
+  <line class="thick" x1="556" y1="62" x2="644" y2="62"/><line class="thick" x1="556" y1="150" x2="644" y2="150"/>
+  <circle cx="580" cy="54" r="3.5" class="f-ink"/><circle cx="580" cy="158" r="3.5" class="f-surface"/>
+  <path class="opt" d="M490 106 q5 -8 10 0 t10 0 t10 0 t10 0 t10 0 h8" marker-end="url(#arr-opt)"/>
+  <line x1="600" y1="70" x2="600" y2="140" marker-end="url(#arr)"/>
+  <path class="opt" d="M622 96 q5 -8 10 0 t10 0 t10 0 t10 0 t10 0 t10 0 h12" marker-end="url(#arr-opt)"/>
+  <path class="opt" d="M622 118 q5 -8 10 0 t10 0 t10 0 t10 0 t10 0 t10 0 h12" marker-end="url(#arr-opt)"/>
+  <text x="516" y="90" class="mid s opt">hν</text><text x="664" y="80" class="mid s opt">2 × hν</text>
+  <text x="600" y="188" class="mid s">the copy matches in phase and direction</text>
+  <text x="600" y="206" class="mid s opt">laser · optical amplifier</text>
+</svg>
+<div class="key-row"><span><i class="sw" style="background:var(--ink);border-radius:50%"></i>electron</span><span><i class="sw" style="border-radius:50%"></i>hole</span><span><i class="sw line" style="border-top:2px solid var(--ink)"></i>band edges; electron transition</span><span><i class="sw c-opt"></i>photon hν</span></div>
+<figcaption><b>Drawn:</b> the three optical processes between the valence band $E_v$ and the conduction band $E_c$: absorption, spontaneous emission and stimulated emission; vertical arrows are electron transitions, wavy arrows photons of energy $h\nu$. Absorption and stimulated emission are the same process run in opposite directions. Which one wins depends only on how full the upper states are compared with the lower ones.</figcaption>
+</figure>
+
+<p>For light to be amplified, stimulated emission must outweigh absorption. A photon $h\nu$ links a valence state $E_1$ to a conduction state $E_2 = E_1 + h\nu$; it is amplified when $E_2$ is more likely to be full than $E_1$, so that more electrons fall than are lifted. Each band is filled up to its own quasi-Fermi level, so a state is the fuller the further it lies below that level. $E_2$ is fuller than $E_1$ exactly when it lies less far above $E_{Fc}$ than $E_1$ lies above $E_{Fv}$: $E_2 - E_{Fc} \lt E_1 - E_{Fv}$, which is $h\nu \lt E_{Fc} - E_{Fv}$. In energy terms: the bias delivers each injected electron–hole pair with energy $E_{Fc} - E_{Fv} = qV$; photons that carry less than that are amplified, photons that carry more are absorbed. At the band edges ($E_2 = E_c$, $E_1 = E_v$) this means both quasi-Fermi levels must have entered their bands.</p>
+<div class="eq key" data-label="Condition for optical gain" data-src="Coldren et al. (2012) Eq. (4.6)" data-cite="1">
+$$ E_{Fc} - E_{Fv} \;\gt\; h\nu \;\ge\; E_g $$
+<div class="where">$E_{Fc}$, $E_{Fv}$ quasi-Fermi levels of the conduction and valence bands · their separation is $qV$ of a forward-biased junction, so gain at 1310 nm needs roughly $V \gt 0.95\un{V}$ across the active layer · the carrier density where gain starts is the <b>transparency density</b>, 1.1–3.3 × 10¹⁸ cm⁻³ for GaAs- and InP-based materials (Coldren Table 4.4 <a class="cite" href="#src-1">[1]</a>)</div>
+</div>
+<p>Where (A3.16) comes from: following Coldren §4.2, Eqs. (4.1)–(4.7) <a class="cite" href="#src-1">[1]</a>. A photon $h\nu = E_2 - E_1$ couples a valence-band state $E_1$ to a conduction-band state $E_2$; stimulated emission needs the upper state full and the lower one empty, absorption the reverse, and each band's occupation is a Fermi function with its own quasi-Fermi level.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ R_{21} = R_r\,f_2\,(1 - f_1), \qquad R_{12} = R_r\,f_1\,(1 - f_2) $$</div><div class="dw">stimulated emission and absorption rates; the same $R_r$ for both (the two processes are the same transition run in opposite directions)</div></div>
+<div class="dl"><div class="dm">$$ f_1 = \frac{1}{e^{(E_1 - E_{Fv})/kT} + 1}, \qquad f_2 = \frac{1}{e^{(E_2 - E_{Fc})/kT} + 1} $$</div><div class="dw">Fermi occupation of each band, with its own quasi-Fermi level (Coldren Eq. (4.3))</div></div>
+<div class="dl"><div class="dm">$$ \frac{f}{1 - f} = e^{-(E - E_F)/kT} $$</div><div class="dw">property of the Fermi function, used for both bands</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} \frac{R_{21}}{R_{12}} &= \frac{f_2}{1 - f_2}\cdot\frac{1 - f_1}{f_1} = e^{-(E_2 - E_{Fc})/kT}\,e^{(E_1 - E_{Fv})/kT} \\ &= e^{\left[(E_{Fc} - E_{Fv}) - h\nu\right]/kT} \end{aligned} $$</div><div class="dw">with $E_2 - E_1 = h\nu$ (Coldren Eq. (4.4))</div></div>
+<div class="dl"><div class="dm">$$ R_{21} \gt R_{12} \;\Longleftrightarrow\; E_{Fc} - E_{Fv} \gt h\nu $$</div><div class="dw">net stimulated emission, hence gain, needs a positive exponent (Coldren Eq. (4.6))</div></div>
+<div class="dl"><div class="dm">$$ E_{Fc} - E_{Fv} \;\gt\; h\nu \;\ge\; E_g $$</div><div class="dw">the photon must bridge the gap, (A3.1): equation (A3.16)</div></div>
+<div class="dl"><div class="dm">$$ qV \approx E_{Fc} - E_{Fv} \gt h\nu = \frac{hc}{\lambda} = \frac{1.24\un{\mu m}\cdot\mathrm{eV}}{1.31\un{\mu m}} = 0.95\un{eV} $$</div><div class="dw">check at 1310 nm: $V \gt 0.95$ V across the active layer, as quoted in the card</div></div>
+</div>
+<div class="eq" data-label="Absorption along a path" data-src="Beer–Lambert law; Agrawal (2021) §4.1" data-cite="3">
+$$ P(z) = P(0)\,e^{-\alpha z} $$
+<div class="where">$\alpha$ absorption coefficient, cm⁻¹; negative $\alpha$ is gain $g$ · direct-gap materials just above the edge: $\alpha \sim 10^4\un{cm^{-1}}$, so a micrometre of material absorbs most of the light</div>
+</div>
+<p>Carriers injected into the active layer do not all produce light. Three processes remove them, and they scale with the first, second and third power of the density: capture by a defect needs one carrier, radiative recombination needs an electron to meet a hole, and Auger needs a third carrier to take the energy.</p>
+<div class="eq" data-label="Recombination rate and carrier lifetime" data-src="Coldren et al. (2012) Eq. (2.3c) · Agrawal (2021) §3.1.2" data-cite="1,3">
+$$ R(N) = \underbrace{A\,N}_{\text{defects (SRH)}} + \underbrace{B\,N^2}_{\text{radiative}} + \underbrace{C\,N^3}_{\text{Auger}}, \qquad \frac{1}{\tau} = \frac{R}{N} = A + BN + CN^2, \qquad \eta_r = \frac{BN^2}{R} $$
+<div class="where">$N$ injected carrier density ($n = p = N$), cm⁻³ · SRH (Shockley–Read–Hall): capture by a defect level, energy to heat · radiative: electron meets hole, energy to a photon · Auger: energy to a third carrier, then to heat · $\eta_r$ radiative fraction</div>
+</div>
+
+
+<h3>Where Auger recombination takes over</h3>
+<p>In Auger recombination the energy of the electron–hole pair goes to a third carrier and ends as heat, not light (how the collision works is in the appendix, Fig A3.A1). The cube is the signature: three carriers must meet, so doubling the density raises the Auger rate eightfold but the radiative rate only fourfold. Setting the two equal gives the density above which Auger wins.</p>
+<div class="eq" data-label="Where Auger overtakes radiative recombination" data-src="from the rate equation above, with B and C as in the demo below (Coldren Eqs. (4.105), (4.106))" data-cite="1">
+$$ B N_\times^2 = C N_\times^3 \;\Rightarrow\; N_\times = \frac{B}{C} $$
+<div class="where">1.55 µm InGaAsP, $B = 10^{-10}\un{cm^3/s}$, $C = 8\e{-29}\un{cm^6/s}$: $N_\times = 1.25\e{18}\un{cm^{-3}}$, inside the transparency range, so a long-wavelength laser runs where Auger is as large as radiative recombination or larger · GaAs, $B = 1.2\e{-10}$, $C = 4.5\e{-30}$: $N_\times = 2.7\e{19}\un{cm^{-3}}$, far above any laser's operating density</div>
+</div>
+
+<p>The carrier lifetime is $1/\tau = A + BN + CN^2$ (A3.18). Well above $N_\times$ the Auger term dominates, $\tau \approx 1/(CN^2)$, and the lifetime shortens as the square of the drive.</p>
+<p>At the default of the demo below, 1.55 µm InGaAsP at $N = 2\e{18}\un{cm^{-3}}$ with $A = 10^8\un{s^{-1}}$ (a 10 ns defect lifetime), $B = 10^{-10}\un{cm^3/s}$ and $C = 8\e{-29}\un{cm^6/s}$, Auger already leads but does not yet dominate:</p>
+$$ \frac{1}{\tau} = A + BN + CN^2\;\text{(A3.18)} = \underbrace{1\e{8}}_{A} + \underbrace{2\e{8}}_{BN} + \underbrace{3.2\e{8}}_{CN^2} = 6.2\e{8}\un{s^{-1}} \;\Rightarrow\; \tau = 1.6\un{ns} $$
+<p>Every carrier lost to Auger is current that heats the active layer instead of making light.</p>
+
+<div class="demo" id="demo-abc"></div>
+<script>
+Course.demo('#demo-abc', {
+  title: 'Where the injected carriers go — A, B, C recombination',
+  plots: 2,
+  controls: [
+    { key: 'N', label: 'Carrier density N', min: 1e16, max: 1e19, value: 2e18, log: true, fmt: function (v) { var p = v.toExponential(1).split('e'); return p[0] + '×10' + Course.sup(+p[1]); }, unit: 'cm⁻³' },
+    { key: 'mat', type: 'select', label: 'Active material (bulk)', options: [['155', 'InGaAsP, 1.55 µm'], ['13', 'InGaAsP, 1.3 µm'], ['gaas', 'GaAs, 0.87 µm']], value: '155' },
+    { key: 'tau', label: 'Defect (SRH) lifetime 1/A', min: 0.1, max: 1000, value: 10, log: true, unit: 'ns', fmt: function (v) { return v < 10 ? v.toFixed(1) : v.toFixed(0); } }
+  ],
+  render: function (v, ui) {
+    var P = { '155': [1e-10, 8e-29], '13': [1e-10, 2.5e-29], 'gaas': [1.2e-10, 4.5e-30] }[v.mat], A = 1e9 / v.tau, B = P[0], C = P[1];
+    var Ns = Course.math.logspace(1e16, 1e19, 90);
+    var sA = [], sB = [], sC = [], fA = [], fB = [], fC = [];
+    Ns.forEach(function (N) { var a = A * N, b = B * N * N, c = C * N * N * N, R = a + b + c; sA.push([N, a]); sB.push([N, b]); sC.push([N, c]); fA.push([N, 100 * a / R]); fB.push([N, 100 * b / R]); fC.push([N, 100 * c / R]); });
+    var a0 = A * v.N, b0 = B * v.N * v.N, c0 = C * Math.pow(v.N, 3), R0 = a0 + b0 + c0;
+    var xax = { label: 'Carrier density N (cm⁻³)', log: true, min: 1e16, max: 1e19, short: 'N (cm⁻³)' };
+    var sR = [{ name: 'A·N (defects)', pts: sA, color: 5 }, { name: 'B·N² (radiative)', pts: sB, color: 1 }, { name: 'C·N³ (Auger)', pts: sC, color: 8 }];
+    var sF = [{ name: 'defects', pts: fA, color: 5 }, { name: 'radiative', pts: fB, color: 1 }, { name: 'Auger', pts: fC, color: 8 }];
+    var vN = [{ v: v.N }], J = Course.math.q * 1e-5 * R0;
+    ui.plot(0, { title: 'Recombination rates', x: xax, y: { label: 'Rate (cm⁻³ s⁻¹)', log: true, min: 1e22, max: 1e29 }, series: sR, marks: vN,
+      draw: function (ctx) { plotLabels(ctx, sR, [{ at: [[v.N, 3e28], [v.N, 1e28], [v.N, 3e27], [v.N, 1e27], [v.N, 3e26], [v.N, 1e26], [v.N, 3e25], [v.N, 1e25], [v.N, 3e24], [v.N, 1e24], [v.N, 3e23]], gaps: [6], dirs: 'e w', leader: false,
+        text: 'total R = ' + Course.fmt(R0, 3) + ' cm⁻³ s⁻¹\nlifetime τ = N/R = ' + Course.eng(v.N / R0, 's') + '\nJ = q d R = ' + Course.fmt(J, 3) + ' A/cm² (d = 0.1 µm)' }], vN); } });
+    ui.plot(1, { title: 'Share of each process', x: xax, y: { label: 'Share of recombination (%)', min: 0, max: 100 }, series: sF, marks: vN,
+      draw: function (ctx) { plotLabels(ctx, sF, [
+        { at: [v.N, 100 * b0 / R0], dot: true, color: 1, dirs: 'ne nw se sw e w', text: 'radiative η_r = ' + (100 * b0 / R0).toFixed(0) + ' %' },
+        { at: [v.N, 100 * c0 / R0], dot: true, color: 8, dirs: 'nw ne sw se w e', text: 'Auger ' + (100 * c0 / R0).toFixed(0) + ' %' },
+        { at: [v.N, 100 * a0 / R0], dot: true, color: 5, dirs: 'ne nw se sw e w', text: 'defects ' + (100 * a0 / R0).toFixed(0) + ' %' }], vN); } });
+    ui.note('Model: R = AN + BN² + CN³ with constant coefficients, n = p = N, no stimulated emission. B and C from Coldren et al.: B ≈ 10⁻¹⁰ cm³/s for InGaAsP alloys (§2.3) and 1.2×10⁻¹⁰ for bulk GaAs (§4.6); C = 8×10⁻²⁹, 2.5×10⁻²⁹ and 4.5×10⁻³⁰ cm⁶/s, the centres of the ranges in Eqs. (4.104)–(4.106). A depends on crystal quality and is yours to set. Current density = q·d·R is what must be supplied to hold N in a layer d = 0.1 µm thick.');
+  }
+});
+</script>
+
+<div class="ex" data-title="Lifetime and efficiency near laser threshold">
+<p>Bulk 1.55 µm InGaAsP at $N = 3\e{18}\un{cm^{-3}}$, with $A = 10^8\un{s^{-1}}$, $B = 10^{-10}\un{cm^3/s}$, $C = 8\e{-29}\un{cm^6/s}$:</p>
+$$ \begin{aligned} \frac{1}{\tau} &= A + BN + CN^2\;\text{(A3.18)} = \underbrace{1\e{8}}_{A} + \underbrace{3\e{8}}_{BN} + \underbrace{7.2\e{8}}_{CN^2} = 1.12\e{9}\un{s^{-1}} \;\Rightarrow\; \tau = 0.89\un{ns} \\[6pt] \eta_r &= \frac{BN^2}{R}\;\text{(A3.18)} = \frac{BN}{A + BN + CN^2} = \frac{3\e{8}}{1.12\e{9}} = 27\,\% \end{aligned} $$
+<p>Auger takes almost two thirds of the current, and it grows quickly with temperature (appendix, (A3.A2)). That is the root of the poor high-temperature behaviour of long-wavelength lasers: <a data-ch-link="C4"></a>.</p>
+</div>
+</section>
+
+<section class="sec" id="hetero">
+<h2>Heterostructures and quantum confinement</h2>
+<p class="lead">A <b>heterostructure</b> joins materials with different bandgaps but the same lattice constant. A thin low-gap layer between high-gap layers traps both carrier types where the light is, and also guides the light because its index is higher.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 318" role="img" aria-label="Band diagram of a double heterostructure under forward bias: a narrow-gap InGaAsP layer between wide-gap p-type and n-type InP. Electrons from the n side and holes from the p side are trapped in the narrow-gap layer, where they recombine and emit light. The refractive index is higher in the same layer.">
+  <text x="180" y="24" class="mid t">p-InP</text><text x="360" y="24" class="mid t">InGaAsP</text><text x="540" y="24" class="mid t">n-InP</text>
+  <text x="180" y="42" class="mid s m">wide gap</text><text x="360" y="42" class="mid s m">narrow gap</text><text x="540" y="42" class="mid s m">wide gap</text>
+  <!-- band edges -->
+  <path class="thick" d="M60 84 H300 V112 H420 V84 H660"/>
+  <path class="thick" d="M60 224 H300 V188 H420 V224 H660"/>
+  <text x="670" y="88" class="s">E<tspan dy="3" font-size="10">c</tspan></text><text x="670" y="228" class="s">E<tspan dy="3" font-size="10">v</tspan></text>
+  <!-- trapped carriers -->
+  <circle cx="324" cy="104" r="3.5" class="f-ink"/><circle cx="340" cy="104" r="3.5" class="f-ink"/><circle cx="380" cy="104" r="3.5" class="f-ink"/><circle cx="396" cy="104" r="3.5" class="f-ink"/>
+  <circle cx="324" cy="196" r="3.5" class="f-surface"/><circle cx="340" cy="196" r="3.5" class="f-surface"/><circle cx="380" cy="196" r="3.5" class="f-surface"/><circle cx="396" cy="196" r="3.5" class="f-surface"/>
+  <!-- injection -->
+  <line x1="630" y1="70" x2="436" y2="70" marker-end="url(#arr)"/><text x="540" y="62" class="mid s">electrons from the n side</text>
+  <line x1="90" y1="238" x2="284" y2="238" marker-end="url(#arr)"/><text x="180" y="256" class="mid s">holes from the p side</text>
+  <text x="292" y="104" class="end s m">electron barrier</text>
+  <text x="428" y="210" class="s m">hole barrier</text>
+  <!-- recombination -->
+  <line x1="360" y1="116" x2="360" y2="180" marker-end="url(#arr)"/>
+  <path class="opt" d="M372 150 q5 -8 10 0 t10 0 t10 0 t10 0 t10 0 t10 0 t10 0 t10 0 h12" marker-end="url(#arr-opt)"/>
+  <text x="476" y="154" class="s opt">photon, 0.80 eV</text>
+  <line class="dim" x1="110" y1="88" x2="110" y2="220" marker-start="url(#arr-mute)" marker-end="url(#arr-mute)"/>
+  <text x="120" y="158" class="s">InP gap, 1.35 eV</text>
+  <!-- index profile -->
+  <text x="60" y="284" class="s opt">refractive index</text>
+  <path class="opt dash" d="M60 306 H300 V286 H420 V306 H660"/>
+  <text x="230" y="298" class="mid s">n = 3.17</text><text x="360" y="278" class="mid s">n = 3.55</text><text x="540" y="298" class="mid s">n = 3.17</text>
+</svg>
+<div class="key-row"><span><i class="sw" style="background:var(--ink);border-radius:50%"></i>electron</span><span><i class="sw" style="border-radius:50%"></i>hole</span><span><i class="sw line" style="border-top:2px solid var(--ink)"></i>conduction and valence band edges</span><span><i class="sw c-opt"></i>photon</span><span><i class="sw line" style="border-top:2px dashed var(--c-opt)"></i>refractive index</span></div>
+<figcaption><b>Drawn:</b> the band diagram of a double heterostructure under forward bias (flat-band sketch): electron energy upward, position across the three layers p-InP, InGaAsP, n-InP; the conduction-band edge $E_c$ and valence-band edge $E_v$ step at each interface. The band steps keep electrons and holes together in the narrow-gap layer; the index step (dashed, at 1.55 µm) keeps the optical mode there too. Gaps and indices from Coldren et al. <a class="cite" href="#src-1">[1]</a>, Table 1.1.</figcaption>
+</figure>
+
+<p class="lead">A layer thinner than about 10 nm quantises the electron's motion across it: a <b>quantum well</b>; confined in all three directions it is a <b>quantum dot</b>. Confinement reshapes the <b>density of states</b> $\rho(E)$, the number of states per unit energy and volume.</p>
+
+<div class="eq" data-label="Levels of a quantum well (infinite walls)" data-src="Coldren et al. (2012) book Appendix 1, Eq. (A1.14) and the expression that follows it" data-cite="1">
+$$ \begin{aligned} E_n &= n^2\,\frac{\hbar^2\pi^2}{2\,m^*\,d^2}, \qquad n = 1, 2, 3, \dots \\[4pt] &= n^2\,\underbrace{\frac{\hbar^2\pi^2}{2\,m_0\,(10\un{nm})^2}}_{3.76\un{meV}}\,\frac{m_0}{m^*}\left(\frac{10\un{nm}}{d}\right)^2 = n^2 \times 3.76\un{meV}\,\frac{m_0}{m^*}\left(\frac{10\un{nm}}{d}\right)^2 \end{aligned} $$
+<div class="where">$d$ well thickness · $m^*$ effective mass · $m_0$ free-electron mass · second line: the same formula, multiplied and divided by $m_0$ and by $(10\un{nm})^2$, so that the bracket is a fixed number: $3.76\un{meV}$, the ground level of a free electron in a 10 nm well; the two ratios then scale it to the real mass and thickness · energies measured from the band edge · real wells have finite walls, which lowers the levels</div>
+</div>
+<p>The density of states depends on how many directions the carrier is still free to move in. In bulk it rises as the square root of the energy above the band edge. In a well each sub-band contributes a constant amount, independent of energy, and in a dot all the states sit at single energies.</p>
+<div class="eq" data-label="Density of states" data-src="Coldren et al. (2012) Table 4.3 (spin included)" data-cite="1">
+$$ \begin{aligned} \rho_{3D}(E) &= \frac{1}{2\pi^2}\left(\frac{2m^*}{\hbar^2}\right)^{3/2}\sqrt{E - E_c} \\[4pt] \rho_{2D} &= \frac{m^*}{\pi\hbar^2 d}\;\text{per sub-band}, \qquad \rho_{0D} = 2\,\delta(E - E_0)\;\text{per dot} \end{aligned} $$
+<div class="where">$\hbar = h/2\pi$ · $d$ well thickness · $E_0$ a dot level · $\delta$ Dirac delta: all states at one energy</div>
+</div>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 312" role="img" aria-label="Density of states versus energy for three structures. Bulk: a square-root curve starting from zero at the band edge. Quantum well: a staircase with equal steps at each sub-band energy, touching the bulk curve at the step corners. Quantum dot: isolated spikes at discrete energies.">
+  <line class="dim" x1="240" y1="14" x2="240" y2="306"/><line class="dim" x1="480" y1="14" x2="480" y2="306"/>
+  <text x="120" y="22" class="mid t">Bulk (3D)</text><text x="360" y="22" class="mid t">Quantum well (2D)</text><text x="600" y="22" class="mid t">Quantum dot (0D)</text>
+  <!-- bulk -->
+  <line x1="40" y1="200" x2="40" y2="50" marker-end="url(#arr)"/><line x1="40" y1="200" x2="218" y2="200" marker-end="url(#arr)"/>
+  <text x="48" y="58" class="s">ρ(E)</text><text x="222" y="216" class="s end">E</text>
+  <text x="40" y="216" class="mid s">E<tspan dy="3" font-size="10">c</tspan></text>
+  <polyline class="thick elec" points="40,200.0 41,189.3 43,181.5 46,173.8 50,166.2 54,160.0 60,152.2 68,143.4 78,134.1 90,124.4 96,120.0 110,110.6 125,101.4 140,93.1 166,80.0 185,71.3 205,62.7"/>
+  <rect class="m-iiiv" x="96" y="42" width="44" height="30"/>
+  <text x="120" y="236" class="mid s">ρ grows as √(E − E<tspan dy="3" font-size="10">c</tspan><tspan dy="-3">)</tspan></text>
+  <text x="120" y="253" class="mid s">no states right at the band edge</text>
+  <!-- well -->
+  <line x1="280" y1="200" x2="280" y2="50" marker-end="url(#arr)"/><line x1="280" y1="200" x2="458" y2="200" marker-end="url(#arr)"/>
+  <text x="462" y="216" class="s end">E</text>
+  <polyline class="dim dash" points="280,200.0 281,189.3 283,181.5 286,173.8 290,166.2 294,160.0 300,152.2 308,143.4 318,134.1 330,124.4 336,120.0 350,110.6 365,101.4 380,93.1 406,80.0 425,71.3 445,62.7"/>
+  <path class="thick elec" d="M294 200 V160 H336 V120 H406 V80 H448"/>
+  <text x="296" y="216" class="mid s">E<tspan dy="3" font-size="10">1</tspan></text><text x="336" y="216" class="mid s">E<tspan dy="3" font-size="10">2</tspan></text><text x="406" y="216" class="mid s">E<tspan dy="3" font-size="10">3</tspan></text>
+  <rect class="m-i" x="300" y="42" width="44" height="30"/><rect class="m-iiiv" x="300" y="54" width="44" height="6"/>
+  <text x="352" y="61" class="s">5–10 nm</text>
+  <text x="360" y="236" class="mid s">equal steps, one per sub-band</text>
+  <text x="360" y="253" class="mid s">full density already at E<tspan dy="3" font-size="10">1</tspan></text>
+  <!-- dot -->
+  <line x1="520" y1="200" x2="520" y2="50" marker-end="url(#arr)"/><line x1="520" y1="200" x2="698" y2="200" marker-end="url(#arr)"/>
+  <text x="702" y="216" class="s end">E</text>
+  <line class="thick elec" x1="556" y1="200" x2="556" y2="92" marker-end="url(#arr-elec)"/>
+  <line class="thick elec" x1="610" y1="200" x2="610" y2="92" marker-end="url(#arr-elec)"/>
+  <line class="thick elec" x1="664" y1="200" x2="664" y2="92" marker-end="url(#arr-elec)"/>
+  <text x="556" y="216" class="mid s">E<tspan dy="3" font-size="10">1</tspan></text><text x="610" y="216" class="mid s">E<tspan dy="3" font-size="10">2</tspan></text><text x="664" y="216" class="mid s">E<tspan dy="3" font-size="10">3</tspan></text>
+  <rect class="m-i" x="540" y="42" width="44" height="30"/><circle class="m-iiiv" cx="554" cy="57" r="4"/><circle class="m-iiiv" cx="570" cy="57" r="4"/>
+  <text x="592" y="61" class="s">nm-scale islands</text>
+  <text x="600" y="236" class="mid s">discrete levels, like an atom</text>
+  <text x="600" y="253" class="mid s">every carrier at the same energy</text>
+  <!-- legends, one per panel -->
+  <line class="mute thin" x1="16" y1="266" x2="224" y2="266"/>
+  <rect class="m-iiiv" x="20" y="274" width="14" height="10"/><text x="41" y="282" class="s">narrow-gap III-V (active)</text>
+  <line class="mute thin" x1="256" y1="266" x2="464" y2="266"/>
+  <rect class="m-iiiv" x="260" y="274" width="14" height="10"/><text x="281" y="282" class="s">narrow-gap III-V (active)</text>
+  <rect class="m-i" x="260" y="292" width="14" height="10"/><text x="281" y="300" class="s">wide-gap barrier</text>
+  <line class="mute thin" x1="496" y1="266" x2="704" y2="266"/>
+  <rect class="m-iiiv" x="500" y="274" width="14" height="10"/><text x="521" y="282" class="s">narrow-gap III-V (active)</text>
+  <rect class="m-i" x="500" y="292" width="14" height="10"/><text x="521" y="300" class="s">wide-gap barrier</text>
+</svg>
+<figcaption><b>Drawn:</b> a sketch of the density of states $\rho(E)$, the number of electron states per unit energy and volume, against the energy $E$ in the conduction band, for three structures (inset: the structure, a narrow-gap active layer in wide-gap barrier). Bulk (3D): $\rho \propto \sqrt{E - E_c}$, zero at the band edge. Quantum well (2D, a 5–10 nm layer): a staircase, one equal step per sub-band $E_1$, $E_2$, $E_3$; dashed, the bulk curve. Quantum dot (0D, nm-scale islands): isolated spikes at discrete levels, like an atom. Bulk spreads the injected carriers over energies where few contribute to gain at the lasing wavelength. A well puts a full step of states at its lowest level and a dot puts all of them there, so fewer carriers are needed to reach gain and threshold current falls: <a data-ch-link="C1"></a>.</figcaption>
+</figure>
+
+<div class="ex" data-title="Ground state of an 8 nm well">
+<p>Coldren <a class="cite" href="#src-1">[1]</a>'s example: an InGaAsP well, $d = 8\un{nm}$, $m^*_c = 0.045\,m_0$, infinite walls:</p>
+<p>The level of an infinite well, equation (A3.20), with $n = 1$ for the ground state:</p>
+$$ E_{1c} = \frac{\hbar^2\pi^2}{2\,m^*_c\,d^2} \;\text{(A3.20)} $$
+<p>Its practical form scales a reference value: $3.76\un{meV} = \hbar^2\pi^2/(2\,m_0\,(10\un{nm})^2)$ is the ground level of a free electron in a 10 nm well; a lighter mass and a thinner well both raise it:</p>
+$$ E_{1c} = 3.76\un{meV}\,\frac{m_0}{m^*_c}\left(\frac{10\un{nm}}{d}\right)^2 $$
+<p>Now the numbers, $m^*_c = 0.045\,m_0$ and $d = 8\un{nm}$:</p>
+$$ E_{1c} = 3.76\un{meV}\times\frac{1}{0.045}\times\left(\frac{10}{8}\right)^2 = 3.76\un{meV}\times 22.2\times 1.5625 = 131\un{meV} $$
+<p>Five times $kT$. The emission energy rises from the bulk gap to $E_g + E_{1c} + E_{1v}$, so the well thickness tunes the wavelength. The real barrier there is only 62 meV high, so the finite-well level is well below this estimate.</p>
+</div>
+
+<div class="industry" data-title="three materials on one wafer">
+<p><span class="co">Intel</span><span class="co">Tower Semiconductor</span><span class="co">OpenLight</span><span class="co">GlobalFoundries</span> Germanium is grown on the silicon wafer: Ge waveguide photodiodes are standard cells in the process design kits of GlobalFoundries, Tower, imec and AMF (<a data-ch-link="E1"></a>). Silicon cannot emit, so Intel's silicon-photonics transceivers used InP-based gain material bonded onto 300 mm silicon wafers, and OpenLight offers InP lasers, amplifiers and modulators on Tower's PH18DA process (<a data-ch-link="C4"></a>).</p>
+<p><b>The shared challenge:</b> the crystals do not fit. The lattice constant of InP is 8 % larger than that of silicon, and germanium's is about 4 % larger, so material grown directly on silicon is full of dislocations, each a mid-gap defect that raises the $A$ coefficient in a laser and the dark current in a photodiode. Bonding avoids the growth problem; quantum-dot active layers, whose trapped carriers seldom reach a defect, are the main route to lasers grown directly on silicon (electrically pumped continuous-wave operation: Chen et al. <a class="cite" href="#src-7">[7]</a>, <i>Nature Photonics</i> 10, 307, 2016). <span class="asof">Company facts as of 2026.</span></p>
+</div>
+</section>
+
+<section class="sec check" id="check">
+<h2>Check yourself</h2>
+<details><summary>A receiver must work at 1310 nm. Which of Si, Ge, InP and In₀.₅₃Ga₀.₄₇As can be the absorber?</summary><p>The photon energy is $h\nu = hc/\lambda$ (A3.1), with $hc = 1.2398\un{eV\,\mu m}$: $1.2398/1.31 = 0.946\un{eV}$. Absorption needs $E_g \lt 0.946\un{eV}$: Ge (0.80 eV direct) and InGaAs (0.748 eV) qualify. Si (1.12 eV) and InP (1.351 eV) are transparent: the waveguide and the cladding around those absorbers.</p></details>
+<details><summary>Silicon is doped with $N_A = 10^{18}\un{cm^{-3}}$ of boron. What are the hole and electron densities at 300 K?</summary><p>$p \approx N_A = 10^{18}\un{cm^{-3}}$ (A3.5, p-type). Mass action, $n\,p = n_i^2$ (A3.4), gives $n = n_i^2/p = 10^{20}/10^{18} = 100\un{cm^{-3}}$: about one free electron per 10 mm³.</p></details>
+<details><summary>Both sides of a symmetric junction are doped four times more heavily. What happens to $W$, $C_j$ and $E_{\max}$ at a fixed large reverse bias?</summary><p>From (A3.11), $W \propto \sqrt{(N_A + N_D)/(N_A N_D)} \propto 1/\sqrt{N}$, so $W$ halves. $C_j = \varepsilon A/W$ (A3.12) doubles. $E_{\max} = 2(V_{bi}+V_R)/W$ (A3.12) doubles. ($V_{bi} = (kT/q)\ln(N_A N_D/n_i^2)$ (A3.10) rises by only $2 V_T \ln 4 = 72\un{mV}$.) More charge is moved per volt, at the price of capacitance, optical loss and a lower breakdown voltage.</p></details>
+<details><summary>A silicon diode shows 655 mV at 1 mA and 300 K. Estimate its forward voltage at 350 K.</summary><p>Start from the diode equation (A3.13), $I = I_s\left(e^{\,qV/kT} - 1\right)$ with $I_s \propto T^3 e^{-E_g/kT}$. For $I \gg I_s$ it solves for $V$, and differentiating at fixed $I$ gives the slope:</p>$$ V = \frac{kT}{q}\ln\frac{I}{I_s} \;\Rightarrow\; \frac{\dd V}{\dd T} = \frac{V}{T} - \frac{kT}{q}\left(\frac{3}{T} + \frac{E_g}{kT^2}\right) = \frac{V - E_g/q - 3kT/q}{T} $$<p>Numbers: $(0.655 - 1.12 - 0.078)/300 = -1.8\un{mV/K}$, so 50 K costs about 90 mV: $V \approx 0.56\un{V}$. The diode demo of section 6 solves the same diode exactly ($I_s = 10$ fA at 300 K, which gives 655 mV at 1 mA): at 350 K its junction voltage is $V_D = 563$ mV. This slope is how on-chip diode temperature sensors work.</p></details>
+<details><summary>Why can a reverse-biased silicon modulator run at tens of GHz while a forward-biased one stalls below 1 GHz?</summary><p>Forward bias stores minority carriers in the waveguide; they leave only by recombining, with $\tau \approx 1\un{ns}$, so $f \approx 1/(2\pi\tau) \approx 160\un{MHz}$ without pre-emphasis. Reverse bias only moves the edges of the depletion region, which majority carriers do within picoseconds; the limit is then $1/(2\pi R C_j)$.</p></details>
+<details><summary>At $N = 3\e{18}\un{cm^{-3}}$ with $B = 10^{-10}\un{cm^3/s}$ and $C = 8\e{-29}\un{cm^6/s}$, which process is larger, radiative or Auger? At what density are they equal?</summary><p>The radiative and Auger terms of $1/\tau = A + BN + CN^2$ (A3.18): $BN = 3\e{8}\un{s^{-1}}$ and $CN^2 = 7.2\e{8}\un{s^{-1}}$: Auger is 2.4 times larger. They are equal when $BN = CN^2$, i.e. $N_\times = B/C$ (A3.19) $= 1.25\e{18}\un{cm^{-3}}$. Above that density every extra carrier is more likely to make heat than light.</p></details>
+<details><summary>Why does the lighter-doped side of a junction hold most of the depletion region?</summary><p>The junction is neutral overall: $N_A x_p = N_D x_n$. If $N_D = N_A/100$, then $x_n = 100\,x_p$. Uncovering equal numbers of ions takes more distance where the ions are sparse.</p></details>
+</section>
+
+<section class="sec appendix" id="appendix"><h2>Appendix</h2>
+
+<h3>How Auger recombination works</h3>
+<p>This part details the Auger term $CN^3$ of (A3.18): which carriers collide, and where the energy goes.</p>
+<p>In radiative recombination the energy of the electron–hole pair, about $E_g$, leaves as a photon. In Auger recombination it goes into a collision instead. Two electrons meet near a hole: one falls across the gap into the hole, and the other takes the energy and is knocked high into the conduction band. That hot electron relaxes back to the band edge within picoseconds and hands the energy to the lattice as heat. No light is made. The same can happen with two holes: one recombines, and the other is knocked deep into the valence band, into the split-off or the light-hole band. Coldren <a class="cite" href="#src-1">[1]</a> names the three processes by the four states involved: CCCH (three conduction-band states, one heavy-hole state), CHHS and CHHL. Most theories find CHHS the largest and CCCH about an order of magnitude smaller; CHHL is negligible.</p>
+
+<figure class="fig" data-num="A1">
+<svg class="sch" viewBox="0 0 720 250" role="img" aria-label="Two Auger processes on a band diagram. Left, CCCH: an electron drops across the gap into a hole while a second electron is lifted high into the conduction band and then relaxes, giving heat. Right, CHHS: an electron drops into a hole while a second hole is pushed down into the split-off band and then relaxes, giving heat.">
+  <text x="180" y="22" class="mid t">CCCH: two electrons collide</text>
+  <text x="540" y="22" class="mid t">CHHS: two holes collide</text>
+  <!-- left: band edges -->
+  <line x1="40" y1="100" x2="300" y2="100"/><text x="306" y="104" class="s">C band</text>
+  <line x1="40" y1="180" x2="300" y2="180"/><text x="306" y="184" class="s">HH band</text>
+  <line class="mute" x1="58" y1="104" x2="58" y2="176" marker-start="url(#arr-mute)" marker-end="url(#arr-mute)"/><text x="64" y="144" class="s m">E<tspan dy="3" font-size="10">g</tspan></text>
+  <circle class="f-ink" cx="120" cy="94" r="6"/><text x="120" y="80" class="mid s">1</text>
+  <circle cx="120" cy="186" r="6"/><text x="120" y="208" class="mid s">3</text>
+  <line class="elec" x1="120" y1="102" x2="120" y2="176" marker-end="url(#arr-elec)"/>
+  <text x="128" y="150" class="s elec">recombines</text>
+  <circle class="f-ink" cx="200" cy="94" r="6"/><text x="200" y="112" class="mid s">2</text>
+  <line class="elec" x1="200" y1="88" x2="200" y2="46" marker-end="url(#arr-elec)"/>
+  <circle class="f-ink" cx="200" cy="40" r="6"/><text x="210" y="44" class="s">4: takes the energy</text>
+  <path class="heat thin" d="M236 50 q6 6 0 12 q-6 6 0 12 q6 6 0 12" marker-end="url(#arr-heat)"/>
+  <text x="246" y="76" class="s heat">relaxes: heat</text>
+  <!-- right: band edges -->
+  <line x1="380" y1="100" x2="640" y2="100"/><text x="646" y="104" class="s">C band</text>
+  <line x1="380" y1="160" x2="640" y2="160"/><text x="646" y="164" class="s">HH band</text>
+  <line class="dash" x1="380" y1="214" x2="640" y2="214"/><text x="646" y="218" class="s">SO band</text>
+  <circle class="f-ink" cx="470" cy="94" r="6"/><text x="470" y="80" class="mid s">1</text>
+  <circle cx="470" cy="166" r="6"/><text x="456" y="182" class="mid s">2</text>
+  <line class="elec" x1="470" y1="102" x2="470" y2="156" marker-end="url(#arr-elec)"/>
+  <text x="478" y="134" class="s elec">recombines</text>
+  <circle cx="560" cy="166" r="6"/><text x="574" y="170" class="s">3</text>
+  <line class="elec" x1="560" y1="174" x2="560" y2="204" marker-end="url(#arr-elec)"/>
+  <circle cx="560" cy="214" r="6"/><text x="560" y="240" class="mid s">4: hole pushed into the split-off band</text>
+  <path class="heat thin" d="M600 206 q6 -6 0 -12 q-6 -6 0 -12 q6 -6 0 -12" marker-end="url(#arr-heat)"/>
+  <text x="610" y="186" class="s heat">relaxes: heat</text>
+</svg>
+<div class="key-row"><span><i class="sw" style="background:var(--ink);border-radius:50%"></i>electron</span><span><i class="sw" style="border-radius:50%"></i>hole</span><span><i class="sw c-elec"></i>carrier transition</span><span><i class="sw c-heat"></i>heat</span></div>
+<figcaption><b>Drawn:</b> the two main Auger processes on an energy diagram, after Coldren Fig. 4.21: band edges as horizontal lines, electrons as dots, holes as open circles, and 1–4 the four states involved. The name lists the band of each state: C conduction, H heavy hole, S split-off. <b>CCCH</b>: electron 1 recombines with hole 3; the energy released, about $E_g$, lifts electron 2 high into the conduction band (state 4). <b>CHHS</b>: electron 1 recombines with hole 2; the energy pushes hole 3 deep into the split-off band (state 4). No photon is emitted and reabsorbed: the energy passes directly to the third carrier in the collision. That carrier then falls back to its band edge, giving the energy to lattice vibrations, so it ends as heat, not light. This is why Auger recombination is a loss.</figcaption>
+</figure>
+
+<div class="eq" data-label="Auger rate" data-src="Coldren et al. (2012) Eqs. (4.102)–(4.106)" data-cite="1" data-num="A1" id="eq-A1">
+$$ R_A = C_n N^2 P + C_p N P^2 \;\xrightarrow{\;N = P\;}\; R_A = C N^3 $$
+<div class="where">$C_n$ CCCH coefficient (two electrons, one hole: $N^2P$) · $C_p$ CHHS coefficient (one electron, two holes: $NP^2$) · $C$ one measured coefficient lumping all Auger processes; at room temperature $C \approx 2$–$3 \times 10^{-29}\un{cm^6/s}$ for bulk 1.3 µm InGaAsP, $7$–$9 \times 10^{-29}$ for bulk 1.55 µm InGaAsP and $4$–$5 \times 10^{-30}$ for bulk GaAs</div>
+</div>
+
+<h3>Why Auger grows with temperature and as the gap shrinks</h3>
+<p>This part explains why $C$ is largest in long-wavelength material and rises with temperature, the reason the main text gives for the poor high-temperature behaviour of long-wavelength lasers.</p>
+<p>Why long-wavelength material suffers most: energy and momentum must both be conserved, so the lowest-energy Auger event does not sit at the band edges but needs a threshold energy $E_T$ a little above $E_g$. The chance of finding carriers in the states that event needs falls exponentially with how far above the band edge they sit.</p>
+<div class="eq" data-label="Auger grows with temperature and as the gap shrinks" data-src="Coldren et al. (2012) Eqs. (4.96), (4.99)–(4.101) and Example 4.6" data-cite="1" data-num="A2" id="eq-A2">
+$$ C \;\propto\; e^{-(E_T - E_g)/kT}, \qquad E_T = (1 + a)\,E_g \;\Rightarrow\; C \;\propto\; e^{-a E_g / kT}, \qquad a \approx 0.1\text{–}0.2 $$
+<div class="where">$E_T$ threshold energy of the Auger process · $a$ set by the effective masses · a smaller gap or a higher temperature makes the exponent smaller and $C$ larger</div>
+</div>
+<div class="ex" data-title="Two numbers from Coldren">
+<p>Halving the gap: by Coldren Eq. (4.100) the CCCH probability grows by $e^{aE_g/2kT}$, with $E_g$ the gap before halving. Coldren's figure for $a = 0.15$ (his value for InGaAs) is $e^{4.14} = 63$ at room temperature; that exponent belongs to a gap of about 1.43 eV being halved: $aE_g/2kT = 0.15\times 1.43\un{eV}/(2\times 0.0259\un{eV}) = 4.14$.</p>
+<p>Heating: Coldren Example 4.6, a 1550 nm quantum well with $E_g = 0.8\un{eV}$, $a = 0.1$ and $C = 6\e{-29}\un{cm^6/s}$ at 300 K ($kT = 26\un{meV}$). The law (A3.A2) as a ratio between two temperatures, $C(T_2)/C(T_1) = e^{(aE_g/kT_1)(1 - T_1/T_2)}$:</p>
+$$ \begin{aligned} C(340\un{K}) &= C(300\un{K})\,e^{(aE_g/kT)(1 - 300/340)} \\ &= 6\e{-29} \times e^{(0.08/0.026)\times 0.118} \\ &= 1.44 \times 6\e{-29} = 8.6\e{-29}\un{cm^6/s} \end{aligned} $$
+<p>Forty kelvin of heating raises the Auger coefficient by more than 40 %.</p>
+</div>
+</section>
+
+<section class="sec sources" id="sources">
+<h2>Sources</h2>
+<ol class="srclist"><li id="src-1"><a data-book="coldren">L. A. Coldren, S. W. Corzine, M. L. Mašanović, <i>Diode Lasers and Photonic Integrated Circuits</i>, 2nd ed. (2012)</a>: Table 1.1 (gaps, masses, indices); Eq. (2.3c) and §2.3 (recombination, $B$); Eq. (4.6) (gain condition); Table 4.3 (density of states); Table 4.4 (transparency densities); §4.5: Fig. 4.21 (Auger processes), Eqs. (4.96), (4.99)–(4.101) and Example 4.6 (threshold energy, temperature and gap dependence), Eqs. (4.102)–(4.106) (Auger rate and coefficients); Appendix 1, Eq. (A1.14) (quantum well); Appendix 2, Eqs. (A1.10)–(A1.11), (A1.15) (carrier density, Einstein relation). Checked against the book.</li><li id="src-2"><a data-book="chrostowski">L. Chrostowski, M. Hochberg, <i>Silicon Photonics Design</i> (2015)</a>: Eqs. (6.6)–(6.8) and the $C_j$ expression with Eq. (6.14) (pn junction); the §6.8 code listing (sheet resistances, effective masses); §6.4.1 (1.8 ns carrier lifetime); Eqs. (7.3)–(7.4) and Table 7.1 (mobility, saturation velocity). Checked against the book.</li><li id="src-3"><a data-book="agrawal">G. P. Agrawal, <i>Fiber-Optic Communication Systems</i>, 5th ed. (2021)</a>: §3.1.2, Eqs. (3.1.2)–(3.1.3) (quantum efficiency, $\eta_{\mathrm{int}}$ values); §4.1–4.2 (cut-off, pn and p-i-n photodiodes, Eq. 4.2.1). Checked against the book.</li><li id="src-4"><a data-book="detectors">G. Ghione, “Detectors,” ch. 4 of <i>Semiconductor Devices for High-Speed Optoelectronics</i> (2009)</a>: §4.3 (cut-off condition, Ge direct and indirect gaps); Eq. (4.14) (built-in voltage). Checked against the text.</li><li id="src-5">S. M. Sze, K. K. Ng, <i>Physics of Semiconductor Devices</i>, 3rd ed. (Wiley, 2007), ch. 1 (Physics and Properties of Semiconductors) and ch. 2 (p-n Junctions): drift–diffusion, the ideal diode equation, the breakdown-field fit. Cited at chapter level; not in the course library.</li><li id="src-6">A. B. Sproul, M. A. Green, “Improved value for the silicon intrinsic carrier concentration from 275 to 375 K,” <i>J. Appl. Phys.</i> 70, 846 (1991): $n_i = 1.00\e{10}\un{cm^{-3}}$ at 300 K.</li><li id="src-7">S. Chen et al., “Electrically pumped continuous-wave III–V quantum dot lasers on silicon,” <i>Nature Photonics</i> 10, 307–311 (2016).</li></ol>
+</section>
+
+</main>
+</body>
+</html>

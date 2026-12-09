@@ -1,0 +1,807 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>H1 · The transimpedance amplifier</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/chapters.js"></script>
+<script src="../assets/plot.js"></script>
+<script src="../assets/course.js"></script>
+</head>
+<body data-chapter="H1">
+<main>
+
+<div class="bg">
+  <dl>
+    <dt>Photocurrent</dt><dd>$i_p = \mathcal{R}\,P$ with responsivity $\mathcal{R} \approx 0.8$–$1$ A/W: the photodiode is a current source in parallel with its capacitance $C_D$. <a data-ch-link="E1"></a></dd>
+    <dt>Poles, $\omega_0$ and $Q$</dt><dd>A second-order low-pass has natural frequency $\omega_0$ and quality factor $Q$; $Q \gt 0.707$ means peaking. <a data-ch-link="F2"></a></dd>
+    <dt>Thermal noise</dt><dd>A resistor $R$ adds a noise current density $4kT/R$: smaller resistor, more noise. <a data-ch-link="F2"></a></dd>
+    <dt>dBΩ</dt><dd>Transimpedance on a log scale: $20\log_{10}(R_T/1\,\Omega)$. 500 Ω = 54 dBΩ. <a data-ch-link="F1"></a></dd>
+  </dl>
+</div>
+
+<div class="bigpic">
+<figure class="fig" style="border:0;padding:0;margin:0">
+<svg class="sch" viewBox="0 0 720 250" role="img" aria-label="A reverse-biased photodiode feeds its photocurrent into a shunt-feedback transimpedance amplifier: an inverting amplifier with a feedback resistor from output to input. The output voltage is the photocurrent times the transimpedance.">
+  <!-- light -->
+  <line class="opt thick" x1="24" y1="92" x2="112" y2="92" marker-end="url(#arr-opt)"/>
+  <text x="24" y="80" class="opt">P(t)  light in</text>
+  <!-- photodiode, cathode up -->
+  <use href="#s-pd" transform="translate(150,95) rotate(-90)"/>
+  <path d="M150 65 V46 M150 125 V150 H266"/>
+  <text x="150" y="38" class="mid s">V<tspan dy="3" font-size="9">PD</tspan><tspan dy="-3"> (reverse bias)</tspan></text>
+  <text x="166" y="142" class="elec s">i<tspan dy="3" font-size="9">p</tspan><tspan dy="-3"> = ℛ·P</tspan></text>
+  <!-- total input capacitance -->
+  <use href="#s-cap" transform="translate(210,188) rotate(90)"/>
+  <path d="M210 150 V158 M210 218 V224"/>
+  <use href="#s-gnd" x="210" y="224"/>
+  <text x="224" y="186" class="s">C<tspan dy="3" font-size="9">T</tspan><tspan dy="-3"> = C</tspan><tspan dy="3" font-size="9">D</tspan><tspan dy="-3"> + C</tspan><tspan dy="3" font-size="9">I</tspan></text>
+  <text x="224" y="202" class="m">diode + pads + amplifier input</text>
+  <!-- amplifier and feedback -->
+  <use href="#s-amp" x="300" y="150"/>
+  <text x="294" y="154" class="mid s">−A</text>
+  <path d="M240 150 V96 H270 M330 96 H366 V150"/>
+  <use href="#s-res" x="300" y="96"/>
+  <text x="300" y="80" class="mid">R<tspan dy="4" font-size="10">F</tspan></text>
+  <line class="elec" x1="334" y1="150" x2="446" y2="150" marker-end="url(#arr-elec)"/>
+  <use href="#s-dot" x="210" y="150"/><use href="#s-dot" x="240" y="150"/><use href="#s-dot" x="366" y="150"/>
+  <text x="380" y="140" class="elec s">v<tspan dy="3" font-size="9">out</tspan><tspan dy="-3"> = −R</tspan><tspan dy="3" font-size="9">T</tspan><tspan dy="-3">·i</tspan><tspan dy="3" font-size="9">p</tspan></text>
+  <!-- right column -->
+  <text x="474" y="52" class="t">Current in, voltage out</text>
+  <text x="474" y="76" class="s">20 µA of photocurrent × 500 Ω</text>
+  <text x="474" y="92" class="s">= 10 mV for the next stage.</text>
+  <text x="474" y="120" class="t">Why the feedback</text>
+  <text x="474" y="144" class="s">The amplifier holds its input almost</text>
+  <text x="474" y="160" class="s">still (a virtual ground). The diode</text>
+  <text x="474" y="176" class="s">sees only R<tspan dy="3" font-size="9">F</tspan><tspan dy="-3"> / (A + 1), so C</tspan><tspan dy="3" font-size="9">T</tspan><tspan dy="-3"> charges</tspan></text>
+  <text x="474" y="192" class="s">A + 1 times faster — yet the noise is</text>
+  <text x="474" y="208" class="s">still that of the large R<tspan dy="3" font-size="9">F</tspan><tspan dy="-3">.</tspan></text>
+</svg>
+<div class="key-row"><span><i class="sw c-opt"></i>light</span><span><i class="sw c-elec"></i>electrical signal: photocurrent and output voltage</span></div>
+<figcaption><b>Drawn:</b> the circuit: light $P(t)$ on a reverse-biased photodiode, whose current $i_p = \mathcal{R}P$ flows into an inverting amplifier $-A$ with feedback resistor $R_F$; $C_T$ is all the capacitance at the input node, and the side notes give a worked number and the reason for the feedback. The shunt-feedback transimpedance amplifier (TIA): an inverting voltage amplifier with a resistor from output back to input — the first electronic stage of nearly every optical receiver.</figcaption>
+</figure>
+<ul class="take">
+  <li><b>Gain is a resistance</b>$R_T \approx R_F$, in ohms: a large $R_F$ gives large signal and low noise.</li>
+  <li><b>Feedback buys the speed back</b>Bandwidth is $A+1$ times that of the bare resistor — until the amplifier's own pole intervenes.</li>
+  <li><b>There is a hard limit</b>$R_T \le A_0 f_A / (2\pi C_T\,BW^2)$: transimpedance falls with the <i>square</i> of bandwidth.</li>
+</ul>
+</div>
+
+<section class="sec" id="resistor">
+<h2>Why not just a resistor?</h2>
+<p class="lead">A resistor already converts current to voltage, but one value sets gain, speed and noise at once — and they pull in opposite directions.</p>
+
+<p>The simplest receiver sends the photocurrent through a load resistor $R$ and reads the voltage across it. That one resistor is the transimpedance, forms a low-pass with $C_T$, and adds its own thermal noise.</p>
+
+<div class="eq" data-label="Resistor front-end" data-src="Säckinger (2018) §6.1" data-cite="1">
+$$ R_T = R, \qquad BW_{3\mathrm{dB}} = \frac{1}{2\pi R\,C_T}, \qquad I_{n}^2 = \frac{4kT}{R} $$
+<div class="where">$R$ load resistor · $C_T$ total capacitance at the input node · $I_n^2$ input-referred noise current density (A²/Hz) · $k$ Boltzmann constant, $T$ temperature</div>
+</div>
+<p>Multiplying the first two expressions removes $R$: the product of transimpedance and bandwidth depends only on $C_T$.</p>
+<div class="eq" data-label="The fixed product" data-src="Derived from the line above">
+$$ R_T \times BW_{3\mathrm{dB}} = \frac{1}{2\pi C_T} \qquad\Rightarrow\qquad \text{more gain or less noise always costs bandwidth} $$
+</div>
+
+<p>A small $R$ is fast but gives little signal and a large noise current $4kT/R$; a large $R$ is quiet but slow. The figure and table below put numbers on this for a 10 Gb/s receiver.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 222" role="img" aria-label="Three front-ends side by side. A 50 ohm load is fast but noisy with little gain. A 500 ohm load has gain and low noise but is ten times too slow. The shunt-feedback amplifier with a 600 ohm feedback resistor has the gain and noise of the second and most of the speed of the first.">
+  <line class="dim" x1="240" y1="16" x2="240" y2="210"/><line class="dim" x1="480" y1="16" x2="480" y2="210"/>
+  <!-- (a) low impedance -->
+  <text x="120" y="24" class="mid t">Low-impedance</text><text x="120" y="42" class="mid s">50 Ω load, then a buffer</text>
+  <use href="#s-isrc" class="opt" transform="translate(40,140) rotate(-90)"/>
+  <use href="#s-cap" transform="translate(88,140) rotate(90)"/>
+  <use href="#s-res" transform="translate(136,140) rotate(90)"/>
+  <path d="M40 110 H166 M88 110 V110 M40 170 H136"/>
+  <use href="#s-gnd" x="88" y="170"/>
+  <use href="#s-amp" x="200" y="110"/><text x="194" y="114" class="mid s">×1</text>
+  <text x="150" y="146" class="s">50 Ω</text><text x="106" y="146" class="s">C<tspan dy="3" font-size="9">T</tspan></text>
+  <text x="120" y="204" class="mid s">fast · little gain · noisy</text>
+  <!-- (b) high impedance -->
+  <text x="360" y="24" class="mid t">High-impedance</text><text x="360" y="42" class="mid s">500 Ω load, then a buffer</text>
+  <use href="#s-isrc" class="opt" transform="translate(280,140) rotate(-90)"/>
+  <use href="#s-cap" transform="translate(328,140) rotate(90)"/>
+  <use href="#s-res" transform="translate(376,140) rotate(90)"/>
+  <path d="M280 110 H406 M280 170 H376"/>
+  <use href="#s-gnd" x="328" y="170"/>
+  <use href="#s-amp" x="440" y="110"/><text x="434" y="114" class="mid s">×1</text>
+  <text x="390" y="146" class="s">500 Ω</text><text x="346" y="146" class="s">C<tspan dy="3" font-size="9">T</tspan></text>
+  <text x="360" y="204" class="mid s">quiet · good gain · 10× too slow</text>
+  <!-- (c) shunt feedback -->
+  <text x="600" y="24" class="mid t">Shunt feedback</text><text x="600" y="42" class="mid s">600 Ω around a gain of −5</text>
+  <use href="#s-isrc" class="opt" transform="translate(520,140) rotate(-90)"/>
+  <use href="#s-cap" transform="translate(568,140) rotate(90)"/>
+  <path d="M520 110 H626 M520 170 H568 M600 110 V70 H630 M690 70 H704 V110 H694"/>
+  <use href="#s-gnd" x="544" y="170"/>
+  <use href="#s-amp" x="660" y="110"/><text x="654" y="114" class="mid s">−5</text>
+  <use href="#s-res" x="660" y="70"/>
+  <use href="#s-dot" x="600" y="110"/>
+  <text x="660" y="60" class="mid s">600 Ω</text><text x="586" y="146" class="s">C<tspan dy="3" font-size="9">T</tspan></text>
+  <text x="600" y="204" class="mid s">quiet · good gain · fast</text>
+</svg>
+<div class="key-row"><span><i class="sw c-opt"></i>photocurrent source (the photodiode)</span></div>
+<figcaption><b>Drawn:</b> three front ends side by side, each fed by the same photocurrent source into the same $C_T$: a 50 Ω load then a buffer, a 500 Ω load then a buffer, and a 600 Ω feedback resistor around a gain of −5, each with its verdict underneath. Säckinger <a class="cite" href="#src-1">[1]</a>'s 10 Gb/s comparison, all with $C_T = 0.3$ pF. Numbers below: Säckinger (2018) Table 6.2 <a class="cite" href="#src-1">[1]</a>; overload currents assume a 0.2 V input swing.</figcaption>
+</figure>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>10 Gb/s example</th><th class="num">Low-impedance (50 Ω)</th><th class="num">High-impedance (500 Ω)</th><th class="num">Shunt-feedback TIA</th></tr></thead>
+<tbody>
+<tr><td>Transimpedance $R_T$</td><td class="num">50 Ω</td><td class="num">500 Ω</td><td class="num">500 Ω</td></tr>
+<tr><td>3-dB bandwidth</td><td class="num">11 GHz</td><td class="num">1.1 GHz</td><td class="num">6.85 GHz</td></tr>
+<tr><td>Input overload current (peak-to-peak)</td><td class="num">4 mA</td><td class="num">0.4 mA</td><td class="num">2 mA</td></tr>
+<tr><td>Noise density from the resistor alone</td><td class="num">18 pA/√Hz</td><td class="num">5.8 pA/√Hz</td><td class="num">5.3 pA/√Hz</td></tr>
+</tbody></table></div>
+</section>
+
+<section class="sec" id="shunt">
+<h2>Shunt feedback: the idea</h2>
+<p class="lead">Wrap the resistor around an inverting amplifier of gain $-A$: it fights any movement of its input, so the input node looks like a much smaller resistor.</p>
+
+<p>The photocurrent still flows through $R_F$, but the amplifier moves its output by $A$ times any change at its input, in the opposite direction. The voltage across $R_F$ is therefore $A+1$ times the input voltage, so the input node moves $A+1$ times less than it would with $R_F$ connected to ground, and $C_T$ is charged through a correspondingly smaller resistance.</p>
+
+<div class="eq key" data-label="Shunt-feedback TIA with an ideal (infinitely fast) amplifier" data-src="Säckinger (2018) Eqs. (6.1)–(6.3)" data-cite="1">
+$$ Z_T(s) = -R_T\,\frac{1}{1 + s/\omega_p}, \qquad R_T = \frac{A}{A+1}\,R_F, \qquad \omega_p = \frac{A+1}{R_F\,C_T} $$
+<div class="where">$Z_T = v_{\mathrm{out}}/i_p$ transimpedance · $R_F$ feedback resistor · $A$ voltage gain of the amplifier · $C_T = C_D + C_I$ detector plus amplifier input capacitance · $s = j2\pi f$</div>
+</div>
+<p>Where (H1.3) comes from: following Säckinger (2018) §6.2 <a class="cite" href="#src-1">[1]</a>, write Kirchhoff's current law at the input node, where the photocurrent splits between $C_T$ and $R_F$, and use the amplifier to tie the input voltage to the output voltage (zero output impedance, capacitive input).</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ i_p = s C_T\,v_{\mathrm{in}} + \frac{v_{\mathrm{in}} - v_{\mathrm{out}}}{R_F} $$</div><div class="dw">current law at the input node: $i_p$ flows in, leaves through $C_T$ and through $R_F$</div></div>
+<div class="dl"><div class="dm">$$ v_{\mathrm{out}} = -A\,v_{\mathrm{in}} \;\Rightarrow\; v_{\mathrm{in}} = -\frac{v_{\mathrm{out}}}{A} $$</div><div class="dw">the inverting amplifier with gain $A$, infinitely fast</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} i_p &= -v_{\mathrm{out}}\left(\frac{s C_T}{A} + \frac{A+1}{A\,R_F}\right) \\ &= -v_{\mathrm{out}}\,\frac{A+1 + s R_F C_T}{A\,R_F} \end{aligned} $$</div><div class="dw">substitute $v_{\mathrm{in}}$ and collect over the common denominator $A R_F$</div></div>
+<div class="dl"><div class="dm">$$ Z_T = \frac{v_{\mathrm{out}}}{i_p} = -\frac{A\,R_F}{A+1 + s R_F C_T} $$</div><div class="dw">invert to get the transimpedance</div></div>
+<div class="dl"><div class="dm">$$ Z_T(s) = -\frac{A}{A+1}\,R_F\;\frac{1}{1 + s\,\dfrac{R_F C_T}{A+1}} $$</div><div class="dw">divide numerator and denominator by $A+1$: the DC value is $R_T = A R_F/(A+1)$ and the pole is $\omega_p = (A+1)/(R_F C_T)$, equation (H1.3)</div></div>
+</div>
+<p>The bandwidth and the input resistance both follow from the pole $\omega_p$. Dividing it by $2\pi$ gives the bandwidth; writing it as $1/(R_I C_T)$ identifies the resistance that $C_T$ sees.</p>
+
+<div class="grid2">
+<div class="eq" data-label="Bandwidth" data-src="Säckinger (2018) Eq. (6.4)" data-cite="1">
+$$ BW_{3\mathrm{dB}} = \frac{A+1}{2\pi R_F\,C_T} $$
+</div>
+<div class="eq" data-label="Input resistance" data-src="Säckinger (2018) Eq. (6.5)" data-cite="1">
+$$ R_I = \frac{R_F}{A+1} $$
+</div>
+</div>
+
+<p>The transimpedance is almost $R_F$, short only by the factor $A/(A+1)$, while the bandwidth is $A+1$ times that of the same resistor used as a plain load. The product of transimpedance and bandwidth is now $A$ times larger than for a resistor alone.</p>
+
+<div class="ex" data-title="the 10 Gb/s example">
+<p>$R_F = 600\,\Omega$, $A = 5$, $C_T = 0.3$ pF, <b>ideal (infinitely fast) amplifier</b>:</p>
+$$ R_T = \frac{A}{A+1}\,R_F \;\text{(H1.3)} = \tfrac{5}{6}\times 600 = 500\,\Omega \;(54\un{dB\Omega}), \qquad R_I = \frac{R_F}{A+1} \;\text{(H1.5)} = \frac{600}{6} = 100\,\Omega $$
+$$ BW_{3\mathrm{dB}} = \frac{A+1}{2\pi R_F\,C_T} \;\text{(H1.4)} = \frac{6}{2\pi \times 600 \times 0.3\e{-12}} = 5.3\un{GHz} $$
+<p>A plain 500 Ω load, $BW_{3\mathrm{dB}} = 1/(2\pi R\,C_T)$ (H1.1), gives only $1/(2\pi \times 500 \times 0.3\un{pF}) = 1.1$ GHz. A well-chosen real amplifier reaches 6.85 GHz (next section).</p>
+</div>
+
+<figure class="fig">
+<div id="plot-shuntbw"></div>
+<figcaption><b>Plotted:</b> transimpedance magnitude $20\log_{10}|Z_T|$ (dBΩ) against frequency for the 10 Gb/s example, all with $C_T = 0.3$ pF: a 50 Ω load and a 500 Ω load, each a single pole $1/(2\pi R C_T)$ (H1.1), and the shunt-feedback TIA with $R_F = 600\,\Omega$ around an ideal gain $A = 5$ (H1.3)–(H1.4). The dots mark each −3 dB bandwidth: 10.6 GHz at 34 dBΩ, 1.1 GHz at 54 dBΩ, and 5.3 GHz at the same 54 dBΩ for the TIA, $A+1 = 6$ times the 600 Ω resistor's own pole and 5 times the 500 Ω load's. The feedback buys the high-impedance gain at most of the low-impedance speed.</figcaption>
+</figure>
+<script>
+(function () {
+  var C = 0.3e-12;
+  function curve(R, f3) { var p = []; for (var i = 0; i <= 200; i++) { var f = Math.pow(10, -1 + 3 * i / 200); p.push([f, 20 * Math.log10(R / Math.sqrt(1 + Math.pow(f / f3, 2)))]); } return p; }
+  var f50 = 1 / (2 * Math.PI * 50 * C) / 1e9, f500 = 1 / (2 * Math.PI * 500 * C) / 1e9, fT = 6 / (2 * Math.PI * 600 * C) / 1e9, RT = 5 / 6 * 600;
+  Course.plot('#plot-shuntbw', { h: 300, title: 'Same transimpedance, five times the bandwidth',
+    x: { label: 'Frequency f (GHz)', short: 'f (GHz)', min: 0.1, max: 100, log: true }, y: { label: 'Transimpedance |Z_T| (dBΩ)', min: 20, max: 62 },
+    series: [{ name: '50 Ω load', pts: curve(50, f50), color: 3, dash: true },
+             { name: '500 Ω load', pts: curve(500, f500), color: 2, dash: true },
+             { name: 'shunt-feedback TIA, R_F = 600 Ω, A = 5', pts: curve(RT, fT), color: 1, width: 2.5 }],
+    marks: [{ pt: [f50, 20 * Math.log10(50) - 3.01], color: 3, label: '10.6 GHz', anchor: 'end', dx: -4, dy: 22 },
+            { pt: [f500, 20 * Math.log10(500) - 3.01], color: 2, label: '1.1 GHz', anchor: 'end', dx: -4, dy: 22 },
+            { pt: [fT, 20 * Math.log10(RT) - 3.01], color: 1, label: '5.3 GHz', anchor: 'start', dx: 2, dy: -2 },
+            { text: '54 dBΩ', at: [0.12, 56], anchor: 'start' }, { text: '34 dBΩ', at: [0.12, 36], anchor: 'start' }] });
+})();
+</script>
+
+
+
+</section>
+
+<section class="sec" id="second-order">
+<h2>A real amplifier makes it second-order</h2>
+<p class="lead">The amplifier has its own pole at $f_A$. With the input pole $f_I = 1/(2\pi R_F C_T)$ the loop has two poles, so the closed loop can peak or ring.</p>
+
+<p>The ideal amplifier above responds instantly. A real one is modelled with a single pole, $A(s) = A_0/(1+sT_A)$. Putting this into the feedback loop turns the single-pole response into a second-order low-pass with natural frequency $\omega_0$ and quality factor $Q$.</p>
+
+<div class="eq key" data-label="Shunt-feedback TIA with a single-pole amplifier" data-src="Säckinger (2018) Eqs. (6.8)–(6.11)" data-cite="1">
+$$ Z_T(s) = \frac{-R_T}{1 + \dfrac{s}{\omega_0 Q} + \dfrac{s^2}{\omega_0^2}}, \qquad \omega_0 = \sqrt{\frac{A_0+1}{R_F C_T\,T_A}}, \qquad Q = \frac{\sqrt{(A_0+1)\,R_F C_T\,T_A}}{R_F C_T + T_A} $$
+<div class="where">Amplifier model $A(s) = A_0/(1 + sT_A)$ · $A_0$ low-frequency gain · $T_A = 1/(2\pi f_A)$ amplifier time constant · $R_T = A_0R_F/(A_0+1)$ as before</div>
+</div>
+<p>Where (H1.6) comes from: the node equation behind (H1.3) did not assume a constant gain, so its result holds with $A$ replaced by the frequency-dependent $A(s) = A_0/(1+sT_A)$; clearing the fraction gives a quadratic in $s$, which is matched term by term to the standard second-order form. Säckinger (2018) §6.2 <a class="cite" href="#src-1">[1]</a> quotes the result (his Eqs. (6.8)–(6.11)); these are the steps.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ Z_T(s) = -\frac{A(s)\,R_F}{A(s)+1 + s R_F C_T}, \qquad A(s) = \frac{A_0}{1+sT_A} $$</div><div class="dw">the fourth row of the derivation of (H1.3), with the single-pole amplifier model</div></div>
+<div class="dl"><div class="dm">$$ Z_T(s) = -\frac{A_0 R_F}{A_0 + (1+sT_A)(1+sR_F C_T)} $$</div><div class="dw">multiply numerator and denominator by $1+sT_A$</div></div>
+<div class="dl"><div class="dm">$$ Z_T(s) = -\frac{A_0 R_F}{(A_0+1) + s\,(R_F C_T + T_A) + s^2 R_F C_T\,T_A} $$</div><div class="dw">expand the product: two poles, one from the input node and one from the amplifier</div></div>
+<div class="dl"><div class="dm">$$ Z_T(s) = \frac{-R_T}{1 + s\,\dfrac{R_F C_T + T_A}{A_0+1} + s^2\,\dfrac{R_F C_T\,T_A}{A_0+1}}, \qquad R_T = \frac{A_0 R_F}{A_0+1} $$</div><div class="dw">divide by $A_0+1$ so the constant term is 1</div></div>
+<div class="dl"><div class="dm">$$ \frac{1}{\omega_0^2} = \frac{R_F C_T\,T_A}{A_0+1} \;\Rightarrow\; \omega_0 = \sqrt{\frac{A_0+1}{R_F C_T\,T_A}} $$</div><div class="dw">match the $s^2$ term with $s^2/\omega_0^2$</div></div>
+<div class="dl"><div class="dm">$$ Q = \frac{A_0+1}{\omega_0\,(R_F C_T + T_A)} = \frac{\sqrt{(A_0+1)\,R_F C_T\,T_A}}{R_F C_T + T_A} $$</div><div class="dw">match the $s$ term with $s/(\omega_0 Q)$ and insert $\omega_0$: equation (H1.6)</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} R_F C_T &= 300\,\Omega \times 150\ \mathrm{fF} = 45\ \mathrm{ps} \\ T_A &= \frac{1}{2\pi f_A} = \frac{1}{2\pi \times 35.4\ \mathrm{GHz}} = 4.50\ \mathrm{ps} \end{aligned} $$</div><div class="dw">check with the demo's defaults (Säckinger's 40 Gb/s example): the two time constants first</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} \frac{\omega_0}{2\pi} &= \frac{1}{2\pi}\sqrt{\frac{A_0+1}{R_F C_T\,T_A}} \\ &= \frac{1}{2\pi}\sqrt{\frac{6}{45\ \mathrm{ps} \times 4.50\ \mathrm{ps}}} = 27.4\ \mathrm{GHz} \\ Q &= \frac{\sqrt{(A_0+1)\,R_F C_T\,T_A}}{R_F C_T + T_A} \\ &= \frac{\sqrt{6 \times 45 \times 4.50}\ \mathrm{ps}}{49.5\ \mathrm{ps}} = 0.70 \end{aligned} $$</div><div class="dw">with $A_0 = 5$: the 27.4 GHz and $Q = 0.70$ quoted under the demo</div></div>
+</div>
+
+<p>$Q$ depends on how the two time constants $R_F C_T$ and $T_A$ compare: it is largest when they are equal and falls as they move apart. A well-damped response therefore needs the two well apart; a fast TIA puts the amplifier pole well above the input pole, and the figure shows by how much.</p>
+
+<figure class="fig narrow">
+<svg class="sch" viewBox="0 0 560 290" role="img" aria-label="Open-loop gain versus frequency on log axes: flat at A0 up to the input pole f_I, then falling at 20 dB per decade through 0 dB at A0 times f_I, then at 40 dB per decade beyond the amplifier pole f_A. For a Butterworth response f_A must sit a factor 2 above the unity-gain frequency.">
+  <!-- axes -->
+  <path class="mute" d="M70 34 V240 H540"/>
+  <line class="dim dash" x1="70" y1="140" x2="540" y2="140"/>
+  <!-- guides down to the frequency axis -->
+  <line class="dim dash" x1="160" y1="60" x2="160" y2="240"/>
+  <line class="dim dash" x1="320" y1="140" x2="320" y2="240"/>
+  <line class="dim dash" x1="380" y1="170" x2="380" y2="240"/>
+  <!-- loop gain: flat, −20 dB/dec, −40 dB/dec -->
+  <path class="elec thick" d="M70 60 H160 L380 170 L450 240"/>
+  <use href="#s-dot" x="160" y="60"/><use href="#s-dot" x="320" y="140"/><use href="#s-dot" x="380" y="170"/>
+  <text x="62" y="64" class="end s">A<tspan dy="3" font-size="9">0</tspan></text>
+  <text x="62" y="144" class="end s">0 dB</text>
+  <text x="70" y="24" class="s">open-loop gain (log)</text>
+  <text x="540" y="258" class="end s">frequency (log)</text>
+  <text x="174" y="52" class="s m">input pole</text>
+  <text x="254" y="92" class="s">−20 dB/decade</text>
+  <text x="394" y="162" class="s m">amplifier pole</text>
+  <text x="440" y="204" class="s">−40 dB/decade</text>
+  <text x="330" y="132" class="s m">loop gain = 1</text>
+  <!-- the factor of two -->
+  <line class="ctrl" x1="324" y1="214" x2="376" y2="214" marker-start="url(#arr-ctrl)" marker-end="url(#arr-ctrl)"/>
+  <text x="350" y="204" class="mid s ctrl">× 2</text>
+  <!-- frequency labels -->
+  <text x="160" y="258" class="mid s">f<tspan dy="3" font-size="9">I</tspan><tspan dy="-3"> = 1/(2πR</tspan><tspan dy="3" font-size="9">F</tspan><tspan dy="-3">C</tspan><tspan dy="3" font-size="9">T</tspan><tspan dy="-3">)</tspan></text>
+  <text x="318" y="258" class="mid s">A<tspan dy="3" font-size="9">0</tspan><tspan dy="-3">·f</tspan><tspan dy="3" font-size="9">I</tspan></text>
+  <text x="364" y="258" class="s">f<tspan dy="3" font-size="9">A</tspan><tspan dy="-3"> = 2·A</tspan><tspan dy="3" font-size="9">0</tspan><tspan dy="-3">·f</tspan><tspan dy="3" font-size="9">I</tspan></text>
+  <text x="364" y="276" class="s m">(Butterworth)</text>
+</svg>
+<figcaption><b>Plotted:</b> an asymptotic sketch of open-loop gain against frequency, both on log axes: flat at $A_0$ up to the input pole $f_I$, −20 dB/decade through loop gain 1 at $A_0 f_I$, then −40 dB/decade beyond the amplifier pole $f_A$. For a maximally flat closed loop the amplifier pole sits a factor of two beyond the loop's unity-gain frequency.</figcaption>
+</figure>
+
+<p>Setting $Q = 1/\sqrt2$ in the expression above fixes the amplifier pole relative to the input pole: $f_A = 2A_0 f_I$. Putting that $f_A$ back into $\omega_0$ gives the bandwidth, because for a Butterworth response the 3-dB bandwidth equals $\omega_0/2\pi$.</p>
+
+<div class="grid2">
+<div class="eq" data-label="Amplifier pole for Butterworth" data-src="Säckinger (2018) Eq. (6.12), valid for A₀² ≫ 1" data-cite="1">
+$$ Q = \tfrac{1}{\sqrt2} \;\Longleftrightarrow\; f_A = \frac{2A_0}{2\pi R_F C_T} $$
+</div>
+<div class="eq key" data-label="TIA bandwidth, Butterworth" data-src="Säckinger (2018) Eq. (6.13)" data-cite="1">
+$$ BW_{3\mathrm{dB}} = \frac{\sqrt{2A_0(A_0+1)}}{2\pi R_F\,C_T} $$
+</div>
+</div>
+<p class="lead">About $\sqrt2$ more than with an infinitely fast amplifier: its phase lag makes the input look slightly inductive and tunes out part of $C_T$.</p>
+<p>Where (H1.8) comes from: following Säckinger (2018) §6.2 <a class="cite" href="#src-1">[1]</a>, first show that a Butterworth response ($Q = 1/\sqrt2$) has its 3-dB point exactly at $\omega_0$, then solve the $Q$ condition of (H1.6) for the amplifier time constant $T_A$ (this is (H1.7)) and put it into $\omega_0$.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ \frac{|Z_T(j\omega)|^2}{R_T^2} = \frac{1}{(1-x^2)^2 + x^2/Q^2}, \qquad x = \frac{\omega}{\omega_0} $$</div><div class="dw">magnitude of (H1.6) at $s = j\omega$</div></div>
+<div class="dl"><div class="dm">$$ Q^2 = \tfrac12:\quad \frac{|Z_T|^2}{R_T^2} = \frac{1}{1 - 2x^2 + x^4 + 2x^2} = \frac{1}{1 + x^4} $$</div><div class="dw">the $x^2$ terms cancel (maximally flat), and the response is down to $\tfrac12$ (−3 dB) at $x = 1$, so $BW_{3\mathrm{dB}} = \omega_0/2\pi$</div></div>
+<div class="dl"><div class="dm">$$ \frac{(A_0+1)\,R_F C_T\,T_A}{(R_F C_T + T_A)^2} = \frac12 \;\Rightarrow\; T_A^2 - 2A_0\,R_F C_T\,T_A + (R_F C_T)^2 = 0 $$</div><div class="dw">square $Q$ from (H1.6), set it to $\tfrac12$ and collect powers of $T_A$</div></div>
+<div class="dl"><div class="dm">$$ T_A = R_F C_T\left(A_0 - \sqrt{A_0^2 - 1}\right) \approx \frac{R_F C_T}{2A_0} $$</div><div class="dw">take the root with the fast amplifier; $\sqrt{A_0^2-1} \approx A_0 - 1/(2A_0)$ for $A_0^2 \gg 1$, which is $f_A = 2A_0/(2\pi R_F C_T)$, equation (H1.7)</div></div>
+<div class="dl"><div class="dm">$$ \omega_0^2 = \frac{A_0+1}{R_F C_T\,T_A} = \frac{2A_0\,(A_0+1)}{(R_F C_T)^2} $$</div><div class="dw">insert this $T_A$ into $\omega_0$ of (H1.6)</div></div>
+<div class="dl"><div class="dm">$$ BW_{3\mathrm{dB}} = \frac{\omega_0}{2\pi} = \frac{\sqrt{2A_0(A_0+1)}}{2\pi R_F\,C_T} $$</div><div class="dw">square root, divided by $2\pi$: equation (H1.8)</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} BW_{3\mathrm{dB}} &= \frac{\sqrt{2A_0(A_0+1)}}{2\pi R_F\,C_T} = \frac{\sqrt{2 \times 5 \times 6}}{2\pi \times 600\,\Omega \times 0.3\ \mathrm{pF}} \\ &= \frac{7.75}{1.131\ \mathrm{ns}} = 6.85\ \mathrm{GHz} \end{aligned} $$</div><div class="dw">check with the 10 Gb/s example ($R_F = 600\,\Omega$, $A_0 = 5$, $C_T = 0.3$ pF): the 6.85 GHz of the table, against 5.3 GHz from (H1.4)</div></div>
+</div>
+
+<p>The demo starts close to the Butterworth case. Lower $f_A$ and $Q$ rises: the frequency response peaks and the step response overshoots.</p>
+
+<div class="demo" id="demo-zt"></div>
+<script>
+/* Fit(plot): after a plot is drawn, move each mark label the least distance that keeps it inside the plot box and clear of
+   the curves, the mark lines, the points and the labels placed before it (so labels stay readable at any slider setting). */
+window.Fit = window.Fit || function (res, opt) {
+  opt = opt || {};
+  var svg = res && res.svg, cr = svg && svg.querySelector('clipPath rect'); if (!cr) return;
+  var B = { l: +cr.getAttribute('x') + 2, t: +cr.getAttribute('y') + 2 }; B.r = B.l + +cr.getAttribute('width') - 4; B.b = B.t + +cr.getAttribute('height') - 4;
+  var segs = [], rects = [];
+  function poly(p) { for (var i = 1; i < p.length; i++) segs.push([p[i - 1][0], p[i - 1][1], p[i][0], p[i][1]]); }
+  svg.querySelectorAll('path').forEach(function (p) {
+    var st = p.getAttribute('stroke'), fl = p.getAttribute('fill'); if (!st || st === 'none' || (fl && fl !== 'none')) return;
+    var re = /([MLVH])\s*(-?[\d.]+)(?:[ ,]+(-?[\d.]+))?/g, m, cur = [], d = p.getAttribute('d') || '';
+    while ((m = re.exec(d))) { if (m[1] === 'M') { poly(cur); cur = []; } if (m[1] === 'M' || m[1] === 'L') cur.push([+m[2], +m[3]]); }
+    poly(cur);
+  });
+  svg.querySelectorAll('line').forEach(function (l) {
+    if (l.classList.contains('grid') || l.classList.contains('rt-bar') || l.getAttribute('visibility') === 'hidden') return;
+    segs.push(['x1', 'y1', 'x2', 'y2'].map(function (k) { return +l.getAttribute(k); }));
+  });
+  svg.querySelectorAll('circle').forEach(function (c) { if (c.getAttribute('visibility') === 'hidden') return; var x = +c.getAttribute('cx'), y = +c.getAttribute('cy'); rects.push({ l: x - 5, r: x + 5, t: y - 5, b: y + 5 }); });
+  function hitSeg(q, s) {   // Liang–Barsky: does segment s cross rectangle q?
+    var x0 = s[0], y0 = s[1], dx = s[2] - x0, dy = s[3] - y0, t0 = 0, t1 = 1, P = [-dx, dx, -dy, dy], Q = [x0 - q.l, q.r - x0, y0 - q.t, q.b - y0];
+    for (var i = 0; i < 4; i++) { if (P[i] === 0) { if (Q[i] < 0) return false; } else { var r = Q[i] / P[i]; if (P[i] < 0) { if (r > t1) return false; if (r > t0) t0 = r; } else { if (r < t0) return false; if (r < t1) t1 = r; } } }
+    return true;
+  }
+  function over(a, b) { return a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b; }
+  function ring(mx, my, st) {
+    var c = []; for (var dx = -mx; dx <= mx; dx += st) for (var dy = -my; dy <= my; dy += st * 0.75) c.push([dx, dy]);
+    return c.sort(function (a, b) { return (a[0] * a[0] + 2 * a[1] * a[1]) - (b[0] * b[0] + 2 * b[1] * b[1]); });
+  }
+  var near = ring(opt.mx || 110, opt.my || 64, 4), far = ring(2 * (opt.mx || 110), 2 * (opt.my || 64), 8);
+  svg.querySelectorAll('text.mark-text').forEach(function (t) {
+    var dot = t.previousElementSibling;   // a point's label takes the point's colour, a coloured line's label the line's
+    if (opt.tint !== false && dot && !t.style.fill) { if (dot.tagName === 'circle') t.style.fill = dot.getAttribute('fill'); else if (dot.tagName === 'line' && dot.style.stroke) t.style.fill = dot.style.stroke; }
+    var bb = t.getBBox(), pad = 1.5, b0 = { l: bb.x - pad, r: bb.x + bb.width + pad, t: bb.y - 1, b: bb.y + bb.height - 1 };
+    function ok(q, curves) {
+      if (q.l < B.l || q.r > B.r || q.t < B.t - 1 || q.b > B.b) return false;
+      for (var i = 0; i < rects.length; i++) if (over(q, rects[i])) return false;
+      if (curves) for (i = 0; i < segs.length; i++) if (hitSeg(q, segs[i])) return false;
+      return true;
+    }
+    var best = null;   // nearest clear place; then a wider search; then clear of text only (opt.keep: labels left in place)
+    if (!(opt.keep && opt.keep(t))) [[near, true], [far, true], [far, false]].some(function (pass) {
+      return pass[0].some(function (c) { var q = { l: b0.l + c[0], r: b0.r + c[0], t: b0.t + c[1], b: b0.b + c[1] }; if (ok(q, pass[1])) { best = c; return true; } return false; });
+    });
+    if (!best && !(opt.keep && opt.keep(t))) best = [Math.max(B.l - b0.l, Math.min(0, B.r - b0.r)), Math.max(B.t - b0.t, Math.min(0, B.b - b0.b))];   // at least inside the box
+    if (best && (best[0] || best[1])) {
+      t.setAttribute('x', +t.getAttribute('x') + best[0]); t.setAttribute('y', +t.getAttribute('y') + best[1]);
+      t.querySelectorAll('.rt-r').forEach(function (r) { var bar = r.__bar; if (bar) ['1', '2'].forEach(function (k) { bar.setAttribute('x' + k, +bar.getAttribute('x' + k) + best[0]); bar.setAttribute('y' + k, +bar.getAttribute('y' + k) + best[1]); }); });
+    }
+    var c = best || [0, 0]; rects.push({ l: b0.l + c[0] - 2, r: b0.r + c[0] + 2, t: b0.t + c[1] - 2, b: b0.b + c[1] + 2 });
+  });
+};
+</script>
+<script>
+Course.demo('#demo-zt', {
+  title: 'Shunt-feedback TIA — frequency response and step response',
+  plots: 2,
+  controls: [
+    { key: 'RF', label: 'Feedback resistor R_F', min: 50, max: 3000, value: 300, log: true, fmt: function (v) { return v.toFixed(0); }, unit: 'Ω' },
+    { key: 'CT', label: 'Total input capacitance C_T', min: 20, max: 600, value: 150, log: true, fmt: function (v) { return v.toFixed(0); }, unit: 'fF' },
+    { key: 'A0', label: 'Amplifier gain A₀', min: 1.5, max: 20, step: 0.5, value: 5 },
+    { key: 'fA', label: 'Amplifier bandwidth f_A', min: 2, max: 200, value: 35.4, log: true, fmt: function (v) { return v.toFixed(1); }, unit: 'GHz' }
+  ],
+  render: function (v, ui) {
+    var M = Course.math, tau = v.RF * v.CT * 1e-15, TA = 1 / (2 * Math.PI * v.fA * 1e9);
+    var RT = v.A0 / (v.A0 + 1) * v.RF, w0 = Math.sqrt((v.A0 + 1) / (tau * TA)), Q = Math.sqrt((v.A0 + 1) * tau * TA) / (tau + TA), f0 = w0 / (2 * Math.PI);
+    var b = 1 / (Q * Q) - 2, bw = f0 * Math.sqrt((-b + Math.sqrt(b * b + 4)) / 2);
+    var bwIdeal = (v.A0 + 1) / (2 * Math.PI * tau);
+    var fs = M.logspace(1e8, 3e11, 260), dbo = 20 * Math.log10(RT);
+    var mag = fs.map(function (f) { var x = f / f0; return [f, dbo - 10 * Math.log10(Math.pow(1 - x * x, 2) + x * x / (Q * Q))]; });
+    var ideal = fs.map(function (f) { var x = f / bwIdeal; return [f, dbo - 10 * Math.log10(1 + x * x)]; });
+    var peak = Q > Math.SQRT1_2 ? 20 * Math.log10(Q / Math.sqrt(1 - 1 / (4 * Q * Q))) : 0;
+    var os = Q > 0.5 ? 100 * Math.exp(-Math.PI * z0(Q) / Math.sqrt(1 - z0(Q) * z0(Q))) : 0;
+    function z0(q) { return 1 / (2 * q); }
+    /* on the plots: R_T on the flat part, the bandwidth (dashed line), Q in the title, the peak of the response and the
+       overshoot of the step, each as a dot with its value */
+    var mk0 = [{ v: bw, label: 'BW ' + Course.eng(bw, 'Hz', 3) }, { h: dbo - 3, label: '−3 dB', left: true }, { text: 'R_T = ' + RT.toFixed(0) + ' Ω = ' + dbo.toFixed(1) + ' dBΩ', at: [1.3e8, dbo + 1.6] }];
+    if (peak > 0.05) mk0.push({ pt: [f0 * Math.sqrt(1 - 1 / (2 * Q * Q)), dbo + peak], color: 1, label: 'peaking ' + peak.toFixed(2) + ' dB' });
+    Fit(ui.plot(0, {
+      title: 'Transimpedance |Z_T(f)|, Q = ' + Q.toFixed(2),
+      x: { label: 'Frequency (Hz)', log: true, min: 1e8, max: 3e11, fmt: function (x) { return Course.eng(x, 'Hz', 2); }, short: 'f' },
+      y: { label: 'Transimpedance (dBΩ)', min: Math.floor(dbo / 10) * 10 - 20, max: Math.ceil(dbo / 10) * 10 + 10 },
+      series: [{ name: 'Real amplifier (2 poles)', pts: mag, color: 1, width: 2.6 }, { name: 'Ideal amplifier (1 pole)', pts: ideal, color: 2, dash: true }],
+      marks: mk0
+    }));
+    var T = 6 / (2 * Math.PI * bw), st = [], z = 1 / (2 * Q), N = 400;
+    for (var i = 0; i <= N; i++) {
+      var t = T * i / N, y;
+      if (Q > 0.5005) { var wd = w0 * Math.sqrt(1 - z * z); y = 1 - Math.exp(-z * w0 * t) * (Math.cos(wd * t) + z / Math.sqrt(1 - z * z) * Math.sin(wd * t)); }
+      else if (Q < 0.4995) { var r = Math.sqrt(z * z - 1), p1 = w0 * (z - r), p2 = w0 * (z + r); y = 1 - (p2 * Math.exp(-p1 * t) - p1 * Math.exp(-p2 * t)) / (p2 - p1); }
+      else y = 1 - (1 + w0 * t) * Math.exp(-w0 * t);
+      st.push([t * 1e12, y]);
+    }
+    var mk1 = [{ h: 1, label: 'final value', left: true }], tp = Q > 0.5 ? Math.PI / (w0 * Math.sqrt(1 - z * z)) * 1e12 : 0;
+    if (os > 0.05 && tp < T * 1e12) mk1.push({ pt: [tp, 1 + os / 100], color: 1, label: 'overshoot ' + os.toFixed(1) + ' %' });
+    Fit(ui.plot(1, {
+      title: 'Step response (normalised)',
+      x: { label: 'Time (ps)', short: 't (ps)' }, y: { label: 'Output / final value', min: 0, max: 1.4 },
+      series: [{ name: 'v_out(t)', pts: st, color: 1 }], marks: mk1
+    }));
+    ui.badge(Q > 1 ? 'Ringing' : Q > 0.76 ? 'Peaking' : Q >= 0.66 ? 'Butterworth (flat)' : Q >= 0.54 ? 'Bessel-like' : 'Over-damped', Q > 1 ? 'bad' : Q > 0.76 ? 'warn' : 'good');
+    ui.readout([['Amplifier bandwidth f_A needed for a Butterworth response', Course.eng(2 * v.A0 / (2 * Math.PI * tau), 'Hz', 3)], ['Input resistance R_I = R_F/(A₀+1)', (v.RF / (v.A0 + 1)).toFixed(0) + ' Ω']]);
+    ui.note('Model: Eqs. (6.8)–(6.11), a single-pole amplifier with capacitive input and zero output impedance. Defaults are Säckinger\'s 40 Gb/s example (R_F = 300 Ω, C_T = 150 fF, A₀ = 5, f_A = 35.4 GHz, Q = 0.70; his Table 6.1 lists BW = 27.4 GHz for an exact Butterworth, where BW = ω₀/2π; at Q = 0.70 the −3 dB point is 27.3 GHz). Slow the amplifier down and the response peaks; speed it up and the bandwidth <i>drops</i> toward the single-pole value.');
+  }
+});
+</script>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Response</th><th class="num">Q</th><th class="num">Amplitude peaking</th><th class="num">Step overshoot</th><th>Character</th></tr></thead>
+<tbody>
+<tr><td>Critically damped</td><td class="num">0.500</td><td class="num">none</td><td class="num">0 %</td><td>No ringing, least bandwidth</td></tr>
+<tr><td>Bessel–Thomson</td><td class="num">0.577</td><td class="num">none</td><td class="num">0.43 %</td><td>Flattest group delay, negligible overshoot</td></tr>
+<tr><td>Butterworth</td><td class="num">0.707</td><td class="num">none (maximally flat)</td><td class="num">4.3 %</td><td>The usual design target</td></tr>
+<tr><td>Under-damped</td><td class="num">1.0</td><td class="num">1.25 dB</td><td class="num">16.3 %</td><td>Eye closes from ringing</td></tr>
+</tbody></table></div>
+<p class="lead">Step overshoot: Säckinger (2018) <a class="cite" href="#src-1">[1]</a> Appendix H, $\exp\!\big(-\pi/\sqrt{4Q^2-1}\big)$ (his Table H.3 lists the slightly larger eye-diagram overshoot, e.g. 4.8 % for Butterworth). Peaking: his Table H.2.</p>
+
+<div class="trap"><p><b>A faster amplifier is not always better, and a smaller photodiode can make a TIA unstable.</b> Reduce $C_T$ (a smaller detector, a better package) without re-tuning and $f_I$ rises toward $f_A$: $Q$ goes up and the response peaks. A TIA is designed <i>for</i> a capacitance.</p></div>
+</section>
+
+<section class="sec" id="limit">
+<h2>The transimpedance limit</h2>
+<p class="lead">Demand a flat response ($Q \le 1/\sqrt2$) and a bandwidth: the largest transimpedance is then fixed by the technology and the capacitance.</p>
+
+<p>The Butterworth bandwidth of the previous section grows with $A_0$, but the Butterworth condition ties $A_0$ to $f_A$ and $R_F C_T$. Eliminating $R_F$ between the two leaves a bound that contains only the gain-bandwidth product of the amplifier, the capacitance and the bandwidth.</p>
+
+<div class="eq key" data-label="Transimpedance limit" data-src="Säckinger (2018) Eq. (6.14)" data-cite="1">
+$$ R_T \;\le\; \frac{A_0 f_A}{2\pi\,C_T\,BW_{3\mathrm{dB}}^2} $$
+<div class="where">$A_0 f_A$ gain-bandwidth product of the amplifier stage, roughly proportional to the transistor $f_T$ · with the input transistor sized to the detector, $C_T \approx 2C_D$</div>
+</div>
+<p>Where (H1.9) comes from: following Säckinger (2018) §6.2 and Appendix H <a class="cite" href="#src-1">[1]</a>, a response without peaking ($Q \le 1/\sqrt2$) cannot reach past $\omega_0$; bound the bandwidth by $\omega_0$ of (H1.6) and replace $R_F$ by $R_T$.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ \frac{|Z_T(j\omega)|^2}{R_T^2} = \frac{1}{1 + \left(\dfrac{1}{Q^2} - 2\right)x^2 + x^4}, \qquad x = \frac{\omega}{\omega_0} $$</div><div class="dw">the magnitude of (H1.6), with $(1-x^2)^2$ expanded</div></div>
+<div class="dl"><div class="dm">$$ Q \le \tfrac{1}{\sqrt2} \;\Rightarrow\; \frac{1}{Q^2} - 2 \ge 0 \;\Rightarrow\; \frac{|Z_T(j\omega_0)|^2}{R_T^2} \le \frac{1}{2} $$</div><div class="dw">the middle term is never negative, so the response falls monotonically and is already at or below −3 dB at $x = 1$</div></div>
+<div class="dl"><div class="dm">$$ \left(2\pi\,BW_{3\mathrm{dB}}\right)^2 \le \omega_0^2 = \frac{A_0+1}{R_F C_T\,T_A} $$</div><div class="dw">so the 3-dB point lies at or below $\omega_0$; insert $\omega_0$ from (H1.6)</div></div>
+<div class="dl"><div class="dm">$$ R_F = \frac{A_0+1}{A_0}\,R_T, \qquad T_A = \frac{1}{2\pi f_A} \;\Rightarrow\; \left(2\pi\,BW_{3\mathrm{dB}}\right)^2 \le \frac{2\pi\,A_0 f_A}{R_T\,C_T} $$</div><div class="dw">express $R_F$ through $R_T = A_0R_F/(A_0+1)$ and $T_A$ through $f_A$: the $A_0+1$ cancels</div></div>
+<div class="dl"><div class="dm">$$ R_T \;\le\; \frac{A_0 f_A}{2\pi\,C_T\,BW_{3\mathrm{dB}}^2} $$</div><div class="dw">solve for $R_T$: equation (H1.9); equality holds for the Butterworth case</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} f_A &= \frac{2A_0}{2\pi R_F C_T} = \frac{10}{2\pi \times 600\,\Omega \times 0.3\ \mathrm{pF}} = 8.84\ \mathrm{GHz} \\ A_0 f_A &= 44.2\ \mathrm{GHz} \end{aligned} $$</div><div class="dw">check with the 10 Gb/s Butterworth design ($A_0 = 5$): the amplifier from (H1.7) first</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} R_T &\le \frac{A_0 f_A}{2\pi\,C_T\,BW_{3\mathrm{dB}}^2} \\ &= \frac{44.2\ \mathrm{GHz}}{2\pi \times 0.3\ \mathrm{pF} \times (6.85\ \mathrm{GHz})^2} = 500\,\Omega \end{aligned} $$</div><div class="dw">with the 6.85 GHz of (H1.8): exactly the design's $R_T = 500\,\Omega$, so a Butterworth TIA sits on the limit</div></div>
+</div>
+<p>The bandwidth appears squared: doubling it divides the available transimpedance by four. Only a larger $A_0 f_A$ or a smaller $C_T$ moves the limit. Gain can also be added after the TIA; with $n$ post-amplifier stages the limit gains a factor $A_0 f_A$ per stage but falls faster with bandwidth, as $BW_{3\mathrm{dB}}^{\,n+2}$.</p>
+<div class="eq" data-label="With n post-amplifier stages" data-src="Säckinger (2018) Eq. (7.3) and Table 7.1" data-cite="1">
+$$ R_T \;\le\; \Big(\sqrt[4]{\,2^{1/(n+1)}-1\,}\Big)^{n+2}\,\frac{(A_0 f_A)^{n+1}}{2\pi\,C_T\,BW_{3\mathrm{dB}}^{\,n+2}} \qquad \text{first factor: } 1,\; 0.516,\; 0.260 \text{ for } n = 0, 1, 2 $$
+<div class="where">$n$ number of post-amplifier stages, each a second-order Butterworth with the same gain-bandwidth product · extra stages help whenever $A_0f_A/BW \gtrsim 2$</div>
+</div>
+
+<p>The demo plots these limits against bandwidth on logarithmic axes. Everything above a line cannot be built with the chosen technology and capacitance. The dashed lines lie above the solid one only while the headroom $A_0 f_A/BW_{3\mathrm{dB}}$ is larger than about 2.</p>
+
+<div class="demo" id="demo-limit"></div>
+<script>
+Course.demo('#demo-limit', {
+  title: 'Design space — what transimpedance is possible at a given bandwidth?',
+  controls: [
+    { key: 'gbw', label: 'Gain-bandwidth A₀·f_A', min: 20, max: 400, value: 177, log: true, fmt: function (v) { return v.toFixed(0); }, unit: 'GHz' },
+    { key: 'CT', label: 'Total capacitance C_T', min: 20, max: 600, value: 150, log: true, fmt: function (v) { return v.toFixed(0); }, unit: 'fF' },
+    { key: 'B', label: 'Required bandwidth', min: 2, max: 100, value: 27.4, log: true, fmt: function (v) { return v.toFixed(1); }, unit: 'GHz' }
+  ],
+  render: function (v, ui) {
+    var M = Course.math, CT = v.CT * 1e-15, g = v.gbw * 1e9, fac = [1, 0.516, 0.260];
+    var lim = function (B, n) { return fac[n] * Math.pow(g, n + 1) / (2 * Math.PI * CT * Math.pow(B * 1e9, n + 2)); };
+    var bs = M.logspace(2, 100, 100), now = lim(v.B, 0);
+    Fit(ui.plot({
+      x: { label: 'TIA bandwidth (GHz)', log: true, min: 2, max: 100, short: 'BW (GHz)' },
+      y: { label: 'Maximum transimpedance (Ω)', log: true, min: 10, max: 1e6, fmt: function (y) { return y >= 1000 ? (y / 1000) + 'k' : String(y); } },
+      series: [
+        { name: 'TIA alone (n = 0)', pts: bs.map(function (b) { return [b, lim(b, 0)]; }), color: 1, width: 2.6 },
+        { name: '+ 1 post-amp stage', pts: bs.map(function (b) { return [b, lim(b, 1)]; }), color: 3, dash: true },
+        { name: '+ 2 post-amp stages', pts: bs.map(function (b) { return [b, lim(b, 2)]; }), color: 7, dash: true }
+      ],
+      marks: [{ text: 'not realisable', at: [60, 3e5], anchor: 'middle' }, { text: 'realisable', at: [2.4, 20] }
+      ].concat([[now, 'TIA alone: R_T ≤ ' + Course.eng(now, 'Ω', 3) + ' = ' + (20 * Math.log10(now)).toFixed(1).replace('-', '−') + ' dBΩ', 1, 22], [lim(v.B, 1), '+ 1 stage: ' + Course.eng(lim(v.B, 1), 'Ω', 3), 3, -4]].map(function (p) {
+        var side = v.B < 12 ? 'start' : 'end';   // a value off the scale is written at the edge it left by
+        if (p[0] >= 10 && p[0] <= 1e6) return { pt: [v.B, p[0]], label: p[1], color: p[2], anchor: side, dy: p[3] };
+        return { text: p[1] + ', off the scale', at: [v.B < 12 ? 2.2 : 90, p[0] < 10 ? (p[2] === 1 ? 14 : 25) : (p[2] === 1 ? 6e5 : 3.5e5)], anchor: side, color: 'var(--s' + p[2] + ')' };
+      }))
+    }), { keep: function (t) { return /realisable/.test(t.textContent); } });
+    ui.readout([['Headroom A₀f_A / BW', (v.gbw / v.B).toFixed(1)], ['Thermal noise of an R_F of that size, √(4kT/R_F)', (Math.sqrt(4 * M.kB * 300 / now) * 1e12).toFixed(1) + ' pA/√Hz']]);
+    ui.note('Defaults reproduce Säckinger\'s 40 Gb/s prediction: 177 GHz, 150 fF, 27.4 GHz → 250 Ω (his Eq. 6.20). Double the bandwidth and the solid line drops by four — and the resistor\'s noise density doubles. This is where the B³ noise law of <b>H2</b> starts.');
+  }
+});
+</script>
+
+<div class="ex" data-title="from 40 Gb/s to a 100 GBd-class receiver">
+<p><b>Keep the 40 Gb/s technology</b> ($A_0 = 5$, $f_A = 35.4$ GHz, so $A_0 f_A = 177$ GHz) and detector ($C_T = 150$ fF) but ask for 55 GHz:</p>
+$$ R_T \;\le\; \frac{A_0 f_A}{2\pi\,C_T\,BW_{3\mathrm{dB}}^2} \;\text{(H1.9)} \;=\; \frac{177\e{9}}{2\pi \times 150\e{-15} \times (55\e{9})^2} = 62\,\Omega $$
+<p>Barely more than a 50 Ω resistor. Getting back to 250 Ω at 55 GHz needs $A_0f_A/C_T$ four times larger: a faster transistor <i>and</i> a smaller, closer photodiode — hence waveguide photodiodes with of order 10 fF of junction capacitance (<a data-ch-link="E1"></a>) and the shortest possible connection to the TIA.</p>
+</div>
+</section>
+
+<section class="sec" id="circuits">
+<h2>What is inside the triangle</h2>
+<p class="lead">Three input stages cover most optical receivers: two shunt-feedback amplifiers, and one that replaces the feedback loop with a low-impedance transistor input.</p>
+
+<p>The triangle in the earlier schematics stands for a real transistor stage. The figure shows the three common choices and, under each, what sets the gain $A_0$ or the input pole.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 334" role="img" aria-label="Three transistor-level TIA input stages. Left: common-source transistor with a load resistor and a feedback resistor from drain to gate. Centre: CMOS inverter with a feedback resistor from output to input. Right: regulated cascode, a common-gate transistor whose gate is driven by a booster amplifier that senses the input node.">
+  <line class="dim" x1="240" y1="16" x2="240" y2="324"/><line class="dim" x1="480" y1="16" x2="480" y2="324"/>
+  <!-- (a) common source -->
+  <text x="120" y="24" class="mid t">Common-source</text><text x="120" y="42" class="mid s">with resistive feedback</text>
+  <g transform="translate(0,26)">
+  <path d="M108 62 H136 M122 62 V70 M122 130 V146 M122 194 V214"/>
+  <use href="#s-res" transform="translate(122,100) rotate(90)"/>
+  <use href="#s-nmos" x="110" y="170"/>
+  <use href="#s-gnd" x="122" y="214"/>
+  <line class="elec" x1="24" y1="170" x2="86" y2="170"/>
+  <path d="M62 170 V146 M62 146 H62"/>
+  <use href="#s-res" x="92" y="146"/>
+  <use href="#s-dot" x="62" y="170"/><use href="#s-dot" x="122" y="146"/><use href="#s-dot" x="122" y="134"/>
+  <line class="elec" x1="122" y1="134" x2="190" y2="134" marker-end="url(#arr-elec)"/>
+  <text x="142" y="66" class="s">V<tspan dy="3" font-size="9">DD</tspan></text>
+  <text x="136" y="104" class="s">R<tspan dy="3" font-size="9">D</tspan></text>
+  <text x="76" y="134" class="s">R<tspan dy="3" font-size="9">F</tspan></text>
+  <text x="136" y="176" class="s">M1</text>
+  <text x="24" y="162" class="s elec">i<tspan dy="3" font-size="9">p</tspan></text>
+  <text x="196" y="138" class="s elec">v<tspan dy="3" font-size="9">out</tspan></text>
+  </g>
+  <text x="120" y="302" class="mid s">A<tspan dy="3" font-size="9">0</tspan><tspan dy="-3"> = g</tspan><tspan dy="3" font-size="9">m</tspan><tspan dy="-3">·R</tspan><tspan dy="3" font-size="9">D</tspan></text>
+  <text x="120" y="320" class="mid s m">usually followed by a source follower</text>
+  <!-- (b) inverter -->
+  <text x="360" y="24" class="mid t">CMOS inverter</text><text x="360" y="42" class="mid s">push–pull, self-biased by R<tspan dy="3" font-size="9">F</tspan></text>
+  <g transform="translate(0,22)">
+  <use href="#s-nmos" x="350" y="196"/>
+  <use href="#s-nmos" transform="translate(350,124) scale(1,-1)"/>
+  <circle class="f-surface" cx="337.5" cy="124" r="3.4"/>
+  <path d="M350 90 H374 M362 90 V100 M362 148 V172 M362 220 V228 M326 124 V196"/>
+  <use href="#s-gnd" x="362" y="228"/>
+  <line class="elec" x1="262" y1="160" x2="326" y2="160"/>
+  <path d="M290 160 V70 H320 M380 70 H412 V160 H362"/>
+  <use href="#s-res" x="350" y="70"/>
+  <use href="#s-dot" x="290" y="160"/><use href="#s-dot" x="326" y="160"/><use href="#s-dot" x="362" y="160"/><use href="#s-dot" x="412" y="160"/>
+  <line class="elec" x1="412" y1="160" x2="452" y2="160" marker-end="url(#arr-elec)"/>
+  <text x="380" y="94" class="s">V<tspan dy="3" font-size="9">DD</tspan></text>
+  <text x="350" y="60" class="mid s">R<tspan dy="3" font-size="9">F</tspan></text>
+  <text x="374" y="128" class="s">M<tspan dy="3" font-size="9">p</tspan></text><text x="374" y="200" class="s">M<tspan dy="3" font-size="9">n</tspan></text>
+  <text x="262" y="152" class="s elec">i<tspan dy="3" font-size="9">p</tspan></text>
+  <text x="424" y="152" class="s elec">v<tspan dy="3" font-size="9">out</tspan></text>
+  </g>
+  <text x="360" y="302" class="mid s">A<tspan dy="3" font-size="9">0</tspan><tspan dy="-3"> = (g</tspan><tspan dy="3" font-size="9">mn</tspan><tspan dy="-3"> + g</tspan><tspan dy="3" font-size="9">mp</tspan><tspan dy="-3">) / (g</tspan><tspan dy="3" font-size="9">on</tspan><tspan dy="-3"> + g</tspan><tspan dy="3" font-size="9">op</tspan><tspan dy="-3">)</tspan></text>
+  <text x="360" y="320" class="mid s m">both amplify, sharing one bias current</text>
+  <!-- (c) regulated cascode -->
+  <text x="600" y="24" class="mid t">Regulated cascode</text><text x="600" y="42" class="mid s">common-gate + booster amplifier</text>
+  <path d="M598 54 H626 M612 54 V58 M612 118 V126 M612 174 V200"/>
+  <use href="#s-res" transform="translate(612,88) rotate(90)"/>
+  <use href="#s-nmos" x="600" y="150"/>
+  <use href="#s-isrc" transform="translate(612,230) rotate(90)"/>
+  <use href="#s-gnd" x="612" y="260"/>
+  <line class="elec" x1="492" y1="200" x2="612" y2="200"/>
+  <use href="#s-amp" transform="translate(548,180) rotate(-90) scale(0.6)"/>
+  <path d="M548 160 V150 H576"/>
+  <use href="#s-dot" x="548" y="200"/><use href="#s-dot" x="612" y="200"/><use href="#s-dot" x="612" y="122"/>
+  <line class="elec" x1="612" y1="122" x2="672" y2="122" marker-end="url(#arr-elec)"/>
+  <text x="632" y="58" class="s">V<tspan dy="3" font-size="9">DD</tspan></text>
+  <text x="626" y="92" class="s">R<tspan dy="3" font-size="9">D</tspan></text>
+  <text x="626" y="154" class="s">M1</text>
+  <text x="634" y="234" class="s">I<tspan dy="3" font-size="9">B</tspan></text>
+  <text x="530" y="178" class="end s">booster</text><text x="530" y="192" class="end s">−B</text>
+  <text x="492" y="216" class="s elec">i<tspan dy="3" font-size="9">p</tspan></text>
+  <text x="678" y="126" class="s elec">v<tspan dy="3" font-size="9">out</tspan></text>
+  <text x="600" y="302" class="mid s">R<tspan dy="3" font-size="9">T</tspan><tspan dy="-3"> = R</tspan><tspan dy="3" font-size="9">D</tspan><tspan dy="-3"> · input pole (B</tspan><tspan dy="3" font-size="9">0</tspan><tspan dy="-3"> + 1)·g</tspan><tspan dy="3" font-size="9">m1</tspan><tspan dy="-3"> / C</tspan><tspan dy="3" font-size="9">T</tspan></text>
+  <text x="600" y="320" class="mid s m">without the booster: two real poles</text>
+</svg>
+<div class="key-row"><span><i class="sw c-elec"></i>signal: photocurrent in, output voltage out</span></div>
+<figcaption><b>Drawn:</b> three transistor-level TIA input stages, left to right: a common-source transistor with load $R_D$ and feedback $R_F$, a CMOS inverter self-biased by $R_F$, and a regulated cascode (a common-gate transistor whose gate is driven by a booster amplifier $-B$), with the key expression noted below each. Photocurrent enters on the blue wire. In the feedback circuits $A_0$ sets how hard the input node is held; in the regulated cascode the input transistor's own $1/g_m$, boosted by $B_0+1$, does the job.</figcaption>
+</figure>
+
+<p>In the inverter both transistors drive the same output node, so their transconductances add in the numerator and their output conductances add in the denominator. The common-gate stage has no feedback loop around it, so its two poles are separate and real.</p>
+
+<div class="grid2">
+<div class="eq" data-label="Inverter (push–pull) gain" data-src="Säckinger (2018) §9.2" data-cite="1">
+$$ A_0 = \frac{g_{mn} + g_{mp}}{g_{on} + g_{op}} $$
+<div class="where">$g_m$ transconductance, $g_o$ output conductance of the n- and p-channel transistors</div>
+</div>
+<div class="eq" data-label="Common-gate input pole" data-src="Säckinger (2018) Eq. (7.13), common-base form with R_C → R_D (g_m → g_m + g_mb for a FET)" data-cite="1">
+$$ R_T = R_D, \qquad \omega_{p1} = \frac{g_m}{C_T}, \qquad \omega_{p2} = \frac{1}{R_D C_L} $$
+<div class="where">$g_m$ input-transistor transconductance · $R_D$ load resistor, $C_L$ load capacitance · two real poles: no peaking for any $C_T$ · an ideal booster of gain $B_0$ multiplies $\omega_{p1}$ by $B_0+1$; a real one makes the input a pole pair that can peak (his §7.6)</div>
+</div>
+</div>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Input stage</th><th>Strength</th><th>Weakness</th><th>Where you meet it (typical)</th></tr></thead>
+<tbody>
+<tr><td>Common-emitter / common-source + $R_F$</td><td>Lowest noise, well understood</td><td>Stability depends on $C_D$</td><td>Bipolar, BiCMOS and CMOS TIAs (Säckinger §9.1–9.2 <a class="cite" href="#src-1">[1]</a>)</td></tr>
+<tr><td>CMOS inverter + $R_F$</td><td>Highest $g_m$ per mA, low supply</td><td>Single-ended: little immunity to supply and substrate noise unless paired with a replica</td><td>Low-voltage CMOS receivers (Säckinger §9.2 <a class="cite" href="#src-1">[1]</a>)</td></tr>
+<tr><td>Common-gate / regulated cascode</td><td>Tolerates large or unknown $C_D$</td><td>Extra noise from the input transistor and bias</td><td>Large-area detectors, wire-bonded photodiodes</td></tr>
+</tbody></table></div>
+</section>
+
+<section class="sec" id="dynamic-range">
+<h2>Dynamic range: from sensitivity to overload</h2>
+<p class="lead">Noise sets the smallest usable signal (<a data-ch-link="H2"></a>); the swing the amplifier can deliver before it distorts sets the largest.</p>
+
+<p>Overload is reached when a voltage swing somewhere in the amplifier becomes too large. Two swings can set the limit: the one at the input node, which is the current times the input resistance $R_F/(A+1)$, and the one at the output, which is the current times $R_T$.</p>
+
+<div class="eq" data-label="Input overload current" data-src="Säckinger (2018) Eqs. (6.6)–(6.7); the smaller of the two applies" data-cite="1">
+$$ i_{\mathrm{ovl}}^{pp} = (A+1)\,\frac{v_{I,\mathrm{ovl}}^{pp}}{R_F} \qquad\text{or}\qquad i_{\mathrm{ovl}}^{pp} = \frac{v_{O,\mathrm{ovl}}^{pp}}{R_T} $$
+<div class="where">$v_{I,\mathrm{ovl}}^{pp}$, $v_{O,\mathrm{ovl}}^{pp}$ largest tolerable input and output voltage swings · "pp" = peak-to-peak</div>
+</div>
+<p>The link decides how much current the TIA must accept. For an NRZ signal with high extinction the peak-to-peak photocurrent is about twice the average photocurrent, and it equals the responsivity times the optical modulation amplitude.</p>
+<div class="eq" data-label="What the link asks for" data-src="Säckinger (2018) §5.2 (non-return-to-zero, NRZ, signal with high extinction)" data-cite="1">
+$$ i_{\mathrm{ovl}}^{pp} \approx 2\,\mathcal{R}\,\overline{P}_{\mathrm{ovl}} = \mathcal{R}\,P_{\mathrm{ovl}}^{\mathrm{OMA}} \qquad\Rightarrow\qquad +4.5\un{dBm\ OMA},\ 0.8\un{A/W} \;\rightarrow\; 2.3\un{mA_{pp}} $$
+<div class="where">$\overline{P}_{\mathrm{ovl}}$ largest average received power · OMA = optical modulation amplitude (<a data-ch-link="G1"></a>)</div>
+</div>
+<p>Dividing the largest usable current by the smallest gives the dynamic range. Which current counts as the largest depends on the format: a limiting NRZ receiver can run up to overload, while a PAM4 or equalised receiver must stop at the linear limit, which is lower.</p>
+<div class="eq" data-label="Dynamic range" data-src="Definition">
+$$ DR = \frac{i_{\mathrm{ovl}}^{pp}}{i_{\mathrm{sens}}^{pp}} \quad(\text{NRZ, limiting}), \qquad DR_{\mathrm{lin}} = \frac{i_{\mathrm{lin}}^{pp}}{i_{\mathrm{sens}}^{pp}} \quad(\text{PAM4 or equalised: stay linear}) $$
+<div class="where">$i_{\mathrm{sens}}^{pp}$ smallest peak-to-peak current for the target bit-error rate (BER) · $i_{\mathrm{lin}}^{pp}$ largest current for linear operation, e.g. at 1 dB gain compression or a stated total harmonic distortion (THD) · PAM4 = 4-level pulse-amplitude modulation</div>
+</div>
+
+<p>In the demo the band labelled "usable range" runs from the sensitivity to the upper limit. With a fixed $R_T$ and PAM4 it is narrow; adding gain-control range moves the upper limit to larger currents.</p>
+
+<div class="demo" id="demo-dr"></div>
+<script>
+Course.demo('#demo-dr', {
+  title: 'Dynamic range — fixed transimpedance versus automatic gain control',
+  controls: [
+    { key: 'inn', label: 'Input-referred noise (rms)', min: 0.3, max: 10, value: 2.2, log: true, fmt: function (v) { return v.toFixed(1); }, unit: 'µA' },
+    { key: 'RT', label: 'Transimpedance R_T', min: 50, max: 5000, value: 500, log: true, fmt: function (v) { return v.toFixed(0); }, unit: 'Ω' },
+    { key: 'vmax', label: 'Output swing limit', min: 100, max: 1500, value: 400, log: true, fmt: function (v) { return v.toFixed(0); }, unit: 'mVpp' },
+    { key: 'agc', label: 'Gain-control range', min: 0, max: 26, step: 1, value: 0, unit: 'dB' },
+    { key: 'fmt', type: 'select', label: 'Signal', options: [['nrz', 'NRZ, no FEC (Q = 7.03)'], ['pam4', 'PAM4, KP4 FEC limit']], value: 'pam4' }
+  ],
+  render: function (v, ui) {
+    var M = Course.math, Vm = v.vmax * 1e-3, k = Math.pow(10, v.agc / 20), Vref = 0.5 * Vm;
+    var out = function (i) { var R = v.RT; if (k > 1) R = Math.max(v.RT / k, Math.min(v.RT, Vref / i)); return { v: Vm * Math.tanh(R * i / Vm), R: R }; };
+    var is = M.logspace(1e-6, 3e-2, 240);
+    var fixed = is.map(function (i) { return [i * 1e3, Vm * Math.tanh(v.RT * i / Vm) * 1e3]; });
+    var agc = is.map(function (i) { return [i * 1e3, out(i).v * 1e3]; });
+    var q = v.fmt === 'nrz' ? 7.034 : M.Qinv(2.4e-4 * 4 / 3), sens = (v.fmt === 'nrz' ? 2 : 6) * q * v.inn * 1e-6;
+    var ilinF = 0.61 * Vm / v.RT, iovlF = Vm / v.RT, ilinA = ilinF * k, top = v.fmt === 'nrz' ? iovlF * k : ilinA;
+    var series = [{ name: 'Fixed R_T', pts: fixed, color: 1, width: 2.4 }];
+    if (k > 1) series.push({ name: 'With gain control', pts: agc, color: 3, width: 2.4 });
+    /* on the plot: the sensitivity, the linear limit and the overload as lines with their currents, the usable range between
+       sensitivity and the upper limit as an arrow with the dynamic range, and the output at sensitivity as a dot */
+    var ua = function (i) { return i < 1e-3 ? (i * 1e6).toFixed(0) + ' µA' : (i * 1e3).toFixed(2) + ' mA'; }, ink = 'var(--ink)';
+    var cl = function (x) { return Math.max(1e-3, Math.min(30, x)); }, vs = Vm * Math.tanh(v.RT * sens / Vm) * 1e3, at = vs.toFixed(1) + ' mV at sensitivity';
+    var dot = vs >= 0.3 && vs <= 3000 && sens * 1e3 >= 1e-3 ? { pt: [sens * 1e3, vs], color: 1, label: at, anchor: 'end' } : { text: at + ', off the scale', at: [cl(sens * 1e3) * 1.2, 1.5], color: 'var(--s1)' };
+    Fit(ui.plot({
+      x: { label: 'Input current swing (mA, peak-to-peak)', log: true, min: 1e-3, max: 30, short: 'i_pp (mA)' },
+      y: { label: 'Output swing (mV, peak-to-peak)', log: true, min: 0.3, max: 3000 },
+      series: series,
+      marks: [{ band: [sens * 1e3, top * 1e3] }, { v: sens * 1e3, label: 'sensitivity ' + ua(sens) }, { v: ilinA * 1e3, label: 'linear limit ' + ua(ilinA), dy: 16 }, { v: iovlF * k * 1e3, label: 'overload ' + ua(iovlF * k), dy: 32 },
+        { dim: [cl(sens * 1e3), cl(top * 1e3)], y: 0.6, color: ink, label: 'usable range ' + (10 * Math.log10(top / sens)).toFixed(1) + ' dB optical', dy: 0 }, dot]
+    }));
+    ui.readout([]);
+    ui.note('Model: soft limiter v = V_max·tanh(R_T·i/V_max); 1 dB compression at 0.61·V_max/R_T; gain control lowers R_T to hold the output at half the limit. PAM4 sensitivity: the swing holds three stacked eyes, each needing 2·Q̃·i_n, so i_sens = 6·Q̃·i_n with Q̃ = 3.41 at BER 2.4×10⁻⁴, the KP4 FEC limit of G2 (derived in <b>H3</b>). A PAM4 receiver must stay below the <i>linear</i> limit, so without gain control its usable range is small.');
+  }
+});
+</script>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 300" role="img" aria-label="Complete receiver front-end: photodiode, TIA core with a variable feedback resistor, variable-gain or limiting amplifier, and output buffer. Two slow control loops: an offset-control loop that subtracts the average photocurrent at the input, and a gain-control loop that reduces the feedback resistor at high optical power.">
+  <!-- main chain -->
+  <use href="#s-pd" transform="translate(50,96) rotate(-90)"/>
+  <path d="M50 66 V54 M50 126 V134 H146"/>
+  <text x="50" y="46" class="mid s">V<tspan dy="3" font-size="9">PD</tspan></text>
+  <text x="62" y="126" class="s elec">i<tspan dy="3" font-size="9">p</tspan></text>
+  <use href="#s-amp" x="180" y="134"/><text x="174" y="138" class="mid s">−A</text>
+  <path d="M120 134 V86 H150 M210 86 H238 V134"/>
+  <use href="#s-res" x="180" y="86"/>
+  <text x="152" y="76" class="s">R<tspan dy="3" font-size="9">F</tspan></text>
+  <line class="ctrl" x1="162" y1="104" x2="200" y2="66" marker-end="url(#arr-ctrl)"/>
+  <line class="elec" x1="214" y1="134" x2="296" y2="134"/>
+  <use href="#s-amp" x="330" y="134"/>
+  <line class="elec" x1="364" y1="134" x2="436" y2="134"/>
+  <use href="#s-amp" x="470" y="134"/>
+  <line class="elec" x1="504" y1="134" x2="582" y2="134" marker-end="url(#arr-elec)"/>
+  <use href="#s-dot" x="120" y="134"/><use href="#s-dot" x="238" y="134"/><use href="#s-dot" x="548" y="134"/><use href="#s-dot" x="90" y="134"/>
+  <text x="180" y="176" class="mid s">TIA core</text>
+  <text x="330" y="176" class="mid s">post-amplifier</text>
+  <text x="330" y="192" class="mid m">linear VGA (PAM4)</text>
+  <text x="330" y="206" class="mid m">or limiter (NRZ)</text>
+  <text x="470" y="176" class="mid s">output buffer</text>
+  <text x="592" y="130" class="s elec">50 Ω line to the</text>
+  <text x="592" y="146" class="s elec">equaliser / CDR / ADC</text>
+  <!-- gain control loop (top) -->
+  <rect class="box-ctrl" x="285" y="22" width="160" height="34" rx="6"/>
+  <text x="365" y="44" class="mid s">amplitude detector</text>
+  <path class="ctrl dash" d="M548 134 V39 H445" marker-end="url(#arr-ctrl)"/>
+  <path class="ctrl dash" d="M285 39 H212 V58" marker-end="url(#arr-ctrl)"/>
+  <text x="458" y="18" class="s ctrl">gain control: lower R<tspan dy="3" font-size="9">F</tspan><tspan dy="-3"> at high power</tspan></text>
+  <!-- offset loop (bottom) -->
+  <use href="#s-isrc" class="ctrl" transform="translate(90,178) rotate(90)"/>
+  <path d="M90 134 V148 M90 208 V214"/>
+  <use href="#s-gnd" x="90" y="214"/>
+  <rect class="box-ctrl" x="285" y="232" width="160" height="34" rx="6"/>
+  <text x="365" y="254" class="mid s">slow low-pass (average)</text>
+  <path class="ctrl dash" d="M548 134 V249 H445" marker-end="url(#arr-ctrl)"/>
+  <path class="ctrl dash" d="M285 249 H130 V178 H108" marker-end="url(#arr-ctrl)"/>
+  <text x="440" y="290" class="s ctrl">offset control: I<tspan dy="3" font-size="9">OS</tspan><tspan dy="-3"> sinks the average photocurrent</tspan></text>
+  <text x="62" y="182" class="end s ctrl">I<tspan dy="3" font-size="9">OS</tspan></text>
+</svg>
+<div class="key-row"><span><i class="sw c-elec"></i>signal path</span><span><i class="sw c-ctrl"></i>slow control loops (gain and offset)</span></div>
+<figcaption><b>Drawn:</b> the complete receiver front end as a block diagram, a TIA core plus two slow loops: the signal path runs left to right (photodiode, TIA core with variable $R_F$, post-amplifier, output buffer), the offset-control loop sinks a current $I_{OS}$ at the input, and the gain-control loop sets $R_F$. Offset control removes the DC photocurrent so the signal swings symmetrically; gain control keeps the output linear as received power changes over 10–20 dB. VGA = variable-gain amplifier, CDR = clock-and-data recovery, ADC = analogue-to-digital converter.</figcaption>
+</figure>
+</section>
+
+<section class="sec" id="post">
+<h2>After the core: more gain, more bandwidth</h2>
+<p class="lead">The core TIA delivers millivolts. What follows depends on the modulation format, and each added stage costs a little bandwidth.</p>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th></th><th>Limiting chain</th><th>Linear chain</th></tr></thead>
+<tbody>
+<tr><td>Post-amplifier</td><td>Limiting amplifier: clips to a fixed swing</td><td>Variable-gain amplifier (VGA) under gain control</td></tr>
+<tr><td>Formats</td><td>NRZ only</td><td>PAM4, coherent, anything followed by an equaliser or ADC</td></tr>
+<tr><td>Key specification</td><td>Overload current, pulse-width distortion</td><td>Linear input range, THD, gain flatness, group delay</td></tr>
+<tr><td>Dynamic range</td><td>Free: clipping is harmless</td><td>Must be engineered with gain control</td></tr>
+</tbody></table></div>
+
+<h3>Bandwidth lost and won back</h3>
+<p>The first gives the bandwidth that remains when $n$ identical second-order stages are cascaded. The second gives the series inductor that wins bandwidth back at the input.</p>
+
+<div class="grid2">
+<div class="eq" data-label="Bandwidth of n identical Butterworth stages" data-src="Säckinger (2018) Eq. (7.2)" data-cite="1">
+$$ BW_{3\mathrm{dB}} = \sqrt[4]{\,2^{1/n}-1\,}\;BW_S $$
+<div class="where">$BW_S$ bandwidth of each second-order stage. Two stages: 0.80·$BW_S$; three: 0.71·$BW_S$.</div>
+</div>
+<div class="eq" data-label="Series inductor, maximally flat" data-src="Säckinger (2018) Eq. (7.29)" data-cite="1">
+$$ L_S = \tfrac{2}{3}\,R_I^2\,C_T \qquad (\text{requires } C_D = 3C_I) $$
+<div class="where">$L_S$ inductor between photodiode and amplifier (a bond wire or a spiral) · $R_I$ input resistance, $C_I$ amplifier input capacitance · result: twice the bandwidth of the single-pole TIA</div>
+</div>
+</div>
+
+<p>The cascade loses bandwidth slowly: 20 % for two stages and 29 % for three. The inductor works the other way. It sits between the photodiode capacitance $C_D$ and the amplifier input capacitance $C_I$, and the plot compares the response with and without it.</p>
+
+<figure class="fig narrow">
+<div id="plot-ls"></div>
+<figcaption><b>Plotted:</b> normalised transimpedance (dB) against frequency (GHz, log axis), without the inductor (dashed) and with 2 nH in series (solid); the horizontal line marks −3 dB, the dots each bandwidth. Inductive broadbanding with Säckinger <a class="cite" href="#src-1">[1]</a>'s values: $R_I = 100\,\Omega$, $C_D = 0.225$ pF, $C_I = 0.075$ pF, $L_S = 2$ nH. The inductor lets the two capacitors charge one after the other; bandwidth doubles from 5.3 to 10.6 GHz.</figcaption>
+</figure>
+<script>
+(function () {
+  var M = Course.math, RI = 100, CD = 0.225e-12, CI = 0.075e-12, CT = CD + CI, LS = 2e-9, fs = M.logspace(3e8, 4e10, 240);
+  var a = [], b = [];
+  fs.forEach(function (f) {
+    var w = 2 * Math.PI * f;
+    a.push([f / 1e9, -10 * Math.log10(1 + Math.pow(w * RI * CT, 2))]);
+    var re = 1 - w * w * LS * CD, im = w * RI * CT - w * w * w * RI * CI * LS * CD;
+    b.push([f / 1e9, -10 * Math.log10(re * re + im * im)]);
+  });
+  Fit(Course.plot('#plot-ls', {
+    w: 560, h: 300,
+    x: { label: 'Frequency (GHz)', log: true, min: 0.3, max: 40, short: 'f (GHz)' }, y: { label: 'Normalised transimpedance (dB)', min: -15, max: 3 },
+    series: [{ name: 'Without inductor', pts: a, color: 2, dash: true }, { name: 'With 2 nH in series', pts: b, color: 1, width: 2.6 }],
+    marks: [{ h: -3, label: '−3 dB', left: true }, { pt: [5.3, -3], color: 2, label: '5.3 GHz', anchor: 'end', dy: 17 }, { pt: [10.6, -3], color: 1, label: '10.6 GHz', anchor: 'start' }]
+  }));
+})();
+</script>
+
+<div class="ex" data-title="the cheap trick, checked">
+$$ L_S = \tfrac{2}{3}\,R_I^2\,C_T \;\text{(H1.17)} = \tfrac23 \times (100\,\Omega)^2 \times 0.3\un{pF} = 2.0\un{nH} $$
+<p>About 2 mm of bond wire: the parasitic you wanted to avoid is the right size to help at 10 Gb/s. For 50 GHz (25 GHz before the inductor) with $C_T = 100$ fF the same recipe gives, first the input resistance from (H1.4) and (H1.5), then the inductor (H1.17):</p>
+$$ \begin{aligned} R_I &= \frac{1}{2\pi\,BW_{3\mathrm{dB}}\,C_T} = \frac{1}{2\pi \times 25\e{9}\un{Hz} \times 100\e{-15}\un{F}} = 64\,\Omega \\[4pt] L_S &= \tfrac23\,R_I^2\,C_T = \tfrac23 \times (64\,\Omega)^2 \times 100\un{fF} = 0.27\un{nH} \end{aligned} $$
+<p>A very short wire or a small spiral (<a data-ch-link="H5"></a>).</p>
+</div>
+
+<div class="trap"><p><b>"Low bandwidth, then equalise" is a real option, not a mistake.</b> A TIA with a large $R_F$ and too little bandwidth is quiet; a following equaliser (a zero near the TIA pole) restores the response, trading noise against inter-symbol interference — common in low-power CMOS receivers. Judge a front-end by sensitivity at the decision point, not by its 3-dB bandwidth alone.</p></div>
+</section>
+
+<section class="sec" id="specs">
+<h2>Reading a TIA specification</h2>
+<p class="lead">Seven numbers (linear and overload input share a column). Transimpedance, bandwidth, linear range and overload come from this chapter, noise is treated in <a data-ch-link="H2"></a>.</p>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Part (as published)</th><th class="num">Rate</th><th class="num">$R_T$ (diff.)</th><th class="num">BW</th><th class="num">Noise</th><th class="num">Linear / overload input</th><th class="num">Power</th></tr></thead>
+<tbody>
+<tr><td>Maxim MAX3864 · limiting</td><td class="num">2.5 Gb/s</td><td class="num">2.8 kΩ</td><td class="num">2.0 GHz</td><td class="num">0.49 µA rms</td><td class="num">40 µA lin · 2.0 mA ovl</td><td class="num">112 mW</td></tr>
+<tr><td>Maxim MAX3797 · limiting</td><td class="num">10.3 Gb/s</td><td class="num">5.5 kΩ</td><td class="num">7.7 GHz</td><td class="num">1.25 µA rms</td><td class="num">1.0 mA ovl</td><td class="num">105 mW</td></tr>
+<tr><td>TI ONET8511T · linear</td><td class="num">11.3 Gb/s</td><td class="num">5.5 kΩ</td><td class="num">8.0 GHz</td><td class="num">1.00 µA rms</td><td class="num">1.4 mA lin (5 % THD) · 2.0 mA ovl</td><td class="num">152 mW</td></tr>
+<tr><td>Hittite HMC6590 · limiting</td><td class="num">43 Gb/s</td><td class="num">4.0 kΩ</td><td class="num">39 GHz</td><td class="num">3.30 µA rms</td><td class="num">4.0 mA ovl</td><td class="num">310 mW</td></tr>
+<tr><td>Coherent CHR1065 · linear, 4 channels</td><td class="num">56 GBd PAM4</td><td class="num">—</td><td class="num">35 GHz (noise BW)</td><td class="num">11.5 pA/√Hz</td><td class="num">—</td><td class="num">227 mW/ch</td></tr>
+<tr><td>Renesas HXR45400 · linear, 4 channels (2021; since discontinued)</td><td class="num">56 GBd PAM4</td><td class="num">up to 5 kΩ</td><td class="num">up to 43 GHz</td><td class="num">10 pA/√Hz</td><td class="num">3 mA<sub>pp</sub> linear, with gain control</td><td class="num">from 158 mW/ch</td></tr>
+<tr><td>Coherent CHR1074 · linear, 4 channels</td><td class="num">112 GBd PAM4</td><td class="num">—</td><td class="num">60 GHz (noise BW)</td><td class="num">17.6 pA/√Hz</td><td class="num">—</td><td class="num">238 mW/ch</td></tr>
+</tbody></table></div>
+<p class="lead">Rows 1–4: Säckinger (2018) Table 5.1 <a class="cite" href="#src-1">[1]</a> (datasheet values at the time); rows 5–7: Coherent product pages and Renesas short-form datasheet (2021; the part is now marked obsolete), read in 2026 ("—" = not stated). Trend: rms noise climbs with speed while transimpedance and overload stay roughly put.</p>
+
+<figure class="fig">
+<div id="plot-tianoise"></div>
+<figcaption><b>Plotted:</b> input-referred rms noise current against bandwidth for the seven parts of the table, log axes. Blue dots (rows 1–4) are the rms values as published; orange dots (rows 5–7) are computed here as the stated noise density times the square root of the stated bandwidth, $i_{n,\mathrm{rms}} = \overline{i_n}\sqrt{BW}$, which treats the density as flat across that bandwidth, so these three are estimates, not datasheet numbers: $11.5\un{pA/\sqrt{Hz}}\times\sqrt{35\un{GHz}} = 2.2$ µA, $10\times\sqrt{43} = 2.1$ µA (HXR45400, at its widest setting) and $17.6\times\sqrt{60} = 4.3$ µA. Across a 30-fold span of bandwidth the rms noise rises about ninefold, from 0.49 µA to 4.3 µA.</figcaption>
+</figure>
+<script>
+(function () {
+  var pub = [[2.0, 0.49], [7.7, 1.25], [8.0, 1.00], [39, 3.30]];
+  var calc = [[35, 11.5], [43, 10], [60, 17.6]].map(function (r) { return [r[0], r[1] * Math.sqrt(r[0] * 1e9) * 1e-6]; });
+  Course.plot('#plot-tianoise', { h: 300, title: 'Faster parts are noisier: rms input noise of the tabled TIAs',
+    x: { label: 'Bandwidth (GHz)', short: 'BW (GHz)', min: 1, max: 100, log: true }, y: { label: 'Input rms noise current (µA)', short: 'noise (µA)', min: 0.2, max: 10, log: true },
+    series: [{ name: 'published rms (rows 1–4)', pts: pub, color: 1, line: false, points: true, r: 5 },
+             { name: 'density × √BW (rows 5–7)', pts: calc, color: 2, line: false, points: true, r: 5 }],
+    marks: [{ pt: pub[0], color: 1, label: 'MAX3864 · 2.5 Gb/s', anchor: 'start', dy: 4 },
+            { pt: pub[1], color: 1, label: 'MAX3797', anchor: 'end', dy: 2 },
+            { pt: pub[2], color: 1, label: 'ONET8511T', anchor: 'start', dy: 14 },
+            { pt: pub[3], color: 1, label: 'HMC6590 · 43 Gb/s', anchor: 'end', dy: 4 },
+            { pt: calc[0], color: 2, label: 'CHR1065', anchor: 'end', dy: 4 },
+            { pt: calc[1], color: 2, label: 'HXR45400', anchor: 'start', dy: 16 },
+            { pt: calc[2], color: 2, label: 'CHR1074 · 112 GBd', anchor: 'end', dy: -4 }] });
+})();
+</script>
+
+
+
+<div class="industry" data-title="linear TIAs for PAM4">
+<p><span class="co">Coherent</span><span class="co">Renesas</span><span class="co">MACOM</span> sell or have sold four-channel linear TIAs for 400G and 800G modules, with the channel pitch matched to the photodiode array (750 µm for the Coherent parts); each channel is a TIA core plus VGA with automatic gain control.</p>
+<p><b>The shared challenge:</b> be quiet at about −6 dBm and linear at +4 dBm average power per lane (the 400GBASE-DR4 receive range), keep a bandwidth of about 35 GHz (56 GBd) or 60 GHz (112 GBd) while gain control follows that 10 dB optical range (a factor of 10 in photocurrent, 20 dB in transimpedance if the output is held constant), and keep channel-to-channel crosstalk low — all at roughly 200 mW per channel (158–238 mW in the table). In linear-drive pluggable optics (LPO) the TIA also absorbs part of the equalisation that a digital signal processor (DSP) used to do. <span class="asof">Product pages read in 2026; bandwidths are those of the parts in the table.</span></p>
+</div>
+</section>
+
+<section class="sec check" id="check">
+<h2>Check yourself</h2>
+<details><summary>A photodiode with $C_T = 0.2$ pF feeds a 1 kΩ resistor. What is the bandwidth, and what amplifier gain makes a shunt-feedback TIA with $R_F = 1$ kΩ reach 8 GHz (ideal amplifier)?</summary><p>Resistor alone, $BW_{3\mathrm{dB}} = 1/(2\pi R\,C_T)$ (H1.1): $1/(2\pi \times 1000 \times 0.2\un{pF}) = 0.80$ GHz. With feedback $BW = (A+1)/(2\pi R_F C_T)$ (H1.4), so $A + 1 = 8/0.8 = 10$, $A = 9$, and $R_T = \frac{A}{A+1}R_F$ (H1.3) $= 0.9 \times 1$ kΩ = 900 Ω.</p></details>
+<details><summary>Why does the bandwidth of a shunt-feedback TIA <i>increase</i> when the infinitely fast amplifier is replaced by one with the "right" finite bandwidth?</summary><p>The amplifier's phase lag near the roll-off lifts the response just where it would start to fall; equivalently, the input impedance acquires an inductive part that resonates with $C_T$. For a Butterworth response the bandwidth is $BW_{3\mathrm{dB}} = \sqrt{2A_0(A_0+1)}/(2\pi R_F C_T)$ (H1.8), about $\sqrt2$ more than the ideal-amplifier $BW_{3\mathrm{dB}} = (A_0+1)/(2\pi R_F C_T)$ (H1.4): for $A_0 = 5$, 6.85 GHz against 5.3 GHz in the 10 Gb/s example.</p></details>
+<details><summary>A TIA designed for a 150 fF detector is re-used with a 40 fF waveguide photodiode. What happens?</summary><p>$C_T$ falls, so $f_I = 1/(2\pi R_F C_T)$ moves up toward $f_A$. With $T_A$ fixed, $Q = \sqrt{(A_0+1)R_FC_TT_A}/(R_FC_T + T_A)$ (H1.6) rises (for $R_FC_T \gg T_A$ it scales as $1/\sqrt{C_T}$): the response peaks and the step response rings. Fix: raise $R_F$ (more gain, less noise — the reason to shrink the diode) or add a small feedback capacitor.</p></details>
+<details><summary>Technology gives $A_0f_A = 200$ GHz and $C_T = 60$ fF. What is the largest flat-response transimpedance at 40 GHz? At 60 GHz?</summary><p>$R_T \le A_0 f_A/(2\pi\,C_T\,BW_{3\mathrm{dB}}^2)$ (H1.9) $= 200\e{9}/(2\pi \times 60\e{-15} \times (40\e{9})^2) = 332\,\Omega$. At 60 GHz, since $R_T \propto 1/BW_{3\mathrm{dB}}^2$ in (H1.9): $332 \times (40/60)^2 = 147\,\Omega$ — 1.5× the bandwidth costs 2.25× in gain.</p></details>
+<details><summary>A PAM4 receiver must handle +3 dBm OMA at 0.9 A/W. What linear input range does the TIA need, and why is "overload current" the wrong specification to check?</summary><p>$i^{pp} = \mathcal{R}\,P^{\mathrm{OMA}}$ (H1.14), with $P[\mathrm{mW}] = 10^{P[\mathrm{dBm}]/10}$ (+3 dBm = 2.0 mW): $i^{pp} = 0.9 \times 2.0\un{mW} = 1.8$ mA peak-to-peak. PAM4 has four levels whose spacing must stay equal; a compressing TIA squeezes the top eye before it reaches overload. Check the maximum input current for linear operation (at a stated compression or THD), which is always smaller than the overload current.</p></details>
+<details><summary>Why is a common-gate input stage stable for any detector capacitance while a shunt-feedback stage is not — and what does the booster of a regulated cascode change?</summary><p>Its input pole $\omega_{p1} = g_m/C_T$ and its output pole $\omega_{p2} = 1/(R_DC_L)$ (H1.12) are not enclosed by a feedback loop, so changing $C_T$ only moves one real pole. In the shunt-feedback TIA both poles are inside one loop, and their spacing — which depends on $C_T$ — sets $Q$. The booster adds a local loop: with a finite booster bandwidth the input pole becomes a pole pair whose $Q$ depends on $C_T$ and must be checked (Säckinger §7.6 <a class="cite" href="#src-1">[1]</a>).</p></details>
+</section>
+
+<section class="sec sources" id="sources">
+<h2>Sources</h2>
+<ol class="srclist"><li id="src-1"><a data-book="saeckinger">E. Säckinger, <i>Analysis and Design of Transimpedance Amplifiers for Optical Receivers</i> (Wiley, 2018)</a>: §5.2–5.3 overload and linear range; §5.9 and Table 5.1 product examples; §6.1 low- and high-impedance front-ends (Table 6.2); §6.2 shunt-feedback TIA (Eqs. 6.1–6.20, Table 6.1); §7.1–7.7 post amplifier, offset and gain control, common-gate, regulated cascode, inductive broadbanding (Eqs. 7.2, 7.3, 7.13, 7.24, 7.29, Table 7.1); §9.2 CMOS circuits; Appendix H second-order responses (Tables H.1–H.3). Every equation and table number above was read in this edition.</li><li id="src-2"><a data-book="razavi">B. Razavi, <i>Design of Integrated Circuits for Optical Communications</i>, 2nd ed. (Wiley, 2012)</a>, chapter 4: open-loop and feedback TIAs, differential TIAs, automatic gain control.</li><li id="src-3">Coherent Corp., CHR1065 four-channel 56 GBd and CHR1074 four-channel 112 GBd linear TIAs, product pages (read 2026); Renesas, HXR45400 4 × 56 GBd linear TIA, short-form datasheet Rev. 1.01 (2021; read 2026; product page now marks the part obsolete); MACOM, MATA-03819 four-channel 53 GBd PAM4 linear TIA, product page (read 2026).</li></ol>
+</section>
+
+</main>
+</body>
+</html>

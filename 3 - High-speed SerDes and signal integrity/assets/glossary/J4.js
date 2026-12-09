@@ -1,0 +1,16 @@
+window.GLOSSARY.push(
+  { t: 'Partial inductance', full: 'Partial self- and mutual inductance', d: 'Flux around one open conductor segment per ampere in it (self) or in another segment (mutual). Well defined and computable, but not measurable on its own: only combinations that close a loop are.', c: 'J4' },
+  { t: 'Loop inductance', full: 'Loop inductance', d: 'L_loop = L_a + L_b − 2M_ab for a signal leg a and its return leg b. Bringing the return closer raises M_ab and lowers L_loop; this is the only inductance a measurement or a circuit sees.', c: 'J4' },
+  { t: 'Transparency rule', full: 'Inductance and capacitance budget for 20 dB return loss', d: 'A series inductor stays below −20 dB S11 if L < Z₀/(10πf); a shunt capacitor if C < 1/(10πfZ₀). At 53 GHz in 50 Ω: 30 pH and 12 fF.', c: 'J4' },
+  { t: 'PDN', full: 'Power distribution network', d: 'Everything between the voltage regulator and the transistors: regulator, bulk and ceramic capacitors, planes, vias, balls, bumps and on-die capacitance. Judged by its impedance versus frequency seen from the die.', c: 'J4' },
+  { t: 'VRM', full: 'Voltage regulator module', d: 'The supply that holds the rail at DC and low frequency; above roughly the kHz range its output impedance is set by the passive capacitors around it, not by its control loop.', c: 'J4' },
+  { t: 'MLCC', full: 'Multilayer ceramic capacitor', d: 'The board- and package-level decoupling capacitor. Modelled as a series C, ESR and ESL; n identical parts in parallel give nC, ESR/n and ESL/n.', c: 'J4' },
+  { t: 'ESL', full: 'Equivalent series inductance', d: 'Loop inductance of a capacitor including its mounting pads and vias. Above the self-resonant frequency the capacitor behaves as this inductor.', c: 'J4' },
+  { t: 'ESR', full: 'Equivalent series resistance', d: 'Series resistance of a capacitor. Sets the impedance floor at self-resonance and damps the anti-resonances between capacitor banks.', c: 'J4' },
+  { t: 'Anti-resonance', full: 'Parallel resonance in a PDN', d: 'Impedance peak where the inductance of one stage resonates with the capacitance of the next, f ≈ 1/(2π√(LC)); peak ≈ (L/C)/R. The package-inductance / on-die-capacitance peak is usually the worst.', c: 'J4' },
+  { t: 'Ground bounce', full: 'Ground bounce', d: 'Voltage across the shared return inductance when current through it changes: v = L_total·dI/dt. Shifts the local ground of every circuit using that return.', c: 'J4' },
+  { t: 'SSN', full: 'Simultaneous switching noise', d: 'Ground bounce and supply droop caused when many drivers switch at once through common power and ground inductance: v ≈ N·ΔI·L_eff/t_r.', c: 'J4' },
+  { t: 'IR drop', full: 'IR drop', d: 'DC voltage lost across the resistance of planes, vias and bumps carrying the supply current; set by the number of power and ground bumps and their resistance.', c: 'J4' },
+  { t: 'RDL', full: 'Redistribution layer', d: 'Thin-film copper wiring on a die, interposer or fan-out package that reroutes pads to bump positions. Micrometre-scale lines are resistive: about 4 Ω/mm for 2 × 2 µm copper.', c: 'J4' },
+  { t: 'Supply rejection', full: 'Power-supply rejection', d: 'How strongly a circuit suppresses ripple on its supply at its output. A simple single-ended feedback TIA passes 1/(1 + g_m·R_D) of the supply ripple to its output.', c: 'J4' }
+);

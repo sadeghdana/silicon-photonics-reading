@@ -1,0 +1,754 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>G3 · Noise, SNR and the three regimes</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/chapters.js"></script>
+<script src="../assets/plot.js"></script>
+<script src="../assets/course.js"></script>
+</head>
+<body data-chapter="G3">
+<main>
+
+<div class="bg">
+  <dl>
+    <dt>Photocurrent</dt><dd>Optical power $P$ becomes current $I_p = \mathcal{R}\,P$; responsivity $\mathcal{R} \approx 0.8$–$1$ A/W. <a data-ch-link="G1"></a></dd>
+    <dt>PSD and rms</dt><dd>White noise of power spectral density (PSD) $S$ in A²/Hz, in a bandwidth $\mathrm{BW}_n$: $\sigma^2 = S\,\mathrm{BW}_n$. Independent variances add. <a data-ch-link="F2"></a></dd>
+    <dt>Gaussian tail</dt><dd>Gaussian noise exceeds $x$ standard deviations with probability $\tfrac12\,\mathrm{erfc}(x/\sqrt2)$: $10^{-12}$ at $x = 7.03$. <a data-ch-link="F2"></a></dd>
+    <dt>OMA and ER</dt><dd>Optical modulation amplitude $\mathrm{OMA} = P_1 - P_0$; extinction ratio $ER = P_1/P_0$. <a data-ch-link="G1"></a></dd>
+    <dt>Optical vs electrical dB</dt><dd>Current follows optical power: 1 dB optical is 2 dB of electrical signal power. <a data-ch-link="F1"></a></dd>
+  </dl>
+</div>
+
+<div class="bigpic">
+<figure class="fig" style="border:0;padding:0;margin:0">
+<svg class="sch" viewBox="0 0 720 290" role="img" aria-label="Receiver input node. The signal photocurrent source and three noise current sources, laser relative intensity noise, shot noise and thermal circuit noise, are all drawn in parallel at the input of a noiseless transimpedance amplifier.">
+  <!-- column labels -->
+  <text x="110" y="24" class="mid t">Signal</text>
+  <text x="110" y="44" class="mid">Iₚ = ℛ · P</text>
+  <text x="110" y="62" class="mid s">current grows as P</text>
+  <text x="250" y="24" class="mid t opt">Laser RIN</text>
+  <text x="250" y="44" class="mid opt">RIN · Iₚ²</text>
+  <text x="250" y="62" class="mid s">power grows as P²</text>
+  <text x="380" y="24" class="mid t ctrl">Shot</text>
+  <text x="380" y="44" class="mid ctrl">2q (Iₚ + I<tspan dy="4" font-size="10">d</tspan><tspan dy="-4">)</tspan></text>
+  <text x="380" y="62" class="mid s">power grows as P</text>
+  <text x="510" y="24" class="mid t heat">Thermal (circuit)</text>
+  <text x="510" y="44" class="mid heat">Iₙ²</text>
+  <text x="510" y="62" class="mid s">fixed, no P</text>
+  <!-- light in -->
+  <path class="opt thick" d="M18 146 H74" marker-end="url(#arr-opt)"/>
+  <text x="18" y="134" class="opt t">P</text>
+  <text x="18" y="168" class="s">light</text>
+  <!-- rails -->
+  <path d="M110 116 V92 H600 M250 92 V116 M380 92 V116 M510 92 V116"/>
+  <path d="M110 176 V204 H510 V176 M250 176 V204 M380 176 V204"/>
+  <use href="#s-gnd" x="310" y="204"/>
+  <!-- sources -->
+  <use href="#s-isrc" transform="translate(110,146) rotate(-90)"/>
+  <use href="#s-isrc" class="opt" transform="translate(250,146) rotate(-90)"/>
+  <use href="#s-isrc" class="ctrl" transform="translate(380,146) rotate(-90)"/>
+  <use href="#s-isrc" class="heat" transform="translate(510,146) rotate(-90)"/>
+  <use href="#s-dot" x="250" y="92"/><use href="#s-dot" x="380" y="92"/><use href="#s-dot" x="510" y="92"/>
+  <use href="#s-dot" x="250" y="204"/><use href="#s-dot" x="380" y="204"/><use href="#s-dot" x="310" y="204"/>
+  <!-- noiseless TIA -->
+  <rect class="box" x="600" y="66" width="84" height="52" rx="6"/>
+  <text x="642" y="88" class="mid s">noiseless</text>
+  <text x="642" y="106" class="mid">TIA</text>
+  <path d="M684 92 H712" marker-end="url(#arr)"/>
+  <text x="642" y="138" class="mid s">to the decision</text>
+  <!-- bottom line -->
+  <text x="360" y="252" class="mid">Independent sources: the variances add.</text>
+  <text x="360" y="274" class="mid t">σ² = ( Iₙ² + 2q (Iₚ + I<tspan dy="4" font-size="10">d</tspan><tspan dy="-4">) + RIN · Iₚ² ) · BWₙ</tspan></text>
+</svg>
+<figcaption><b>Drawn:</b> the signal photocurrent and three noise sources (laser RIN, shot, thermal) as current sources in parallel at the input of a noiseless amplifier, each with a column of three lines above it (name, density, scaling); the bottom line sums the variances into $\sigma^2$. Every noise source is a current at the input of the transimpedance amplifier (TIA); RIN is the laser's relative intensity noise. Line 2: density in A²/Hz (for the signal, the current), times the noise bandwidth $\mathrm{BW}_n$; line 3: scaling with received power $P$.</figcaption>
+</figure>
+<ul class="take">
+  <li><b>Three power laws</b>Noise power: thermal fixed, shot $\propto P$, relative intensity noise (RIN) $\propto P^2$. Signal power $\propto P^2$.</li>
+  <li><b>SNR slopes 2, 1, 0</b>Per decade of optical power the signal-to-noise ratio (SNR) rises 20 dB, then 10 dB, then stops at $1/(\mathrm{RIN}\,\mathrm{BW}_n)$.</li>
+  <li><b>Know your regime</b>A PIN (p-i-n photodiode) receiver at sensitivity is thermal-limited; gain ahead of the amplifier moves it towards shot; a strong signal ends at the RIN ceiling.</li>
+</ul>
+</div>
+
+<section class="sec" id="noise-sources">
+<h2>Three noise currents</h2>
+<p class="lead">Each source is white over the receiver band, so each variance is a density times the same noise bandwidth $\mathrm{BW}_n$.</p>
+
+<div class="grid2">
+<div class="eq" data-label="Thermal (circuit) noise" data-src="Input-referred TIA noise as defined in Säckinger (2018) §5.7 · load-resistor form: Agrawal (2021) Eq. (4.4.9)" data-cite="2,1">
+$$ \sigma_T^2 = \left(i_{n,\mathrm{TIA}}^{\mathrm{rms}}\right)^2 \equiv I_n^2\,\mathrm{BW}_n $$
+<div class="where">$i_{n,\mathrm{TIA}}^{\mathrm{rms}}$ input-referred rms noise of the TIA (<a data-ch-link="H2"></a>) · $I_n$ the white density that gives the same rms in the noise bandwidth $\mathrm{BW}_n$, pA/√Hz (close to the TIA's averaged density $I_{n,\mathrm{TIA}}^{\mathrm{avg}} = i_{n,\mathrm{TIA}}^{\mathrm{rms}}/\sqrt{\mathrm{BW}_n}$, defined in H2, Course 2) · bare load resistor $R_L$ at temperature $T$: $\sigma_T^2 = 4k_BT\,\mathrm{BW}_n/R_L$, $k_B$ Boltzmann constant</div>
+</div>
+<div class="eq" data-label="Shot noise" data-src="Agrawal (2021) Eq. (4.4.5) · Säckinger (2018) Eq. (3.7)" data-cite="1,2">
+$$ \sigma_s^2 = 2q\,(I_p + I_d)\,\mathrm{BW}_n $$
+<div class="where">$q$ electron charge · $I_p$ photocurrent · $I_d$ dark current (flows with no light, <a data-ch-link="E1"></a>) · cause: electrons arrive one at a time, at random</div>
+</div>
+</div>
+<div class="eq" data-label="Relative intensity noise (RIN)" data-src="σ_I = ℛ·P·r_I: Agrawal (2021) Eqs. (4.7.5)–(4.7.6) · RIN per unit bandwidth, integrated over the single-sided detection bandwidth: Coldren, Corzine &amp; Mašanović (2012) Eqs. (5.116)–(5.117)" data-cite="1,3">
+$$ \sigma_{\mathrm{RIN}}^2 = \mathrm{RIN}\cdot I_p^2\cdot \mathrm{BW}_n = r_I^2\,I_p^2, \qquad \mathrm{RIN} = \frac{\avg{\delta P^2}\ \text{per Hz}}{P^2}\;\;\left[\mathrm{Hz^{-1}},\ \text{quoted in dB/Hz}\right] $$
+<div class="where">$\delta P$ fluctuation of the laser power $P$ · RIN taken flat across $\mathrm{BW}_n$ · $r_I = \sqrt{\mathrm{RIN}\,\mathrm{BW}_n}$ rms relative fluctuation, as in <a data-ch-link="G1"></a> · origin of RIN: <a data-ch-link="C3"></a></div>
+</div>
+<p>The three sources are independent, so their variances add to give the total $\sigma^2$. Dividing the signal power $I_p^2$ by it, with $I_p = \mathcal{R}P$, gives the SNR as a function of the received power alone.</p>
+
+<div class="eq key" data-label="Total noise and SNR" data-src="Agrawal (2021) Eqs. (4.4.11)–(4.4.12) with the intensity-noise term of Eq. (4.7.5)" data-cite="1">
+$$ \mathrm{SNR} = \frac{I_p^2}{\sigma^2} = \frac{\mathcal{R}^2P^2}{\underbrace{I_n^2\,\mathrm{BW}_n}_{\text{thermal}} + \underbrace{2q\,(\mathcal{R}P + I_d)\,\mathrm{BW}_n}_{\text{shot}} + \underbrace{\mathrm{RIN}\,\mathcal{R}^2P^2\,\mathrm{BW}_n}_{\text{RIN}}} $$
+<div class="where">SNR electrical signal-to-noise ratio of a constant (unmodulated) power $P$ · $\mathcal{R}$ responsivity · $\sigma^2$ total current variance · $I_n$ white-equivalent TIA noise density (G3.1) · $q$ electron charge · $I_d$ dark current · RIN laser relative intensity noise (G3.3) · $\mathrm{BW}_n$ noise bandwidth, the same for all three terms</div>
+</div>
+
+<p>The table compares the sources at $I_p = 1$ mA. There the shot density $\sqrt{2qI_p}$ (G3.2) is 17.9 pA/√Hz, and a RIN of $2q/I_p = -155$ dB/Hz gives the same density. A −145 dB/Hz laser in $\mathrm{BW}_n = 40$ GHz fluctuates by $r_I = \sqrt{\mathrm{RIN}\,\mathrm{BW}_n}$ (G3.3) $= 1.1\,\%$ rms, which caps the SNR (G3.4) at $1/r_I^2 = 39$ dB.</p>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Source</th><th class="num">Density at $I_p = 1$ mA</th><th>Noise power vs $P$</th><th>Set by</th><th>What reduces it</th></tr></thead>
+<tbody>
+<tr><td>Thermal (circuit)</td><td class="num">≈ 10–20 pA/√Hz (typical TIA)</td><td>constant</td><td>TIA, input capacitance, bandwidth</td><td>better TIA, less capacitance — <a data-ch-link="H2"></a></td></tr>
+<tr><td>Shot</td><td class="num">17.9 pA/√Hz</td><td>$\propto P$</td><td>physics: $2qI$</td><td>nothing; it is the floor</td></tr>
+<tr><td>RIN, −145 dB/Hz</td><td class="num">56 pA/√Hz</td><td>$\propto P^2$</td><td>the laser and reflections into it</td><td>quieter laser, isolation, balanced detection</td></tr>
+<tr><td>RIN, −155 dB/Hz</td><td class="num">17.8 pA/√Hz</td><td>$\propto P^2$</td><td>as above</td><td>as above</td></tr>
+</tbody></table></div>
+
+<h3>Which bandwidth?</h3>
+<p>Every variance above uses the same $\mathrm{BW}_n$. It is the width of an ideal rectangular filter that passes the same white-noise power as the real response $H(f)$, so it is somewhat larger than the 3 dB bandwidth.</p>
+
+<div class="eq" data-label="Noise bandwidth" data-src="Säckinger (2018) §4.5, Table 4.7 · Agrawal (2021) Eq. (4.4.4), with H normalised to 1 at f = 0" data-cite="2,1">
+$$ \mathrm{BW}_n = \frac{1}{|H(0)|^2}\int_0^{\infty} |H(f)|^2\,\dd f $$
+<div class="where">$H(f)$ receiver response from photocurrent to the decision point · $f_{3\mathrm{dB}}$ its 3 dB bandwidth · $\mathrm{BW}_n/f_{3\mathrm{dB}}$ = 1.57 for one pole, 1.11 for a second-order Butterworth, 1.05 for a fourth-order Bessel–Thomson, the reference receiver of Ethernet optical tests (computed here)</div>
+</div>
+
+</section>
+
+<section class="sec" id="snr">
+<h2>SNR versus power: three slopes</h2>
+<p class="lead">Keep one noise term at a time: each gives a straight line on a log–log plot, and the lowest line is the SNR.</p>
+
+<div class="eq key" data-label="The three asymptotes" data-src="Thermal: Agrawal (2021) Eq. (4.4.13) · shot: Eq. (4.4.15) · RIN limit from Eqs. (4.7.5)–(4.7.6) · the same three asymptotes for an analogue link: Säckinger (2018) Eq. (4.36), Fig. 4.8" data-cite="1,2">
+$$ \mathrm{SNR} \;\approx\; \begin{cases} \dfrac{\mathcal{R}^2P^2}{I_n^2\,\mathrm{BW}_n} & \text{thermal-limited:}\;\; \propto P^2,\;\; 20\ \text{dB per decade} \\[10pt] \dfrac{\mathcal{R}\,P}{2q\,\mathrm{BW}_n} & \text{shot-limited:}\;\; \propto P,\;\; 10\ \text{dB per decade} \\[10pt] \dfrac{1}{\mathrm{RIN}\,\mathrm{BW}_n} & \text{RIN-limited:}\;\; \text{constant} \end{cases} $$
+<div class="where">One decade of optical power is 10 dB on a power meter · shot-limited line also $\eta P/(2h\nu \mathrm{BW}_n)$: only quantum efficiency $\eta$ and photon energy $h\nu$ matter</div>
+</div>
+
+<p>In the RIN-limited case $\mathcal{R}^2P^2$ cancels between numerator and denominator, which is why more power no longer helps. In the demo the solid curve follows whichever dashed line is lowest, and bends where two of them cross; the vertical lines mark those crossover powers, derived in Section 3.</p>
+
+<div class="demo" id="demo-regimes"></div>
+<script>
+/* Fit(plot): after a plot is drawn, move each mark label the least distance that keeps it inside the plot box and clear of
+   the curves, the mark lines, the points and the labels placed before it (so labels stay readable at any slider setting). */
+window.Fit = window.Fit || function (res, opt) {
+  opt = opt || {};
+  var svg = res && res.svg, cr = svg && svg.querySelector('clipPath rect'); if (!cr) return;
+  var B = { l: +cr.getAttribute('x') + 2, t: +cr.getAttribute('y') + 2 }; B.r = B.l + +cr.getAttribute('width') - 4; B.b = B.t + +cr.getAttribute('height') - 4;
+  var segs = [], rects = [];
+  function poly(p) { for (var i = 1; i < p.length; i++) segs.push([p[i - 1][0], p[i - 1][1], p[i][0], p[i][1]]); }
+  svg.querySelectorAll('path').forEach(function (p) {
+    var st = p.getAttribute('stroke'), fl = p.getAttribute('fill'); if (!st || st === 'none' || (fl && fl !== 'none')) return;
+    var re = /([MLVH])\s*(-?[\d.]+)(?:[ ,]+(-?[\d.]+))?/g, m, cur = [], d = p.getAttribute('d') || '';
+    while ((m = re.exec(d))) { if (m[1] === 'M') { poly(cur); cur = []; } if (m[1] === 'M' || m[1] === 'L') cur.push([+m[2], +m[3]]); }
+    poly(cur);
+  });
+  svg.querySelectorAll('line').forEach(function (l) {
+    if (l.classList.contains('grid') || l.classList.contains('rt-bar') || l.getAttribute('visibility') === 'hidden') return;
+    segs.push(['x1', 'y1', 'x2', 'y2'].map(function (k) { return +l.getAttribute(k); }));
+  });
+  svg.querySelectorAll('circle').forEach(function (c) { if (c.getAttribute('visibility') === 'hidden') return; var x = +c.getAttribute('cx'), y = +c.getAttribute('cy'); rects.push({ l: x - 5, r: x + 5, t: y - 5, b: y + 5 }); });
+  function hitSeg(q, s) {   // Liang–Barsky: does segment s cross rectangle q?
+    var x0 = s[0], y0 = s[1], dx = s[2] - x0, dy = s[3] - y0, t0 = 0, t1 = 1, P = [-dx, dx, -dy, dy], Q = [x0 - q.l, q.r - x0, y0 - q.t, q.b - y0];
+    for (var i = 0; i < 4; i++) { if (P[i] === 0) { if (Q[i] < 0) return false; } else { var r = Q[i] / P[i]; if (P[i] < 0) { if (r > t1) return false; if (r > t0) t0 = r; } else { if (r < t0) return false; if (r < t1) t1 = r; } } }
+    return true;
+  }
+  function over(a, b) { return a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b; }
+  function ring(mx, my, st) {
+    var c = []; for (var dx = -mx; dx <= mx; dx += st) for (var dy = -my; dy <= my; dy += st * 0.75) c.push([dx, dy]);
+    return c.sort(function (a, b) { return (a[0] * a[0] + 2 * a[1] * a[1]) - (b[0] * b[0] + 2 * b[1] * b[1]); });
+  }
+  var near = ring(opt.mx || 110, opt.my || 64, 4), far = ring(2 * (opt.mx || 110), 2 * (opt.my || 64), 8);
+  svg.querySelectorAll('text.mark-text').forEach(function (t) {
+    var dot = t.previousElementSibling;   // a point's label takes the point's colour, a coloured line's label the line's
+    if (opt.tint !== false && dot && !t.style.fill) { if (dot.tagName === 'circle') t.style.fill = dot.getAttribute('fill'); else if (dot.tagName === 'line' && dot.style.stroke) t.style.fill = dot.style.stroke; }
+    var bb = t.getBBox(), pad = 1.5, b0 = { l: bb.x - pad, r: bb.x + bb.width + pad, t: bb.y - 1, b: bb.y + bb.height - 1 };
+    function ok(q, curves) {
+      if (q.l < B.l || q.r > B.r || q.t < B.t - 1 || q.b > B.b) return false;
+      for (var i = 0; i < rects.length; i++) if (over(q, rects[i])) return false;
+      if (curves) for (i = 0; i < segs.length; i++) if (hitSeg(q, segs[i])) return false;
+      return true;
+    }
+    var best = null;   // nearest clear place; then a wider search; then clear of text only (opt.keep: labels left in place)
+    if (!(opt.keep && opt.keep(t))) [[near, true], [far, true], [far, false]].some(function (pass) {
+      return pass[0].some(function (c) { var q = { l: b0.l + c[0], r: b0.r + c[0], t: b0.t + c[1], b: b0.b + c[1] }; if (ok(q, pass[1])) { best = c; return true; } return false; });
+    });
+    if (!best && !(opt.keep && opt.keep(t))) best = [Math.max(B.l - b0.l, Math.min(0, B.r - b0.r)), Math.max(B.t - b0.t, Math.min(0, B.b - b0.b))];   // at least inside the box
+    if (best && (best[0] || best[1])) {
+      t.setAttribute('x', +t.getAttribute('x') + best[0]); t.setAttribute('y', +t.getAttribute('y') + best[1]);
+      t.querySelectorAll('.rt-r').forEach(function (r) { var bar = r.__bar; if (bar) ['1', '2'].forEach(function (k) { bar.setAttribute('x' + k, +bar.getAttribute('x' + k) + best[0]); bar.setAttribute('y' + k, +bar.getAttribute('y' + k) + best[1]); }); });
+    }
+    var c = best || [0, 0]; rects.push({ l: b0.l + c[0] - 2, r: b0.r + c[0] + 2, t: b0.t + c[1] - 2, b: b0.b + c[1] + 2 });
+  });
+};
+</script>
+<script>
+Course.demo('#demo-regimes', {
+  title: 'SNR versus received power — three asymptotes',
+  plots: 2,
+  controls: [
+    { key: 'In', label: 'TIA noise density Iₙ', min: 3, max: 40, value: 10, log: true, fmt: function (v) { return v.toFixed(1); }, unit: 'pA/√Hz' },
+    { key: 'rin', label: 'Laser RIN', min: -165, max: -125, step: 1, value: -155, unit: 'dB/Hz' },
+    { key: 'B', label: 'Noise bandwidth BWₙ', min: 5, max: 100, value: 40, log: true, fmt: function (v) { return v.toFixed(0); }, unit: 'GHz' },
+    { key: 'R', label: 'Responsivity ℛ', min: 0.4, max: 1.2, step: 0.05, value: 0.8, unit: 'A/W' },
+    { key: 'Id', label: 'Dark current', min: 0.001, max: 100, value: 0.1, log: true, fmt: function (v) { return v < 1 ? (v * 1000).toFixed(0) + ' nA' : v.toFixed(1) + ' µA'; } },
+    { key: 'P', label: 'Received power P', min: -30, max: 13, step: 0.5, value: -10, unit: 'dBm' }
+  ],
+  render: function (v, ui) {
+    var M = Course.math, q = M.q, B = v.B * 1e9, In = v.In * 1e-12, rin = Math.pow(10, v.rin / 10), Id = v.Id * 1e-6;
+    var sT2 = In * In * B, cT = 'var(--c-heat)', cS = 'var(--c-ctrl)', cR = 'var(--c-opt)';
+    var at = function (dBm) {
+      var I = v.R * M.fromdBm(dBm), s2 = 2 * q * (I + Id) * B, r2 = rin * I * I * B;
+      return { I: I, s2: s2, r2: r2, tot: sT2 + s2 + r2 };
+    };
+    var xs = M.linspace(-30, 13, 173), tot = [], th = [], sh = [], rn = [];
+    xs.forEach(function (x) { var a = at(x), I2 = a.I * a.I; tot.push([x, M.dB(I2 / a.tot)]); th.push([x, M.dB(I2 / sT2)]); sh.push([x, M.dB(I2 / a.s2)]); rn.push([x, M.dB(I2 / a.r2)]); });
+    var ITS = In * In / (2 * q), ISR = 2 * q / rin, ITR = In / Math.sqrt(rin), win = ITS < ISR;
+    var pd = function (I) { return M.dBm(I / v.R); }, now = at(v.P), snr = M.dB(now.I * now.I / now.tot);
+    var fI = function (I) { return (I >= 1e-3 ? (I * 1e3).toFixed(2) + ' mA' : (I * 1e6).toFixed(0) + ' µA') + ', ' + pd(I).toFixed(1).replace('-', '−') + ' dBm'; };
+    var ceil = -M.dB(rin * B), slope = 20 - 10 * now.s2 * (now.I / (now.I + Id)) / now.tot - 20 * now.r2 / now.tot, marks = [];
+    /* on the plot: the crossover powers (dashed lines, name and value in the empty band under the curves, each on the outer
+       side of its line), the shot-limited window between them (shaded, its width on top), the RIN ceiling (on the RIN line)
+       and the operating point (SNR and local slope). Fit() keeps every label clear of the lines. */
+    if (win) {
+      var xa = pd(ITS), xb = pd(ISR);
+      marks.push({ band: [xa, xb], label: 'shot-limited: ' + M.dB(ISR / ITS).toFixed(1) + ' dB wide' }, { v: xa }, { v: xb });
+      if (xa > -30) marks.push({ text: 'thermal = shot', at: [xa - 0.7, -1], anchor: 'end' }, { text: fI(ITS), at: [xa - 0.7, -7], anchor: 'end' });
+      if (xb < 13) marks.push({ text: 'shot = RIN', at: [xb + 0.7, -1], anchor: 'start' }, { text: fI(ISR), at: [xb + 0.7, -7], anchor: 'start' });
+    } else {
+      var xc = pd(ITR);
+      marks.push({ v: xc, label: 'thermal = RIN' }, { text: fI(ITR), at: [xc + 0.7, -7], anchor: 'start' }, { text: 'no shot-limited stretch', at: [xc + 0.7, -1], anchor: 'start' });
+    }
+    marks.push({ text: 'RIN ceiling ' + ceil.toFixed(1) + ' dB', at: [-29, ceil + 2], color: cR });
+    var lab = 'SNR ' + snr.toFixed(1).replace('-', '−') + ' dB, slope ' + slope.toFixed(1) + ' dB/decade';
+    if (snr >= -10 && snr <= 70) marks.push({ pt: [v.P, snr], color: 1, label: lab, anchor: 'end' });
+    else marks.push({ text: 'SNR at P ' + snr.toFixed(1).replace('-', '−') + ' dB, off the scale', at: [v.P < -8 ? -29 : 12, snr < -10 ? 62 : -1], anchor: v.P < -8 ? 'start' : 'end', color: 'var(--s1)' });
+    Fit(ui.plot(0, {
+      title: 'SNR of a constant power P',
+      x: { label: 'Received optical power (dBm)', min: -30, max: 13, short: 'P (dBm)' }, y: { label: 'SNR (dB)', min: -10, max: 70 },
+      series: [
+        { name: 'Thermal only', pts: th, color: cT, dash: true }, { name: 'Shot only', pts: sh, color: cS, dash: true }, { name: 'RIN only', pts: rn, color: cR, dash: true },
+        { name: 'All three', pts: tot, color: 1, width: 2.8 }
+      ],
+      marks: marks
+    }));
+    var fT = sT2 / now.tot, fS = now.s2 / now.tot, fR = now.r2 / now.tot, ua = function (x) { return (Math.sqrt(x) * 1e6).toFixed(2) + ' µA'; };
+    ui.bars(1, {
+      title: 'Noise at P (photocurrent ' + (now.I >= 1e-3 ? (now.I * 1e3).toFixed(2) + ' mA' : (now.I * 1e6).toFixed(1) + ' µA') + '): total ' + ua(now.tot) + ' rms; share of each source',
+      y: { label: 'Share of noise power (%)', min: 0, max: 100 },
+      groups: [
+        { label: 'Thermal', value: ua(sT2), segs: [{ from: 0, to: 100 * fT, color: cT, name: 'share (%)' }] },
+        { label: 'Shot', value: ua(now.s2), segs: [{ from: 0, to: 100 * fS, color: cS, name: 'share (%)' }] },
+        { label: 'RIN', value: ua(now.r2), segs: [{ from: 0, to: 100 * fR, color: cR, name: 'share (%)' }] }
+      ]
+    });
+    var top = Math.max(fT, fS, fR);
+    ui.badge(top === fT ? 'Thermal-limited' : top === fS ? 'Shot-limited' : 'RIN-limited', top === fT ? 'warn' : top === fS ? 'good' : 'bad');
+    ui.note('Assumptions: constant (unmodulated) power, SNR = Iₚ²/σ²; all three sources white over the same noise bandwidth; TIA noise entered as an equivalent white density; T-independent. Dashed lines keep one noise term each; the bars are the three numbers above them (rms). <b>Raise the RIN to −145 dB/Hz</b>: the shot-limited stretch disappears and the receiver goes from thermal straight to RIN.');
+  }
+});
+</script>
+
+<div class="trap"><p><b>Two conventions that cost a factor of two.</b> (1) The x-axis is optical power, so "slope 2" is 2 dB of SNR per dB of power.</p><p>(2) This course, Coldren <a class="cite" href="#src-3">[3]</a> and laser data sheets use a single-sided RIN: $\sigma^2 = \mathrm{RIN}\,I_p^2\,\mathrm{BW}_n$. Säckinger <a class="cite" href="#src-2">[2]</a> (Eqs. 3.31, 4.36) and Agrawal <a class="cite" href="#src-1">[1]</a> (two-sided spectrum, $r_I^2 \approx 2\,\mathrm{RIN}\,\Delta f$, Eq. 4.7.7 and §10.4.1) write $2\,\mathrm{RIN}$, so the same laser is quoted 3 dB lower.</p></div>
+</section>
+
+<section class="sec" id="crossover">
+<h2>The crossover powers</h2>
+<p class="lead">Set two noise terms equal. The bandwidth cancels: the crossovers are photocurrents, the same at any data rate.</p>
+
+<div class="eq key" data-label="Regime boundaries" data-src="Derived by equating pairs of terms in the total-noise expression above; the same thermal-equals-shot condition for a local oscillator: Agrawal (2021) Eq. (4.5.12)" data-cite="1">
+$$ I_{TS} = \frac{\sigma_T^2}{2q\,\mathrm{BW}_n} = \frac{I_n^2}{2q}, \qquad I_{SR} = \frac{2q}{\mathrm{RIN}}, \qquad I_{TR} = \frac{I_n}{\sqrt{\mathrm{RIN}}} = \sqrt{I_{TS}\,I_{SR}}, \qquad P_{\times} = \frac{I_{\times}}{\mathcal{R}} $$
+<div class="where">$I_{TS}$ photocurrent where shot equals thermal · $I_{SR}$ where RIN equals shot · $I_{TR}$ where RIN equals thermal · $P_{\times}$ the optical power at any of them · dark current neglected</div>
+</div>
+<p>Where (G3.7) comes from: each boundary is the photocurrent at which two terms of the SNR denominator of (G3.4) are equal, <b>with the dark current neglected</b>. Every term carries the same factor $\mathrm{BW}_n$, so the bandwidth cancels.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ \sigma_T^2 = I_n^2\,\mathrm{BW}_n, \qquad \sigma_s^2 = 2q\,I_p\,\mathrm{BW}_n, \qquad \sigma_{\mathrm{RIN}}^2 = \mathrm{RIN}\,I_p^2\,\mathrm{BW}_n $$</div><div class="dw">the three terms of (G3.4), from (G3.1)–(G3.3), with $I_d \ll I_p$</div></div>
+<div class="dl"><div class="dm">$$ I_n^2\,\mathrm{BW}_n = 2q\,I_{TS}\,\mathrm{BW}_n \;\Rightarrow\; I_{TS} = \frac{\sigma_T^2}{2q\,\mathrm{BW}_n} = \frac{I_n^2}{2q} $$</div><div class="dw">thermal equals shot: solve for the photocurrent</div></div>
+<div class="dl"><div class="dm">$$ 2q\,I_{SR}\,\mathrm{BW}_n = \mathrm{RIN}\,I_{SR}^2\,\mathrm{BW}_n \;\Rightarrow\; I_{SR} = \frac{2q}{\mathrm{RIN}} $$</div><div class="dw">shot equals RIN: divide both sides by $I_{SR}\,\mathrm{BW}_n$</div></div>
+<div class="dl"><div class="dm">$$ I_n^2\,\mathrm{BW}_n = \mathrm{RIN}\,I_{TR}^2\,\mathrm{BW}_n \;\Rightarrow\; I_{TR} = \frac{I_n}{\sqrt{\mathrm{RIN}}} $$</div><div class="dw">thermal equals RIN: take the square root</div></div>
+<div class="dl"><div class="dm">$$ I_{TS}\,I_{SR} = \frac{I_n^2}{2q}\cdot\frac{2q}{\mathrm{RIN}} = \frac{I_n^2}{\mathrm{RIN}} = I_{TR}^2 $$</div><div class="dw">the charge $q$ cancels in the product, so $I_{TR}$ is the geometric mean of the other two: halfway between them on a logarithmic axis</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} &I_{TS} = \frac{\sigma_T^2}{2q\,\mathrm{BW}_n} = \frac{I_n^2}{2q}, \qquad I_{SR} = \frac{2q}{\mathrm{RIN}}, \\ &I_{TR} = \frac{I_n}{\sqrt{\mathrm{RIN}}} = \sqrt{I_{TS}\,I_{SR}}, \qquad P_{\times} = \frac{I_{\times}}{\mathcal{R}} \end{aligned} $$</div><div class="dw">each current turned into optical power with $I_p = \mathcal{R}P$: equation (G3.7)</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} I_{TS} &= \frac{I_n^2}{2q} = \frac{\left(10^{-11}\un{A/\sqrt{Hz}}\right)^2}{2 \times 1.602\e{-19}\un{C}} = 0.31\un{mA} \\ I_{SR} &= \frac{2q}{\mathrm{RIN}} = \frac{3.20\e{-19}\un{C}}{3.16\e{-16}\un{Hz^{-1}}} = 1.01\un{mA} \\ I_{TR} &= \sqrt{I_{TS}\,I_{SR}} = \sqrt{0.31 \times 1.01}\un{mA} = 0.56\un{mA} \end{aligned} $$</div><div class="dw">check with the figure below: $I_n = 10\un{pA/\sqrt{Hz}}$, $\mathrm{RIN} = -155\un{dB/Hz} = 3.16\e{-16}\un{Hz^{-1}}$</div></div>
+</div>
+<p>Each boundary comes from equating two terms of the SNR denominator and solving for $I_p$. Thermal noise exceeds shot noise below $I_{TS}$ and RIN exceeds it above $I_{SR}$, so shot noise can lead only between them, which requires $I_{TS} \lt I_{SR}$.</p>
+
+<div class="eq" data-label="Does a shot-limited regime exist?" data-src="Derived: I_TS &lt; I_SR">
+$$ I_{TS} \lt I_{SR} \quad\Longleftrightarrow\quad \mathrm{RIN} \lt \left(\frac{2q}{I_n}\right)^{2} \qquad\Rightarrow\qquad I_n = 10\un{pA/\sqrt{Hz}}:\;\; \mathrm{RIN} \lt -149.9\un{dB/Hz} $$
+<div class="where">Noisier laser: RIN overtakes thermal noise at $I_{TR}$ before shot noise ever leads · width of the shot-limited window in optical dB: $10\log_{10}(I_{SR}/I_{TS})$</div>
+</div>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 322" role="img" aria-label="Regime map on a logarithmic photocurrent axis from 1 microampere to 10 milliamperes. Top row, quiet laser at minus 155 dB per hertz: thermal up to 0.31 mA, shot from 0.31 to 1.0 mA, RIN above. Bottom row, laser at minus 140 dB per hertz: thermal up to 0.10 mA, then RIN directly, with no shot-limited stretch.">
+  <text x="690" y="20" class="end s">TIA noise Iₙ = 10 pA/√Hz in both rows</text>
+  <!-- row A -->
+  <text x="90" y="44" class="t">Quiet laser, RIN = −155 dB/Hz</text>
+  <rect x="90" y="54" width="374" height="36" rx="4" style="fill:color-mix(in srgb, var(--c-heat) 16%, var(--surface));stroke:var(--c-heat);stroke-width:1.2"/>
+  <rect class="box-ctrl" x="464" y="54" width="77" height="36" rx="4"/>
+  <rect class="box-opt" x="541" y="54" width="149" height="36" rx="4"/>
+  <text x="277" y="77" class="mid">thermal-limited</text>
+  <text x="502" y="77" class="mid">shot</text>
+  <text x="615" y="77" class="mid">RIN-limited</text>
+  <text x="460" y="108" class="end s">I<tspan dy="3" font-size="9">TS</tspan><tspan dy="-3"> = 0.31 mA</tspan></text>
+  <text x="545" y="108" class="s">I<tspan dy="3" font-size="9">SR</tspan><tspan dy="-3"> = 1.0 mA</tspan></text>
+  <!-- row B -->
+  <text x="90" y="138" class="t">Noisier laser, RIN = −140 dB/Hz</text>
+  <rect x="90" y="148" width="300" height="36" rx="4" style="fill:color-mix(in srgb, var(--c-heat) 16%, var(--surface));stroke:var(--c-heat);stroke-width:1.2"/>
+  <rect class="box-opt" x="390" y="148" width="300" height="36" rx="4"/>
+  <text x="240" y="171" class="mid">thermal-limited</text>
+  <text x="540" y="171" class="mid">RIN-limited</text>
+  <text x="394" y="202" class="s">I<tspan dy="3" font-size="9">TR</tspan><tspan dy="-3"> = 0.10 mA: shot noise never leads</tspan></text>
+  <!-- where receivers sit -->
+  <path class="thin" d="M240 232 H345 M240 227 V237 M345 227 V237"/>
+  <text x="292" y="222" class="mid s">PIN receiver near sensitivity</text>
+  <path class="thin" d="M495 232 H585 M495 227 V237 M585 227 V237"/>
+  <text x="540" y="222" class="mid s">local-oscillator (LO) or strong link</text>
+  <!-- axis -->
+  <path d="M90 258 H690 M90 258 V264 M240 258 V264 M390 258 V264 M540 258 V264 M690 258 V264"/>
+  <text x="90" y="279" class="mid s">1 µA</text><text x="240" y="279" class="mid s">10 µA</text><text x="390" y="279" class="mid s">100 µA</text><text x="540" y="279" class="mid s">1 mA</text><text x="690" y="279" class="end s">10 mA</text>
+  <text x="90" y="293" class="mid m">−29 dBm</text><text x="240" y="293" class="mid m">−19 dBm</text><text x="390" y="293" class="mid m">−9 dBm</text><text x="540" y="293" class="mid m">+1 dBm</text><text x="690" y="293" class="end m">+11 dBm</text>
+  <text x="390" y="314" class="mid s">average photocurrent Iₚ (log scale) · optical power for ℛ = 0.8 A/W</text>
+</svg>
+<figcaption><b>Plotted:</b> which noise dominates along a log axis of average photocurrent $I_p$ from 1 µA to 10 mA (optical power for $\mathcal{R}$ = 0.8 A/W written below), as coloured stretches for a quiet laser (top row, RIN = −155 dB/Hz) and a noisier one (bottom row, −140 dB/Hz), both with TIA noise 10 pA/√Hz; the marks are the crossover currents and the brackets under the axis two operating ranges. Which noise wins, against photocurrent: a noisier laser pulls $I_{SR}$ below $I_{TS}$ and the shot-limited stretch vanishes. The two brackets are illustrative ranges, not sourced limits.</figcaption>
+</figure>
+
+<div class="ex" data-title="Where a 50 GBd PIN receiver sits">
+<p>A typical design point: $\sigma_T = 1.74\un{µA}$ in $\mathrm{BW}_n = 40\un{GHz}$, so $I_n = \sigma_T/\sqrt{\mathrm{BW}_n}$ (G3.1) $= 1.74\un{µA}/\sqrt{40\e{9}\un{Hz}} = 8.7\un{pA/\sqrt{Hz}}$, $\mathcal{R} = 0.8$ A/W, laser RIN −145 dB/Hz, <b>dark current neglected</b> ($I_d \ll I_p$). At −14 dBm average power ($39.8\un{µW}$), $I_p = \mathcal{R}P = 0.8\un{A/W} \times 39.8\un{µW} = 32\un{µA}$:</p>
+$$ \sigma_s^2 = 2q\,(I_p + I_d)\,\mathrm{BW}_n\ \text{(G3.2)}: \quad \sigma_s = \sqrt{2q \cdot 32\un{µA} \cdot 40\un{GHz}} = 0.64\un{µA} $$
+$$ \sigma_{\mathrm{RIN}}^2 = \mathrm{RIN}\cdot I_p^2\cdot \mathrm{BW}_n\ \text{(G3.3)}: \quad \sigma_{\mathrm{RIN}} = \sqrt{10^{-14.5} \cdot 40\un{GHz}}\cdot 32\un{µA} = 0.36\un{µA} $$
+$$ \sigma^2 = \sigma_T^2 + \sigma_s^2 + \sigma_{\mathrm{RIN}}^2\ \text{(G3.4)}: \quad \sigma = \sqrt{1.74^2 + 0.64^2 + 0.36^2} = 1.89\un{µA} $$
+<p>In noise power: 85 % thermal, 11 % shot, 4 % RIN.</p>
+<p>Thermal-limited: the regime the TIA design of <a data-ch-link="H2"></a> (Course 2) will assume. The boundaries (G3.7), with $\mathrm{RIN} = 10^{-14.5} = 3.16\e{-15}\un{Hz^{-1}}$: $I_{TS} = I_n^2/2q = (8.7\e{-12})^2/3.20\e{-19} = 0.24\un{mA}$; $I_{SR} = 2q/\mathrm{RIN} = 3.20\e{-19}/3.16\e{-15} = 0.10\un{mA}$; $I_{TR} = I_n/\sqrt{\mathrm{RIN}} = 8.7\e{-12}/5.62\e{-8} = 0.155\un{mA}$, so $P_{\times} = I_{TR}/\mathcal{R} = 0.155\un{mA}/0.8\un{A/W} = 0.19\un{mW} = -7.1\un{dBm}$. Since $I_{SR} \lt I_{TS}$ there is no shot window: the receiver goes from thermal straight to RIN at $I_{TR}$.</p>
+</div>
+</section>
+
+<section class="sec" id="q">
+<h2>From noise to errors: Q and the threshold</h2>
+<p class="lead">Shot noise and RIN are larger on a one than on a zero, so the two levels have different widths and the best threshold leaves the middle.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 372" role="img" aria-label="Left: an NRZ waveform with a wide noise band on the one level and a narrow band on the zero level. Right: the two Gaussian probability densities plotted sideways. The optimum threshold lies below the midpoint, closer to the quiet zero level, and the two error tails beyond it are shaded.">
+  <text x="60" y="24" class="t">Signal and noise at the sampling instant</text>
+  <text x="462" y="24" class="t">Probability densities</text>
+  <!-- noise bands: plus/minus one sigma -->
+  <rect class="f-ctrl nostroke" opacity="0.16" x="110" y="112.4" width="50" height="95.2"/><rect class="f-ctrl nostroke" opacity="0.16" x="260" y="112.4" width="100" height="95.2"/>
+  <rect class="f-ctrl nostroke" opacity="0.16" x="60" y="261.0" width="50" height="38.1"/><rect class="f-ctrl nostroke" opacity="0.16" x="160" y="261.0" width="100" height="38.1"/><rect class="f-ctrl nostroke" opacity="0.16" x="360" y="261.0" width="50" height="38.1"/>
+  <path class="elec" d="M60 280 H110 V160 H160 V280 H260 V160 H360 V280 H410" style="fill:none"/>
+  <text x="85" y="98" class="mid s">0</text><text x="135" y="98" class="mid s">1</text><text x="185" y="98" class="mid s">0</text><text x="235" y="98" class="mid s">0</text><text x="285" y="98" class="mid s">1</text><text x="335" y="98" class="mid s">1</text><text x="385" y="98" class="mid s">0</text>
+  <!-- level lines -->
+  <path class="dim dash" d="M44 160 H440 M44 280 H440 M44 220 H440"/>
+  <path class="ctrl dash" d="M44 245.7 H520"/>
+  <text x="38" y="164" class="end">I₁</text>
+  <text x="38" y="224" class="end m">mid</text>
+  <text x="38" y="250" class="end ctrl">I<tspan dy="4" font-size="10">D</tspan></text>
+  <text x="38" y="284" class="end">I₀</text>
+  <text x="235" y="336" class="mid s">band = ±1σ on each level:  σ₁ on the ones,  σ₀ on the zeros</text>
+  <!-- pdfs -->
+  <path class="thin" d="M450 40 V350"/>
+  <path class="f-ctrl nostroke" opacity="0.6" d="M467.4 245.7 L466.2 247.7 L465.0 249.6 L463.8 251.6 L462.8 253.6 L461.8 255.6 L460.8 257.5 L459.9 259.5 L459.1 261.5 L458.3 263.4 L457.6 265.4 L456.9 267.4 L456.3 269.3 L455.7 271.3 L455.2 273.3 L454.7 275.2 L454.3 277.2 L453.8 279.2 L453.5 281.1 L453.1 283.1 L452.8 285.1 L452.5 287.0 L452.2 289.0 L452.0 291.0 L451.8 292.9 L451.6 294.9 L451.4 296.9 L451.3 298.8 L451.1 300.8 L451.0 302.8 L450.9 304.7 L450.8 306.7 L450.7 308.7 L450.6 310.6 L450.5 312.6 L450.5 314.6 L450.4 316.5 L450.3 318.5 L450.3 320.5 L450.3 322.5 L450.2 324.4 L450.2 326.4 L450.2 328.4 L450.1 330.3 L450.1 332.3 L450.1 334.3 L450.1 336.2 L450.1 338.2 L450.1 340.2 L450.1 342.1 L450.0 344.1 L450.0 346.1 L450.0 348.0 L450.0 350.0 L450 350.0 L450 245.7 Z"/>
+  <path class="f-ink nostroke" opacity="0.4" d="M450.1 203.8 L450.1 205.8 L450.2 207.8 L450.2 209.8 L450.4 211.8 L450.5 213.8 L450.7 215.8 L451.1 217.8 L451.5 219.8 L452.1 221.8 L452.8 223.8 L453.8 225.8 L455.1 227.8 L456.8 229.8 L458.9 231.7 L461.5 233.7 L464.8 235.7 L468.8 237.7 L473.5 239.7 L479.2 241.7 L485.9 243.7 L493.5 245.7 L450 245.7 L450 203.8 Z"/>
+  <path class="elec" style="fill:none" d="M453.7 40.0 L454.1 42.0 L454.5 44.0 L455.0 46.0 L455.5 47.9 L456.1 49.9 L456.7 51.9 L457.4 53.9 L458.1 55.9 L458.8 57.9 L459.6 59.9 L460.5 61.9 L461.5 63.8 L462.5 65.8 L463.5 67.8 L464.6 69.8 L465.8 71.8 L467.1 73.8 L468.4 75.8 L469.8 77.8 L471.3 79.7 L472.8 81.7 L474.4 83.7 L476.1 85.7 L477.8 87.7 L479.6 89.7 L481.4 91.7 L483.3 93.7 L485.3 95.6 L487.3 97.6 L489.4 99.6 L491.5 101.6 L493.6 103.6 L495.8 105.6 L498.0 107.6 L500.2 109.6 L502.4 111.5 L504.7 113.5 L506.9 115.5 L509.1 117.5 L511.3 119.5 L513.4 121.5 L515.6 123.5 L517.6 125.4 L519.7 127.4 L521.6 129.4 L523.5 131.4 L525.3 133.4 L527.0 135.4 L528.6 137.4 L530.1 139.4 L531.5 141.3 L532.8 143.3 L533.9 145.3 L534.9 147.3 L535.8 149.3 L536.5 151.3 L537.1 153.3 L537.6 155.3 L537.9 157.2 L538.0 159.2 L538.0 161.2 L537.8 163.2 L537.5 165.2 L537.0 167.2 L536.4 169.2 L535.6 171.2 L534.7 173.1 L533.7 175.1 L532.5 177.1 L531.2 179.1 L529.8 181.1 L528.3 183.1 L526.6 185.1 L524.9 187.1 L523.1 189.0 L521.2 191.0 L519.2 193.0 L517.2 195.0 L515.1 197.0 L513.0 199.0 L510.8 201.0 L508.6 202.9 L506.4 204.9 L504.2 206.9 L501.9 208.9 L499.7 210.9 L497.5 212.9 L495.3 214.9 L493.1 216.9 L491.0 218.8 L488.9 220.8 L486.9 222.8 L484.9 224.8 L482.9 226.8 L481.0 228.8 L479.2 230.8 L477.4 232.8 L475.7 234.7 L474.0 236.7 L472.4 238.7 L470.9 240.7 L469.5 242.7 L468.1 244.7 L466.8 246.7 L465.6 248.7 L464.4 250.6 L463.3 252.6 L462.2 254.6 L461.2 256.6 L460.3 258.6 L459.5 260.6 L458.7 262.6 L457.9 264.6 L457.2 266.5 L456.6 268.5 L456.0 270.5 L455.4 272.5 L454.9 274.5 L454.4 276.5 L454.0 278.5 L453.6 280.4 L453.2 282.4 L452.9 284.4 L452.6 286.4 L452.3 288.4 L452.1 290.4 L451.8 292.4 L451.6 294.4 L451.5 296.3 L451.3 298.3 L451.1 300.3 L451.0 302.3 L450.9 304.3 L450.8 306.3 L450.7 308.3 L450.6 310.3 L450.5 312.2 L450.5 314.2 L450.4 316.2 L450.4 318.2 L450.3 320.2 L450.3 322.2 L450.2 324.2 L450.2 326.2 L450.2 328.1 L450.1 330.1 L450.1 332.1 L450.1 334.1 L450.1 336.1 L450.1 338.1 L450.1 340.1 L450.1 342.1 L450.1 344.0 L450.0 346.0 L450.0 348.0 L450.0 350.0"/>
+  <path class="elec" style="fill:none" d="M450.1 203.8 L450.1 205.8 L450.2 207.8 L450.2 209.8 L450.4 211.7 L450.5 213.7 L450.7 215.7 L451.0 217.7 L451.5 219.7 L452.0 221.7 L452.8 223.6 L453.7 225.6 L455.0 227.6 L456.6 229.6 L458.7 231.6 L461.3 233.6 L464.4 235.5 L468.3 237.5 L473.0 239.5 L478.5 241.5 L485.0 243.5 L492.5 245.5 L501.0 247.4 L510.6 249.4 L521.3 251.4 L532.9 253.4 L545.3 255.4 L558.5 257.4 L572.1 259.3 L586.0 261.3 L599.8 263.3 L613.2 265.3 L625.9 267.3 L637.6 269.2 L647.9 271.2 L656.5 273.2 L663.1 275.2 L667.6 277.2 L669.8 279.2 L669.6 281.1 L667.0 283.1 L662.2 285.1 L655.2 287.1 L646.4 289.1 L635.9 291.1 L624.0 293.0 L611.1 295.0 L597.6 297.0 L583.8 299.0 L570.0 301.0 L556.4 303.0 L543.3 304.9 L531.0 306.9 L519.5 308.9 L509.0 310.9 L499.6 312.9 L491.2 314.9 L483.9 316.8 L477.6 318.8 L472.2 320.8 L467.6 322.8 L463.9 324.8 L460.8 326.8 L458.3 328.7 L456.3 330.7 L454.8 332.7 L453.6 334.7 L452.6 336.7 L451.9 338.7 L451.4 340.6 L451.0 342.6 L450.7 344.6 L450.5 346.6 L450.3 348.6"/>
+  <text x="550" y="148" class="s">ones: wide, σ₁</text>
+  <text x="700" y="308" class="end s">zeros: narrow, σ₀</text>
+  <path class="dim" d="M570 198 L466 237"/>
+  <text x="574" y="202" class="s">P(1|0): zero read as one</text>
+  <path class="dim" d="M570 220 L456 258"/>
+  <text x="574" y="224" class="s ctrl">P(0|1): one read as zero</text>
+</svg>
+<figcaption><b>Drawn:</b> left, the received current against time at the sampling instants, with a ±1σ noise band on each level $I_1$, $I_0$ and the threshold $I_D$ below the midpoint; right, the two Gaussian probability densities turned sideways on the same current axis, with the error tails beyond $I_D$ shaded. Non-return-to-zero (NRZ) signal with unequal noise, drawn for $\sigma_1 = 2.5\,\sigma_0$ and a deliberately small $\mathcal{Q} = 1.8$ so that the tails show. The optimum threshold $I_D$ moves towards the quiet level until the two shaded tails are equal.</figcaption>
+</figure>
+
+<p>With the threshold at $I_D$, a zero is misread when its noise exceeds $I_D - I_0$, and a one when its noise pulls it down by more than $I_1 - I_D$. Measuring each distance in units of that level's standard deviation and making the two equal gives a single number, $\mathcal{Q}$. The Gaussian tail turns it into a BER.</p>
+
+<div class="eq key" data-label="Q factor and bit-error ratio, unequal noise" data-src="Agrawal (2021) Eqs. (4.6.10)–(4.6.11) · Säckinger (2018) Eq. (4.10)" data-cite="1,2">
+$$ \mathcal{Q} = \frac{I_1 - I_0}{\sigma_1 + \sigma_0}, \qquad \mathrm{BER} = \frac12\,\mathrm{erfc}\!\left(\frac{\mathcal{Q}}{\sqrt2}\right), \qquad \sigma_k^2 = \left[I_n^2 + 2q\,(I_k + I_d) + \mathrm{RIN}\,I_k^2\right] \mathrm{BW}_n $$
+<div class="where">$I_1$, $I_0$ photocurrent of a one and a zero · $\sigma_1$, $\sigma_0$ rms noise on each level · BER bit-error ratio · $\mathcal{Q}$ the Personick Q of <a data-ch-link="G1"></a>; with $\sigma_1 = \sigma_0$ it reduces to $i^{pp}/2\sigma$ · thermal limit: SNR of the one level $= 4\mathcal{Q}^2$; shot limit ($\sigma_0 \to 0$): $\mathcal{Q}^2$</div>
+</div>
+<p>Where (G3.9) comes from, following Agrawal <a class="cite" href="#src-1">[1]</a> §4.6.1 (Eqs. 4.6.2–4.6.11): each level carries Gaussian noise with its own variance, the BER is the average of the two tail probabilities, and the threshold is placed so that both tails lie the same number of standard deviations away.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ \begin{aligned} \sigma_k^2 &= \left(\sigma_T^2 + \sigma_s^2 + \sigma_{\mathrm{RIN}}^2\right)\Big|_{I_p = I_k} \\ &= \left[I_n^2 + 2q\,(I_k + I_d) + \mathrm{RIN}\,I_k^2\right] \mathrm{BW}_n \end{aligned} $$</div><div class="dw">the independent variances of (G3.1)–(G3.3) at level $k$; shot and RIN grow with current, so $\sigma_1 &gt; \sigma_0$</div></div>
+<div class="dl"><div class="dm">$$ \mathrm{BER} = \tfrac12\left[P(0|1) + P(1|0)\right] $$</div><div class="dw">ones and zeros equally likely; $P(1|0)$ is a zero read as a one</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} P(1|0) &= \frac{1}{\sigma_0\sqrt{2\pi}}\int_{I_D}^{\infty} e^{-(I - I_0)^2/2\sigma_0^2}\,\mathrm{d}I \\ &= \tfrac12\,\mathrm{erfc}\!\left(\frac{I_D - I_0}{\sigma_0\sqrt2}\right) \end{aligned} $$</div><div class="dw">Gaussian zero level above the threshold; substitute $y = (I - I_0)/(\sigma_0\sqrt2)$ and use $\mathrm{erfc}(x) = \frac{2}{\sqrt\pi}\int_x^\infty e^{-y^2}\,\mathrm{d}y$</div></div>
+<div class="dl"><div class="dm">$$ P(0|1) = \tfrac12\,\mathrm{erfc}\!\left(\frac{I_1 - I_D}{\sigma_1\sqrt2}\right) $$</div><div class="dw">the same for the one level falling below $I_D$</div></div>
+<div class="dl"><div class="dm">$$ \frac{I_D - I_0}{\sigma_0} = \frac{I_1 - I_D}{\sigma_1} \equiv \mathcal{Q} $$</div><div class="dw">choose $I_D$ so both distances are the same number of standard deviations; the exact minimum adds a $\ln(\sigma_1/\sigma_0)$ term that is negligible in practice (Agrawal Eq. 4.6.7)</div></div>
+<div class="dl"><div class="dm">$$ \mathrm{BER} = \tfrac12\left[\tfrac12\,\mathrm{erfc}\!\left(\frac{\mathcal{Q}}{\sqrt2}\right) + \tfrac12\,\mathrm{erfc}\!\left(\frac{\mathcal{Q}}{\sqrt2}\right)\right] = \tfrac12\,\mathrm{erfc}\!\left(\frac{\mathcal{Q}}{\sqrt2}\right) $$</div><div class="dw">the two tails are now equal</div></div>
+<div class="dl"><div class="dm">$$ I_D - I_0 = \mathcal{Q}\,\sigma_0, \quad I_1 - I_D = \mathcal{Q}\,\sigma_1 \;\Rightarrow\; I_1 - I_0 = \mathcal{Q}\,(\sigma_1 + \sigma_0) $$</div><div class="dw">add the two distances: the threshold drops out</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} &\mathcal{Q} = \frac{I_1 - I_0}{\sigma_1 + \sigma_0}, \qquad \mathrm{BER} = \frac12\,\mathrm{erfc}\!\left(\frac{\mathcal{Q}}{\sqrt2}\right), \\ &\sigma_k^2 = \left[I_n^2 + 2q\,(I_k + I_d) + \mathrm{RIN}\,I_k^2\right] \mathrm{BW}_n \end{aligned} $$</div><div class="dw">equation (G3.9)</div></div>
+<div class="dl"><div class="dm">$$ \mathrm{BER} = \tfrac12\,\mathrm{erfc}\!\left(\frac{\mathcal{Q}}{\sqrt2}\right) = \tfrac12\,\mathrm{erfc}\!\left(\frac{7.03}{\sqrt2}\right) = \tfrac12\,\mathrm{erfc}(4.97) = 1.0\times10^{-12} $$</div><div class="dw">check with the page's $\mathcal{Q} = 7.03$ for the raw Ethernet target</div></div>
+</div>
+<p>Solving the two equal distances for $I_D$ gives a weighted mean of the two levels, each weighted by the noise of the other, so the threshold sits nearer the quieter level.</p>
+
+<div class="eq" data-label="Optimum decision threshold" data-src="Agrawal (2021) Eqs. (4.6.8)–(4.6.9)" data-cite="1">
+$$ \frac{I_D - I_0}{\sigma_0} = \frac{I_1 - I_D}{\sigma_1} = \mathcal{Q} \qquad\Longrightarrow\qquad I_D = \frac{\sigma_0\,I_1 + \sigma_1\,I_0}{\sigma_0 + \sigma_1} $$
+<div class="where">$I_D$ decision threshold · equal noise puts it at the midpoint $(I_1 + I_0)/2$ · the exact optimum differs by a small $\ln(\sigma_1/\sigma_0)$ term (his Eq. 4.6.7)</div>
+</div>
+
+<div class="demo" id="demo-threshold"></div>
+<script>
+Course.demo('#demo-threshold', {
+  title: 'Unequal noise — move the threshold',
+  plots: 2,
+  controls: [
+    { key: 's0', label: 'Noise on the zero, σ₀', min: 2, max: 15, step: 0.5, value: 5, unit: '% of swing' },
+    { key: 'k', label: 'Ratio σ₁ / σ₀', min: 1, max: 5, step: 0.1, value: 3 },
+    { key: 'th', label: 'Threshold position', min: 10, max: 90, step: 0.5, value: 50, unit: '% of swing' }
+  ],
+  render: function (v, ui) {
+    var M = Course.math, s0 = v.s0 / 100, s1 = s0 * v.k, th = v.th / 100;
+    var g = function (x, mu, s) { return Math.exp(-(x - mu) * (x - mu) / (2 * s * s)) / (s * Math.sqrt(2 * Math.PI)); };
+    var ber = function (t) { return 0.5 * (M.Q(t / s0) + M.Q((1 - t) / s1)); };
+    var xs = M.linspace(-0.5, 1.9, 481), ID = s0 / (s0 + s1), Qf = 1 / (s0 + s1);
+    var p0 = xs.map(function (x) { return [x, g(x, 0, s0)]; }), p1 = xs.map(function (x) { return [x, g(x, 1, s1)]; });
+    var pk = g(0, 0, s0), up = th >= ID;   // labels go in the headroom above the peak, on the outer side of each line
+    ui.plot(0, {
+      title: 'Level histograms (I₀ = 0, I₁ = 1): Q = swing / (σ₁ + σ₀) = ' + Qf.toFixed(2),
+      x: { label: 'Sampled current ÷ swing', min: -0.5, max: 1.9, short: 'I' }, y: { label: 'Probability density', min: 0, max: 1.3 * pk },
+      series: [
+        { name: 'zeros', pts: p0, color: 1 }, { name: 'ones', pts: p1, color: 2 },
+        { pts: p0.filter(function (p) { return p[0] >= th; }), color: 1, area: true, line: false, hover: false },
+        { pts: p1.filter(function (p) { return p[0] <= th; }), color: 2, area: true, line: false, hover: false }
+      ],
+      marks: [{ v: th, solid: true }, { v: ID }, { text: 'threshold ' + (100 * th).toFixed(1) + ' %', at: [th + (up ? 0.03 : -0.03), 1.19 * pk], anchor: up ? 'start' : 'end' }, { text: 'optimum ' + (100 * ID).toFixed(1) + ' %', at: [ID + (up ? -0.03 : 0.03), 1.19 * pk], anchor: up ? 'end' : 'start' }]
+    });
+    var ts = M.linspace(0.1, 0.9, 161);
+    var e = function (x) { if (x < 1e-30) return '< 10⁻³⁰'; var p = x.toExponential(1).split('e'); return p[0] + ' × 10' + String(+p[1]).replace(/[-0-9]/g, function (c) { return '⁻⁰¹²³⁴⁵⁶⁷⁸⁹'.charAt('-0123456789'.indexOf(c)); }); };
+    /* on the curve: the BER at your threshold, at the midpoint and at the optimum, where it equals ½ erfc(Q/√2) */
+    var mk1 = [{ v: 0.5, label: 'midpoint' }, { v: ID }];
+    function at(x, name, col, o, tail) {   // a dot on the curve, or a note at the bottom when the value lies below the axis
+      var b = ber(x), lab = name + ' ' + e(b) + (tail || '');
+      if (b >= 1e-15) mk1.push({ pt: [x, b], color: col, label: lab, anchor: 'start', dy: o });
+      else mk1.push({ text: lab + ', below the axis', at: [x + (x < 0.5 ? 0.015 : -0.015), 3e-15], anchor: x < 0.5 ? 'start' : 'end', color: col });
+    }
+    at(ID, 'optimum', 'var(--ink)', 28, ' = ½ erfc(Q/√2)');
+    if (Math.abs(th - 0.5) > 0.005 && Math.abs(ID - 0.5) > 0.005) at(0.5, 'midpoint', 'var(--ink)', 0);
+    at(th, 'your threshold', 'var(--s7)', -6);
+    Fit(ui.plot(1, {
+      title: 'Error ratio against threshold position',
+      x: { label: 'Threshold ÷ swing', min: 0.1, max: 0.9, short: 'threshold' }, y: { label: 'BER', log: true, min: 1e-15, max: 1 },
+      series: [{ name: 'BER', pts: ts.map(function (t) { return [t, Math.max(ber(t), 1e-30)]; }), color: 7 }],
+      marks: mk1
+    }));
+    ui.badge(Math.abs(th - ID) < 0.02 ? 'At the optimum' : ber(th) > 100 * ber(ID) ? 'Threshold costs > 100× in BER' : 'Near the optimum', Math.abs(th - ID) < 0.02 ? 'good' : ber(th) > 100 * ber(ID) ? 'bad' : 'warn');
+    ui.note('Gaussian noise on both levels, equal numbers of ones and zeros. Shaded areas are the two error probabilities (raise σ₀ to see them on this linear scale). With σ₁ = 3σ₀ a midpoint threshold is hundreds of times worse than the optimum at one quarter of the swing. A PIN receiver in the thermal regime has σ₁ ≈ σ₀; avalanche-photodiode, optically amplified and RIN-limited receivers do not.');
+  }
+});
+</script>
+
+<div class="eq" data-label="Four levels (PAM4)" data-src="Derived by counting the three thresholds with Gray coding; reduces to the standard ¾·½erfc(Q/√2) for equal eyes">
+$$ \mathrm{BER}_{\mathrm{PAM4}} \approx \frac14\sum_{k=0}^{2}\frac12\,\mathrm{erfc}\!\left(\frac{\mathcal{Q}_k}{\sqrt2}\right), \qquad \mathcal{Q}_k = \frac{I_{k+1} - I_k}{\sigma_{k+1} + \sigma_k} $$
+<div class="where">Four-level pulse-amplitude modulation (PAM4) has levels $I_0 \dots I_3$ and three eyes · $\mathcal{Q}_k$ the Q of eye $k$ · equal eyes: $\mathcal{Q} = 3.41$ gives $2.4\times10^{-4}$, the input limit of the KP4 forward error correction (FEC) · details: <a data-ch-link="G2"></a>, <a data-ch-link="I4"></a></div>
+</div>
+</section>
+
+<section class="sec" id="quantum">
+<h2>The quantum limit</h2>
+<p class="lead">Remove every noise except the photons' own statistics. An ideal receiver errs only when a one delivers no photo-electron at all.</p>
+
+<p>With Poisson statistics, a one of mean $N_p$ photons delivers none with probability $e^{-N_p}$; the factor $\tfrac12$ is the share of ones among the bits. A zero carries no light, so the average per bit is half of $N_p$. The table inverts the first relation for three BER targets.</p>
+
+<div class="eq" data-label="Quantum limit of on–off keying" data-src="Agrawal (2021) Eqs. (4.6.23)–(4.6.25)" data-cite="1">
+$$ \mathrm{BER} = \tfrac12\,e^{-N_p}, \qquad \bar P_{\mathrm{rec}} = \bar N_p\,h\nu\,B, \qquad \bar N_p = \tfrac12 N_p $$
+<div class="where">$N_p$ mean photons in a one (Poisson statistics, zero carries none) · $\bar N_p$ average photons per bit · $h\nu$ photon energy · $B$ bit rate ($R_b$ in the course convention) · ideal detector: $\eta = 1$, no thermal noise, no dark current</div>
+</div>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Target BER</th><th class="num">Photons in a one, $N_p$</th><th class="num">Average per bit, $\bar N_p$</th><th>Note</th></tr></thead>
+<tbody>
+<tr><td>$10^{-9}$</td><td class="num">20</td><td class="num">10</td><td>Agrawal <a class="cite" href="#src-1">[1]</a>'s number</td></tr>
+<tr><td>$10^{-12}$</td><td class="num">26.9</td><td class="num">13.5</td><td>raw Ethernet target</td></tr>
+<tr><td>$2.4\times10^{-4}$</td><td class="num">7.6</td><td class="num">3.8</td><td>with KP4 FEC behind it</td></tr>
+</tbody></table></div>
+
+<div class="ex" data-title="How far is a real receiver from the limit?">
+<p>50 Gb/s on–off keying at 1310 nm ($h\nu = 1.52\e{-19}$ J), BER $10^{-12}$. From $\mathrm{BER} = \tfrac12\,e^{-N_p}$ (G3.12): $N_p = \ln\big(1/(2\,\mathrm{BER})\big) = 26.9$ photons in a one, $\bar N_p = \tfrac12 N_p = 13.5$ per bit:</p>
+$$ \bar P_{\mathrm{quantum}} = \bar N_p\,h\nu\,B\ \text{(G3.12)} = 13.5 \times 1.52\e{-19}\un{J} \times 50\e{9}\un{s^{-1}} = 0.10\un{µW} = -39.9\un{dBm} $$
+<p>Compare the thermal-limited PIN receiver of Section 3 ($\sigma_T = 1.74\un{µA}$, $\mathcal{R} = 0.8$ A/W). <b>With equal noise $\sigma_1 = \sigma_0 = \sigma_T$, a dark zero ($I_0 = 0$)</b> and a one at $I_1 = 2\mathcal{R}\bar P$, the Q factor (G3.9) gives its sensitivity at $\mathcal{Q} = 7.03$, the Q of BER $10^{-12}$:</p>
+$$ \mathcal{Q} = \frac{I_1 - I_0}{\sigma_1 + \sigma_0}\ \text{(G3.9)} = \frac{2\mathcal{R}\bar P}{2\sigma_T} \;\Rightarrow\; \bar P = \frac{\mathcal{Q}\,\sigma_T}{\mathcal{R}} = \frac{7.03 \times 1.74\un{µA}}{0.8\un{A/W}} = 15.3\un{µW} = -18.2\un{dBm} $$
+<p>That is about 2 000 photons per bit, 22 dB above the limit. Agrawal <a class="cite" href="#src-1">[1]</a> quotes the same gap: 20 dB or more for real receivers.</p>
+</div>
+</section>
+
+<section class="sec" id="rin">
+<h2>RIN: a ceiling and an error floor</h2>
+<p class="lead">RIN noise grows with the signal, so more power cannot outrun it. $\mathcal{Q}$ saturates and the BER curve flattens into a floor.</p>
+
+<div class="eq" data-label="Sensitivity and power penalty with RIN (NRZ, zero level dark)" data-src="Agrawal (2021) Eqs. (4.7.8)–(4.7.11)" data-cite="1">
+$$ \bar P_{\mathrm{rec}}(r_I) = \frac{\mathcal{Q}\,\sigma_T + \mathcal{Q}^2 q \mathrm{BW}_n}{\mathcal{R}\,(1 - r_I^2\mathcal{Q}^2)}, \qquad \delta_I = -10\log_{10}\!\left(1 - r_I^2\,\mathcal{Q}^2\right)\ \text{dB}, \qquad r_I = \sqrt{\mathrm{RIN}\,\mathrm{BW}_n} $$
+<div class="where">$\bar P_{\mathrm{rec}}$ average power needed for a target $\mathcal{Q}$ · $\delta_I$ power penalty · the penalty is infinite at $r_I = 1/\mathcal{Q}$: that $\mathcal{Q}$ can never be reached</div>
+</div>
+<p>RIN enters the sensitivity only through the factor $1 - r_I^2\mathcal{Q}^2$ in the denominator. With $r_I = 0$ the expression is the sensitivity without RIN, and the penalty $\delta_I$ is the ratio of the two in dB.</p>
+<p>At high power only the RIN part of $\sigma_k$ survives, and it is proportional to the level current. Signal and noise then scale together, and $\mathcal{Q}$ tends to a limit that depends only on $r_I$ and the ratio of the levels.</p>
+
+<div class="eq key" data-label="The Q ceiling for finite extinction ratio" data-src="Derived from the Q-factor card with σ_k = r_I·I_k (RIN only), equally spaced levels">
+$$ \mathcal{Q}_{\max}^{\mathrm{NRZ}} = \frac{1}{r_I}\cdot\frac{ER - 1}{ER + 1}, \qquad\qquad \mathcal{Q}_{\max}^{\mathrm{PAM4,\ top\ eye}} = \frac{1}{r_I}\cdot\frac{ER - 1}{5\,ER + 1} $$
+<div class="where">$ER$ (outer) extinction ratio · the top PAM4 eye has one third of the swing and sits between the two noisiest levels: a ceiling $(5ER+1)/(ER+1)$ times lower than NRZ from the same laser, 4.0 at $ER = 5$ dB and 5 at high $ER$</div>
+</div>
+<p>Where (G3.14) comes from: at high power only the RIN term of $\sigma_k$ in (G3.9) is left, $\sigma_k = r_I I_k$. Every current then appears in both numerator and denominator of $\mathcal{Q}$, so only the ratio of the levels, the extinction ratio, survives.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ \sigma_k^2 \to \mathrm{RIN}\,I_k^2\,\mathrm{BW}_n = r_I^2\,I_k^2 \;\Rightarrow\; \sigma_k = r_I\,I_k $$</div><div class="dw">photocurrents well above $I_{SR}$ and $I_{TR}$ of (G3.7): $\mathrm{RIN}\,I_k^2$ outgrows $I_n^2$ and $2qI_k$; $r_I = \sqrt{\mathrm{RIN}\,\mathrm{BW}_n}$ from (G3.3)</div></div>
+<div class="dl"><div class="dm">$$ \mathcal{Q} = \frac{I_1 - I_0}{\sigma_1 + \sigma_0} = \frac{I_1 - I_0}{r_I\,(I_1 + I_0)} $$</div><div class="dw">NRZ: put $\sigma_k = r_I I_k$ into $\mathcal{Q}$ of (G3.9)</div></div>
+<div class="dl"><div class="dm">$$ ER = \frac{I_1}{I_0} \;\Rightarrow\; \mathcal{Q}_{\max}^{\mathrm{NRZ}} = \frac{1}{r_I}\cdot\frac{ER - 1}{ER + 1} $$</div><div class="dw">divide numerator and denominator by $I_0$</div></div>
+<div class="dl"><div class="dm">$$ I_k = I_0 + \tfrac{k}{3}\,(I_3 - I_0), \qquad ER = \frac{I_3}{I_0} $$</div><div class="dw">PAM4: four equally spaced levels; the outer extinction ratio is top over bottom</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} I_2 &= \tfrac13\,(I_0 + 2I_3) \\ \Rightarrow\; I_3 - I_2 &= \tfrac13\,(I_3 - I_0), \qquad I_3 + I_2 = \tfrac13\,(5I_3 + I_0) \end{aligned} $$</div><div class="dw">the top eye lies between $I_2$ and $I_3$, the two noisiest levels</div></div>
+<div class="dl"><div class="dm">$$ \mathcal{Q}_2 = \frac{I_3 - I_2}{r_I\,(I_3 + I_2)} = \frac{1}{r_I}\cdot\frac{I_3 - I_0}{5I_3 + I_0} = \frac{1}{r_I}\cdot\frac{ER - 1}{5\,ER + 1} $$</div><div class="dw">$\mathcal{Q}_k$ of (G3.11) for the top eye, $k = 2$, with $\sigma_k = r_I I_k$; the factors $\tfrac13$ cancel; divide by $I_0$</div></div>
+<div class="dl"><div class="dm">$$ \mathcal{Q}_{\max}^{\mathrm{NRZ}} = \frac{1}{r_I}\cdot\frac{ER - 1}{ER + 1}, \qquad \mathcal{Q}_{\max}^{\mathrm{PAM4,\ top\ eye}} = \frac{1}{r_I}\cdot\frac{ER - 1}{5\,ER + 1} $$</div><div class="dw">equation (G3.14)</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} r_I &= \sqrt{\mathrm{RIN}\,\mathrm{BW}_n} \\ &= \sqrt{3.16\e{-15}\un{Hz^{-1}} \times 40\e{9}\un{Hz}} = 1.12\e{-2} \end{aligned} $$</div><div class="dw">check with RIN $= -145$ dB/Hz in 40 GHz (the 1.1 % of Section 1), $ER = 5$ dB $= 3.16$</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} \mathcal{Q}_{\max}^{\mathrm{NRZ}} &= \frac{1}{r_I}\cdot\frac{ER - 1}{ER + 1} = 88.9 \times \frac{2.16}{4.16} = 46 \\ \mathcal{Q}_{\max}^{\mathrm{PAM4,\ top\ eye}} &= \frac{1}{r_I}\cdot\frac{ER - 1}{5\,ER + 1} = 88.9 \times \frac{2.16}{16.8} = 11.4 \end{aligned} $$</div><div class="dw">ratio 4.0, as stated under the card</div></div>
+</div>
+
+<div class="demo" id="demo-floor"></div>
+<script>
+Course.demo('#demo-floor', {
+  title: 'BER versus received power — the RIN floor',
+  controls: [
+    { key: 'rin', label: 'Laser RIN', min: -155, max: -125, step: 0.5, value: -136, unit: 'dB/Hz' },
+    { key: 'In', label: 'TIA noise density Iₙ', min: 3, max: 40, value: 10, log: true, fmt: function (v) { return v.toFixed(1); }, unit: 'pA/√Hz' },
+    { key: 'B', label: 'Noise bandwidth BWₙ', min: 5, max: 100, value: 40, log: true, fmt: function (v) { return v.toFixed(0); }, unit: 'GHz' },
+    { key: 'er', label: 'Extinction ratio ER', min: 3, max: 12, step: 0.5, value: 5, unit: 'dB' }
+  ],
+  render: function (v, ui) {
+    var M = Course.math, q = M.q, R = 0.8, B = v.B * 1e9, sT2 = Math.pow(v.In * 1e-12, 2) * B, ER = Math.pow(10, v.er / 10);
+    var sig = function (I, rin) { return Math.sqrt(sT2 + 2 * q * I * B + rin * I * I * B); };
+    var ber = function (dBm, rin, m) {
+      var P = M.fromdBm(dBm), I0 = R * 2 * P / (ER + 1), I3 = ER * I0, s = 0;
+      for (var k = 0; k < m - 1; k++) { var a = I0 + (I3 - I0) * k / (m - 1), b = I0 + (I3 - I0) * (k + 1) / (m - 1); s += M.Q((b - a) / (sig(a, rin) + sig(b, rin))); }
+      return Math.max((m === 2 ? 1 : 0.25) * s, 1e-40);
+    };
+    var rin = Math.pow(10, v.rin / 10), r = Math.sqrt(rin * B), xs = M.linspace(-22, 8, 121);
+    var qn = (ER - 1) / (r * (ER + 1)), qt = (ER - 1) / (r * (5 * ER + 1)), qm = (ER - 1) / (r * (3 * ER + 3)), qb = (ER - 1) / (r * (ER + 5));
+    var fl4 = 0.25 * (M.Q(qt) + M.Q(qm) + M.Q(qb)), fl2 = M.Q(qn);
+    var e = function (x) { if (x < 1e-30) return '< 10⁻³⁰'; var p = x.toExponential(1).split('e'); return p[0] + ' × 10' + String(+p[1]).replace(/[-0-9]/g, function (c) { return '⁻⁰¹²³⁴⁵⁶⁷⁸⁹'.charAt('-0123456789'.indexOf(c)); }); };
+    var need = function (m, rr) { var lo = -30, hi = 20; if (ber(hi, rr, m) > 2.4e-4) return null; for (var i = 0; i < 50; i++) { var mid = (lo + hi) / 2; if (ber(mid, rr, m) > 2.4e-4) lo = mid; else hi = mid; } return hi; };
+    var s4 = need(4, rin), s40 = need(4, 0), mk = [{ h: 2.4e-4, label: 'KP4 FEC limit 2.4 × 10⁻⁴' }, { h: 1e-12, label: '10⁻¹²', left: true }];
+    /* on the plot: each RIN floor with its Q ceiling (a line in the format's colour, or a note when it lies below the axis),
+       the PAM4 sensitivity at the FEC limit and the RIN penalty (arrow from the no-RIN curve to the RIN curve) */
+    var off = 0;   // a floor below the axis is listed in the bottom-right corner, under a heading
+    [[fl2, 'NRZ floor ', qn, 1], [fl4, 'PAM4 floor ', qt, 2]].forEach(function (f) {
+      var lab = f[1] + e(f[0]) + ' (Q_max ' + f[2].toFixed(1) + ')';
+      if (f[0] >= 1e-15) mk.push({ h: f[0], color: f[3], label: lab });
+      else mk.push({ text: lab, at: [7.5, 2e-15 * Math.pow(10, 0.85 * off++)], anchor: 'end', color: 'var(--s' + f[3] + ')' });
+    });
+    if (off) mk.push({ text: 'below the axis:', at: [7.5, 2e-15 * Math.pow(10, 0.85 * off)], anchor: 'end' });
+    if (s4 != null && s40 != null) {
+      var pen = 'RIN penalty ' + (s4 - s40).toFixed(2) + ' dB', sen = 'PAM4 ' + s4.toFixed(1).replace('-', '−') + ' dBm';
+      if (s40 > -22 && s4 < 8) mk.push({ dim: [s40, s4], y: 2.4e-4, label: pen, dy: 30 }, { pt: [s4, 2.4e-4], color: 2, label: sen, anchor: 'start' });
+      else mk.push({ text: sen + ' at 2.4 × 10⁻⁴, ' + pen + ' (off the scale)', at: [-21.5, 2e-6], color: 'var(--s2)' });
+    }
+    Fit(ui.plot({
+      x: { label: 'Average received power (dBm)', min: -22, max: 8, short: 'P (dBm)' }, y: { label: 'Bit-error ratio', log: true, min: 1e-15, max: 1 },
+      series: [
+        { name: 'PAM4', pts: xs.map(function (x) { return [x, ber(x, rin, 4)]; }), color: 2, width: 2.6 },
+        { name: 'NRZ', pts: xs.map(function (x) { return [x, ber(x, rin, 2)]; }), color: 1, width: 2.6 },
+        { name: 'PAM4, no RIN', pts: xs.map(function (x) { return [x, ber(x, 0, 4)]; }), color: 2, dash: true },
+        { name: 'NRZ, no RIN', pts: xs.map(function (x) { return [x, ber(x, 0, 2)]; }), color: 1, dash: true }
+      ],
+      marks: mk
+    }));
+    ui.badge(fl4 > 2.4e-4 ? 'PAM4 cannot close, at any power' : fl4 > 1e-6 ? 'PAM4 floor close to the FEC limit' : 'RIN floor far below the FEC limit', fl4 > 2.4e-4 ? 'bad' : fl4 > 1e-6 ? 'warn' : 'good');
+    ui.readout([['Laser rms power fluctuation √(RIN·BWₙ)', (100 * r).toFixed(2) + ' %']]);
+    ui.note('Model: Gaussian noise per level, σₖ² = (Iₙ² + 2q·Iₖ + RIN·Iₖ²)·BWₙ, equally spaced levels, optimum thresholds, ℛ = 0.8 A/W, no dark current, no intersymbol interference. NRZ and PAM4 are compared at the same symbol rate and noise bandwidth. Dashed: the same receiver with a noiseless laser. Floor: the BER at unlimited power, with its Q ceiling Q_max (for PAM4, that of the top eye). Lower the extinction ratio and the floor rises: the light that is always on carries RIN but no signal.');
+  }
+});
+</script>
+
+</section>
+
+<section class="sec" id="gain">
+<h2>Getting out of the thermal regime</h2>
+<p class="lead">Thermal noise is added after detection. Any gain placed before that point lifts the signal over it, until the gain's own noise takes over.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 410" role="img" aria-label="Three receiver front ends, each drawn as light in, gain, photodiode, a summing node where the thermal noise is added, and the TIA. Top: avalanche photodiode with internal gain M. Middle: optical amplifier with gain G before a PIN photodiode. Bottom: coherent receiver where the signal and a strong local oscillator are combined in a coupler before the photodiode. In each, the thermal noise enters after the gain.">
+  <!-- row 1: APD -->
+  <path class="opt thick" d="M24 70 H114" marker-end="url(#arr-opt)"/>
+  <text x="24" y="58" class="opt t">P</text>
+  <use href="#s-pd" x="150" y="70"/>
+  <text x="150" y="102" class="mid s">avalanche photodiode, gain M</text>
+  <path d="M180 70 H241"/>
+  <text x="211" y="62" class="mid s">M·ℛ·P</text>
+  <circle cx="250" cy="70" r="9"/><text x="250" y="74.5" class="mid">+</text>
+  <path d="M259 70 H276"/>
+  <use href="#s-amp" x="310" y="70"/><text x="304" y="74" class="mid s">TIA</text>
+  <path d="M344 70 H370" marker-end="url(#arr)"/>
+  <path class="heat" d="M250 116 V84" marker-end="url(#arr-heat)"/>
+  <text x="250" y="130" class="mid s heat">thermal noise σ<tspan dy="3" font-size="9">T</tspan></text>
+  <text x="392" y="50" class="t">APD: gain inside the detector</text>
+  <text x="392" y="70" class="s">signal × M · shot-noise power × M²F</text>
+  <text x="392" y="86" class="s">wins while σ<tspan dy="3" font-size="9">T</tspan><tspan dy="-3"> dominates; there is an optimum M</tspan></text>
+  <line class="dim" x1="20" y1="142" x2="700" y2="142"/>
+  <!-- row 2: optical amplifier -->
+  <path class="opt thick" d="M24 200 H52" marker-end="url(#arr-opt)"/>
+  <text x="24" y="188" class="opt t">P</text>
+  <use href="#s-amp" class="opt" x="90" y="200"/>
+  <text x="90" y="240" class="mid s">optical amplifier, gain G</text>
+  <path class="opt thick" d="M124 200 H146" marker-end="url(#arr-opt)"/>
+  <use href="#s-pd" x="180" y="200"/>
+  <text x="186" y="226" class="mid s">PIN</text>
+  <path d="M210 200 H241"/>
+  <text x="226" y="192" class="mid s">ℛ·G·P</text>
+  <circle cx="250" cy="200" r="9"/><text x="250" y="204.5" class="mid">+</text>
+  <path d="M259 200 H276"/>
+  <use href="#s-amp" x="310" y="200"/><text x="304" y="204" class="mid s">TIA</text>
+  <path d="M344 200 H370" marker-end="url(#arr)"/>
+  <path class="heat" d="M250 246 V214" marker-end="url(#arr-heat)"/>
+  <text x="250" y="260" class="mid s heat">thermal noise σ<tspan dy="3" font-size="9">T</tspan></text>
+  <text x="392" y="180" class="t">Optical amplifier: gain before the photodiode</text>
+  <text x="392" y="200" class="s">signal × G · adds beat noise that grows as G·P</text>
+  <text x="392" y="216" class="s">amplified links only: fibre-amplifier spans,</text>
+  <text x="392" y="232" class="s">semiconductor optical amplifier (SOA) pre-amplifier</text>
+  <line class="dim" x1="20" y1="272" x2="700" y2="272"/>
+  <!-- row 3: coherent -->
+  <path class="opt thick" d="M24 314 H88" marker-end="url(#arr-opt)"/>
+  <text x="24" y="302" class="opt t">P</text>
+  <path class="opt thick" d="M24 346 H88" marker-end="url(#arr-opt)"/>
+  <text x="24" y="379" class="opt">P<tspan dy="4" font-size="10">LO</tspan><tspan dy="-4">, local oscillator</tspan></text>
+  <rect class="box-opt" x="96" y="300" width="50" height="60" rx="6"/>
+  <text x="121" y="334" class="mid s">coupler</text>
+  <path class="opt thick" d="M146 330 H166" marker-end="url(#arr-opt)"/>
+  <use href="#s-pd" x="200" y="330"/>
+  <text x="206" y="356" class="mid s">PIN</text>
+  <path d="M230 330 H241"/>
+  <circle cx="250" cy="330" r="9"/><text x="250" y="334.5" class="mid">+</text>
+  <path d="M259 330 H276"/>
+  <use href="#s-amp" x="310" y="330"/><text x="304" y="334" class="mid s">TIA</text>
+  <path d="M344 330 H370" marker-end="url(#arr)"/>
+  <path class="heat" d="M250 376 V344" marker-end="url(#arr-heat)"/>
+  <text x="250" y="390" class="mid s heat">thermal noise σ<tspan dy="3" font-size="9">T</tspan></text>
+  <text x="392" y="310" class="t">Coherent: gain from the local oscillator</text>
+  <text x="392" y="330" class="s">signal grows as √(P · P<tspan dy="3" font-size="9">LO</tspan><tspan dy="-3">) · shot as P</tspan><tspan dy="3" font-size="9">LO</tspan><tspan dy="-3"> · thermal fixed</tspan></text>
+  <text x="392" y="346" class="s">enough LO power makes the receiver shot-limited</text>
+</svg>
+<figcaption><b>Drawn:</b> three receiver front ends as block chains, light $P$ entering on the left: an avalanche photodiode with gain $M$ (top), an optical amplifier with gain $G$ before a PIN photodiode (middle), and a coherent receiver that combines the signal with a local oscillator in a coupler (bottom); in each, thermal noise $\sigma_T$ joins at the summing node (+) before the TIA. Three ways to put gain ahead of the point (+) where thermal noise is added. Each trades the thermal regime for a shot-like one: multiplied shot noise, beat noise, or local-oscillator shot noise.</figcaption>
+</figure>
+
+<div class="eq" data-label="Avalanche photodiode (APD)" data-src="Agrawal (2021) Eqs. (4.4.17)–(4.4.19)" data-cite="1">
+$$ \mathrm{SNR} = \frac{(M \mathcal{R} P)^2}{2q\,M^2 F_A\,(\mathcal{R}P + I_d)\,\mathrm{BW}_n + \sigma_T^2} $$
+<div class="where">$M$ avalanche gain · $F_A(M)$ excess-noise factor, grows with $M$ · optimum gain and $F_A$: <a data-ch-link="E2"></a></div>
+</div>
+<div class="eq" data-label="Coherent (heterodyne) receiver" data-src="Agrawal (2021) Eqs. (4.5.11)–(4.5.13)" data-cite="1">
+$$ \mathrm{SNR} = \frac{2\mathcal{R}^2\,\bar P_s P_{LO}}{2q\,(\mathcal{R} P_{LO} + I_d)\,\mathrm{BW}_n + \sigma_T^2} \;\xrightarrow{\;P_{LO} \gg \sigma_T^2/(2q\mathcal{R}\,\mathrm{BW}_n)\;}\; \frac{\eta\,\bar P_s}{h\nu\,\mathrm{BW}_n} $$
+<div class="where">$\bar P_s$ average signal power · $P_{LO}$ local-oscillator (LO) power at the photodiode · the limit is shot noise alone</div>
+</div>
+<div class="eq" data-label="Signal–spontaneous beat noise (optically amplified receiver)" data-src="Agrawal (2021) Eq. (7.5.7)" data-cite="1">
+$$ \sigma_{\mathrm{sig\text{-}sp}}^2 = 4\mathcal{R}^2\,G P_s\,S_{\mathrm{ASE}}\,\mathrm{BW}_n $$
+<div class="where">$G$ amplifier gain · $P_s$ signal power at the amplifier input · $S_{\mathrm{ASE}}$ spectral density of the amplified spontaneous emission (ASE) · proportional to the signal, like shot noise · the limit in amplified long-haul links; absent from an unamplified data-centre link</div>
+</div>
+
+<div class="ex" data-title="A local oscillator buys the shot regime — and brings its own RIN">
+<p>Same front end, $\sigma_T = 1.74$ µA in 40 GHz, $\mathcal{R} = 0.8$ A/W. Put 1 mW of LO on the photodiode, $I_{LO} = \mathcal{R}P_{LO} = 0.8$ mA; <b>dark current neglected</b>:</p>
+$$ \sigma_s^2 = 2q\,(I_p + I_d)\,\mathrm{BW}_n\ \text{(G3.2)},\ I_p = I_{LO}: \quad \sigma_s = \sqrt{2q \cdot 0.8\un{mA} \cdot 40\un{GHz}} = 3.2\un{µA} \;\gt\; \sigma_T $$
+$$ \text{shot} = \text{thermal at } P_{LO} = \frac{I_{TS}}{\mathcal{R}} = \frac{\sigma_T^2}{2q\,\mathrm{BW}_n\,\mathcal{R}}\ \text{(G3.7)} = \frac{\left(1.74\un{µA}\right)^2}{3.20\e{-19}\un{C} \times 40\e{9}\un{Hz} \times 0.8\un{A/W}} = 0.30\un{mW} $$
+<p>Shot-limited by $20\log_{10}(\sigma_s/\sigma_T) = 20\log_{10}(3.2/1.74) = 5.3$ dB. But a −145 dB/Hz LO adds $\sigma_{\mathrm{RIN}} = r_I\,I_p$ (G3.3) $= 0.0112 \times 0.8\un{mA} = 9.0\un{µA}$ on a single photodiode. Coherent receivers use balanced photodiode pairs so that LO intensity noise, common to both, cancels (Säckinger §3.5 <a class="cite" href="#src-2">[2]</a>).</p>
+</div>
+</section>
+
+<section class="sec" id="mpi">
+<h2>MPI: reflections turned into intensity noise</h2>
+<p class="lead">Two reflections send a weak, delayed copy of the light to the receiver. It beats with the direct light, and laser phase noise turns the beat into intensity noise: multi-path interference (MPI).</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 346" role="img" aria-label="A fibre link from transmitter to receiver with two connectors. Part of the light reflects at the second connector, travels back, reflects again at the first connector and arrives at the receiver as a delayed copy. Below: four PAM4 levels with noise bands that grow with level power, so the top eye is the most closed.">
+  <rect class="box-opt" x="24" y="60" width="56" height="40" rx="6"/><text x="52" y="85" class="mid">Tx</text>
+  <rect class="box" x="620" y="60" width="64" height="92" rx="6"/><text x="652" y="110" class="mid">Rx</text>
+  <path class="opt thick" d="M80 80 H612" marker-end="url(#arr-opt)"/>
+  <path d="M247 62 V146 M253 62 V146 M447 62 V146 M453 62 V146"/>
+  <text x="250" y="30" class="mid s">connector 1</text><text x="250" y="50" class="mid">R₁</text>
+  <text x="450" y="30" class="mid s">connector 2</text><text x="450" y="50" class="mid">R₂</text>
+  <text x="350" y="68" class="mid s opt">direct light, power P</text>
+  <!-- echo: back from connector 2, forward again from connector 1 -->
+  <path class="opt thin" d="M443 84 V112 H264" marker-end="url(#arr-opt)"/>
+  <text x="350" y="104" class="mid s">① reflected back at 2: × R_2</text>
+  <path class="opt thin dash" d="M258 116 V140 H612" marker-end="url(#arr-opt)"/>
+  <text x="430" y="166" class="mid s">② reflected again at 1: × R_1</text>
+  <text x="430" y="184" class="mid s">delayed copy: power R₁R₂·P, field √(R₁R₂), random phase θ</text>
+  <line class="dim" x1="20" y1="198" x2="700" y2="198"/>
+  <!-- PAM4 levels: noise band half-height proportional to the level power -->
+  <rect class="f-opt nostroke" opacity="0.22" x="70" y="212" width="230" height="20"/><rect class="f-opt nostroke" opacity="0.22" x="70" y="245" width="230" height="14"/><rect class="f-opt nostroke" opacity="0.22" x="70" y="278" width="230" height="8"/><rect class="f-opt nostroke" opacity="0.22" x="70" y="310.5" width="230" height="3"/>
+  <path class="thin" d="M70 222 H300 M70 252 H300 M70 282 H300 M70 312 H300"/>
+  <text x="62" y="226" class="end s">3</text><text x="62" y="256" class="end s">2</text><text x="62" y="286" class="end s">1</text><text x="62" y="316" class="end s">0</text>
+  <text x="185" y="336" class="mid s">PAM4 levels; band = noise, grows with level power</text>
+  <text x="340" y="226" class="t">Noise that rides on the level</text>
+  <text x="340" y="248" class="s">The beat is ± 2√(R₁R₂) of whatever power is on.</text>
+  <text x="340" y="266" class="s">The top PAM4 level carries the most noise,</text>
+  <text x="340" y="284" class="s">yet each eye is only one third of the OMA.</text>
+</svg>
+<figcaption><b>Drawn:</b> top, a fibre link from Tx to Rx with two connectors of reflectance $R_1$ and $R_2$; the numbered arrows trace light reflected back at connector 2 and again at connector 1, arriving as a delayed copy; bottom, the four PAM4 levels with noise bands that widen with level power. A double reflection makes a delayed copy that interferes with the direct light. Like RIN, the noise is proportional to the instantaneous power, so it closes the top PAM4 eye first.</figcaption>
+</figure>
+
+<p>Add the field of the delayed copy, of relative amplitude $\sqrt{R_1R_2}$, to the direct field and detect the sum. The cross term is the beat; the copy's own power $R_1R_2$ is small enough to drop. Averaging $\cos^2\theta$ over a random phase gives one half, hence $2R_1R_2$.</p>
+
+<div class="eq" data-label="Interferometric noise of one reflection pair" data-src="Pepeljugoski (IBM), “Some useful formulas for analysis of interferometric noise”, Eqs. 2.6 and 2.16, with ψ² = R₁R₂ · Gimlett &amp; Cheung, J. Lightwave Technol. 7, 888 (1989)">
+$$ I(t) \approx I_p\left[1 + 2\sqrt{R_1R_2}\,\cos\theta(t)\right] \qquad\Longrightarrow\qquad \frac{\sigma_{\mathrm{MPI}}^2}{I_p^2} = 2\,R_1R_2 $$
+<div class="where">$R_1$, $R_2$ power reflectances (−26 dB is $2.5\e{-3}$) · $\theta$ phase between the copy and the direct light, random when the path difference exceeds the laser coherence length (<a data-ch-link="C3"></a>) · worst case: aligned polarisations, no loss between the reflectors · the noise is bounded (a cosine), not Gaussian</div>
+</div>
+<div class="eq" data-label="Worst-case MPI penalty, PAM-m" data-src="Bhatt &amp; Smith (Inphi), “Estimating MPI Penalty”, IEEE P802.3bs SMF ad hoc, January 2016, slides 7–9 (upper bound, discount factor D = 1; checked against their Table 1)" data-cite="6">
+$$ PP_{\mathrm{MPI}} \le 10\log_{10}\frac{1}{1 - x}\ \text{dB}, \qquad x = 4\,(m-1)\,S\,\frac{ER}{ER-1}, \qquad S = \sum_{\text{pairs } i \lt j}\sqrt{R_iR_j} $$
+<div class="where">$PP_{\mathrm{MPI}}$ optical power penalty · $m$ number of levels (2 for NRZ, 4 for PAM4) · $S$ sum over every pair of reflection points, including the transmitter and the receiver · $(m-1)$ is the PAM4 handicap: the same peak-to-peak beat against one third of the eye</div>
+</div>
+
+<div class="ex" data-title="Two connectors in a PAM4 link">
+<p>Transmitter and receiver reflectance −26 dB each, two connectors at −35 dB, $ER = 6$ dB ($3.98$). Six reflection pairs:</p>
+$$ S = \sum_{\text{pairs } i \lt j}\sqrt{R_iR_j}\ \text{(G3.19)} = \underbrace{2.5\e{-3}}_{\text{Tx–Rx}} + \underbrace{4 \times 8.9\e{-4}}_{\text{Tx or Rx with a connector}} + \underbrace{3.2\e{-4}}_{\text{connector pair}} = 6.4\e{-3} $$
+$$ x = 4\,(m-1)\,S\,\frac{ER}{ER-1}, \quad PP_{\mathrm{MPI}} \le 10\log_{10}\frac{1}{1 - x}\ \text{(G3.19)}: $$
+$$ x_{\mathrm{PAM4}} = 4 \times 3 \times 6.4\e{-3} \times \frac{3.98}{2.98} = 0.102 \;\Rightarrow\; 0.47\un{dB}, \qquad x_{\mathrm{NRZ}} = 0.034 \;\Rightarrow\; 0.15\un{dB} $$
+<p>Bhatt &amp; Smith's <a class="cite" href="#src-6">[6]</a> table gives the same 0.47 dB. Angled connectors at −55 dB bring the PAM4 bound down to 0.20 dB, of which 0.18 dB is the transmitter–receiver pair alone.</p>
+</div>
+
+<div class="industry" data-title="RIN and reflections at 100G and 200G per lane">
+<p><span class="co">IEEE 802.3</span> has tightened the transmitter limit with every doubling of the symbol rate: RIN<sub>OMA</sub>, the RIN referred to the OMA (<a data-ch-link="C3"></a>; this chapter's appendix), −132 dB/Hz at 26.6 GBd, −136 dB/Hz at 53 GBd, and −139 dB/Hz in the baseline proposal for 106–112.5 GBd lanes (Welch <a class="cite" href="#src-5">[5]</a>, <span class="co">Cisco</span>, 2022; kept in the P802.3dj C3.0 ballot draft, 2026), which names better RIN and more receiver equalisation as the two most effective improvements. <span class="co">Lumentum</span> lists its 1311 nm ultra-high-power laser for co-packaged optics at up to 350 mW (50 °C), RIN below −147 dB/Hz and linewidth below 500 kHz (external sources: <a data-ch-link="C4"></a>).</p>
+<p><b>The shared challenge:</b> an external laser feeding many modulators must be powerful and quiet at once, through several connectors that each reflect. Links without a digital signal processor (linear pluggable and co-packaged optics, <a data-ch-link="L1"></a>) leave less margin for a noise floor, so RIN, MPI and receiver noise are budgeted together. <span class="asof">Standards and product figures as of 2026.</span></p>
+</div>
+</section>
+
+<section class="sec check" id="check">
+<h2>Check yourself</h2>
+<details><summary>You raise the received power by 5 dB and the SNR improves by 10 dB. Later, another 5 dB improves it by only 0.5 dB. Which regimes are these?</summary><p>The three asymptotes (G3.6): thermal-limited $\mathrm{SNR} = \mathcal{R}^2P^2/(I_n^2\,\mathrm{BW}_n) \propto P^2$, shot-limited $\propto P$, RIN-limited constant. 2 dB of SNR per dB of power is the $P^2$ law: thermal-limited. Almost no improvement means the noise now grows as fast as the signal: RIN-limited, at the ceiling $1/(\mathrm{RIN}\,\mathrm{BW}_n)$. A shot-limited stretch would have given 5 dB for 5 dB.</p></details>
+<details><summary>A TIA has 20 pA/√Hz and the laser RIN is −150 dB/Hz. Is there a shot-limited window? Where does the regime change?</summary><p>$I_{TS} = I_n^2/2q$ (G3.7) $= (20\e{-12})^2/(3.2\e{-19}) = 1.25$ mA. $I_{SR} = 2q/\mathrm{RIN}$ (G3.7) $= 3.2\e{-19}/10^{-15} = 0.32$ mA. Since $I_{SR} \lt I_{TS}$ there is no shot window.</p><p>The receiver goes from thermal to RIN at $I_{TR} = I_n/\sqrt{\mathrm{RIN}}$ (G3.7) $= 2\e{-11}/3.16\e{-8} = 0.63$ mA. A window would need RIN below $(2q/I_n)^2$ (G3.8) $= -155.9$ dB/Hz.</p></details>
+<details><summary>The noise on the ones is three times the noise on the zeros. Where is the optimum threshold, and what is $\mathcal{Q}$ if the swing is $20\,\sigma_0$?</summary><p>$I_D = (\sigma_0 I_1 + \sigma_1 I_0)/(\sigma_0 + \sigma_1)$ (G3.10) $= I_0 + (I_1 - I_0)/4$: one quarter of the way up.</p><p>$\mathcal{Q} = (I_1 - I_0)/(\sigma_1 + \sigma_0)$ (G3.9) $= 20\sigma_0/(3\sigma_0 + \sigma_0) = 5$, BER $= \tfrac12\,\mathrm{erfc}(\mathcal{Q}/\sqrt2)$ (G3.9) $= 2.9\times10^{-7}$. With a midpoint threshold the ones would sit only $(I_1 - I_D)/\sigma_1 = 10\sigma_0/3\sigma_0 = 3.3$ sigma away: BER about $2\times10^{-4}$.</p></details>
+<details><summary>A laser has RIN −140 dB/Hz. In a 40 GHz noise bandwidth, what is the SNR ceiling, and what are the $\mathcal{Q}$ ceilings for NRZ and for the top PAM4 eye at very high extinction ratio?</summary><p>$\mathrm{RIN}\,\mathrm{BW}_n = 10^{-14} \times 4\e{10} = 4\e{-4}$: ceiling $\mathrm{SNR} = 1/(\mathrm{RIN}\,\mathrm{BW}_n)$ (G3.6) $=$ 34 dB, $r_I = \sqrt{\mathrm{RIN}\,\mathrm{BW}_n}$ (G3.3) $= 2\,\%$. NRZ: $\mathcal{Q}_{\max}^{\mathrm{NRZ}} = \frac{1}{r_I}\cdot\frac{ER - 1}{ER + 1}$ (G3.14) $\to 1/r_I = 50$. PAM4 top eye: $\mathcal{Q}_{\max}^{\mathrm{PAM4,\ top\ eye}} = \frac{1}{r_I}\cdot\frac{ER - 1}{5\,ER + 1}$ (G3.14) $\to 1/(5 r_I) = 10$.</p><p>At $ER = 5$ dB the PAM4 figure (G3.14) falls to $(3.16 - 1)/(0.02 \times 16.8) = 6.4$: still above the 3.41 needed with FEC (equal eyes; 3.1 if only the top eye makes errors, <a data-ch-link="C3"></a>), but noise powers add, and RIN alone now takes $(\mathcal{Q}/\mathcal{Q}_{\max})^2 = (3.41/6.4)^2 = 28\,\%$ of the top eye's noise budget.</p></details>
+<details><summary>What is the quantum-limited sensitivity of a 100 Gb/s on–off-keyed signal at 1310 nm for BER $10^{-12}$?</summary><p>From $\mathrm{BER} = \tfrac12\,e^{-N_p}$ (G3.12): $N_p = \ln(1/(2\times10^{-12})) = 26.9$ photons in a one, $\bar N_p = \tfrac12 N_p =$ 13.5 on average. $\bar P_{\mathrm{rec}} = \bar N_p\,h\nu\,B$ (G3.12) $= 13.5 \times 1.52\e{-19} \times 10^{11} = 0.20$ µW $= -36.9$ dBm. It scales linearly with bit rate, unlike a thermal-limited receiver with fixed noise density, whose sensitivity scales as $\sqrt{R_b}$.</p></details>
+<details><summary>Why does an avalanche photodiode help a receiver at −20 dBm but hurt one at 0 dBm?</summary><p>The APD SNR (G3.15): $\mathrm{SNR} = (M\mathcal{R}P)^2/\left[2q\,M^2F_A\,(\mathcal{R}P + I_d)\,\mathrm{BW}_n + \sigma_T^2\right]$. At low power thermal noise dominates and is not multiplied: gain $M$ raises the SNR by up to $M^2$. At high power the receiver is already shot- or RIN-limited; the APD multiplies shot-noise power by $M^2F_A$ against a signal gain of $M^2$, so the SNR falls by $F_A$. The best $M$ falls as the received power rises.</p></details>
+</section>
+
+<section class="sec appendix" id="appendix"><h2>Appendix</h2>
+
+<h3>How standards specify it: RIN<sub>OMA</sub></h3>
+<p>This belongs to Section 6, RIN: a ceiling and an error floor. It restates the $\mathcal{Q}$ ceiling (G3.14) in the form Ethernet specifies, RIN referred to the OMA (also in <a data-ch-link="C3"></a>), and works out what the IEEE limits leave for the receiver.</p>
+<p class="lead">Ethernet normalises the noise to the modulation, not to the average power, and measures it with a stated reflection back into the transmitter (the subscript is that optical return loss in dB).</p>
+<div class="eq" data-label="RIN referred to the OMA" data-src="Definition after IEEE Std 802.3 §52.9.6 (noise power with modulation off ÷ square-wave modulation power ÷ noise bandwidth), as restated by El-Chayeb, Chodora &amp; Johnson (Keysight, Broadcom) for P802.3dj; right-hand forms derived for level-independent noise" data-cite="4" data-num="A1" id="eq-A1">
+$$ \mathrm{RIN_{OMA}} = \frac{\sigma_P^2}{(\mathrm{OMA}/2)^2\,\mathrm{BW}_n} \;\approx\; \mathrm{RIN}\left(\frac{ER+1}{ER-1}\right)^{2}, \qquad\qquad \mathcal{Q}_{\max}^{\mathrm{PAM4}} \approx \frac{1}{3\sqrt{\mathrm{RIN_{OMA}}\,\mathrm{BW}_n}} $$
+<div class="where">$\sigma_P^2$ variance of the optical power, measured with the modulation off (at the average power) · $(\mathrm{OMA}/2)^2$ mean-square of a square wave of peak-to-peak amplitude OMA · at $ER = 5$ dB, $\mathrm{RIN_{OMA}}$ is 5.7 dB above the laser's RIN</div>
+</div>
+
+<p>The factor $(ER+1)/(ER-1)$ is the average power divided by $\mathrm{OMA}/2$. The same noise is referred to a smaller quantity, so $\mathrm{RIN_{OMA}}$ is always the larger number.</p>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Interface (per lane)</th><th class="num">Symbol rate</th><th class="num">RIN<sub>OMA</sub> (max)</th><th class="num">$\mathrm{RIN_{OMA}} \cdot \mathrm{BW}_n$</th><th class="num">$\mathcal{Q}$ ceiling</th></tr></thead>
+<tbody>
+<tr><td>100GBASE-LR4, 25 Gb/s NRZ</td><td class="num">25.8 GBd</td><td class="num">−130 dB/Hz</td><td class="num">$1.3\e{-3}$</td><td class="num">28 (NRZ)</td></tr>
+<tr><td>200GBASE-DR4 / FR4, 50 Gb/s PAM4</td><td class="num">26.6 GBd</td><td class="num">−132 dB/Hz</td><td class="num">$8.4\e{-4}$</td><td class="num">11.5</td></tr>
+<tr><td>400GBASE-DR4, 100 Gb/s PAM4</td><td class="num">53.1 GBd</td><td class="num">−136 dB/Hz</td><td class="num">$6.7\e{-4}$</td><td class="num">12.9</td></tr>
+<tr><td>800GBASE-DR4, 200 Gb/s PAM4 (P802.3dj draft C3.0)</td><td class="num">106.25 GBd</td><td class="num">−139 dB/Hz</td><td class="num">$6.7\e{-4}$</td><td class="num">12.9</td></tr>
+</tbody></table></div>
+<p>Limits: IEEE 802.3 transmitter tables as quoted in the sources; the 200 Gb/s row is the 2022 baseline proposal, still −139 dB/Hz in the P802.3dj C3.0 ballot draft (in ballot during 2026: check the published table). P802.3dj replaces the §52.9.6 power-meter method with an oscilloscope measurement, $(N_3+N_0)^2/(\mathrm{OMA_{outer}^2}\,BW_N)$, normalised since C1.2 to agree with §52.9.6.3, so the rows are comparable. Last two columns computed here with <b>$\mathrm{BW}_n$ = half the symbol rate and level-independent noise</b> (this chapter's assumption, not the standard's; for PAM4 this is the middle eye: with RIN proportional to the level the top eye is lower, about 9.6 instead of 12.9 at $ER = 5$ dB). <span class="asof">as of 2026</span></p>
+
+<div class="ex" data-title="When RIN bites: what the limit leaves for the receiver">
+<p>400GBASE-DR4 at the limit, $\mathrm{RIN_{OMA}} = -136$ dB/Hz, $\mathrm{BW}_n = 26.6$ GHz:</p>
+$$ \mathcal{Q}_{\max} = \frac{1}{3\sqrt{\mathrm{RIN_{OMA}}\,\mathrm{BW}_n}}\ \text{(G3.A1)} = \frac{1}{3\sqrt{10^{-13.6} \times 26.6\e{9}}} = \frac{1}{3\sqrt{6.7\e{-4}}} = 12.9 $$
+<p>KP4 needs $\mathcal{Q} = 3.41$. Noise powers add, so RIN alone uses the fraction $(\mathcal{Q}/\mathcal{Q}_{\max})^2$ of the noise budget, and the receiver's own noise must shrink by that much. Its rms falls by $\sqrt{1 - (\mathcal{Q}/\mathcal{Q}_{\max})^2}$, and the photocurrent swing, which is linear in optical power, must grow by the inverse, in optical dB:</p>
+$$ \left(\frac{\mathcal{Q}}{\mathcal{Q}_{\max}}\right)^2 = \left(\frac{3.41}{12.9}\right)^2 = 7\,\%, \qquad \text{penalty} = -5\log_{10}\left[1 - \left(\frac{\mathcal{Q}}{\mathcal{Q}_{\max}}\right)^2\right] = -5\log_{10}(1 - 0.07) = 0.16\un{dB} $$
+<p>Each doubling of the symbol rate tightens the limit by 3–4 dB, so $\mathrm{RIN_{OMA}}\,\mathrm{BW}_n$ and the ceiling stay put.</p>
+</div>
+</section>
+
+<section class="sec sources" id="sources">
+<h2>Sources</h2>
+<ol class="srclist"><li id="src-1"><a data-book="agrawal">G. P. Agrawal, <i>Fiber-Optic Communication Systems</i>, 5th ed. (Wiley, 2021)</a>: §4.4 receiver noise and SNR (Eqs. 4.4.5–4.4.19); §4.5.4 coherent SNR (Eqs. 4.5.11–4.5.13); §4.6 bit-error rate, optimum threshold and quantum limit (Eqs. 4.6.7–4.6.11, 4.6.23–4.6.25); §4.7.2 intensity noise (Eqs. 4.7.5–4.7.11); §7.5 beat noise (Eq. 7.5.7); §10.4.1 two-sided RIN, $r_I^2 \approx 2\,\mathrm{RIN}\,\Delta f$. Equation numbers checked against this edition.</li><li id="src-2"><a data-book="saeckinger">E. Säckinger, <i>Analysis and Design of Transimpedance Amplifiers for Optical Receivers</i> (Wiley, 2018)</a>: §3.1 shot noise (Eq. 3.7); §3.5 coherent and balanced detection (Eqs. 3.31–3.33); §4.2 Q and unequal noise (Eq. 4.10, Table 4.1); §4.4 analogue receiver with three asymptotes (Eq. 4.36, Fig. 4.8); §4.5 noise bandwidths (Table 4.7).</li><li id="src-3"><a data-book="coldren">L. A. Coldren, S. W. Corzine, M. L. Mašanović, <i>Diode Lasers and Photonic Integrated Circuits</i>, 2nd ed. (Wiley, 2012)</a>, §5.5.1: definition of RIN per unit bandwidth (Eqs. 5.116–5.117) and the shot-noise RIN floor (Eq. 5.140).</li><li id="src-4">IEEE Std 802.3: RIN<sub>OMA</sub> measurement method (§52.9.6, first defined in IEEE Std 802.3ae-2002) and transmitter limits. Values taken from: Keysight, <i>DCA Optical Compliance Test Application — Methods of Implementation</i> (2019–2025), which cites Table 121-6 of IEEE 802.3-2018 for 200GBASE-DR4 (−132 dB/Hz) and the corresponding tables for FR4/LR4/FR8; transceiver data sheets that state compliance with the standard for 400GBASE-DR4 (−136 dB/Hz; Finisar, NVIDIA, FS) and 100GBASE-LR4 (−130 dB/Hz; Finisar FTLC1154RDPL).</li><li id="src-5">B. Welch (Cisco), “Baseline proposals for 800GBASE-DR4, 800GBASE-DR4-2 and 800GBASE-FR4”, IEEE P802.3df task force, June 2022: proposed RIN<sub>OMA</sub> −139 dB/Hz for 106.25–112.5 GBd lanes and BER-versus-OMA curves for different RIN; the same limit in his May 2023 P802.3dj baseline update. Definition of RIN<sub>OMA</sub> ($P_N$ with modulation off, $P_M = \tfrac14\mathrm{OMA}^2$ in photocurrent terms): A. El-Chayeb, R. Chodora (Keysight), J. Johnson (Broadcom), “Measuring RINxxOMA using an oscilloscope”, P802.3dj C1.2 comment resolution. IEEE ballot records: P802.3dj C1.1 comment #408 (the “/4” removed from Equation 180-1 so that it is consistent with §52.9.6.3); C3.0 initial SA ballot comment I-445 (May 2026), which restates −132 dB/Hz at 50 Gb/s per lane and −136 dB/Hz at 100 Gb/s per lane and leaves the 200 Gb/s-per-lane limit at −139 dB/Hz. The 100GBASE-LR4 value (−130 dB/Hz) rests on data sheets only.</li><li id="src-6">V. Bhatt and B. Smith (Inphi), “Estimating MPI penalty”, IEEE P802.3bs SMF ad hoc, 6 January 2016 (Table 1, cases C and E); P. Pepeljugoski (IBM), “Some useful formulas for analysis of interferometric noise”, IEEE P802.3ae serial PMD ad hoc document (January 2001); J. L. Gimlett and N. K. Cheung, “Effects of phase-to-intensity noise conversion by multiple reflections on gigabit-per-second DFB laser transmission systems”, <i>J. Lightwave Technology</i> 7(6), 888–895 (1989).</li><li id="src-7">Lumentum, “UHP laser sources for CPO”, product page (read November 2026): 1311 nm, up to 350 mW at 50 °C, RIN below −147 dB/Hz, linewidth below 500 kHz.</li></ol>
+</section>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,710 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>I4 · BER, bathtubs and FEC</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/chapters.js"></script>
+<script src="../assets/plot.js"></script>
+<script src="../assets/course.js"></script>
+</head>
+<body data-chapter="I4">
+<main>
+
+<div class="bg">
+  <dl>
+    <dt>Gaussian tail $Q(x)$</dt><dd>Probability that unit-variance Gaussian noise exceeds $x$. $Q(7.03) = 10^{-12}$. <a data-ch-link="F2"></a></dd>
+    <dt>BER and PAM4</dt><dd>Bit-error ratio = wrong bits / all bits. PAM4 (4-level pulse-amplitude modulation) sends 2 bits per symbol on four levels with three decision thresholds; NRZ (non-return-to-zero) sends 1 bit on two levels. <a data-ch-link="G2"></a></dd>
+    <dt>Jitter: RJ and DJ</dt><dd>Random jitter is Gaussian (rms $\sigma$); deterministic jitter is bounded. <a data-ch-link="I3"></a></dd>
+    <dt>DFE error propagation</dt><dd>A decision-feedback equaliser (DFE) reuses its decisions, so one wrong decision tends to cause the next. <a data-ch-link="I2"></a></dd>
+  </dl>
+</div>
+
+<div class="bigpic">
+<figure class="fig" style="border:0;padding:0;margin:0">
+<svg class="sch" viewBox="0 0 720 222" role="img" aria-label="A link with forward error correction. The encoder adds parity, the channel and slicer make errors at a pre-FEC bit error ratio near two times ten to the minus four, and the decoder corrects them to a post-FEC ratio near ten to the minus fifteen.">
+  <rect class="box" x="16" y="70" width="72" height="52" rx="6"/>
+  <text x="52" y="92" class="mid">payload</text><text x="52" y="109" class="mid s">100 Gb/s</text>
+  <line x1="88" y1="96" x2="116" y2="96" class="elec" marker-end="url(#arr-elec)"/>
+  <rect class="box-elec" x="120" y="70" width="130" height="52" rx="6"/>
+  <text x="185" y="92" class="mid">FEC encoder</text><text x="185" y="109" class="mid s">+ 30 parity symbols</text>
+  <line x1="250" y1="96" x2="298" y2="96" class="elec" marker-end="url(#arr-elec)"/>
+  <rect class="box" x="302" y="70" width="150" height="52" rx="6"/>
+  <text x="377" y="92" class="mid">channel + receiver</text><text x="377" y="109" class="mid s">noise, ISI, jitter → errors</text>
+  <line x1="452" y1="96" x2="494" y2="96" class="elec" marker-end="url(#arr-elec)"/>
+  <rect class="box-elec" x="498" y="70" width="118" height="52" rx="6"/>
+  <text x="557" y="92" class="mid">FEC decoder</text><text x="557" y="109" class="mid s">fixes ≤ 15 symbols</text>
+  <line x1="616" y1="96" x2="644" y2="96" class="elec" marker-end="url(#arr-elec)"/>
+  <rect class="box" x="648" y="70" width="58" height="52" rx="6"/>
+  <text x="677" y="100" class="mid">payload</text>
+  <!-- line-rate note -->
+  <text x="274" y="30" class="mid s">106.25 Gb/s on the line (5.8 % parity + 257b/256b coding)</text>
+  <line class="dim" x1="274" y1="38" x2="274" y2="86" marker-end="url(#arr-mute)"/>
+  <!-- measurement points -->
+  <circle class="ctrl" cx="473" cy="96" r="3.5"/><line class="ctrl dash" x1="473" y1="102" x2="473" y2="152"/>
+  <text x="473" y="172" class="mid ctrl t">pre-FEC BER ≈ 2 × 10⁻⁴</text>
+  <text x="473" y="190" class="mid s">one wrong bit in about 5 000</text>
+  <text x="473" y="206" class="mid s">this is what you measure and budget</text>
+  <circle class="ctrl" cx="630" cy="96" r="3.5"/><line class="ctrl dash" x1="630" y1="102" x2="630" y2="152"/>
+  <text x="708" y="172" class="end ctrl t">post-FEC ≈ 10⁻¹⁵</text>
+  <text x="708" y="190" class="end s">one per ~3 h</text>
+  <text x="16" y="172" class="t">The trade</text>
+  <text x="16" y="190" class="s">Pay 5.8 % more symbol rate and ≥ 51 ns,</text>
+  <text x="16" y="206" class="s">relax the raw BER target by eleven decades.</text>
+</svg>
+<div class="key-row"><span><i class="sw c-elec"></i>data path through the code</span><span><i class="sw c-ctrl"></i>BER where it is measured</span></div>
+<figcaption><b>Drawn:</b> the FEC chain payload → encoder → channel and receiver → decoder → payload, with the line rate, the parity added, and the pre-FEC and post-FEC BER written where each applies. Forward error correction (FEC) moves the place where a link is judged: eye height, inter-symbol interference (ISI) and jitter are budgeted at a pre-FEC BER near $10^{-4}$.</figcaption>
+</figure>
+<ul class="take">
+  <li><b>BER is a bound, not a reading</b>Zero errors in $N$ bits only proves $\mathrm{BER} \lt 3/N$ (95 % confidence).</li>
+  <li><b>FEC is a cliff</b>A code correcting $t$ symbols has a waterfall of slope $t+1$: decades of margin on one side, a dead link on the other.</li>
+  <li><b>The code counts, it does not average</b>More than $t$ bad symbols in one codeword defeats it at any average BER: bursts are the enemy.</li>
+</ul>
+</div>
+
+<section class="sec" id="counting">
+<h2>Measuring BER is counting</h2>
+<p class="lead">Rare, independent errors make the count in $N$ bits Poisson with mean $N\cdot\mathrm{BER}$, which fixes how long a BER test must run.</p>
+
+<p>A BER test counts $K$ errors in $N$ transmitted bits. Because the count is Poisson, it scatters about its mean $\avg{K} = N\cdot\mathrm{BER}$ with a standard deviation of $\sqrt{\avg{K}}$, and that scatter sets the precision of the estimate.</p>
+
+<div class="grid2">
+<div class="eq" data-label="Precision of a measured BER" data-src="Poisson counting statistics" data-cite="1">
+$$ \begin{gathered} \widehat{\mathrm{BER}} = \frac{K}{N} \\[4pt] \frac{\sigma_{\widehat{\mathrm{BER}}}}{\mathrm{BER}} = \frac{1}{\sqrt{N\cdot\mathrm{BER}}} = \frac{1}{\sqrt{\avg{K}}} \end{gathered} $$
+<div class="where">$K$ errors counted in $N$ bits · 100 errors → 10 % precision</div>
+</div>
+<div class="eq key" data-label="Zero errors seen: the upper bound" data-src="Derived from P(0 errors) = exp(−N·BER) ≤ 1 − CL">
+$$ N = \frac{-\ln(1-\mathrm{CL})}{\mathrm{BER}} \;\;\xrightarrow{\;\mathrm{CL}=95\,\%\;}\;\; N \approx \frac{3}{\mathrm{BER}} $$
+<div class="where">CL confidence level · "rule of three": $N$ error-free bits show $\mathrm{BER} \lt 3/N$</div>
+</div>
+</div>
+
+<p>The first result says that precision depends only on the number of errors counted, not on the number of bits sent. The second covers a test in which no error is seen at all: it then gives only an upper bound, found by asking how large the BER could be and still leave a probability $1-\mathrm{CL}$ of zero errors.</p>
+<p>Where (I4.2) comes from: the error count in $N$ bits is Poisson with mean $N\cdot\mathrm{BER}$, so the chance of seeing no error at all is an exponential; the bound is the BER at which that chance falls to $1-\mathrm{CL}$.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ P(K=k) = \frac{\avg{K}^{\,k}}{k!}\,e^{-\avg{K}}, \qquad \avg{K} = N\cdot\mathrm{BER} $$</div><div class="dw">rare, independent errors: the binomial count of errors in $N$ bits becomes Poisson for $\mathrm{BER}\ll1$</div></div>
+<div class="dl"><div class="dm">$$ P(K=0) = e^{-N\cdot\mathrm{BER}} $$</div><div class="dw">the $k=0$ term</div></div>
+<div class="dl"><div class="dm">$$ e^{-N\cdot\mathrm{BER}} \le 1-\mathrm{CL} $$</div><div class="dw">a BER this large or larger would give a clean run in at most a fraction $1-\mathrm{CL}$ of tests, so a clean run rules it out with confidence CL</div></div>
+<div class="dl"><div class="dm">$$ N\cdot\mathrm{BER} = -\ln(1-\mathrm{CL}) \;\Rightarrow\; N = \frac{-\ln(1-\mathrm{CL})}{\mathrm{BER}} $$</div><div class="dw">take the logarithm at equality: equation (I4.2)</div></div>
+<div class="dl"><div class="dm">$$ -\ln(1-\mathrm{CL}) = -\ln(0.05) = 2.996 \approx 3 \;\Rightarrow\; N \approx \frac{3}{\mathrm{BER}} $$</div><div class="dw">check at $\mathrm{CL} = 95\,\%$: the rule of three</div></div>
+</div>
+
+
+<script>
+/* Lbl(c, x, y, text, o): label a point (x, y) of a plot from its draw(c) callback. The label is kept inside the plot and
+   clear of the curves, the mark lines, the dots, the bars and the texts already there. The offsets o.at ([dx, dy, anchor]
+   in px; a fourth entry true adds a leader) are tried in turn: the first free one is kept, else the least crowded.
+   o.color, o.bold (default true), o.lead (a thin leader line from the point to the label).
+   For a bar chart pass c = { svg, sx: px → px, sy, box, S: Course.svg, g: svg }. */
+window.Lbl = function (c, x, y, s, o) {
+  o = o || {};
+  var svg = c.svg, b = c.box, px = c.sx(x), py = c.sy(y);
+  function rect(r, m, v) { v = v == null ? m : v; return { x: r.x - m, y: r.y - v, w: r.width + 2 * m, h: r.height + 2 * v }; }   /* v: vertical margin */
+  if (!svg.__lbl) {
+    var L = svg.__lbl = { box: [], seg: [] };
+    svg.querySelectorAll('text, circle, rect').forEach(function (e) { if (e.closest('defs, clipPath') || e.classList.contains('band') || e.getAttribute('fill') === 'transparent' || e.hasAttribute('transform')) return; L.box.push(e.tagName === 'circle' ? rect(e.getBBox(), -1.5) : e.tagName === 'text' ? rect(e.getBBox(), 1, -3) : rect(e.getBBox(), 1)); });   /* a text box is shrunk to its glyphs' core */
+    svg.querySelectorAll('line').forEach(function (e, n) { if (e.classList.contains('grid')) return; var a = ['x1', 'y1', 'x2', 'y2'].map(function (k) { return +e.getAttribute(k); }); if (a.every(isFinite)) L.seg.push([[a[0], a[1]], [a[2], a[3]], 'l' + n]); });
+    c.g.querySelectorAll('path').forEach(function (e, id) {
+      if (e.getAttribute('stroke') === 'none') return; var q = null;
+      (e.getAttribute('d').match(/[ML][^ML]*/g) || []).forEach(function (m) { var n = m.slice(1).trim().split(/[ ,]+/).map(Number), a = [n[0], n[1]]; if (m[0] === 'L' && q) L.seg.push([q, a, 'p' + id]); q = a; });
+    });
+  }
+  var R = svg.__lbl;
+  function cross(a, d, r) {          /* does segment a→d meet rectangle r (Liang–Barsky) */
+    var t0 = 0, t1 = 1, dx = d[0] - a[0], dy = d[1] - a[1], p = [-dx, dx, -dy, dy], q = [a[0] - r.x, r.x + r.w - a[0], a[1] - r.y, r.y + r.h - a[1]];
+    for (var i = 0; i < 4; i++) { if (p[i] === 0) { if (q[i] < 0) return false; } else { var t = q[i] / p[i]; if (p[i] < 0) { if (t > t1) return false; if (t > t0) t0 = t; } else { if (t < t0) return false; if (t < t1) t1 = t; } } }
+    return true;
+  }
+  function busy(r) {                 /* how many things the box r would sit on */
+    var n = 0;
+    for (var i = 0; i < R.box.length; i++) { var p = R.box[i]; if (r.x < p.x + p.w && p.x < r.x + r.w && r.y < p.y + p.h && p.y < r.y + r.h) n += 4; }   /* text on text is worst */
+    var hit = {};                     /* a curve or line counts once, however many of its segments the box meets */
+    for (var k = 0; k < R.seg.length; k++) if (!hit[R.seg[k][2]] && cross(R.seg[k][0], R.seg[k][1], r)) { hit[R.seg[k][2]] = 1; n++; }
+    return n;
+  }
+  var t = c.S('text', { class: 'mark-text' }, svg); t.textContent = s;
+  if (o.color) t.style.fill = o.color; if (o.bold !== false) t.style.fontWeight = 600;
+  var at = o.at || [[8, -8, 'start'], [-8, -8, 'end'], [8, 17, 'start'], [-8, 17, 'end'], [8, -22, 'start'], [-8, -22, 'end'], [8, 31, 'start'], [-8, 31, 'end'],
+    [24, -8, 'start'], [-24, -8, 'end'], [30, -34, 'start', true], [-30, -34, 'end', true], [30, 45, 'start', true], [-30, 45, 'end', true]], pick = null;
+  for (var i = 0; i < at.length; i++) {
+    t.setAttribute('text-anchor', at[i][2] || 'start'); t.setAttribute('x', px + at[i][0]); t.setAttribute('y', py + at[i][1]);
+    var r = t.getBBox(), sx = Math.max(0, b.x + 3 - r.x) - Math.max(0, r.x + r.width - (b.x + b.w - 3)), sy = Math.max(0, b.y + 3 - r.y) - Math.max(0, r.y + r.height - (b.y + b.h - 3));
+    var rr = { x: r.x + sx - 3, y: r.y + sy - 2, w: r.width + 6, h: r.height + 6 };   /* a margin, and room for subscripts set later */
+    var cand = [px + at[i][0] + sx, py + at[i][1] + sy, at[i][2] || 'start', rr, at[i][3]];
+    cand.push(busy(rr));
+    if (!pick || cand[5] < pick[5]) pick = cand;    /* the first free place, else the least crowded one */
+    if (!cand[5]) break;
+  }
+  t.setAttribute('x', pick[0]); t.setAttribute('y', pick[1]); t.setAttribute('text-anchor', pick[2]);
+  R.box.push({ x: pick[3].x, y: pick[3].y + 5, w: pick[3].w, h: pick[3].h - 10 });   /* labels stacked 15 px apart do not clash */
+  if (o.lead || pick[4]) {           /* a thin leader from the point to the nearest edge of a label set further away */
+    var q = pick[3], ex = Math.max(q.x, Math.min(q.x + q.w, px)), ey = Math.max(q.y, Math.min(q.y + q.h, py)), d = Math.hypot(ex - px, ey - py);
+    if (d > 9) { var u = 5 / d, l = c.S('line', { x1: px + (ex - px) * u, y1: py + (ey - py) * u, x2: ex, y2: ey, stroke: o.color || 'var(--ink-2)', 'stroke-width': 1 }, svg); l.style.opacity = 0.8; R.seg.push([[px, py], [ex, ey], 'lead' + R.box.length]); }
+  }
+  return t;
+};
+</script>
+<div class="demo" id="demo-conf"></div>
+<script>
+Course.demo('#demo-conf', {
+  title: 'How long must a BER test run?',
+  controls: [
+    { key: 'ber', label: 'BER to demonstrate', min: 1e-15, max: 1e-3, value: 1e-12, log: true, fmt: function (v) { return Course.fmt(v, 2); } },
+    { key: 'rate', type: 'select', label: 'Line rate', options: [['25.78125', '25.78 Gb/s (25G NRZ lane)'], ['53.125', '53.125 Gb/s (50G PAM4 lane)'], ['106.25', '106.25 Gb/s (100G PAM4 lane)'], ['212.5', '212.5 Gb/s (200G PAM4 lane)']], value: '106.25' },
+    { key: 'cl', label: 'Confidence level', min: 0.8, max: 0.999, step: 0.001, value: 0.95, fmt: function (v) { return (100 * v).toFixed(1); }, unit: '%' },
+    { key: 'k', label: 'Errors allowed during the test', min: 0, max: 10, step: 1, value: 0 }
+  ],
+  render: function (v, ui) {
+    var R = +v.rate * 1e9;
+    function cdf(lam, k) { var s = 0, t = Math.exp(-lam); for (var i = 0; i <= k; i++) { s += t; t *= lam / (i + 1); } return s; }
+    var lo = 0, hi = 200; for (var i = 0; i < 80; i++) { var m = (lo + hi) / 2; if (cdf(m, v.k) > 1 - v.cl) lo = m; else hi = m; }
+    var lam = lo, N = lam / v.ber, T = N / R;
+    var T100 = 100 / v.ber / R, xmax = Math.max(T * 30, T100 * 3), ts = Course.math.logspace(T / 300, xmax, 160);
+    function dur(s) { return s < 1e-3 ? (s * 1e6).toFixed(1) + ' µs' : s < 1 ? (s * 1e3).toFixed(1) + ' ms' : s < 120 ? s.toFixed(1) + ' s' : s < 7200 ? (s / 60).toFixed(1) + ' min' : s < 172800 ? (s / 3600).toFixed(1) + ' h' : (s / 86400).toFixed(1) + ' days'; }
+    ui.plot({
+      x: { label: 'Test time (s)', log: true, min: T / 300, max: xmax, fmt: function (x) { return Course.fmt(x, 1); }, short: 'time (s)' },
+      y: { label: 'Confidence that BER is below the target (%)', min: 0, max: 100 },
+      series: [{ name: 'Confidence', pts: ts.map(function (t) { return [t, 100 * (1 - cdf(t * R * v.ber, v.k))]; }), color: 1 }],
+      marks: [{ h: 100 * v.cl, label: (100 * v.cl).toFixed(1) + ' %', left: true }, { v: T }, { v: T100 }, { pt: [T, 100 * v.cl], color: 1 }],
+      draw: function (c) {          /* the test time with the bits it takes; further right, the time to count 100 errors */
+        Lbl(c, T, 100 * v.cl, 'test time ' + dur(T), { color: 'var(--s1)', at: [[8, 17, 'start'], [-8, 17, 'end'], [8, 31, 'start']] });
+        Lbl(c, T, 100 * v.cl, 'N = ' + Course.fmt(N, 3) + ' bits = ' + lam.toFixed(2) + ' / BER', { color: 'var(--s1)', bold: false, at: [[8, 32, 'start'], [-8, 32, 'end'], [8, 46, 'start'], [-8, 46, 'end']] });
+        Lbl(c, T100, 0, '100 errors counted: ' + dur(T100), { bold: false, at: [[-5, -8, 'end'], [5, -8, 'start'], [-5, -24, 'end']] });
+      }
+    });
+    ui.note('Model: independent errors (Poisson). The bound is "BER is below the target with this confidence, having seen at most <b>k</b> errors". A <i>value</i> for BER, as opposed to a bound, needs of order 100 counted errors. Bursty errors need longer.');
+  }
+});
+</script>
+
+<div class="ex" data-title="proving a 100G lane">
+<p>106.25 Gb/s, zero errors, 95 % confidence: bits needed $N = -\ln(1-\mathrm{CL})/\mathrm{BER}$ (I4.2), so $N\cdot\mathrm{BER} = 3.0$; with 100 errors, $\avg{K} = N\cdot\mathrm{BER}$ (I4.1) $= 100$. Test time $T = N/R$ at line rate $R$:</p>
+$$ \begin{aligned} \mathrm{BER}\lt10^{-12}:&\quad T = \frac{3.0/\mathrm{BER}}{R} = \frac{3.0\e{12}}{106.25\e{9}} = 28\un{s} \\ \mathrm{BER}\lt10^{-15}:&\quad T = \frac{3.0\e{15}}{106.25\e{9}} = 7.8\un{h} \\ \text{pre-FEC } 2.4\e{-4} \text{ with 100 errors}:&\quad T = \frac{100/\mathrm{BER}}{R} = \frac{100/2.4\e{-4}}{106.25\e{9}} = 4\un{\mu s} \end{aligned} $$
+<p>A pre-FEC BER near $10^{-4}$ is measured in microseconds: the practical reason margining moved there.</p>
+</div>
+</section>
+
+<section class="sec" id="slicer">
+<h2>From eye opening to BER</h2>
+<p class="lead">A slicer errs when Gaussian noise of rms $\sigma$ carries the sample across the threshold, so only the eye opening in units of $\sigma$ matters.</p>
+
+<p>Take one signal level a distance $h_0$ from the decision threshold, with Gaussian noise added to it. The error probability is the area of the noise distribution beyond the threshold, which is the Gaussian tail function evaluated at $h_0/\sigma$.</p>
+
+<div class="eq key" data-label="Slicer error probability" data-src="Säckinger (2018) §4.2" data-cite="3,1">
+$$ \mathrm{BER} = Q\!\left(\frac{h_0}{\sigma}\right), \qquad Q(x) = \int_x^{\infty}\frac{e^{-u^2/2}}{\sqrt{2\pi}}\,\dd u \;\approx\; \frac{e^{-x^2/2}}{x\sqrt{2\pi}} \quad (x \gtrsim 3) $$
+<div class="where">$h_0$ distance from signal level to threshold (half the inner eye height) · $\sigma$ rms noise at the slicer</div>
+</div>
+<p>Where (I4.3) comes from: following Säckinger §4.2, Eqs. (4.8)–(4.9), the error probability is the Gaussian area beyond the threshold; the closed-form tail comes from one integration by parts.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ \mathrm{BER} = \int_{h_0}^{\infty}\frac{e^{-v^2/2\sigma^2}}{\sigma\sqrt{2\pi}}\,\dd v $$</div><div class="dw">noise $v$ of rms $\sigma$ added to a level $h_0$ from the threshold: an error when $v \gt h_0$</div></div>
+<div class="dl"><div class="dm">$$ u = \frac{v}{\sigma} \;\Rightarrow\; \mathrm{BER} = \int_{h_0/\sigma}^{\infty}\frac{e^{-u^2/2}}{\sqrt{2\pi}}\,\dd u = Q\!\left(\frac{h_0}{\sigma}\right) $$</div><div class="dw">normalise the noise to unit variance: the first part of (I4.3)</div></div>
+<div class="dl"><div class="dm">$$ \int_x^{\infty} e^{-u^2/2}\,\dd u = \int_x^{\infty}\frac{1}{u}\,\big(u\,e^{-u^2/2}\big)\,\dd u = \frac{e^{-x^2/2}}{x} - \int_x^{\infty}\frac{e^{-u^2/2}}{u^2}\,\dd u $$</div><div class="dw">integrate by parts, using $u\,e^{-u^2/2} = -\tfrac{\dd}{\dd u}e^{-u^2/2}$</div></div>
+<div class="dl"><div class="dm">$$ 0 \lt \int_x^{\infty}\frac{e^{-u^2/2}}{u^2}\,\dd u \le \frac{1}{x^3}\int_x^{\infty} u\,e^{-u^2/2}\,\dd u = \frac{e^{-x^2/2}}{x^3} $$</div><div class="dw">the remainder is smaller than the first term by at most $1/x^2$</div></div>
+<div class="dl"><div class="dm">$$ Q(x) = \frac{e^{-x^2/2}}{x\sqrt{2\pi}}\,(1-\epsilon), \quad 0 \lt \epsilon \lt \frac{1}{x^2} \;\Rightarrow\; Q(x) \approx \frac{e^{-x^2/2}}{x\sqrt{2\pi}} $$</div><div class="dw">divide by $\sqrt{2\pi}$; the error is below 11 % for $x \ge 3$: equation (I4.3)</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} Q(7.03) &\approx \frac{e^{-7.03^2/2}}{7.03\sqrt{2\pi}} = \frac{1.855\times10^{-11}}{17.62} \\ &= 1.05\times10^{-12} \end{aligned} $$</div><div class="dw">check with the table: the exact value is $1.03\times10^{-12}$, 2 % lower</div></div>
+</div>
+
+<p>PAM4 uses the same tail function with $h_0 = d/2$, half the spacing between adjacent levels. The prefactor counts exposures: each inner level can err in two directions and each outer level in one, so six exposures shared among four levels give $\tfrac32$. With Gray coding an error to the adjacent level flips one of the two bits, which halves the ratio.</p>
+
+<div class="eq" data-label="PAM4 with Gray coding" data-src="Derived: 6 of the 8 level-to-threshold exposures can err; Gray coding makes one symbol error ≈ one bit error (see G2)">
+$$ \mathrm{SER} = \tfrac32\,Q\!\left(\frac{d}{2\sigma}\right), \qquad \mathrm{BER} \approx \frac{\mathrm{SER}}{2} = \tfrac34\,Q\!\left(\frac{d}{2\sigma}\right) $$
+<div class="where">SER symbol-error ratio · $d$ spacing between adjacent PAM4 levels (one third of the outer swing)</div>
+</div>
+
+<figure class="fig">
+<div id="plot-qtail"></div>
+<figcaption><b>Plotted:</b> bit error ratio against eye opening in units of the noise, $h_0/\sigma$, log BER axis: NRZ, $Q(h_0/\sigma)$ (I4.3, solid), and Gray-coded PAM4, $\tfrac34\,Q(d/2\sigma)$ (I4.4, dashed, with $h_0 = d/2$). The dots are the table below: 3.09 at $10^{-3}$, 3.49 at the pre-FEC 2.4 × 10⁻⁴, 4.75 at $10^{-6}$, 6.00 at $10^{-9}$, 7.03 at $10^{-12}$, 7.94 at $10^{-15}$. The arrows compare two spans of three decades each: $10^{-3} \to 10^{-6}$ costs 1.66 σ of opening, $10^{-12} \to 10^{-15}$ only 0.91 σ. The PAM4 prefactor ¾ moves the curve by less than 0.05 σ: at $10^{-12}$ it needs 6.99 σ instead of 7.03 σ.</figcaption>
+</figure>
+<script>
+(function () {
+  var Q = Course.math.Q, n = [], p = [];
+  for (var i = 0; i <= 260; i++) { var x = 2 + 6.5 * i / 260; n.push([x, Q(x)]); p.push([x, 0.75 * Q(x)]); }
+  Course.plot('#plot-qtail', { h: 340, title: 'BER against eye opening: each decade costs less',
+    x: { label: 'Eye opening h_0/σ', short: 'h_0/σ', min: 2, max: 8.5 }, y: { label: 'Bit error ratio', short: 'BER', min: 1e-17, max: 0.1, log: true },
+    series: [{ name: 'NRZ: Q(h_0/σ)', pts: n, color: 1, width: 2.5 },
+             { name: 'PAM4, Gray: ¾ Q(d/2σ)', pts: p, color: 2, dash: true }],
+    marks: [{ pt: [3.09, 1e-3], color: 1, label: '10⁻³: 3.09', anchor: 'end', dy: 22 },
+            { pt: [3.49, 2.4e-4], color: 3, label: 'pre-FEC 2.4×10⁻⁴: 3.49', anchor: 'end', dx: 30, dy: 44 },
+            { pt: [4.75, 1e-6], color: 1, label: '10⁻⁶: 4.75', anchor: 'end', dy: 22 },
+            { pt: [6.00, 1e-9], color: 1, label: '10⁻⁹: 6.00', anchor: 'end', dy: 22 },
+            { pt: [7.03, 1e-12], color: 1, label: '10⁻¹²: 7.03', anchor: 'end', dy: 22 },
+            { pt: [7.94, 1e-15], color: 1, label: '10⁻¹⁵: 7.94', anchor: 'end', dy: 22 },
+            { dim: [3.09, 4.75], y: 1e-3, label: '1.66 σ for 3 decades' },
+            { dim: [7.03, 7.94], y: 1e-12, label: '0.91 σ' }] });
+})();
+</script>
+
+
+
+<p>The table inverts the tail function: it gives the opening $h_0/\sigma$ needed for each BER. Because the tail falls as $e^{-x^2/2}$, each further decade costs less opening than the one before.</p>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>BER</th><th class="num">10⁻³</th><th class="num">2.4 × 10⁻⁴</th><th class="num">10⁻⁶</th><th class="num">10⁻⁹</th><th class="num">10⁻¹²</th><th class="num">10⁻¹⁵</th></tr></thead>
+<tbody>
+<tr><td>$Q^{-1}(\mathrm{BER})$ — required $h_0/\sigma$</td><td class="num">3.09</td><td class="num">3.49</td><td class="num">4.75</td><td class="num">6.00</td><td class="num">7.03</td><td class="num">7.94</td></tr>
+</tbody></table></div>
+<p class="lead">Deep decades are cheap: $10^{-12}$ to $10^{-15}$ costs only 0.9 σ of eye, which makes extrapolation tempting — and fragile.</p>
+</section>
+
+<section class="sec" id="bathtub">
+<h2>The bathtub curve</h2>
+<p class="lead">Sweep the sampling instant across the unit interval (UI) and plot BER at each offset: the walls are the jitter tails reaching in from the two eye crossings.</p>
+
+<p>In the dual-Dirac model deterministic jitter moves each crossing by up to $\tfrac12 DJ$ towards the centre of the eye, and Gaussian random jitter blurs it further. A sample at offset $t$ is wrong when the edge from either crossing lands on the wrong side of it, so the BER is the sum of two Gaussian tails, one per wall. Setting each tail to a target BER and solving for $t$ gives the eye width.</p>
+
+<div class="eq key" data-label="Bathtub walls and eye width (dual-Dirac model)" data-src="Li (2007) ch. 4 (BER CDF) and §5.4 (dual-Dirac) · see I3" data-cite="2">
+$$ \mathrm{BER}(t) \approx Q\!\left(\frac{t - \tfrac12 DJ}{\sigma_{RJ}}\right) + Q\!\left(\frac{1 - t - \tfrac12 DJ}{\sigma_{RJ}}\right), \qquad W_{\mathrm{eye}}(\mathrm{BER}) = 1 - DJ - 2\,Q^{-1}(\mathrm{BER})\,\sigma_{RJ} $$
+<div class="where">$t$ sampling offset in UI · $DJ$ dual-Dirac deterministic jitter (peak-to-peak) · $\sigma_{RJ}$ rms random jitter · $W_{\mathrm{eye}}$ eye width in UI · transition density absorbed into the prefactor, as in the usual total jitter $TJ = DJ + 14.07\,\sigma_{RJ}$ at $10^{-12}$</div>
+</div>
+<p>Where (I4.5) comes from: following Li §5.3.4 and §5.4, each eye crossing is a pair of Dirac edges $\tfrac12 DJ$ either side of it, blurred by Gaussian random jitter; only the inner edge of each crossing reaches the sampling point, and solving each wall for $t$ gives the eye width.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ P_{\mathrm{left}}(t) = Q\!\left(\frac{t - \tfrac12 DJ}{\sigma_{RJ}}\right) $$</div><div class="dw">the left crossing at $0$ has its inner edge at $+\tfrac12 DJ$; the sample is wrong if that edge lands later than $t$</div></div>
+<div class="dl"><div class="dm">$$ P_{\mathrm{right}}(t) = Q\!\left(\frac{1 - t - \tfrac12 DJ}{\sigma_{RJ}}\right) $$</div><div class="dw">the right crossing at $1$ has its inner edge at $1-\tfrac12 DJ$; wrong if it lands earlier than $t$</div></div>
+<div class="dl"><div class="dm">$$ \mathrm{BER}(t) \approx P_{\mathrm{left}}(t) + P_{\mathrm{right}}(t) $$</div><div class="dw">the two events are exclusive in practice; the outer edges and the transition density only change the prefactor: the first part of (I4.5)</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} t_{L} &= \tfrac12 DJ + Q^{-1}(\mathrm{BER})\,\sigma_{RJ} \\ t_{R} &= 1 - \tfrac12 DJ - Q^{-1}(\mathrm{BER})\,\sigma_{RJ} \end{aligned} $$</div><div class="dw">near each wall only its own tail matters: set it to the target BER and apply $Q^{-1}$</div></div>
+<div class="dl"><div class="dm">$$ W_{\mathrm{eye}} = t_R - t_L = 1 - DJ - 2\,Q^{-1}(\mathrm{BER})\,\sigma_{RJ} $$</div><div class="dw">the eye is open between the two walls: equation (I4.5)</div></div>
+<div class="dl"><div class="dm">$$ TJ = 1 - W_{\mathrm{eye}} = DJ + 2\times7.03\,\sigma_{RJ} = DJ + 14.07\,\sigma_{RJ} $$</div><div class="dw">check at $10^{-12}$, with $Q^{-1}(10^{-12}) = 7.03$ from the table: the usual total-jitter formula</div></div>
+</div>
+
+<p>Near the left wall only the first tail matters. Applying $Q^{-1}$ to that single term removes the tail function and leaves a straight line in $t$.</p>
+
+<div class="eq" data-label="Q-scale: a wall becomes a straight line" data-src="Li (2007) §5.4 · derived by inverting the wall equation" data-cite="2">
+$$ Q^{-1}\!\big(\mathrm{BER}(t)\big) = \frac{t - \tfrac12 DJ}{\sigma_{RJ}} \qquad\Rightarrow\qquad \text{slope} = \frac{1}{\sigma_{RJ}}, \quad \text{intercept at } Q=0:\; t = \tfrac12 DJ $$
+</div>
+
+<p>On the Q-scale the slope of a wall gives $1/\sigma_{RJ}$ and its intercept gives $\tfrac12 DJ$, so a wall measured down to a shallow BER can be extended as a straight line to a deep one. In the demo, compare the true eye width at $10^{-12}$ with the extrapolated one when the fitted $\sigma$ is slightly wrong.</p>
+
+<div class="demo" id="demo-bathtub"></div>
+<script>
+Course.demo('#demo-bathtub', {
+  title: 'Bathtub and Q-scale extrapolation',
+  plots: 2,
+  controls: [
+    { key: 'dj', label: 'Deterministic jitter DJ', min: 0, max: 0.4, step: 0.01, value: 0.15, unit: 'UI' },
+    { key: 'rj', label: 'Random jitter σ', min: 0.005, max: 0.05, step: 0.001, value: 0.02, unit: 'UI' },
+    { key: 'floor', label: 'Deepest BER actually measured', min: 1e-12, max: 1e-4, value: 1e-7, log: true, fmt: function (v) { return Course.fmt(v, 1); } },
+    { key: 'err', label: 'Error in the fitted σ', min: -20, max: 20, step: 1, value: 10, unit: '%' }
+  ],
+  render: function (v, ui) {
+    var M = Course.math, s = v.rj, sf = v.rj * (1 + v.err / 100), meas = [], rest = [], fit = [], qL = [], qR = [], qF = [];
+    function ber(t, sg) { return M.Q((t - v.dj / 2) / sg) + M.Q((1 - t - v.dj / 2) / sg); }
+    for (var i = 0; i <= 400; i++) {
+      var t = i / 400, b = Math.min(0.5, ber(t, s)), bf = Math.min(0.5, ber(t, sf));
+      meas.push(b >= v.floor ? [t, b] : [NaN, NaN]); rest.push(b < v.floor ? [t, Math.max(b, 1e-30)] : [NaN, NaN]); fit.push([t, Math.max(bf, 1e-30)]);
+      qL.push([t, (t - v.dj / 2) / s]); qR.push([t, (1 - t - v.dj / 2) / s]); qF.push([t, Math.min((t - v.dj / 2) / sf, (1 - t - v.dj / 2) / sf)]);
+    }
+    ui.plot(0, { title: 'Bathtub: BER versus sampling offset',
+      x: { label: 'Sampling offset (UI)', min: 0, max: 1, short: 't (UI)' }, y: { label: 'BER', log: true, min: 1e-16, max: 1 },
+      series: [{ name: 'Measured', pts: meas, color: 1, width: 3 }, { name: 'True tail (not measured)', pts: rest, color: 1, dash: '2 4' }, { name: 'Extrapolated fit', pts: fit, color: 2, dash: true }],
+      marks: [{ h: 1e-12 }, { text: 'TJ at 10⁻¹² = ' + (v.dj + 14.069 * s).toFixed(3) + ' UI', at: [0.5, 2.5e-12], anchor: 'middle' }, { h: 2.4e-4 }, { text: 'KP4 pre-FEC 2.4×10⁻⁴', at: [0.5, 6e-4], anchor: 'middle' }] });
+    var w12 = 1 - v.dj - 2 * 7.034 * s, w12f = 1 - v.dj - 2 * 7.034 * sf, wfec = 1 - v.dj - 2 * 3.492 * s, a12 = v.dj / 2 + 7.034 * s, a12f = v.dj / 2 + 7.034 * sf, afec = v.dj / 2 + 3.492 * s;
+    /* on the Q-scale the eye widths are the gaps between the walls at Q = 7.03 (true and fitted) and at Q = 3.49 */
+    var mq = [{ h: 7.03, label: 'Q = 7.03', left: true }, { h: 3.49, label: 'Q = 3.49', left: true }];
+    if (w12 > 0) mq.push({ dim: [a12, 1 - a12], y: 7.03, color: 1 });
+    if (w12f > 0) mq.push({ dim: [a12f, 1 - a12f], y: 7.03 - 0.9, color: 2 });
+    if (wfec > 0) mq.push({ dim: [afec, 1 - afec], y: 3.49, color: 1 });
+    ui.plot(1, { title: 'Q-scale: walls are straight lines',
+      x: { label: 'Sampling offset (UI)', min: 0, max: 1, short: 't (UI)' }, y: { label: 'Q = Q⁻¹(BER)', min: 0, max: 10 },
+      series: [{ name: 'Left wall', pts: qL, color: 1 }, { name: 'Right wall', pts: qR, color: 3 }, { name: 'Fit used to extrapolate', pts: qF, color: 2, dash: true }],
+      marks: mq,
+      draw: function (c) {
+        Lbl(c, 0.5, 7.03, w12 > 0 ? '10⁻¹²: eye ' + w12.toFixed(3) + ' UI' : '10⁻¹²: eye closed', { color: 'var(--s1)', at: [[0, -6, 'middle'], [0, -20, 'middle']] });
+        Lbl(c, 0.5, 7.03 - 0.9, w12f > 0 ? 'with fitted σ: eye ' + w12f.toFixed(3) + ' UI' : 'with fitted σ: closed', { color: 'var(--s2)', at: [[0, 16, 'middle'], [0, 30, 'middle']] });
+        Lbl(c, 0.5, 3.49, wfec > 0 ? '2.4×10⁻⁴: eye ' + wfec.toFixed(3) + ' UI' : '2.4×10⁻⁴: eye closed', { color: 'var(--s1)', at: [[0, -6, 'middle'], [0, 16, 'middle']] });
+      } });
+    ui.badge(w12 <= 0 ? 'Closed at 10⁻¹²' : 'Open at 10⁻¹²', w12 <= 0 ? 'bad' : 'good');
+    ui.note('Model: dual-Dirac DJ plus Gaussian RJ, identical on both crossings. Extrapolation multiplies any error in the fitted σ by 14: a 10 % error in σ = 0.02 UI moves the 10⁻¹² eye width by 0.028 UI. At the pre-FEC threshold the lever arm is half as long.');
+  }
+});
+</script>
+
+<div class="trap"><p><b>A bathtub fit is only as good as its tail assumption.</b> The straight Q-scale line assumes a Gaussian tail beyond the measured depth; bounded crosstalk, a nonlinearity, or a spur that appears once in $10^{9}$ bits will not show in a wall measured to $10^{-7}$. Dual-Dirac $DJ$ and $\sigma$ are fit parameters of a model, not physical quantities.</p></div>
+</section>
+
+<section class="sec" id="methods">
+<h2>Statistical versus bit-by-bit</h2>
+<p class="lead">Two ways to compute a BER in simulation; each is blind where the other sees.</p>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th></th><th>How it works</th><th>Reaches 10⁻¹⁵?</th><th>Sees nonlinearity, bursts, adaptation?</th></tr></thead>
+<tbody>
+<tr><td><b>Bit-by-bit</b> (time domain)</td><td>Simulate the waveform with noise and jitter, count errors</td><td>No — typically stops near 10⁻⁶ to 10⁻⁷</td><td><b>Yes</b></td></tr>
+<tr><td><b>Statistical</b></td><td>Convolve the distributions of ISI, noise, jitter and crosstalk</td><td><b>Yes</b>, at no cost</td><td>No — assumes linear superposition, independent symbols</td></tr>
+<tr><td><b>Peak distortion</b></td><td>Add all interference magnitudes: the single worst pattern</td><td>One point, not a probability</td><td>No; pessimistic by construction</td></tr>
+</tbody></table></div>
+
+<p>The last column of the table is where the methods part company. The figure shows the simplest case: a compressing amplifier moves the PAM4 levels, while the thresholds stay where the linear levels put them.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 300" role="img" aria-label="PAM4 levels before and after symmetric compression, with the decision thresholds unchanged. The top level moves from 1 to 0.79 and its distance to the upper threshold shrinks from 0.33 to 0.13.">
+  <text x="160" y="20" class="mid t">Linear levels</text><text x="520" y="20" class="mid t">After compression</text>
+  <text x="340" y="26" class="mid s">soft limiter g(y)</text>
+  <!-- thresholds: fixed, set for the linear levels -->
+  <line class="ctrl dash" x1="40" y1="76.7" x2="640" y2="76.7"/><line class="ctrl dash" x1="40" y1="150" x2="640" y2="150"/><line class="ctrl dash" x1="40" y1="223.3" x2="640" y2="223.3"/>
+  <text x="648" y="81" class="s ctrl">threshold +⅔</text><text x="648" y="154" class="s ctrl">threshold 0</text><text x="648" y="227" class="s ctrl">threshold −⅔</text>
+  <!-- linear levels -->
+  <line class="elec thick" x1="70" y1="40" x2="250" y2="40"/><line class="elec thick" x1="70" y1="113.3" x2="250" y2="113.3"/><line class="elec thick" x1="70" y1="186.7" x2="250" y2="186.7"/><line class="elec thick" x1="70" y1="260" x2="250" y2="260"/>
+  <text x="62" y="44" class="end">+1</text><text x="62" y="117" class="end">+⅓</text><text x="62" y="191" class="end">−⅓</text><text x="62" y="264" class="end">−1</text>
+  <line class="dim" x1="120" y1="45" x2="120" y2="72" marker-start="url(#arr-mute)" marker-end="url(#arr-mute)"/><text x="130" y="63">margin 0.333</text>
+  <!-- mapping -->
+  <line class="dim" x1="258" y1="40" x2="420" y2="62" marker-end="url(#arr-mute)"/>
+  <line class="dim" x1="258" y1="113.3" x2="420" y2="114.3" marker-end="url(#arr-mute)"/>
+  <line class="dim" x1="258" y1="186.7" x2="420" y2="185.7" marker-end="url(#arr-mute)"/>
+  <line class="dim" x1="258" y1="260" x2="420" y2="238" marker-end="url(#arr-mute)"/>
+  <!-- compressed levels -->
+  <line class="elec thick" x1="430" y1="62.8" x2="610" y2="62.8"/><line class="elec thick" x1="430" y1="114.4" x2="610" y2="114.4"/><line class="elec thick" x1="430" y1="185.6" x2="610" y2="185.6"/><line class="elec thick" x1="430" y1="237.2" x2="610" y2="237.2"/>
+  <text x="618" y="62">+0.793</text><text x="618" y="118">+0.324</text><text x="618" y="190">−0.324</text><text x="618" y="246">−0.793</text>
+  <line class="thick" x1="480" y1="65" x2="480" y2="75"/>
+  <text x="480" y="50" class="mid">margin 0.126</text>
+  <line class="thick" x1="480" y1="225" x2="480" y2="235"/>
+  <text x="480" y="256" class="mid">margin 0.126</text>
+  <text x="360" y="290" class="mid s">Statistical tools keep the left picture. Only a time-domain run sees the right one.</text>
+</svg>
+<div class="key-row"><span><i class="sw c-elec"></i>PAM4 levels</span><span><i class="sw c-ctrl"></i>decision thresholds</span></div>
+<figcaption><b>Drawn:</b> the four PAM4 levels against the three decision thresholds, left as linear levels (±1, ±⅓, thresholds 0, ±⅔), right after a soft limiter $g(y)$ (±0.793, ±0.324), with the margin to the nearest threshold. A soft limiter $g(y) = V_{sat}\tanh(y/V_{sat})$ with $V_{sat} = 1.1$ squeezes PAM4's outer levels against thresholds that were set for linear levels; the single NRZ threshold at 0 is untouched.</figcaption>
+</figure>
+
+<div class="ex" data-title="why the two methods disagree by decades">
+<p>Top PAM4 eye, noise $\sigma = 0.063$ of the outer level, levels only (no ISI); slicer error $\mathrm{BER} = Q(h_0/\sigma)$ (I4.3), with $h_0$ the margin from the top level to the upper threshold:</p>
+$$ \text{linear: } Q\!\left(\tfrac{0.333}{0.063}\right) = Q(5.3) = 6\e{-8} \qquad\longrightarrow\qquad \text{compressed: } Q\!\left(\tfrac{0.126}{0.063}\right) = Q(2.0) = 2.3\e{-2} $$
+<p>In a simulation with ISI as well, the statistical model reported $4.4\e{-5}$ and the bit-by-bit run with compression $2.3\e{-2}$: 2.7 decades apart, with no warning. NRZ cannot show this: any odd, monotone compression leaves the sign of the sample unchanged.</p>
+</div>
+<p>In practice the two methods check each other: the statistical method for the tails, bit-by-bit spot checks wherever linearity or independence is in doubt, and a bit-by-bit run on the linear waveform as a regression test of the statistical code.</p>
+</section>
+
+<section class="sec" id="rs">
+<h2>Reed–Solomon codes in one page</h2>
+<p class="lead">A Reed–Solomon code RS($n$,$k$) sends $k$ data symbols of $m$ bits plus $n-k$ parity symbols and repairs any $t$ wrong symbols, wherever they fall.</p>
+
+<p>Four relations fix what such a code can do. The symbol width $m$ limits the codeword length, and the number of parity symbols $n-k$ sets the minimum distance $d_{\min}$ between codewords. A received word with fewer than half of $d_{\min}$ wrong symbols is still closest to the codeword that was sent, which gives $t$.</p>
+
+<div class="eq key" data-label="Reed–Solomon parameters" data-src="Standard RS code theory (maximum-distance-separable) · IEEE 802.3 Clause 91 for the two Ethernet codes" data-cite="1">
+$$ n \le 2^m - 1, \qquad d_{\min} = n - k + 1, \qquad t = \left\lfloor\frac{n-k}{2}\right\rfloor, \qquad \text{overhead} = \frac{n-k}{k} $$
+<div class="where">$n$ codeword length in symbols · $k$ data symbols · $m$ bits per symbol · $d_{\min}$ minimum distance between codewords · $t$ correctable symbols per codeword</div>
+</div>
+<p>Where (I4.7) comes from: a Reed–Solomon codeword is the list of values of a message polynomial at $n$ distinct points of the field GF($2^m$); a polynomial has few roots, which fixes the distance, and the Singleton bound shows no code can do better.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ \begin{aligned} c &= \big(f(\alpha_1), \ldots, f(\alpha_n)\big), \quad \deg f \le k-1, \quad \alpha_i \ne 0 \\ &\Rightarrow\; n \le 2^m - 1 \end{aligned} $$</div><div class="dw">the $k$ data symbols are the coefficients of $f$; the $\alpha_i$ are distinct, and GF($2^m$) has only $2^m-1$ nonzero elements to evaluate at (the generator-polynomial form of Clause 91 gives the same code family)</div></div>
+<div class="dl"><div class="dm">$$ \mathrm{wt}(c) \ge n - (k-1) = n - k + 1 \quad (f \ne 0) $$</div><div class="dw">a nonzero polynomial of degree $\le k-1$ has at most $k-1$ roots, so at most $k-1$ zero symbols</div></div>
+<div class="dl"><div class="dm">$$ d_{\min} = \min_{c \ne 0}\,\mathrm{wt}(c) \ge n - k + 1 $$</div><div class="dw">the code is linear: the difference of two codewords is a codeword, so the distance is the smallest weight</div></div>
+<div class="dl"><div class="dm">$$ 2^{mk} \le 2^{m(n - d_{\min} + 1)} \;\Rightarrow\; d_{\min} \le n - k + 1 $$</div><div class="dw">Singleton bound: delete any $d_{\min}-1$ symbols and all $2^{mk}$ codewords stay distinct</div></div>
+<div class="dl"><div class="dm">$$ d_{\min} = n - k + 1 $$</div><div class="dw">both bounds meet: RS is maximum-distance-separable</div></div>
+<div class="dl"><div class="dm">$$ 2t + 1 \le d_{\min} \;\Rightarrow\; t = \left\lfloor\frac{d_{\min}-1}{2}\right\rfloor = \left\lfloor\frac{n-k}{2}\right\rfloor $$</div><div class="dw">with $t$ wrong symbols the received word stays strictly closer to the sent codeword than to any other (triangle inequality)</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} & n \le 2^m - 1, \qquad d_{\min} = n - k + 1, \\ & t = \left\lfloor\frac{n-k}{2}\right\rfloor, \qquad \text{overhead} = \frac{n-k}{k} \end{aligned} $$</div><div class="dw">overhead is parity per data symbol: equation (I4.7)</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} \text{KP4: } & n = 544 \le 2^{10}-1 = 1023, \quad d_{\min} = 544 - 514 + 1 = 31, \\ & t = \lfloor 30/2 \rfloor = 15, \quad \text{overhead} = 30/514 = 5.8\,\% \end{aligned} $$</div><div class="dw">check with RS(544,514), $m = 10$; KR4 gives $d_{\min} = 15$, $t = 7$, 2.7 %</div></div>
+</div>
+
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 200" role="img" aria-label="The two Ethernet Reed-Solomon codewords drawn to scale. KP4: 514 data symbols and 30 parity symbols, 15 correctable. KR4: 514 data symbols and 14 parity symbols, 7 correctable.">
+  <text x="40" y="22" class="t">KP4 = RS(544,514)</text>
+  <rect class="f-soft" x="40" y="32" width="604.7" height="30"/><rect class="box-elec" x="644.7" y="32" width="35.3" height="30"/>
+  <text x="342" y="52" class="mid">514 data symbols = 5 140 bits</text>
+  <text x="662" y="26" class="mid s elec">30 parity</text>
+  <rect class="f-ctrl nostroke" x="240" y="66" width="17.6" height="8"/>
+  <text x="264" y="75" class="s ctrl">any 15 symbols may be wrong — this much, anywhere in the codeword</text>
+  <text x="40" y="96" class="s">544 symbols × 10 bits = 5 440 bits = 51.2 ns on a 106.25 Gb/s lane</text>
+  <text x="40" y="128" class="t">KR4 = RS(528,514)</text>
+  <rect class="f-soft" x="40" y="138" width="604.7" height="30"/><rect class="box-elec" x="644.7" y="138" width="16.5" height="30"/>
+  <text x="342" y="158" class="mid">514 data symbols</text>
+  <text x="668" y="158" class="s elec">14 parity</text>
+  <rect class="f-ctrl nostroke" x="240" y="172" width="8.2" height="8"/>
+  <text x="256" y="181" class="s ctrl">7 correctable</text>
+</svg>
+<div class="key-row"><span><i class="sw c-elec"></i>parity symbols</span><span><i class="sw c-ctrl"></i>symbols the code can correct</span></div>
+<figcaption><b>Drawn:</b> the KP4 RS(544,514) codeword (top) and the KR4 RS(528,514) codeword (bottom) as bars of symbols, data part and parity part, with how many symbols each can correct. To scale, 10-bit symbols (8-bit symbols allow only $n \le 255$). Doubling the parity doubles $t$ and moves the usable raw BER by almost a decade.</figcaption>
+</figure>
+
+<p>The last column of the table gives the raw BER each code needs at its input: KP4 tolerates a raw BER almost a decade higher than KR4 for the same output.</p>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Code</th><th class="num">$n, k$</th><th class="num">$t$</th><th class="num">Overhead</th><th>Paired with</th><th class="num">Raw BER for 10⁻¹² / 10⁻¹⁵ out</th></tr></thead>
+<tbody>
+<tr><td>KR4</td><td class="num">528, 514</td><td class="num">7</td><td class="num">2.7 %</td><td>25 Gb/s NRZ lanes (100GBASE-KR4/CR4/SR4)</td><td class="num">5.3 × 10⁻⁵ / 2.2 × 10⁻⁵</td></tr>
+<tr><td>KP4</td><td class="num">544, 514</td><td class="num">15</td><td class="num">5.8 %</td><td>PAM4 lanes: 50G, 100G and 200G per lane</td><td class="num">3.6 × 10⁻⁴ / 2.3 × 10⁻⁴</td></tr>
+</tbody></table></div>
+<p class="lead">Thresholds computed here for independent errors (next section). The optical PAM4 clauses of IEEE 802.3 budget a pre-FEC BER of $2.4\times10^{-4}$; 100GBASE-SR4 with KR4 budgets $5\times10^{-5}$.</p>
+</section>
+
+<section class="sec" id="waterfall">
+<h2>The waterfall</h2>
+<p class="lead">Convert bit errors to symbol errors, then count how often more than $t$ land in one codeword.</p>
+
+<p>The decoder works on symbols, so the calculation runs in three steps: bit errors to symbol errors, symbol errors to failed codewords, and failed codewords back to output bit errors. For the first step, a symbol is bad if any of its $m$ bits is wrong.</p>
+
+<div class="eq" data-label="Bit errors to symbol errors" data-src="Derived" data-cite="1">
+$$ p_s = 1 - (1-b)^m \;\approx\; m\,b \qquad (b \ll 1) $$
+<div class="where">$b$ pre-FEC bit-error ratio · $p_s$ probability that an $m$-bit symbol contains at least one error (ten bad bits in one symbol still spoil only one symbol)</div>
+</div>
+<p>With independent errors, the number of bad symbols among the $n$ of a codeword is binomial with probability $p_s$ each. The decode fails when that number exceeds $t$. Well below threshold the first term of the sum, $j = t+1$, dominates, and its power of $p_s$ sets the slope.</p>
+
+<div class="eq key" data-label="Uncorrectable-codeword probability" data-src="Binomial tail for independent symbol errors" data-cite="1">
+$$ P_{\mathrm{UC}} = \sum_{j=t+1}^{n}\binom{n}{j}\,p_s^{\,j}\,(1-p_s)^{\,n-j} \;\approx\; \binom{n}{t+1}\,p_s^{\,t+1} \qquad\Rightarrow\qquad \frac{\dd \log P_{\mathrm{UC}}}{\dd \log p_s} \to t+1 $$
+<div class="where">$P_{\mathrm{UC}}$ probability that a codeword holds more than $t$ bad symbols · KP4 slope 16: one decade of raw BER buys sixteen decades of output</div>
+</div>
+<p>Where (I4.9) comes from: with independent symbol errors the number of bad symbols in a codeword is binomial; the decode fails when it exceeds $t$, and well below threshold the first term of the tail carries the sum.</p>
+<div class="deriv">
+<div class="dl"><div class="dm">$$ P(j) = \binom{n}{j}\,p_s^{\,j}\,(1-p_s)^{\,n-j} $$</div><div class="dw">each of the $n$ symbols is bad with probability $p_s$ from (I4.8), independently</div></div>
+<div class="dl"><div class="dm">$$ P_{\mathrm{UC}} = \sum_{j=t+1}^{n} P(j) $$</div><div class="dw">the decoder repairs up to $t$ bad symbols (I4.7) and fails beyond: the sum in (I4.9)</div></div>
+<div class="dl"><div class="dm">$$ \frac{P(j+1)}{P(j)} = \frac{n-j}{j+1}\,\frac{p_s}{1-p_s} \ll 1 \quad (j \ge t+1) $$</div><div class="dw">for $n\,p_s \ll t+2$ each term is much smaller than the one before, so $j = t+1$ dominates</div></div>
+<div class="dl"><div class="dm">$$ P_{\mathrm{UC}} \approx \binom{n}{t+1}\,p_s^{\,t+1}(1-p_s)^{\,n-t-1} \approx \binom{n}{t+1}\,p_s^{\,t+1} $$</div><div class="dw">$(1-p_s)^{n-t-1} \approx 1$ when $n\,p_s \ll 1$; near threshold ($n\,p_s \approx 1$) this overestimates by a few times</div></div>
+<div class="dl"><div class="dm">$$ \log P_{\mathrm{UC}} \approx \log\binom{n}{t+1} + (t+1)\log p_s \;\Rightarrow\; \frac{\dd \log P_{\mathrm{UC}}}{\dd \log p_s} \to t+1 $$</div><div class="dw">a straight line on log–log axes: equation (I4.9)</div></div>
+<div class="dl"><div class="dm">$$ p_s = 1 - (1-b)^{m} = 1 - (1 - 10^{-5})^{10} = 1.0\times10^{-4} $$</div><div class="dw">check, KP4 ($n = 544$, $t = 15$, $m = 10$) at $b = 10^{-5}$</div></div>
+<div class="dl"><div class="dm">$$ \begin{aligned} P_{\mathrm{UC}} &\approx \binom{544}{16}\,p_s^{\,16} = 2.25\times10^{30} \times \left(1.0\times10^{-4}\right)^{16} \\ &= 2.25\times10^{-34} \end{aligned} $$</div><div class="dw">the full sum gives $2.14\times10^{-34}$: the leading term is 5 % high here</div></div>
+</div>
+
+<p>A failed codeword keeps its $j$ bad symbols, and they reach the output. Weighting each term of the same sum by $j/n$ gives the fraction of output symbols that are wrong, and the factor $b/p_s$ converts that to bits.</p>
+
+<div class="eq" data-label="Post-FEC bit-error ratio" data-src="Derived: a failed decode leaves its j bad symbols, about one wrong bit each" data-cite="1">
+$$ \mathrm{BER}_{\mathrm{out}} \approx \frac{b}{p_s}\cdot\frac{1}{n}\sum_{j=t+1}^{n} j\,\binom{n}{j}\,p_s^{\,j}(1-p_s)^{\,n-j} $$
+<div class="where">$j$ bad symbols left in a failed codeword · $b/p_s \approx 1/m$ converts symbols back to bits</div>
+</div>
+<p>The threshold $b^{*}$ is the raw BER at which $\mathrm{BER}_{\mathrm{out}}$ just meets the target. Coding gain restates it as eye opening through the slicer equation: without the code the link needs $h_0/\sigma = Q^{-1}(\mathrm{BER}_{\mathrm{target}})$, with it only $Q^{-1}(b^{*})$. The net figure subtracts the extra noise admitted by the faster line rate.</p>
+
+<div class="eq" data-label="Coding gain" data-src="Derived from BER = Q(h₀/σ)" data-cite="1">
+$$ G_{\mathrm{gross}} = 20\log_{10}\frac{Q^{-1}(\mathrm{BER}_{\mathrm{target}})}{Q^{-1}(b^{*})}, \qquad G_{\mathrm{net}} = G_{\mathrm{gross}} - 10\log_{10}\frac{n}{k} $$
+<div class="where">gains in electrical dB ($20\log_{10}$ of the amplitude ratio at the slicer); in optical power they are half as many dB: KP4 from its $3.6\times10^{-4}$ threshold (table of Section 5) to $10^{-12}$ gives $\tfrac12 \times 20\log_{10}(7.03/3.38) = 3.2$ dB optical gross (<a data-ch-link="H3"></a> starts from the $2.4\times10^{-4}$ budget with PAM4 prefactors and finds 3.1 dB) · $b^{*}$ pre-FEC threshold · $10\log_{10}(n/k)$ extra noise bandwidth of the faster line rate (white noise only; a lossy channel costs more)</div>
+</div>
+
+<div class="demo" id="demo-fec"></div>
+<script>
+(function () {
+  function lgamma(x) { var c = [0.99999999999980993, 676.5203681218851, -1259.1392167224028, 771.32342877765313, -176.61502916214059, 12.507343278686905, -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7]; x -= 1; var a = c[0], t = x + 7.5; for (var i = 1; i < 9; i++) a += c[i] / (x + i); return 0.5 * Math.log(2 * Math.PI) + (x + 0.5) * Math.log(t) - t + Math.log(a); }
+  function lch(n, k) { return lgamma(n + 1) - lgamma(k + 1) - lgamma(n - k + 1); }
+  /* exact binomial tail in the log domain: returns { ps, ucr, ber } */
+  function rs(n, t, m, b) {
+    var ps = -Math.expm1(m * Math.log1p(-b)), lp = Math.log(ps), lq = Math.log1p(-ps), ucr = 0, ej = 0;
+    for (var j = t + 1; j <= n; j++) { var p = Math.exp(lch(n, j) + j * lp + (n - j) * lq); ucr += p; ej += j * p; if (j > t + 40 && p < ucr * 1e-17) break; }
+    return { ps: ps, ucr: ucr, ber: (b / ps) * ej / n };
+  }
+  function thr(n, t, target) { var lo = 1e-7, hi = 1e-2; for (var i = 0; i < 48; i++) { var mid = Math.sqrt(lo * hi); if (rs(n, t, 10, mid).ber > target) hi = mid; else lo = mid; } return lo; }
+  /* bursts of a symbols, interleave depth D: Poisson number of bursts touching a codeword */
+  function burst(n, t, ps, a, D) {
+    var lam = ps / a * n * Math.min(a, D), dep = Math.ceil(a / D), M = Math.floor(t / dep) + 1, term = Math.exp(-lam + M * Math.log(lam) - lgamma(M + 1)), s = 0;
+    for (var k = M; k < M + 80; k++) { s += term; term *= lam / (k + 1); }
+    return Math.min(1, s);
+  }
+  window.H4fec = { rs: rs, thr: thr, burst: burst, lch: lch };
+  Course.demo('#demo-fec', {
+    title: 'Pre-FEC to post-FEC — random errors, bursts and interleaving',
+    plots: 2,
+    controls: [
+      { key: 'b', label: 'Pre-FEC BER (operating point)', min: 1e-6, max: 1e-2, value: 2e-4, log: true, fmt: function (v) { return Course.fmt(v, 2); } },
+      { key: 'target', type: 'select', label: 'Post-FEC BER target', options: [['1e-12', '10⁻¹²'], ['1e-13', '10⁻¹³'], ['1e-15', '10⁻¹⁵']], value: '1e-15' },
+      { key: 'a', label: 'Burst length', min: 1, max: 40, step: 1, value: 20, unit: 'symbols' },
+      { key: 'D', type: 'select', label: 'Interleave depth D', options: [['1', '1 (none)'], ['2', '2 codewords'], ['4', '4 codewords']], value: '4' }
+    ],
+    render: function (v, ui) {
+      var M = Course.math, tg = +v.target, D = +v.D, bs = M.logspace(1e-6, 1e-2, 90), kr = [], kp = [], un = [], r1 = [], r2 = [], r3 = [];
+      bs.forEach(function (b) {
+        var x = rs(528, 7, 10, b), y = rs(544, 15, 10, b);
+        un.push([b, b]); kr.push([b, Math.max(x.ber, 1e-40)]); kp.push([b, Math.max(y.ber, 1e-40)]);
+        r1.push([b, Math.max(y.ucr, 1e-40)]); r2.push([b, Math.max(burst(544, 15, y.ps, v.a, 1), 1e-40)]); r3.push([b, Math.max(burst(544, 15, y.ps, v.a, D), 1e-40)]);
+      });
+      var now = rs(544, 15, 10, v.b), tk = thr(528, 7, tg), tp = thr(544, 15, tg), pb1 = burst(544, 15, now.ps, v.a, 1), pbD = burst(544, 15, now.ps, v.a, D);
+      ui.plot(0, { title: 'Post-FEC BER, independent errors',
+        x: { label: 'Pre-FEC BER', log: true, min: 1e-6, max: 1e-2, short: 'pre-FEC BER' }, y: { label: 'Post-FEC BER', log: true, min: 1e-24, max: 1e-2 },
+        series: [{ name: 'No FEC', pts: un, color: 'var(--ink-3)', dash: true }, { name: 'KR4 RS(528,514)', pts: kr, color: 2 }, { name: 'KP4 RS(544,514)', pts: kp, color: 1 }],
+        marks: [{ h: tg, label: 'target', left: true }, { pt: [tk, tg], color: 2 }, { pt: [tp, tg], color: 1 }, { pt: [v.b, Math.max(now.ber, 1e-24)], color: 1 }],
+        draw: function (c) {          /* each code's threshold: the pre-FEC BER where its curve crosses the target */
+          Lbl(c, v.b, Math.max(now.ber, 1e-24), 'operating point', { bold: false, at: [[-8, -8, 'end'], [8, -8, 'start'], [-8, -22, 'end'], [8, -22, 'start'], [-8, 17, 'end']] });
+          Lbl(c, tk, tg, 'KR4: ' + Course.fmt(tk, 2), { color: 'var(--s2)', at: [[-30, 17, 'end'], [-44, 31, 'end'], [-8, -8, 'end']] });   /* short, and far enough left that it clears the steep curve below the dot */
+          Lbl(c, tp, tg, 'KP4 threshold ' + Course.fmt(tp, 3), { color: 'var(--s1)', at: [[8, 17, 'start'], [8, 31, 'start'], [8, -8, 'start']] });
+        } });
+      ui.plot(1, { title: 'KP4 uncorrectable-codeword probability',
+        x: { label: 'Pre-FEC BER (same average in all three curves)', log: true, min: 1e-6, max: 1e-2, short: 'pre-FEC BER' }, y: { label: 'P(codeword fails)', log: true, min: 1e-24, max: 1 },
+        series: [{ name: 'Random errors', pts: r1, color: 1 }, { name: v.a + '-symbol bursts, no interleave', pts: r2, color: 8 }, { name: v.a + '-symbol bursts, depth ' + D, pts: r3, color: 3, dash: D === 1 }],
+        marks: [{ v: v.b }, { pt: [v.b, Math.max(now.ucr, 1e-24)], color: 1 }, { pt: [v.b, Math.max(pb1, 1e-24)], color: 8 }].concat(D > 1 ? [{ pt: [v.b, Math.max(pbD, 1e-24)], color: 3 }] : []),
+        draw: function (c) {          /* the three failure probabilities at the operating point, on their curves */
+          var side = v.b < 3e-4 ? [[8, 4, 'start'], [8, -8, 'start'], [8, 17, 'start'], [-8, 4, 'end'], [-8, -8, 'end'], [-8, 17, 'end'], [8, 31, 'start'], [8, 45, 'start']] : [[-8, 4, 'end'], [-8, -8, 'end'], [-8, 17, 'end'], [8, 4, 'start'], [8, -8, 'start'], [8, 17, 'start'], [-8, 31, 'end'], [-8, 45, 'end'], [-8, 59, 'end']];
+          Lbl(c, v.b, Math.max(pb1, 1e-24), 'bursts: ' + Course.fmt(pb1, 2), { color: 'var(--s8)', at: [[-8, 26, 'end'], [8, 26, 'start']].concat(side) });   /* the burst curve is nearly flat: go well below it */
+          if (D > 1) Lbl(c, v.b, Math.max(pbD, 1e-24), 'depth ' + D + ': ' + Course.fmt(pbD, 2), { color: 'var(--s3)', at: side });
+          Lbl(c, v.b, Math.max(now.ucr, 1e-24), 'random: ' + Course.fmt(now.ucr, 2), { color: 'var(--s1)', at: side });
+        } });
+      var gross = 20 * Math.log10(M.Qinv(tg) / M.Qinv(tp));
+      ui.readout([['KP4 gross / net coding gain', gross.toFixed(2) + ' / ' + (gross - 10 * Math.log10(544 / 514)).toFixed(2) + ' dB'], ['Interleaver delay per end', (D * 51.2).toFixed(0) + ' ns']]);
+      ui.badge(now.ber <= tg ? 'Below threshold' : 'Above threshold', now.ber <= tg ? 'good' : 'bad');
+      ui.note('Left: exact binomial tail, independent bit errors, 10-bit symbols. Right: burst model — Poisson error events, each corrupting <b>a</b> consecutive symbols, same average symbol-error ratio as the random case; depth-D interleaving deals a burst over D codewords. Delay is for a 106.25 Gb/s lane (51.2 ns per codeword).');
+    }
+  });
+})();
+</script>
+
+<div class="ex" data-title="the KP4 threshold on paper">
+<p>First term only of (I4.10), with $j = t+1$, $b/p_s \approx 1/m$ and the first term of (I4.9): $\mathrm{BER}_{\mathrm{out}} \approx \frac{t+1}{n\,m}\binom{n}{t+1}p_s^{\,t+1}$ with $\binom{544}{16} = 2.25\e{30}$. Setting this to $10^{-15}$, then $b \approx p_s/m$ (I4.8):</p>
+$$ p_s \approx 2.1\e{-3} \;\Rightarrow\; b \approx \frac{p_s}{m} \approx 2.1\e{-4} \qquad\text{(exact solve: } b^{*} = 2.26\e{-4}\text{)} $$
+<p>Coding gain (I4.11), with $Q^{-1}(10^{-15}) = 7.94$ from the table of Section 2 and $Q^{-1}(2.26\e{-4}) = 3.51$:</p>
+$$ G_{\mathrm{gross}} = 20\log_{10}\frac{Q^{-1}(\mathrm{BER}_{\mathrm{target}})}{Q^{-1}(b^{*})} = 20\log_{10}\frac{Q^{-1}(10^{-15})}{Q^{-1}(2.26\e{-4})} = 20\log_{10}\frac{7.94}{3.51} = 7.1\un{dB} $$
+$$ G_{\mathrm{net}} = G_{\mathrm{gross}} - 10\log_{10}\frac{n}{k} = 7.10 - 0.25 = 6.85\un{dB} $$
+<p>Seven decibels of eye for 5.8 % of rate.</p>
+</div>
+
+<div class="trap"><p><b>Post-FEC BER is not a margin gauge.</b> On the cliff the output is either error-free for days or unusable; monitor the pre-FEC BER and the corrected-symbols histogram instead. The histogram and the law it follows are in the appendix, (I4.A1).</p></div>
+</section>
+
+<section class="sec" id="bursts">
+<h2>Bursts, precoding and interleaving</h2>
+<p class="lead">The waterfall assumed independent errors; a DFE breaks that assumption, because its errors come in runs.</p>
+
+<div class="eq" data-label="What defeats the code" data-src="Follows from t being a per-codeword count" data-cite="1">
+$$ \text{more than } t \text{ bad symbols in one codeword} \;\Rightarrow\; \text{decode fails, at any average BER} $$
+</div>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 250" role="img" aria-label="Three rows of sixty symbols. Row one: six isolated symbol errors. Row two: twenty consecutive symbol errors in a burst, longer than the fifteen the code can repair. Row three: the same burst with symbols dealt in turn to four codewords A, B, C and D, so each codeword receives five.">
+  <defs><pattern id="h4cells" width="11" height="22" patternUnits="userSpaceOnUse"><rect width="11" height="22" style="fill:var(--surface-2);stroke:var(--rule);stroke-width:1"/></pattern></defs>
+  <text x="30" y="24" class="t">Random</text><text x="110" y="24" class="s">bad symbols spread out → every codeword sees few → all corrected</text>
+  <rect class="nostroke" x="30" y="34" width="660" height="22" style="fill:url(#h4cells)"/>
+  <rect class="nostroke" x="63" y="34" width="11" height="22" style="fill:var(--bad)"/><rect class="nostroke" x="173" y="34" width="11" height="22" style="fill:var(--bad)"/><rect class="nostroke" x="250" y="34" width="11" height="22" style="fill:var(--bad)"/><rect class="nostroke" x="393" y="34" width="11" height="22" style="fill:var(--bad)"/><rect class="nostroke" x="492" y="34" width="11" height="22" style="fill:var(--bad)"/><rect class="nostroke" x="635" y="34" width="11" height="22" style="fill:var(--bad)"/>
+  <text x="30" y="92" class="t">Burst</text><text x="110" y="92" class="s">20 consecutive bad symbols in one codeword &gt; t = 15 → that codeword is lost</text>
+  <rect class="nostroke" x="30" y="102" width="660" height="22" style="fill:url(#h4cells)"/>
+  <rect class="nostroke" x="217" y="102" width="220" height="22" style="fill:var(--bad)"/>
+  <path class="ctrl" d="M217 130 v6 H382 v-6"/>
+  <text x="392" y="141" class="s ctrl">t = 15 symbols: the most one codeword can repair</text>
+  <text x="30" y="176" class="t">Burst, interleaved ×4</text><text x="200" y="176" class="s">symbols dealt to codewords A, B, C, D in turn → 5 bad symbols each ≤ 15</text>
+  <rect class="nostroke" x="30" y="186" width="660" height="22" style="fill:url(#h4cells)"/>
+  <rect class="nostroke" x="217" y="186" width="220" height="22" style="fill:var(--bad);opacity:.35"/>
+  <g style="font-size:9.5px;text-anchor:middle" class="f-ink"><text x="222.5" y="201.5">A</text><text x="233.5" y="201.5">B</text><text x="244.5" y="201.5">C</text><text x="255.5" y="201.5">D</text><text x="266.5" y="201.5">A</text><text x="277.5" y="201.5">B</text><text x="288.5" y="201.5">C</text><text x="299.5" y="201.5">D</text><text x="310.5" y="201.5">A</text><text x="321.5" y="201.5">B</text><text x="332.5" y="201.5">C</text><text x="343.5" y="201.5">D</text><text x="354.5" y="201.5">A</text><text x="365.5" y="201.5">B</text><text x="376.5" y="201.5">C</text><text x="387.5" y="201.5">D</text><text x="398.5" y="201.5">A</text><text x="409.5" y="201.5">B</text><text x="420.5" y="201.5">C</text><text x="431.5" y="201.5">D</text></g>
+  <text x="30" y="236" class="s">one cell = one 10-bit symbol · 60 of the 544 symbols of a codeword shown</text>
+</svg>
+<div class="key-row"><span><i class="sw" style="background:var(--bad)"></i>bad symbol</span><span><i class="sw" style="background:var(--bad);opacity:.35"></i>bad symbol, shared among four codewords</span></div>
+<figcaption><b>Drawn:</b> three rows of codeword symbols (one cell = one 10-bit symbol, 60 of 544 shown) with the bad symbols marked: random errors, a 20-symbol burst, and the same burst interleaved over four codewords A–D. The code counts bad symbols codeword by codeword, so the arrangement of the errors matters as much as their number.</figcaption>
+</figure>
+
+<p>Interleaving deals consecutive symbols to $D$ codewords in turn, so a burst of $B$ symbols leaves at most $\lceil B/D\rceil$ in any one of them. The burst is corrected as long as that share does not exceed $t$. The cost is that $D$ codewords must be buffered at each end.</p>
+
+<div class="grid2">
+<div class="eq" data-label="Interleaving to depth D" data-src="Derived" data-cite="1">
+$$ \left\lceil \frac{B}{D} \right\rceil \le t \quad\Longleftrightarrow\quad B_{\max} = D\,t $$
+<div class="where">$B$ burst length in symbols · $D$ number of codewords the stream is dealt across</div>
+</div>
+<div class="eq" data-label="The price: latency" data-src="Derived: D codewords must be buffered at each end">
+$$ T_{\mathrm{cw}} = \frac{n\,m}{R_{\mathrm{line}}}, \qquad T_{\mathrm{interleave}} \approx D\,T_{\mathrm{cw}} \text{ per end} $$
+<div class="where">$R_{\mathrm{line}}$ line bit rate carrying the codeword · 51.2 ns for KP4 on one 106.25 Gb/s lane</div>
+</div>
+</div>
+<p>Precoding shortens the burst itself instead of spreading it. The transmitter subtracts the previous transmitted symbol from each data symbol, modulo 4, and the receiver undoes this by adding each sliced symbol to the one before it. A slicer error therefore enters two consecutive decoded symbols, and in an alternating run the two contributions cancel.</p>
+
+<div class="eq" data-label="PAM4 precoding 1/(1+D)" data-src="P. Anslow, “RS(544,514) FEC performance including precoding,” IEEE 802.3cd contribution, July 2016 · arithmetic verified here" data-cite="5">
+$$ \text{TX: } p_k = (d_k - p_{k-1}) \bmod 4 \qquad\qquad \text{RX: } \hat d_k = (\hat p_k + \hat p_{k-1}) \bmod 4 $$
+<div class="where">$D$ in $1/(1+D)$ a one-symbol delay, not the interleaving depth · $d_k$ data symbol (0…3) · $p_k$ transmitted symbol · $\hat p_k$ sliced symbol · slicer error $e_k$ → decoded error $e_k + e_{k-1}$: an alternating run $+1,-1,+1,\dots$ from a one-tap DFE cancels inside and leaves two errors, at entry and exit. Cost: an isolated error also becomes two.</div>
+</div>
+
+<div class="ex" data-title="same average, sixteen decades apart">
+<p>KP4, average $p_s = 10^{-3}$ delivered three ways (burst rate $r = p_s/B$ per symbol, $B = 20$):</p>
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Delivery</th><th class="num">P(codeword fails)</th><th>Reasoning</th></tr></thead>
+<tbody>
+<tr><td>Random</td><td class="num">1.4 × 10⁻¹⁸</td><td>exact binomial tail, $P_{\mathrm{UC}} = \sum_{j=t+1}^{n}\binom{n}{j}p_s^{\,j}(1-p_s)^{n-j}$ (I4.9)</td></tr>
+<tr><td>20-symbol bursts</td><td class="num">2.7 × 10⁻²</td><td>every burst kills its codeword: $P \approx r\,n = (p_s/B)\,n = (10^{-3}/20)\times 544$</td></tr>
+<tr><td>20-symbol bursts, $D = 4$</td><td class="num">5 × 10⁻⁶</td><td>$\lceil B/D\rceil$ (I4.13) $= \lceil 20/4\rceil = 5$ per codeword, so 4 bursts must coincide: $P \approx \lambda^4 e^{-\lambda}/4!$ with $\lambda = r\,D\,n = 0.109$</td></tr>
+</tbody></table></div>
+<p>Interleaving raises the failure order from one burst to four coinciding bursts. (A Monte-Carlo simulation gives $2.6\e{-2}$ and $1.2\e{-5}$.)</p>
+</div>
+</section>
+
+<section class="sec" id="architecture">
+<h2>Where the FEC sits, and what 200G per lane added</h2>
+<p class="lead">One code can protect the whole path from host chip to host chip, or the path can be split into separately protected segments.</p>
+
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 300" role="img" aria-label="Two FEC architectures. Top: end-to-end, one KP4 code from host to host with errors of the two electrical segments and the optical segment adding. Bottom: concatenated, the module adds and removes an inner Hamming code around the optical segment while KP4 stays end to end.">
+  <text x="16" y="20" class="t">End-to-end: one code, three segments share its budget</text>
+  <rect class="box-elec" x="16" y="34" width="100" height="46" rx="6"/><text x="66" y="54" class="mid">host chip</text><text x="66" y="70" class="mid s">KP4 encode</text>
+  <line class="elec" x1="116" y1="57" x2="204" y2="57" marker-end="url(#arr-elec)"/><text x="160" y="48" class="mid s elec">electrical 1</text>
+  <rect class="box" x="208" y="34" width="100" height="46" rx="6"/><text x="258" y="54" class="mid">module</text><text x="258" y="70" class="mid s">no FEC</text>
+  <line class="opt thick" x1="308" y1="57" x2="406" y2="57" marker-end="url(#arr-opt)"/><text x="358" y="48" class="mid s opt">fibre</text>
+  <rect class="box" x="412" y="34" width="100" height="46" rx="6"/><text x="462" y="54" class="mid">module</text><text x="462" y="70" class="mid s">no FEC</text>
+  <line class="elec" x1="512" y1="57" x2="600" y2="57" marker-end="url(#arr-elec)"/><text x="556" y="48" class="mid s elec">electrical 2</text>
+  <rect class="box-elec" x="604" y="34" width="100" height="46" rx="6"/><text x="654" y="54" class="mid">host chip</text><text x="654" y="70" class="mid s">KP4 decode</text>
+  <path class="elec" d="M66 88 v8 H654 v-8"/>
+  <text x="360" y="114" class="mid s elec">KP4 span: BER(electrical 1) + BER(optical) + BER(electrical 2) ≤ pre-FEC threshold</text>
+
+  <text x="16" y="158" class="t">Concatenated (200G-per-lane optics): an inner code guards the optical hop</text>
+  <rect class="box-elec" x="16" y="172" width="100" height="46" rx="6"/><text x="66" y="192" class="mid">host chip</text><text x="66" y="208" class="mid s">KP4 encode</text>
+  <line class="elec" x1="116" y1="195" x2="204" y2="195" marker-end="url(#arr-elec)"/><text x="160" y="186" class="mid s elec">106.25 GBd</text>
+  <rect class="box-ctrl" x="208" y="172" width="100" height="46" rx="6"/><text x="258" y="192" class="mid">module</text><text x="258" y="208" class="mid s">+ inner encode</text>
+  <line class="opt thick" x1="308" y1="195" x2="406" y2="195" marker-end="url(#arr-opt)"/><text x="358" y="186" class="mid s opt">113.4375 GBd</text>
+  <rect class="box-ctrl" x="412" y="172" width="100" height="46" rx="6"/><text x="462" y="192" class="mid">module</text><text x="462" y="208" class="mid s">inner decode</text>
+  <line class="elec" x1="512" y1="195" x2="600" y2="195" marker-end="url(#arr-elec)"/><text x="556" y="186" class="mid s elec">106.25 GBd</text>
+  <rect class="box-elec" x="604" y="172" width="100" height="46" rx="6"/><text x="654" y="192" class="mid">host chip</text><text x="654" y="208" class="mid s">KP4 decode</text>
+  <path class="ctrl" d="M258 226 v8 H462 v-8"/>
+  <text x="360" y="251" class="mid s ctrl">inner span: Hamming(128,120), soft-decision, with a convolutional interleaver</text>
+  <path class="elec" d="M66 226 v36 H654 v-36"/>
+  <text x="360" y="280" class="mid s elec">outer KP4 span: keeps its 15 symbols for what the inner code leaves</text>
+</svg>
+<div class="key-row"><span><i class="sw" style="background:var(--c-elec)"></i>electrical lane / outer KP4</span><span><i class="sw" style="background:var(--c-opt)"></i>optical lane</span><span><i class="sw" style="background:var(--c-ctrl)"></i>inner code</span></div>
+<figcaption><b>Drawn:</b> two link chains host → module → fibre → module → host: top, one KP4 code spanning all three segments; bottom, concatenated, with an inner Hamming(128,120) code over the optical hop only. At 200 Gb/s per lane the optical hop alone can use up the KP4 budget, so the IEEE P802.3dj drafts define two optical modes: KP4 only at 106.25 GBd, and KP4 plus an inner Hamming(128,120) code at 113.4375 GBd.</figcaption>
+</figure>
+
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Lever</th><th>Fixes</th><th>Costs</th></tr></thead>
+<tbody>
+<tr><td>Stronger outer code (KR4 → KP4)</td><td>Random-error operating point</td><td>Line rate (+3 %), decoder power, one codeword of delay</td></tr>
+<tr><td>Precoding</td><td>DFE error-propagation runs</td><td>Doubles isolated errors</td></tr>
+<tr><td>Interleaving</td><td>Bursts longer than $t$ symbols</td><td>Delay ∝ depth, at both ends</td></tr>
+<tr><td>Inner (concatenated) code</td><td>A noisy optical hop at 200G per lane</td><td>Line rate (+6.8 %), module DSP power, more delay</td></tr>
+<tr><td>Segmented FEC (decode and re-encode in the module)</td><td>Each segment gets the full budget</td><td>A decoder in every module: power, delay</td></tr>
+</tbody></table></div>
+
+<div class="industry" data-title="latency is the currency">
+<p><span class="co">Broadcom</span><span class="co">Marvell</span> and other PAM4 digital-signal-processor (DSP) suppliers implement KP4 in the host serializer/deserializer (SerDes) and, for 200G-per-lane optics, the inner code inside the module DSP. The <span class="co">UALink Consortium</span> specification for AI accelerator links (200G 1.0, April 2025) reuses the IEEE P802.3dj physical layer but adds 1-way and 2-way codeword-interleave modes: less burst protection for lower FEC latency.</p>
+<p><b>The shared challenge:</b> an AI scale-up fabric prices round-trip latency in hundreds of nanoseconds, while coding gain is bought in buffered codewords. FEC depth is therefore a system decision, taken with equaliser architecture (how bursty are the errors?) and reach. <span class="asof">As of 2026; IEEE P802.3dj completed its IEEE SA ballot in October 2026; Standards Board approval was not confirmed as of November 2026 — check its current status.</span></p>
+</div>
+</section>
+
+<section class="sec check" id="check">
+<h2>Check yourself</h2>
+<details><summary>A 53.125 Gb/s lane runs error-free for 10 minutes. What can you claim?</summary><p>Bits sent, $N = R\,T$: $N = 53.125\e{9} \times 600 = 3.2\e{13}$ bits. Zero errors, so the bound $N = -\ln(1-\mathrm{CL})/\mathrm{BER}$ (I4.2) applies; with 95 % confidence $\mathrm{BER} \lt 3/N = 9.4\e{-14}$: a bound, not a value.</p></details>
+<details><summary>Why are RS symbols for Ethernet 10 bits wide and not 8?</summary><p>Codeword length, $n \le 2^m - 1$ (I4.7): $m = 8$ gives 255, too short for 528 or 544; $m = 10$ allows 1023.</p></details>
+<details><summary>The raw BER of a KP4 link degrades from $1\e{-4}$ to $2\e{-4}$. Roughly how much worse is the post-FEC result?</summary><p>Waterfall slope, $\dd \log P_{\mathrm{UC}}/\dd \log p_s \to t+1$ (I4.9): ≈ 16 decades per decade. A factor of 2 in is $\log_{10}2 = 0.30$ decades, so about $(t+1)\log_{10}2 = 16 \times 0.30 \approx 4.8$ decades worse out (exact binomial, $\mathrm{BER}_{\mathrm{out}}$ (I4.10): 4.6, from $4.0\e{-21}$ to $1.6\e{-16}$) — from far below any target to close to the $10^{-15}$ threshold at $2.26\e{-4}$.</p></details>
+<details><summary>A DFE produces error bursts up to 40 symbols long. Is KP4 with 4-codeword interleaving safe against a single burst?</summary><p>Interleaving condition, $\lceil B/D \rceil \le t$ (I4.13): $\lceil 40/4 \rceil = 10 \le 15$: a single burst is corrected. Failure needs two bursts in the same interleaver group ($20 \gt 15$), so it is second-order in the burst rate. Without interleaving, $40 \gt 15$ and every burst loses a codeword.</p></details>
+<details><summary>Why can a statistical eye simulation be right for NRZ and wrong for PAM4 on the same receiver?</summary><p>The statistical method assumes linear superposition. A compressing amplifier is odd and monotone, so it never changes the sign of an NRZ sample. PAM4's outer thresholds sit at $\pm\tfrac23$; compression pulls the outer levels toward them and collapses the outer eyes.</p></details>
+<details><summary>What does precoding do to a run of nine consecutive DFE errors that alternate in sign, and to a single isolated error?</summary><p>Decoded error is $e_k + e_{k-1}$ (I4.15). Inside the alternating run consecutive errors cancel, leaving one error at the start and one just after the end: nine become two. An isolated error also becomes two, so precoding helps only when runs dominate.</p></details>
+</section>
+
+<section class="sec appendix" id="appendix"><h2>Appendix</h2>
+
+<h3>What the decoder reports</h3>
+<p class="lead">The corrected-symbols histogram that the trap box of Section 6 recommends watching: every decoded codeword reports how many symbols it fixed, and the histogram of that count is the link's live margin display.</p>
+<p>The decoder knows how many symbols it changed in each codeword. Added up, its corrections estimate the pre-FEC BER; sorted by count, they follow the same binomial distribution as in the waterfall, up to $j = t$.</p>
+
+<div class="eq" data-label="Telemetry from the decoder" data-src="Derived · counters of this kind are defined for the RS-FEC sublayer in IEEE 802.3 Clause 91" data-num="A1" id="eq-A1">
+$$ \widehat{b} \approx \frac{\text{corrected bits}}{\text{received bits}}, \qquad P(K = j) = \binom{n}{j}p_s^{\,j}(1-p_s)^{n-j}, \quad j = 0 \dots t $$
+<div class="where">$\widehat{b}$ estimated pre-FEC BER · $K$ bad symbols the decoder found in one codeword (here, not the error count of Section 1)</div>
+</div>
+<div class="demo" id="demo-hist"></div>
+<script>
+Course.demo('#demo-hist', {
+  title: 'Corrected symbols per codeword — the FEC margin histogram',
+  controls: [
+    { key: 'b', label: 'Pre-FEC BER', min: 1e-5, max: 3e-3, value: 2.4e-4, log: true, fmt: function (v) { return Course.fmt(v, 2); } },
+    { key: 'code', type: 'select', label: 'Code', options: [['kp4', 'KP4 RS(544,514)'], ['kr4', 'KR4 RS(528,514)']], value: 'kp4' }
+  ],
+  render: function (v, ui) {
+    var n = v.code === 'kp4' ? 544 : 528, t = v.code === 'kp4' ? 15 : 7, ps = -Math.expm1(10 * Math.log1p(-v.b)), pts = [], tail = 0;
+    for (var j = 0; j <= 26; j++) { var p = Math.exp(window.H4fec.lch(n, j) + j * Math.log(ps) + (n - j) * Math.log1p(-ps)); pts.push([j, Math.max(p, 1e-30)]); }
+    tail = window.H4fec.rs(n, t, 10, v.b).ucr;
+    ui.plot({ x: { label: 'Bad symbols in a codeword, j', min: 0, max: 26, short: 'j' }, y: { label: 'Fraction of codewords', log: true, min: 1e-20, max: 1 },
+      series: [{ name: 'P(K = j)', pts: pts, color: 1, points: true }],
+      marks: [{ band: [t + 0.5, 26], label: 'uncorrectable: P(K > ' + t + ') = ' + Course.fmt(tail, 2), color: 8 }, { v: t + 0.5, label: 't = ' + t, dy: 16 }, { v: n * ps, color: 1 }],
+      draw: function (c) {          /* the mean of the histogram, and its first bar: codewords the decoder did not have to touch */
+        Lbl(c, n * ps, 1e-20, 'mean ' + (n * ps).toFixed(2) + ' bad symbols', { color: 'var(--s1)', at: [[5, -6, 'start'], [-5, -6, 'end']] });
+        Lbl(c, 0, pts[0][1], (100 * Math.exp(n * Math.log1p(-ps))).toFixed(1) + ' % need no correction', { color: 'var(--s1)', at: [[120, 8, 'start', true], [40, 24, 'start', true], [8, 24, 'start'], [8, 40, 'start'], [8, 60, 'start'], [8, 80, 'start'], [8, 100, 'start'], [8, 120, 'start']] });
+      } });
+    ui.note('Independent errors. A healthy histogram dies away well before bin t. Bursts show up as a second hump at high j that the average pre-FEC BER does not reveal.');
+  }
+});
+</script>
+</section>
+
+<section class="sec sources" id="sources">
+<h2>Sources</h2>
+<ol class="srclist"><li id="src-1"><a data-note="day24">Study notes, Day 24</a> (BER, bathtubs, statistical versus bit-by-bit) and <a data-note="day25">Day 25</a> (RS-FEC, bursts, interleaving). Thresholds, coding gains and the burst example were recomputed here and agree with the notes ($b^{*} = 2.26\times10^{-4}$, 7.10 / 6.85 dB, $1.37\times10^{-18}$).</li><li id="src-2"><a data-book="li">M. P. Li, <i>Jitter, Noise, and Signal Integrity at High-Speed</i> (2007)</a>, chapter 4 (BER as a cumulative distribution, bathtub curves) and §5.4 (dual-Dirac).</li><li id="src-3"><a data-book="saeckinger">E. Säckinger, <i>Analysis and Design of Transimpedance Amplifiers for Optical Receivers</i> (2018)</a>, §4.2 (noise and bit-error rate).</li><li id="src-4">IEEE Std 802.3, Clause 91 (Reed–Solomon FEC sublayer: RS(528,514) and RS(544,514)) and Clause 119 (200G/400G PCS with RS(544,514)).</li><li id="src-5">P. Anslow, “RS(544,514) FEC performance including precoding,” IEEE P802.3cd contribution, July 2016 (ieee802.org/3/cd/public/July16).</li><li id="src-6">IEEE P802.3dj task-force material (ieee802.org/3/dj): optical modes with KP4 only at 106.25 GBd and with the inner Hamming(128,120) code at 113.4375 GBd (inner code, soft-decision use of equaliser reliability and convolutional interleaver: Patra et al., patra_3dj_01b_2303).</li><li id="src-7">UALink Consortium, UALink 200G 1.0 white paper and specification webinar, April 2025 (ualinkconsortium.org).</li></ol>
+</section>
+
+</main>
+</body>
+</html>
