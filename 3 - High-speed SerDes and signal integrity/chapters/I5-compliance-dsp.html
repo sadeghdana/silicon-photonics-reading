@@ -19,7 +19,7 @@
     <dt>FFE, CTLE, DFE, MLSE</dt><dd>Feed-forward, continuous-time linear, decision-feedback equalisers; maximum-likelihood sequence estimation. They remove inter-symbol interference (ISI), never noise or crosstalk. <a data-ch-link="I2"></a></dd>
     <dt>Jitter: RJ, DJ, dual-Dirac</dt><dd>Random jitter (RJ), Gaussian $\sigma_{RJ}$, plus deterministic jitter (DJ) as two Diracs at $\pm A_{DD}$. <a data-ch-link="I3"></a></dd>
     <dt>Pre-FEC error ratio</dt><dd>With KP4 forward error correction (FEC) links are budgeted at a raw bit-error ratio (BER) near $10^{-4}$. <a data-ch-link="I4"></a></dd>
-    <dt>PAM4 levels, OMA, $R_{LM}$</dt><dd>Four-level pulse-amplitude modulation; outer optical modulation amplitude $P_3 - P_0$; level-mismatch ratio $R_{LM}$. <a data-ch-link="G2"></a></dd>
+    <dt>PAM4 levels, OMA, RLM</dt><dd>Four-level pulse-amplitude modulation; outer optical modulation amplitude $P_3 - P_0$; level-mismatch ratio RLM. <a data-ch-link="G2"></a></dd>
   </dl>
 </div>
 
@@ -40,7 +40,7 @@
   <text x="615" y="57" class="mid">RX die</text><text x="615" y="74" class="mid s">CTLE · ADC · DSP · CDR</text>
   <!-- metrics -->
   <text x="20" y="110" class="s">SNDR ≥ 32.5 dB (noise + distortion)</text>
-  <text x="20" y="126" class="s">R<tspan dy="3" font-size="9">LM</tspan><tspan dy="-3"> ≥ 0.95 (level spacing)</tspan></text>
+  <text x="20" y="126" class="s">RLM<tspan> ≥ 0.95 (level spacing)</tspan></text>
   <text x="20" y="142" class="s">J3u, J<tspan dy="3" font-size="9">RMS</tspan><tspan dy="-3">, even-odd jitter</tspan></text>
   <text x="20" y="158" class="s">ERL of the TX port</text>
   <text x="270" y="110" class="s">insertion loss at Nyquist ≤ budget</text>
@@ -67,11 +67,11 @@
   <text x="512" y="298" class="s">tested at a specified SECQ</text>
 </svg>
 <div class="key-row"><span><i class="sw c-elec"></i>electrical link and its limits</span><span><i class="sw c-ctrl"></i>COM: the combined test</span><span><i class="sw c-opt"></i>optical PMD</span></div>
-<figcaption><b>Drawn:</b> one link split into transmitter, channel and receiver, with the electrical limits each must meet listed under it (TX: SNDR, $R_{LM}$, jitter, ERL; channel: loss, ILD, ICN, ERL; RX: COM, tolerance tests, ERL) and the optical PMD limits below. One link, three suppliers, separate limits: any compliant transmitter, channel and receiver meet the raw error ratio together. Values: Optical Internetworking Forum (OIF) Common Electrical I/O (CEI), CEI-112G-LR / CEI-224G. TX/RX transmitter/receiver · DAC, ADC digital-to-analogue, analogue-to-digital converter · DSP digital signal processing · CDR clock and data recovery · SNDR signal-to-noise-and-distortion ratio · ILD insertion-loss deviation · FOM figure of merit · ICN integrated crosstalk noise · ERL effective return loss · COM channel operating margin · DER₀ target detector error ratio · PMD physical medium dependent sublayer · TDECQ, TECQ, SECQ transmitter-and-dispersion, transmitter, stressed eye closure, quaternary · RIN relative intensity noise.</figcaption>
+<figcaption><b>Drawn:</b> one link split into transmitter, channel and receiver, with the electrical limits each must meet listed under it (TX: SNDR, RLM, jitter, ERL; channel: loss, ILD, ICN, ERL; RX: COM, tolerance tests, ERL) and the optical PMD limits below. One link, three suppliers, separate limits: any compliant transmitter, channel and receiver meet the raw error ratio together. Values: Optical Internetworking Forum (OIF) Common Electrical I/O (CEI), CEI-112G-LR / CEI-224G. TX/RX transmitter/receiver · DAC, ADC digital-to-analogue, analogue-to-digital converter · DSP digital signal processing · CDR clock and data recovery · SNDR signal-to-noise-and-distortion ratio · ILD insertion-loss deviation · FOM figure of merit · ICN integrated crosstalk noise · ERL effective return loss · COM channel operating margin · DER₀ target detector error ratio · PMD physical medium dependent sublayer · TDECQ, TECQ, SECQ transmitter-and-dispersion, transmitter, stressed eye closure, quaternary · RIN relative intensity noise.</figcaption>
 </figure>
 <ul class="take">
   <li><b>COM is an adaptation experiment written down</b>Reference devices, an equaliser search, a noise sum: $20\log_{10}(A_s/A_{ni}) \ge 3$ dB.</li>
-  <li><b>Every metric polices one party</b>SNDR, $R_{LM}$, jitter: transmitter. ILD, ICN, ERL: channel. COM: the combination.</li>
+  <li><b>Every metric polices one party</b>SNDR, RLM, jitter: transmitter. ILD, ICN, ERL: channel. COM: the combination.</li>
   <li><b>Optics asks the same question</b>TDECQ: how much noise could a reference receiver still add? In silicon an ADC and DSP answer it, limited by effective number of bits (ENOB) and jitter.</li>
 </ul>
 </div>
@@ -97,7 +97,7 @@ $$ \mathrm{FOM} = 10\log_{10}\frac{A_s^2}{\sigma_{TX}^2 + \sigma_{ISI}^2 + \sigm
 <tr><td>ICN</td><td>channel</td><td>summed near-, far-end crosstalk (NEXT, FEXT)</td><td>receiver tolerance</td></tr>
 <tr><td>ERL</td><td>channel, ports</td><td>late reflections</td><td>loss, crosstalk</td></tr>
 <tr><td>SNDR</td><td>transmitter</td><td>noise + distortion</td><td>channel</td></tr>
-<tr><td>$R_{LM}$</td><td>transmitter</td><td>unequal level spacing</td><td>later compression</td></tr>
+<tr><td>RLM</td><td>transmitter</td><td>unequal level spacing</td><td>later compression</td></tr>
 <tr><td>J3u, $J_{RMS}$</td><td>transmitter</td><td>edge jitter</td><td>amplitude noise</td></tr>
 <tr><td>COM</td><td>all three</td><td>the adapted outcome</td><td>nonlinearity, bursts</td></tr>
 </tbody></table></div>
@@ -157,7 +157,7 @@ $$ \mathrm{FOM} = 10\log_{10}\frac{A_s^2}{\sigma_{TX}^2 + \sigma_{ISI}^2 + \sigm
   <text x="657" y="244" class="mid">sampler</text><text x="657" y="260" class="mid s">A<tspan dy="3" font-size="9">s</tspan><tspan dy="-3"> vs A</tspan><tspan dy="3" font-size="9">ni</tspan></text>
   <!-- noise injections -->
   <line class="ctrl" x1="59" y1="22" x2="59" y2="49" marker-end="url(#arr-ctrl)"/>
-  <text x="68" y="18" class="s ctrl">SNR<tspan dy="3" font-size="9">TX</tspan><tspan dy="-3"> 33.5 dB, R</tspan><tspan dy="3" font-size="9">LM</tspan><tspan dy="-3"> 0.95</tspan></text>
+  <text x="68" y="18" class="s ctrl">SNR<tspan dy="3" font-size="9">TX</tspan><tspan dy="-3"> 33.5 dB, RLM</tspan><tspan> 0.95</tspan></text>
   <line class="ctrl" x1="82" y1="302" x2="82" y2="274" marker-end="url(#arr-ctrl)"/>
   <text x="38" y="318" class="s ctrl">η₀ = 7.5 × 10⁻⁹ V²/GHz</text>
   <line class="ctrl" x1="298" y1="302" x2="298" y2="274" marker-end="url(#arr-ctrl)"/>
@@ -297,7 +297,7 @@ $$ \mathrm{SNDR} = 10\log_{10}\frac{p_{\max}^2}{\sigma_e^2 + \sigma_n^2} \;\ge\;
 </div>
 <div class="eq" data-label="Jitter from J3u and J_RMS" data-src="Dual-Dirac model; OIF-CEI-06.0 Eqs. (27-7), (27-8), Q₃d = 3.0902">
 $$ \begin{gathered} J_{RMS}^2 = A_{DD}^2 + \sigma_{RJ}^2 \\ \tfrac12 J_{3u} = A_{DD} + Q_{3d}\,\sigma_{RJ}, \quad Q(Q_{3d}) = 10^{-3} \end{gathered} $$
-<div class="where">$J_{3u}$ 0.05th to 99.95th percentile of the edge times · $J_{RMS}$ their standard deviation · CEI-112G-LR: $J_{3u} \le 0.106$ UI, $J_{RMS} \le 0.023$ UI, $R_{LM} \ge 0.95$</div>
+<div class="where">$J_{3u}$ 0.05th to 99.95th percentile of the edge times · $J_{RMS}$ their standard deviation · CEI-112G-LR: $J_{3u} \le 0.106$ UI, $J_{RMS} \le 0.023$ UI, $\mathrm{RLM} \ge 0.95$</div>
 </div>
 </div>
 
@@ -307,7 +307,7 @@ $$ \begin{aligned} A_{DD} &= \frac{\tfrac12 J_{3u} + Q_{3d}\sqrt{(Q_{3d}^2+1)J_{
 <p>Check, $J_{RMS} = \sqrt{A_{DD}^2 + \sigma_{RJ}^2}$ (I5.11): $\sqrt{0.0204^2 + 0.0105^2} = 0.023$. These are the $A_{DD} = 0.02$ UI and $\sigma_{RJ} = 0.01$ UI of the COM table (OIF-CEI-06.0 Table 27-1).</p>
 </div>
 
-<p class="lead">Level mismatch $R_{LM}$ is worked in <a data-ch-link="G2"></a>: 5 % top-level compression gives 0.897.</p>
+<p class="lead">Level mismatch RLM is worked in <a data-ch-link="G2"></a>: 5 % top-level compression gives 0.897.</p>
 </section>
 
 <section class="sec" id="c2m">
@@ -982,7 +982,7 @@ Course.demo('#demo-tdecq', {
       x: { label: 'Time (UI); eye centre at 0.5', min: 0, max: 2, short: 't (UI)' }, y: { label: 'Optical power (fraction of OMA)', min: -0.25, max: 1.25 },
       series: [{ name: 'eye', pts: eye, color: 1, opacity: 0.18, hover: false }],
       marks: [{ h: th[0] }, { h: th[1] }, { h: th[2] }, { band: [0.43, 0.47] }, { band: [0.53, 0.57] }],
-      draw: function (c) { Lbl(c, 2, 1.25, 'R_LM = ' + rlm.toFixed(3), { at: [[-4, 14, 'end']] }); } });
+      draw: function (c) { Lbl(c, 2, 1.25, 'RLM = ' + rlm.toFixed(3), { at: [[-4, 14, 'end']] }); } });
     var sig = Course.math.logspace(0.004, 0.2, 60), real = [], ideal = [], Qt = r.Qt, M = Course.math;
     sig.forEach(function (sg) {
       var a = r.at(sg).ser; real.push([sg, Math.max(a, 1e-12)]);
