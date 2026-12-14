@@ -150,6 +150,9 @@
 </svg>
 <figcaption><b>Drawn:</b> the name 800GBASE-DR4-2 (top row) split into its fields, read left to right (data rate, BASE, reach class, coding family, lanes, reach suffix), with four more names decoded below and one multi-source-agreement name for contrast. The digit counts lanes. The reach letter says whether a lane is a fibre pair (DR) or a wavelength (FR, LR).</figcaption>
 </figure>
+<details class="inwords"><summary>In words</summary>
+<p>The fields that change from module to module are the reach letter, the lane digit and the reach suffix. In 400GBASE-LR4-6 the suffix is the reach, 6 km; in SR4.2 the ".2" is two wavelengths per fibre. A name without "BASE", such as 400G-LR4-10, is a multi-source-agreement name, not an IEEE PMD.</p>
+</details>
 
 <p>The name fixes three counts at once. The port rate is shared equally among the lanes. Each lane is one wavelength on one fibre pair, so the lane count is the number of fibre pairs times the wavelengths per fibre, and each pair is two fibres.</p>
 
@@ -171,6 +174,9 @@ $$ R_{\mathrm{MAC}} = N_{\mathrm{lane}}\,R_{\mathrm{lane}}, \qquad N_{\mathrm{la
 <tr><td>ER</td><td>extended reach</td><td>duplex SMF</td><td class="num">40 km (ER1-20: 20 km)</td><td>LAN-WDM or coherent</td><td>metro</td></tr>
 <tr><td>ZR</td><td>no official expansion; beyond ER (80 km and more)</td><td>duplex SMF, DWDM, amplified</td><td class="num">80 km and beyond</td><td>coherent, C-band</td><td>between data centres</td></tr>
 </tbody></table></div>
+<details class="inwords"><summary>In words</summary>
+<p>Down the table the reach grows, the medium moves from copper to multimode to single-mode fibre, and the light moves from none, to cheap VCSELs, to single wavelengths, to WDM, and finally to coherent.</p>
+</details>
 </section>
 
 <section class="sec" id="lanes">
@@ -197,6 +203,9 @@ $$ f_{\mathrm{baud}} = \frac{R_{\mathrm{line}}/N_{\mathrm{lane}}}{\log_2 M} $$
 <p>800G over 4 lanes: $R_{\mathrm{line}} = 800 \times \tfrac{257}{256}\times\tfrac{544}{514} = 850\un{Gb/s}$ (G5.2), so $R_{\mathrm{line}}/N_{\mathrm{lane}} = 850/4 = 212.5\un{Gb/s}$ per lane $\Rightarrow f_{\mathrm{baud}} = \frac{R_{\mathrm{line}}/N_{\mathrm{lane}}}{\log_2 M}$ (G5.3) $= 212.5/2 = 106.25\un{GBd}$ with RS(544,514) only (copper, DR, FR4-500). An inner Hamming(128,120) FEC (Clause 177, P802.3dj drafts) in DR-2, FR4 and LR4 raises it to $113.4375\un{GBd}$, 6.8 % more: slightly above the $128/120 - 1 = 6.7\,\%$ of the Hamming parity alone.</p>
 <p>A 25G NRZ lane (100G-CWDM4) uses RS(528,514): (G5.2) with 528/514 in place of 544/514 gives $R_{\mathrm{line}} = 25 \times \tfrac{257}{256}\times\tfrac{528}{514} = 25.78125\un{Gb/s}$, and with $\log_2 M = 1$ (G5.3) the symbol rate is the same number, $25.78125\un{GBd}$.</p>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>So the same 800G name can mean two symbol rates, 106.25 or 113.4375 GBd, depending on the reach: the longer PMDs stack an inner code on top of KP4.</p>
+</details>
 
 <div class="tbl-wrap"><table class="tbl">
 <thead><tr><th>Lane</th><th>FEC (source)</th></tr></thead>
@@ -206,6 +215,9 @@ $$ f_{\mathrm{baud}} = \frac{R_{\mathrm{line}}/N_{\mathrm{lane}}}{\log_2 M} $$
 <tr><td>200G PAM4</td><td>RS(544,514) only: copper, DR and FR4-500 (500 m); RS(544,514) + Clause 177 inner FEC: DR-2, FR4, LR4 (P802.3dj drafts, Clauses 180–183)</td></tr>
 <tr><td>Coherent</td><td>400ZR: concatenated FEC with staircase code (OIF)</td></tr>
 </tbody></table></div>
+<details class="inwords"><summary>In words</summary>
+<p>The faster the lane and the longer the reach, the more coding is stacked on top.</p>
+</details>
 </section>
 
 <section class="sec" id="table">
@@ -237,6 +249,9 @@ $$ f_{\mathrm{baud}} = \frac{R_{\mathrm{line}}/N_{\mathrm{lane}}}{\log_2 M} $$
 <tr><td>800GBASE-LR1 / ER1-20 / ER1</td><td>1 coherent λ, DP-16QAM</td><td>1</td><td class="num">2</td><td class="num">10 / 20 / 40 km</td><td>P802.3dj</td></tr>
 <tr><td>1.6TBASE-DR8 / DR8-2</td><td>8 × 200G PAM4</td><td>1</td><td class="num">16</td><td class="num">500 m / 2 km</td><td>P802.3dj</td></tr>
 </tbody></table></div>
+<details class="inwords"><summary>In words</summary>
+<p>Down the table the lane rate climbs from 25 to 50, 100 and 200G, so the same port rate needs fewer lanes. The fibre column takes only three values: 2 for every duplex link (WDM, single lane or coherent), and 8 or 16 for the parallel ones. Across every generation the reach letters keep their meaning, DR 500 m, FR 2 km, LR 10 km, unless a suffix says otherwise.</p>
+</details>
 
 <figure class="fig">
 <svg class="sch" viewBox="0 0 720 232" role="img" aria-label="Five lane maps. 800G-DR4: eight fibres, one wavelength each. 800G-FR4: two fibres, four wavelengths each. 800G-DR8: sixteen fibres. 400G-SR4.2: four fibres, two wavelengths each travelling in opposite directions. 800G-LR1: two fibres, one coherent wavelength.">
@@ -290,6 +305,9 @@ $$ f_{\mathrm{baud}} = \frac{R_{\mathrm{line}}/N_{\mathrm{lane}}}{\log_2 M} $$
 <div class="key-row"><span><i class="sw" style="background:var(--c-opt)"></i>solid line: transmit · dashed: receive</span><span><i class="sw" style="background:var(--s1)"></i><i class="sw" style="background:var(--s2)"></i><i class="sw" style="background:var(--s3)"></i><i class="sw" style="background:var(--s4)"></i>dots: one colour per wavelength (four CWDM lanes)</span><span><i class="sw" style="background:var(--s1)"></i><i class="sw" style="background:var(--s5)"></i>SR4.2: two wavelengths, one each way</span><span><i class="sw" style="background:var(--s7)"></i>one coherent wavelength</span></div>
 <figcaption><b>Drawn:</b> five lane maps (800G-DR4, 800G-FR4, 800G-DR8, 400G-SR4.2, 800G-LR1) showing where the lanes go: solid lines transmit, dashed lines receive, dots are wavelengths. The four 800G links need 2 to 16 fibres. Fibre counts and connectors follow the OSFP MSA lane maps (Rev 5.22).</figcaption>
 </figure>
+<details class="inwords"><summary>In words</summary>
+<p>In DR4 and DR8 a lane is a fibre pair; in FR4 it is a wavelength, four colours sharing one fibre each way; in LR1 it is one coherent wavelength. In SR4.2 each of the four fibres carries two wavelengths travelling in opposite directions, which is how eight lanes fit on eight fibres.</p>
+</details>
 </section>
 
 <section class="sec" id="parallel">
@@ -392,6 +410,10 @@ Course.demo('#demo-planner', {
   }
 });
 </script>
+<details class="inwords"><summary>In words</summary>
+<p>At the defaults (800G ports, 200G PAM4 lanes, 64 ports, 0.5 km), the leaf switch of the example above, each port needs 4 lanes at 106.25 GBd (113.44 GBd with the inner FEC). Parallel DR4 needs 512 fibres and 256 fibre-km, 8 fibres per port on an MPO-12 with 8 of 12 lit, and can break out to 2 × 400G or 4 × 200G; duplex FR4 needs 128 fibres and 64 fibre-km, 2 fibres per port with 4 wavelengths each.</p>
+<p>Drop the lane rate to 100G: the lane count doubles to 8 and the parallel fibre count with it, while the WDM bar stays at 2 fibres per port. Raising the port rate or the port count scales both bars; the link length changes only the fibre-km. A lane rate above the port rate gives fewer than one lane: no standard combination.</p>
+</details>
 
 <div class="tbl-wrap"><table class="tbl">
 <thead><tr><th></th><th>Parallel fibre (DR)</th><th>WDM duplex (FR, LR)</th></tr></thead>
@@ -403,6 +425,9 @@ Course.demo('#demo-planner', {
 <tr><td>Connector</td><td>MPO-12 / MPO-16, more ends to clean</td><td>duplex LC or similar</td></tr>
 <tr><td>Wins when</td><td>short links, radix and breakout matter</td><td>long links, fibre is scarce or must pass a switch per fibre</td></tr>
 </tbody></table></div>
+<details class="inwords"><summary>In words</summary>
+<p>The whole trade in one line: parallel fibre spends glass to save optics, WDM spends optics to save glass.</p>
+</details>
 </section>
 
 <section class="sec" id="budget">
@@ -415,6 +440,9 @@ Course.demo('#demo-planner', {
 $$ \mathrm{IL}_{\mathrm{ch}} = \alpha_{\mathrm{cab}}\,L + A_{\mathrm{con}} $$
 <div class="where">$\alpha_{\mathrm{cab}}$ cabled-fibre attenuation used for planning (0.5 dB/km in the 2 km MSAs) · $L$ operating distance · $A_{\mathrm{con}}$ total connection-and-splice allocation<br>2 km: $0.5\times2 + 3.0 = 4.0$ dB · 10 km: $6.3 = 10\times0.43 + 2.0$ dB (0.43 dB/km implied; the 400G-LR4-10 MSA plans 0.47)</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>A module labelled 2 km is not really promising a distance: it promises to close a number of decibels, and the distance is one way to spend them. At 2 km most of the budget goes to connectors (3 of 4 dB); at 10 km most of it goes to glass (4.3 of 6.3 dB). The same equation, with the weight moving from one term to the other.</p>
+</details>
 <p>Two results follow from this sum. Subtracting the fibre loss from the channel loss leaves the connection allowance, and dividing that by the loss of one mated pair gives the number of connections that fit. Adding the penalty allocation to the channel loss gives the power budget the module must provide between minimum launch power and receiver sensitivity.</p>
 
 <div class="grid2">
@@ -427,6 +455,9 @@ $$ \mathrm{PB} = \mathrm{IL}_{\mathrm{ch}} + P_{\mathrm{alloc}} $$
 <div class="where">$\mathrm{PB}$ power budget: minimum launch minus receiver sensitivity · $P_{\mathrm{alloc}}$ allocation for penalties: transmitter and dispersion eye closure quaternary (TDECQ), dispersion, multipath interference (MPI)</div>
 </div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The power budget is larger than the channel loss: the module must close the loss of the cable plant and still leave room for everything that closes the eye after the light has arrived.</p>
+</details>
 
 <p>In the 2 km and 10 km rows of the table, the last column is the sum of the two before it. In the 100G-FR, 400G-FR4 row the connections take 3.0 dB of the 4.0 dB channel loss, and the penalty allocation is almost as large as the channel loss itself.</p>
 
@@ -441,6 +472,9 @@ $$ \mathrm{PB} = \mathrm{IL}_{\mathrm{ch}} + P_{\mathrm{alloc}} $$
 <tr><td>400G-LR4-10</td><td class="num">10 km</td><td class="num">2.0 dB</td><td class="num">6.3 dB</td><td class="num">4.7 dB</td><td class="num">11.0 dB</td></tr>
 </tbody></table></div>
 <p>FR4-500 row as printed in the baseline proposal (Welch et al., Jan 2024): its 3.5 dB channel loss is 3.0 dB of connections plus 0.25 dB of fibre, rounded up, and its 7.6 dB power budget is 0.2 dB more than 3.5 + 3.9 dB.</p>
+<details class="inwords"><summary>In words</summary>
+<p>Down the channel-loss column the budget grows only from 3 to 6.3 dB while the distance grows twenty times, because the connection allowance shrinks as the glass grows. The penalty column stays between 3 and almost 5 dB in every row: the penalties never go away.</p>
+</details>
 
 <div class="demo" id="demo-budget"></div>
 <script>
@@ -543,6 +577,10 @@ Course.demo('#demo-budget', {
   }
 });
 </script>
+<details class="inwords"><summary>In words</summary>
+<p>At the defaults (FR, 2 km at 0.5 dB/km, six connections of 0.5 dB, no splices) the ledger reads 1.00 dB of fibre plus 3.00 dB of connections, 4.00 dB in total against 4.0 dB allowed: margin +0.00 dB, and six connections fit.</p>
+<p>Add one connection and the margin goes negative. Lower the loss per connection to 0.25 dB and the band of connections that fit widens. Switch to LR and stretch the fibre to 10 km: the fibre bar now dominates. The checker covers insertion loss only; the penalty allocation is set aside separately, and reflections are checked on their own.</p>
+</details>
 
 <div class="ex" data-title="How many patch panels fit a DR link?">
 <p>Glass loss $\alpha_{\mathrm{cab}}L$ (G5.5): 500 m at <b>0.5 dB/km</b> is 0.25 dB of glass. With <b>0.5 dB connections</b> (the MSA planning values), connections that fit (G5.6):</p>
@@ -551,6 +589,9 @@ $$ N_{\mathrm{con}} \le \frac{\mathrm{IL}_{\mathrm{ch}} - \alpha_{\mathrm{cab}}L
 </div>
 
 <div class="trap"><p><b>A reach class is not a hard distance limit.</b> A 2 km FR link with eleven patch panels fails; a 3 km FR link with two clean connections may close. Budget the loss, then check dispersion (<a data-ch-link="G4"></a>) and reflections.</p></div>
+<details class="inwords"><summary>In words</summary>
+<p>The distance in the name is a planning label; the decibels are the real contract.</p>
+</details>
 </section>
 
 <section class="sec" id="copper">
@@ -594,6 +635,9 @@ $$ N_{\mathrm{con}} \le \frac{\mathrm{IL}_{\mathrm{ch}} - \alpha_{\mathrm{cab}}L
 <div class="key-row"><span><i class="sw" style="background:var(--c-elec)"></i>copper (electrical)</span><span><i class="sw" style="background:var(--c-opt)"></i>fibre (optical)</span></div>
 <figcaption><b>Drawn:</b> four cables, each drawn as two plugs joined by a cable, with the electronics or optics inside each plug drawn as boxes. Four rack-scale cables (Ethernet Alliance 2026 roadmap): direct-attach copper (DAC) has no electronics; active copper (ACC) adds a redriver; active electrical (AEC) adds retimers for longer copper; an active optical cable (AOC) hides an optical link inside a fixed-length cable.</figcaption>
 </figure>
+<details class="inwords"><summary>In words</summary>
+<p>Read the rows top to bottom: each adds a little more electronics, from nothing to a redriver (linear boost, no clock recovery) to retimers that regenerate the signal at each end, and the last swaps the copper for glass. That is the creep of active cables and optics into the rack.</p>
+</details>
 
 <p>Copper loss per metre rises with frequency. Two mechanisms add: skin-effect loss in the conductor, which grows as $\sqrt{f}$, and dielectric loss, which grows as $f$. The reach follows by evaluating this loss at the Nyquist frequency of the lane, half the symbol rate, and dividing it into the loss $A_{\max}$ that the equaliser can undo.</p>
 
@@ -607,6 +651,9 @@ $$ L_{\max} = \frac{A_{\max}}{\alpha(f_N)}, \qquad f_N = \frac{f_{\mathrm{baud}}
 <div class="where">$L_{\max}$ passive copper reach · $A_{\max}$ loss the serialiser/deserialiser (SerDes) equaliser can undo · $f_N$ Nyquist frequency of the lane · $f_{\mathrm{baud}}$ symbol rate</div>
 </div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The linear dielectric term of (G5.8) grows faster than the square-root skin-effect term, so at tens of gigahertz dielectric loss dominates. (G5.9) is a ratio: the SerDes equaliser can recover a fixed number of decibels, the cable spends a number of decibels per metre at the Nyquist frequency, and dividing one by the other gives the metres.</p>
+</details>
 <p>Where (G5.9) comes from: loss in dB adds linearly with length, and the highest frequency a symbol stream needs is its Nyquist frequency, so the reach is reached when the cable loss at $f_N$, from (G5.8), uses up the whole equaliser range.</p>
 <div class="deriv">
 <div class="dl"><div class="dm">$$ A(f) = \alpha(f)\,L $$</div><div class="dw">dB per metre times metres: the loss of a cable of length $L$ at frequency $f$</div></div>
@@ -700,6 +747,10 @@ $$ L_{\max} = \frac{A_{\max}}{\alpha(f_N)}, \qquad f_N = \frac{f_{\mathrm{baud}}
   });
 })();
 </script>
+<details class="inwords"><summary>In words</summary>
+<p>At the defaults (100G PAM4 lanes, 300 m) copper (2 m) and multimode fibre (100 m) turn grey, and five classes reach: parallel SMF (DR, 500 m, 2 km with the -2 variants), duplex WDM (FR, 2 km), LR (10 km), ER (40 km) and coherent (120 km). The PMD names above the coloured bars are the specified ones that reach.</p>
+<p>Slide the distance down to 1 m and copper comes back. At 200G lanes the copper bar shrinks to 1 m and the multimode and ER rows are empty: nothing is specified there yet. A real link must also pass the loss budget of Section 5.</p>
+</details>
 
 <div class="tbl-wrap"><table class="tbl">
 <thead><tr><th>Network tier</th><th class="num">Typical distance</th><th>Usual media</th><th>Why</th></tr></thead>
@@ -710,6 +761,9 @@ $$ L_{\max} = \frac{A_{\max}}{\alpha(f_N)}, \qquad f_N = \frac{f_{\mathrm{baud}}
 <tr><td>Hall to hall, campus</td><td class="num">2–10 km</td><td>FR4, LR4, LR1</td><td>fibre is scarce: duplex WDM</td></tr>
 <tr><td>Between data centres; scale-across</td><td class="num">10–120 km</td><td>ER, 400ZR, 800GBASE-ER1</td><td>amplified DWDM, coherent</td></tr>
 </tbody></table></div>
+<details class="inwords"><summary>In words</summary>
+<p>The "Why" column tells the story of the chapter: at the shortest distances cost and power decide; in the middle radix decides and parallel fibre wins; further out fibre scarcity decides and WDM wins; at the longest distances amplified DWDM and coherent optics take over.</p>
+</details>
 </section>
 
 <section class="sec" id="modules">
@@ -722,6 +776,9 @@ $$ L_{\max} = \frac{A_{\max}}{\alpha(f_N)}, \qquad f_N = \frac{f_{\mathrm{baud}}
 <tr><td>QSFP-DD / QSFP-DD800 / QSFP-DD1600</td><td>8 × 50G / 100G / 200G</td><td class="num">400G / 800G / 1.6T</td><td>cage also accepts QSFP+ modules</td></tr>
 <tr><td>OSFP / OSFP800 / OSFP1600</td><td>8 × 50G / 100G / 200G</td><td class="num">400G / 800G / 1.6T</td><td>integrated heatsink; OSFP1600 up to 42.9 W</td></tr>
 </tbody></table></div>
+<details class="inwords"><summary>In words</summary>
+<p>The two families carry the same lanes at the same rates. QSFP-DD keeps backward compatibility with the older cage; OSFP carries its own heatsink, and with it more power.</p>
+</details>
 
 <div class="tbl-wrap" style="max-width:460px"><table class="tbl">
 <thead><tr><th>Power class</th><th class="num">Max power, QSFP-DD and OSFP (W)</th></tr></thead>
@@ -760,6 +817,9 @@ $$ E_b = \frac{P_{\mathrm{module}}}{R_{\mathrm{MAC}}} $$
 $$ R_{\mathrm{line}} = 2\,\log_2 M \cdot f_{\mathrm{baud}} $$
 <div class="where">DP-16QAM: dual-polarisation 16-level quadrature amplitude modulation · 2 polarisations · $M = 16$ for 16QAM (4 bits per symbol per polarisation) · $f_{\mathrm{baud}}$ symbol rate</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Compare with (G5.3): a PAM4 symbol carries 2 bits on one polarisation, a DP-16QAM symbol 4 bits on each of two polarisations, four times as many bits per symbol.</p>
+</details>
 <div class="ex" data-title="400ZR on the wire">
 <p>Coherent line rate (G5.11) with $M = 16$, and its ratio to the data rate in the name:</p>
 $$ R_{\mathrm{line}} = 2\,\log_2 M \cdot f_{\mathrm{baud}} = 2 \times 4 \times 59.84375\un{GBd} = 478.75\un{Gb/s}, \qquad \frac{R_{\mathrm{line}}}{R_{\mathrm{MAC}}} = \frac{478.75}{400} = 1.197 $$
@@ -795,6 +855,9 @@ $$ R_{\mathrm{line}} = 2\,\log_2 M \cdot f_{\mathrm{baud}} = 2 \times 4 \times 5
 <p>The AI back-end pulls the other way: the IEEE assessment marks scale-out links "break-out capable", i.e. parallel DR. <span class="co">Cisco</span><span class="co">Broadcom</span><span class="co">NVIDIA</span><span class="co">Source Photonics</span> authored the 800GBASE-FR4-500 baseline (2024); <span class="co">Coherent</span><span class="co">Huawei</span><span class="co">Lumentum</span> co-authored 800GBASE-LR4 (2023). A 400 Gb/s-per-lane study group (SMF to 500 m) was approved in March 2026. <span class="asof">as of 2026</span></p>
 <p><b>The shared challenge:</b> each lane-rate doubling shortens copper and tightens every optical budget, while the fibre plant grows faster than it can be built. IEEE is weighing bidirectional optics and multicore or hollow-core fibre.</p>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Parallel fibre against WDM was the trade of Section 4; here the industry lives both sides of it at once, Google choosing WDM for fibre count and the AI back-end choosing parallel DR for breakout.</p>
+</details>
 </section>
 
 <section class="sec check" id="check">

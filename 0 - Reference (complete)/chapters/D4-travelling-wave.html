@@ -128,6 +128,9 @@ window.TW = (function () {
 $$ f_{\mathrm{lumped}} = \frac{1}{2\pi R\,c_j L}, \qquad V_\pi = \frac{V_\pi L}{L} \qquad\Longrightarrow\qquad \frac{f_{\mathrm{lumped}}}{V_\pi}\;=\;\frac{1}{2\pi R\,c_j\,(V_\pi L)}=\text{constant} $$
 <div class="where">$R$ driver source resistance · $c_j$ junction capacitance per length · $L$ electrode length · $V_\pi L$ phase-shifter efficiency (V·cm), fixed by the junction · bandwidth and $V_\pi$ both scale as $1/L$</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Halve the length and the bandwidth doubles, but so does the voltage you need.</p>
+</details>
 
 <p>Length cancels in the ratio, so no choice of $L$ improves bandwidth and drive voltage together. The lumped picture also has a limit of its own: it assumes the whole electrode sits at one voltage at any instant, which holds only while the electrode is much shorter than the drive wavelength on it.</p>
 
@@ -135,6 +138,9 @@ $$ f_{\mathrm{lumped}} = \frac{1}{2\pi R\,c_j L}, \qquad V_\pi = \frac{V_\pi L}{
 $$ \lambda_{\mathrm{RF}} = \frac{c}{n_\mu f} \qquad\text{lumped only if}\quad L \lesssim \lambda_{\mathrm{RF}}/10 $$
 <div class="where">$\lambda_{\mathrm{RF}}$ drive wavelength on the electrode · $f$ drive frequency · $n_\mu$ RF (microwave) index of the electrode, about 4 when loaded by the junction</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>A rule of thumb: shorter than about a tenth of the drive wavelength, the voltage is nearly the same everywhere along the electrode and the lumped model is fine; longer, and different parts of the electrode see different voltages at the same moment, so it must be treated as a line.</p>
+</details>
 
 <div class="ex" data-title="4.4 mm of junction on a 50 Ω driver">
 <p>The design junction of <a data-ch-link="D2"></a>, $c_j = 0.19\un{pF/mm}$, over $L = 4.4\un{mm}$: its capacitance is $C = c_jL = 0.19 \times 4.4 = 0.84\un{pF}$.</p>
@@ -181,6 +187,9 @@ $$ f_{\mathrm{lumped}} = \frac{1}{2\pi R\,c_j L}\;\text{(D4.1)}\; = \frac{1}{2\p
 <div class="key-row"><span><i class="sw line" style="border-top-color:var(--ink)"></i><bdi>bare metal line: R, L<sub>0</sub>, C<sub>0</sub></bdi></span><span><i class="sw line" style="border-top-color:var(--c-elec)"></i><bdi>junction branch: r<sub>s</sub> in series with c<sub>j</sub></bdi></span><span><i class="sw c-ctrl"></i><bdi>junction voltage v<sub>j</sub></bdi></span></div>
 <figcaption><b>Drawn:</b> the circuit of one short section $\Delta z$ of the loaded line between signal and ground: series $R\Delta z$ and $L_0\Delta z$ of the metal, shunt $C_0\Delta z$ of the bare line, and the junction branch $r_s/\Delta z$ in series with $c_j\Delta z$, whose capacitor voltage is $v_j$. One unit cell: the bare line gives $R$, $L_0$, $C_0$; the pn junction adds a series $r_s$–$c_j$ branch. It sets the loaded $Z$ and $n_\mu$, adds RF loss in $r_s$, and low-pass filters the line voltage down to $v_j$.</figcaption>
 </figure>
+<details class="inwords"><summary>In words</summary>
+<p>So instead of fighting the junction capacitance, the design makes it part of the line. The figure's one small branch does three jobs, and the chapter takes them in turn: the impedance and speed in Section 2, the loss in Section 3, the filtering down to $v_j$ in Section 4.</p>
+</details>
 
 <p>Well below $f_{RC}$ the series resistance $r_s$ has little effect on the speed and impedance of the line, and the junction acts as extra shunt capacitance $c_j$. The lossless-line results, impedance $\sqrt{L/C}$ and speed $1/\sqrt{LC}$, then apply with $C_0 + c_j$ in place of $C_0$.</p>
 
@@ -203,7 +212,7 @@ $$ Z = \sqrt{\frac{L_0}{C_0 + c_j}}, \qquad\qquad n_\mu = c\sqrt{L_0\,(C_0 + c_j
 <div class="ex" data-title="Loading an 80 Ω line">
 <p><b>Assumed unloaded line: $Z_u = 80\,\Omega$, $n_u = 2.70$.</b> Inverting $Z_u = \sqrt{L_0/C_0}$ and $n_u = c\sqrt{L_0C_0}$: $L_0 = Z_u n_u/c = 80 \times 2.70/2.998\e{8} = 0.72\un{nH/mm}$ and $C_0 = n_u/(cZ_u) = 2.70/(2.998\e{8} \times 80) = 0.113\un{pF/mm}$. Add $c_j = 0.19\un{pF/mm}$:</p>
 <p>With $C_0 + c_j = 0.113 + 0.19 = 0.303\un{pF/mm}$, both parts of (D4.3):</p>
-$$ \begin{gathered} Z = \sqrt{\frac{L_0}{C_0 + c_j}} = \sqrt{\frac{0.72\e{-6}\un{H/m}}{0.303\e{-9}\un{F/m}}} = 48.8\,\Omega \\[4pt] n_\mu = c\sqrt{L_0(C_0+c_j)} = 2.998\e{8}\un{m/s} \times \sqrt{0.72\e{-6} \times 0.303\e{-9}}\un{s/m} = 4.43 \quad (\text{target } \ng = 4.2) \end{gathered} $$
+$$ \begin{gathered} Z = \sqrt{\frac{L_0}{C_0 + c_j}} = \sqrt{\frac{0.72\e{-6}\un{H/m}}{0.303\e{-9}\un{F/m}}} = 48.8\,\Omega \\[4pt] n_\mu = c\sqrt{L_0(C_0+c_j)} \\[2pt] = 2.998\e{8}\un{m/s} \times \sqrt{0.72\e{-6} \times 0.303\e{-9}}\un{s/m} = 4.43 \quad (\text{target } \ng = 4.2) \end{gathered} $$
 <p>The junction is also the knob that slows the RF wave to the speed of the light.</p>
 </div>
 
@@ -238,6 +247,10 @@ Course.demo('#demo-loading', {
   }
 });
 </script>
+<details class="inwords"><summary>In words</summary>
+<p>At the defaults ($Z_u = 80\,\Omega$, $n_u = 2.7$, $c_j = 0.19$ pF/mm) the bare line has $L_0 = 0.72$ nH/mm and $C_0 = 0.113$ pF/mm; loaded, $Z = 48.8\,\Omega$, just under 50 Ω, and $n_\mu = 4.43$, 0.23 above the optical $n_g = 4.2$, so the badge reads velocity matched; walk-off limit times length is 586 GHz·mm.</p>
+<p>Raise the junction load: $Z$ falls below 50 Ω and $n_\mu$ climbs away from $n_g$ (RF too slow); lighten it and the RF becomes too fast. Back at the default load, change the bare line instead: you need both of its sliders to hit both targets at once. One load, two consequences.</p>
+</details>
 
 <p>The capacitance the line sees depends on how the junctions are connected to it. The cross-section below shows the usual series push-pull connection, with its equivalent circuit underneath.</p>
 
@@ -293,6 +306,9 @@ Course.demo('#demo-loading', {
 <p>Two equal capacitors in series give half the capacitance, and two equal resistors in series give twice the resistance. The product $r_sc_j$ is therefore the same as for one junction, and so is $f_{RC}$.</p>
 
 <div class="trap"><p><b>"$c_j$" here is the load the line sees, not always one junction.</b> With series push-pull it is half the single-junction capacitance and the resistance doubles. This chapter's numbers ($c_j = 0.19$ pF/mm, $r_s = 10$ Ω·mm, $V_\pi = 3$ V per output) are for one arm of a dual drive, one line per junction; the same junctions in series push-pull would load the line with 0.095 pF/mm and 20 Ω·mm (on the 80 Ω line: 58.9 Ω, $n_\mu = 3.67$) at $V_\pi = 6$ V. It is also $c_j(V)$: $Z$ and $n_\mu$ shift with reverse bias and, slightly, with the signal itself.</p></div>
+<details class="inwords"><summary>In words</summary>
+<p>So whenever a $c_j$ appears, in a paper or in this course, ask which load it is, one junction or two in series: the impedance, the speed and the drive voltage all depend on the answer.</p>
+</details>
 </section>
 
 <section class="sec" id="loss">
@@ -305,6 +321,9 @@ Course.demo('#demo-loading', {
 $$ \alpha \simeq \frac12\left(\frac{R}{Z} + G\,Z\right) \qquad [\mathrm{Np/m}], \qquad 1\un{Np} = 8.686\un{dB} $$
 <div class="where">$\alpha$ voltage attenuation, $V \propto e^{-\alpha z}$ · $R$ conductor series resistance per length (Ω/m) · $G$ shunt conductance per length (S/m) · $Z$ line impedance · Np neper</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Look at how the two terms depend on $Z$: a high-impedance line carries less current for a given voltage, so it loses less in $R$; it has more voltage for a given power, so it loses more in $G$.</p>
+</details>
 
 <p>On the silicon electrode each term has a clear origin. $R$ is the skin-effect resistance of the metal, which rises as $\sqrt f$, so the first term is written $k\sqrt f$. $G$ is the real part of the admittance of the $r_s$–$c_j$ branch: the current that charges the capacitor has to pass through $r_s$ and heats it.</p>
 
@@ -344,6 +363,9 @@ $$ \alpha(f) = \underbrace{k\sqrt{f}}_{\text{metal, skin effect}} \;+\; \underbr
     ], marks: [{ v: 83.8, label: 'f_RC = 84 GHz', dy: 150 }, { pt: [fx / 1e9, ax], color: 'var(--ink)', label: 'junction = metal at ' + (fx / 1e9).toFixed(1) + ' GHz', anchor: 'start', dx: 6, dy: 18 }] });
 })();
 </script>
+<details class="inwords"><summary>In words</summary>
+<p>So on a silicon electrode the place to fight the loss at high frequency is the junction, through $r_s$ and $c_j$, rather than the metal.</p>
+</details>
 
 <div class="ex" data-title="Which loss is bigger at 50 GHz?">
 <p>The junction term of (D4.5), $\alpha_j = \frac{Z}{2}\,\frac{\omega^2 r_s c_j^2}{1 + (\omega r_s c_j)^2} = \frac{Z}{2}\,G$, with $\omega = 2\pi f$, $r_s = 10\,\Omega\,\mathrm{mm}$, $c_j = 0.19\un{pF/mm}$ and $Z = 48.8\,\Omega$. First the two products: $\omega c_j = 2\pi(50\e{9})(1.9\e{-10}\un{F/m}) = 59.7\un{S/m}$ and $\omega r_sc_j = 59.7 \times 0.010 = 0.597$.</p>
@@ -362,6 +384,9 @@ $$ G = \frac{\omega c_j\,(\omega r_sc_j)}{1+(\omega r_sc_j)^2} = \frac{59.7 \tim
 $$ \Delta\phi \;\propto\; \int_0^L e^{-\alpha z}\,e^{-j\Delta\beta z}\,\dd z, \qquad \Delta\beta = \frac{\omega\,(n_\mu - \ng)}{c} $$
 <div class="where">$\Delta\phi$ optical phase collected · $z$ position along the electrode of length $L$ · $\Delta\beta$ phase slip per metre between RF wave and light pulse · $\ng$, not $\neff$: the pulse envelope must keep step</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Two things spoil the average: the voltage gets weaker along the line, through $\alpha$, and it drifts out of step with the photon, through $\Delta\beta$. If both were zero the photon would see the same voltage all the way, and the phase would simply grow with $L$.</p>
+</details>
 
 <p>The integrand is a single exponential, so with $u = (\alpha + j\Delta\beta)L$ the integral is $L\,(1 - e^{-u})/u$; dividing by its value at DC, $L$, leaves the first factor below. The second factor is a separate effect: the line voltage divides between $r_s$ and $c_j$, and only the part across the capacitor, $v_j$, moves carriers.</p>
 
@@ -369,6 +394,9 @@ $$ \Delta\phi \;\propto\; \int_0^L e^{-\alpha z}\,e^{-j\Delta\beta z}\,\dd z, \q
 $$ \begin{aligned} m(f) &= \left|\frac{1 - e^{-u}}{u}\right| \times \frac{1}{\sqrt{1 + (f/f_{RC})^2}} \\[4pt] u &= \big(\alpha(f) + j\,\Delta\beta(f)\big)\,L, \qquad f_{RC} = \frac{1}{2\pi r_s c_j} \end{aligned} $$
 <div class="where">$m$ phase modulation at $f$ relative to DC · first factor: average over the trip · second factor: divider from line voltage to junction voltage $v_j$ · $\alpha$ in Np/m</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>This folds the whole previous lecture into one line: the loaded RF index gives $\Delta\beta$, the metal and junction losses give $\alpha$, and $r_s$ and $c_j$ give $f_{RC}$.</p>
+</details>
 <p>Where (D4.7) comes from: evaluate the integral (D4.6) in closed form and divide by its DC value, then multiply by the voltage divider of the $r_s$–$c_j$ branch, which is the same in every unit cell and so comes out of the integral. Source and load are matched, so only the forward wave is present.</p>
 <div class="deriv">
 <div class="dl"><div class="dm">$$ \Delta\phi \;\propto\; \int_0^L e^{-(\alpha + j\Delta\beta)\,z}\,\mathrm{d}z $$</div><div class="dw">(D4.6) with the two exponentials combined</div></div>
@@ -394,6 +422,9 @@ $$ \begin{aligned} m(f) &= \left|\frac{1 - e^{-u}}{u}\right| \times \frac{1}{\sq
 $$ \frac{1 - e^{-\alpha L}}{\alpha L} = \frac{1}{\sqrt2} \;\Longrightarrow\; \alpha L = 0.738\un{Np} = 6.4\un{dB} $$
 <div class="where">$\alpha L$ one-way electrode loss · the electro-optic (EO) 3 dB frequency of a velocity-matched modulator is where it reaches 6.4 dB</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The light tolerates far more electrical loss than 3 dB, because of the averaging: the front of the electrode still sees nearly the full voltage, and the photon averages over the whole length. So for a velocity-matched line you need no integral, only the loss curve and the frequency where the one-way loss reaches 6.4 dB.</p>
+</details>
 <p>Where (D4.8) comes from: with $\Delta\beta = 0$ and no RC limit, (D4.7) is $(1 - e^{-x})/x$ with $x = \alpha L$. Setting it to $1/\sqrt2$ gives an equation with no algebraic solution, so a series expansion gives a first guess and Newton's method refines it.</p>
 <div class="deriv">
 <div class="dl"><div class="dm">$$ g(x) = 1 - e^{-x} - \frac{x}{\sqrt2} = 0, \qquad x = \alpha L $$</div><div class="dw">multiply $(1 - e^{-x})/x = 1/\sqrt2$ by $x$</div></div>
@@ -407,6 +438,9 @@ $$ \frac{1 - e^{-\alpha L}}{\alpha L} = \frac{1}{\sqrt2} \;\Longrightarrow\; \al
 <p>How the 3 dB frequency then moves with length depends on the frequency law of $\alpha$. Holding $\alpha L$ fixed with $\alpha \propto \sqrt f$ gives $f \propto 1/L^2$; with $\alpha \propto f^2$ it gives $f \propto 1/\sqrt L$. These are the two scalings in the table.</p>
 
 <div class="trap"><p><b>Which 3 dB?</b> Photocurrent is proportional to $m$, so EO response is plotted as $20\log_{10} m$, electrical dB after the photodiode (dBe). The usual "3 dB EO bandwidth" is where $m = 1/\sqrt2$ (3 dBe); an "optical 3 dB" bandwidth is where $m = 1/2$ (6 dBe), always a higher frequency. Ask which definition a paper uses.</p></div>
+<details class="inwords"><summary>In words</summary>
+<p>So two papers that both say "3 dB" can describe quite different devices; the one quoting the optical definition will always look faster.</p>
+</details>
 
 <p>In the demo the three dashed curves are the limits acting alone and the solid curve is the full line model. Note which dashed curve lies closest to the solid one, and how the right-hand plot trades bandwidth against $V_\pi$ as the length changes.</p>
 
@@ -460,6 +494,10 @@ Course.demo('#demo-mf', {
   }
 });
 </script>
+<details class="inwords"><summary>In words</summary>
+<p>At the defaults ($L = 4.4$ mm, $n_\mu = 4.43$, $k = 0.13$ dB/(mm·√GHz), $r_s = 10\,\Omega$·mm, $Z_T = 48.8\,\Omega$) the full model gives $f_{3\mathrm{dB}} = 17.0$ GHz at $V_\pi = 3.01$ V per output. Alone, the RF loss would give 17.7 GHz, the junction RC 83.8 GHz and the walk-off 131 GHz, so the badge names RF loss as the nearest limit: loss binds.</p>
+<p>Lower $r_s$ and the loss curve and the full model move out together. Shorten the electrode and the design dot climbs the right-hand curve: more bandwidth, more volts. Move $n_\mu$ far from 4.2 and the walk-off curve moves in towards the others; a $Z_T$ below the line impedance previews Section 5.</p>
+</details>
 
 <div class="ex" data-title="The 4.4 mm design, limit by limit">
 <p>The loaded line of the example above ($n_\mu = 4.43$, so $n_\mu - \ng = 4.43 - 4.2 = 0.23$), $k = 0.13\un{dB/(mm\,\sqrt{GHz})}$, and the junction $r_s = 10\,\Omega\,\mathrm{mm}$, $c_j = 0.19\un{pF/mm}$, which give $f_{RC} = 84\un{GHz}$ (86 GHz in <a data-ch-link="D2"></a>, which keeps $c_j$ unrounded). The three limits one at a time; the walk-off constant $0.443 = 1.392/\pi$ is where the sinc of the table falls to $1/\sqrt2$:</p>
@@ -512,10 +550,16 @@ $$ t_{\mathrm{rt}} = \frac{2\,n_\mu L}{c} $$
 <div class="where">$t_{\mathrm{rt}}$ round-trip time of an echo</div>
 </div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>So a termination equal to the line impedance gives no reflection; one below it gives a negative $\Gamma_L$, one above it a positive one.</p>
+</details>
 <div class="eq" data-label="Voltage launched on the line" data-src="Voltage divider between source and line impedance">
 $$ V^{+} = v_s\,\frac{Z}{Z + Z_S} \;\;\xrightarrow{\;Z_S = Z\;}\;\; \frac{v_s}{2} \qquad (-6\un{dB}\text{: the price of back-termination}) $$
 <div class="where">$V^{+}$ forward wave · $v_s$ open-circuit driver voltage · $Z_S$ driver source (back-termination) impedance</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>So matching has a price: the termination burns the power that reaches it, and the back-termination halves the launched voltage. That is the trade the rest of this section explores.</p>
+</details>
 
 <p>With $Z_T = Z$ the reflection coefficient is zero and there is no echo. With $Z_S = Z$ a wave that does return is absorbed at the driver, but only half of $v_s$ reaches the line.</p>
 
@@ -566,8 +610,15 @@ Course.demo('#demo-term', {
   }
 });
 </script>
+<details class="inwords"><summary>In words</summary>
+<p>At the defaults ($Z_T = 35\,\Omega$, $Z_S = 48.8\,\Omega$, 3 mm, 53.125 GBd) $\Gamma = -0.16$; the low-frequency level is 1.6 dB below matched, but the response is flatter, and $f_{3\mathrm{dB}}$, measured from its own level, moves from 27.5 GHz (matched) to 37.1 GHz. The echo returns one round trip later, 89 ps or 4.7 UI.</p>
+<p>Lower $Z_T$ further and the low-frequency level drops and the reflection rises; raise it above the line impedance for the opposite. Move $Z_S$ away from 48.8 Ω and the echo is no longer absorbed at the driver. A longer electrode at 106.25 GBd makes the echo delay grow in unit intervals.</p>
+</details>
 
 <div class="trap"><p><b>No matching network will save a 30 Ω electrode on a 50 Ω driver.</b> The signal band runs from near DC to tens of GHz (50–60 GHz at 200G per lane); matching networks are narrow-band. Re-design the line (more $L_0$: narrower or slotted signal metal) or build the driver for the impedance the junction gives.</p></div>
+<details class="inwords"><summary>In words</summary>
+<p>This is why the loaded impedance mattered so much: if the junction pulls the line too low, the fix is in the metal or in the driver, not in a network between them.</p>
+</details>
 </section>
 
 <section class="sec" id="beyond">
@@ -602,6 +653,9 @@ Course.demo('#demo-term', {
 <div class="key-row"><span><i class="sw line" style="border-top-color:var(--c-ctrl)"></i>data path and its delays τ</span><span><i class="sw line" style="border-top-color:var(--c-elec)"></i>segment drivers</span><span><i class="sw m-metal"></i>electrode segments</span><span><i class="sw c-opt"></i>light</span></div>
 <figcaption><b>Drawn:</b> top view of a segmented modulator: the data input runs down a chain of delays $\tau$, and each tap drives its own small driver and short electrode segment (1 to N, one pitch apart) along the waveguide carrying the light. Segmented (distributed-driver) modulator: no line loss and no 50 Ω termination burning power; the velocity match is re-created by delaying each driver, at the cost of clock distribution and many drivers next to the photonics.</figcaption>
 </figure>
+<details class="inwords"><summary>In words</summary>
+<p>This sidesteps the limits of Section 4: each segment is short, so walk-off within it hardly matters; there is no long line to lose signal along; and the delays play the role that the matched RF index played before.</p>
+</details>
 
 <div class="tbl-wrap"><table class="tbl">
 <thead><tr><th>Technique</th><th>What it changes</th><th>Cost</th></tr></thead>
@@ -620,6 +674,9 @@ Course.demo('#demo-term', {
 $$ |S_{21}^{\mathrm{EE}}|_{\mathrm{dB}} = -8.686\,\alpha L \qquad\text{while}\qquad |S_{21}^{\mathrm{EO}}|_{\mathrm{dB}} = 20\log_{10}\frac{1-e^{-\alpha L}}{\alpha L} $$
 <div class="where">$S_{21}^{\mathrm{EE}}$ electrical transmission through the electrode · $S_{21}^{\mathrm{EO}}$ electro-optic response · the light averages the voltage along the line: 6.4 dB of electrical loss is 3 dB of EO response · measurement: <a data-ch-link="K5"></a></div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>This is the 6.4 dB rule seen from the bench: if the network analyser shows −6.4 dB through the electrode at some frequency, that is where the optical response is down by 3 dBe. Do not mistake the electrical 3 dB point for the modulator's bandwidth; it lies at a much lower frequency.</p>
+</details>
 
 <div class="industry" data-title="silicon MZMs at 200G per lane">
 <p><span class="co">GlobalFoundries</span><span class="co">imec</span> The travelling-wave silicon MZM is the workhorse of 100G-per-lane pluggables and is being pushed to 200G per lane (≈ 106–113 GBd, wanting 50–60 GHz).</p>
@@ -631,6 +688,9 @@ $$ |S_{21}^{\mathrm{EE}}|_{\mathrm{dB}} = -8.686\,\alpha L \qquad\text{while}\qq
 </tbody></table></div>
 <p><b>The shared challenge:</b> the junction that gives the phase shift also sets the RF loss, so more bandwidth means shorter electrodes and more drive voltage — against drivers whose available swing shrinks as the symbol rate rises. Ways out: the options above, a resonant or slow-light structure (<a data-ch-link="D5"></a>), or a material with no junction (<a data-ch-link="D7"></a>), where $m(f)$ with metal loss only is the whole story. <span class="asof">as of 2026</span></p>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The chapter in one sentence: in silicon, the same junction is both the modulator and the loss.</p>
+</details>
 </section>
 
 <section class="sec check" id="check">
@@ -656,6 +716,9 @@ $$ \begin{gathered} L_0 = \frac{Z_u n_u}{c} = \frac{90 \times 2.5}{2.998\e{8}} =
 <tr><td>$Z(f)$, $n_\mu(f)$</td><td>Loaded values from the formula reproduce the measured S-parameters of a test line</td></tr>
 <tr><td>Cascaded line + $r_s$–$c_j(V)$ model</td><td>Its S21 follows $m(f)$; doubling $L$ moves the three limits by their three laws</td></tr>
 </tbody></table></div>
+<details class="inwords"><summary>In words</summary>
+<p>So let the field solver give the bare metal line, add the junction as a circuit, and believe the result only once its capacitance, its $\sqrt f$ loss and its scaling with length pass these checks.</p>
+</details>
 </section>
 
 <section class="sec sources" id="sources">

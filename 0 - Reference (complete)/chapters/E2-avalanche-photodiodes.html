@@ -162,6 +162,9 @@ $$ \frac{\dd i_e}{\dd x} = \alpha_e\,i_e + \alpha_h\,i_h, \qquad -\frac{\dd i_h}
 $$ M = \frac{1-k}{e^{-(1-k)\,\alpha_e W} - k}, \qquad k = \frac{\alpha_h}{\alpha_e} \qquad\Longrightarrow\qquad M = \begin{cases} e^{\alpha_e W} &amp; k = 0 \\[3pt] \dfrac{1}{1 - \alpha_e W} &amp; k = 1 \end{cases} $$
 <div class="where">$W$ width of the multiplication layer · $k$ ionisation ratio, defined as weaker ÷ stronger carrier so that $0 \le k \le 1$ (Agrawal <a class="cite" href="#src-1">[1]</a>'s $k_A$) · the stronger carrier is the one injected</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>With $k = 0$ only electrons ionise: the gain is a simple exponential in $\alpha_eW$, each electron multiplying at a steady rate as it crosses, and that is all. With $k = 1$ both carriers ionise equally, so every hole drifting back can start the chain again.</p>
+</details>
 <p>The gain becomes infinite where the denominator of this expression reaches zero. Setting it to zero gives the value of $\alpha_e W$ at breakdown.</p>
 <div class="eq" data-label="Avalanche breakdown: M → ∞" data-src="Derived from the denominator of Agrawal Eq. (4.2.7); k = 1 case: “Detectors” chapter Eq. (4.70)" data-cite="1">
 $$ \alpha_e W\big|_{\mathrm{br}} = \frac{\ln(1/k)}{1-k} \;\;\xrightarrow{\;k \to 1\;}\;\; 1, \qquad\qquad k = 0:\ \text{no breakdown, } M \text{ just grows as } e^{\alpha_e W} $$
@@ -226,8 +229,14 @@ $$ \alpha_e W\big|_{\mathrm{br}} = \frac{\ln(1/k)}{1-k} \;\;\xrightarrow{\;k \to
 <tr><td>0.5</td><td class="num">1.20</td><td class="num">1.39</td><td class="num">6.6</td></tr>
 <tr><td>1</td><td class="num">0.90</td><td class="num">1.00</td><td class="num">9.0</td></tr>
 </tbody></table></div>
+<details class="inwords"><summary>In words</summary>
+<p>As $k$ grows, $M = 10$ sits closer and closer to breakdown: for $k = 1$ it is reached at 90 % of the breakdown value, and the gain is nearly four times more sensitive to the field than for $k = 0$. A small $k$ is easier to control.</p>
+</details>
 
 <div class="trap"><p><b>Check which way $k$ is defined.</b> This chapter (with Agrawal and Säckinger <a class="cite" href="#src-2">[2]</a>) uses weaker ÷ stronger, so $k \le 1$ and small is good. Chrostowski &amp; Hochberg Eq. (7.11) <a class="cite" href="#src-4">[4]</a> prints $k = \alpha_e/\alpha_h$; the “Detectors” chapter uses $k_{hn} = \alpha_h/\alpha_n$, which exceeds 1 in InP, where holes ionise more.</p></div>
+<details class="inwords"><summary>In words</summary>
+<p>So whenever a value of $k$ appears in a paper or a book, first check which ratio it is.</p>
+</details>
 </section>
 
 <section class="sec" id="sacm">
@@ -301,6 +310,9 @@ $$ V \approx \textstyle\sum_i E_i\,t_i = \underbrace{50 \times 1}_{\text{Ge}} + 
 <tr><td>Germanium</td><td class="num">0.7–1.0</td><td>Ge itself</td><td>Agrawal Table <a class="cite" href="#src-1">[1]</a> 4.2</td></tr>
 </tbody></table></div>
 <p>Here silicon beats the III-V (group III–V compound: InP, InGaAs, InAlAs) materials: its multiplier is the quietest at telecom wavelengths, and it comes with the platform.</p>
+<details class="inwords"><summary>In words</summary>
+<p>The table runs from the quietest multiplier at the top to the noisiest at the bottom.</p>
+</details>
 </section>
 
 <section class="sec" id="bias">
@@ -429,6 +441,10 @@ Course.demo('#demo-mv', {
   }
 });
 </script>
+<details class="inwords"><summary>In words</summary>
+<p>At the defaults (bias 94.9 % of the 25 °C breakdown voltage, $n = 2$, 85 °C, germanium-on-silicon $\gamma$) the breakdown voltage has risen to 103.0 % and the gain at the fixed bias has fallen from 10.1 at 25 °C to 6.6, where a 1 % bias change moves it by 11 %; raising the bias by 2.85 % restores $M$.</p>
+<p>Switch $\gamma$ to InGaAs/InP: the curve moves much further right and the gain at that bias collapses. Below 25 °C the curve moves left and the gain rises; push the bias up as well and the badge warns of breakdown. A larger $n$ keeps the gain low until the bias is closer to breakdown.</p>
+</details>
 
 <div class="ex" data-title="Fixed bias, 25 → 85 °C">
 <p>Illustrative Miller exponent $n = 2$ (not fitted to a device), bias set for $M = 10$ at 25 °C: from $M \approx \left[1 - (V/V_{\mathrm{br}})^{n}\right]^{-1}$ (E2.6, $R_s I \to 0$), $V = (1 - 1/M)^{1/n}\,V_{\mathrm{br}} = \sqrt{0.9}\,V_{\mathrm{br}} = 0.949\,V_{\mathrm{br}}$. Gain sensitivity $\frac{\dd M/M}{\dd V/V} = n(M-1)$ (E2.6) $= 2 \times 9 = 18$ % per % of bias.</p>
@@ -495,6 +511,9 @@ Course.demo('#demo-mv', {
 $$ F(M) \equiv \frac{\avg{m^2}}{\avg{m}^2} = k\,M + (1-k)\left(2 - \frac{1}{M}\right) \qquad\Longrightarrow\qquad F \to \begin{cases} 2 - 1/M \;\le 2 &amp; k = 0 \\ M &amp; k = 1 \\ \approx kM &amp; M \gg 1/k \end{cases} $$
 <div class="where">$m$ random gain of one primary carrier (its mean is $M$) · $F$ excess noise factor (written $F_A$ in <a data-ch-link="G3"></a>) · $F = 1$ would be noiseless gain · valid for the stronger-ionising carrier injected into a layer thick enough for the local-field picture</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>$M$ is an average: one photo-electron yields nine electrons, the next thirteen, and $F$ measures that spread. At high gain, when $M \gg 1/k$, the $kM$ term dominates.</p>
+</details>
 <p>Where (E2.8) comes from: every ionisation, and every injected primary electron, is a random (Poisson) event whose current reaches the terminals multiplied by the gain $M(x)$ of a pair born at $x$. Adding these independent shot-noise sources across the layer gives the noise density; comparing it with $2q\,I_p\,\avg{m^2}$ gives $F$. This follows the “Detectors” chapter §4.12.1 <a class="cite" href="#src-3">[3]</a> (McIntyre's local-field model <a class="cite" href="#src-5">[5]</a>: uniform field, $\alpha_e$ and $\alpha_h$ constant), with $x$ as in (E2.2): electrons enter at $x = 0$ and leave at $x = W$.</p>
 <div class="deriv">
 <div class="dl"><div class="dm">$$ S_i = \int_0^W M^2(x)\;2q\,\bigl[\alpha_e\,i_e(x) + \alpha_h\,i_h(x)\bigr]\,\dd x \;+\; M^2(0)\;2q\,I_p $$</div><div class="dw">one-sided noise density $S_i$ (A²/Hz). Pairs are born in $\dd x$ at the rate $(\alpha_e i_e + \alpha_h i_h)\,\dd x/q$; a Poisson stream of charge has shot noise $2q \times$ its current; independent sources add in power, each scaled by $M^2(x)$. The last term is the primary photocurrent $I_p$ injected at $x = 0$</div></div>
@@ -511,6 +530,9 @@ $$ F(M) \equiv \frac{\avg{m^2}}{\avg{m}^2} = k\,M + (1-k)\left(2 - \frac{1}{M}\r
 $$ \sigma_s^2 = 2q\,M^2 F(M)\,(\mathcal{R} P + I_d)\,\mathrm{BW}_n $$
 <div class="where">$\sigma_s^2$ shot-noise variance (A²) · $I_d$ <i>primary</i> dark current, the part generated before the multiplier and multiplied like signal; surface leakage is not multiplied (Säckinger §3.2 <a class="cite" href="#src-2">[2]</a>) · $\mathrm{BW}_n$ noise bandwidth</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>This is the shot noise of the background box, $2qI$ times the bandwidth, multiplied by $M^2F$: the purple source inside the dashed box of Fig E2.2.</p>
+</details>
 
 <figure class="fig narrow">
 <div id="plot-f"></div>
@@ -538,6 +560,9 @@ $$ \sigma_s^2 = 2q\,M^2 F(M)\,(\mathcal{R} P + I_d)\,\mathrm{BW}_n $$
 <tr><td>0.45</td><td class="num">3.24</td><td class="num">5.55</td><td class="num">10.1</td><td>InP</td></tr>
 <tr><td>1</td><td class="num">5.00</td><td class="num">10.0</td><td class="num">20.0</td><td>germanium multiplying on its own</td></tr>
 </tbody></table></div>
+<details class="inwords"><summary>In words</summary>
+<p>For silicon, doubling the gain from 10 to 20 barely changes $F$; for germanium alone, $F$ doubles along with $M$. The smaller the $k$, the more gain can be used before the excess noise bites.</p>
+</details>
 
 <div class="trap"><p><b>“Noise goes as $M^3$, signal as $M$” mixes two levels.</b> In current: signal × $M$, shot-noise rms × $M\sqrt F$. In power: signal × $M^2$, shot noise × $M^2 F \approx kM^3$. So it is $M^3$ against $M^2$, both in power. Pick a level and stay in it.</p></div>
 <p>Where McIntyre's formula (E2.8) is pessimistic, in very thin multiplication layers, is noted in the appendix.</p>
@@ -552,11 +577,17 @@ $$ \sigma_s^2 = 2q\,M^2 F(M)\,(\mathcal{R} P + I_d)\,\mathrm{BW}_n $$
 $$ \mathrm{SNR}(M) = \frac{(M \mathcal{R} P)^2}{2q\,M^2 F(M)\,(\mathcal{R}P + I_d)\,\mathrm{BW}_n + \sigma_T^2} \;\;\to\;\; \begin{cases} M^2\,\dfrac{(\mathcal{R}P)^2}{\sigma_T^2} &amp; \text{thermal-limited} \\[8pt] \dfrac{\mathcal{R}P}{2q\,F(M)\,\mathrm{BW}_n} &amp; \text{shot-limited} \end{cases} $$
 <div class="where">SNR electrical signal-to-noise ratio of a constant power $P$ · $\sigma_T$ rms input-referred amplifier noise (<a href="#bg-receiver-noise">background</a>; the amplifier is designed in <a data-ch-link="H2"></a>, Course 2) · thermal-limited: gain helps, as $M^2$ · shot-limited ($I_d \ll \mathcal{R}P$): gain hurts, as $1/F$</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>When the amplifier noise dominates, every factor of two in gain buys a factor of four in SNR. When the shot noise dominates, the $M^2$ cancels between top and bottom and only $1/F$ is left; since $F$ grows with $M$, more gain makes it worse.</p>
+</details>
 <p>The two limits pull in opposite directions, so the SNR has a maximum in between. Setting its derivative with respect to $M$ to zero gives a cubic in $M_{\mathrm{opt}}$; where the $kM^3$ term dominates it reduces to a cube root.</p>
 <div class="eq key" data-label="Optimum gain" data-src="Agrawal (2021) Eqs. (4.4.22)–(4.4.23), written with σ_T² in place of (4k_BT/R_L)·F_n·Δf" data-cite="1">
 $$ k\,M_{\mathrm{opt}}^{3} + (1-k)\,M_{\mathrm{opt}} = \frac{\sigma_T^2}{q\,(\mathcal{R}P + I_d)\,\mathrm{BW}_n} \qquad\Longrightarrow\qquad M_{\mathrm{opt}} \approx \left[\frac{\sigma_T^2}{k\,q\,(\mathcal{R}P + I_d)\,\mathrm{BW}_n}\right]^{1/3} $$
 <div class="where">Found from $\dd\,\mathrm{SNR}/\dd M = 0$ · right side = 2 × (amplifier noise power) ÷ (unmultiplied shot-noise power) · the cube-root form holds when $kM^2 \gg 1$ · $k = 0$: $M_{\mathrm{opt}} \propto 1/P$</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>A noisier amplifier pushes the optimum up; more received power or more bandwidth pushes it down, because the shot noise is already larger; a smaller $k$ pushes it up, because $F$ grows more slowly. The cube root means all of these act weakly: a factor of eight on the right only doubles the optimum gain. Shot-noise power grows roughly as $kM^3$, signal power as $M^2$: three against two.</p>
+</details>
 <p>Where (E2.11) comes from: the SNR (E2.10) is largest where its inverse is smallest. Divided through by $M^2$, the inverse is a shot term that rises with $F(M)$ plus an amplifier term that falls as $1/M^2$; set its derivative to zero with $F$ from (E2.8), as in Agrawal §4.4.3 <a class="cite" href="#src-1">[1]</a>.</p>
 <div class="deriv">
 <div class="dl"><div class="dm">$$ \frac{1}{\mathrm{SNR}} = \frac{2q\,(\mathcal{R}P + I_d)\,\mathrm{BW}_n}{(\mathcal{R}P)^2}\,F(M) + \frac{\sigma_T^2}{(\mathcal{R}P)^2}\,\frac{1}{M^2} $$</div><div class="dw">(E2.10) turned upside down, numerator and denominator divided by $M^2$</div></div>
@@ -637,6 +668,10 @@ Course.demo('#demo-snr', {
   }
 });
 </script>
+<details class="inwords"><summary>In words</summary>
+<p>At the defaults (−20 dBm, $k = 0.3$, $\sigma_T$ = 1.8 µA, 40 GHz, 10 nA primary dark current) the primary photocurrent is 8.00 µA and the optimum gain is 5.82, with $F$ = 3.02 and an SNR of 22.0 dB, 9.2 dB above the PIN's 12.8 dB. There the multiplied shot noise is 3.24 µA rms against 1.8 µA from the amplifier, a noise-power ratio of 3.22.</p>
+<p>Drag the power towards 0 dBm and the optimum slides to one: the badge says a PIN is better. A smaller $k$ moves the optimum up and raises the gain in decibels; a noisier amplifier does the same. Below the optimum the badge reads amplifier-limited, above it excess-noise-limited. A microamp-level dark current lowers the optimum gain, because it is multiplied like the signal.</p>
+</details>
 
 <div class="ex" data-title="An APD receiver at −20 dBm">
 <p>$k = 0.3$, $P = -20$ dBm, $\sigma_T = 1.8\un{\mu A}$, $\mathrm{BW}_n = 40$ GHz. $\mathcal{R} = 0.8$ A/W, so $I_p = \mathcal{R}P$ (E2.1) $= 0.8 \times 10\un{\mu W} = 8.0\un{\mu A}$; dark current neglected. The optimum gain, (E2.11) with $I_d$ neglected:</p>
@@ -656,6 +691,9 @@ $$ \mathrm{SNR}(5.82) = \frac{(5.82 \times 8.0\e{-6})^2}{1.05\e{-11} + 3.24\e{-1
 $$ M_{\mathrm{opt}} = 1 \quad\Longleftrightarrow\quad P^{\ast} = \frac{\sigma_T^2}{q\,\mathcal{R}\,\mathrm{BW}_n} $$
 <div class="where">$P^\ast$ received power above which any gain lowers the SNR, whatever $k$ · the receiver of the example above ($\sigma_T = 1.8$ µA, $\mathcal{R} = 0.8$ A/W, $\mathrm{BW}_n = 40$ GHz): $P^\ast = (1.8\e{-6})^2/(1.6\e{-19} \times 0.8 \times 40\e{9}) = 0.63$ mW $= -2.0$ dBm</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Note what is missing: $k$. The ionisation ratio decides how much an APD helps below $P^*$; it does not move $P^*$, which is set only by the amplifier, the responsivity and the bandwidth.</p>
+</details>
 </section>
 
 <section class="sec" id="sensitivity">
@@ -666,6 +704,9 @@ $$ M_{\mathrm{opt}} = 1 \quad\Longleftrightarrow\quad P^{\ast} = \frac{\sigma_T^
 $$ \bar P_{\mathrm{sens}} = \frac{\mathcal{Q}}{\mathcal{R}}\left(\underbrace{\frac{\sigma_T}{M}}_{\text{amplifier}} + \underbrace{q\,F(M)\,\mathcal{Q}\,\mathrm{BW}_n}_{\text{avalanche shot noise}}\right) $$
 <div class="where">$\bar P_{\mathrm{sens}}$ average received power for the target BER · $\mathcal{Q}$ required Q factor (7.03 for $10^{-12}$) · NRZ (non-return-to-zero, two levels), zero level dark, Gaussian noise, dark current neglected · $M = 1$, $F = 1$ gives the PIN receiver, $\approx \mathcal{Q}\sigma_T/\mathcal{R}$</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Read the two terms as a tug of war: gain divides the amplifier noise away, and gain inflates the avalanche noise. A PIN has only the first term in practice, because the second is tiny when $F = 1$.</p>
+</details>
 <p>Where (E2.13) comes from: write the Q factor of the two NRZ levels, $\mathcal{Q} = (I_1 - I_0)/(\sigma_1 + \sigma_0)$ from the <a href="#bg-q-factor">background</a> (it returns as (G3.9) in <a data-ch-link="G3"></a>, Course 2), with the dark zero level carrying only amplifier noise and the one level carrying the multiplied shot noise (E2.9) as well, and solve it for the average power. This follows Agrawal §4.6.2, Eqs. (4.6.13)–(4.6.17) <a class="cite" href="#src-1">[1]</a>.</p>
 <div class="deriv">
 <div class="dl"><div class="dm">$$ P_1 = 2\bar P, \quad P_0 = 0 \;\;\Rightarrow\;\; I_1 = 2M\mathcal{R}\bar P, \quad I_0 = 0 $$</div><div class="dw">average power $\bar P = (P_1 + P_0)/2$ with a dark zero; photocurrent from (E2.1)</div></div>
@@ -722,6 +763,10 @@ Course.demo('#demo-ber', {
   }
 });
 </script>
+<details class="inwords"><summary>In words</summary>
+<p>At the defaults ($k = 0.5$, $M = 10$, $\sigma_T$ = 1 µA, 7.5 GHz, BER $10^{-12}$, Säckinger's 10 Gb/s example) the PIN needs −20.5 dBm, the APD at $M = 10$ ($F = 5.95$) −28.8 dBm, 8.3 dB better, and at its best gain, 15.3, −29.2 dBm, 8.6 dB better.</p>
+<p>Lower $k$ towards 0.09 and the APD curves move further left while the best gain rises; a pre-FEC target improves every sensitivity. A noisier amplifier moves the PIN curve right faster than the APD curves, because the APD divides the amplifier noise by $M$: the advantage grows. A quiet amplifier shrinks it.</p>
+</details>
 
 <div class="ex" data-title="A 10 Gb/s receiver, three multipliers">
 <p>Säckinger <a class="cite" href="#src-2">[2]</a>'s example: $\sigma_T = 1\un{\mu A}$, $\mathrm{BW}_n = 7.5$ GHz, $\mathcal{R} = 0.8$ A/W, BER $10^{-12}$ ($\mathcal{Q} = 7.03$).</p>
@@ -736,6 +781,9 @@ Course.demo('#demo-ber', {
 </tbody></table></div>
 <p>Kang et al. <a class="cite" href="#src-6">[6]</a> measured −28 dBm at 10 Gb/s and 1300 nm with their germanium/silicon APD. The last row is a ceiling: at $M = 36$ the bandwidth is no longer 7.5 GHz (next section).</p>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>At the same gain the smaller $k$ wins by about a decibel, because its $F$ is less than half; the bigger win is that it can use far more gain, the optimum moving from 10 to 36.</p>
+</details>
 </section>
 
 <section class="sec" id="speed">
@@ -746,6 +794,9 @@ Course.demo('#demo-ber', {
 $$ \begin{gathered} M(\omega) = \frac{M}{\sqrt{1 + (\omega\,\tau_e M)^2}}, \qquad \tau_e \approx k\,\frac{W}{v_{\mathrm{sat}}} \\[6pt] BW_{\mathrm{APD}} \approx \frac{1}{2\pi}\,\frac{v_{\mathrm{sat}}}{W}\,\frac{1}{M\,k}, \qquad \mathrm{GBP} = M \cdot BW_{\mathrm{APD}} \approx \frac{v_{\mathrm{sat}}}{2\pi\,W\,k} \end{gathered} $$
 <div class="where">$\omega$ angular frequency · $\tau_e$ effective transit time of the multiplication layer · $W$ its width · $v_{\mathrm{sat}}$ carrier saturation velocity · $BW_{\mathrm{APD}}$ 3-dB bandwidth · GBP gain–bandwidth product · valid for $Mk \gt 1$; below that the bandwidth is flat, set by transit time and the RC (resistance × capacitance) time as in a PIN</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Why gain costs time: with $k = 0$ the avalanche runs one way across the layer and is over in one transit; with $k > 0$ the holes ionise too and send new electrons back, and each round trip adds carriers, so the current takes longer to settle. The same small $k$ that lowers the excess noise also raises the gain–bandwidth product: noise and speed want the same thing.</p>
+</details>
 <p>The gain rolls off with a time constant $\tau_e M$, so the 3-dB bandwidth is $1/(2\pi\tau_e M)$: more gain, less bandwidth. Multiplying by $M$ leaves a product that depends only on $W$, $v_{\mathrm{sat}}$ and $k$. The appendix splits this response time into its parts, (E2.A1).</p>
 
 <figure class="fig narrow">
@@ -794,6 +845,9 @@ $$ \sigma_j^2 = 2q\,M^2 F\,(\mathcal{R} P_j + I_d)\,\mathrm{BW}_n + \sigma_T^2, 
 </tbody></table></div>
 <p>With a filter capacitor after the resistor this is a slow, average-power effect: a free automatic gain control that widens the dynamic range. Without one, or through space charge in the multiplier itself, the gain follows the signal and squeezes the upper PAM4 eyes.</p>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Less than one volt lost out of twenty-five, yet the gain falls by more than a third: the steepness of the gain near breakdown, working in reverse.</p>
+</details>
 <figure class="fig narrow">
 <div id="plot-selfcomp"></div>
 <figcaption><b>Plotted:</b> avalanche gain $M$ against average received power, illustrative model (not a measured device): Miller form (E2.6) with $n = 2$, $V_{\mathrm{br}} = 25$ V, bias set for $M = 10$ at low power, 500 Ω in series, $\mathcal{R} = 0.8$ A/W, solved self-consistently with $I = M\mathcal{R}P$ (E2.1). Dots are the four rows of the table: gain 9.9, 9.2, 8.0 and 6.3 at −25, −15, −10 and −5 dBm. Less than 0.8 V lost of 25 V costs over a third of the gain.</figcaption>
@@ -833,6 +887,9 @@ $$ \sigma_j^2 = 2q\,M^2 F\,(\mathcal{R} P_j + I_d)\,\mathrm{BW}_n + \sigma_T^2, 
 <p><span class="co">SiFotonics</span> commercialised Ge/Si APD receivers: a 25 Gb/s receiver optical sub-assembly (ROSA) at −30 dBm (BER $10^{-3}$, 25.78 Gb/s) shown to IEEE 802.3ca in 2017; 25 Gb/s in volume and 50/100 Gb/s PAM4 sampling in 2019; 100G-ER1-40 transceivers generally available in 2023.</p>
 <p><b>The shared challenge:</b> keep the gain–bandwidth product ahead of the baud rate (50 GBd at $M \approx 10$ needs a multiplier at most a few hundred nm thick), hold the gain at 85 °C and above while germanium's dark current is multiplied too, stay linear for PAM4, and bias from a CMOS driver board. <span class="asof">As of 2026.</span></p>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Each item of the shared challenge connects to this chapter: the thickness to the gain–bandwidth product of Section 8, the temperature to the breakdown drift of Section 4, the dark current to the primary dark current in the SNR, and linearity to the self-compression of Section 9.</p>
+</details>
 
 <div class="industry" data-title="access networks set the volume">
 <p>The lowest received powers are in passive optical networks: <span class="co">IEEE 802.3ca</span> (25 and 50 Gb/s Ethernet PON, approved June 2020; 50 Gb/s by bonding two 25 Gb/s wavelengths; at least 20 km, 1:32 split) and <span class="co">ITU-T G.9804.3</span> (50G-PON physical layer, 2021, third amendment February 2026). One central-office laser is split among tens of homes, so each subscriber unit must be cheap.</p>
@@ -864,6 +921,9 @@ $$ \sigma_j^2 = 2q\,M^2 F\,(\mathcal{R} P_j + I_d)\,\mathrm{BW}_n + \sigma_T^2, 
 $$ \tau_A \approx r(k)\,\frac{M\,k\,W}{v_e}, \qquad v_e = \frac{v_{n}\,v_{h}}{v_{n} + v_{h}}, \qquad \tau_{\mathrm{total}} \approx \underbrace{\tau_{\mathrm{tr}}}_{\text{absorber transit}} + \underbrace{\tau_A}_{\text{build-up}} + \underbrace{\tau_{\mathrm{tr},h}}_{\text{secondary-hole transit}} $$
 <div class="where">$\tau_A$ avalanche build-up time · $v_e$ effective velocity · $r(k)$ slowly varying factor, from 1 at $k = 0$ to 1/6 at $k = 1$ · $v_n$, $v_h$ electron and hole saturation velocities · $\tau_A$ scales with $Mk$: the number of feedback round trips</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>$\tau_A$ scales with $Mk$, the number of feedback round trips: the same product that decides whether the gain–bandwidth limit applies at all.</p>
+</details>
 </section>
 
 <section class="sec sources" id="sources">

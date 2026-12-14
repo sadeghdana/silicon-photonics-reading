@@ -158,6 +158,9 @@ window.LabelSpot = window.LabelSpot || function (P, curves) {
 $$ \begin{gathered} N_{\mathrm{cells}} = \frac{L_x L_y L_z}{\Delta x^3}, \qquad \Delta t \le \frac{\Delta x}{c\sqrt3}, \qquad N_{\mathrm{steps}} = \frac{t_{\mathrm{sim}}}{\Delta t} \\[4pt] \Rightarrow\;\; \text{work} \propto N_{\mathrm{cells}}\,N_{\mathrm{steps}} \propto \Delta x^{-4} \end{gathered} $$
 <div class="where">$L_x, L_y, L_z$ simulation box · $\Delta x$ cubic mesh step · $\Delta t$ time step · $c$ vacuum light speed · $t_{\mathrm{sim}} \approx L\,\ng/c$: one transit of a device of length $L$ ($\ng$ group index) · in 2D, work $\propto \Delta x^{-3}$</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Climbing the ladder is forced: full Maxwell solutions are affordable for one small device, not for anything larger. Three powers of $\Delta x$ come from the cells, one per direction; the fourth comes from time, because the stability limit says the field may cross at most one cell per step, so a smaller mesh forces a smaller step and the same simulated time needs more steps. In 2D one direction of cells is lost and the power drops to three.</p>
+</details>
 
 <div class="ex" data-title="One directional coupler in 3D FDTD">
 <p>Box $20 \times 4 \times 2\um$, mesh $\Delta x = 22\un{nm}$ (Chrostowski <a class="cite" href="#src-1">[1]</a>'s 14–18 points per wavelength in silicon), with the cost relations (K3.1):</p>
@@ -182,6 +185,9 @@ Course.plot('#plot-mesh', {
   marks: [{ band: [20, 25], label: 'Si: 20–25 nm' }, { h: 1, label: '22 nm reference', left: true }]
 });
 </script>
+<details class="inwords"><summary>In words</summary>
+<p>Going finer in 3D is much costlier than in 2D, and going coarser makes 3D cheaper faster, but the mesh must still give 14 to 18 points per wavelength in silicon, so the band is where the work is done.</p>
+</details>
 
 <div class="tbl-wrap"><table class="tbl">
 <thead><tr><th>Rung</th><th>Solves</th><th>Good for</th></tr></thead>
@@ -242,6 +248,9 @@ Course.plot('#plot-mesh', {
 $$ \begin{pmatrix} b_1 \\ b_2 \end{pmatrix} = \begin{pmatrix} S_{11} &amp; S_{12} \\ S_{21} &amp; S_{22} \end{pmatrix} \begin{pmatrix} a_1 \\ a_2 \end{pmatrix}, \qquad \mathrm{IL} = -20\log_{10}|S_{21}|, \quad \mathrm{RL} = -20\log_{10}|S_{11}| $$
 <div class="where">$a_i$, $b_i$ incident, outgoing complex field amplitudes at port $i$ · IL insertion loss, RL return loss (dB) · passive, reciprocal: $S_{12} = S_{21}$ · tabulated versus λ, phase kept</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Twenty log of a field ratio is ten log of a power ratio. The phase is kept because, once components are connected, it decides where light interferes: a table of powers alone cannot build a ring or an MZI.</p>
+</details>
 
 <p>A plain waveguide does not need a table. Its effective index varies smoothly, so a straight-line fit in wavelength plus a linear temperature term is enough, and the slope in wavelength is fixed by the group index and the effective index.</p>
 
@@ -249,6 +258,9 @@ $$ \begin{pmatrix} b_1 \\ b_2 \end{pmatrix} = \begin{pmatrix} S_{11} &amp; S_{12
 $$ \neff(\lambda, T) \approx n_0 - (\ng - n_0)\,\frac{\lambda - \lambda_0}{\lambda_0} + \frac{\dd\neff}{\dd T}\,(T - T_0) $$
 <div class="where">$n_0$ effective index at $\lambda_0$ · $\ng$ group index · $T_0$ reference temperature · three numbers from one mode-solver run<br>Check: the book's rib fit $\neff = 2.57 - 0.85(\lambda[\mu\mathrm{m}] - 1.55)$ gives $\ng = \neff - \lambda\,\dd\neff/\dd\lambda = 2.57 + 1.55 \times 0.85 = 3.89$, matching its simulated $\ng$ curve.</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Start from the effective index at the centre wavelength, move it in a straight line with wavelength at a slope set by how far the group index lies above it, and add a straight-line shift with temperature: three numbers describe the guide across the band and over temperature.</p>
+</details>
 
 <div class="tbl-wrap"><table class="tbl">
 <thead><tr><th>Vendor</th><th>Photonic products</th><th>Note <span class="asof">as of 2026</span></th></tr></thead>
@@ -262,6 +274,9 @@ $$ \neff(\lambda, T) \approx n_0 - (\ng - n_0)\,\frac{\lambda - \lambda_0}{\lamb
 <tr><td>Flexcompute</td><td>Tidy3D</td><td>GPU-native FDTD, mode, EME</td></tr>
 <tr><td>Open source</td><td>GDSFactory (MIT), KLayout, SAX (Apache-2.0), Simphony (MIT), MEEP</td><td>Python-first</td></tr>
 </tbody></table></div>
+<details class="inwords"><summary>In words</summary>
+<p>Each vendor covers part of the flow, and many of the notes are links from one vendor's tools to another's.</p>
+</details>
 </section>
 
 <section class="sec" id="compact">
@@ -274,6 +289,9 @@ $$ \neff(\lambda, T) \approx n_0 - (\ng - n_0)\,\frac{\lambda - \lambda_0}{\lamb
 $$ \begin{gathered} \phi(\lambda, T) = \frac{2\pi\,\neff(\lambda, T)\,L}{\lambda}, \qquad a = 10^{-\alpha_{\mathrm{dB}}L/20}, \qquad r = \sqrt{1-\kappa^2} \\[4pt] T_{\mathrm{thru}}(\lambda, T) = \frac{a^2 - 2ra\cos\phi + r^2}{1 - 2ra\cos\phi + (ra)^2} \end{gathered} $$
 <div class="where">$L = 2\pi R$ ring length · $\alpha_{\mathrm{dB}}$ propagation loss in dB per unit length · $a$ round-trip field amplitude · $\kappa^2$ power coupling · $r$ self-coupling · seven parameters: $R, n_0, \ng, \dd\neff/\dd T, \alpha_{\mathrm{dB}}, \kappa^2, \lambda_0$</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The circuit simulator never solves Maxwell's equations; at each wavelength it evaluates this formula. Temperature enters only through $\neff$, hence only through $\phi$: a warmer chip raises $\phi$ and moves the dip. The division by 20 is there because $a$ is a field amplitude. The all-pass formula is that of <a data-ch-link="B4"></a>; what is new is only that $\phi$ is a fitted function of wavelength and temperature.</p>
+</details>
 
 <p>Where (K3.4) comes from: the all-pass ring is solved once in <a data-ch-link="B4"></a>, following Bogaerts et al. <a class="cite" href="#src-6">[6]</a>; here its field ratio (B4.21) is written with a real self-coupling $r$, its squared magnitude is taken, and the loss in dB is turned into the round-trip amplitude with (B4.2).</p>
 <div class="deriv">
@@ -349,6 +367,10 @@ Course.demo('#demo-ring', {
   }
 });
 </script>
+<details class="inwords"><summary>In words</summary>
+<p>At the defaults (ΔT = 0.5 K, $\kappa^2 = 2.5$ %, 10 dB/cm, $R = 10$ µm) the cold dip sits on the laser with a 58 pm linewidth (loaded $Q = 26\,900$) and 11.3 dB extinction; half a kelvin moves it 35 pm, 0.61 linewidths, and the laser now sees −2.0 dB. The FSR, 9.09 nm, is far wider than the window.</p>
+<p>Past about 1 K the dip leaves the laser line entirely. More coupling widens the dip, lowers $Q$ and makes the same warming hurt less; more loss changes depth and $Q$; the radius sets the FSR. Each case is just the formula of (K3.4) evaluated again, which is why a circuit with many rings can be simulated where FDTD could not.</p>
+</details>
 
 </section>
 
@@ -396,6 +418,9 @@ Course.demo('#demo-ring', {
 $$ \tau_{\mathrm{E}} = \sum_{i} C_i \!\!\sum_{k\,\in\,\mathrm{path}(i)}\!\! R_k \qquad\xrightarrow{\ \text{driver + uniform wire + load}\ }\qquad \tau_{\mathrm{E}} = R_d\,(C_w + C_L) + R_w\!\left(\frac{C_w}{2} + C_L\right) $$
 <div class="where">$C_i$ capacitance at node $i$ · $R_k$ resistances between the driver and node $i$ · $R_d$ driver output resistance · $R_w = r\ell$, $C_w = c\ell$ wire resistance and capacitance for length $\ell$ · $C_L$ load · for a single RC the 50 % delay is $0.69\,\tau$</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Unlike the photonic flow, the pre-layout simulation here is only a first guess: the drawn wires add the resistance, capacitance and inductance that decide the bandwidth. In the special form, the part of the wire capacitance near the driver sees almost none of the wire resistance and the far end sees all of it, on average half.</p>
+</details>
 
 <p>For a driver, a uniform wire and a load, the driver resistance charges all the capacitance, while the wire resistance charges the load and only half of the wire's own capacitance, because that capacitance is spread along the wire.</p>
 
@@ -434,12 +459,18 @@ $$ \tau_{\mathrm{E}} = \sum_{i} C_i \!\!\sum_{k\,\in\,\mathrm{path}(i)}\!\! R_k 
 </svg>
 <figcaption><b>Drawn:</b> circuit of a driver (resistance $R_d$) feeding a receiver input $C_L$ through an extracted wire split into three RC segments ($R_w/3$, $C_w/3$). More segments converge on the distributed (Elmore <a class="cite" href="#src-5">[5]</a>) result; three are within 6 % here.</figcaption>
 </figure>
+<details class="inwords"><summary>In words</summary>
+<p>The Elmore sum drawn: the first capacitor sees $R_d$ and a third of the wire resistance, the second $R_d$ and two thirds, the third and the load $R_d$ and the whole wire.</p>
+</details>
 
 <div class="ex" data-title="A 0.5 mm on-chip route">
 <p><b>Assumed (illustrative) values: $R_d = 200\,\Omega$, $r = 0.2\,\Omega/\mu\mathrm{m}$, $c = 0.2\un{fF/\mu m}$, $\ell = 500\um$, $C_L = 20\un{fF}$.</b> Then $R_w = r\ell = 100\,\Omega$, $C_w = c\ell = 100\un{fF}$, and the driver-wire-load Elmore delay (K3.5):</p>
 $$ \tau_{\mathrm{E}} = R_d\,(C_w + C_L) + R_w\!\left(\frac{C_w}{2} + C_L\right) = 200 \times 120\un{fF} + 100 \times (50 + 20)\un{fF} = 24 + 7 = 31\un{ps} $$
 <p>Three-segment ladder of the figure, the left form of (K3.5) summed over its three nodes: 32.7 ps. One unit interval (UI) at 106 GBd, $\mathrm{UI} = 1/(\text{symbol rate}) = 1/(106\e{9}\un{Bd})$, is 9.4 ps, so $\tau_{\mathrm{E}} \approx 3.3$ UI (50 % delay $0.69\,\tau_{\mathrm{E}} \approx 21\un{ps}$, over two): the "line" is a low-pass filter.</p>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>That is why, in this flow, nothing is signed off until the parasitics are extracted and the same testbench is run again.</p>
+</details>
 </section>
 
 <section class="sec" id="digital">
@@ -555,6 +586,9 @@ $$ \tau_{\mathrm{E}} = R_d\,(C_w + C_L) + R_w\!\left(\frac{C_w}{2} + C_L\right) 
 $$ P = \frac{R_s}{f_{\mathrm{clk}}}, \qquad N_{\mathrm{mult}} = P \times N_{\mathrm{taps}} $$
 <div class="where">$R_s$ symbol rate · $f_{\mathrm{clk}}$ DSP clock · $P$ samples handled per clock (parallel lanes) · $N_{\mathrm{taps}}$ FFE taps · $N_{\mathrm{mult}}$ multipliers working every clock</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Here no one draws a transistor: a tool does the drawing from code that says what the registers hold at each clock edge. The hardware cost grows with both factors: a slower clock means more parallel copies, a longer filter more multipliers in each copy.</p>
+</details>
 
 <pre class="code no-tex"><span class="cm">// 3-tap feed-forward equaliser, one sample per clock (illustrative)</span>
 module ffe3 #(
@@ -627,18 +661,27 @@ $$ P = \frac{R_s}{f_{\mathrm{clk}}} = \frac{106.25\e{9}}{1.66\e{9}} = 64, \qquad
 $$ S_{\mathrm{su}} = \big(T_{\mathrm{clk}} + t_{\mathrm{skew}}\big) - \big(t_{cq} + t_{\mathrm{logic}}^{\max} + t_{\mathrm{su}} + t_{\mathrm{unc}}\big) \ge 0 $$
 <div class="where">$T_{\mathrm{clk}}$ clock period · $t_{\mathrm{skew}}$ capture minus launch clock arrival · $t_{cq}$ clock-to-Q delay · $t_{\mathrm{logic}}^{\max}$ slowest logic path · $t_{\mathrm{su}}$ setup time · $t_{\mathrm{unc}}$ jitter and margin</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>No data patterns are simulated: static timing adds the delays along every path, whatever the data. The first bracket is what the clock gives, the second what the data needs; positive slack is time to spare, negative means the data is captured before it has settled. Mind the sign: here skew is capture minus launch, the opposite of Li's definition.</p>
+</details>
 <p>The hold check uses the fastest path instead of the slowest: new data must not reach the capturing flip-flop until its hold time has passed after the same clock edge arrives there, so a late capture clock (positive skew) makes hold harder.</p>
 
 <div class="eq" data-label="Hold slack" data-src="Hold condition: Li (2008) §7.1.2.1, written as slack" data-cite="4">
 $$ S_{\mathrm{h}} = \big(t_{cq} + t_{\mathrm{logic}}^{\min}\big) - \big(t_{\mathrm{hold}} + t_{\mathrm{skew}}\big) \ge 0 $$
 <div class="where">$t_{\mathrm{logic}}^{\min}$ fastest logic path · $t_{\mathrm{hold}}$ hold time · no $T_{\mathrm{clk}}$: a hold failure cannot be fixed by slowing the clock</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Skew appears in both cards with opposite signs: in setup a positive skew adds time, in hold it takes it away, so moving the capture clock trades setup slack against hold slack.</p>
+</details>
 <p>Setting the setup slack to zero and solving for $T_{\mathrm{clk}}$ gives the shortest period the path allows; its inverse is the maximum clock frequency.</p>
 
 <div class="eq" data-label="Maximum clock frequency" data-src="Derived from the setup slack (set S_su = 0)">
 $$ f_{\max} = \frac{1}{t_{cq} + t_{\mathrm{logic}}^{\max} + t_{\mathrm{su}} + t_{\mathrm{unc}} - t_{\mathrm{skew}}} $$
 <div class="where">The worst path anywhere in the design sets $f_{\max}$; STA reports it as the path with the most negative slack</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>One slow path anywhere is enough to cap the whole clock.</p>
+</details>
 
 <div class="demo" id="demo-sta"></div>
 <script>
@@ -690,6 +733,10 @@ Course.demo('#demo-sta', {
   }
 });
 </script>
+<details class="inwords"><summary>In words</summary>
+<p>At the defaults (the values of the worked example below) the data needs 532 ps and the clock gives 592 ps, so the setup slack is 60.4 ps and $f_{\max} = 1.845$ GHz; the hold slack, 64.0 ps, is the same at every frequency, and the lane needs 64 samples per clock.</p>
+<p>More skew grows setup slack and shrinks hold slack by the same amount; at +60 ps of skew with a zero-gate shortest path, hold fails at every frequency. Slowing the clock leaves the hold slack unchanged. Twenty-one gates violate setup. A slower clock means more samples per clock, and so more copies of the FFE.</p>
+</details>
 
 <div class="ex" data-title="Closing one DSP path at 1.66 GHz">
 <p>$T_{\mathrm{clk}} = 1/f_{\mathrm{clk}} = 602.4\un{ps}$; $t_{cq} = 45$, 18 gates × 24 ps = 432, $t_{\mathrm{su}} = 30$, $t_{\mathrm{unc}} = 25$, $t_{\mathrm{skew}} = -10\un{ps}$ (<b>illustrative values</b>):</p>
@@ -701,6 +748,9 @@ $$ S_{\mathrm{h}} = \big(t_{cq} + t_{\mathrm{logic}}^{\min}\big) - \big(t_{\math
 </div>
 
 <div class="trap"><p><b>A hold violation does not care about the clock period.</b> Slowing the clock in the lab fixes setup failures only. Hold is fixed with delay cells on the short path, and checked at the fast corner.</p></div>
+<details class="inwords"><summary>In words</summary>
+<p>The fast corner is where the logic is quickest, so it is where the short path is shortest and hold is tightest.</p>
+</details>
 
 <p>Each time a node rises, the supply delivers an energy $C\,V_{DD}^2$, and all of it is eventually dissipated. Multiplying by the number of such transitions per second gives the switching power.</p>
 
@@ -708,6 +758,9 @@ $$ S_{\mathrm{h}} = \big(t_{cq} + t_{\mathrm{logic}}^{\min}\big) - \big(t_{\math
 $$ P_{\mathrm{dyn}} = \alpha\,C\,V_{DD}^2\,f_{\mathrm{clk}} $$
 <div class="where">$\alpha$ activity factor: fraction of clock cycles in which a node makes a 0→1 transition · $C$ switched capacitance (gates + wires) · $V_{DD}$ supply voltage · leakage power is additional</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Power is linear in frequency and capacitance but quadratic in the supply, which makes $V_{DD}$ the lever; lowering it slows every gate, so power and timing pull against each other.</p>
+</details>
 
 <p>Where (K3.10) comes from: follow one node through a 0→1 and a 1→0 transition, with the node a capacitance $C$ charged from $V_{DD}$ through the pull-up transistor and emptied to ground through the pull-down; the energy stored in a capacitor is Hall and Heck's Eq. (2-77) <a class="cite" href="#src-3">[3]</a>.</p>
 <div class="deriv">
@@ -753,6 +806,9 @@ $$ P_{\mathrm{dyn}} = \alpha\,C\,V_{DD}^2\,f_{\mathrm{clk}} = 0.15 \times 50\un{
 $$ Z_{\mathrm{target}} \lt \frac{V_{DD}\times \mathrm{ripple}}{I_{\mathrm{transient}}} \;\approx\; \frac{2\,V_{DD}^2 \times \mathrm{ripple}}{P_{\max}} $$
 <div class="where">$Z_{\mathrm{target}}$ largest allowed power-distribution-network (PDN) impedance, up to a few times the clock frequency · ripple allowed fraction · $I_{\mathrm{transient}}$ worst-case current step, if unknown half the maximum current $P_{\max}/V_{DD}$ · $V_{DD}$ supply</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The second form follows from putting $I_{\mathrm{transient}} = \tfrac12 P_{\max}/V_{DD}$ into the first. Higher power and lower voltage both push the target impedance down.</p>
+</details>
 
 <div class="ex" data-title="The DSP core rail">
 <p><b>$V_{DD} = 0.75\un{V}$, 5 % ripple, $P_{\max} = 20\un{W}$ (assumed).</b> Bogatin <a class="cite" href="#src-2">[2]</a>'s estimate $I_{\mathrm{transient}} \approx \tfrac12 P_{\max}/V_{DD} = \tfrac12 \times 20/0.75 = 13.3\un{A}$:</p>
@@ -851,6 +907,9 @@ $$ \Delta T_{\mathrm{FWHM}} = \frac{\mathrm{FWHM}}{\dd\lambda_{\mathrm{res}}/\dd
 <tr><td>SI / PI / package</td><td>ADS, Sigrity, HFSS, Allegro</td><td>Touchstone, PDN impedance, bump map</td><td>die outlines, current profiles</td></tr>
 <tr><td>Thermal</td><td>Celsius, COMSOL</td><td>temperature maps</td><td>power maps</td></tr>
 </tbody></table></div>
+<details class="inwords"><summary>In words</summary>
+<p>Read down the last two columns: almost every delivery appears again as someone else's need, the web of files of Fig K3.9 written as a table.</p>
+</details>
 
 <div class="industry" data-title="vendors, consolidation and co-simulation">
 <p><span class="co">Synopsys</span><span class="co">Keysight</span><span class="co">Cadence</span><span class="co">Siemens EDA</span><span class="co">Luceda Photonics</span> Synopsys closed its Ansys acquisition on 17 July 2025: Lumerical, HFSS and RedHawk-SC now sit beside OptoCompiler and PrimeTime; RSoft went to Keysight with Synopsys' Optical Solutions Group (completed 17 October 2025). In 2026 R1, OptoCompiler users can pick INTERCONNECT as the photonic simulator in PrimeWave; CML Compiler emits photonic Verilog-A that loads into Virtuoso for corners and Monte Carlo; Luceda links IPKISS into Cadence and Siemens L-Edit.</p>
@@ -896,6 +955,9 @@ module ring_ap(in, thru);
   end
 endmodule</pre>
 <div class="trap"><p><b>Verilog-A has no complex numbers and no wavelength axis.</b> The pseudo-code is the physics, not a working module: photonic Verilog-A libraries carry the field on several real-valued nodes, vendor-specifically. A model fitted at one corner but used at another fails silently.</p></div>
+<details class="inwords"><summary>In words</summary>
+<p>The whole ring model is a few lines and seven numbers; the danger is that nothing warns when it is used outside the corner it was fitted at: the simulation runs and the answer is wrong.</p>
+</details>
 </section>
 
 <section class="sec sources" id="sources">

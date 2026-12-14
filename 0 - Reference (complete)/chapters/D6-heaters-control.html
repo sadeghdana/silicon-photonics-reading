@@ -93,11 +93,17 @@
 $$ \Delta\phi = \frac{2\pi}{\lambda}\,\frac{\dd \neff}{\dd T}\,\Delta T\,L \qquad\Rightarrow\qquad \Delta T_\pi = \frac{\lambda}{2\,L\;\dd \neff/\dd T} $$
 <div class="where">$\Delta\phi$ phase shift · $\lambda$ vacuum wavelength · $\dd\neff/\dd T$ thermo-optic coefficient of the mode ($\approx$ silicon's) · $\Delta T$ waveguide temperature rise · $L$ heated length · $\Delta T_\pi$ rise for $\pi$</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The phase depends on the product of temperature rise and length: a long heater needs only a small rise, a short one a large rise. Nothing yet about power.</p>
+</details>
 <p>The power that holds this rise is the rise divided by the thermal resistance. Both $\Delta T_\pi$ and $R_{\mathrm{th}}$ go as $1/L$, so the length cancels and only the conductance per length $G'$ remains.</p>
 <div class="eq key" data-label="Power for π" data-src="Derived from the equation above with ΔT = P/(G′L). Length independence: Chrostowski &amp; Hochberg §6.5.2 · mW/FSR figure of merit: their Eq. (6.26), written here with the heated length explicit" data-cite="1">
 $$ P_\pi = \frac{\Delta T_\pi}{R_{\mathrm{th}}} = \frac{\lambda\,G'}{2\;\dd \neff/\dd T}, \qquad R_{\mathrm{th}} = \frac{1}{G' L}, \qquad P_{2\pi} = 2P_\pi = \frac{P\,\lambda}{(\dd n/\dd T)\,\Delta T\,L} $$
 <div class="where">$P_\pi$ heater power for $\pi$ · $R_{\mathrm{th}}$ thermal resistance, waveguide to heat sink (K/W) · $G'$ thermal conductance per length (W/m·K) · $P_{2\pi}$ power per FSR ($2\pi$), the "mW/FSR" figure of merit, from a simulated rise $\Delta T$ at power $P$<br>$L$ cancels: a short heater runs hotter, not cheaper.</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Why the length cancels: $\Delta T_\pi$ and $R_{th}$ both go as $1/L$. A longer heater needs less temperature, but it has more area to lose heat through, so its thermal resistance is lower. Halve the length and you double the rise you need, and spend the same power; the only way to spend less is a smaller $G'$, holding the heat in better.</p>
+</details>
 <p>Where (D6.2) comes from: the heater holds the waveguide warm against a heat flow out through the oxide along the whole heated length, so the power is the rise divided by the thermal resistance; following Chrostowski &amp; Hochberg §6.5.2 and their Eq. (6.26) <a class="cite" href="#src-1">[1]</a>.</p>
 <div class="deriv">
 <div class="dl"><div class="dm">$$ \Delta T = P\,R_{\mathrm{th}}, \qquad R_{\mathrm{th}} = \frac{1}{G' L} $$</div><div class="dw">steady state of the thermal circuit: rise = power × resistance; each metre of heater conducts $G'$ to the sink and the $L$ metres act in parallel</div></div>
@@ -253,6 +259,10 @@ $$ P_\pi\,\tau = \Delta T_\pi\,C_{\mathrm{th}} $$
 <div class="where">The energy to warm the heated volume by $\Delta T_\pi$. Undercut raises $R_{\mathrm{th}}$: $P_\pi$ falls, $\tau$ rises, the product stays.</div>
 </div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Switch the heater on and the temperature does not jump: it rises like a charging capacitor towards $P R_{th}$, the first-order low-pass of the background box.</p>
+<p>So isolation is a trade set by a fixed amount of energy: ten times less power means a ten times slower response, because the same heat capacity is filled through a ten times higher resistance. The only way to lower the product itself is to heat a smaller volume, a smaller $C_{th}$.</p>
+</details>
 <div class="tbl-wrap"><table class="tbl">
 <thead><tr><th>Heater</th><th>Around it</th><th class="num">P<sub>π</sub> (mW)</th><th class="num">τ as reported (µs)</th><th class="num">P<sub>π</sub>·τ (mW·µs)</th><th>Source</th></tr></thead>
 <tbody>
@@ -271,6 +281,9 @@ $$ P = \frac{V^2}{R_h} \qquad\Rightarrow\qquad \Delta\phi = \pi\,\frac{V^2}{R_h\
 $$ V_\pi = \sqrt{R_h\,P_\pi} $$
 <div class="where">$V$ heater voltage · $R_h$ heater resistance · $V_\pi$ voltage for $\pi$<br>Phase is linear in power, not voltage: gain in rad/V grows with $V$.</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The gain in radians per volt grows with $V$: near zero a small voltage step does almost nothing, at high voltage the same step does a lot. A loop that works in volts sees a gain that changes with the operating point.</p>
+</details>
 
 <div class="demo" id="demo-heater"></div>
 <script>
@@ -389,6 +402,9 @@ Course.demo('#demo-heater', {
   }
 });
 </script>
+<details class="inwords"><summary>In words</summary>
+<p>At the defaults (1× isolation, $R_h = 770\,\Omega$, 3 V, 100 µm) $P_\pi = 21.4$ mW, $V_\pi = 4.06$ V and $\Delta T_\pi = 41.4$ K; 3 V gives 11.7 mW, a 22.6 K rise and $0.55\pi$, so the badge reads less than π. The time constant is 5.6 µs (10–90 % rise 12.3 µs), a thermal bandwidth of 28.4 kHz, and $P_\pi\tau = 120$ mW·µs. Change the length: only the temperature rise changes, never the power.</p>
+</details>
 
 <div class="ex" data-title="What the product tells you">
 <p>Harris et al. <a class="cite" href="#src-2">[2]</a>: $P_\pi = 24.77\un{mW}$, $f_{3\mathrm{dB}} = 130\un{kHz}$, $L = 61.6\um$.</p>
@@ -410,6 +426,9 @@ $$ \begin{aligned} \frac{C_{\mathrm{th}}}{\rho c} &= \frac{0.45\e{-9}\un{J/K}}{1
 $$ \Delta\lambda_{\mathrm{res}} = \eta_h\,P_h, \qquad \eta_h = S_T\,R_{\mathrm{th}}, \qquad P_{\mathrm{FSR}} = \frac{\mathrm{FSR}}{\eta_h}, \qquad \frac{P_h}{\Delta f} = \frac{\lambda^2}{c\,\eta_h} $$
 <div class="where">$\eta_h$ heater efficiency (nm/mW) · $P_h$ heater power · $S_T = \dd\lambda_{\mathrm{res}}/\dd T$ · $R_{\mathrm{th}}$ ring thermal resistance (K/mW) · $P_{\mathrm{FSR}}$ power for one FSR · $P_h/\Delta f$ the same in µW/GHz · $c$ speed of light</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The ring's tuning is the heater of Section 1 seen through the resonance: the optics gives about 70 pm per kelvin, the heat sinking the kelvin per milliwatt, and their product is nanometres per milliwatt. Papers that quote the inverse, in µW/GHz, are converted by the last expression.</p>
+</details>
 
 <div class="tbl-wrap"><table class="tbl">
 <thead><tr><th>Ring heater</th><th class="num">Efficiency as reported</th><th class="num">≈ nm/mW</th><th>Source</th></tr></thead>
@@ -466,6 +485,9 @@ $$ P_h(\text{one linewidth}) = \frac{155\un{pm}}{250\un{pm/mW}} = 0.62\un{mW} $$
 <div class="key-row"><span><i class="sw line"></i>ring resonance as made</span><span><i class="sw c-opt"></i>laser line</span><span><i class="sw c-heat"></i>heater shift (red-ward)</span><span><i class="sw line" style="border-top-color:var(--ink-3)"></i>one FSR</span></div>
 <figcaption><b>Drawn:</b> two panels on one wavelength axis, top a fixed assignment (ring $i$ takes line $i$) and bottom a cyclic one; in each, the resonances as made (a different offset per panel) sit above the laser grid $\lambda_1 \ldots \lambda_8$, and arrows show the heater shift. Resonances repeat every FSR (1′, 2′: next orders of rings 1, 2), so some ring is always within one spacing of every line; the electronics routes each lane to the ring that took its wavelength.</figcaption>
 </figure>
+<details class="inwords"><summary>In words</summary>
+<p>Two problems drive the range: fabrication scatters every ring's resonance across its FSR, and a heater can push a resonance only one way, to longer wavelength.</p>
+</details>
 
 <p>With a fixed assignment the fabrication offset can be a full FSR. With cyclic assignment each ring takes the nearest line on its red side, so that term falls to one channel spacing plus the ring-to-ring mismatch. The ambient term is the same in both, and dividing the range by $\eta_h$ gives the power.</p>
 <div class="eq key" data-label="Worst-case tuning range per ring" data-src="Derived here (heater shifts red only; global offset uniform over one FSR). Nearest-line assignment: Chrostowski &amp; Hochberg §13.1.1; cyclic locking: Huang et al. 2026, §V" data-cite="1,5">
@@ -473,6 +495,9 @@ $$ \Delta\lambda_{\mathrm{fixed}} = \mathrm{FSR} + S_T\,\Delta T_{\mathrm{amb}},
 $$ P_{\max} = \frac{\Delta\lambda}{\eta_h} $$
 <div class="where">$\Delta\lambda_{\mathrm{ch}}$ channel spacing · $\sigma_{\mathrm{loc}}$ ring-to-ring mismatch in one row (standard deviation; ±3σ covered) · $\Delta T_{\mathrm{amb}}$ full swing of ring temperature relative to the laser grid · $P_{\max}$ heater power the driver must deliver<br>Cyclic needs $N\,\Delta\lambda_{\mathrm{ch}} = \mathrm{FSR}$: the next order of ring 1 lands one spacing after ring $N$.</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>With cyclic assignment the fabrication term shrinks from a whole FSR to one channel spacing, an eighth of the FSR with eight channels. The ambient term does not change at all: it is a real temperature swing, to be covered whichever line a ring takes.</p>
+</details>
 <p>Where (D6.7) comes from: write the red shift each ring needs as a common fabrication offset of the row plus its own mismatch, use the fact that a resonance repeats every FSR, and take the worst case over the offset; a colder ring then needs the ambient term on top.</p>
 <div class="deriv">
 <div class="dl"><div class="dm">$$ s_i = o + \epsilon_i, \qquad 0 \le o \lt \mathrm{FSR}, \qquad |\epsilon_i| \le 3\,\sigma_{\mathrm{loc}} $$</div><div class="dw">red shift ring $i$ needs at the warmest ring temperature: $o$ how far the row as made sits blue of its lines, $\epsilon_i$ its own mismatch (±3σ covered)</div></div>
@@ -528,6 +553,10 @@ Course.demo('#demo-budget', {
   }
 });
 </script>
+<details class="inwords"><summary>In words</summary>
+<p>At the defaults (9.1 nm FSR, eight channels 1.14 nm apart, σ = 50 pm, 20 K, 0.25 nm/mW) fixed assignment needs up to 10.50 nm of range, 42.0 mW worst case and 21.0 mW on average; cyclic needs 2.84 nm, 11.4 mW worst case (the hottest ring 41 K above ambient) and 5.7 mW on average, 45 mW for the bus: the badge reads cyclic saves 73 %.</p>
+<p>More channels for the same FSR shrink the cyclic bar; a better heater lowers both bars together.</p>
+</details>
 
 <div class="ex" data-title="Eight channels in a 9.1 nm FSR">
 <p>$\Delta\lambda_{\mathrm{ch}} = \mathrm{FSR}/N$ (D6.7) $= 9.1/8 = 1.14\un{nm}$, $\sigma_{\mathrm{loc}} = 50\un{pm}$, $\Delta T_{\mathrm{amb}} = 20\un{K}$ ($S_T\,\Delta T_{\mathrm{amb}} = 70\un{pm/K} \times 20\un{K} = 1.40$ nm), $\eta_h = 0.25\un{nm/mW}$. With $P_{\max} = \Delta\lambda/\eta_h$ and the two ranges of (D6.7):</p>
@@ -549,6 +578,9 @@ $$ \Delta\lambda_i = \sum_j H_{ij}\,P_j, \qquad H_{ii} = \eta_h $$
 $$ H_{i \ne j} = \frac{S_T}{2\pi\,k_{\mathrm{Si}}\,d_{ij}} $$
 <div class="where">$d$ lateral distance from the heater · $H$ total oxide thickness (BOX + cladding; not the matrix $H_{ij}$) · $k_{\mathrm{Si}} = 149\un{W/(m\,K)}$ silicon thermal conductivity · $P$ heater power · $H_{ij}$ crosstalk matrix (nm/mW), heater $j$ on ring $i$<br>Far field: $d$ larger than the heater, smaller than the substrate thickness.</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Every ring's resonance depends on all the heater powers, not only its own. Close by, the oxide helps and the effect dies off exponentially; once the heat reaches the substrate, silicon spreads it easily, and it falls only as $1/d$, a slow decay. In the circuit of Fig D6.3 this is the coupling resistor $R_x$.</p>
+</details>
 
 <figure class="fig">
 <div id="plot-xtalk"></div>
@@ -581,6 +613,9 @@ $$ \Delta\lambda_4 = \sum_{j \ne 4} H_{4j}\,P_j \;\text{(D6.8)} = 10\un{mW} \tim
 </div>
 
 <div class="trap"><p><b>An undercut does not remove crosstalk per kelvin, it removes milliwatts.</b> The far-field pull scales with the neighbour's heater power: a 10× more efficient heater puts 10× less heat into the shared substrate. Without special processing, deep trenches between devices were the best barrier measured by Jacques et al. <a class="cite" href="#src-3">[3]</a></p></div>
+<details class="inwords"><summary>In words</summary>
+<p>A ten times more efficient heater puts ten times less heat into the shared substrate; that is where the benefit comes from, not from the heat spreading less.</p>
+</details>
 </section>
 
 <section class="sec" id="mzm-bias">
@@ -639,6 +674,9 @@ $$ \Delta\lambda_4 = \sum_{j \ne 4} H_{4j}\,P_j \;\text{(D6.8)} = 10\un{mW} \tim
 <div class="key-row"><span><i class="sw c-opt"></i>light</span><span><i class="sw c-elec"></i>electrical drive (RF data, heater bias)</span><span><i class="sw c-heat"></i>bias heater</span><span><i class="sw c-ctrl"></i>lock-in and control path</span></div>
 <figcaption><b>Drawn:</b> the dither and lock-in bias loop of a Mach–Zehnder modulator: one arm carries the RF (radio-frequency) data electrode, the other the bias heater; a tap after the output feeds a photodiode and TIA, a multiplier with an $f$ or $2f$ reference, a low-pass filter and the integrator $K/s$, whose output plus the kHz dither goes back to the heater. Multiplier + low-pass filter (LPF) pick one dither harmonic out of the monitor current; the integrator $K/s$ moves the bias until it is zero.</figcaption>
 </figure>
+<details class="inwords"><summary>In words</summary>
+<p>The idea: do not read the bias point from the absolute power. Wiggle the bias a tiny amount at a known frequency and listen to how the output responds at that frequency and at twice it; the response tells you the shape of the curve where you sit.</p>
+</details>
 
 <p>The bias phase is the error $\delta$ plus the small sinusoidal dither. Expanding the sine of that sum in harmonics of $\omega_d$ gives the second line: the first harmonic is proportional to $\cos\delta$ and the second to $\sin\delta$.</p>
 <div class="eq key" data-label="Harmonics of a bias dither" data-src="Derived from the MZM transfer equation of chapter D3 with the Jacobi–Anger expansion; averaged over symmetric non-return-to-zero (NRZ) data ±θ. Checked numerically">
@@ -646,6 +684,9 @@ $$ \frac{\avg{P_{\mathrm{mon}}}}{P_{\max}} = \tfrac12\Big[1 + \cos\theta\,\sin\!
 $$ = \tfrac12 + \tfrac12 J_0(m)\cos\theta\,\sin\delta + \underbrace{J_1(m)\cos\theta\,\cos\delta}_{\text{1st harmonic}}\,\sin\omega_d t + \underbrace{J_2(m)\cos\theta\,\sin\delta}_{\text{2nd harmonic}}\,\cos 2\omega_d t + \dots $$
 <div class="where">$P_{\mathrm{mon}}$ monitor power, averaged over the data · $P_{\max}$ peak of the transfer curve · $\delta$ bias error from quadrature · $\theta = \pi V_{pp}/2V_\pi$ data swing (<a data-ch-link="D3"></a>) · $m$ dither amplitude (rad) · $\omega_d$ dither frequency · $J_n$ Bessel functions: $J_1 \approx m/2$, $J_2 \approx m^2/8$<br>2nd harmonic flips sign through quadrature: the error signal. 1st flips through peak and null: the error signal for null-biased (coherent) modulators.</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>At quadrature $\delta = 0$ and the second harmonic vanishes; push the bias one way and $\sin\delta$ is positive, the other way negative. So the second harmonic says not only how far you are from quadrature but which side you are on, exactly what a loop needs. The first harmonic goes as $\cos\delta$: it tells the slope, not the side.</p>
+</details>
 <p>Where (D6.9) comes from: start from the two data levels of an MZM with a bias error in <a data-ch-link="D3"></a>, average them over the data, then put the dither on the bias and expand the sine with the Jacobi–Anger identity.</p>
 <div class="deriv">
 <div class="dl"><div class="dm">$$ \frac{P_{1,0}}{P_{\max}} = \tfrac12\left[1 + \sin(\varphi \pm \theta)\right] $$</div><div class="dw">the two NRZ levels at a bias $\varphi$ from quadrature, equation (D3.48) with $P_{\max} = IL\,P_{\mathrm{in}}$</div></div>
@@ -696,6 +737,9 @@ Course.demo('#demo-dither', {
   }
 });
 </script>
+<details class="inwords"><summary>In words</summary>
+<p>At the defaults (bias 20° off quadrature, dither $m = 0.05$ rad, $\theta = 0.5$) the OMA has lost 0.27 dB; the first harmonic is 2.06 % of $P_{\max}$, the second, the error signal, only 94 ppm, and the dither puts a ripple of ±2.5 % on the data levels. The badge reads pulls back to quadrature.</p>
+</details>
 
 <div class="ex" data-title="How small the error signal is">
 <p>$m = 0.05\un{rad}$, no data ($\theta = 0$), bias 1° off quadrature:</p>
@@ -740,6 +784,9 @@ $$ \text{2nd harmonic} = J_2(m)\cos\theta\,\sin\delta \;\text{(D6.9)} \approx \f
 <div class="key-row"><span><i class="sw line"></i>ring, locked</span><span><i class="sw line" style="border-top-color:var(--c-heat);border-top-style:dashed"></i>ring warmed</span><span><i class="sw line" style="border-top-color:var(--ink-3);border-top-style:dashed"></i>ring cooled to the mirror point</span><span><i class="sw c-opt"></i>laser line</span><span><i class="sw line" style="border-top-color:var(--c-ctrl);border-top-style:dashed"></i>set-point ref</span></div>
 <figcaption><b>Drawn:</b> set-point lock on the blue flank, as ring transmission $T$ against wavelength, for the locked ring, the ring warmed, and the ring cooled until the laser sits at the mirror point on the far flank, where the same power means the opposite error.</figcaption>
 </figure>
+<details class="inwords"><summary>In words</summary>
+<p>This is the opposite of the Mach–Zehnder case: on the flank of its dip, the transmitted power is already a one-sided measure of the detuning, so the simplest lock holds the monitor power at a set-point.</p>
+</details>
 
 <p>The 0.58 linewidth in the figure: cooling carries the laser from $x^\ast = -1/\sqrt3$ to the mirror point $x = +1/\sqrt3$, where the power equals the set-point again. With $x$ in half-linewidths, the resonance has then moved</p>
 $$ |\epsilon| = \left(\tfrac{1}{\sqrt3} - x^\ast\right)\frac{\mathrm{FWHM}}{2} = \frac{2}{\sqrt3}\,\frac{\mathrm{FWHM}}{2} = 0.577\,\mathrm{FWHM} = 0.577 \times 155\un{pm} = 89.5\un{pm} $$
@@ -756,11 +803,17 @@ $$ \avg{P_{\mathrm{mon}}} = \rho_1\,P_1 + (1-\rho_1)\,P_0 $$
 <div class="where">$P_1$, $P_0$ monitor power for one and zero · $\rho_1$ fraction of ones<br>An average-power lock cannot tell a $\rho_1$ change from a detuning change.</div>
 </div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>If the data has more ones for a while the average rises, the loop reads that as drift and moves the ring to bring the average back: the ring is now off its best point, though nothing thermal happened.</p>
+</details>
 <p>For a small swing the modulation amplitude is proportional to the slope of the Lorentzian at the operating point. A residual error $\epsilon$ moves $x$ away from $x^\ast$ and reduces it.</p>
 <div class="eq" data-label="A detuning error is an amplitude error" data-src="Derived from the Lorentzian slope of chapter D5 (small swing); recomputed numerically">
 $$ \frac{\mathrm{OMA}(\epsilon)}{\mathrm{OMA}_{\max}} = \frac{8}{3\sqrt3}\,\frac{2\,|x|}{(1+x^2)^2}, \qquad x = x^\ast - \frac{\epsilon}{\mathrm{FWHM}/2} $$
 <div class="where">$\epsilon$ resonance error left by the loop (+ is red) · OMA optical modulation amplitude; $\mathrm{OMA}_{\max}$ its value at $x^\ast$<br>Cooling hurts more: it pushes the laser towards the flat bottom of the dip.</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Look at the asymmetry: the same 0.2-linewidth error costs 1.0 dB on the red side but 2.9 dB on the blue side, and a tenth of a linewidth is only a fifth of a kelvin. So the loop must hold the ring very tightly, and it matters more to stop the ring cooling than warming.</p>
+</details>
 <p>What (D6.12) gives, with $\epsilon$ in linewidths. For $\epsilon = -0.1$ linewidth (15.5 pm, 0.22 K cooler), $\epsilon/(\mathrm{FWHM}/2) = -0.2$, so $x = x^\ast - \epsilon/(\mathrm{FWHM}/2) = -0.577 + 0.2 = -0.377$:</p>
 $$ \begin{aligned} \frac{\mathrm{OMA}}{\mathrm{OMA}_{\max}} &= \frac{8}{3\sqrt3}\,\frac{2\,|x|}{(1+x^2)^2} \;\text{(D6.12)} \\ &= 1.540 \times \frac{0.754}{1.142^2} = 0.890 = -0.5\un{dB} \end{aligned} $$
 <p>The same way, ±0.05 costs about 0.1 dB of OMA; −0.2 costs 2.9 dB, but +0.2 only 1.0 dB.</p>
@@ -774,6 +827,9 @@ $$ \begin{aligned} \frac{\mathrm{OMA}}{\mathrm{OMA}_{\max}} &= \frac{8}{3\sqrt3}
 <tr><td>Bit statistics</td><td>One and zero levels tracked separately, using the sent bits</td><td>Maximum eye ("eye-max"): no shift with ones density</td><td>Needs the sent bits in the tuner; works with non-DC-balanced data (Sun et al. 2016 <a class="cite" href="#src-7">[7]</a>, abstract: 3.8 µW/GHz heater, 524 GHz range)</td></tr>
 </tbody></table></div>
 <p>How far a run of extra ones or a small laser drift pulls an average-power lock (about 5 pm) is worked out in the appendix.</p>
+<details class="inwords"><summary>In words</summary>
+<p>No reference is free: each removes a weakness of another and brings a weak point of its own.</p>
+</details>
 
 
 <div class="trap"><p><b>On a shared bus, a through-port tap sees every wavelength.</b> The photodiode cannot tell which channel changed (Chrostowski &amp; Hochberg §13.1.1 <a class="cite" href="#src-1">[1]</a>). Give each ring its own weak drop port, or use a modulator-then-multiplexer layout where each ring sees one laser.</p></div>
@@ -825,6 +881,9 @@ $$ L(s) = \frac{K}{s\,(1 + s\tau)}, \qquad K = K_i\,g\,\eta_h $$
 $$ s^2 + \frac{s}{\tau} + \frac{K}{\tau} = 0 \;\Rightarrow\; \omega_n = \sqrt{\frac{K}{\tau}}, \quad \zeta = \frac{1}{2\sqrt{K\tau}} $$
 <div class="where">$L(s)$ loop gain · $s$ Laplace variable · $K$ loop gain constant (1/s) · $K_i$ integrator gain (mW/s per unit error) · $g$ monitor slope versus resonance position · $\omega_n$ natural frequency · $\zeta$ damping ratio<br>$K\tau \ll 1$: one dominant pole, bandwidth $K/2\pi$ · $K\tau = \tfrac12$: $\zeta = 0.71$, fastest well-damped · $K\tau \gt 1$: ringing.</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Everything depends on the single product $K\tau$. The heater's time constant is a delay the controller cannot get around: push the gain so that the loop reacts faster than the heater can follow, and it overshoots and rings. So the fastest good loop has a bandwidth set by the heater, about $1/4\pi\tau$, and an undercut heater, which saves power, must have a slower loop.</p>
+</details>
 <p>Where (D6.13) comes from: multiply the three blocks of the figure once round the loop, set the denominator of the closed loop to zero, and match the quadratic to the standard second-order low-pass, $H(s) = 1/\bigl(1 + s/(\omega_0 Q) + s^2/\omega_0^2\bigr)$ with pole quality factor $Q = 1/(2\zeta)$ (treated fully in <a data-ch-link="F2"></a>).</p>
 <div class="deriv">
 <div class="dl"><div class="dm">$$ L(s) = \frac{K_i}{s}\cdot\frac{\eta_h}{1 + s\tau}\cdot g = \frac{K}{s\,(1 + s\tau)}, \qquad K = K_i\,g\,\eta_h $$</div><div class="dw">integrator, heater low-pass (power → resonance shift) and monitor slope in series: first line of (D6.13)</div></div>
@@ -846,6 +905,10 @@ $$ \Delta\lambda_{\mathrm{LSB}} = \frac{2\,\Delta\lambda_{\mathrm{range}}}{2^{n}
 <div class="where">$n$ bits of a voltage DAC spanning $\Delta\lambda_{\mathrm{range}}$ · $\Delta\lambda_{\mathrm{LSB}}$ worst-case step (LSB, least significant bit) · $k$ steps per linewidth wanted (tens)<br>A DAC linear in power (pulse-width modulation) drops the 2.</div>
 </div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>A temperature step is removed in the end, because the integrator keeps integrating until the error is zero; a ramp keeps moving the target, and the loop always lags by a fixed amount, the ramp in picometres per second, $S_Tr$, divided by the loop gain.</p>
+<p>The factor of two comes from the quadratic heater: power goes as voltage squared, so one voltage step gives the largest power step at the top of the range. A pulse-width DAC sets power directly, so its steps are even.</p>
+</details>
 
 <div class="demo" id="demo-lock"></div>
 <script>
@@ -925,6 +988,10 @@ Course.demo('#demo-lock', {
   }
 });
 </script>
+<details class="inwords"><summary>In words</summary>
+<p>At the defaults (+5 K over 1 ms, a 1 kHz loop, $\tau$ = 20 µs, loop closed) the error peaks at 0.49 linewidth (75 pm), where the modulation slope is 41 % of its maximum, and returns to 0.00 pm; the heater settles from 8.00 to 6.60 mW, the ambient now supplying part of the heat. The small-signal ramp lag is 55.7 pm, and $\zeta = 1.41$ at $K\tau = 0.13$; the badge reads locked.</p>
+<p>The three experiments of the note are the three lessons of the section: cooling past the mirror point loses the lock; a heater can only add heat, so a warming larger than the starting heater power can offset is out of range; and a loop faster than the heater rings.</p>
+</details>
 
 <div class="ex" data-title="Sizing the loop">
 <p>$\tau = 20\un{\mu s}$. The damping (D6.13) is $\zeta = 0.71$, well damped, at $K\tau = \tfrac12$; that fixes $K$:</p>
@@ -947,6 +1014,9 @@ $$ \begin{aligned} \frac{2\,\Delta\lambda_{\mathrm{range}}}{2^{n}} &\le \frac{\m
 $$ E_{\mathrm{tune}} = \frac{\avg{P_h} + P_{\mathrm{loop}}}{R_b} $$
 <div class="where">$\avg{P_h}$ mean heater power per ring · $P_{\mathrm{loop}}$ monitor, converters and controller · $R_b$ lane bit rate<br>16 mW at 256 Gb/s: 62.5 fJ/bit; 3.4 mW: 13 fJ/bit.</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>So there are two ways down: spend fewer milliwatts, or run each lane faster so that the same milliwatts are shared by more bits.</p>
+</details>
 
 <figure class="fig"><div id="plot-ebit"></div>
 <figcaption><b>Plotted:</b> tuning energy per bit, $E_{\mathrm{tune}} = (\avg{P_h} + P_{\mathrm{loop}})/R_b$ (D6.16), against lane rate for the two heater powers of the card (Huang et al. 2026 <a class="cite" href="#src-5">[5]</a>), with $P_{\mathrm{loop}}$ left out as on the card: 16 mW per ring and 3.4 mW with cold-resonance placement. At 256 Gb/s they cost 62.5 and 13 fJ/bit. Both are straight lines of slope −1 on these log axes: doubling the lane rate halves the energy per bit, and cutting the power moves the whole line down.</figcaption>
@@ -981,6 +1051,9 @@ $$ E_{\mathrm{tune}} = \frac{\avg{P_h} + P_{\mathrm{loop}}}{R_b} $$
 <p><span class="co">Hewlett Packard Labs</span> with Texas A&amp;M (arXiv, 2026) modelled a 256 Gb/s ring budget: 0–8 mW heater range, a cold resonance ≈ 2.5 nm blue so package warming and self-heating supply most of the shift (3.4 mW nominal), and cyclic or nearest-line locking (Huang et al. <a class="cite" href="#src-5">[5]</a>). <span class="co">Broadcom</span> uses Mach–Zehnder modulators in its co-packaged engines (<a data-ch-link="D3"></a>): bias loops, no laser-grid dependence.</p>
 <p><b>The shared challenge:</b> hold every ring within a few picometres of its line through start-up, traffic bursts, neighbour heaters and tens of kelvin of drift, without interrupting data, for tens of fJ/bit rather than hundreds. <span class="asof">as of 2026</span></p>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The shared challenge sums up the chapter: the picometres, the start-up, the neighbours, the drift and the energy are each a section of this page.</p>
+</details>
 </section>
 
 <section class="sec check" id="check">

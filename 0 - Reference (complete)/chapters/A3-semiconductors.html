@@ -98,6 +98,9 @@
   <li><b>Bias direction sets the speed</b>Forward bias stores charge (ns). Reverse bias moves a depletion edge (ps).</li>
 </ul>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>So the laser, the modulator and the photodiode of a transceiver are, at heart, the same pn junction. What differs is which way it is biased, and whether light comes in or goes out.</p>
+</details>
 
 <section class="sec" id="gap">
 <h2>Bands, bandgap and the cut-off wavelength</h2>
@@ -107,6 +110,9 @@
 $$ h\nu \ge E_g \quad\Longleftrightarrow\quad \lambda \le \lambda_g = \frac{hc}{E_g} = \frac{1.24\un{\mu m}}{E_g\,[\mathrm{eV}]} $$
 <div class="where">$h\nu$ photon energy · $E_g$ bandgap · $\lambda_g$ cut-off wavelength: longer wavelengths pass through, shorter ones are absorbed · $1.24\un{\mu m}\cdot\mathrm{eV}$ is $hc = 1.2398\un{eV\,\mu m}$</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Picture a full band below and an empty one above, with nothing allowed in between. An electron can go up only if it is given at least the gap energy in one step, and a photon delivers its energy in one step: either it has enough, or nothing happens.</p>
+</details>
 
 <p>The condition is an energy balance for one photon and one electron. Written in wavelength, it gives each material a single cut-off $\lambda_g$: the larger the gap, the shorter the cut-off.</p>
 <div class="tbl-wrap"><table class="tbl">
@@ -195,6 +201,9 @@ window.plotLabels = window.plotLabels || function (ctx, series, list, avoid) {
   });
 };
 </script>
+<details class="inwords"><summary>In words</summary>
+<p>Silicon's cut-off, 1.11 µm, is shorter than both telecom wavelengths, so silicon is transparent at both; germanium and InGaAs have cut-offs beyond 1550 nm, so they absorb. And every emitter in the list has a direct gap.</p>
+</details>
 <div class="demo" id="demo-edge"></div>
 <script>
 Course.demo('#demo-edge', {
@@ -229,6 +238,10 @@ Course.demo('#demo-edge', {
   }
 });
 </script>
+<details class="inwords"><summary>In words</summary>
+<p>At the default wavelength, 1.31 µm, the photon carries $h\nu = 0.946$ eV. Germanium (direct and indirect) and InGaAs sit below that line and absorb (orange); GaN, GaAs, InP and silicon sit above it and are transparent (grey). A material absorbs every wavelength to the left of its marker.</p>
+<p>Slide to 1.55 µm and see which markers stay orange; at 0.85 µm ($h\nu = 1.459$ eV) silicon itself absorbs; beyond germanium's indirect cut-off, 1.88 µm, everything is transparent.</p>
+</details>
 
 <div class="ex" data-title="Why silicon photonics needs three materials">
 <p>At 1310 nm the photon carries $h\nu = hc/\lambda$ (A3.1), with $hc = 1.2398\un{eV\,\mu m}$: $1.2398/1.31 = 0.946\un{eV}$.</p>
@@ -289,6 +302,9 @@ $$ \underbrace{1.12\un{eV}}_{\text{Si}} \gt 0.946\un{eV} \gt \underbrace{0.80\un
 $$ \eta_{\mathrm{int}} = \frac{\tau_{nr}}{\tau_{rr} + \tau_{nr}}, \qquad \frac{1}{\tau_c} = \frac{1}{\tau_{rr}} + \frac{1}{\tau_{nr}} $$
 <div class="where">$\tau_{rr}$ radiative lifetime · $\tau_{nr}$ non-radiative lifetime · $\tau_c$ carrier lifetime</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Read it as a race. The rates add, not the lifetimes, so the faster path wins: a fast radiative path (small $\tau_{rr}$) pushes $\eta_{\mathrm{int}}$ towards 1, a slow one towards 0. Between about 0.5 in GaAs and InP and $10^{-5}$ in silicon and germanium lies a factor of tens of thousands: the reason the laser of a silicon-photonics link is made of an InP alloy.</p>
+</details>
 
 <p>In a direct gap the radiative path is fast, so about half the pairs emit a photon: $\eta_{\mathrm{int}} \approx 0.5$ in GaAs and InP. In an indirect gap the need for a phonon makes $\tau_{rr}$ far longer than $\tau_{nr}$, and almost every pair recombines without light: $\eta_{\mathrm{int}} \sim 10^{-5}$ in Si and Ge (Agrawal <a class="cite" href="#src-3">[3]</a> §3.1.2).</p>
 <div class="trap"><p><b>Indirect does not mean “cannot absorb”</b>, only “cannot emit efficiently”. Germanium's direct valley is only 0.14 eV above its indirect one, so it absorbs strongly below about 1.55 µm: the detector of silicon photonics. Silicon's indirect gap (1.12 eV) already exceeds the photon energy and its direct gap is far higher, so at 1310 and 1550 nm it neither absorbs nor emits.</p></div>
@@ -303,6 +319,9 @@ $$ \eta_{\mathrm{int}} = \frac{\tau_{nr}}{\tau_{rr} + \tau_{nr}}, \qquad \frac{1
 $$ \begin{aligned} n &= N_c\,e^{-(E_c - E_F)/kT}, \qquad p = N_v\,e^{-(E_F - E_v)/kT} \\[6pt] N_{c,v} &= 2\left(\frac{2\pi\,m^*_{c,v}\,kT}{h^2}\right)^{3/2} \\[6pt] &= \underbrace{2\left(\frac{2\pi\,m_0\,k\,(300\un{K})}{h^2}\right)^{3/2}}_{2.51\e{19}\un{cm^{-3}}}\left(\frac{m^*_{c,v}}{m_0}\right)^{3/2}\left(\frac{T}{300\un{K}}\right)^{3/2} \\[6pt] &= 2.51\e{19}\left(\frac{m^*_{c,v}}{m_0}\right)^{3/2}\left(\frac{T}{300\un{K}}\right)^{3/2}\un{cm^{-3}} \end{aligned} $$
 <div class="where">$E_c$, $E_v$ band edges · $N_c$, $N_v$ effective densities of states · $m^*$ density-of-states effective mass · $m_0$ free-electron mass · $h$ Planck's constant · the factor 2: two spin states per orbital state · lower two lines: the same formula, multiplied and divided by $m_0$ and by $300\un{K}$, so that the bracket is a fixed number: $2.51\e{19}\un{cm^{-3}}$, $N_c$ of a free electron ($m^* = m_0$) at 300 K; the two ratios then scale it to the real mass and temperature · valid while $E_F$ is more than a few $kT$ inside the gap</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The Fermi level works like a water line. Move it up towards the conduction band and electrons become plentiful while holes become rare; move it down towards the valence band and the reverse happens. Each density is a count of available states times a Boltzmann factor, so every $kT$ of distance between the Fermi level and the band edge cuts the density by a factor of $e$.</p>
+</details>
 <p>Where (A3.3) comes from: count the electron states in the conduction band per unit energy, multiply by the chance that each is occupied, and add them up, following Coldren, Corzine &amp; Mašanović (2012) App. 2. Near the band edge the band is a parabola, $E - E_c = \hbar^2k^2/2m^*_c$, with $\hbar = h/2\pi$.</p>
 <div class="deriv">
 <div class="dl"><div class="dm">$$ g_c(E) = \frac{1}{2\pi^2}\left(\frac{2m^*_c}{\hbar^2}\right)^{3/2}\sqrt{E - E_c} $$</div><div class="dw">density of states per unit volume and energy: the states inside a sphere of radius $k$ in $k$-space, $2\times(4\pi k^3/3)/(2\pi)^3$ (two spins), differentiated with respect to $E$</div></div>
@@ -321,17 +340,26 @@ $$ \begin{aligned} 2\left(\frac{2\pi m_0\,kT}{h^2}\right)^{3/2} &= 2\left(\frac{
 $$ n\,p = n_i^2, \qquad n_i = \sqrt{N_c N_v}\;e^{-E_g/2kT} $$
 <div class="where">$n_i$ intrinsic density: $n = p = n_i$ in a pure crystal · silicon at 300 K: $n_i \approx 1.0\e{10}\un{cm^{-3}}$, against $5\e{22}$ atoms per cm³</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Whatever doping does, the product $np$ stays pinned at $n_i^2$: raise one density and the other must fall by the same factor.</p>
+</details>
 <p>Each donor atom gives one electron, so $n$ is set by $N_D$, and mass action then forces $p$ down by the same factor. Inserting $n = N_D$ into the density expression gives the shift of the Fermi level away from mid-gap, towards the conduction band.</p>
 <div class="eq" data-label="Doping" data-src="Derived from mass action with charge neutrality, for N_D ≫ n_i (n-type); swap symbols for p-type">
 $$ n \approx N_D, \qquad p = \frac{n_i^2}{N_D}, \qquad E_F - E_i = kT\,\ln\frac{N_D}{n_i} $$
 <div class="where">$N_D$ donor density (phosphorus, arsenic: n-type) · $N_A$ acceptor density (boron: p-type) · $E_i$ Fermi level of the pure crystal, near mid-gap · majority carrier: the plentiful one; minority carrier: the other</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The Fermi level moves by $kT$ for every factor of $e$ in doping above $n_i$. Because of the logarithm, even a huge change in doping moves it by only a fraction of an electron volt.</p>
+</details>
 
 <div class="ex" data-title="n-type silicon at 10¹⁷ cm⁻³">
 <p>Two phosphorus atoms per million silicon atoms, $N_D = 10^{17}\un{cm^{-3}}$:</p>
 $$ \begin{aligned} n &\approx N_D = 10^{17}\un{cm^{-3}}, \qquad p = \frac{n_i^2}{N_D}\;\text{(A3.5)} = \frac{(10^{10})^2}{10^{17}} = 10^{3}\un{cm^{-3}} \\[4pt] E_c - E_F &= kT\ln\frac{N_c}{N_D}\;\text{(A3.3), with } n = N_D: \;\; 25.9\un{meV}\times\ln\frac{2.8\e{19}}{10^{17}} = 0.146\un{eV} \end{aligned} $$
 <p>Doping raised $n$ ten-million-fold and cut $p$ by the same factor. ($N_c = 2.8\e{19}\un{cm^{-3}}$ follows from $m^*_c = 1.08\,m_0$.)</p>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>So two dopant atoms in a million change the electron density by seven orders of magnitude and bring the Fermi level to within about a seventh of an electron volt of the conduction band.</p>
+</details>
 <figure class="fig narrow">
 <div id="plot-water"></div>
 <figcaption><b>Plotted:</b> electron and hole densities in silicon at 300 K against the Fermi level measured from mid-gap, $n = n_i e^{(E_F - E_i)/kT}$ and $p = n_i^2/n$, from (A3.3)–(A3.5) with $n_i = 10^{10}\un{cm^{-3}}$ and $kT = 25.9$ meV (Boltzmann limit; it fails within a few $kT$ of either band edge, about 0.56 eV away). The curves cross at $n_i$; $N_D = 10^{17}\un{cm^{-3}}$ puts $E_F$ 0.417 eV above $E_i$ (0.146 eV below $E_c$), where $n = 10^{17}$ and $p = 10^{3}\un{cm^{-3}}$. Each $kT$ of Fermi-level shift multiplies one density by e and divides the other by e.</figcaption>
@@ -389,6 +417,9 @@ $$ v = \mu E \;\;\text{(low field)}, \qquad v = \frac{\mu E}{\sqrt{1 + (\mu E/v_
   });
 })();
 </script>
+<details class="inwords"><summary>In words</summary>
+<p>Inside a reverse-biased junction the mobility can be forgotten: every carrier moves at about the same top speed, $v_{\mathrm{sat}}$. The higher the mobility, the earlier the curve flattens: germanium electrons first, silicon holes last.</p>
+</details>
 
 <p>The current density adds the two mechanisms. The drift term is charge times density times the velocity $\mu_n E$, and the diffusion term is proportional to the density gradient.</p>
 <div class="grid2">
@@ -401,11 +432,18 @@ $$ \frac{D}{\mu} = \frac{kT}{q}, \qquad L = \sqrt{D\,\tau} $$
 <div class="where">$\tau$ minority-carrier lifetime · $L$ average distance a minority carrier diffuses before it recombines</div>
 </div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The first term is the drift current, pushed by the field; the second is the diffusion current, driven by a gradient in density. For holes the diffusion term carries a minus sign because holes are positively charged, so the same gradient drives current the other way.</p>
+<p>The Einstein relation ties the two mechanisms together: once the mobility is known, the diffusion coefficient follows through the thermal voltage, 25.9 mV. The diffusion length then combines how fast a carrier spreads with how long it lives.</p>
+</details>
 <p>For a thin doped layer the conductivity is best expressed per square. With one carrier type $\sigma = q\mu N$, and a square piece of a layer of thickness $t$ has resistance $1/(\sigma t)$ whatever its size. The total resistance is that value times the number of squares in series between the contacts.</p>
 <div class="eq" data-label="Sheet resistance" data-src="Derived: R = ρL/(Wt) with ρ = 1/(qμN); used in Chrostowski &amp; Hochberg Eq. (6.14)" data-cite="2">
 $$ R = R_{\mathrm{sh}}\,\frac{L}{W}, \qquad R_{\mathrm{sh}} = \frac{1}{q\,\mu\,N\,t} \quad [\Omega/\mathrm{sq}] $$
 <div class="where">$N$ carrier (doping) density · $t$ layer thickness · $L/W$ the number of squares between the contacts · this sets the series resistance of every modulator and photodiode: <a data-ch-link="K1"></a></div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Why the size of a square does not matter: make it twice as large and it is twice as long, which doubles the resistance, but also twice as wide, which halves it. All that counts is how many squares fit between the contacts.</p>
+</details>
 
 <div class="ex" data-title="Doping costs mobility">
 <p>Chrostowski &amp; Hochberg <a class="cite" href="#src-2">[2]</a> model a 220 nm rib with $R_{\mathrm{sh}} = 2.5\un{k\Omega/\mathrm{sq}}$ at $N_D = 3\e{17}$ and $4.0\un{k\Omega/\mathrm{sq}}$ at $N_A = 5\e{17}\un{cm^{-3}}$. The mobilities those numbers imply, with $q = 1.6\e{-19}\un{C}$, the densities in cm⁻³, $t = 220\un{nm} = 2.2\e{-5}\un{cm}$ and $R_{\mathrm{sh}}$ in Ω/sq:</p>
@@ -462,11 +500,18 @@ $$ \begin{aligned} \mu_n &= \frac{1}{q N_D\,t\,R_{\mathrm{sh}}}\;\text{(A3.9)} \
 <div class="key-row"><span><i class="sw m-p"></i>p-type</span><span><i class="sw m-n"></i>n-type</span><span><i class="sw m-i"></i>depletion region</span><span><i class="sw" style="background:color-mix(in srgb, var(--c-elec) 12%, var(--surface));border-color:var(--c-elec)"></i>negative charge (ionised acceptors)</span><span><i class="sw" style="background:color-mix(in srgb, var(--c-ctrl) 12%, var(--surface));border-color:var(--c-ctrl)"></i>positive charge (ionised donors)</span></div>
 <figcaption><b>Drawn:</b> an abrupt pn junction and, stacked below it on the same position axis $x$, its charge density $\rho(x)$, electric field $E(x)$ and potential $V(x)$. The depletion approximation: no free carriers between $-x_p$ and $x_n$, neutral outside. Drawn for $N_A = 2N_D$. Everything about the junction follows from integrating the charge twice.</figcaption>
 </figure>
+<details class="inwords"><summary>In words</summary>
+<p>The junction regulates itself: diffusion empties a layer of carriers, the ions left behind create a field, and the field grows until it exactly cancels the push of diffusion.</p>
+<p>Read top to bottom, the figure is the method of the whole section: integrate the charge once for the field, and again for the potential. Every formula that follows comes from this one picture.</p>
+</details>
 
 <p>The built-in potential is the voltage the junction must develop for the Fermi level to be flat across it. It is the sum of the Fermi-level shifts on the two sides divided by $q$, each given by the doping expression of the earlier section, which is why the product $N_A N_D$ appears over $n_i^2$.</p>
 <div class="eq" data-label="Built-in potential" data-src="Chrostowski &amp; Hochberg (2015) Eq. (6.7) · Ghione (2009) Eq. (4.14)" data-cite="2,4">
 $$ V_{bi} = \frac{kT}{q}\,\ln\frac{N_A N_D}{n_i^2} $$
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The built-in potential is the thermal voltage times a logarithm: the heavier the doping on both sides, the larger it is, but only logarithmically.</p>
+</details>
 <p>Combining the peak field, charge neutrality and the triangle area leaves one equation for $W$. The barrier $V_{bi} - V$ sits under a square root, so reverse bias widens the region, but slowly.</p>
 <div class="eq key" data-label="Depletion width" data-src="Chrostowski &amp; Hochberg (2015) Eqs. (6.6), (6.8)" data-cite="2">
 $$ W = \sqrt{\frac{2\,\varepsilon_0\varepsilon_s}{q}\;\frac{N_A + N_D}{N_A N_D}\;(V_{bi} - V)}, \qquad x_p = \frac{W}{1 + N_A/N_D}, \quad x_n = \frac{W}{1 + N_D/N_A} $$
@@ -542,6 +587,10 @@ Course.demo('#demo-pn', {
   }
 });
 </script>
+<details class="inwords"><summary>In words</summary>
+<p>At the defaults ($N_A = N_D = 5\e{17}\un{cm^{-3}}$, $V = -2$ V) the built-in potential is 0.917 V, the depletion width 123 nm (61 nm on each side, since the doping is symmetric), the peak field $4.75\e{5}$ V/cm and the capacitance 0.84 fF/µm², or 186 fF per millimetre of a 220 nm tall junction; the badge reads reverse bias, depleted.</p>
+<p>Make one side 100 times heavier and the depletion region moves almost entirely into the lighter side. Drag the voltage towards −10 V and the width grows, ever more slowly, while the capacitance falls. Raise both dopings and push the reverse bias, and the badge turns to close to breakdown and then beyond avalanche breakdown; in forward bias it warns that the junction conducts.</p>
+</details>
 
 <div class="ex" data-title="The junction inside a depletion modulator">
 <p>$N_A = N_D = 5\e{17}\un{cm^{-3}}$ in silicon (the design point of <a data-ch-link="D2"></a>):</p>
@@ -613,12 +662,19 @@ $$ V_{bi} = \frac{kT}{q}\,\ln\frac{N_A N_D}{n_i^2}\;\text{(A3.10)} = 25.85\un{mV
 <div class="key-row"><span><i class="sw" style="background:var(--ink);border-radius:50%"></i>electron</span><span><i class="sw" style="border-radius:50%"></i>hole</span><span><i class="sw line" style="border-top:2px solid var(--ink)"></i>conduction and valence band edges</span><span><i class="sw line" style="border-top:2px dashed var(--c-ctrl)"></i>Fermi level, quasi-Fermi levels</span><span><i class="sw line" style="border-top:2px dashed var(--ink-3)"></i>reference for the barrier height</span></div>
 <figcaption><b>Drawn:</b> energy-band diagrams of a pn junction at zero, forward and reverse bias: electron energy upward, position across the junction from the p side to the n side; the conduction-band edge $E_c$, the valence-band edge $E_v$ and the Fermi level. Under bias the single Fermi level splits into two <b>quasi-Fermi levels</b>, $E_{Fn}$ for electrons and $E_{Fp}$ for holes, separated by $qV$ at the junction.</figcaption>
 </figure>
+<details class="inwords"><summary>In words</summary>
+<p>At zero bias there is a barrier of height $qV_{bi}$. An applied voltage either lowers it or raises it, and the current, the leakage, the capacitance and the speed all follow from which way it moves. The split of the single Fermi level into two quasi-Fermi levels returns in the next section as the condition for optical gain (A3.16).</p>
+</details>
 
 <p>The current follows from the barrier height. Lowering the barrier by $qV$ raises the number of carriers with enough energy to cross by $e^{qV/kT}$, and these injected minority carriers diffuse away from the junction and recombine. The prefactor $I_s$ collects the minority-carrier densities $n_i^2/N_A$ and $n_i^2/N_D$ and the diffusion velocity $D/L$ on each side.</p>
 <div class="eq key" data-label="Ideal diode (Shockley) equation" data-src="Standard result (Sze &amp; Ng, Physics of Semiconductor Devices, ch. 2); temperature law derived from n_i² = N_c N_v exp(−E_g/kT)" data-cite="5">
 $$ I = I_s\left(e^{\,qV/kT} - 1\right), \qquad I_s = qA\,n_i^2\left(\frac{D_n}{L_n N_A} + \frac{D_p}{L_p N_D}\right) \;\propto\; T^3\,e^{-E_g/kT} $$
 <div class="where">$I_s$ saturation current · $A$ junction area · $D$, $L$ minority-carrier diffusion coefficient and length on each side · $T^3 e^{-E_g/kT}$: from $n_i^2 = N_c N_v\,e^{-E_g/kT}$ (A3.4), with $N_c$ and $N_v$ each $\propto T^{3/2}$ (A3.3)</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Where $T^3$ comes from: $I_s$ carries $n_i^2 = N_cN_v e^{-E_g/kT}$ (A3.4), and $N_c$ and $N_v$ each grow as $T^{3/2}$ (A3.3). The exponential is the strong part: from 300 to 350 K, $T^3$ gives a factor of only 1.6, the exponential a factor of almost 500.</p>
+<p>The two terms pair up: electrons injected into the p side are the minority there, so the first term carries $N_A$ and the electron constants, and holes injected into the n side carry $N_D$ and the hole constants. The more lightly doped side has more minority carriers, so it supplies more of the current.</p>
+</details>
 <p>Where (A3.13) comes from: the standard long-diode derivation (Sze &amp; Ng ch. 2 <a class="cite" href="#src-5">[5]</a>). The bias sets the minority-carrier density at each depletion edge; those carriers diffuse into the neutral side and recombine, and the diffusion current at the edge is the diode current. Assumptions: low injection, no recombination inside the thin depletion region, neutral regions longer than $L$.</p>
 <div class="deriv">
 <div class="dl"><div class="dm">$$ n\,p = N_c N_v\,e^{-(E_g - qV)/kT} = n_i^2\,e^{qV/kT} $$</div><div class="dw">(A3.3) with the quasi-Fermi levels split by $qV$ (figure above), so $E_F$ no longer cancels as in (A3.4)</div></div>
@@ -709,6 +765,10 @@ Course.demo('#demo-iv', {
   }
 });
 </script>
+<details class="inwords"><summary>In words</summary>
+<p>At the defaults (350 K, silicon gap 1.12 eV, $I_s = 10$ fA at 300 K, $R_s = 10\,\Omega$) the reverse floor rises from 10 fA to 7.74 pA, 774 times. At 1 mA the junction voltage is $V_D = 563$ mV, the applied voltage 573 mV (the resistor adds 10 mV), and $\dd V_D/\dd T = -1.85$ mV/K: the warm diode reaches any current at a lower voltage. Above $kT/(qR_s) = 3.02$ mA the series resistance takes over and the curve bends away from the dotted ideal line.</p>
+<p>The 60 mV per decade and the 38.7 per volt belong together: each volt adds 38.7 to the exponent, so a tenfold step in current needs only about 60 mV. At 300 K the two curves coincide; at 400 K the floor climbs and the forward curve slides further left. With the germanium gap the ratio falls to 60.9, since a smaller gap makes $I_s$ less sensitive to temperature; a larger $R_s$ bends the top of the curve over earlier.</p>
+</details>
 
 
 <h3>Why bias direction sets the speed</h3>
@@ -739,6 +799,9 @@ $$ \underbrace{C_{\mathrm{diff}} \approx \frac{\tau\,I}{kT/q}}_{\text{forward: s
 <tr><td>Static power</td><td>mA of current</td><td>nA–µA of leakage</td></tr>
 <tr><td>Used in</td><td>Lasers, LEDs, slow attenuators and switches</td><td>High-speed modulators, photodiodes</td></tr>
 </tbody></table></div>
+<details class="inwords"><summary>In words</summary>
+<p>The trade in one table: forward bias moves many carriers through the whole core, so its effect is strong, but it is slow and burns power; reverse bias moves only a thin strip of carriers, so its effect is weak, but it is fast and nearly free in static power. That weak effect is the 54 nm of the depletion-modulator example.</p>
+</details>
 
 <h3>The PIN structure and breakdown</h3>
 <p class="lead">An undoped (intrinsic, "i") layer between p and n fixes the depletion width at the layer thickness $d$, whatever the bias. Photodiodes and laser active regions are PIN structures.</p>
@@ -794,6 +857,9 @@ $$ E \approx \frac{V_{bi} + V_R}{d}, \qquad C = \frac{\varepsilon_0\varepsilon_s
 $$ E_{Fc} - E_{Fv} \;\gt\; h\nu \;\ge\; E_g $$
 <div class="where">$E_{Fc}$, $E_{Fv}$ quasi-Fermi levels of the conduction and valence bands · their separation is $qV$ of a forward-biased junction, so gain at 1310 nm needs roughly $V \gt 0.95\un{V}$ across the active layer · the carrier density where gain starts is the <b>transparency density</b>, 1.1–3.3 × 10¹⁸ cm⁻³ for GaAs- and InP-based materials (Coldren Table 4.4 <a class="cite" href="#src-1">[1]</a>)</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Read the condition from right to left. The photon must have at least the gap energy, or it cannot drive a transition across the gap; and the quasi-Fermi levels must be pulled apart by more than the photon energy, or absorption still wins. The 0.95 V is the photon energy at 1310 nm written as a voltage, and the split $qV$ in the forward-bias panel of Fig A3.6 is the very quantity this condition asks for.</p>
+</details>
 <p>Where (A3.16) comes from: following Coldren §4.2, Eqs. (4.1)–(4.7) <a class="cite" href="#src-1">[1]</a>. A photon $h\nu = E_2 - E_1$ couples a valence-band state $E_1$ to a conduction-band state $E_2$; stimulated emission needs the upper state full and the lower one empty, absorption the reverse, and each band's occupation is a Fermi function with its own quasi-Fermi level.</p>
 <div class="deriv">
 <div class="dl"><div class="dm">$$ R_{21} = R_r\,f_2\,(1 - f_1), \qquad R_{12} = R_r\,f_1\,(1 - f_2) $$</div><div class="dw">stimulated emission and absorption rates; the same $R_r$ for both (the two processes are the same transition run in opposite directions)</div></div>
@@ -813,6 +879,9 @@ $$ P(z) = P(0)\,e^{-\alpha z} $$
 $$ R(N) = \underbrace{A\,N}_{\text{defects (SRH)}} + \underbrace{B\,N^2}_{\text{radiative}} + \underbrace{C\,N^3}_{\text{Auger}}, \qquad \frac{1}{\tau} = \frac{R}{N} = A + BN + CN^2, \qquad \eta_r = \frac{BN^2}{R} $$
 <div class="where">$N$ injected carrier density ($n = p = N$), cm⁻³ · SRH (Shockley–Read–Hall): capture by a defect level, energy to heat · radiative: electron meets hole, energy to a photon · Auger: energy to a third carrier, then to heat · $\eta_r$ radiative fraction</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Dividing the rate by $N$ gives the lifetime, so the lifetime is not a fixed number: it shortens as the density rises. And only the middle term makes light, so the useful fraction is $BN^2$ over the total.</p>
+</details>
 
 
 <h3>Where Auger recombination takes over</h3>
@@ -859,12 +928,19 @@ Course.demo('#demo-abc', {
   }
 });
 </script>
+<details class="inwords"><summary>In words</summary>
+<p>At the defaults (1.55 µm InGaAsP, $N = 2\e{18}\un{cm^{-3}}$, $1/A = 10$ ns) the total rate is $1.24\e{27}\un{cm^{-3}\,s^{-1}}$, the lifetime 1.61 ns, and holding that density in a 0.1 µm layer takes 1990 A/cm². Auger has already overtaken the other two: 52 % of the carriers go to Auger, 32 % to light and 16 % to defects.</p>
+<p>On the log axes each process is a straight line whose slope is its power, 1, 2 or 3. Slide the density down to $10^{17}$ and defects take most of the carriers; up to $10^{19}$ and Auger takes over. GaAs, with its much smaller $C$, keeps a high radiative share to much larger densities; a short defect lifetime lets defects swallow the light even at moderate density.</p>
+</details>
 
 <div class="ex" data-title="Lifetime and efficiency near laser threshold">
 <p>Bulk 1.55 µm InGaAsP at $N = 3\e{18}\un{cm^{-3}}$, with $A = 10^8\un{s^{-1}}$, $B = 10^{-10}\un{cm^3/s}$, $C = 8\e{-29}\un{cm^6/s}$:</p>
 $$ \begin{aligned} \frac{1}{\tau} &= A + BN + CN^2\;\text{(A3.18)} = \underbrace{1\e{8}}_{A} + \underbrace{3\e{8}}_{BN} + \underbrace{7.2\e{8}}_{CN^2} = 1.12\e{9}\un{s^{-1}} \;\Rightarrow\; \tau = 0.89\un{ns} \\[6pt] \eta_r &= \frac{BN^2}{R}\;\text{(A3.18)} = \frac{BN}{A + BN + CN^2} = \frac{3\e{8}}{1.12\e{9}} = 27\,\% \end{aligned} $$
 <p>Auger takes almost two thirds of the current, and it grows quickly with temperature (appendix, (A3.A2)). That is the root of the poor high-temperature behaviour of long-wavelength lasers: <a data-ch-link="C4"></a>.</p>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Of the three rates, 1, 3 and $7.2\e{8}\un{s^{-1}}$, only the middle one makes light: at this density almost two carriers in three are lost to heat by Auger alone.</p>
+</details>
 </section>
 
 <section class="sec" id="hetero">
@@ -908,6 +984,9 @@ $$ \begin{aligned} \frac{1}{\tau} &= A + BN + CN^2\;\text{(A3.18)} = \underbrace
 $$ \begin{aligned} E_n &= n^2\,\frac{\hbar^2\pi^2}{2\,m^*\,d^2}, \qquad n = 1, 2, 3, \dots \\[4pt] &= n^2\,\underbrace{\frac{\hbar^2\pi^2}{2\,m_0\,(10\un{nm})^2}}_{3.76\un{meV}}\,\frac{m_0}{m^*}\left(\frac{10\un{nm}}{d}\right)^2 = n^2 \times 3.76\un{meV}\,\frac{m_0}{m^*}\left(\frac{10\un{nm}}{d}\right)^2 \end{aligned} $$
 <div class="where">$d$ well thickness · $m^*$ effective mass · $m_0$ free-electron mass · second line: the same formula, multiplied and divided by $m_0$ and by $(10\un{nm})^2$, so that the bracket is a fixed number: $3.76\un{meV}$, the ground level of a free electron in a 10 nm well; the two ratios then scale it to the real mass and thickness · energies measured from the band edge · real wells have finite walls, which lowers the levels</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>This is the particle in a box. The levels grow as $n^2$, so they spread apart going up, and they scale as $1/d^2$: halving the well thickness raises every level four times.</p>
+</details>
 <p>The density of states depends on how many directions the carrier is still free to move in. In bulk it rises as the square root of the energy above the band edge. In a well each sub-band contributes a constant amount, independent of energy, and in a dot all the states sit at single energies.</p>
 <div class="eq" data-label="Density of states" data-src="Coldren et al. (2012) Table 4.3 (spin included)" data-cite="1">
 $$ \begin{aligned} \rho_{3D}(E) &= \frac{1}{2\pi^2}\left(\frac{2m^*}{\hbar^2}\right)^{3/2}\sqrt{E - E_c} \\[4pt] \rho_{2D} &= \frac{m^*}{\pi\hbar^2 d}\;\text{per sub-band}, \qquad \rho_{0D} = 2\,\delta(E - E_0)\;\text{per dot} \end{aligned} $$
@@ -1041,6 +1120,9 @@ $$ R_A = C_n N^2 P + C_p N P^2 \;\xrightarrow{\;N = P\;}\; R_A = C N^3 $$
 $$ C \;\propto\; e^{-(E_T - E_g)/kT}, \qquad E_T = (1 + a)\,E_g \;\Rightarrow\; C \;\propto\; e^{-a E_g / kT}, \qquad a \approx 0.1\text{–}0.2 $$
 <div class="where">$E_T$ threshold energy of the Auger process · $a$ set by the effective masses · a smaller gap or a higher temperature makes the exponent smaller and $C$ larger</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The exponent is a small fraction of the gap divided by the thermal energy, so one law explains both trends: Auger is worse at long wavelength, where the gap is small, and worse when the laser is hot.</p>
+</details>
 <div class="ex" data-title="Two numbers from Coldren">
 <p>Halving the gap: by Coldren Eq. (4.100) the CCCH probability grows by $e^{aE_g/2kT}$, with $E_g$ the gap before halving. Coldren's figure for $a = 0.15$ (his value for InGaAs) is $e^{4.14} = 63$ at room temperature; that exponent belongs to a gap of about 1.43 eV being halved: $aE_g/2kT = 0.15\times 1.43\un{eV}/(2\times 0.0259\un{eV}) = 4.14$.</p>
 <p>Heating: Coldren Example 4.6, a 1550 nm quantum well with $E_g = 0.8\un{eV}$, $a = 0.1$ and $C = 6\e{-29}\un{cm^6/s}$ at 300 K ($kT = 26\un{meV}$). The law (A3.A2) as a ratio between two temperatures, $C(T_2)/C(T_1) = e^{(aE_g/kT_1)(1 - T_1/T_2)}$:</p>

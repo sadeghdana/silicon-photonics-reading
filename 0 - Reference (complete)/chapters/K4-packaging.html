@@ -163,6 +163,9 @@ $$ f_{\mathrm{res}} = \frac{1}{2\pi\sqrt{L\,C}} $$
 <div class="where">$L$ series inductance of the joint · $C$ shunt capacitance it lands on (pad + device)</div>
 </div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Finer is better electrically and worse for repair, a trade that returns throughout the chapter. The wirebond rule is a rule of thumb, good enough to see when a wire is too long. Below $f_{\mathrm{res}}$ a joint behaves like a short piece of wire; near it, it rings, so the signal band must stay well below. A 1 mm wirebond on a 30 fF pad resonates at 29 GHz, the same pad on a 50 pH solder bump at 130 GHz.</p>
+</details>
 
 <p>Where (K4.2) comes from: the joint is a voltage divider, the series $L$ feeding the shunt $C$, and the voltage on $C$ grows without bound where the two reactances cancel.</p>
 <div class="deriv">
@@ -196,6 +199,9 @@ $$ f_{\mathrm{res}} = \frac{1}{2\pi\sqrt{L\,C}} \;\text{(K4.2)} = \frac{1}{2\pi\
 $$ f_{\mathrm{res}} = \frac{1}{2\pi\sqrt{L\,C}} \;\text{(K4.2)} = \frac{1}{2\pi\sqrt{30\e{-12} \times 30\e{-15}}} = 168\un{GHz} $$
 <p>Out of band even for 200 Gb/s lanes.</p>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The 22.5 GHz resonance lies inside the 26.6 GHz Nyquist band of a 53 GBd lane, so the joint rings in band: one step down the ladder moves the resonance from inside the band to far above it.</p>
+</details>
 
 </section>
 
@@ -279,10 +285,16 @@ $$ f_{\mathrm{res}} = \frac{1}{2\pi\sqrt{L\,C}} \;\text{(K4.2)} = \frac{1}{2\pi\
 <div class="key-row"><span><i class="sw m-si"></i>silicon die</span><span><i class="sw m-org"></i>substrate</span><span><i class="sw m-solder"></i>solder bump</span><span><i class="sw m-metal"></i>copper (TSV, bond pad)</span><span><i class="sw m-glass"></i>fibre array block</span><span><i class="sw c-elec"></i>bond wire</span><span><i class="sw c-opt"></i>light</span></div>
 <figcaption><b>Drawn:</b> four ways to join the EIC to the PIC, in cross-section from top to bottom: side by side and wire-bonded, EIC flip-chipped on the PIC, PIC with through-silicon vias, EIC hybrid-bonded to the PIC; text beside each gives parasitics and trade-offs. Top to bottom, the EIC–PIC joint shrinks from a millimetre of wire to a micron of copper; testability and rework shrink with it, so assembly yield becomes a first-order cost (<a data-ch-link="L4"></a>).</figcaption>
 </figure>
+<details class="inwords"><summary>In words</summary>
+<p>There is no free step: the top row is easy to test and repair but slow; the bottom row is fast, but one bad die loses the whole stack.</p>
+</details>
 
 <p>Going down the figure the parasitics of the joint fall. The ability to test each die alone and to replace a bad one falls with them.</p>
 
 <div class="trap"><p><b>"3D" does not mean "better" by itself.</b> The stacked EIC puts watts of amplifier heat on temperature-sensitive rings and covers the PIC surface a grating coupler or wafer-level optical probe needs. Floor-plan the stack electrically, optically and thermally at once.</p></div>
+<details class="inwords"><summary>In words</summary>
+<p>The stack that wins on parasitics can lose on heat and test access: at about 70 pm/K, a few watts sitting on top of a ring is not a small effect.</p>
+</details>
 </section>
 
 <section class="sec" id="cpo">
@@ -324,6 +336,9 @@ $$ f_{\mathrm{res}} = \frac{1}{2\pi\sqrt{L\,C}} \;\text{(K4.2)} = \frac{1}{2\pi\
 $$ C_{\mathrm{edge}} = N_{\mathrm{eng}} \times N_{\mathrm{fib}} \times N_{\lambda} \times R_{\mathrm{lane}} $$
 <div class="where">$N_{\mathrm{eng}}$ engines per edge · $N_{\mathrm{fib}}$ fibres per engine · $N_\lambda$ wavelengths per fibre · $R_{\mathrm{lane}}$ lane rate. Fibres at 127 µm pitch, bumps at 130 µm pitch and kilowatt-class cooling all compete for the same perimeter; the package total is the sum over its edges.</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The engines sit along the package edge and their fibres leave across it, which is why the edge, not the area, is the scarce resource.</p>
+</details>
 
 <p>The four factors multiply, so doubling any one of them doubles the capacity of the edge. The first two are limited by the length of the edge, because the engines and their fibres have to fit along it. Once the edge is full, capacity grows only through more wavelengths per fibre or a faster lane.</p>
 
@@ -335,6 +350,9 @@ $$ C_{\mathrm{edge}} = N_{\mathrm{eng}} \times N_{\mathrm{fib}} \times N_{\lambd
 </ul>
 <p><b>The shared challenge:</b> every engine must be known-good before it joins a package with a very expensive ASIC: optical test at wafer level, before any fibre is attached. <span class="asof">Vendor announcements, as of 2026.</span></p>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>This ties back to Section 2: the hybrid-bonded stack has no rework, so the only way to protect the expensive ASIC is to test each engine before it goes in.</p>
+</details>
 </section>
 
 <section class="sec" id="optical-io">
@@ -420,6 +438,9 @@ $$ C_{\mathrm{edge}} = N_{\mathrm{eng}} \times N_{\mathrm{fib}} \times N_{\lambd
 $$ \eta = \underbrace{\left(\frac{2w_1w_2}{w_1^2+w_2^2}\right)^{2}}_{\text{size mismatch}} \times \underbrace{\exp\!\left(-\frac{2d^2}{w_1^2+w_2^2}\right)}_{\text{lateral offset } d} $$
 <div class="where">$\eta$ power coupling efficiency · $w_1, w_2$ mode-field radii (MFD/2, at $1/e^2$ intensity) · $d$ lateral offset between the axes · loss in dB $= -10\log_{10}\eta$</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Four ways to lose light at a joint: different size, lateral offset, tilt and gap; (K4.4) holds the first two. In the offset factor what matters is the offset compared with the spot, not in micrometres: one micrometre is a lot for a small spot and very little for a big one. A 3 µm spot butted onto standard fibre at 1310 nm loses 4.6 dB from the size factor alone (0.35).</p>
+</details>
 <p>Where (K4.4) comes from: the power that crosses the joint is the normalised overlap integral of the two mode fields; with both modes taken as Gaussians with flat phase fronts (axes parallel, facets touching), the integral is done in closed form. This is the Gaussian approximation Marcuse uses <a class="cite" href="#src-3">[3]</a>.</p>
 <div class="deriv">
 <div class="dl"><div class="dm">$$ \eta = \frac{\left|\iint E_1 E_2^{*}\,\dd x\,\dd y\right|^2}{\iint |E_1|^2\,\dd x\,\dd y \;\iint |E_2|^2\,\dd x\,\dd y} $$</div><div class="dw">fraction of the incoming mode $E_1$ that projects onto the outgoing mode $E_2$</div></div>
@@ -443,12 +464,18 @@ $$ \eta_z = \frac{1}{1 + \left(z/2z_R\right)^2}, \qquad z_R = \frac{\pi w^2}{\la
 <div class="where">$z$ gap between the facets · $z_R$ Rayleigh range</div>
 </div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>In the offset factor $w$ sits in the denominator, so a larger spot tolerates more offset; in the tilt factor it sits in the numerator, so a larger spot is more sensitive to angle.</p>
+</details>
 <p>The mode radius enters the tilt penalty the opposite way round from the offset penalty: a larger $w$ makes the joint more sensitive to angle. The gap is measured against the Rayleigh range $z_R$, which grows as $w^2$, so a wide beam tolerates a long gap. Setting the offset and the tilt exponentials each to a 1 dB loss gives the two tolerances below.</p>
 
 <div class="eq key" data-label="1 dB tolerances — and why you cannot win both" data-src="Derived: set each exponential above to 10^(−0.1)">
 $$ d_{1\mathrm{dB}} = \underbrace{\sqrt{0.1\ln 10}}_{0.48}\,w, \qquad \theta_{1\mathrm{dB}} = 0.48\,\frac{\lambda}{\pi w} \qquad\Longrightarrow\qquad d_{1\mathrm{dB}}\cdot\theta_{1\mathrm{dB}} = 0.073\,\lambda $$
 <div class="where">$d_{1\mathrm{dB}}$, $\theta_{1\mathrm{dB}}$ offset and tilt that each cost 1 dB (equal radii $w$) · $0.48 = \sqrt{0.1\ln 10}$, from $e^{-x^2} = 10^{-0.1}$ (1 dB). Expanding the beam buys lateral tolerance and pays for it in angular tolerance, one for one.</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The spot size chooses how the tolerance is split between position and angle, but cannot make both large at once. $0.48\,w$ is the "half a mode radius" of the big picture.</p>
+</details>
 <p>Where (K4.7) comes from: put $w_1 = w_2 = w$ in the offset factor of (K4.4) and in the tilt factor (K4.5), and ask what offset or tilt alone brings each down to $10^{-0.1}$, a 1 dB loss.</p>
 <div class="deriv">
 <div class="dl"><div class="dm">$$ \exp\!\left(-\frac{2d^2}{w^2+w^2}\right) = e^{-d^2/w^2} $$</div><div class="dw">offset factor of (K4.4) with equal radii</div></div>
@@ -563,6 +590,10 @@ Course.demo('#demo-align', {
   }
 });
 </script>
+<details class="inwords"><summary>In words</summary>
+<p>At 1310 nm with no tilt, offset or gap, the 1 dB offsets are ±0.72 µm (3 µm spot), ±2.2 µm (standard fibre, 9.2 µm MFD) and ±12.0 µm (50 µm expanded beam), and the 1 dB tilts run the other way: ±7.6° (off the plot), ±2.5° and ±0.46°. The gaps that cost 1 dB are 5.5 µm, 52 µm and 1500 µm, set by the Rayleigh range.</p>
+<p>An air gap lifts the small-spot curves even at zero offset and tilt while the expanded beam barely moves. A small fixed tilt raises the expanded beam's offset curve and shrinks its 1 dB offset. At 1550 nm the standard-fibre MFD becomes 10.4 µm.</p>
+</details>
 
 <div class="tbl-wrap"><table class="tbl">
 <thead><tr><th>Scheme</th><th>Alignment</th><th>Typical loss per facet</th><th>Survives solder reflow?</th><th>Notes</th></tr></thead>
@@ -573,6 +604,9 @@ Course.demo('#demo-align', {
 <tr><td>Photonic wire bond</td><td>written to fit after placement</td><td>1–2 dB reported</td><td>after assembly</td><td>Serial writing step per joint</td></tr>
 <tr><td>Detachable connector</td><td>passive, mechanical</td><td>vendors quote ≈ 0.5–1.5 dB</td><td>receptacle yes; plug added after</td><td>Engine testable, fibre replaceable</td></tr>
 </tbody></table></div>
+<details class="inwords"><summary>In words</summary>
+<p>The wider the spot at the joint, the looser the position tolerance; and the schemes that let the fibre go on after the heat, expanded beam and detachable connector, are the ones that suit co-packaging.</p>
+</details>
 
 <div class="ex" data-title="Tolerance of a standard-fibre joint at 1310 nm">
 <p>MFD $= 9.2\um$, so $w = 4.6\um$:</p>
@@ -583,6 +617,9 @@ $$ \begin{aligned} w = 1.5\um&: \quad d_{1\mathrm{dB}} = 0.48 \times 1.5 = 0.72\
 </div>
 
 <div class="trap"><p><b>Solder reflow is hotter than fibre glue likes.</b> Lead-free solder peaks near 260 °C, and a pigtail glued on before board soldering must survive that with its epoxy and 250 µm acrylate coating. Hence detachable connectors and reflow-rated fibre parts: attach the glass after the heat.</p></div>
+<details class="inwords"><summary>In words</summary>
+<p>This is a warning about the order of assembly, and the reason the table above has a column for surviving solder reflow.</p>
+</details>
 
 <div class="industry" data-title="detachable fibre for co-packaged optics">
 <p><span class="co">Senko</span> (with <span class="co">GlobalFoundries</span>, <span class="co">Marvell</span> and <span class="co">Lightmatter</span>), <span class="co">Molex</span> (with Teramount technology) and <span class="co">Furukawa Electric</span> announced detachable or reflow-compatible fibre connectors for co-packaged engines during 2025–2026. Furukawa quotes 260 °C reflow compatibility with under 0.5 dB connection loss.</p>
@@ -639,6 +676,9 @@ $$ \begin{aligned} w = 1.5\um&: \quad d_{1\mathrm{dB}} = 0.48 \times 1.5 = 0.72\
 $$ T_j = T_{\mathrm{coolant}} + P\sum_i R_{\mathrm{th},i}, \qquad R_{\mathrm{th}} = \frac{t}{k\,A} $$
 <div class="where">$T_j$ junction temperature · $T_{\mathrm{coolant}}$ coolant temperature · $P$ power through the layer (W) · $R_{\mathrm{th}}$ thermal resistance (K/W) · $t$ layer thickness · $A$ area · $k$ thermal conductivity: silicon 149, SiO₂ 1.4, copper ≈ 400, thermal interface materials ≈ 3–10, organic substrate ≈ 0.3–1 W/(m·K)</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Walk up the chain from the coolant: each layer adds the power times its resistance. A thick layer, a poor conductor or a small area each make a large resistance, which is why a small die such as an optical engine feels its interface layers so strongly. The model is one-dimensional: sideways spreading is not in it, and the demo adds it as a separate term.</p>
+</details>
 <p>Where (K4.8) comes from: Fourier's law of conduction across one slab gives the step $\Delta T = P\,t/(kA)$; in steady state the same power crosses every layer in turn, so the steps add like voltages across resistors in series.</p>
 <div class="deriv">
 <div class="dl"><div class="dm">$$ \frac{P}{A} = -k\,\frac{\dd T}{\dd x} $$</div><div class="dw">Fourier's law for a heat flux uniform over the area $A$ (one-dimensional: no heat leaves through the sides)</div></div>
@@ -653,6 +693,9 @@ $$ T_j = T_{\mathrm{coolant}} + P\sum_i R_{\mathrm{th},i}, \qquad R_{\mathrm{th}
 $$ \Delta\lambda_{\mathrm{res}} = \frac{\dd\lambda}{\dd T}\,\Delta T \approx 70\un{pm/K}\times\Delta T $$
 <div class="where">$\Delta\lambda_{\mathrm{res}}$ shift of the ring resonance · $\Delta T$ temperature change at the ring</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>One kelvin moves a ring by about 70 pm, whatever the source of the heat: the engine itself, the coolant or an ASIC next door. The ring only sees its own temperature.</p>
+</details>
 
 <p>A thin layer is not automatically a small resistance: $R_{\mathrm{th}}$ scales with $t/k$, and the conductivity of a thermal interface material is far below that of silicon. The demo stacks the temperature steps for an engine and adds the heat arriving from the ASIC. The label under that last step converts its swing into ring drift and ring linewidths.</p>
 
@@ -699,6 +742,10 @@ Course.demo('#demo-thermal', {
   }
 });
 </script>
+<details class="inwords"><summary>In words</summary>
+<p>At the defaults (500 W ASIC at 2 K per 100 W, 8 W engine on 80 mm², 100 µm TIM at $k = 5$, 0.5 K/W cold plate, 40 °C coolant, 50 % load swing) the steps are cold plate 4.0 K, TIM 2.0 K (0.25 K/W), die stack 0.3 K (0.042 K/W) and ASIC cross-heat 10.0 K, so the engine sits at 56.3 °C. The silicon is almost nothing; the largest step is heat arriving from the ASIC.</p>
+<p>The load swing moves the cross-heat by 5.0 K, which is 350 pm of ring drift, 1.3 linewidths of a $Q = 5000$ ring at 1310 nm: a control loop has to pull it back. The swing slider leaves the engine temperature unchanged; absolute temperature decides whether a laser can live there, the swing decides how hard the ring loops work.</p>
+</details>
 
 <div class="ex" data-title="How much does the TIM cost?">
 <p>An 8 W engine, 80 mm² footprint, under 100 µm of TIM with $k = 5\un{W/(m\cdot K)}$:</p>
@@ -721,6 +768,9 @@ $$ R_{\mathrm{Si}} = \frac{t}{k\,A} \;\text{(K4.8)} = \frac{0.5\e{-3}}{149 \time
 $$ \Delta L = (\alpha_1 - \alpha_2)\,\Delta T\,L $$
 <div class="where">$\alpha$ coefficient of thermal expansion (CTE), ppm/K · $\Delta T$ temperature excursion · $L$ distance from the neutral point (usually the die centre). Typical CTE: silicon 2.6 · SiO₂ 0.5 · low-expansion glass 3–4 · organic substrate 12–17 · copper 17 · epoxies 30–60 ppm/K.</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Silicon sits at the low end of the list: on an organic substrate the mismatch is roughly 10 ppm/K, on low-expansion glass about 1. The displacement is the mismatch times the swing times the distance from the point that does not move, and fibres are attached at the chip edge, far from the centre.</p>
+</details>
 
 <p>The displacement grows linearly with the distance $L$ from the neutral point, so the parts furthest from the die centre move most. In the demo, compare each line with the dashed lines, which mark the lateral offsets that cost 1 dB in the optical joint.</p>
 
@@ -762,6 +812,10 @@ Course.demo('#demo-cte', {
   }
 });
 </script>
+<details class="inwords"><summary>In words</summary>
+<p>At the defaults (235 K, a lead-free reflow cooling to room temperature; 10 mm from the neutral point) silicon on copper moves 33.8 µm, on organic substrate 26.8 µm and on low-expansion glass 2.8 µm, against 1 dB offsets of 2.2 µm (fibre) and 0.72 µm (3 µm spot). Even glass sits just above the fibre line.</p>
+<p>At a 60 K operating swing organic and copper still exceed both lines at 10 mm; the displacement falls in proportion as the distance shrinks. Only glass stays near the tolerance lines over a useful range. Real assemblies bow rather than slide freely, so this is what the joints and underfill must absorb.</p>
+</details>
 
 <div class="ex" data-title="Why the fibre must be referenced to the PIC, not to the substrate">
 <p>Fibre block 10 mm from the centre of a silicon die on an organic substrate, cooling from reflow ($\Delta T = 235\un{K}$):</p>
@@ -771,6 +825,9 @@ $$ \Delta L = (\alpha_1 - \alpha_2)\,\Delta T\,L \;\text{(K4.10)} = 11.4\e{-6} \
 $$ \Delta L = (\alpha_1 - \alpha_2)\,\Delta T\,L \;\text{(K4.10)} = 11.4\e{-6} \times 60 \times 10\un{mm} = 6.8\um $$
 <p>So the optical joint lives entirely on silicon or glass (V-grooves etched in the PIC, glass fibre blocks), and solder bumps plus underfill take up the mismatch to the substrate.</p>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Put the fibre where it expands together with the waveguide, and let the solder bumps and underfill absorb the difference.</p>
+</details>
 
 <p>The same mismatch strains the solder joints on every temperature cycle, and repeated cycles fatigue them. A qualification test uses a larger temperature swing than the field does, and the acceleration factor says how many field cycles one test cycle is worth.</p>
 
@@ -778,6 +835,9 @@ $$ \Delta L = (\alpha_1 - \alpha_2)\,\Delta T\,L \;\text{(K4.10)} = 11.4\e{-6} \
 $$ \mathrm{AF} = \left(\frac{\Delta T_{\mathrm{test}}}{\Delta T_{\mathrm{use}}}\right)^{n}, \qquad n \approx 1\text{–}3 \text{ for solder fatigue} $$
 <div class="where">AF acceleration factor: one test cycle ages the joint like AF field cycles · $\Delta T_{\mathrm{test}}$, $\Delta T_{\mathrm{use}}$ temperature swing in test and in the field · $n$ fatigue exponent. A −40/+85 °C test ($\Delta T = 125$ K) against <b>a 40 K field swing, with $n = 2$ assumed</b>, gives $\mathrm{AF} = (\Delta T_{\mathrm{test}}/\Delta T_{\mathrm{use}})^{n} = (125/40)^2 = 3.13^2 = 9.8 \approx 10$.</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Anywhere in the range $n = 1$ to 3, the same −40/+85 °C test is worth between about 3 and 30 field cycles of a 40 K swing: the test is only as good as the exponent behind it.</p>
+</details>
 
 <p>The swing ratio is raised to the power $n$, so the acceleration factor is sensitive to the exponent assumed for the joint.</p>
 </section>
@@ -806,6 +866,9 @@ $$ \mathrm{AF} = \left(\frac{\Delta T_{\mathrm{test}}}{\Delta T_{\mathrm{use}}}\
 <tr><td>Laser</td><td colspan="2">external laser small form-factor pluggable (ELSFP) module: the part most likely to wear out stays replaceable</td><td>inside the module</td></tr>
 <tr><td>Cost of a late defect</td><td>very high</td><td>moderate</td><td>one module</td></tr>
 </tbody></table></div>
+<details class="inwords"><summary>In words</summary>
+<p>Moving left gives a shorter electrical path, moving right easier repair. Co-packaged optics wants the left column for electrical reasons; the external laser module keeps the part that most often wears out on the right-hand side of the trade.</p>
+</details>
 <figure class="fig">
 <svg class="sch" viewBox="0 0 720 300" role="img" aria-label="Three ways to mount the optics, side by side. Soldered engine: engine and switch chip on one substrate, the whole package is the replaceable unit. Socketed engine: the engine sits in a land-grid-array socket and can be swapped alone. Pluggable module: the switch chip drives a long board trace to a module in the front panel that holds its own laser. In the first two the laser is a separate replaceable module at the front panel.">
   <text x="120" y="22" class="mid t">Soldered engine</text>
@@ -884,6 +947,9 @@ $$ \mathrm{AF} = \left(\frac{\Delta T_{\mathrm{test}}}{\Delta T_{\mathrm{use}}}\
 </ul>
 <p><b>The shared challenge:</b> prove with field statistics, not qualification tests, that a link with no pluggable connector and no laser in the package fails less often than a pluggable, by enough to pay for the lost hot-swap. <span class="asof">Vendor-reported, as of 2026.</span></p>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Qualification tests say a part survives a stress; only field statistics say how often a link fails.</p>
+</details>
 </section>
 
 <section class="sec check" id="check">
@@ -929,6 +995,9 @@ $$ \mathrm{AF} = \left(\frac{\Delta T_{\mathrm{test}}}{\Delta T_{\mathrm{use}}}\
 <tr><td>Detachable, expanded-beam fibre interfaces</td><td>Engines tested, reflowed and serviced like electrical parts</td><td>Loss and repeatability across dozens of channels</td></tr>
 <tr><td>Hybrid bonding at 6 µm and below</td><td>EIC-on-PIC parasitics become negligible</td><td>No rework; wafer-level known-good-die</td></tr>
 </tbody></table></div>
+<details class="inwords"><summary>In words</summary>
+<p>Each direction solves one problem from this chapter and brings a new one, usually in yield, testability or heat.</p>
+</details>
 </section>
 
 <section class="sec sources" id="sources">

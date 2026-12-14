@@ -175,6 +175,9 @@ window.H2 = (function () {
 $$ x_n = \sum_{k} c(k)\,a_{n-k} \qquad\Longrightarrow\qquad c^{\mathrm{eq}}_m = \sum_k c(k)\,c_{m-k} $$
 <div class="where">$a_n$ symbol · $c(k)$ taps: $c(-1)$ pre, $c(0)$ main, $c(1)$ post · $x_n$ driver level · $c_m$, $c^{\mathrm{eq}}_m$ cursors without and with FFE</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The transmitter knows every symbol it is about to send, so it can send a weighted sum of the current symbol and its neighbours. Filter and channel are both linear, so their order does not matter: the receiver never sees the taps on their own, only the channel and the taps together, and the job is to choose taps that cancel the channel's cursors. This holds only while the whole path is linear: the driver must not clip.</p>
+</details>
 
 <figure class="fig">
 <svg class="sch" viewBox="0 0 720 260" role="img" aria-label="Three-tap transmit FFE: the symbol stream passes two one-UI delays; each node is weighted by c minus one, c zero and c one and summed, then drives the channel. Right: the resulting waveform. Bits just after a transition use the full swing; repeated bits are de-emphasised.">
@@ -221,11 +224,17 @@ $$ x_n = \sum_{k} c(k)\,a_{n-k} \qquad\Longrightarrow\qquad c^{\mathrm{eq}}_m = 
 $$ \sum_k |c(k)| = 1, \qquad \text{low-frequency level} = \sum_k c(k), \qquad \text{penalty} = 20\log_{10}\frac{\sum_k c(k)}{\sum_k |c(k)|} \;\;[\mathrm{dB}] $$
 <div class="where">long runs settle at $\sum c(k)$, transitions reach $\sum|c(k)|$ · depends on the taps only, not the channel</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>On a transition the tap signs line up with the symbols and every tap adds: full swing. On a long run the negative taps subtract. The ratio, in dB, is what is given up at low frequency to make the transitions stand out; with $\sum|c(k)| = 1$ it is simply $20\log_{10}\sum c(k)$, never positive. In Fig I2.2, $c(1) = -0.2$ puts the repeated bits at 0.6, the low-frequency level of this card.</p>
+</details>
 <p>The taps themselves can be chosen by demanding that the equalised cursors $c^{\mathrm{eq}}_m$ of the first equation are one at $m = 0$ and zero at the neighbouring positions.</p>
 <div class="eq" data-label="Zero-forcing taps" data-src="Hall &amp; Heck Eq. (12-27), §12.3.2 · Säckinger (2018) App. E.2 (zero-forcing)" data-cite="3,2">
 $$ \sum_{k=-n_1}^{n_2} c(k)\,c_{m-k} = \delta_m, \qquad m = -n_1, \dots, n_2 $$
 <div class="where">$n_1$ pre, $n_2$ post taps · $\delta_m = 1$ at $m = 0$, else 0 · $N$ taps null the $N-1$ neighbours of $c_0$ · then scale to $\sum|c(k)| = 1$</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>This is the convolution of (I2.1) with a target: one equation per position, as many positions as taps, so $N$ taps null the $N-1$ neighbours of $c_0$. The solution ignores the peak constraint, so all taps are then shrunk together: the shape of the correction stays, its size goes down. Cursors beyond the filter's reach are not controlled.</p>
+</details>
 
 <script>
 /* Lbl(c, x, y, text, o): label a point (x, y) of a plot from its draw(c) callback. The label is kept inside the plot and
@@ -333,6 +342,10 @@ Course.demo('#demo-txffe', {
   }
 });
 </script>
+<details class="inwords"><summary>In words</summary>
+<p>At the defaults (15 dB at Nyquist, $c(-1) = -0.05$, $c(1) = -0.2$, NRZ) the main tap is $c(0) = 0.75$ and the de-emphasis $-6$ dB. The main cursor falls from 0.393 to 0.274, but the ISI falls faster, from 0.608 to 0.232, so the worst-case eye goes from $-0.431$ (closed) to $+0.084$ (open). With $\sigma = 0.01$ the half eye over $\sigma$ is 12.5 dB: the number that sets the error rate.</p>
+<p>A more negative post tap shortens the tail and shrinks the main tap; too far and the tail goes negative and the de-emphasis grows. Zero-forcing nulls $c_{-1}$ and $c_1$ exactly, then rescales. More channel loss raises the de-emphasis penalty until the eye closes; PAM4 closes sooner.</p>
+</details>
 
 <div class="ex" data-title="What de-emphasis costs">
 <p>Textbook taps $(-0.1,\ 0.8,\ -0.1)$: $\sum|c| = 1$, $\sum c = 0.6$, penalty $= 20\log_{10}\frac{\sum_k c(k)}{\sum_k |c(k)|}$ (I2.2) $= 20\log_{10}0.6 = -4.44$ dB (Hall &amp; Heck's 500 mV / 300 mV example is the same ratio).</p>
@@ -342,6 +355,9 @@ $$ \begin{aligned} \text{penalty} &= 20\log_{10}\frac{\sum_k c(k)}{\sum_k |c(k)|
 </div>
 
 <div class="trap"><p><b>An FFE can open the eye and lower the signal-to-noise ratio (SNR).</b> Above, the cursor fell 8.1 dB and the receiver noise did not: the eye opened only because ISI fell faster. Quote eye height over $\sigma$.</p></div>
+<details class="inwords"><summary>In words</summary>
+<p>An eye opened at the transmitter's expense can still give more errors once the receiver noise is counted.</p>
+</details>
 </section>
 
 <section class="sec" id="ctle">
@@ -353,6 +369,9 @@ $$ \begin{aligned} \text{penalty} &= 20\log_{10}\frac{\sum_k c(k)}{\sum_k |c(k)|
 $$ H(s) = A_{\mathrm{dc}}\,\frac{1 + s/\omega_z}{(1 + s/\omega_{p1})(1 + s/\omega_{p2})}, \qquad \text{peaking} = \frac{\omega_{p1}}{\omega_z} $$
 <div class="where">$A_{\mathrm{dc}}$ DC gain · $\omega_z$ zero · $\omega_{p1}$ first pole · $\omega_{p2}$ output pole · real poles give a plateau, not a resonant peak</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The transmit FFE works in time, one tap per symbol; the CTLE works in frequency, with a continuous analogue filter. Read the magnitude left to right: flat at $A_{\mathrm{dc}}$, rising at 20 dB per decade from the zero, flat again from the first pole, higher by $\omega_{p1}/\omega_z$, and falling from the output pole. With real poles "peaking" is a step up to a plateau, not a resonance.</p>
+</details>
 <figure class="fig">
 <svg class="sch" viewBox="0 0 720 300" role="img" aria-label="Left: a source-degenerated differential pair. Two NMOS transistors with load resistors R D to the supply, each with its own tail current source, and a resistor R S in parallel with a capacitor C S between the two sources. Right: the asymptotic gain versus log frequency: flat at the DC gain, rising 20 dB per decade from the zero to the first pole, flat at g m R D, then falling after the output pole.">
   <!-- supply -->
@@ -415,16 +434,25 @@ $$ H(s) = A_{\mathrm{dc}}\,\frac{1 + s/\omega_z}{(1 + s/\omega_{p1})(1 + s/\omeg
 $$ \begin{aligned} A_{\mathrm{dc}} &= \frac{g_m R_D}{1 + g_m R_S/2}, \qquad \omega_z = \frac{1}{R_S C_S}, \qquad \omega_{p1} = \frac{1 + g_m R_S/2}{R_S C_S} \\[4pt] \Rightarrow\quad \frac{\omega_{p1}}{\omega_z} &= 1 + \frac{g_m R_S}{2} = \frac{g_m R_D}{A_{\mathrm{dc}}} \end{aligned} $$
 <div class="where">$g_m$ of M1, M2 · $R_D$ load, $R_S \parallel C_S$ degeneration · $\omega_{p2} \approx 1/(R_D C_L)$, $C_L$ load capacitance · peaking = DC gain given up</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The plateau is fixed at $g_m R_D$ and the peaking is the plateau divided by the DC gain, so the only way to more peaking is a lower DC gain.</p>
+</details>
 <p>So every decibel of peaking is a decibel of DC gain given up. The next check is whether one zero rises fast enough. Differentiating the loss fit with respect to $\log_{10} f$ gives the channel slope in dB per decade, to set against the fixed 20 dB per decade of a zero.</p>
 <div class="eq" data-label="How steep is the channel?" data-src="Derived from the I1 loss fit α = a₀ + a₁√f + a₂f">
 $$ \frac{\dd\alpha}{\dd(\log_{10} f)} = \ln 10\left(\frac{a_1\sqrt f}{2} + a_2 f\right) \;\;[\mathrm{dB/decade}] \qquad\text{against}\qquad 20\ \mathrm{dB/decade}\ \text{per zero} $$
 <div class="where">$\alpha$ loss in dB · $a_1$ skin, $a_2$ dielectric coefficient · the channel steepens with $f$; a zero does not</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The derivative with respect to $\log_{10} f$ is the derivative with respect to $f$, times $f$, times $\ln 10$: it turns $a_1\sqrt f$ into $a_1\sqrt f/2$ and leaves $a_2 f$, while $a_0$ drops out. A single zero can match the channel slope at most at one frequency and falls behind above it.</p>
+</details>
 <p>The skin term grows as $\sqrt f$ and the dielectric term as $f$, so the channel slope keeps increasing while that of the zero stays constant. The second cost is noise. Receiver noise enters after the channel, so it passes through the CTLE gain without the channel loss in front of it.</p>
 <div class="eq" data-label="Noise enhancement" data-src="Derived; same structure as the receiver-noise PSD in IEEE P802.3dj COM (Healey &amp; Hegde, Jan. 2024)">
 $$ \sigma^2 = \frac{N_0}{2}\int_{-\infty}^{\infty} |H_{\mathrm{ctle}}(f)\,H_{\mathrm{rx}}(f)|^2\,\dd f $$
 <div class="where">$N_0/2$ two-sided input noise power spectral density · $H_{\mathrm{rx}}$ receiver bandwidth (needed for convergence) · noise skips the channel; signal does not</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The signal sees the channel loss and then the CTLE boost, and the two roughly cancel; the noise sees only the boost.</p>
+</details>
 
 <p>With the DC gain held at one (a VGA restores the level), peaking raises $|H_{\mathrm{ctle}}|$ over the upper part of the band, so the integral, and with it $\sigma$, grows with peaking. The demo reports this as noise enhancement, next to the main cursor and the ISI.</p>
 <div class="demo" id="demo-ctle"></div>
@@ -476,6 +504,10 @@ Course.demo('#demo-ctle', {
   }
 });
 </script>
+<details class="inwords"><summary>In words</summary>
+<p>At the defaults (20 dB at Nyquist, $f_z = 5$ GHz, 15 dB peaking so $f_{p1} = 28.1$ GHz, $f_{p2} = 53$ GHz) the CTLE gives +10.9 dB at Nyquist against a channel slope of 36.8 dB per decade. With the level restored, the main cursor doubles from 0.294 to 0.594 and the ISI falls from 0.707 to 0.419; the eye is open, with a half eye over $\sigma$ of 15.2 dB. The price: $g_m R_S = 9.25$ and 9.6 dB of noise enhancement. Where the transmit FFE paid in amplitude, the CTLE pays in noise.</p>
+<p>More peaking keeps raising $c_0$, but the noise rises faster. Moving the zero at fixed peaking slides the boost against the Nyquist line; lowering the output pole rolls the plateau off before Nyquist. Towards 30 dB of loss one zero is no longer enough.</p>
+</details>
 
 <div class="ex" data-title="Placing the zero">
 <p>$f_z = 8$ GHz, 12 dB of peaking: from peaking $= \omega_{p1}/\omega_z$ (I2.4), $f_{p1} = f_z \times \text{peaking} = 8 \times 10^{12/20} = 31.8$ GHz; from $\omega_{p1}/\omega_z = 1 + g_m R_S/2$ (I2.5), $g_m R_S = 2(\omega_{p1}/\omega_z - 1) = 2(3.98 - 1) = 5.96$. The 20 dB channel of <a data-ch-link="I1"></a> has 40 % of its loss at Nyquist in the skin term and 60 % in the dielectric term, $a_1\sqrt{f_N} = 0.4 \times 20$ dB and $a_2 f_N = 0.6 \times 20$ dB, so it falls at Nyquist at</p>
@@ -532,6 +564,9 @@ $$ \Delta_{\mathrm{TX}} = 20\log_{10}\frac{\|\mathbf w\|_1}{\|\mathbf w\|_2} \;\
 <div class="where">same tap shape at either end · white noise entering at the receiver</div>
 </div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Each tap multiplies an independent noise sample and independent powers add, so the noise power scales with the sum of the squared taps; large side taps mean more noise. This holds only for white noise. At the transmitter the taps are scaled to unit $\|\mathbf w\|_1$, at the receiver $\|\mathbf w\|_2$ sets the noise; since the first is never smaller than the second, equalising at the transmitter never costs less. The two are equal only for a single non-zero tap, that is, no equalisation.</p>
+</details>
 <p>Where (I2.9) comes from: put the same tap shape $\mathbf w$ at either end of the same channel, with white noise $\sigma$ entering at the receiver, and compare the cursor-to-noise ratio at the slicer. The receive end pays the noise gain (I2.8); the transmit end pays the peak rule (I2.2).</p>
 <div class="deriv">
 <div class="dl"><div class="dm">$$ \mathrm{SNR}_{\mathrm{RX}} = \frac{c^{\mathrm{eq}}_0}{\sigma\,\|\mathbf w\|_2}, \qquad c^{\mathrm{eq}}_0 = \sum_k w_k\,c_{-k} $$</div><div class="dw">receive FFE: the cursor from (I2.1), the noise rms from (I2.8); a common gain on $\mathbf w$ scales both and cancels</div></div>
@@ -545,11 +580,17 @@ $$ \Delta_{\mathrm{TX}} = 20\log_{10}\frac{\|\mathbf w\|_1}{\|\mathbf w\|_2} \;\
 $$ \mathbf w_{\mathrm{opt}} = \mathbf R^{-1}\mathbf p, \qquad R_{ij} = \sigma_a^2 \sum_k c_k\,c_{k+|i-j|} + \sigma^2\delta_{ij}, \qquad p_i = \sigma_a^2\,c_{\Delta - i} $$
 <div class="where">$\mathbf R$ input autocorrelation · $\mathbf p$ cross-correlation with the wanted symbol · $\sigma_a^2$ symbol variance · $\Delta$ reference delay · $\sigma \to 0$: least-squares ISI, zero-forcing only as the FFE grows long</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>$\mathbf R$ says how much the sample at one tap looks like the sample at another: the channel's own correlation, the cursors overlapping at a shift $|i-j|$, plus the noise power on the diagonal. $\mathbf p$ says how much each sample looks like the wanted symbol. As $\sigma \to 0$ the noise term vanishes; with noise present the diagonal pulls the taps back, accepting some residual ISI in return for less noise gain.</p>
+</details>
 
 <div class="ex" data-title="Same taps, either end">
 <p>The zero-forcing taps of the first worked example, $(-0.148,\ 0.561,\ -0.291)$: $\|\mathbf w\|_1 = 1$, $\|\mathbf w\|_2 = (\sum_k w_k^2)^{1/2}$ (I2.8) $= (0.148^2 + 0.561^2 + 0.291^2)^{1/2} = 0.649$, so $\Delta_{\mathrm{TX}} = 20\log_{10}\frac{\|\mathbf w\|_1}{\|\mathbf w\|_2}$ (I2.9) $= 20\log_{10}(1/0.649) = 3.75$ dB. A 2-pre/12-post zero-forcer on the same channel: 4.7 dB.</p>
 <p>At the receiver, MMSE beats zero-forcing here by only 0.15–0.55 dB (noise 0.3–3 % of the outer level); regularisation matters most on deep-notch channels (Säckinger <a class="cite" href="#src-2">[2]</a>, App. E.1). The transmitter has no noise to regularise: zero-force.</p>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The receive FFE pays in noise through the 2-norm of its taps, the transmit FFE in amplitude through the 1-norm; with the noise entering at the receiver, the receive side pays less.</p>
+</details>
 </section>
 
 <section class="sec" id="dfe">
@@ -561,6 +602,9 @@ $$ \mathbf w_{\mathrm{opt}} = \mathbf R^{-1}\mathbf p, \qquad R_{ij} = \sigma_a^
 $$ y_n = x_n - \sum_{k=1}^{N_b} b_k\,\hat a_{n-k}, \qquad b_k = c_k \;\Rightarrow\; \text{post-cursors } 1 \dots N_b \text{ cancelled} $$
 <div class="where">$x_n$ slicer input · $\hat a_{n-k}$ past decisions · $b_k$ feedback taps, $N_b$ of them · pre-cursors untouched</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>An FFE filters the incoming samples, noise and all; a DFE does not touch them. Knowing the past symbols and the post-cursors, it rebuilds the tail they leave on the present sample and removes it, leaving noise and main cursor exactly as they were. It can only reach backwards, and everything rests on the decisions being correct.</p>
+</details>
 
 <figure class="fig">
 <svg class="sch" viewBox="0 0 720 292" role="img" aria-label="Left: a direct DFE. The sample enters a summer, then a comparator and a latch; the decision is weighted by b one and fed back to the summer. The loop, highlighted, must close within one unit interval. Further taps b two to b N go through extra delays. Right: the unrolled first tap. Two comparators with thresholds plus b one and minus b one decide in parallel; a multiplexer driven by the previous decision, held one UI in a latch, picks one.">
@@ -621,12 +665,18 @@ $$ N_{\mathrm{cmp}} = (M-1)\,M^{\,n} $$
 <div class="where">$M$ levels · $n$ unrolled taps · NRZ: 2 · PAM4: 12, then 48</div>
 </div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Within one UI three things must happen in series: the latch delivers its decision, the summer subtracts $b_1$ times it and settles, and the next sampler sees a stable input. If they take longer, the next decision is made on a sample that still carries $c_1$. Unrolling buys that time with hardware: 2 comparators for NRZ, 12 for PAM4 with one tap, 48 with two.</p>
+</details>
 
 <p>A wrong decision makes the feedback add ISI instead of removing it. The error in the subtraction is $2c_1$, pushing the next sample towards or away from the threshold with equal chance; the two $Q$ terms are these two cases.</p>
 <div class="eq key" data-label="Error propagation (one tap, NRZ)" data-src="Derived, b₁ = c₁, Gaussian noise">
 $$ p = \tfrac12\,Q\!\left(\frac{c_0 + 2c_1}{\sigma}\right) + \tfrac12\,Q\!\left(\frac{c_0 - 2c_1}{\sigma}\right), \qquad \bar L_{\mathrm{burst}} = \frac{1}{1-p} \;\le\; 2 $$
 <div class="where">$p$ chance an error is followed by another · $c_0$, $c_1$ main and first post-cursor, $\sigma$ noise rms · the wrong subtraction $2c_1$ has a random sign, so it helps half the time · bound on the <i>mean</i>; single bursts can be longer</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The two terms are the two equally likely cases: the wrong subtraction moves the next sample away from the threshold ($c_0 + 2c_1$) or towards it ($c_0 - 2c_1$). When $c_1/c_0 \gt \tfrac12$, $c_0 - 2c_1$ is negative and $Q$ of it exceeds one half: in the bad half of the cases the next symbol is more likely wrong than right. When that negative margin is large against $\sigma$, $p \to \tfrac12$ and the mean burst approaches 2.</p>
+</details>
 <p>Where (I2.14) comes from: assume the previous decision is wrong, write the slicer input for the next symbol, and average over the unknown sign of $a_n a_{n-1}$. Each further error then continues the burst with the same chance, so the burst length is a geometric count. NRZ symbols $a = \pm1$, independent and equally likely; a channel with cursors $c_0$, $c_1$ only.</p>
 <div class="deriv">
 <div class="dl"><div class="dm">$$ y_n = c_0\,a_n + c_1\,a_{n-1} - c_1\,\hat a_{n-1} + v_n, \qquad v_n \sim \mathcal N(0, \sigma^2) $$</div><div class="dw">(I2.11) with one tap, $b_1 = c_1$, and Gaussian noise at the slicer</div></div>
@@ -687,6 +737,10 @@ Course.demo('#demo-dfe', {
   }
 });
 </script>
+<details class="inwords"><summary>In words</summary>
+<p>At the defaults (20 dB at Nyquist, 2 taps, $c_0/\sigma = 20$ dB) the first two post-cursors are cancelled while the main cursor, the pre-cursor (0.078, out of reach) and the tail beyond $k = 2$ stay; the residual ISI is 0.433 and the worst-case eye stays closed. With $c_1 = 0.604\,c_0$, past the critical 0.5, the next decision after an error is also wrong with probability 0.491: mean bursts of 1.96 errors.</p>
+<p>More taps widen the band and shrink the residual ISI, the main cursor never changing; even 20 taps leave the pre-cursor. The transmit pre-cursor tap removes it but shares the swing, so $c_0$ falls. Lowering the loss moves $c_1/c_0$ and the dot down the burst curve.</p>
+</details>
 
 <div class="ex" data-title="Two numbers that limit a DFE at 106.25 GBd">
 <p><b>Propagation.</b> 20 dB channel: $c_1/c_0 = 0.178/0.294 = 0.60 \gt 0.5$. With $\sigma = c_0/10$:</p>
@@ -694,6 +748,9 @@ $$ \begin{aligned} p &= \tfrac12\,Q\!\left(\frac{c_0 + 2c_1}{\sigma}\right) + \t
 <p>Runs of two on average: the case $1/(1+D)$ precoding targets ($D$ a one-UI delay). It turns each slicer error $e_k$ into a decoded error $e_k + e_{k-1}$, so inside an alternating run the errors cancel and only two remain, at entry and exit (taken up in <a data-ch-link="I4"></a>).</p>
 <p><b>Timing.</b> One UI, $T = 1/f_{\mathrm{baud}}$: $T = 1/106.25\un{GBd} = 9.41$ ps. Against $T \ge t_{\mathrm{clk\text{-}Q}} + t_{\mathrm{sum}} + t_{\mathrm{setup}}$ (I2.12), an illustrative 4 + 3 + 2 ps loop leaves $9.41 - 9 = 0.41$ ps (4 %); a 10 % slow corner gives −0.49 ps. At 53.125 GBd it has 9.8 ps to spare.</p>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Doubling the baud rate turns a comfortable loop into one that fails at the slow corner: the speed limit of Fig I2.5 that unrolling relaxes.</p>
+</details>
 </section>
 
 <section class="sec" id="mlse">
@@ -705,6 +762,9 @@ $$ \begin{aligned} p &= \tfrac12\,Q\!\left(\frac{c_0 + 2c_1}{\sigma}\right) + \t
 $$ \hat{\mathbf a} = \arg\min_{\mathbf a} \sum_n \Bigl|\,x_n - \sum_{k=0}^{L-1} h_k\,a_{n-k}\Bigr|^2, \qquad \text{states} = M^{L-1}, \qquad \text{branches} = M^{L} $$
 <div class="where">$x_n$ samples · $\mathbf a$ candidate symbol sequence · $h_k$ target ($L$ taps) · $M$ levels · no decision feedback, no noise gain</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>A DFE decides one symbol at a time and trusts each decision; MLSE keeps every candidate sequence that could still be right and picks the best once the samples are in. The inner sum is what the sample should be without noise; the sequence with the smallest total squared difference wins. Searching every sequence is impossible, but each prediction depends only on the last $L$ symbols, so the receiver remembers $L-1$ of them as the state, and the Viterbi algorithm walks the trellis step by step. With no hard-decision feedback and no noise filtering, error propagation and noise gain do not appear.</p>
+</details>
 
 <figure class="fig">
 <svg class="sch" viewBox="0 0 720 260" role="img" aria-label="Trellis of a two-state NRZ 1 plus alpha D detector over four symbol periods. The state is the previous symbol, plus one or minus one. Every state connects to both states in the next period. One path, the survivor, is highlighted. Right: the expected sample for each of the four branches.">
@@ -737,6 +797,9 @@ $$ \hat{\mathbf a} = \arg\min_{\mathbf a} \sum_n \Bigl|\,x_n - \sum_{k=0}^{L-1} 
 $$ d^2_{\min} = 4\,(1 + \alpha^2) \quad (0 \le \alpha \le 1), \qquad G = 10\log_{10}(1 + \alpha^2)\ \mathrm{dB} $$
 <div class="where">$\alpha$ target post-cursor · $d_{\min}$ smallest Euclidean distance between two noiseless sample sequences · NRZ error $e = \pm2$ · alternating events $j$ symbols long: $d^2 = 4[1 + (j-1)(1-\alpha)^2 + \alpha^2]$ · DFE: $d^2 = 4$ · high-SNR gain, at most 3 dB</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>A DFE throws the post-cursor energy away by subtracting it; MLSE keeps it as a second look at the same symbol, which adds $\alpha^2$ to the distance. At $\alpha = 1$ the distance doubles and the gain is $10\log_{10}2 = 3$ dB, the ceiling.</p>
+</details>
 <p>Where (I2.16) comes from: at high SNR a detector's error rate is set by its smallest distance, $P \approx Q(d_{\min}/2\sigma)$. Write the distance between two noiseless $1 + \alpha D$ sample sequences in terms of the symbols where they differ, find the smallest, and compare it with the distance a DFE decides on.</p>
 <div class="deriv">
 <div class="dl"><div class="dm">$$ e_n = a_n - a'_n \in \{0, \pm2\}, \qquad \Delta x_n = e_n + \alpha\,e_{n-1} $$</div><div class="dw">two NRZ candidate sequences differ by an error sequence $e_n$; the target ($h_0 = 1$, $h_1 = \alpha$ in (I2.15)) is linear, so their noiseless samples differ by $e_n$ passed through the same target</div></div>
@@ -760,6 +823,9 @@ $$ d^2_{\min} = 4\,(1 + \alpha^2) \quad (0 \le \alpha \le 1), \qquad G = 10\log_
     series: [{ name: 'G = 10 log(1 + α²)', pts: pts, color: 7 }], marks: [{ pt: [0.85, 10 * Math.log10(1 + 0.7225)], label: 'α = 0.85: 2.36 dB', color: 2 }, { h: 3.01, label: '3.01 dB (α = 1)', left: true }] });
 })();
 </script>
+<details class="inwords"><summary>In words</summary>
+<p>Small values of $\alpha$ buy almost nothing: the gain is worth having only when the target keeps a large post-cursor, and the real gain is smaller once implementation penalties are counted.</p>
+</details>
 
 <div class="ex" data-title="What a 4-state PAM4 trellis costs at 106.25 GBd">
 <p>Branches $= M^{L}$ (I2.15) $= 4^2 = 16$ per symbol: $16 \times 106.25\e{9} = 1.7\e{12}$ branch metrics per second, plus $M^{L-1} = 4$ add-compare-selects per symbol, in a serial recursion like the DFE's first tap. A 5-tap PAM4 trellis ($M^L$ with $L = 5$) is 64 times larger: hence partial response.</p>
@@ -775,6 +841,9 @@ $$ d^2_{\min} = 4\,(1 + \alpha^2) \quad (0 \le \alpha \le 1), \qquad G = 10\log_
 $$ J(\mathbf w) = \mathbb E[e_n^2] = \sigma_d^2 - 2\,\mathbf w^{\mathsf T}\mathbf p + \mathbf w^{\mathsf T}\mathbf R\,\mathbf w, \qquad \nabla J = 0 \;\Rightarrow\; \mathbf R\,\mathbf w_{\mathrm{opt}} = \mathbf p, \qquad J_{\min} = \sigma_d^2 - \mathbf w_{\mathrm{opt}}^{\mathsf T}\mathbf p $$
 <div class="where">$e_n = d_n - \mathbf w^{\mathsf T}\mathbf x_n$ · $d_n$ training symbol or decision, $\sigma_d^2 = \mathbb E[d_n^2]$ · $\mathbf x_n$ the $N$ samples in the FFE</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Until now every set of taps was computed from a known channel; a real receiver must find them from its own error. The cost has a constant term, the symbol power, a linear term in the taps and a quadratic term $\mathbf w^{\mathsf T}\mathbf R\mathbf w$ that is never negative because $\mathbf R$ is a correlation matrix. So the surface is a bowl with one bottom, the Wiener solution, and any path that keeps going downhill ends there. $J_{\min}$ is the error $N$ taps cannot remove.</p>
+</details>
 <p>Solving $\mathbf R\,\mathbf w = \mathbf p$ directly needs the statistics of the channel. LMS instead moves the taps a small step downhill at every symbol, using the single product $e_n\,\mathbf x_n$ as a noisy estimate of the slope.</p>
 <div class="grid2">
 <div class="eq key" data-label="LMS update" data-src="Säckinger (2018) Eq. (E.2) (written there as c ← c − μ(y − z)x) · Widrow &amp; Hoff (1960)" data-cite="2">
@@ -786,6 +855,10 @@ $$ \mathbf w \leftarrow \mathbf w + \mu\,\mathrm{sgn}(e_n)\,\mathrm{sgn}(\mathbf
 <div class="where">XOR and up/down counter per tap · dithers at a floor set by $\mu$</div>
 </div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The gradient of the bowl is proportional to $\mathbf R\mathbf w - \mathbf p$, so $\mathbf p - \mathbf R\mathbf w$ points downhill. The single product $e_n\mathbf x_n$ uses one symbol and is noisy, but on average it equals that direction, so many small, slightly wrong steps add up to a walk to the bottom. Per tap the hardware needs only the error, the sample, a multiply and an accumulator: nothing about the channel.</p>
+<p>Sign–sign LMS removes the multiply: the product of two signs is an XOR, and the tap is an up/down counter. The price is that the taps never sit still; they keep stepping by one count at the bottom, a floor set by the step.</p>
+</details>
 <p>Where (I2.18) comes from: following Säckinger App. E.2 <a class="cite" href="#src-2">[2]</a> (after Widrow and Hoff), take a small steepest-descent step on the bowl (I2.17), then replace the mean gradient by the gradient of the squared error at the current symbol.</p>
 <div class="deriv">
 <div class="dl"><div class="dm">$$ \nabla J = -2\,\mathbf p + 2\,\mathbf R\,\mathbf w = -2\,\mathbb E[e_n\,\mathbf x_n] $$</div><div class="dw">gradient of (I2.17); with $e_n = d_n - \mathbf w^{\mathsf T}\mathbf x_n$, $\mathbf p = \mathbb E[d_n\mathbf x_n]$ and $\mathbf R = \mathbb E[\mathbf x_n\mathbf x_n^{\mathsf T}]$: $\mathbb E[e_n\mathbf x_n] = \mathbf p - \mathbf R\mathbf w$</div></div>
@@ -798,6 +871,9 @@ $$ \mathbf w \leftarrow \mathbf w + \mu\,\mathrm{sgn}(e_n)\,\mathrm{sgn}(\mathbf
 $$ \begin{aligned} &0 \lt \mu \lt \frac{2}{\lambda_{\max}} \;\;(\text{mean}), \qquad \mu \lt \frac{2}{\operatorname{tr}\mathbf R} \;\;(\text{mean square, small }\mu) \\[4pt] &\frac{J_\infty}{J_{\min}} \approx 1 + \frac{\mu\operatorname{tr}\mathbf R}{2}, \qquad \tau_{\max} \ge \frac{\lambda_{\max}}{2\lambda_{\min}} = \frac{\chi}{2} \end{aligned} $$
 <div class="where">$\lambda$ eigenvalues of $\mathbf R$ · $\operatorname{tr}\mathbf R = N\,\mathbb E[x^2]$ · $J_\infty$ steady-state error · $\tau$ in symbols · spread $\chi$ sets a floor no $\mu$ beats</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The first bound keeps the mean tap vector from running away and depends on the largest eigenvalue. The second is tighter: it keeps the noise in the taps from growing and depends on the trace, the sum of all eigenvalues. The third is the misadjustment: even converged, LMS sits above the bottom by $\mu\operatorname{tr}\mathbf R/2$; bigger steps, higher floor. The fourth is speed: the slowest direction is that of the smallest eigenvalue, so with a large spread $\chi$ a step small enough for the steep direction crawls in the shallow one.</p>
+</details>
 
 <div class="demo" id="demo-lms"></div>
 <script>
@@ -852,8 +928,15 @@ Course.demo('#demo-lms', {
   }
 });
 </script>
+<details class="inwords"><summary>In words</summary>
+<p>At the defaults ($\mu$ = 0.1 of $2/\operatorname{tr}\mathbf R$, LMS, 14 dB, $\Delta = 2$) the learning curve falls steeply and reaches $2J_{\min}$ after 439 symbols, settling at $J = 1.15\,J_{\min}$ against the predicted 1.10 ($J_{\min} = -21.0$ dB). The taps around the main one flatten onto their Wiener values early. The eigenvalues of $\mathbf R$ run from 0.057 to 0.641 ($\chi = 11.3$); $\mu = 0.099$ against $2/\operatorname{tr}\mathbf R = 0.99$ and $2/\lambda_{\max} = 3.12$.</p>
+<p>Slide $\mu$ up: faster, then noisier, then unstable, well before the mean bound. Moving $\Delta$ to 0 or 8 converges cleanly to a much worse $J_{\min}$: a failure that looks like success. Sign–sign LMS can be compared with LMS at its own step, and the channel loss changes the spread $\chi$.</p>
+</details>
 
 <div class="trap"><p><b>The worst failure converges.</b> A wrong reference delay $\Delta$ settles cleanly onto a much higher $J_{\min}$. Only an independent bound (Wiener solution, channel operating margin COM) catches it.</p></div>
+<details class="inwords"><summary>In words</summary>
+<p>Each reference delay $\Delta$ has its own bowl with its own bottom. LMS always reaches the bottom of the bowl it is given and cannot tell that another $\Delta$ has a deeper one, so a flattening learning curve is no proof of a good equaliser: compare its floor with something computed independently.</p>
+</details>
 
 <h3>Adaptation meets clock recovery</h3>
 <p class="lead">The clock and data recovery (CDR) loop picks the sampling phase from the cursors the equaliser is reshaping; a baud-rate Mueller–Müller <a class="cite" href="#src-6">[6]</a> detector locks where $c_1 = c_{-1}$ (<a data-ch-link="I3"></a>).</p>
@@ -862,6 +945,9 @@ Course.demo('#demo-lms', {
 $$ \tau_{\mathrm{adapt}} \gg \tau_{\mathrm{CDR}} \qquad (\text{lock the CDR first, then adapt slowly}) $$
 <div class="where">$\tau$ loop time constants · both loops act on $c_{\pm1}$</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Two loops chasing the same cursors can fight: a tap change alters $c_{\pm1}$, the CDR moves the phase, the cursors change again, the equaliser reacts. Separated in time, with a fast clock loop and a much slower adaptation, each loop sees the other as fixed.</p>
+</details>
 </section>
 
 <section class="sec" id="chain">
@@ -891,6 +977,9 @@ $$ \tau_{\mathrm{adapt}} \gg \tau_{\mathrm{CDR}} \qquad (\text{lock the CDR firs
 </tbody></table></div>
 <p><b>The challenge:</b> a reference receiver simple enough to standardise yet close to real ADC + digital-signal-processing (DSP) serialiser/deserialisers (SerDes), because “At 200+G every dB (or even a fraction of a dB) counts” (Shakiba). <span class="asof">P802.3dj: SA ballot, Draft 3.1, July 2026; COM in Annex 178A. As of 2026.</span></p>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The reference receiver adopted MMSE taps, the Wiener solution that LMS converges to; and the MLSE gain on real channels is smaller than the ideal 2.36 dB of (I2.16), even negative on some, once real channels are counted.</p>
+</details>
 </section>
 
 <section class="sec check" id="check">
@@ -917,6 +1006,9 @@ $$ \tau_{\mathrm{adapt}} \gg \tau_{\mathrm{CDR}} \qquad (\text{lock the CDR firs
 <tr><td class="num">14 dB</td><td class="num">5.01</td><td class="num">8.02</td><td class="num">14 dB</td></tr>
 <tr><td class="num">20 dB</td><td class="num">10.0</td><td class="num">18.0</td><td class="num">20 dB</td></tr>
 </tbody></table></div>
+<details class="inwords"><summary>In words</summary>
+<p>The first and last columns are always the same number: the locked ratio (I2.5). The degeneration $g_m R_S = 2(\omega_{p1}/\omega_z - 1)$ grows fast: 20 dB of peaking needs 18.</p>
+</details>
 
 <h3>How big a trellis gets</h3>
 <p>The trellis size of (I2.15), $M^{L-1}$ states and $M^{L}$ branches, for three target lengths: why the FFE first shortens the channel to $1 + \alpha D$.</p>
@@ -927,6 +1019,9 @@ $$ \tau_{\mathrm{adapt}} \gg \tau_{\mathrm{CDR}} \qquad (\text{lock the CDR firs
 <tr><td>3-tap channel</td><td class="num">3</td><td class="num">4</td><td class="num">16</td><td class="num">64</td></tr>
 <tr><td>5-tap channel</td><td class="num">5</td><td class="num">16</td><td class="num">256</td><td class="num">1 024</td></tr>
 </tbody></table></div>
+<details class="inwords"><summary>In words</summary>
+<p>States grow as $M^{L-1}$ and branches as $M^L$: gentle for NRZ, but for PAM4 each extra tap multiplies everything by four.</p>
+</details>
 
 <h3>LMS step size in simulation</h3>
 <p>The step-size limits of (I2.20) tested by simulation on the receive FFE of the LMS demo: the loop diverges well before the mean bound $2/\lambda_{\max}$.</p>
@@ -939,6 +1034,9 @@ $$ \tau_{\mathrm{adapt}} \gg \tau_{\mathrm{CDR}} \qquad (\text{lock the CDR firs
 <tr><td>0.6 (= 0.21 × 2/λ<sub>max</sub>)</td><td class="num">5</td><td class="num">–</td></tr>
 </tbody></table></div>
 <p class="asof">9 taps, 16 dB channel, σ = 0.03, 20 000 symbols, recomputed here; in practice μ stays below about 2/(3 tr R).</p>
+<details class="inwords"><summary>In words</summary>
+<p>At small steps the misadjustment formula holds; as the step grows the error rises faster than predicted, and the loop blows up at about a fifth of the mean bound. The bound to respect is the trace bound, with margin, not the eigenvalue one.</p>
+</details>
 </section>
 
 <section class="sec sources" id="sources">

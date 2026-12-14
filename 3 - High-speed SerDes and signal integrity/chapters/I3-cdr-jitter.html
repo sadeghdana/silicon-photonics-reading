@@ -105,11 +105,17 @@ window.H3 = {
 $$ G(s) = K_{pd}\left(1 + \frac{\omega_z}{s}\right)\frac{K_{vco}}{s} = \frac{K\,(s + \omega_z)}{s^2}, \qquad K = K_{pd}K_{vco} $$
 <div class="where">$K_{pd}$ phase-detector gain · $\omega_z$ loop-filter zero (integral-to-proportional ratio) · $K_{vco}$ oscillator gain (rad/s per unit control) · two poles at $s = 0$: type II</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Turn the oscillator's control and its frequency changes; the phase then keeps running away for as long as the frequency is off: an integrator, $1/s$. With the filter's own integrator that makes $s^2$ in the denominator, two poles at the origin: type II. The zero at $-\omega_z$ in the numerator causes the peaking of Section 2.</p>
+</details>
 <p>Closing the loop gives $H = G/(1+G)$, with denominator $s^2 + Ks + K\omega_z$. Writing it in the standard second-order form defines the natural frequency $\omega_n$ and the damping factor $\zeta$.</p>
 <div class="eq key" data-label="Closed loop = jitter transfer" data-src="Razavi Eq. (9.14) · map to K, ω_z derived" data-cite="1">
 $$ H(s) = \frac{\phi_{out}}{\phi_{in}} = \frac{2\zeta\omega_n s + \omega_n^2}{s^2 + 2\zeta\omega_n s + \omega_n^2}, \qquad \omega_n = \sqrt{K\omega_z}, \qquad \zeta = \tfrac12\sqrt{K/\omega_z} $$
 <div class="where">$\phi_{in}$ phase of the data edges · $\phi_{out}$ phase of the recovered clock · $\omega_n$ natural frequency (a pole location) · $\zeta$ damping factor</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>$H$ says how much of the input's phase wander the recovered clock copies. As $s \to 0$, $H \to 1$: the clock follows the data exactly. At high frequency the $s^2$ in the denominator wins and $H$ falls: a low-pass on jitter. Unlike a plain second-order low-pass, the numerator also carries $2\zeta\omega_n s$, the filter zero carried through.</p>
+</details>
 <p>Where (I3.2) comes from: close the loop around the open-loop gain (I3.1), then match the denominator to the standard second-order form, as Razavi does for Eq. (9.14) <a class="cite" href="#src-1">[1]</a>. The numerator then comes out in the same two constants.</p>
 <div class="deriv">
 <div class="dl"><div class="dm">$$ \phi_{out} = G\,(\phi_{in} - \phi_{out}) \;\Rightarrow\; H = \frac{\phi_{out}}{\phi_{in}} = \frac{G}{1+G} $$</div><div class="dw">the loop drives the clock with the phase error $\phi_{in} - \phi_{out}$ through $G$</div></div>
@@ -124,6 +130,9 @@ $$ H(s) = \frac{\phi_{out}}{\phi_{in}} = \frac{2\zeta\omega_n s + \omega_n^2}{s^
 $$ \text{type I } (F = 1):\;\; \phi_{err,\infty} = \frac{\Delta\omega}{K} \qquad\qquad \text{type II}:\;\; \phi_{err,\infty} = 0 $$
 <div class="where">$\Delta\omega$ offset between data rate and free-running clock · the integrator, not a standing phase error, holds the oscillator off frequency</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>In a type-I loop only the phase error drives the oscillator, so keeping it on a different frequency needs a phase error all the time, and the sampler sits permanently $\Delta\omega/K$ off the centre of the eye. In a type-II loop the integrator remembers the correction; the phase error returns to zero while the oscillator stays on frequency. That is why CDRs are type II.</p>
+</details>
 
 <figure class="fig">
 <div id="plot-offset"></div>
@@ -152,6 +161,9 @@ $$ \text{type I } (F = 1):\;\; \phi_{err,\infty} = \frac{\Delta\omega}{K} \qquad
 <tr><td>VCO (analog PLL)</td><td>control voltage → frequency → phase</td><td>charge pump + RC</td><td>optical CDRs, retimers (Razavi ch. 9 <a class="cite" href="#src-1">[1]</a>)</td></tr>
 <tr><td>Phase interpolator (PI)</td><td>digital code rotates the phase of a clean reference clock</td><td>digital accumulator</td><td>common-clock serialiser/deserialiser (SerDes): a PLL multiplies the reference, the PI aligns its phase (Li §9.1 <a class="cite" href="#src-2">[2]</a>)</td></tr>
 </tbody></table></div>
+<details class="inwords"><summary>In words</summary>
+<p>Both have the same loop shape: in a VCO the oscillator itself is the integrator, with a phase interpolator a digital accumulator plays that role. The phase model of Fig I3.1 covers both.</p>
+</details>
 </section>
 
 <section class="sec" id="transfer">
@@ -163,6 +175,9 @@ $$ \text{type I } (F = 1):\;\; \phi_{err,\infty} = \frac{\Delta\omega}{K} \qquad
 $$ |H|^2 = \frac{4\zeta^2u^2 + 1}{(1-u^2)^2 + 4\zeta^2u^2}, \qquad \left(\frac{\omega_{pk}}{\omega_n}\right)^2 = \frac{-1 + \sqrt{1 + 8\zeta^2}}{4\zeta^2} \;\gt 0 \text{ for all } \zeta $$
 <div class="where">$u = \omega/\omega_n$ · $\omega_{pk}$ frequency of maximum $|H|$</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Two surprises for anyone used to second-order filters: there is always some peaking, and the bandwidth is not $\omega_n$. In $|H|^2$ numerator and denominator share $4\zeta^2u^2$; beyond that the numerator has 1 and the denominator $(1-u^2)^2$. Wherever $(1-u^2)^2 \lt 1$ the denominator is the smaller and $|H| \gt 1$: that is where the peak lives.</p>
+</details>
 <p>The peak frequency is real and positive for every $\zeta$, so there is always a band in which the recovered clock carries more jitter than the input. The next two results give the −3 dB bandwidth and the peak height for large damping.</p>
 <div class="grid2">
 <div class="eq" data-label="−3 dB jitter bandwidth" data-src="Razavi Eq. (9.18)" data-cite="1">
@@ -174,6 +189,9 @@ $$ \begin{gathered} J_p \approx 1 + \frac{1}{4\zeta^2} \\[4pt] 20\log_{10} J_p \
 <div class="where">$J_p$ peak of $|H|$; $J_p - 1 \approx 1/(4\zeta^2)$ is $|H|^2$ (I3.4) at $\omega_{pk}$ for $\zeta \gg 1$ · $20/\ln 10 = 8.686$ turns a small fractional excess $J_p - 1$ into dB · Razavi <a class="cite" href="#src-1">[1]</a>: $\zeta \gt 4.66$ for 0.1 dB</div>
 </div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>For a heavily damped loop the bandwidth is about $2\zeta\omega_n$ and grows with the damping, so $\omega_n$ alone does not give the bandwidth. The peaking falls as $1/\zeta^2$: double the damping and the peaking in dB drops fourfold.</p>
+</details>
 
 <p>In the table, raising $\zeta$ lowers the peaking, moves the peak down in frequency and widens the bandwidth relative to $\omega_n$. The large-damping approximation over-states the peaking at small $\zeta$.</p>
 <div class="tbl-wrap"><table class="tbl">
@@ -186,6 +204,9 @@ $$ \begin{gathered} J_p \approx 1 + \frac{1}{4\zeta^2} \\[4pt] 20\log_{10} J_p \
 <tr><td class="num"><b>4.32</b></td><td class="num">0.388</td><td class="num"><b>0.100 dB</b></td><td class="num">0.116 dB</td><td class="num">8.76</td></tr>
 <tr><td class="num">5</td><td class="num">0.363</td><td class="num">0.076 dB</td><td class="num">0.087 dB</td><td class="num">10.10</td></tr>
 </tbody></table></div>
+<details class="inwords"><summary>In words</summary>
+<p>Down the table the exact peaking falls but never reaches zero, the peak moves below $\omega_n$, and the bandwidth grows from about twice to about ten times $\omega_n$: the "two to ten" of the section lead. At small $\zeta$ the approximation is more than double the exact value; at large $\zeta$ the two agree.</p>
+</details>
 
 <figure class="fig">
 <div id="plot-peaking"></div>
@@ -211,11 +232,17 @@ $$ \begin{gathered} J_p \approx 1 + \frac{1}{4\zeta^2} \\[4pt] 20\log_{10} J_p \
 
 
 <div class="trap"><p><b>$\zeta = 0.707$ is not "flat" here, and $\omega_n$ is not the bandwidth.</b> Maximal flatness belongs to a low-pass with no zero. A type-II CDR at 0.707 peaks 2.09 dB and its −3 dB bandwidth is $2.06\,\omega_n$: a factor-of-two trap.</p></div>
+<details class="inwords"><summary>In words</summary>
+<p>Habits from filter design mislead here: 0.707 gives a flat response only when the numerator is a constant, and quoting $\omega_n$ as the loop bandwidth is off by a factor of two.</p>
+</details>
 
 <div class="ex" data-title="Ten regenerators in a chain">
 <p>$|H_{tot}| = |H|^N$, so peaking in dB adds: $20\log_{10}|H_{tot}| = N \times 20\log_{10}J_p$, with $J_p$ from $|H|^2$ at $\omega_{pk}$ (I3.4). At $\zeta = 0.707$: $10 \times 2.09 = 20.9\un{dB}$, an 11× jitter gain ($|H_{tot}| = 10^{20.9/20}$). At $\zeta = 2$: $10 \times 0.40 =$ 4.0 dB.</p>
 <p>The synchronous optical network (SONET) limit of 0.1 dB per regenerator (Razavi §9.5.1 <a class="cite" href="#src-1">[1]</a>) needs $\zeta = 4.32$ exactly, from $|H|^2$ at $\omega_{pk}$ (I3.4) (4.66 from the approximation $20\log_{10} J_p \approx 2.172/\zeta^2$ (I3.6): $\zeta = \sqrt{2.172/0.1}$); thirty stages then stay under 3 dB ($N \times 20\log_{10}J_p = 30 \times 0.1$).</p>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>This is why jitter transfer is a specification at all: a little peaking in one box is harmless, but along a chain it adds up stage after stage.</p>
+</details>
 </section>
 
 <section class="sec" id="tolerance">
@@ -288,6 +315,9 @@ $$ \begin{gathered} J_p \approx 1 + \frac{1}{4\zeta^2} \\[4pt] 20\log_{10} J_p \
 $$ 1 - H(s) = \frac{s^2}{s^2 + 2\zeta\omega_n s + \omega_n^2}, \qquad A_{tol}(\omega) = \frac{M}{|1 - H(j\omega)|} $$
 <div class="where">$A_{tol}$ largest sinusoidal-jitter amplitude that does not raise the BER · $M$ sampler margin for the residual (0.5 UI ideal; less after other jitter and setup time) · low $\omega$: $|1-H| \approx (\omega/\omega_n)^2$, so tolerance rises 40 dB/decade (type I: 20)</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>A change of viewpoint: the sampler does not care about the clock on its own but about the difference between the data edge and the sampling instant, which is exactly what the loop fails to track. At low frequency $|1-H| \approx (\omega/\omega_n)^2$, so the tolerance rises 40 dB per decade towards low frequency (20 for a type-I loop); well above $\omega_n$ it falls to the floor $M$.</p>
+</details>
 <p>Where (I3.7) comes from: the sampler sees the phase difference between the data and the recovered clock, which is the part of the input the loop does not track. Following Razavi Eqs. (9.47)–(9.51) <a class="cite" href="#src-1">[1]</a>, keep its amplitude below the margin $M$ and solve for the input amplitude.</p>
 <div class="deriv">
 <div class="dl"><div class="dm">$$ 1 - H(s) = \frac{(s^2 + 2\zeta\omega_n s + \omega_n^2) - (2\zeta\omega_n s + \omega_n^2)}{s^2 + 2\zeta\omega_n s + \omega_n^2} = \frac{s^2}{s^2 + 2\zeta\omega_n s + \omega_n^2} $$</div><div class="dw">subtract (I3.2) from one over the common denominator: only $s^2$ is left on top</div></div>
@@ -302,6 +332,9 @@ $$ 1 - H(s) = \frac{s^2}{s^2 + 2\zeta\omega_n s + \omega_n^2}, \qquad A_{tol}(\o
 $$ \sigma_{\phi,out}^2 = \int |H|^2\,S_{\phi,in}\,\dd f \;+\; \int |1-H|^2\,S_{\phi,vco}\,\dd f $$
 <div class="where">$S_{\phi,in}$, $S_{\phi,vco}$ phase-noise PSDs of the input and the free-running oscillator (rad²/Hz) · a wide loop rejects VCO noise but passes input jitter</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The trade in one line: input jitter goes through the low-pass $H$, oscillator noise through the high-pass $1-H$. Widen the loop and more oscillator noise is cleaned up but more input jitter passes; narrow it and the opposite. The loop bandwidth decides which noise wins where.</p>
+</details>
 
 <script>
 /* Lbl(c, x, y, text, o): label a point (x, y) of a plot from its draw(c) callback. The label is kept inside the plot and
@@ -400,6 +433,10 @@ Course.demo('#demo-loop', {
   }
 });
 </script>
+<details class="inwords"><summary>In words</summary>
+<p>At the defaults ($f_n = 8$ MHz, $\zeta = 0.707$, type II, one regenerator, $M = 0.5$ UI) the transfer peaks 2.09 dB at 6.29 MHz and falls through −3 dB at 16.5 MHz, $2.06\,f_n$. The tolerance, plotted as $2M/|1-H|$ peak to peak, is 100 UI at $f_n/10$ and falls onto the 1.00 UI floor just above $f_n$.</p>
+<p>Raising $N$ adds 2.09 dB of peaking per stage; $\zeta \approx 4.3$ brings it down to 0.1 dB per stage. A type-I loop, drawn with the same bandwidth, has no peak but its tolerance rises only 20 dB per decade. Lowering $M$ moves the whole tolerance curve down, floor and all.</p>
+</details>
 
 </section>
 
@@ -450,6 +487,9 @@ $$ \begin{gathered} \mathbb{E}[\mathrm{out}](\phi) = 1 - 2Q\!\left(\tfrac{\phi}{
 <div class="where">$\phi$ clock phase error · $\sigma$ rms jitter of the data edges plus sampler noise referred to time · $K_{bb}$ effective gain per UI of error</div>
 </div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The table is a simple rule: if $e = d_0$ the clock is early, if $e = d_1$ it is late, and if $d_0 = d_1$ there is no edge and nothing to do; it works the same for rising and falling edges. The detector never measures the size of the error, only its sign. Averaged over Gaussian jitter the $\pm1$ becomes a smooth S curve, and $\sigma$ sits in the denominator of its slope: the input jitter itself sets the gain.</p>
+</details>
 <p>Where (I3.9) comes from: on a transition, the detector output is decided by whether the edge sample lands before or after the jittered crossing. Average the $\pm1$ over the Gaussian crossing time, then take the slope at lock. Take $\phi \gt 0$ as the clock early, in UI.</p>
 <div class="deriv">
 <div class="dl"><div class="dm">$$ \tau \sim \mathcal{N}(0, \sigma^2), \qquad t_e = -\phi $$</div><div class="dw">$\tau$ the actual crossing time about its mean; the edge sample $e$ is taken at $t_e$, a time $\phi$ early</div></div>
@@ -466,6 +506,9 @@ $$ \begin{gathered} \mathbb{E}[\mathrm{out}](\phi) = 1 - 2Q\!\left(\tfrac{\phi}{
 $$ \omega_n = \sqrt{D_T K_{bb} K_i}, \qquad \zeta = \frac{K_p}{2}\sqrt{\frac{D_T K_{bb}}{K_i}}, \qquad \text{dither at } \sigma = 0:\; 2K_p \text{ peak-to-peak} $$
 <div class="where">$K_p$ proportional phase step (UI) · $K_i$ integral step · $D_T$ transition density (≈ 0.5) · $\omega_n$ in rad/UI · 10× more jitter: $\omega_n$ and $\zeta$ fall $\sqrt{10}$×, bandwidth 8.3× in one simulated loop</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>A cleaner input makes a faster, more damped loop; a noisier input a slower, less damped one. With a perfect input the loop never sits still: it hunts back and forth by one proportional step each way, the $2K_p$ of dither.</p>
+</details>
 
 <p>Both $\omega_n$ and $\zeta$ scale as $\sqrt{K_{bb}}$, so the loop dynamics depend on the jitter of the incoming signal. With no jitter the linear gain is not defined: the output is $\pm1$ on every transition and the clock phase dithers about the lock point.</p>
 <div class="demo" id="demo-bb"></div>
@@ -516,6 +559,10 @@ Course.demo('#demo-bb', {
   }
 });
 </script>
+<details class="inwords"><summary>In words</summary>
+<p>At the defaults ($\sigma = 0.03$ UI, sinusoidal jitter 0.02 UI at 20 MHz, $K_p = 2\e{-4}$ UI), simulated bit by bit at 53.125 GBd, the recovered clock follows the input sine a little smaller and later, with ragged steps: $|H| = 0.74$ simulated against 0.76 from the linear model, with 9.5 mUI rms tracking error. $K_{bb} = 0.80/\sigma = 26.6$ per UI, $\zeta = 3.65$ and the predicted bandwidth 22.9 MHz; the self-dither $2K_p$ is 0.40 mUI peak to peak. The linear model holds because the sinusoidal amplitude is below $\sigma$.</p>
+<p>Raise the sinusoidal amplitude above $\sigma$ and the simulated $|H|$ falls below the prediction: the loop can slew only $K_p$ per update, so the detector saturates. Lower $\sigma$: the S curve steepens, $K_{bb}$ grows and the loop speeds up; at $\sigma = 0$ only the step is left, a limit cycle with no linear gain. $K_p$ scales the dither and the damping.</p>
+</details>
 </section>
 
 <section class="sec" id="mm">
@@ -528,6 +575,9 @@ $$ z_k = y_k\,\hat a_{k-1} - y_{k-1}\,\hat a_k, \qquad \mathbb{E}[z_k] = \sigma_
 </div>
 
 <p>Each product correlates a sample with a neighbouring decision. Averaged over independent symbols, $y_k\,\hat a_{k-1}$ picks out the post-cursor and $y_{k-1}\,\hat a_k$ the pre-cursor, so the mean of $z_k$ measures their difference. That difference changes sign as the sampling phase moves across the pulse, as the dashed curve in the figure shows.</p>
+<details class="inwords"><summary>In words</summary>
+<p>A bang-bang detector needs two samples per UI; an ADC receiver has one, and Mueller–Müller gets the timing out of those data samples. Why the difference changes sign: sample too early and the pre-cursor is small, the post-cursor large; too late and the opposite. In between they balance: the lock point.</p>
+</details>
 <figure class="fig">
 <div id="plot-mm"></div>
 <figcaption><b>Plotted:</b> amplitude against time, or sampling phase τ (UI): the solid curve is the pulse response $p(t)$, the dashed curve the Mueller–Müller characteristic $c_1 - c_{-1}$ at each τ; dots mark the MM lock point and the cursors $c_{-1}$, $c_0$, $c_1$ there. One UI through two one-pole filters (time constants 0.2 and 0.5 UI). $c_1 - c_{-1}$ crosses zero 0.15 UI after the peak: $c_{\pm1} = 0.13$, $c_0 = 0.72$. An equaliser that reshapes $c_{\pm1}$ moves the lock (<a data-ch-link="I2"></a>).</figcaption>
@@ -555,6 +605,9 @@ $$ z_k = y_k\,\hat a_{k-1} - y_{k-1}\,\hat a_k, \qquad \mathbb{E}[z_k] = \sigma_
   });
 })();
 </script>
+<details class="inwords"><summary>In words</summary>
+<p>So the detector does not lock on the peak of the pulse but a little after it, where the two neighbouring cursors balance. The equaliser and the timing loop are not independent: change one and you change what the other sees.</p>
+</details>
 
 <div class="tbl-wrap"><table class="tbl">
 <thead><tr><th></th><th>Alexander <a class="cite" href="#src-4">[4]</a> (bang-bang)</th><th>Mueller–Müller <a class="cite" href="#src-5">[5]</a> (baud-rate)</th></tr></thead>
@@ -565,6 +618,9 @@ $$ z_k = y_k\,\hat a_{k-1} - y_{k-1}\,\hat a_k, \qquad \mathbb{E}[z_k] = \sigma_
 <tr><td>Gain</td><td>$\propto 1/\sigma$ and transition density</td><td>slope of $c_1 - c_{-1}$, set by the channel and equaliser</td></tr>
 <tr><td>Home</td><td>analog / mixed-signal CDRs</td><td>ADC + digital signal processing (DSP) receivers</td></tr>
 </tbody></table></div>
+<details class="inwords"><summary>In words</summary>
+<p>The Alexander detector costs an extra sampler but needs no decisions and locks to the data transitions; Mueller–Müller saves the sampler but relies on correct decisions, and its lock point and gain depend on the shape of the pulse.</p>
+</details>
 </section>
 
 <section class="sec" id="phasenoise">
@@ -582,11 +638,17 @@ $$ \mathcal{L}(f) = \tfrac12\,S_\phi(f) $$
 <div class="where">$\mathcal{L}$ single-sideband phase noise, what a spectrum analyser shows (dBc/Hz) · $S_\phi$ one-sided phase PSD (rad²/Hz)</div>
 </div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>An oscillator designer quotes phase noise, in frequency; a link designer needs jitter, in time. (I3.12) is a change of units: $2\pi$ radians is one period. Keep the factor of two of (I3.13) in mind; it returns in the checkpoint below as a common error.</p>
+</details>
 <p>The phase variance is the area under $S_\phi = 2\mathcal{L}$. The sampler sees only the part of the oscillator noise that the loop does not correct, so the PSD is weighted by $|1-H|^2$ before integrating.</p>
 <div class="eq key" data-label="rms jitter seen by the sampler" data-src="Säckinger Eq. (C.5) with the |1 − H|² weighting (Säckinger §C.3; Razavi §9.5.2)" data-cite="3,1">
 $$ \sigma_t^2 = \left(\frac{1}{2\pi f_c}\right)^{2} \int_{0}^{f_{hi}} 2\mathcal{L}(f)\,\bigl|1 - H(f)\bigr|^2\,\dd f $$
 <div class="where">$f$ offset from the carrier · $f_{hi}$ upper limit set by the receiver bandwidth · $|1-H|^2 \approx (f/f_n)^4$ at low $f$: close-in noise is tracked out</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Read it in three steps: double the analyser's $\mathcal{L}$ to get $S_\phi$; weight it by the high-pass $|1-H|^2$, because the CDR follows slow phase wander and the sampler never sees it; integrate up to the receiver bandwidth and convert phase to time. It is the generation equation (I3.8) turned into picoseconds. Without the CDR the low end of the integral would not converge.</p>
+</details>
 <p>Where (I3.14) comes from: find how the oscillator's own phase noise reaches the recovered clock inside the loop, filter its PSD by that transfer, integrate, and convert phase to time, following Säckinger Eq. (C.5) <a class="cite" href="#src-3">[3]</a>.</p>
 <div class="deriv">
 <div class="dl"><div class="dm">$$ \phi_{out} = \phi_{vco} + G\,(\phi_{in} - \phi_{out}) \;\Rightarrow\; \phi_{out} = \frac{G}{1+G}\,\phi_{in} + \frac{1}{1+G}\,\phi_{vco} $$</div><div class="dw">the free-running oscillator phase $\phi_{vco}$ adds at the output; the loop feeds back the error through $G$ (I3.1)</div></div>
@@ -603,6 +665,9 @@ $$ \sigma_t^2 = \left(\frac{1}{2\pi f_c}\right)^{2} \int_{0}^{f_{hi}} 2\mathcal{
 $$ \sigma_t = \frac{\sigma_\phi}{2\pi f_c} = \frac{0.1}{2\pi \times 26.5625\e{9}} = 0.599\un{ps} \;(0.032\un{UI}) $$
 <p>If $-100\un{dBc/Hz}$ is $\mathcal{L}$, then $S_\phi = 2\mathcal{L}$ (I3.13), $\sigma_\phi^2 = \int 2\mathcal{L}\,\dd f$ and $\sigma_t = \sigma_\phi/(2\pi f_c)$ (I3.12) $= 0.847\un{ps}$: a silent √2, 41 %. Write the convention next to the number.</p>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The same plot read two ways gives two answers 41 % apart, and nothing on the plot says which is right unless the units read dBc/Hz.</p>
+</details>
 
 <div class="demo" id="demo-pn"></div>
 <script>
@@ -654,8 +719,15 @@ Course.demo('#demo-pn', {
   }
 });
 </script>
+<details class="inwords"><summary>In words</summary>
+<p>At the defaults (an example oscillator: $-113$ dBc/Hz at 1 MHz, a 100 kHz flicker corner, a $-133$ dBc/Hz floor; $f_n = 4$ MHz, $\zeta = 1$; $f_{hi} = 1$ GHz; 26.5625 GHz clock) the CDR removes the huge close-in noise and the sampler sees 60.3 fs rms, 3.20 mUI, of which 98.0 % comes from the floor (1.9 % white FM, 0.03 % flicker). Integrated without the CDR from 1 kHz, the same oscillator gives 4.28 ps. Misreading $\mathcal{L}$ as $S_\phi$ would give 42.6 fs.</p>
+<p>Moving the lower limit changes only the unweighted number. Raising $f_{hi}$ grows the weighted jitter, because the floor keeps adding area. Moving $f_n$ shifts the hump of the weighted curve. The 53.125 GHz clock gives a different time jitter from the same phase noise, through the $2\pi f_c$ of (I3.12).</p>
+</details>
 
 <div class="trap"><p><b>The integral diverges at both ends.</b> A $1/f^3$ region diverges at the bottom: unweighted, the demo's default oscillator ($S_\phi = 10^6/f^3 + 10/f^2 + 10^{-13}$ rad²/Hz, up to $f_{hi} = 1$ GHz) gives 42 ps from 100 Hz and 4.3 ps from 1 kHz. The floor diverges at the top as $\sqrt{f_{hi}}$. The CDR fixes the bottom, the receiver bandwidth the top; a jitter number without both limits is not a measurement.</p></div>
+<details class="inwords"><summary>In words</summary>
+<p>Whenever a datasheet gives an rms jitter, ask two things: the integration band, and the convention, $\mathcal{L}$ or $S_\phi$. Without both the number cannot be compared with anything.</p>
+</details>
 </section>
 
 <section class="sec" id="taxonomy">
@@ -714,6 +786,9 @@ Course.demo('#demo-pn', {
 $$ f_{TJ}(t) = f_{DJ}(t) \ast f_{RJ}(t), \qquad f_{RJ}(t) = \frac{1}{\sqrt{2\pi}\,\sigma}\,e^{-t^2/2\sigma^2} $$
 <div class="where">$f$ probability density of edge position · a jitter histogram is the bounded shape smeared by the Gaussian · variances add only for independent parts</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Picture it: take the bounded shape, for example two spikes, and blur every point of it with the same bell curve; the result is the histogram a scope measures. Asking for a rarer error means going further out into the Gaussian tail, so the eye closes further the lower the BER. The factor of fourteen in the section lead comes from (I3.16).</p>
+</details>
 <p>The bounded part sets the width of the body of the histogram and the Gaussian part sets its tails. Only the Gaussian tails extend without limit, so the eye closes further the lower the BER at which it is measured.</p>
 </section>
 
@@ -756,6 +831,9 @@ $$ f_{TJ}(t) = f_{DJ}(t) \ast f_{RJ}(t), \qquad f_{RJ}(t) = \frac{1}{\sqrt{2\pi}
 $$ TJ(\mathrm{BER}) = DJ_{\delta\delta} + 2\,Q^{-1}(\mathrm{BER})\,\sigma_{RJ} $$
 <div class="where">$DJ_{\delta\delta}$ separation of the two deltas (a model parameter, not the measured DJ peak-to-peak) · $\sigma_{RJ}$ rms random jitter · $Q^{-1}$ inverse Gaussian tail: 3.49 at $2.4\e{-4}$ (a pre-FEC, forward-error-correction, target), 4.75 at $10^{-6}$, 7.03 at $10^{-12}$, 7.94 at $10^{-15}$</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The deterministic part costs the same at every BER; the random part costs a number of sigmas that grows as rarer errors are demanded. At $10^{-12}$ it is $2 \times 7.03 = 14.07\,\sigma$: one picosecond of random jitter costs fourteen of eye width, one picosecond of bounded jitter costs one.</p>
+</details>
 <p>Where (I3.16) comes from: put half the edges at each delta, smear both by the same Gaussian, and ask how far out the tails still hold a probability equal to the BER, following Säckinger's solution to Problem C.1(a) <a class="cite" href="#src-3">[3]</a>. It assumes $DJ_{\delta\delta} \gg \sigma_{RJ}$.</p>
 <div class="deriv">
 <div class="dl"><div class="dm">$$ f_{TJ}(t) = \tfrac12\,\frac{1}{\sigma_{RJ}}\,g\!\left(\frac{t - DJ_{\delta\delta}/2}{\sigma_{RJ}}\right) + \tfrac12\,\frac{1}{\sigma_{RJ}}\,g\!\left(\frac{t + DJ_{\delta\delta}/2}{\sigma_{RJ}}\right) $$</div><div class="dw">two deltas at $\pm DJ_{\delta\delta}/2$ convolved with the Gaussian RJ (I3.15); $g(x) = e^{-x^2/2}/\sqrt{2\pi}$ the unit Gaussian density</div></div>
@@ -816,6 +894,10 @@ Course.demo('#demo-dd', {
   }
 });
 </script>
+<details class="inwords"><summary>In words</summary>
+<p>At the defaults (sinusoidal DJ of 0.15 UI peak to peak, $\sigma = 0.02$ UI, BER $10^{-12}$) the histogram is the arcsine shape smeared by the Gaussian, 56.7 mUI rms in total. The exact tails give $TJ = 0.4208$ UI (7.92 ps at 53.125 GBd), leaving an eye 0.579 UI wide; the dual-Dirac formula gives 0.4314 UI, 2.5 % too much. Spread-out DJ rarely sits at its extremes, so the formula errs on the safe side, except when DJ is about as small as $\sigma$.</p>
+<p>Two deltas, the shape the model assumes, make it exact; a uniform shape changes the error. Moving to the pre-FEC BER brings much of the eye back. Changing $\sigma$ barely alters the body of the histogram but moves the tails, and the total jitter, a lot.</p>
+</details>
 
 <div class="ex" data-title="What FEC does to the random-jitter bill">
 <p>An rms jitter of 0.023 UI (the 802.3ck transmitter limit below) at 53.125 GBd is $\sigma_t = \sigma_{UI} \times \mathrm{UI} = 0.023 \times 18.82\un{ps} =$ 433 fs. Its cost is the random term of $TJ = DJ_{\delta\delta} + 2\,Q^{-1}(\mathrm{BER})\,\sigma_{RJ}$ (I3.16):</p>
@@ -839,12 +921,18 @@ $$ \sigma_t = \frac{\sigma_v}{|\dd v/\dd t|} $$
 <div class="where">$\sigma_v$ rms voltage noise at the crossing · four-level pulse-amplitude modulation (PAM4): small transitions have lower slope, so the same noise shows as more jitter</div>
 </div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>At the Nyquist tone the ceiling depends only on jitter in UI: if the baud rate doubles while the jitter in seconds stays the same, the jitter in UI doubles and the SNR ceiling drops by 6 dB.</p>
+</details>
 
 <p>A lossy channel also amplifies jitter that is already on the signal. Jitter on a clock pattern appears as sidebands around the clock fundamental. When loss rises with frequency, the lower sideband is attenuated less than the carrier, so the jitter grows relative to the carrier.</p>
 <div class="eq" data-label="Jitter amplification by a lossy channel (clock pattern)" data-src="Rao &amp; Hindi, IEEE EPEPS (2012), Eqs. (9), (22), (25), (26)" data-cite="6">
 $$ F_{SJ}(\omega) = \cosh(k\omega), \qquad F_{DCD} = \cosh\!\left(\frac{\ln 10\,|D|}{20}\right), \qquad F_{RJ} = \sqrt{\frac{5}{\ln 10\,|D|}\sinh\!\left(\frac{\ln 10\,|D|}{10}\right) + \frac12} $$
 <div class="where">$F$ output/input jitter ratio · loss model $|H| = e^{-k|\omega|}$ · $D$ loss (dB) at the clock fundamental, half the bit rate · the lower jitter sideband loses less than the carrier</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>All three factors are 1 at zero loss and grow with loss; a hyperbolic cosine grows slowly at first and then steeply.</p>
+</details>
 
 <figure class="fig">
 <div id="plot-amp"></div>
@@ -870,12 +958,18 @@ $$ F_{SJ}(\omega) = \cosh(k\omega), \qquad F_{DCD} = \cosh\!\left(\frac{\ln 10\,
   });
 })();
 </script>
+<details class="inwords"><summary>In words</summary>
+<p>So a small duty-cycle error at the transmitter can arrive as a large one at the receiver, before the equaliser has done its work.</p>
+</details>
 
 <div class="ex" data-title="How much jitter can a PAM4 receiver afford?">
 <p>From the SNR limit at the Nyquist tone, $\mathrm{SNR}_{jit} = 1/(\pi\,\sigma_{UI})^2$ (I3.17), in dB $-20\log_{10}(\pi\,\sigma_{UI})$:</p>
 $$ \sigma = 0.023\un{UI}: \; -20\log_{10}(\pi \times 0.023) = 22.8\un{dB}, \qquad \sigma = 0.01\un{UI}: \; -20\log_{10}(\pi \times 0.01) = 30.1\un{dB} $$
 <p>Keep 433 fs (0.023 UI at 53.125 GBd) at 106.25 GBd and it is $\sigma_{UI} = \sigma_t/\mathrm{UI} = 0.433/9.41 =$ 0.046 UI: $-20\log_{10}(\pi \times 0.046) =$ 16.8 dB. Jitter does not shrink with the UI by itself.</p>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Doubling the lane rate means the jitter in femtoseconds must halve just to keep the same SNR ceiling.</p>
+</details>
 
 <div class="tbl-wrap"><table class="tbl">
 <thead><tr><th>Number</th><th class="num">UI</th><th class="num">at 53.125 GBd</th><th class="num">at 106.25 GBd</th><th>Source</th></tr></thead>
@@ -886,6 +980,9 @@ $$ \sigma = 0.023\un{UI}: \; -20\log_{10}(\pi \times 0.023) = 22.8\un{dB}, \qqua
 <tr><td>Channel operating margin (COM) reference transmitter σ<sub>RJ</sub></td><td class="num">0.01</td><td class="num">—</td><td class="num">94 fs</td><td>802.3dj COM configuration (Lusted &amp; Mellitz <a class="cite" href="#src-9">[9]</a>, Feb 2024); COM turns jitter into noise via the pulse slope</td></tr>
 <tr><td>COM dual-Dirac A<sub>DD</sub> (peak, so DJ<sub>δδ</sub> = 0.04 UI)</td><td class="num">0.02</td><td class="num">—</td><td class="num">188 fs</td><td>same</td></tr>
 </tbody></table></div>
+<details class="inwords"><summary>In words</summary>
+<p>At 100G per lane the transmitter may have hundreds of femtoseconds of rms jitter; at 200G per lane the reference numbers are below 200 fs.</p>
+</details>
 
 <h3>Retimed module or linear optics</h3>
 <figure class="fig">
@@ -914,6 +1011,9 @@ $$ \sigma = 0.023\un{UI}: \; -20\log_{10}(\pi \times 0.023) = 22.8\un{dB}, \qqua
 <div class="key-row"><span><i class="sw c-elec"></i>electrical lane and the host SerDes</span><span><i class="sw c-opt"></i>optical link</span></div>
 <figcaption><b>Drawn:</b> two link chains: top, a retimed module, with a CDR and DSP in each module so the link splits into three jitter budgets; bottom, linear pluggable optics, one unretimed path from host TX through driver and TIA to the host RX CDR. A retimer ends one jitter budget and starts another: its CDR filters high-frequency input jitter (transfer) and adds its own (generation). Without it, transmitter (TX) jitter, channel amplification and driver/transimpedance-amplifier (TIA) noise (through $\sigma_v/|\dd v/\dd t|$) all reach the host CDR (<a data-ch-link="L1"></a>).</figcaption>
 </figure>
+<details class="inwords"><summary>In words</summary>
+<p>In a linear link everything in this section, transmitter jitter, channel amplification and the noise-to-jitter conversion at the driver and TIA, adds up at one place: the host receiver's CDR.</p>
+</details>
 
 
 <div class="industry" data-title="taking the CDR out of the module">
@@ -949,6 +1049,9 @@ $$ \sigma = 0.023\un{UI}: \; -20\log_{10}(\pi \times 0.023) = 22.8\un{dB}, \qqua
 <tr><td>DCD ±2 ps + RJ 300 fs, Q-scale fit over Q = 2.5–4.5, BER counted per tail (with both tails summed the fit is exact)</td><td>DJ 4.000 ps, σ 300 fs, TJ(10⁻¹²) 8.162 ps</td><td>DJ 3.775 ps, σ 315.6 fs, TJ 8.215 ps (+0.6 %)</td><td>simulation, recomputed here</td></tr>
 </tbody></table></div>
 <div class="trap"><p><b>Quote TJ at a stated BER, not a fitted $DJ_{\delta\delta}$.</b> In the last row both parameters are wrong and the errors cancel: DJ 0.225 ps low, $2Q^{-1}\,\Delta\sigma$ (I3.16) $= 14.07 \times 15.6\un{fs} = 0.219\un{ps}$ high. Eq. (C.1) over-estimates spread-out DJ and can under-estimate when DJ ≲ σ (Säckinger §C.1 <a class="cite" href="#src-3">[3]</a>).</p></div>
+<details class="inwords"><summary>In words</summary>
+<p>A scope does not measure the two deltas: it fits the tails of a histogram with the dual-Dirac shape and returns two numbers, each of which can be wrong. Their combination at the target BER is what can be trusted, so compare links by TJ at the same stated BER, never by fitted DJ.</p>
+</details>
 </section>
 
 <section class="sec sources" id="sources">

@@ -74,6 +74,9 @@
   <li><b>Know your regime</b>A PIN (p-i-n photodiode) receiver at sensitivity is thermal-limited; gain ahead of the amplifier moves it towards shot; a strong signal ends at the RIN ceiling.</li>
 </ul>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The amplifier is drawn noiseless on purpose: all its noise has been moved to its input as one more current source, so the signal and all three noise currents can be compared at one node. The whole chapter follows from comparing their three power laws with the signal's.</p>
+</details>
 
 <section class="sec" id="noise-sources">
 <h2>Three noise currents</h2>
@@ -89,10 +92,17 @@ $$ \sigma_s^2 = 2q\,(I_p + I_d)\,\mathrm{BW}_n $$
 <div class="where">$q$ electron charge · $I_p$ photocurrent · $I_d$ dark current (flows with no light, <a data-ch-link="E1"></a>) · cause: electrons arrive one at a time, at random</div>
 </div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Whatever the real amplifier noise spectrum looks like, (G3.1) replaces it with a white density $I_n$ that gives the same rms in the same noise bandwidth, which makes it easy to compare with the other sources. Nothing in it depends on the optical power.</p>
+<p>Shot noise exists because the current is not a smooth flow but a stream of separate charges arriving at random times. Its density is $2q$ times the current, so its noise power grows in proportion to the current, and hence to the optical power.</p>
+</details>
 <div class="eq" data-label="Relative intensity noise (RIN)" data-src="σ_I = ℛ·P·r_I: Agrawal (2021) Eqs. (4.7.5)–(4.7.6) · RIN per unit bandwidth, integrated over the single-sided detection bandwidth: Coldren, Corzine &amp; Mašanović (2012) Eqs. (5.116)–(5.117)" data-cite="1,3">
 $$ \sigma_{\mathrm{RIN}}^2 = \mathrm{RIN}\cdot I_p^2\cdot \mathrm{BW}_n = r_I^2\,I_p^2, \qquad \mathrm{RIN} = \frac{\avg{\delta P^2}\ \text{per Hz}}{P^2}\;\;\left[\mathrm{Hz^{-1}},\ \text{quoted in dB/Hz}\right] $$
 <div class="where">$\delta P$ fluctuation of the laser power $P$ · RIN taken flat across $\mathrm{BW}_n$ · $r_I = \sqrt{\mathrm{RIN}\,\mathrm{BW}_n}$ rms relative fluctuation, as in <a data-ch-link="G1"></a> · origin of RIN: <a data-ch-link="C3"></a></div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The key is the square. RIN is a fixed fraction of the laser power, so the noise current is a fixed fraction $r_I$ of the photocurrent and the noise power goes as $I_p^2$: the same law as the signal power.</p>
+</details>
 <p>The three sources are independent, so their variances add to give the total $\sigma^2$. Dividing the signal power $I_p^2$ by it, with $I_p = \mathcal{R}P$, gives the SNR as a function of the received power alone.</p>
 
 <div class="eq key" data-label="Total noise and SNR" data-src="Agrawal (2021) Eqs. (4.4.11)–(4.4.12) with the intensity-noise term of Eq. (4.7.5)" data-cite="1">
@@ -110,6 +120,9 @@ $$ \mathrm{SNR} = \frac{I_p^2}{\sigma^2} = \frac{\mathcal{R}^2P^2}{\underbrace{I
 <tr><td>RIN, −145 dB/Hz</td><td class="num">56 pA/√Hz</td><td>$\propto P^2$</td><td>the laser and reflections into it</td><td>quieter laser, isolation, balanced detection</td></tr>
 <tr><td>RIN, −155 dB/Hz</td><td class="num">17.8 pA/√Hz</td><td>$\propto P^2$</td><td>as above</td><td>as above</td></tr>
 </tbody></table></div>
+<details class="inwords"><summary>In words</summary>
+<p>At 1 mA all three sources are of the same order. Ten dB better RIN, $-155$ instead of $-145$ dB/Hz, brings the laser noise down to roughly the shot noise.</p>
+</details>
 
 <h3>Which bandwidth?</h3>
 <p>Every variance above uses the same $\mathrm{BW}_n$. It is the width of an ideal rectangular filter that passes the same white-noise power as the real response $H(f)$, so it is somewhat larger than the 3 dB bandwidth.</p>
@@ -118,6 +131,9 @@ $$ \mathrm{SNR} = \frac{I_p^2}{\sigma^2} = \frac{\mathcal{R}^2P^2}{\underbrace{I
 $$ \mathrm{BW}_n = \frac{1}{|H(0)|^2}\int_0^{\infty} |H(f)|^2\,\dd f $$
 <div class="where">$H(f)$ receiver response from photocurrent to the decision point · $f_{3\mathrm{dB}}$ its 3 dB bandwidth · $\mathrm{BW}_n/f_{3\mathrm{dB}}$ = 1.57 for one pole, 1.11 for a second-order Butterworth, 1.05 for a fourth-order Bessel–Thomson, the reference receiver of Ethernet optical tests (computed here)</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>A real filter passes some noise beyond its 3 dB point, in its skirts, and $\mathrm{BW}_n$ counts it. A gentle single-pole roll-off lets through more than half again as much noise as its 3 dB bandwidth suggests (1.57); a sharp filter comes close to the ideal rectangle (1.05).</p>
+</details>
 
 </section>
 
@@ -129,6 +145,9 @@ $$ \mathrm{BW}_n = \frac{1}{|H(0)|^2}\int_0^{\infty} |H(f)|^2\,\dd f $$
 $$ \mathrm{SNR} \;\approx\; \begin{cases} \dfrac{\mathcal{R}^2P^2}{I_n^2\,\mathrm{BW}_n} & \text{thermal-limited:}\;\; \propto P^2,\;\; 20\ \text{dB per decade} \\[10pt] \dfrac{\mathcal{R}\,P}{2q\,\mathrm{BW}_n} & \text{shot-limited:}\;\; \propto P,\;\; 10\ \text{dB per decade} \\[10pt] \dfrac{1}{\mathrm{RIN}\,\mathrm{BW}_n} & \text{RIN-limited:}\;\; \text{constant} \end{cases} $$
 <div class="where">One decade of optical power is 10 dB on a power meter · shot-limited line also $\eta P/(2h\nu \mathrm{BW}_n)$: only quantum efficiency $\eta$ and photon energy $h\nu$ matter</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>In any range of power one term of the denominator of (G3.4) is much bigger than the others, and the SNR is the signal over that term alone. The shot-limited line contains nothing about the circuit: it depends only on how well photons become electrons and on the photon energy, which is why shot noise is called the floor. In the RIN-limited line the noise grows exactly as fast as the signal.</p>
+</details>
 
 <p>In the RIN-limited case $\mathcal{R}^2P^2$ cancels between numerator and denominator, which is why more power no longer helps. In the demo the solid curve follows whichever dashed line is lowest, and bends where two of them cross; the vertical lines mark those crossover powers, derived in Section 3.</p>
 
@@ -253,8 +272,15 @@ Course.demo('#demo-regimes', {
   }
 });
 </script>
+<details class="inwords"><summary>In words</summary>
+<p>At the defaults ($I_n = 10$ pA/√Hz, RIN $-155$ dB/Hz, 40 GHz, 0.8 A/W, 100 nA dark current, $-10$ dBm) the RIN ceiling is 49.0 dB. Thermal equals shot at 312 µA ($-4.1$ dBm) and shot equals RIN at 1.01 mA (+1.0 dBm), leaving a shot-limited stretch 5.1 dB wide. At $-10$ dBm the photocurrent is 80.0 µA, the SNR 31.0 dB with a local slope of 17.7 dB per decade, close to the thermal 20. The bars give 2.00 µA thermal, 1.01 µA shot and 0.28 µA RIN, 2.26 µA rms in total: thermal-limited.</p>
+<p>Raise the RIN to $-145$ dB/Hz: the red line drops, the grey band disappears, and one line marks thermal equals RIN; there is no shot-limited stretch. Slide the received power: the badge changes regime, the slope falls from near 20 towards 10 and then 0, and the bars swap places. A noisier amplifier moves the thermal line down and the thermal-to-shot crossover to the right.</p>
+</details>
 
 <div class="trap"><p><b>Two conventions that cost a factor of two.</b> (1) The x-axis is optical power, so "slope 2" is 2 dB of SNR per dB of power.</p><p>(2) This course, Coldren <a class="cite" href="#src-3">[3]</a> and laser data sheets use a single-sided RIN: $\sigma^2 = \mathrm{RIN}\,I_p^2\,\mathrm{BW}_n$. Säckinger <a class="cite" href="#src-2">[2]</a> (Eqs. 3.31, 4.36) and Agrawal <a class="cite" href="#src-1">[1]</a> (two-sided spectrum, $r_I^2 \approx 2\,\mathrm{RIN}\,\Delta f$, Eq. 4.7.7 and §10.4.1) write $2\,\mathrm{RIN}$, so the same laser is quoted 3 dB lower.</p></div>
+<details class="inwords"><summary>In words</summary>
+<p>Before putting a RIN number from a book or data sheet into these equations, check which convention it uses; 3 dB of RIN is easy to lose.</p>
+</details>
 </section>
 
 <section class="sec" id="crossover">
@@ -281,6 +307,9 @@ $$ I_{TS} = \frac{\sigma_T^2}{2q\,\mathrm{BW}_n} = \frac{I_n^2}{2q}, \qquad I_{S
 $$ I_{TS} \lt I_{SR} \quad\Longleftrightarrow\quad \mathrm{RIN} \lt \left(\frac{2q}{I_n}\right)^{2} \qquad\Rightarrow\qquad I_n = 10\un{pA/\sqrt{Hz}}:\;\; \mathrm{RIN} \lt -149.9\un{dB/Hz} $$
 <div class="where">Noisier laser: RIN overtakes thermal noise at $I_{TR}$ before shot noise ever leads · width of the shot-limited window in optical dB: $10\log_{10}(I_{SR}/I_{TS})$</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>A shot-limited regime is not guaranteed: it needs a laser that is quiet compared with the amplifier. With a typical 10 pA/√Hz amplifier the laser must be better than about $-150$ dB/Hz.</p>
+</details>
 
 <figure class="fig">
 <svg class="sch" viewBox="0 0 720 322" role="img" aria-label="Regime map on a logarithmic photocurrent axis from 1 microampere to 10 milliamperes. Top row, quiet laser at minus 155 dB per hertz: thermal up to 0.31 mA, shot from 0.31 to 1.0 mA, RIN above. Bottom row, laser at minus 140 dB per hertz: thermal up to 0.10 mA, then RIN directly, with no shot-limited stretch.">
@@ -315,6 +344,9 @@ $$ I_{TS} \lt I_{SR} \quad\Longleftrightarrow\quad \mathrm{RIN} \lt \left(\frac{
 </svg>
 <figcaption><b>Plotted:</b> which noise dominates along a log axis of average photocurrent $I_p$ from 1 µA to 10 mA (optical power for $\mathcal{R}$ = 0.8 A/W written below), as coloured stretches for a quiet laser (top row, RIN = −155 dB/Hz) and a noisier one (bottom row, −140 dB/Hz), both with TIA noise 10 pA/√Hz; the marks are the crossover currents and the brackets under the axis two operating ranges. Which noise wins, against photocurrent: a noisier laser pulls $I_{SR}$ below $I_{TS}$ and the shot-limited stretch vanishes. The two brackets are illustrative ranges, not sourced limits.</figcaption>
 </figure>
+<details class="inwords"><summary>In words</summary>
+<p>A PIN receiver near sensitivity sits deep in the thermal-limited stretch in both rows: the first take-away of the big picture, drawn as a map. The worked example below lands in the bottom-row case, going straight from thermal to RIN.</p>
+</details>
 
 <div class="ex" data-title="Where a 50 GBd PIN receiver sits">
 <p>A typical design point: $\sigma_T = 1.74\un{µA}$ in $\mathrm{BW}_n = 40\un{GHz}$, so $I_n = \sigma_T/\sqrt{\mathrm{BW}_n}$ (G3.1) $= 1.74\un{µA}/\sqrt{40\e{9}\un{Hz}} = 8.7\un{pA/\sqrt{Hz}}$, $\mathcal{R} = 0.8$ A/W, laser RIN −145 dB/Hz, <b>dark current neglected</b> ($I_d \ll I_p$). At −14 dBm average power ($39.8\un{µW}$), $I_p = \mathcal{R}P = 0.8\un{A/W} \times 39.8\un{µW} = 32\un{µA}$:</p>
@@ -362,6 +394,9 @@ $$ \sigma^2 = \sigma_T^2 + \sigma_s^2 + \sigma_{\mathrm{RIN}}^2\ \text{(G3.4)}: 
 </svg>
 <figcaption><b>Drawn:</b> left, the received current against time at the sampling instants, with a ±1σ noise band on each level $I_1$, $I_0$ and the threshold $I_D$ below the midpoint; right, the two Gaussian probability densities turned sideways on the same current axis, with the error tails beyond $I_D$ shaded. Non-return-to-zero (NRZ) signal with unequal noise, drawn for $\sigma_1 = 2.5\,\sigma_0$ and a deliberately small $\mathcal{Q} = 1.8$ so that the tails show. The optimum threshold $I_D$ moves towards the quiet level until the two shaded tails are equal.</figcaption>
 </figure>
+<details class="inwords"><summary>In words</summary>
+<p>Why the levels differ: shot-noise power grows with the current and RIN power with its square, and a one carries more current than a zero. Only the thermal noise is the same on both levels.</p>
+</details>
 
 <p>With the threshold at $I_D$, a zero is misread when its noise exceeds $I_D - I_0$, and a one when its noise pulls it down by more than $I_1 - I_D$. Measuring each distance in units of that level's standard deviation and making the two equal gives a single number, $\mathcal{Q}$. The Gaussian tail turns it into a BER.</p>
 
@@ -369,6 +404,9 @@ $$ \sigma^2 = \sigma_T^2 + \sigma_s^2 + \sigma_{\mathrm{RIN}}^2\ \text{(G3.4)}: 
 $$ \mathcal{Q} = \frac{I_1 - I_0}{\sigma_1 + \sigma_0}, \qquad \mathrm{BER} = \frac12\,\mathrm{erfc}\!\left(\frac{\mathcal{Q}}{\sqrt2}\right), \qquad \sigma_k^2 = \left[I_n^2 + 2q\,(I_k + I_d) + \mathrm{RIN}\,I_k^2\right] \mathrm{BW}_n $$
 <div class="where">$I_1$, $I_0$ photocurrent of a one and a zero · $\sigma_1$, $\sigma_0$ rms noise on each level · BER bit-error ratio · $\mathcal{Q}$ the Personick Q of <a data-ch-link="G1"></a>; with $\sigma_1 = \sigma_0$ it reduces to $i^{pp}/2\sigma$ · thermal limit: SNR of the one level $= 4\mathcal{Q}^2$; shot limit ($\sigma_0 \to 0$): $\mathcal{Q}^2$</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The third part of (G3.9) is the total noise of (G3.4) evaluated at the current of each level: the thermal term is the same on both, the shot and RIN terms are larger on the one. The BER part is the Gaussian tail of the background box, so $\mathcal{Q} = 7.03$ gives $10^{-12}$.</p>
+</details>
 <p>Where (G3.9) comes from, following Agrawal <a class="cite" href="#src-1">[1]</a> §4.6.1 (Eqs. 4.6.2–4.6.11): each level carries Gaussian noise with its own variance, the BER is the average of the two tail probabilities, and the threshold is placed so that both tails lie the same number of standard deviations away.</p>
 <div class="deriv">
 <div class="dl"><div class="dm">$$ \begin{aligned} \sigma_k^2 &= \left(\sigma_T^2 + \sigma_s^2 + \sigma_{\mathrm{RIN}}^2\right)\Big|_{I_p = I_k} \\ &= \left[I_n^2 + 2q\,(I_k + I_d) + \mathrm{RIN}\,I_k^2\right] \mathrm{BW}_n \end{aligned} $$</div><div class="dw">the independent variances of (G3.1)–(G3.3) at level $k$; shot and RIN grow with current, so $\sigma_1 &gt; \sigma_0$</div></div>
@@ -438,11 +476,18 @@ Course.demo('#demo-threshold', {
   }
 });
 </script>
+<details class="inwords"><summary>In words</summary>
+<p>At the defaults ($\sigma_0$ = 5 % of the swing, $\sigma_1 = 3\sigma_0$, threshold at the midpoint) $\mathcal{Q} = 1/(0.05 + 0.15) = 5.00$ and the optimum threshold sits at 25 % of the swing, where the BER is $2.9\times10^{-7}$, the value $\tfrac12\mathrm{erfc}(\mathcal{Q}/\sqrt2)$ of (G3.9). At the midpoint it is $2.1\times10^{-4}$, more than a hundred times worse.</p>
+<p>Drag the threshold down towards 25 % and the dot slides into the valley. Set the ratio to 1 and the optimum returns to the midpoint. Raise $\sigma_0$ to see the shaded error tails on the histograms. A PIN receiver in the thermal regime has $\sigma_1 \approx \sigma_0$; avalanche-photodiode, optically amplified and RIN-limited receivers do not.</p>
+</details>
 
 <div class="eq" data-label="Four levels (PAM4)" data-src="Derived by counting the three thresholds with Gray coding; reduces to the standard ¾·½erfc(Q/√2) for equal eyes">
 $$ \mathrm{BER}_{\mathrm{PAM4}} \approx \frac14\sum_{k=0}^{2}\frac12\,\mathrm{erfc}\!\left(\frac{\mathcal{Q}_k}{\sqrt2}\right), \qquad \mathcal{Q}_k = \frac{I_{k+1} - I_k}{\sigma_{k+1} + \sigma_k} $$
 <div class="where">Four-level pulse-amplitude modulation (PAM4) has levels $I_0 \dots I_3$ and three eyes · $\mathcal{Q}_k$ the Q of eye $k$ · equal eyes: $\mathcal{Q} = 3.41$ gives $2.4\times10^{-4}$, the input limit of the KP4 forward error correction (FEC) · details: <a data-ch-link="G2"></a>, <a data-ch-link="I4"></a></div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Each of the three eyes is a small two-level problem with its own $\mathcal{Q}_k$, using the noise of the two levels around it, and the BER adds the errors of all three. When shot noise and RIN matter the noise grows with the level, so the eyes are not equal: the top eye, between the two noisiest levels, is the hardest (G3.14).</p>
+</details>
 </section>
 
 <section class="sec" id="quantum">
@@ -455,6 +500,9 @@ $$ \mathrm{BER}_{\mathrm{PAM4}} \approx \frac14\sum_{k=0}^{2}\frac12\,\mathrm{er
 $$ \mathrm{BER} = \tfrac12\,e^{-N_p}, \qquad \bar P_{\mathrm{rec}} = \bar N_p\,h\nu\,B, \qquad \bar N_p = \tfrac12 N_p $$
 <div class="where">$N_p$ mean photons in a one (Poisson statistics, zero carries none) · $\bar N_p$ average photons per bit · $h\nu$ photon energy · $B$ bit rate ($R_b$ in the course convention) · ideal detector: $\eta = 1$, no thermal noise, no dark current</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Read (G3.12) left to right: the BER sets how many photons a one needs; half of that is the average per bit; times the photon energy and the bits per second it becomes a power. The required power grows in proportion to the bit rate, because every bit needs the same number of photons.</p>
+</details>
 
 <div class="tbl-wrap"><table class="tbl">
 <thead><tr><th>Target BER</th><th class="num">Photons in a one, $N_p$</th><th class="num">Average per bit, $\bar N_p$</th><th>Note</th></tr></thead>
@@ -482,6 +530,9 @@ $$ \mathcal{Q} = \frac{I_1 - I_0}{\sigma_1 + \sigma_0}\ \text{(G3.9)} = \frac{2\
 $$ \bar P_{\mathrm{rec}}(r_I) = \frac{\mathcal{Q}\,\sigma_T + \mathcal{Q}^2 q \mathrm{BW}_n}{\mathcal{R}\,(1 - r_I^2\mathcal{Q}^2)}, \qquad \delta_I = -10\log_{10}\!\left(1 - r_I^2\,\mathcal{Q}^2\right)\ \text{dB}, \qquad r_I = \sqrt{\mathrm{RIN}\,\mathrm{BW}_n} $$
 <div class="where">$\bar P_{\mathrm{rec}}$ average power needed for a target $\mathcal{Q}$ · $\delta_I$ power penalty · the penalty is infinite at $r_I = 1/\mathcal{Q}$: that $\mathcal{Q}$ can never be reached</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>In the numerator, $\mathcal{Q}\sigma_T$ is the thermal part of the sensitivity and $\mathcal{Q}^2 q\mathrm{BW}_n$ the shot part. As $r_I\mathcal{Q}$ approaches 1 the denominator goes to zero and the needed power runs off to infinity: no amount of light reaches that $\mathcal{Q}$.</p>
+</details>
 <p>RIN enters the sensitivity only through the factor $1 - r_I^2\mathcal{Q}^2$ in the denominator. With $r_I = 0$ the expression is the sensitivity without RIN, and the penalty $\delta_I$ is the ratio of the two in dB.</p>
 <p>At high power only the RIN part of $\sigma_k$ survives, and it is proportional to the level current. Signal and noise then scale together, and $\mathcal{Q}$ tends to a limit that depends only on $r_I$ and the ratio of the levels.</p>
 
@@ -489,6 +540,9 @@ $$ \bar P_{\mathrm{rec}}(r_I) = \frac{\mathcal{Q}\,\sigma_T + \mathcal{Q}^2 q \m
 $$ \mathcal{Q}_{\max}^{\mathrm{NRZ}} = \frac{1}{r_I}\cdot\frac{ER - 1}{ER + 1}, \qquad\qquad \mathcal{Q}_{\max}^{\mathrm{PAM4,\ top\ eye}} = \frac{1}{r_I}\cdot\frac{ER - 1}{5\,ER + 1} $$
 <div class="where">$ER$ (outer) extinction ratio · the top PAM4 eye has one third of the swing and sits between the two noisiest levels: a ceiling $(5ER+1)/(ER+1)$ times lower than NRZ from the same laser, 4.0 at $ER = 5$ dB and 5 at high $ER$</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The first factor, $1/r_I$, is set by the laser and the bandwidth; the second by the extinction ratio. A zero level that is not dark still carries RIN but no signal, so a low extinction ratio lowers the ceiling. PAM4 pays twice: each eye has a third of the swing, and the top eye has the noisiest levels on both sides.</p>
+</details>
 <p>Where (G3.14) comes from: at high power only the RIN term of $\sigma_k$ in (G3.9) is left, $\sigma_k = r_I I_k$. Every current then appears in both numerator and denominator of $\mathcal{Q}$, so only the ratio of the levels, the extinction ratio, survives.</p>
 <div class="deriv">
 <div class="dl"><div class="dm">$$ \sigma_k^2 \to \mathrm{RIN}\,I_k^2\,\mathrm{BW}_n = r_I^2\,I_k^2 \;\Rightarrow\; \sigma_k = r_I\,I_k $$</div><div class="dw">photocurrents well above $I_{SR}$ and $I_{TR}$ of (G3.7): $\mathrm{RIN}\,I_k^2$ outgrows $I_n^2$ and $2qI_k$; $r_I = \sqrt{\mathrm{RIN}\,\mathrm{BW}_n}$ from (G3.3)</div></div>
@@ -556,6 +610,10 @@ Course.demo('#demo-floor', {
   }
 });
 </script>
+<details class="inwords"><summary>In words</summary>
+<p>At the defaults (RIN $-136$ dB/Hz, $I_n = 10$ pA/√Hz, 40 GHz, $ER = 5$ dB) the laser fluctuates by $r_I = 3.17$ %. The solid NRZ curve follows its noiseless-laser partner closely; its floor is below $10^{-30}$, with $\mathcal{Q}_{\max} = 16.4$. The PAM4 curve bends over into a floor at $6.2\times10^{-6}$, just below the FEC limit, with a top-eye ceiling of 4.1; it crosses the limit at $-10.9$ dBm, 1.88 dB later than with a noiseless laser.</p>
+<p>Raise the RIN and the PAM4 floor climbs past the FEC line: PAM4 then cannot close at any power. Lower the extinction ratio and the floor rises too. A wider noise bandwidth also raises it, because $r_I$ grows with the square root of bandwidth.</p>
+</details>
 
 </section>
 
@@ -631,14 +689,23 @@ Course.demo('#demo-floor', {
 $$ \mathrm{SNR} = \frac{(M \mathcal{R} P)^2}{2q\,M^2 F_A\,(\mathcal{R}P + I_d)\,\mathrm{BW}_n + \sigma_T^2} $$
 <div class="where">$M$ avalanche gain · $F_A(M)$ excess-noise factor, grows with $M$ · optimum gain and $F_A$: <a data-ch-link="E2"></a></div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Signal power grows as $M^2$, the shot noise of photocurrent and dark current as $M^2F_A$, and the thermal noise not at all. While thermal noise dominates, gain helps almost as $M^2$; once the multiplied shot noise takes over, gain stops helping and the growing $F_A$ makes it hurt. In between lies an optimum $M$.</p>
+</details>
 <div class="eq" data-label="Coherent (heterodyne) receiver" data-src="Agrawal (2021) Eqs. (4.5.11)–(4.5.13)" data-cite="1">
 $$ \mathrm{SNR} = \frac{2\mathcal{R}^2\,\bar P_s P_{LO}}{2q\,(\mathcal{R} P_{LO} + I_d)\,\mathrm{BW}_n + \sigma_T^2} \;\xrightarrow{\;P_{LO} \gg \sigma_T^2/(2q\mathcal{R}\,\mathrm{BW}_n)\;}\; \frac{\eta\,\bar P_s}{h\nu\,\mathrm{BW}_n} $$
 <div class="where">$\bar P_s$ average signal power · $P_{LO}$ local-oscillator (LO) power at the photodiode · the limit is shot noise alone</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The local oscillator multiplies the signal and brings its own shot noise, but nothing multiplies the thermal noise. With enough LO power the thermal term is negligible and what is left is the signal photons counted against their own shot noise; the responsivity drops out except through $\eta$.</p>
+</details>
 <div class="eq" data-label="Signal–spontaneous beat noise (optically amplified receiver)" data-src="Agrawal (2021) Eq. (7.5.7)" data-cite="1">
 $$ \sigma_{\mathrm{sig\text{-}sp}}^2 = 4\mathcal{R}^2\,G P_s\,S_{\mathrm{ASE}}\,\mathrm{BW}_n $$
 <div class="where">$G$ amplifier gain · $P_s$ signal power at the amplifier input · $S_{\mathrm{ASE}}$ spectral density of the amplified spontaneous emission (ASE) · proportional to the signal, like shot noise · the limit in amplified long-haul links; absent from an unamplified data-centre link</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The optical amplifier lifts the signal above the thermal noise, but its spontaneous emission beats with the signal at the photodiode, and that beat noise grows with the signal power. The thermal regime is traded for a shot-like one set by beat noise.</p>
+</details>
 
 <div class="ex" data-title="A local oscillator buys the shot regime — and brings its own RIN">
 <p>Same front end, $\sigma_T = 1.74$ µA in 40 GHz, $\mathcal{R} = 0.8$ A/W. Put 1 mW of LO on the photodiode, $I_{LO} = \mathcal{R}P_{LO} = 0.8$ mA; <b>dark current neglected</b>:</p>
@@ -646,6 +713,9 @@ $$ \sigma_s^2 = 2q\,(I_p + I_d)\,\mathrm{BW}_n\ \text{(G3.2)},\ I_p = I_{LO}: \q
 $$ \text{shot} = \text{thermal at } P_{LO} = \frac{I_{TS}}{\mathcal{R}} = \frac{\sigma_T^2}{2q\,\mathrm{BW}_n\,\mathcal{R}}\ \text{(G3.7)} = \frac{\left(1.74\un{µA}\right)^2}{3.20\e{-19}\un{C} \times 40\e{9}\un{Hz} \times 0.8\un{A/W}} = 0.30\un{mW} $$
 <p>Shot-limited by $20\log_{10}(\sigma_s/\sigma_T) = 20\log_{10}(3.2/1.74) = 5.3$ dB. But a −145 dB/Hz LO adds $\sigma_{\mathrm{RIN}} = r_I\,I_p$ (G3.3) $= 0.0112 \times 0.8\un{mA} = 9.0\un{µA}$ on a single photodiode. Coherent receivers use balanced photodiode pairs so that LO intensity noise, common to both, cancels (Säckinger §3.5 <a class="cite" href="#src-2">[2]</a>).</p>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Gain taken from a strong light source brings that source's intensity noise with it: the 9.0 µA of LO RIN is almost three times the 3.2 µA of shot noise. Balanced detection is how coherent receivers keep the gain and drop the noise.</p>
+</details>
 </section>
 
 <section class="sec" id="mpi">
@@ -687,10 +757,16 @@ $$ \text{shot} = \text{thermal at } P_{LO} = \frac{I_{TS}}{\mathcal{R}} = \frac{
 $$ I(t) \approx I_p\left[1 + 2\sqrt{R_1R_2}\,\cos\theta(t)\right] \qquad\Longrightarrow\qquad \frac{\sigma_{\mathrm{MPI}}^2}{I_p^2} = 2\,R_1R_2 $$
 <div class="where">$R_1$, $R_2$ power reflectances (−26 dB is $2.5\e{-3}$) · $\theta$ phase between the copy and the direct light, random when the path difference exceeds the laser coherence length (<a data-ch-link="C3"></a>) · worst case: aligned polarisations, no loss between the reflectors · the noise is bounded (a cosine), not Gaussian</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>MPI behaves like RIN: its relative size, $2R_1R_2$, is fixed and it rides on the level power. Unlike thermal or shot noise it has a hard edge, since the beat cannot swing beyond $\pm 2\sqrt{R_1R_2}$ of the power. That is why (G3.19) is a worst-case bound.</p>
+</details>
 <div class="eq" data-label="Worst-case MPI penalty, PAM-m" data-src="Bhatt &amp; Smith (Inphi), “Estimating MPI Penalty”, IEEE P802.3bs SMF ad hoc, January 2016, slides 7–9 (upper bound, discount factor D = 1; checked against their Table 1)" data-cite="6">
 $$ PP_{\mathrm{MPI}} \le 10\log_{10}\frac{1}{1 - x}\ \text{dB}, \qquad x = 4\,(m-1)\,S\,\frac{ER}{ER-1}, \qquad S = \sum_{\text{pairs } i \lt j}\sqrt{R_iR_j} $$
 <div class="where">$PP_{\mathrm{MPI}}$ optical power penalty · $m$ number of levels (2 for NRZ, 4 for PAM4) · $S$ sum over every pair of reflection points, including the transmitter and the receiver, of field amplitudes $\sqrt{R_iR_j}$, not of powers · $(m-1)$ is the PAM4 handicap: the same peak-to-peak beat against one third of the eye</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The sum is over field amplitudes because in the worst case the beats line up and add as amplitudes. As $x$ approaches 1 the penalty goes to infinity, just as with RIN.</p>
+</details>
 
 <div class="ex" data-title="Two connectors in a PAM4 link">
 <p>Transmitter and receiver reflectance −26 dB each, two connectors at −35 dB, $ER = 6$ dB ($3.98$). Six reflection pairs:</p>
@@ -725,6 +801,9 @@ $$ x_{\mathrm{PAM4}} = 4 \times 3 \times 6.4\e{-3} \times \frac{3.98}{2.98} = 0.
 $$ \mathrm{RIN_{OMA}} = \frac{\sigma_P^2}{(\mathrm{OMA}/2)^2\,\mathrm{BW}_n} \;\approx\; \mathrm{RIN}\left(\frac{ER+1}{ER-1}\right)^{2}, \qquad\qquad \mathcal{Q}_{\max}^{\mathrm{PAM4}} \approx \frac{1}{3\sqrt{\mathrm{RIN_{OMA}}\,\mathrm{BW}_n}} $$
 <div class="where">$\sigma_P^2$ variance of the optical power, measured with the modulation off (at the average power) · $(\mathrm{OMA}/2)^2$ mean-square of a square wave of peak-to-peak amplitude OMA · at $ER = 5$ dB, $\mathrm{RIN_{OMA}}$ is 5.7 dB above the laser's RIN</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The 3 in the PAM4 ceiling comes from PAM4 itself: each eye is one third of the OMA.</p>
+</details>
 
 <p>The factor $(ER+1)/(ER-1)$ is the average power divided by $\mathrm{OMA}/2$. The same noise is referred to a smaller quantity, so $\mathrm{RIN_{OMA}}$ is always the larger number.</p>
 
@@ -745,6 +824,9 @@ $$ \mathcal{Q}_{\max} = \frac{1}{3\sqrt{\mathrm{RIN_{OMA}}\,\mathrm{BW}_n}}\ \te
 $$ \left(\frac{\mathcal{Q}}{\mathcal{Q}_{\max}}\right)^2 = \left(\frac{3.41}{12.9}\right)^2 = 7\,\%, \qquad \text{penalty} = -5\log_{10}\left[1 - \left(\frac{\mathcal{Q}}{\mathcal{Q}_{\max}}\right)^2\right] = -5\log_{10}(1 - 0.07) = 0.16\un{dB} $$
 <p>Each doubling of the symbol rate tightens the limit by 3–4 dB, so $\mathrm{RIN_{OMA}}\,\mathrm{BW}_n$ and the ceiling stay put.</p>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>At the standard's limit, RIN costs a small fraction of a dB of the receiver's budget: not free, but budgeted.</p>
+</details>
 </section>
 
 <section class="sec sources" id="sources">

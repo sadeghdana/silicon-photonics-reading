@@ -97,6 +97,9 @@
 <tr><td>OIF</td><td>Implementation agreement (IA)</td><td>CEI electrical channels, coherent ZR/LR, CMIS, co-packaging, ELSFP</td><td>OIF-CEI-06.0, OIF-1600ZR-01.0</td></tr>
 <tr><td>MSAs</td><td>MSA specification</td><td>Form factor, connector, power class, extra PMDs and grids</td><td>OSFP Rev 5.22, OSFP-XD Rev 1.11, QSFP-DD Rev 7.1</td></tr>
 </tbody></table></div>
+<details class="inwords"><summary>In words</summary>
+<p>When a number is needed, first ask which of the three bodies owns it; that says which document to open.</p>
+</details>
 
 <figure class="fig">
 <svg class="sch" viewBox="0 0 720 236" role="img" aria-label="Life of an IEEE 802.3 project in eight stages, from study group to published standard. P802.3dv sits at the task-force baseline stage; P802.3dj has finished its standards-association ballot and waits for the review committee.">
@@ -131,6 +134,9 @@
 <div class="key-row"><span><i class="sw" style="background:var(--surface-2);border-color:var(--ink-2)"></i>project stage</span><span><i class="sw" style="background:color-mix(in srgb, var(--c-ctrl) 12%, var(--surface));border-color:var(--c-ctrl)"></i>stage where a lane-rate project stands now</span></div>
 <figcaption><b>Drawn:</b> the steps of an IEEE 802.3 project as a row of boxes from study group to published standard, with P802.3dv (400G/lane) and P802.3dj (200G/lane) marked at their current step. Where the two lane-rate projects stand <span class="asof">as of November 2026</span>. TF task force · WG working group · SA Standards Association · RevCom Review Committee · SASB Standards Board.</figcaption>
 </figure>
+<details class="inwords"><summary>In words</summary>
+<p>The two projects sit at opposite ends of the same pipeline: 200G is waiting for its final vote, 400G has only just started choosing its baselines.</p>
+</details>
 
 <div class="trap"><p><b>“802.3dj-compliant” in a 2026 datasheet means compliant to a draft.</b> Numbers can still change between D3.x recirculations. Quote the draft number with any 802.3dj parameter, and check the IEEE page before quoting a status.</p></div>
 </section>
@@ -145,10 +151,16 @@
 $$ R(t) = R_0\;2^{(t - t_0)/T_2}, \qquad T_2 = \frac{t_2 - t_1}{\log_2(R_2/R_1)} $$
 <div class="where">$R$ lane rate (payload, Gb/s) · $t$ year · $R_0$ rate at reference year $t_0$ · $T_2$ doubling time · $(t_1, R_1)$, $(t_2, R_2)$ two generations</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Every $T_2$ years the exponent grows by one and the rate doubles. For a plain doubling the log in the second form is one, and $T_2$ is just the gap in years.</p>
+</details>
 <div class="eq" data-label="Port rate" data-src="Definition (IEEE 802.3 naming; G5)">
 $$ R_{\mathrm{port}} = N_{\mathrm{lane}}\,R_{\mathrm{lane}}, \qquad 8 \times 200\un{G} = 1.6\un{T}, \qquad 8 \times 400\un{G} = 3.2\un{T} $$
 <div class="where">$N_{\mathrm{lane}}$ lanes per port: 8 electrical lanes in QSFP-DD and OSFP, 16 in OSFP-XD</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The port rate is the lane rate times a lane count the module fixes, which is why the lane rate is the number that matters.</p>
+</details>
 
 <div class="tbl-wrap"><table class="tbl">
 <thead><tr><th>Lane</th><th>First IEEE electrical lane</th><th>First IEEE optical lane</th><th>Port rates it enabled</th></tr></thead>
@@ -160,6 +172,9 @@ $$ R_{\mathrm{port}} = N_{\mathrm{lane}}\,R_{\mathrm{lane}}, \qquad 8 \times 200
 <tr><td>200G PAM4</td><td colspan="2">P802.3dj: SA ballot finished Oct 2026, approval pending</td><td>800GbE, 1.6TbE</td></tr>
 <tr><td>400G</td><td colspan="2">P802.3dv: PAR Sep 2026, RevCom planned Sep 2029</td><td>400G, 800G, 1.6T in 1, 2, 4 lanes; 3.2T in 8 needs a new MAC</td></tr>
 </tbody></table></div>
+<details class="inwords"><summary>In words</summary>
+<p>The optical lane often came first, and from 50G on the lanes moved from NRZ to PAM4.</p>
+</details>
 
 <div class="demo" id="demo-roadmap"></div>
 <script>
@@ -259,6 +274,10 @@ Course.demo('#demo-roadmap', {
   }
 });
 </script>
+<details class="inwords"><summary>In words</summary>
+<p>At the defaults (electrical lane, P802.3dj left out, projected to 2030) the four approved points, 802.3ap, bj, cd and ck, sit almost on the fitted line: $T_2 = 4.72$ years per doubling, ×10 in 15.7 years. The trend reaches 200G in 2028.0 and 268 Gb/s in 2030.0, while the P802.3dv plan, September 2029, sits above it: the plan is ahead of the old trend.</p>
+<p>Including P802.3dj changes the doubling time; the optical-lane series is a cruder fit because optical lanes jumped from 25G to 100G in one standard; the port rate has its own trend. Dates are Standards Board approvals, the end of the SA ballot for P802.3dj, and the PAR's RevCom date for P802.3dv.</p>
+</details>
 
 <div class="ex" data-title="Doubling times of the electrical lane">
 <p>Doubling time (L5.1); each step below is one doubling ($\log_2 2 = 1$), so $T_2 = t_2 - t_1$, with the dates as decimal years (802.3bj 2014.45, 802.3cd 2018.93, 802.3ck 2022.72, P802.3dj ballot end 2026.8, P802.3dv plan 2029.7):</p>
@@ -267,6 +286,9 @@ $$ \begin{aligned} T_2 &= \frac{t_2 - t_1}{\log_2(R_2/R_1)} \;\text{(L5.1)} = t_
 $$ t = t_0 + T_2\log_2\frac{R}{R_0} = 2023.28 + 4.72 \times \log_2\frac{400}{100} = 2023.28 + 9.43 = 2032.7, \qquad \text{PAR plan: Sep 2029} $$
 <p>The AI build-out pulled 400G per lane in by about three years.</p>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The gaps show it too: the last one, 2.9 years, is shorter than any before it.</p>
+</details>
 </section>
 
 <section class="sec" id="baud">
@@ -285,6 +307,9 @@ $$ f_{\mathrm{baud}} = \frac{R_{\mathrm{line}}}{b}, \quad b = \log_2 M, \quad f_
 <div class="where">$f_{\mathrm{baud}}$ symbol rate (GBd) · $b$ bits per symbol (PAM6 as used: 2.5) · $f_N$ Nyquist frequency</div>
 </div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The line rate is the payload times three factors, each a little above one. Dividing by the bits per symbol turns a bit rate into what a modulator, a driver and a photodiode actually see.</p>
+</details>
 
 <p>The overhead factors are all close to one, so the bits per symbol matter most: at the same line rate PAM4 needs half the baud of NRZ.</p>
 
@@ -321,6 +346,9 @@ $$ f_{\mathrm{baud}} = \frac{R_{\mathrm{line}}}{b}, \quad b = \log_2 M, \quad f_
 <tr><td>P802.3dv</td><td>400G</td><td>400G/800G/1.6T over 1/2/4 SMF pairs, 500 m; backplane; 1 m copper; AUIs</td><td>PAR 25 Sep 2026; RevCom target Sep 2029</td></tr>
 </tbody></table></div>
 <p><span class="asof">Status as of November 2026, from the IEEE 802.3 pages.</span></p>
+<details class="inwords"><summary>In words</summary>
+<p>Each lane rate gets an electrical project and an optical one, often a few years apart; multimode fibre has had projects of its own, 802.3db and P802.3ds.</p>
+</details>
 <figure class="fig">
 <svg class="sch" viewBox="0 0 720 284" role="img" aria-label="Timeline of IEEE 802.3 projects from 2017 to 2030, one row per lane rate. 50G: bs (2017, optical) and cd (2018, electrical and optical). 100G: bs (2017, optical), cu (2021, optical), ck (2022, electrical) and db (2022, multimode optical), df (2024). 200G: dj, approval pending in late 2026; ds for multimode fibre, from its PAR in December 2025 to a target in 2027. 400G: dv, from its PAR in September 2026 to a target in 2029.">
   <line class="dim" x1="120" y1="256" x2="692" y2="256"/>
@@ -392,6 +420,9 @@ $$ f_{\mathrm{baud}} = \frac{R_{\mathrm{line}}}{b}, \quad b = \log_2 M, \quad f_
 $$ R_{\mathrm{line}} = 400 \times \tfrac{257}{256}\times\tfrac{544}{514} = 425\un{Gb/s} \;\Rightarrow\; f_{\mathrm{baud}} = \tfrac{425}{2} = 212.5\un{GBd}, \quad f_N = 106.25\un{GHz} $$
 <p>KP4 only, no inner code. The straw poll to adopt it failed 45 : 55 (10 Nov 2026), so every number above is still open.</p>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>A 400G lane with KP4 alone runs at 212.5 GBd, with its Nyquist frequency above 100 GHz.</p>
+</details>
 </section>
 
 <section class="sec" id="cei">
@@ -465,6 +496,9 @@ $$ R_{\mathrm{line}} = 400 \times \tfrac{257}{256}\times\tfrac{544}{514} = 425\u
 $$ \bar\alpha = \frac{IL(f_N)}{L} \qquad \text{224G-MR: } \frac{35\un{dB}}{500\un{mm}} = 0.07\un{dB/mm}, \qquad \text{112G-MR: } \frac{20\un{dB}}{500\un{mm}} = 0.04\un{dB/mm} $$
 <div class="where">$\bar\alpha$ average loss per unit length · $IL(f_N)$ insertion-loss budget at the Nyquist frequency · $L$ the reach the IA names · packages, vias and connectors are inside the budget, so the trace itself gets less · reference planes differ: 224G die edge to die edge, 112G package ball to ball</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>A simple average: it holds as a budget number, not as the loss of any single piece of the channel.</p>
+</details>
 
 <p>The 224G budget allows a steeper average slope than 112G over the same 500 mm, but it is taken at a Nyquist frequency about twice as high and between different reference planes.</p>
 
@@ -490,6 +524,9 @@ $$ \bar\alpha = \frac{IL(f_N)}{L} \qquad \text{224G-MR: } \frac{35\un{dB}}{500\u
 $$ \frac{1}{f_{\mathrm{tot}}^2} = \sum_{i=1}^{N} \frac{1}{f_i^2} \;\;\xrightarrow{\text{equal blocks}}\;\; f_i = \sqrt N\,f_{\mathrm{tot}}, \qquad f_{\mathrm{tot}} \approx k\,f_{\mathrm{baud}},\;\; k = 0.35\text{–}0.7 $$
 <div class="where">$f_{\mathrm{tot}}$ end-to-end 3 dB bandwidth · $N$ number of blocks · $f_i$ bandwidth of block $i$ (digital-to-analogue converter (DAC) and driver, modulator, photodiode and TIA) · $k$ bandwidth-to-baud ratio, typical range 0.35–0.7: ≈ 0.5 without heavy equalisation (Agrawal <a class="cite" href="#src-10">[10]</a>: $\Delta f \approx B/2$ for NRZ, his $B$ = bit rate $R_b$, equal to $f_{\mathrm{baud}}$ for NRZ), lower with a feed-forward equaliser (the lower end, 0.35, is an assumption)</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Every modulator, driver, photodiode and amplifier has to follow the symbol rate, so a lower baud is easier on all of them; the decision circuit at the end must tell the levels apart. Each block rounds the edges a little and the roundings stack: three equal blocks must each be $\sqrt3 \approx 1.73$ times faster than the chain. A rise-time budget, rewritten for bandwidths.</p>
+</details>
 <p>Where (L5.6) comes from: following Agrawal §5.2.4, Eqs. (5.2.7) and (5.2.9) <a class="cite" href="#src-10">[10]</a>, and <a data-ch-link="F2"></a> (F2.7), (F2.11). The impulse responses of the blocks convolve, so their spreads in time add as squares; for Gaussian blocks both the rise time and $1/f_{3\mathrm{dB}}$ are fixed multiples of that spread, which turns the rise-time rule into one for bandwidths. For other smooth, non-peaking responses it is the approximation Agrawal states.</p>
 <div class="deriv">
 <div class="dl"><div class="dm">$$ h_{\mathrm{tot}} = h_1 * h_2 * \cdots * h_N \;\Rightarrow\; \sigma_{\mathrm{tot}}^2 = \sum_{i=1}^{N} \sigma_i^2 $$</div><div class="dw">the transfer functions multiply (F2.11), so the impulse responses convolve; for responses of unit area the variances $\sigma_i^2$ of their time spreads add under convolution, as for independent random delays</div></div>
@@ -507,6 +544,9 @@ $$ \frac{1}{f_{\mathrm{tot}}^2} = \sum_{i=1}^{N} \frac{1}{f_i^2} \;\;\xrightarro
 $$ \mathrm{SNR} = \frac{M^2 - 1}{3}\,x_M^{\,2}, \qquad x_M = Q^{-1}\!\left(\frac{\mathrm{BER}\cdot b}{2(1 - 1/M)}\right) $$
 <div class="where">SNR ratio of signal power (without DC) to noise power · BER raw bit error ratio · $Q^{-1}$ inverse Gaussian tail function · $x_M$ level-to-threshold distance in rms noise units · at $\mathrm{BER} = 2.4\times10^{-4}$: PAM4 17.7 dB, PAM6 21.3 dB, PAM8 23.7 dB</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Each step up in levels costs several dB of electrical SNR, mainly through $(M^2-1)/3$, which grows quickly with $M$ while $x_M$ hardly changes.</p>
+</details>
 <p>The Shannon floor is the lowest SNR at which $b$ bits per symbol are possible at all, which shows how far a plain slicer sits from the limit. The optical penalty turns the slicer requirement into extra received power against PAM4: its first term is the smaller eye, its second the noise saved by the lower baud.</p>
 
 <div class="grid2">
@@ -519,6 +559,9 @@ $$ \Delta P_{\mathrm{opt}} = 10\log_{10}\frac{M-1}{3} - \frac{p}{2}\,10\log_{10}
 <div class="where">$p$ noise law $\sigma^2 \propto f_{\mathrm{baud}}^{\,p}$: 0 same receiver, 1 white noise, 3 TIA $f^2$ noise (<a data-ch-link="H2"></a>) · $p = 1$: PAM6 +1.7 dB, PAM8 +2.8 dB</div>
 </div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>PAM4 at the floor needs 11.8 dB and the slicer 17.7 dB: about 6 dB between a plain slicer and the limit. In the penalty, the first term is the eye: at a fixed swing the PAM-$M$ eye is $3/(M-1)$ of the PAM4 eye, so the OMA must grow by $(M-1)/3$. The second gives some back: a lower baud means a narrower receiver and less noise, by an amount set by the noise law $p$.</p>
+</details>
 <p>Where (L5.9) comes from: (G2.10) of <a data-ch-link="G2"></a> gives each format's optical penalty against NRZ at the same bit rate. PAM-M and PAM4 are measured against the same NRZ reference, so their difference in dB is the penalty of PAM-M against PAM4. In (G2.10) the receiver bandwidth scales as $1/\log_2 M$ because $\log_2 M$ is the number of bits per symbol; here the bits actually carried, $b$, take its place (PAM6 as used carries $b = 2.5$).</p>
 <div class="deriv">
 <div class="dl"><div class="dm">$$ PP_{\mathrm{opt}}(M) = 10\log_{10}\frac{M-1}{b^{\,p/2}} = 10\log_{10}(M-1) - \frac{p}{2}\,10\log_{10} b $$</div><div class="dw">(G2.10) with $b$ bits per symbol: $M-1$ eyes in the swing, and noise $\sigma \propto f_{\mathrm{baud}}^{\,p/2} \propto b^{-p/2}$ at a fixed bit rate</div></div>
@@ -577,6 +620,9 @@ $$ \Delta P_{\mathrm{opt}} = 10\log_{10}\frac{M-1}{3} - \frac{p}{2}\,10\log_{10}
 <div class="key-row"><span><i class="sw" style="background:var(--c-opt)"></i>signal levels or constellation points</span><span><i class="sw" style="background:color-mix(in srgb, var(--c-opt) 12%, var(--surface));border-color:var(--c-opt)"></i>Nyquist bandwidth, to scale</span><span><i class="sw" style="background:var(--c-ctrl)"></i>optical penalty against PAM4, receiver note</span></div>
 <figcaption><b>Drawn:</b> four formats for 425 Gb/s (PAM4, PAM6, PAM8, DP-16QAM), each with its levels or constellation, symbol rate, a bar to scale for its Nyquist bandwidth and its optical penalty relative to PAM4. Four ways to carry 425 Gb/s (400G payload with KP4). Bars show the Nyquist bandwidth to scale. Optical penalties are relative to PAM4 at the same bit rate with white receiver noise, from (L5.9) above; PAM6 is counted at 2.5 bits per symbol (five bits in two symbols). DP-16QAM dual-polarisation 16-level quadrature amplitude modulation · LO local oscillator.</figcaption>
 </figure>
+<details class="inwords"><summary>In words</summary>
+<p>Left to right the bars get shorter, easing the components, but the levels crowd together and the optical power needed rises. Coherent breaks out of the pattern by adding hardware at the receiver.</p>
+</details>
 
 <p>For $p = 0$ the second term vanishes and the penalty is the eye term alone; a steeper noise law gives more back to the higher-order formats. In the demo, compare the per-block bandwidth with the 110 GHz mark while changing $k$, $N$ and the noise law.</p>
 
@@ -608,6 +654,10 @@ Course.demo('#demo-req', {
   }
 });
 </script>
+<details class="inwords"><summary>In words</summary>
+<p>At the defaults (400G payload, KP4 only, so 425 Gb/s on the line; $k = 0.5$, three blocks, white noise) each block needs 184 GHz for PAM4 (212.5 GBd), 147 GHz for PAM6 (170 GBd) and still more than 110 GHz for PAM8 (141.7 GBd); only DP-16QAM, at 53.1 GBd per tributary, sits well below. The optical cost against PAM4 is +1.73 dB for PAM6 and +2.80 dB for PAM8, with slicer SNRs of 17.7, 21.3 and 23.7 dB.</p>
+<p>A smaller $k$, as if an equaliser did more of the work, lowers every bar; more blocks raise them as $\sqrt N$. With $p = 0$ the PAM6 and PAM8 penalties grow, with $p = 3$ they shrink: the second term of (L5.9).</p>
+</details>
 
 <div class="ex" data-title="400G PAM4 through three blocks">
 <p>$f_{\mathrm{baud}} = 212.5\un{GBd}$, three equal blocks (DAC + driver, modulator, PD + TIA), $k = 0.5$, then an equaliser carrying $k = 0.35$:</p>
@@ -616,8 +666,14 @@ $$ \begin{aligned} f_i &= \sqrt N\,f_{\mathrm{tot}} = \sqrt N\,k\,f_{\mathrm{bau
 $$ \text{PAM6: } f_{\mathrm{baud}} = \frac{425}{2.5} = 170\un{GBd}, \;\; f_i = \sqrt3 \times 0.5 \times 170 = 147\un{GHz}; \qquad \text{PAM8: } f_{\mathrm{baud}} = \frac{425}{3} = 141.7\un{GBd} $$
 <p>The price is $\Delta P_{\mathrm{opt}}$ (L5.9) at $p = 1$: 1.7 dB more optical power for PAM6, 2.8 dB for PAM8.</p>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Even the lower-baud formats leave every block above 110 GHz at $k = 0.5$: they buy bandwidth relief and pay for it in optical power.</p>
+</details>
 
 <div class="trap"><p><b>PAM6 is not "free bandwidth".</b> It cuts the baud by 20 % but its eyes are 3/5 the size of PAM4's at the same swing, its levels must be linear to a few per cent (<a data-ch-link="G2"></a>), and mapping RS-FEC symbols onto six levels needs new coding and test patterns: the list Brown gave 802.3dv in November 2026.</p></div>
+<details class="inwords"><summary>In words</summary>
+<p>Do not count the 20 % lower baud as a pure gain: the smaller eye, the linearity demand and the new coding come with it.</p>
+</details>
 </section>
 
 <section class="sec" id="platforms">
@@ -654,6 +710,9 @@ $$ \text{PAM6: } f_{\mathrm{baud}} = \frac{425}{2.5} = 170\un{GBd}, \;\; f_i = \
 <div class="key-row"><span><i class="sw" style="background:var(--c-opt)"></i>modulator platform</span><span><i class="sw" style="background:var(--c-elec)"></i>receiver</span></div>
 <figcaption><b>Drawn:</b> a roadmap arrow of lane rates 50G, 100G, 200G and 400G left to right, with symbol rates and years; below it one bar per modulator platform (silicon pn, InP electro-absorption, Pockels) spanning the generations it covers, and a receiver row; solid bars are in products or baselines, dashed ones research and samples. Platform hand-offs along the lane-rate roadmap. Silicon pn modulators carried 50G to 200G; at 400G the open question is whether silicon and InP absorbers stretch, or the Pockels platforms of <a data-ch-link="D7"></a> take over. Receiver targets from Rodes (802.3dv, Nov 2026). MZM Mach–Zehnder modulator · EML electro-absorption modulated laser · EAM electro-absorption modulator · EO electro-optic.</figcaption>
 </figure>
+<details class="inwords"><summary>In words</summary>
+<p>The modulators have candidates, but none is proven in products at 400G yet; the receiver keeps the same building blocks but must meet tighter numbers.</p>
+</details>
 
 <p>On the receiver side the question is sensitivity. The slicer needs each level to sit $x_M$ times the rms noise from its threshold; dividing the resulting current swing by the responsivity gives the smallest OMA the receiver can detect. The rms noise is the noise density times the square root of the noise bandwidth.</p>
 
@@ -661,6 +720,9 @@ $$ \text{PAM6: } f_{\mathrm{baud}} = \frac{425}{2.5} = 170\un{GBd}, \;\; f_i = \
 $$ \mathrm{OMA}_{\mathrm{sens}} = \frac{2(M-1)\,x_M\,i_n^{\mathrm{rms}}}{\mathcal{R}}, \qquad i_n^{\mathrm{rms}} = I_{\mathrm{RN}}\sqrt{\mathrm{BW}_n}, \qquad \mathrm{BW}_n \approx 1.11\,\mathrm{BW} $$
 <div class="where">$\mathcal{R}$ effective responsivity (A/W, after coupling) · $i_n^{\mathrm{rms}}$ input-referred rms noise current · $I_{\mathrm{RN}}$ average input-referred noise density (A/√Hz) · $\mathrm{BW}_n$ noise bandwidth · $\mathrm{BW}$ receiver 3 dB bandwidth · PAM4 at KP4: $2(M-1)x_M = 20.5$</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Count the steps: between the lowest and highest levels there are $M-1$ gaps, each $2x_M$ noise units wide; that is the current swing, and dividing by the responsivity gives the optical swing, the OMA.</p>
+</details>
 
 <p>The sensitivity therefore worsens as the square root of the bandwidth, in direct proportion to the noise density, and inversely with the responsivity.</p>
 
@@ -669,6 +731,9 @@ $$ \mathrm{OMA}_{\mathrm{sens}} = \frac{2(M-1)\,x_M\,i_n^{\mathrm{rms}}}{\mathca
 $$ \begin{aligned} i_n^{\mathrm{rms}} &= I_{\mathrm{RN}}\sqrt{\mathrm{BW}_n} \;\text{(L5.10)} = 20\e{-12}\sqrt{1.18\e{11}} = 6.87\un{\mu A} \\ \mathrm{OMA}_{\mathrm{sens}} &= \frac{2(M-1)\,x_M\,i_n^{\mathrm{rms}}}{\mathcal{R}} \;\text{(L5.10)} = \frac{20.5 \times 6.87\un{\mu A}}{0.5\un{A/W}} = 0.28\un{mW} \;\Rightarrow\; 10\log_{10}0.28 = -5.5\un{dBm} \end{aligned} $$
 <p>Add the 2–3 dB implementation penalty Rodes quotes and the result is −3.5 to −2.5 dBm, against −1.9 dBm in the proposed baseline. The same receiver at 106.25 GBd ($\mathrm{BW}_n = 1.11 \times 53.1 = 59$ GHz, $i_n^{\mathrm{rms}} = 4.86\un{\mu A}$) gives 0.20 mW = −7.0 dBm; since $\mathrm{OMA}_{\mathrm{sens}} \propto \sqrt{\mathrm{BW}_n}$ (L5.10), halving the bandwidth gains $10\log_{10}\sqrt2 = 1.5$ dB. So bandwidth alone costs 1.5 dB of the ≈ 3.7 dB step to 400G; noise density, responsivity and transmitter penalty supply the rest.</p>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The margin is thin: even with the target receiver the estimate lands only a little below the proposed baseline.</p>
+</details>
 </section>
 
 <section class="sec" id="modules">
@@ -692,6 +757,9 @@ $$ \begin{aligned} i_n^{\mathrm{rms}} &= I_{\mathrm{RN}}\sqrt{\mathrm{BW}_n} \;\
 </svg>
 <figcaption><b>Drawn:</b> the front faces of QSFP-DD, OSFP and OSFP-XD modules side by side to scale (10 mm scale bar), each labelled with its width × height and electrical lanes. Front faces to scale. Width sets how many ports fit on a 1U panel; height sets the heatsink. Dimensions from OSFP MSA Rev 5.22 Fig. 3-2, OSFP-XD Rev 1.11 Fig. 3-2 and QSFP-DD Rev 7.1 Figs. 42–43; OSFP-XD lane modes from its §10.4.</figcaption>
 </figure>
+<details class="inwords"><summary>In words</summary>
+<p>A narrower face packs more ports on a panel, a taller face leaves more room to remove heat; doubling the electrical lanes is one way to double the module rate without waiting for a faster lane.</p>
+</details>
 
 <p>Each optical lane needs one path out and one back. Wavelength multiplexing puts $n_\lambda$ lanes on one fibre, so the fibre count is the two-way lane count divided by $n_\lambda$.</p>
 
@@ -699,6 +767,9 @@ $$ \begin{aligned} i_n^{\mathrm{rms}} &= I_{\mathrm{RN}}\sqrt{\mathrm{BW}_n} \;\
 $$ N_{\mathrm{fibre}} = \frac{2\,N_{\mathrm{lane}}}{n_\lambda} $$
 <div class="where">$N_{\mathrm{lane}}$ optical lanes · $n_\lambda$ wavelengths per fibre: 1 for DR, 4 for FR4 and LR4 · factor 2 for transmit and receive</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>A simple count that ties the lane rate to the cable plant: for the same port rate, a faster lane means fewer lanes and so fewer fibres.</p>
+</details>
 
 <div class="demo" id="demo-module"></div>
 <script>
@@ -725,6 +796,10 @@ Course.demo('#demo-module', {
   }
 });
 </script>
+<details class="inwords"><summary>In words</summary>
+<p>At the defaults (200G lanes at 106.25 GBd, eight optical lanes, one wavelength per fibre) the port is 1.6 Tb/s in a QSFP-DD or OSFP; DR needs 16 fibres on an MPO-16, FR4 four on an MPO-12 with four used, FR8 two on a duplex LC.</p>
+<p>At 400G per lane four lanes keep 1.6 Tb/s and halve the DR fibre count; four wavelengths per fibre cut it again; sixteen lanes reach 3.2 Tb/s and change the module class.</p>
+</details>
 </section>
 
 <section class="sec" id="watch">
@@ -740,6 +815,9 @@ Course.demo('#demo-module', {
 <tr><td>3.2 Tb/s Ethernet</td><td>New Ethernet Applications (NEA) assessment: "define new MAC rate"</td><td>8 × 400G modules need a MAC to carry</td></tr>
 <tr><td>Fibre count</td><td>OIF BiDi O-band 200G/lane project (Nov 2026); multicore and hollow-core fibre have no specification</td><td>Fibres per GPU grow faster than cable plants</td></tr>
 </tbody></table></div>
+<details class="inwords"><summary>In words</summary>
+<p>Read the table as a checklist: each row is an open decision that will fix numbers the parts in this course must meet.</p>
+</details>
 
 <div class="industry" data-title="400G per lane: the receiver and the format">
 <p><span class="co">Coherent</span><span class="co">Cisco</span><span class="co">Broadcom</span><span class="co">Marvell</span><span class="co">NVIDIA</span><span class="co">Qualcomm</span> In November 2026 P802.3dv contributions, Rodes (Coherent) showed the required receiver OMA rising +2.8 dB to 200G and +3.7 dB to 400G, and the margin to specification shrinking from +6.2 dB (100G) to +4.4 dB (200G) to +2.5 dB (400G) even with a 20 pA/√Hz, 0.5 A/W receiver. Brown (Qualcomm) listed what PAM6 electrical lanes would need: symbol mapping, test patterns, COM and training updates.</p>

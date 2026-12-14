@@ -110,6 +110,9 @@
 $$ \Gamma_m = e_{00} + \frac{e_{10}e_{01}\,\Gamma}{1 - e_{11}\,\Gamma} $$
 <div class="where">$\Gamma_m$ reflection seen by the VNA · $\Gamma$ true reflection at the reference plane · $e_{00}$ directivity (leakage straight to the reflected-wave receiver) · $e_{11}$ source match (reflection looking back into the port) · $e_{10}e_{01}$ reflection tracking (loss and phase of the path, out and back)</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The analyser never sees the device directly, only through cables, adapters and probes. Match the terms to the three routes: $e_{00}$ is the leak and does not depend on the device; $e_{10}e_{01}\Gamma$ is the path out and back; and $1/(1 - e_{11}\Gamma)$ sums the repeated bounces, a geometric series in which each bounce multiplies by $e_{11}\Gamma$.</p>
+</details>
 <p>Where (K5.1) comes from: following Hall &amp; Heck Eqs. (9-51)–(9-52) <a class="cite" href="#src-2">[2]</a>, write the error box as a two-port between the VNA (waves $a_0$, $b_0$) and the device (waves $b_1$ out to it, $a_1$ back from it), then close port 1 with the device reflection $\Gamma$.</p>
 <div class="deriv">
 <div class="dl"><div class="dm">$$ b_0 = e_{00}\,a_0 + e_{01}\,a_1, \qquad b_1 = e_{10}\,a_0 + e_{11}\,a_1 $$</div><div class="dw">the error box as a two-port: $e_{ij}$ carries a wave from port $j$ to port $i$</div></div>
@@ -124,6 +127,9 @@ $$ \Gamma_m = e_{00} + \frac{e_{10}e_{01}\,\Gamma}{1 - e_{11}\,\Gamma} $$
 $$ e_{00} = \Gamma_{m,L}, \qquad e_{11} = \frac{2\Gamma_{m,L} - \Gamma_{m,S} - \Gamma_{m,O}}{\Gamma_{m,S} - \Gamma_{m,O}}, \qquad e_{10}e_{01} = (\Gamma_{m,L} - \Gamma_{m,S})(1 + e_{11}) $$
 <div class="where">$\Gamma_{m,S}$, $\Gamma_{m,O}$, $\Gamma_{m,L}$ measured reflections of an ideal short ($-1$), open ($+1$) and load ($0$) · for real standards their models replace −1, +1, 0</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The whole calibration rests on knowing what the standards are: if the open is not quite $+1$ at high frequency and is assumed to be, that error goes into the three terms and from there into every device measured.</p>
+</details>
 
 </section>
 
@@ -173,6 +179,9 @@ $$ e_{00} = \Gamma_{m,L}, \qquad e_{11} = \frac{2\Gamma_{m,L} - \Gamma_{m,S} - \
 $$ e^{\gamma \ell} = \frac{L_{12}^2 + T_{12}^2 - (T_{11} - L_{11})^2 \pm \sqrt{\big[L_{12}^2 + T_{12}^2 - (T_{11} - L_{11})^2\big]^2 - 4L_{12}^2T_{12}^2}}{2L_{12}T_{12}} $$
 <div class="where">$T_{ij}$, $L_{ij}$ measured S-parameters of the thru and line connections (identical, reciprocal error boxes) · $\gamma$ propagation constant of the line · $\ell$ its extra length · the sign is chosen so that $\mathrm{Re}\,\gamma \gt 0$</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The fewer things a calibration must know, the fewer ways it can be wrong: TRL asks the least, which is why it is the most accurate, and it pays in bandwidth and area. From the thru and the line alone it returns the line's propagation factor, which therefore need not be known in advance.</p>
+</details>
 <p>Where (K5.3) comes from: following Pozar §4.5 <a class="cite" href="#src-1">[1]</a>, the thru and line flow graphs give four equations in $S_{11}$, $S_{12}$, $S_{22}$ of the error box and $e^{\gamma\ell}$; eliminating the error box leaves a quadratic in $e^{\gamma\ell}$. Here $S_{ij}$ are the (identical, reciprocal) error box, $T_{ij}$ and $L_{ij}$ the measurements.</p>
 <div class="deriv">
 <div class="dl"><div class="dm">$$ \begin{aligned} T_{11} &= S_{11} + \frac{S_{22}S_{12}^2}{1 - S_{22}^2}, & T_{12} &= \frac{S_{12}^2}{1 - S_{22}^2} \\ L_{11} &= S_{11} + \frac{S_{22}S_{12}^2e^{-2\gamma\ell}}{1 - S_{22}^2e^{-2\gamma\ell}}, & L_{12} &= \frac{S_{12}^2e^{-\gamma\ell}}{1 - S_{22}^2e^{-2\gamma\ell}} \end{aligned} $$</div><div class="dw">Pozar (4.80) and (4.82): reduce the thru and line flow graphs; the line adds $e^{-\gamma\ell}$ each way between the boxes</div></div>
@@ -239,6 +248,9 @@ function putSpot(o, m, color, bold) {
   [m].concat(m.more || []).forEach(function (k) { if (color != null) k.color = color; k.bold = bold !== false; o.marks.push(k); });
 }
 </script>
+<details class="inwords"><summary>In words</summary>
+<p>At $\Delta\phi = 0$ the line looks exactly like the thru, so there is nothing to compare; at 180° it is half a wavelength long and again looks like the thru. In between it differs enough from the thru to solve the problem.</p>
+</details>
 
 <div class="ex" data-title="TRL lines for on-wafer work to 110 GHz">
 <p>CPW on silicon, quasi-static (<a data-book="detectors">Ghione Eq. (4.59)</a>): $\varepsilon_{\mathrm{eff}} \approx (\varepsilon_r + 1)/2 = (11.9 + 1)/2 = 6.45$, $\sqrt{\varepsilon_{\mathrm{eff}}} = 2.54$. The line phase (K5.4), with the angle in degrees ($2\pi \to 360°$), solved for $\ell$; put $\Delta\phi = 160°$ at 110 GHz:</p>
@@ -263,6 +275,9 @@ $$ \Delta\phi = \frac{2\pi f\sqrt{\varepsilon_{\mathrm{eff}}}\,\ell}{c} \;\text{
 </script>
 
 <div class="trap"><p><b>TRL's reference impedance is the line, not 50 Ω.</b> On lossy silicon the line's $Z_0$ is complex and frequency-dependent. Unless it is measured and the data renormalised, a perfect 50 Ω device does not show $S_{11} = 0$.</p></div>
+<details class="inwords"><summary>In words</summary>
+<p>TRL is accurate, but accurate to the line that was drawn, not to 50 Ω.</p>
+</details>
 </section>
 
 <section class="sec" id="deembed">
@@ -279,12 +294,18 @@ $$ \mathbf{Z}_{\mathrm{DUT}} = (\mathbf{Y}_m - \mathbf{Y}_O)^{-1} - (\mathbf{Y}_
 <div class="where">$\mathbf{Y}_m$ measured (pads + device) · $\mathbf{Y}_O$ the pads alone (open) · $\mathbf{Y}_S$ the pads shorted at the device plane · $\mathbf{Z}_{\mathrm{DUT}}$ device · removes pad capacitance first, then lead impedance</div>
 </div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Calibration reaches plane ②, the probe tips; de-embedding is the step to plane ③, the device. ABCD matrices of a cascade multiply, so each known fixture half comes off by multiplying by its inverse on its own side; the catch is that each half must be known. In open–short, subtracting $\mathbf Y_O$ in admittance removes the shunt pad capacitance; turning the rest into an impedance and subtracting the short removes the series leads.</p>
+</details>
 
 <p>The cascade form needs the two fixture halves separately. The 2x-thru obtains them from one structure: the early part of its reflection belongs to the first half alone, and the other terms follow from the through transmission and the mirror symmetry.</p>
 <div class="eq key" data-label="2x-thru: the fixture from one measurement" data-src="IEEE P370 reference code IEEEP3702xThru.m (J. Ellison, 2021) · the algebra is Pozar's thru equations (4.80), (4.85a), (4.88)" data-cite="1">
 $$ e_{00} = \mathcal{G}_{t\lt\tau}\big\{S_{11}^{2x}\big\}, \qquad e_{11} = \frac{S_{11}^{2x} - e_{00}}{S_{21}^{2x}}, \qquad e_{01}^2 = S_{21}^{2x}\,\big(1 - e_{11}^2\big) $$
 <div class="where">$S^{2x}$ the measured 2x-thru (fixture A joined to its mirror B) · $\mathcal{G}_{t\lt\tau}$ time gate that keeps reflections arriving before $\tau$, the delay of the $S_{21}$ impulse peak (round trip through half A) · assumes the halves are mirror images ($e_{01}$ of A = $e_{10}$ of B)</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>One structure, two fixture halves back to back with nothing between them: anything reflected before $\tau$ has seen only half A, so the time gate isolates it, and the transmission and the symmetry give the rest.</p>
+</details>
 <p>Where (K5.7) comes from: the 2x-thru is Pozar's thru connection (§4.5 <a class="cite" href="#src-1">[1]</a>) with fixture A as the error box: its outer reflection $e_{00}$ plays $S_{11}$, its inner reflection $e_{11}$ plays $S_{22}$, its transmission $e_{01} = e_{10}$ plays $S_{12}$. Time separates $e_{00}$; the thru equations give the rest.</p>
 <div class="deriv">
 <div class="dl"><div class="dm">$$ S_{11}^{2x} = e_{00} + \frac{e_{11}\,e_{01}^2}{1 - e_{11}^2}, \qquad S_{21}^{2x} = \frac{e_{01}^2}{1 - e_{11}^2} $$</div><div class="dw">Pozar (4.80a, b) for A joined to its mirror B (B presents $e_{11}$ at the midpoint and $e_{00}$ at its outer port)</div></div>
@@ -348,6 +369,9 @@ $$ e_{00} = \mathcal{G}_{t\lt\tau}\big\{S_{11}^{2x}\big\}, \qquad e_{11} = \frac
 $$ \begin{gathered} \sigma_{\max}\big(\mathbf{S}(f)\big) \le 1 \;\;\text{(passive)}, \qquad \mathbf{S}(f) = \mathbf{S}^{\mathsf T}(f) \;\;\text{(reciprocal)} \\ h(t) = 0 \;\text{ for }\; t \lt 0 \;\;\text{(causal)} \end{gathered} $$
 <div class="where">$\sigma_{\max}$ largest singular value · $\mathbf{S}^{\mathsf T}$ transpose · $h(t)$ impulse response · IEEE 370 scores each property in % (frequency domain) and in mV at a stated data rate (time domain) · <a data-ch-link="J2"></a></div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>A passive structure such as a line or a pad should pass all three: no more power out than in, $S_{12} = S_{21}$, nothing out before something goes in. If de-embedded data fail one, suspect the method before the device.</p>
+</details>
 
 <div class="trap"><p><b>De-embedding can manufacture gain.</b> Remove a fixture model that is slightly too lossy and a passive line shows $|S_{21}| \gt 0$ dB. Check passivity, and test the method on a known structure: a de-embedded thru must return a thru.</p></div>
 </section>
@@ -366,12 +390,18 @@ $$ \Delta x_{\min} \approx \frac{v\,t_r}{2} = \frac{c\,t_r}{2\sqrt{\varepsilon_{
 <div class="where">$t_r$ 10–90 % rise time of the edge at the device · a feature shorter than $\Delta x_{\min}$ shows as a shallower, wider bump</div>
 </div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The VNA gives reflection against frequency, the TDR against time and so against position. The factor 2 is the round trip; the impedance relation is the reflection coefficient turned round, so $\rho = 0$ reads $Z_0$, positive reads higher, negative lower. The faster the edge, the finer the detail; a slow edge smears a short feature and its true depth is lost.</p>
+</details>
 
 <p>The plain reading is exact only for the first step. The wave reaching the second step passes the first step twice, scaled by $(1 + r_1)$ going in and $(1 - r_1)$ coming back, so the second reflection arrives scaled by $(1 - r_1^2)$ and added to $r_1$.</p>
 <div class="eq" data-label="Masking: the second step is read through the first" data-src="Derived: voltage transmission (1 + r₁) going in, (1 − r₁) coming back; re-reflections neglected">
 $$ \rho_2^{\mathrm{seen}} = r_1 + (1 - r_1^2)\,r_2, \qquad r_k = \frac{Z_k - Z_{k-1}}{Z_k + Z_{k-1}} $$
 <div class="where">$Z_k$ impedance of section $k$ ($Z_0$ the system) · the plain $Z(x)$ formula reads every step as if it were the first; layer-peeling algorithms undo this, one step at a time</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>A strong first discontinuity changes how everything behind it looks.</p>
+</details>
 
 <div class="demo" id="demo-tdr"></div>
 <script>
@@ -435,6 +465,10 @@ Course.demo('#demo-tdr', {
   }
 });
 </script>
+<details class="inwords"><summary>In words</summary>
+<p>At the defaults (5 ps edge at the device, a 30 Ω pad 600 µm long, then a 60 Ω line) the resolution $vt_r/2$ is 295 µm, so the pad is resolved and its deepest reading is 30.2 Ω. Just behind it the line reads 56.5 Ω, against 56.7 Ω from (K5.11): that is masking. A millimetre further, once the re-reflections inside the pad have died away, it reads 59.7 Ω (true 60 Ω).</p>
+<p>A slower edge or a shorter pad leaves the pad shorter than the resolution: the dip fills in and its bottom is no longer the pad impedance. A pad impedance further from 50 Ω enlarges the masking error behind it.</p>
+</details>
 
 <div class="ex" data-title="Reading through a discontinuity">
 <p>50 Ω system, an 80 Ω section, then a 30 Ω section. The step reflections, the second step as seen through the first, and its plain reading:</p>
@@ -443,6 +477,9 @@ $$ \begin{aligned} r_k &= \frac{Z_k - Z_{k-1}}{Z_k + Z_{k-1}} \;\text{(K5.11)}: 
 $$ \Delta x_{\min} \approx \frac{v\,t_r}{2} \;\text{(K5.10)} = \frac{118\um/\mathrm{ps} \times 20\un{ps}}{2} = 1.18\un{mm} $$
 <p>Longer than most on-chip discontinuities; there, fit a model to $S_{11}$ instead.</p>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The plain reading is wrong by more than 3 Ω only because of the step in front.</p>
+</details>
 </section>
 
 <section class="sec" id="eo">
@@ -493,6 +530,9 @@ $$ \begin{gathered} |H|_{\mathrm{dB(e)}} = 20\log_{10}\left|\frac{H(f)}{H(0)}\ri
 <div class="where">dB(e) electrical (RF power), dB(o) optical (modulated optical power) · the same curve gives two "3 dB bandwidths"</div>
 </div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Removing the reference divides by beliefs about the reference and the cables: if they are wrong the device inherits the error. The response is one curve; read with 20 log its 3 dB point is lower, read with 10 log it sits where the 20 log curve is down by 6 dB. Same device, two numbers, and a common cause of arguments between labs.</p>
+</details>
 
 <div class="demo" id="demo-eo"></div>
 <script>
@@ -545,6 +585,10 @@ Course.demo('#demo-eo', {
   }
 });
 </script>
+<details class="inwords"><summary>In words</summary>
+<p>At the defaults (6 dB electrode loss and $\Delta n = 0.10$, 1 dB of probe loss left in, no reference-photodiode pole) the true modulator has $f_{3\mathrm{dB,e}} = 36.7$ GHz and $f_{3\mathrm{dB,o}} = 84.1$ GHz, while the as-measured curve gives 24.9 GHz and 66.3 GHz: a −32 % bandwidth error from 1 dB of undivided loss.</p>
+<p>With zero probe loss the two curves coincide; an uncorrected photodiode pole pulls the measured bandwidth down again. The dB(o) display moves the reference lines, not the four marked frequencies. A gently rolling response is the most sensitive to small extra losses.</p>
+</details>
 
 <div class="ex" data-title="Three bandwidths for one modulator">
 <p>Demo defaults: true $f_{3\mathrm{dB,e}} = 36.7\un{GHz}$, $f_{6\mathrm{dB,e}} = 84.1\un{GHz}$.</p>
@@ -557,6 +601,9 @@ Course.demo('#demo-eo', {
 </div>
 
 <div class="trap"><p><b>The LCA circularity.</b> The modulator is measured against a reference photodiode that was itself measured on an LCA. When benches disagree, ask which reference, calibrated how and when, before debugging the modulator. (One way out, heterodyne calibration of the photodiode: appendix, (K5.A2).)</p></div>
+<details class="inwords"><summary>In words</summary>
+<p>This is "every reference is a device" in practice.</p>
+</details>
 </section>
 
 <section class="sec" id="optical">
@@ -592,17 +639,26 @@ Course.demo('#demo-eo', {
 <div class="key-row"><span><i class="sw" style="background:color-mix(in srgb, var(--c-opt) 12%, var(--surface));border-color:var(--c-opt)"></i>optical instrument</span><span><i class="sw line" style="border-top-color:var(--c-opt)"></i>light</span><span><i class="sw line" style="border-top-color:var(--c-ctrl);border-top-style:dashed"></i>trigger</span><span><i class="sw m-si"></i>Si</span><span><i class="sw m-ox"></i>SiO₂ (BOX + cladding)</span><span><i class="sw m-sub"></i>Si substrate</span></div>
 <figcaption><b>Drawn:</b> passive optical test set-up: a swept tunable laser, polarisation controller, grating couplers into and out of the DUT, and a power meter triggered sample-by-sample with the wavelength; the formula gives the measured trace $T(\lambda)$. Grating couplers are polarisation-selective band-pass filters, so the raw trace is the device times two coupler responses; a loopback on the same die removes them.</figcaption>
 </figure>
+<details class="inwords"><summary>In words</summary>
+<p>The reported numbers, $Q$, extinction, loss, are never read directly: they come out of a fit, so they are only as good as the model and the trace. The raw trace is first divided by the loopback, and the polarisation controller is there because the grating couplers accept only one polarisation.</p>
+</details>
 
 <h3>Ring Q from a Lorentzian fit</h3>
 <div class="eq" data-label="Fit model and loaded Q" data-src="Derived from the coupled-mode Lorentzian of B4 (Little et al. 1997)" data-cite="11">
 $$ T(\lambda) = T_{\mathrm{off}}\left[1 - \frac{1 - T_0}{1 + \big(2(\lambda - \lambda_0)/\delta\lambda\big)^2}\right], \qquad Q_L = \frac{\lambda_0}{\delta\lambda} $$
 <div class="where">$T_{\mathrm{off}}$ off-resonance level · $T_0$ normalised transmission at the dip (extinction $\mathrm{ER} = -10\log_{10}T_0$) · $\delta\lambda$ full width at half depth · $\lambda_0$ resonance</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Far from resonance the square term is large and $T = T_{\mathrm{off}}$; on resonance it is zero and $T = T_{\mathrm{off}}T_0$, the bottom of the dip; half a width from the centre it is one and the dip is half as deep. So $\delta\lambda$ is the width at half depth, and $Q_L$ is the resonance wavelength over it.</p>
+</details>
 <p>The loaded Q contains both the ring's own loss and the loss into the bus. The depth of the dip shows how unequal the two are, which is enough to split $Q_L$ into its parts but not to say which is the larger: hence the two signs.</p>
 <div class="eq key" data-label="From loaded Q and extinction to loss" data-src="Derived: √T₀ = |γᵢ − γ_c|/(γᵢ + γ_c) from B4's Lorentzian · Qᵢ → α: Chrostowski &amp; Hochberg Eq. (6.20)" data-cite="4">
 $$ Q_i = \frac{2Q_L}{1 \pm \sqrt{T_0}} \quad (+\ \text{under-},\; -\ \text{over-coupled}), \qquad \alpha = \frac{2\pi\,n_g}{Q_i\,\lambda} $$
 <div class="where">$Q_i$ intrinsic Q · $\alpha$ power loss in m⁻¹ (× 4.343/100 for dB/cm) · $\lambda$ wavelength · $n_g$ group index, from the measured free spectral range (FSR): $n_g = \lambda^2/(\mathrm{FSR}\cdot L)$, $L$ ring circumference</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>One spectrum gives three things: the width gives $Q_L$, the depth $T_0$, the resonance spacing $\ng$; together they give the waveguide loss, but twice, once for each sign, because $\sqrt{T_0}$ is a magnitude and the dip cannot tell which decay rate is larger.</p>
+</details>
 <p>Where (K5.15) comes from: start from the coupled-mode Lorentzian of <a data-ch-link="B4"></a>, equation (B4.61), with decay rates $\gamma_i = \omega_0/Q_i$ (loss) and $\gamma_e = \omega_0/Q_e$ (coupling, written $Q_c$ in the Background list: $1/Q_L = 1/Q_i + 1/Q_c$). The dip depth fixes their difference, the width their sum; the loss then follows from (B4.44).</p>
 <div class="deriv">
 <div class="dl"><div class="dm">$$ T_0 = \left(\frac{\gamma_i - \gamma_e}{\gamma_i + \gamma_e}\right)^2 \;\Rightarrow\; \sqrt{T_0} = \frac{|\gamma_i - \gamma_e|}{\gamma_i + \gamma_e} $$</div><div class="dw">(B4.61) at $\Delta\omega = 0$, normalised to $T_{\mathrm{off}}$; swapping $\gamma_i$ and $\gamma_e$ gives the same $T_0$, hence two answers</div></div>
@@ -668,6 +724,10 @@ Course.demo('#demo-ring', {
   }
 });
 </script>
+<details class="inwords"><summary>In words</summary>
+<p>At the defaults (true $Q_L = 5\e{4}$, 10 dB extinction, 1 % noise, 2.0 pm step) the fit gives a 30.9 pm linewidth, $Q_L = 50\,200$ (+0.3 %), 10.1 dB extinction and 15.4 sweep points per linewidth. Under-coupled that means $Q_i = 76\,500$ and 9.66 dB/cm; over-coupled $Q_i = 1.46\e{5}$ and 5.08 dB/cm: the two values bracket the truth, and the power spectrum cannot say which applies.</p>
+<p>A coarser step thins the points across the dip until the fit fails; a higher $Q$ narrows the dip so the same step becomes coarse sooner. More noise makes the fitted $Q$ wander; changing the extinction moves the two loss values apart or together.</p>
+</details>
 
 <div class="ex" data-title="Ring as a loss meter">
 <p>Measured full width at half maximum (FWHM) $\delta\lambda = 31$ pm at 1550 nm, extinction 10 dB ($\mathrm{ER} = -10\log_{10}T_0$ (K5.14): $T_0 = 0.1$, $\sqrt{T_0} = 0.316$), $n_g = 4.2$. Loaded Q from (K5.14), intrinsic Q and loss from (K5.15):</p>
@@ -683,6 +743,9 @@ $$ \begin{aligned} \alpha &= \frac{2\pi\,n_g}{Q_i\,\lambda} \;\text{(K5.15)} = \
 $$ \mathrm{IL}(L) = 2\eta_c + \alpha_{\mathrm{dB}}\,L, \qquad \hat\alpha = \frac{\sum (L_i - \bar L)(\mathrm{IL}_i - \overline{\mathrm{IL}})}{S_{xx}}, \qquad \sigma_{\hat\alpha} = \frac{s}{\sqrt{S_{xx}}} $$
 <div class="where">$\mathrm{IL}$ insertion loss (dB) of waveguides of length $L_i$ · $\eta_c$ loss per coupler (intercept/2) · $\alpha_{\mathrm{dB}}$ loss per length · bars: means over the $n$ lengths · $S_{xx} = \sum (L_i - \bar L)^2$ · $s$ scatter of the points about the line (coupler repeatability dominates) · 95 % interval: $\pm t_{0.975,\,n-2}\,\sigma_{\hat\alpha}$ (Student's t)</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The intercept at zero length is the two couplers, the slope the waveguide. The slope uncertainty shrinks with $\sqrt{S_{xx}}$, the spread of the lengths: long, widely spaced lengths help, repeating the same short lengths helps much less.</p>
+</details>
 
 <div class="demo" id="demo-cut"></div>
 <script>
@@ -720,6 +783,10 @@ Course.demo('#demo-cut', {
   }
 });
 </script>
+<details class="inwords"><summary>In words</summary>
+<p>At the defaults (true loss 1.5 dB/cm, 0.3 dB coupler scatter, five lengths to 4.5 cm, site 3) the fit gives 1.35 ± 0.28 dB/cm and $\eta_c = 3.20 \pm 0.40$ dB per coupler; the interval expected from the scatter alone is ±0.30 dB/cm, and the truth lies inside it.</p>
+<p>Stepping the site moves the points and the fit, and about one site in twenty puts the truth outside the interval, which is what 95 % means. A loss of a few tenths of a dB/cm is comparable with the interval; a 10 cm spiral shrinks it far more than extra lengths do. Low loss needs long waveguides, not more repeats.</p>
+</details>
 
 <div class="ex" data-title="How well can five spirals measure loss?">
 <p>Lengths 0.5, 1.5, 2.5, 3.5, 4.5 cm; $S_{xx} = \sum (L_i - \bar L)^2$ (K5.16) $= 10\un{cm^2}$; coupler scatter $s = 0.3\un{dB}$. Slope uncertainty and its 95 % interval (K5.16), with $t_{0.975,3} = 3.182$ from the Student's t table for $n - 2 = 3$ degrees of freedom:</p>
@@ -728,6 +795,9 @@ $$ \sigma_{\hat\alpha} = \frac{s}{\sqrt{S_{xx}}} \;\text{(K5.16)} = \frac{0.3}{\
 </div>
 
 <div class="trap"><p><b>Turn the laser down.</b> At milliwatt input a high-Q ring heats itself and its dip leans into a triangle (<a data-ch-link="B4"></a>): width and depth then depend on power and sweep direction. Lower the power until the fitted Q stops changing; step 3–5 times finer than the linewidth.</p></div>
+<details class="inwords"><summary>In words</summary>
+<p>A fit to a thermally distorted dip gives a wrong $Q$ however good the fit looks, and a step that is too coarse cannot resolve the dip at all.</p>
+</details>
 </section>
 
 <section class="sec" id="dc">
@@ -744,6 +814,9 @@ $$ P_{2\pi} = \frac{\mathrm{FSR}}{\Delta\lambda/\Delta P}, \qquad P_\pi = \tfrac
 <div class="where">FSR free spectral range · $\Delta\lambda/\Delta P$ measured resonance or fringe shift per heater power · use the electrical power $I^2R$ at the operating point: heater resistance rises with temperature</div>
 </div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>A fast model of a modulator or photodiode needs a doping, a capacitance, a series resistance, all available from slow, cheap measurements before the VNA is touched. Plotting $1/c_j^2$ against reverse bias gives a straight line: the slope gives the doping, and the line crosses zero at $V_R = -V_{bi}$. Knowing the shift per milliwatt gives the power for one full FSR, a $2\pi$ phase shift; half of it gives $\pi$.</p>
+</details>
 
 <div class="tbl-wrap"><table class="tbl">
 <thead><tr><th>Measurement</th><th>Gives</th><th>Watch for</th></tr></thead>
@@ -754,6 +827,9 @@ $$ P_{2\pi} = \frac{\mathrm{FSR}}{\Delta\lambda/\Delta P}, \qquad P_\pi = \tfrac
 <tr><td>Forward I–V</td><td>series resistance</td><td>contact resistance: four-wire</td></tr>
 <tr><td>Heater R + spectral shift</td><td>$P_\pi$, mW/FSR, crosstalk</td><td>R drifts with temperature; settling</td></tr>
 </tbody></table></div>
+<details class="inwords"><summary>In words</summary>
+<p>Each row has a parasitic that hides in the result unless removed, and each removal is a technique already met.</p>
+</details>
 
 <div class="ex" data-title="Heater efficiency from two spectra">
 <p>Ring with FSR 9.1 nm; at 10 mW of heater power the resonance moves 2.5 nm, so $\Delta\lambda/\Delta P = 2.5/10 = 0.25\un{nm/mW}$:</p>
@@ -801,12 +877,18 @@ $$ P_{2\pi} = \frac{\mathrm{FSR}}{\Delta\lambda/\Delta P} \;\text{(K5.18)} = \fr
 <div class="key-row"><span><i class="sw" style="background:color-mix(in srgb, var(--c-elec) 12%, var(--surface));border-color:var(--c-elec)"></i>electrical instrument</span><span><i class="sw" style="background:color-mix(in srgb, var(--c-opt) 12%, var(--surface));border-color:var(--c-opt)"></i>optical part</span><span><i class="sw" style="background:color-mix(in srgb, var(--c-ctrl) 12%, var(--surface));border-color:var(--c-ctrl)"></i>clock recovery, stress source</span><span><i class="sw line" style="border-top-color:var(--c-elec)"></i>electrical signal</span><span><i class="sw line" style="border-top-color:var(--c-opt)"></i>light (fibre)</span><span><i class="sw line" style="border-top-color:var(--c-ctrl)"></i>trigger</span></div>
 <figcaption><b>Drawn:</b> two block diagrams: top, transmitter test (pattern generator, driver, DUT transmitter, fibre, VOA, sampling scope with O/E filter and CRU trigger); bottom, receiver test (stressed-eye source, reference transmitter, VOA, DUT receiver, error detector). CRU clock-recovery unit: the scope sees only jitter faster than its loop corner, as a receiver would. VOA variable optical attenuator · SJ sinusoidal jitter · ISI inter-symbol interference. TDECQ itself: <a data-ch-link="I5"></a>.</figcaption>
 </figure>
+<details class="inwords"><summary>In words</summary>
+<p>The two halves mirror each other: a transmitter is tested with a reference receiver (the scope with its standard filter and clock recovery), a receiver with a reference transmitter carrying a calibrated amount of stress. Either way half of the link is a reference device.</p>
+</details>
 
 <p>The scope's response shapes the eye it displays, so the standard fixes that response: the same transmitter read through a wider filter gives a lower TDECQ, by 0.6–0.9 dB in a 2017 measurement (table in the appendix).</p>
 <div class="eq" data-label="The reference receiver filter" data-src="Fourth-order Bessel polynomial (normalised to unit delay, −3 dB at ω = 2.1139, computed here: −3.010 dB) · bandwidth: IEEE 802.3 Clause 121.8.5.1, 13.28125 GHz at 26.5625 GBd (P802.3bs C3.1 comment response); 26.5625 GHz at 53.125 GBd (400G-LR4-10 MSA)">
 $$ H(s) = \frac{105}{s^4 + 10s^3 + 45s^2 + 105s + 105}, \qquad s = j\,2.1139\,\frac{f}{f_{3\mathrm{dB}}}, \qquad f_{3\mathrm{dB}} = \tfrac12 \times \text{symbol rate} $$
 <div class="where">$s$ normalised complex frequency · a fixed, near-linear-phase low-pass that every lab must reproduce (O/E converter + scope response) · −13.4 dB at $2f_{3\mathrm{dB}}$</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The eye shown is the transmitter seen through this filter, not the transmitter alone. Its shape is a fixed polynomial and its width is tied to the symbol rate, so two labs that build it correctly see the same eye.</p>
+</details>
 
 
 <div class="tbl-wrap"><table class="tbl">
@@ -816,6 +898,9 @@ $$ H(s) = \frac{105}{s^4 + 10s^3 + 45s^2 + 105s + 105}, \qquad s = j\,2.1139\,\f
 <tr><td>PRBS13Q</td><td>PAM4, short</td><td>level measurements: optical modulation amplitude OMA<sub>outer</sub>, extinction ratio</td></tr>
 <tr><td>SSPRQ</td><td>PAM4, ≈ 65 000 symbols</td><td>TDECQ and stressed-eye calibration: built to contain stressful runs</td></tr>
 </tbody></table></div>
+<details class="inwords"><summary>In words</summary>
+<p>Each pattern has one job: the long one for counting errors, the short one for levels, the specially built one for stress tests.</p>
+</details>
 
 <div class="ex" data-title="Why nobody measures 10⁻¹⁵">
 <p>Zero errors in $N$ bits bounds the BER at 95 % confidence when $N = -\ln(1 - 0.95)/\mathrm{BER} = 3/\mathrm{BER}$ (the rule of three, (I4.2) in <a data-ch-link="I4"></a>); at bit rate $R_b$ that takes $t = N/R_b = 3/(\mathrm{BER}\,R_b)$:</p>
@@ -870,6 +955,9 @@ $$ \begin{aligned} 10^{-12} \text{ at } 106.25\un{Gb/s}&: \; t = \frac{3}{\mathr
 $$ \mathrm{TL} = \mathrm{USL} - U, \qquad Y = \Phi\!\left(\frac{\mathrm{TL} - \mu}{\sigma}\right), \qquad C_{pk} = \frac{\mathrm{USL} - \mu}{3\sigma} $$
 <div class="where">TL test limit · USL upper spec limit · $U$ expanded measurement uncertainty · $\mu$, $\sigma$ process mean and spread · $Y$ fraction passing · $\Phi$ normal cumulative distribution · $C_{pk}$ process capability</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>To be sure a passing part meets the spec despite a tester uncertain by $U$, only parts that read better than $\mathrm{USL} - U$ pass; the yield is the area of the process distribution below that tighter limit. $C_{pk}$ counts how many three-sigma widths fit between the mean and the spec limit.</p>
+</details>
 
 <div class="ex" data-title="What measurement uncertainty costs">
 <p>Insertion-loss spec ≤ 3.0 dB; process $\mu = 2.4\un{dB}$, $\sigma = 0.15\un{dB}$. Capability, and the yield of a perfect test ($\mathrm{TL} = \mathrm{USL}$):</p>
@@ -955,6 +1043,9 @@ $$ \begin{aligned} \mathrm{TL} &= \mathrm{USL} - U \;\text{(K5.20)} = 3.0 - 0.3 
 <div class="key-row"><span><i class="sw" style="background:color-mix(in srgb, var(--c-ctrl) 12%, var(--surface));border-color:var(--c-ctrl)"></i>data checks (both files)</span><span><i class="sw" style="background:var(--surface-2);border-color:var(--ink-2)"></i>electrical stage</span><span><i class="sw" style="background:color-mix(in srgb, var(--c-opt) 12%, var(--surface));border-color:var(--c-opt)"></i>electro-optic stage</span><span><i class="sw line" style="border-top-color:var(--c-ctrl);border-top-style:dashed"></i>failure sends you back down</span></div>
 <figcaption><b>Drawn:</b> the correlation ladder of the table above as a staircase. Each step adds one thing to the step below it, with the comparison and the starting tolerance (a template, not a standard); under each step is the test structure of the next table that measures it. The end-to-end eye, TDECQ and BER come last because they cannot say which stage is wrong.</figcaption>
 </figure>
+<details class="inwords"><summary>In words</summary>
+<p>The ladder is ordered by what can be wrong: first check that the data are physical, then the simplest structure, then add one thing at a time.</p>
+</details>
 
 
 <div class="tbl-wrap"><table class="tbl">
@@ -968,6 +1059,9 @@ $$ \begin{aligned} \mathrm{TL} &= \mathrm{USL} - U \;\text{(K5.20)} = 3.0 - 0.3 
 <tr><td>Spirals; rings at two gaps</td><td>loss, separated from coupling</td></tr>
 <tr><td>Grating-coupler loopbacks</td><td>coupler loss for every optical test</td></tr>
 </tbody></table></div>
+<details class="inwords"><summary>In words</summary>
+<p>Read with the ladder: if a structure is not on the mask, the matching stage cannot be checked.</p>
+</details>
 
 <div class="trap"><p><b>Fitting the end-to-end curve is not correlation:</b> it reproduces one measurement and predicts nothing. Fit only what cannot be measured (slab resistance, roughness), record every adjusted value, and state the band: "within 5 % of dB/mm to 40 GHz".</p></div>
 
@@ -1039,6 +1133,9 @@ $$ \begin{aligned} \Delta\phi &= \frac{2\pi f\sqrt{\varepsilon_{\mathrm{eff}}}\,
 $$ S_{11m} = e_{00} + \frac{e_{10}e_{01}\,(S_{11} - e_{22}\Delta)}{1 - e_{11}S_{11} - e_{22}S_{22} + e_{11}e_{22}\Delta}, \qquad S_{21m} = e_{30} + \frac{e_{10}e_{32}\,S_{21}}{1 - e_{11}S_{11} - e_{22}S_{22} + e_{11}e_{22}\Delta} $$
 <div class="where">$\Delta = S_{11}S_{22} - S_{12}S_{21}$ · $e_{22}$ load match · $e_{10}e_{32}$ transmission tracking · $e_{30}$ isolation · correcting $S_{21}$ needs all four true $S_{ij}$</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>With $e_{22} = 0$ the reflection collapses back to (K5.1); the load match at the far end is what brings $S_{22}$ and $\Delta$ into it. Because the shared denominator contains $S_{11}$ and $S_{22}$, a transmission cannot be corrected from the transmission alone: full two-port data, measured in both directions, are needed.</p>
+</details>
 
 <h3>Heterodyne calibration of a photodiode</h3>
 <p>This belongs to Section 5: a way out of the LCA circularity of the trap there, a reference photodiode calibrated without a reference modulator.</p>
@@ -1047,6 +1144,9 @@ $$ S_{11m} = e_{00} + \frac{e_{10}e_{01}\,(S_{11} - e_{22}\Delta)}{1 - e_{11}S_{
 $$ i(t) = \mathcal{R}\Big[P_1 + P_2 + 2\sqrt{P_1P_2}\;\big|H_{\mathrm{PD}}(\Delta f)\big|\cos(2\pi\,\Delta f\,t + \varphi)\Big], \qquad \Delta f = |f_1 - f_2| $$
 <div class="where">$\mathcal{R}$ responsivity · $P_{1,2}$, $f_{1,2}$ powers and optical frequencies of two lasers · $\varphi$ beat phase · the beat has a known depth (100 % for $P_1 = P_2$), so $|H_{\mathrm{PD}}|$ is measured without a reference modulator</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The bracket is two-beam interference, $I_1 + I_2 + 2\sqrt{I_1I_2}\cos$: the two lasers interfere on the detector and make an optical test signal of exactly known depth; tuning one laser sweeps $\Delta f$.</p>
+</details>
 
 <h3>How much the reference-receiver filter moves TDECQ</h3>
 <p>This belongs to Section 8: measured TDECQ of one transmitter read through reference receivers of four bandwidths, the evidence for fixing the filter (K5.19) in the standard.</p>

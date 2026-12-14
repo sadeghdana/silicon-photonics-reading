@@ -85,6 +85,9 @@
   <li><b>$C_T\,B^3$</b>In a fixed technology the mean-square noise scales with capacitance and with bandwidth cubed.</li>
 </ul>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Two of the background items return here in a new role. The feedback resistor $R_F$ that sets the gain is itself a noisy resistor, so the gain element is also a noise source. And the input capacitance $C_T$ that limited the bandwidth in <a data-ch-link="H1"></a> turns out to make noise as well.</p>
+</details>
 
 <section class="sec" id="input-referred">
 <h2>Input-referred noise current</h2>
@@ -95,14 +98,24 @@
 $$ I_{n,\mathrm{TIA}}^2(f) = \frac{V_{n,\mathrm{out}}^2(f)}{|Z_T(f)|^2} \qquad \left[\mathrm{A^2/Hz}\right] $$
 <div class="where">$V_{n,\mathrm{out}}^2(f)$ output noise-voltage PSD, V²/Hz · $Z_T(f)$ transimpedance, V/A</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Read (H2.1) as a recipe: at each frequency, take the output noise power density and divide it by $|Z_T|^2$. What remains is a current-noise density at the input, at the same node and in the same units as the photocurrent $i_p$. It depends on frequency because both $V_{n,\mathrm{out}}^2$ and $Z_T$ do. This spectrum is the first of the three numbers.</p>
+</details>
 <p>That density is a function of frequency. To get a single number, integrate the output noise over all frequencies, take the square root and divide by the midband transimpedance; this is the rms noise current. Dividing it by the square root of the noise bandwidth then gives an averaged density.</p>
 <div class="eq key" data-label="RMS noise current and averaged density" data-src="Säckinger (2018) Eqs. (5.6), (5.8)" data-cite="1">
 $$ i_{n,\mathrm{TIA}}^{\mathrm{rms}} = \frac{1}{|Z_{T0}|}\sqrt{\int_0^{\infty} |Z_T(f)|^2\, I_{n,\mathrm{TIA}}^2(f)\,\dd f}\,, \qquad\qquad I_{n,\mathrm{TIA}}^{\mathrm{avg}} = \frac{i_{n,\mathrm{TIA}}^{\mathrm{rms}}}{\sqrt{BW_n}} $$
 <div class="where">$Z_{T0}$ midband transimpedance · $BW_n$ white-noise bandwidth of $|Z_T|^2$ (1.11 · BW<sub>3dB</sub> for a Butterworth response; table below) · $I_{n}^2(f)$ spectrum, pA²/Hz · $i_n^{\mathrm{rms}}$ total, µA — this is what sets sensitivity · $I_n^{\mathrm{avg}}$ averaged density, pA/√Hz — for comparing TIAs of different speed</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Inside the integral, $|Z_T(f)|^2\,I_{n,\mathrm{TIA}}^2(f)$ is the output noise density again, so the integral adds up the output noise over all frequencies. The factor $|Z_T|^2$ shapes it: noise far above the band, where the gain has rolled off, does not count. The square root gives the rms output voltage, and dividing by $|Z_{T0}|$ brings it back to the input as a current.</p>
+<p>The rms total grows with bandwidth simply because the integral runs over more frequencies. The averaged density removes that growth, so it tells you whether a TIA is also noisier per hertz.</p>
+</details>
 
 <p>So the three numbers are the spectrum, the rms total and the averaged density. Only the rms total sets sensitivity. The averaged density takes the bandwidth out, so that TIAs of different speed can be compared.</p>
 <div class="trap"><p><b>The low-frequency density is not the averaged density.</b> A TIA with 5 pA/√Hz at 100 MHz can easily have $I_n^{\mathrm{avg}} = 10$ pA/√Hz, because the spectrum rises as $f^2$ toward the band edge. Multiplying the low-frequency density by $\sqrt{BW}$ underestimates the noise.</p></div>
+<details class="inwords"><summary>In words</summary>
+<p>Whenever a datasheet gives a single noise density at one frequency, ask which of the three numbers it is and at which frequency it was measured.</p>
+</details>
 
 </section>
 
@@ -135,6 +148,9 @@ $$ I_{n,\mathrm{TIA}}^2(f) \;=\; \underbrace{\frac{4kT}{R_F}}_{\text{feedback re
 $$ I_{n,\mathrm{in},D}^2(f) = \underbrace{\frac{4kT\,\Gamma}{g_m}}_{\text{gate voltage noise}} \times \underbrace{\left[\frac{1}{R_F^2} + (2\pi f\,\tilde C_T)^2\right]}_{|Y_{\mathrm{in}}|^2} $$
 <div class="where">At high frequency the admittance is the capacitor, $2\pi f \tilde C_T$, and the noise current grows as $f^2$. More capacitance, more noise.</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>A white voltage across a resistor drives a white current; the same white voltage across a capacitor drives a current that grows with frequency, because the capacitor's admittance $2\pi f\tilde C_T$ grows with frequency. Squared for power, that is the $f^2$. The other part of the bracket, $1/R_F^2$, gives the FET's own white contribution $4kT\Gamma/(g_m R_F^2)$: the small term put into the "…" of (H2.3), a fraction $\Gamma/(g_m R_F)$ of the resistor floor.</p>
+</details>
 <p>The schematic below shows the same step: the noise voltage source in series with the amplifier input, and the capacitance to ground that turns it into a current.</p>
 <figure class="fig">
 <svg class="sch" viewBox="0 0 720 200" role="img" aria-label="The channel noise as a voltage source in series with the amplifier input. It sits across the input node, where the total capacitance to ground turns it into a noise current that grows with frequency.">
@@ -171,6 +187,9 @@ $$ I_{n,\mathrm{in},D}^2(f) = \underbrace{\frac{4kT\,\Gamma}{g_m}}_{\text{gate v
 $$ f_{c} = \frac{1}{2\pi \tilde C_T}\sqrt{\frac{g_m}{\Gamma\,R_F}} $$
 <div class="where">$f_c$ frequency at which the $f^2$ term equals the feedback-resistor floor. Keeping the FET's own white term gives Säckinger <a class="cite" href="#src-1">[1]</a>'s slightly higher $f_{c2} = \sqrt{g_m R_F/\Gamma + 1}\,/\,(2\pi R_F \tilde C_T)$ (§6.3; Eq. I.74)</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The corner divides the spectrum by cause: below $f_c$ the TIA's noise is set by the feedback resistor, above it by the input capacitance and the input transistor. In Säckinger's $f_{c2}$ the $+1$ under the square root is the FET's own white term, the $1/R_F^2$ part of (H2.4); it raises the floor slightly and so pushes the corner up a little.</p>
+</details>
 
 <p>A larger $R_F$ lowers the floor and, through the square root, also lowers the corner; a larger $\tilde C_T$ lowers the corner directly. In the demo below, move each control and watch the corner mark: above it the total follows the channel-noise line.</p>
 <div class="demo" id="demo-psd"></div>
@@ -263,6 +282,10 @@ Course.demo('#demo-psd', {
   }
 });
 </script>
+<details class="inwords"><summary>In words</summary>
+<p>At the defaults ($R_F = 300$ Ω, $C_T = 100$ fF, $g_m = 60$ mS, $\Gamma = 1.5$) the white floor is 7.4 pA/√Hz and the corner sits at 18.4 GHz. The total lifts off the floor well before the corner, and at 30 GHz it is already 14.2 pA/√Hz, about twice the floor.</p>
+<p>Raise $R_F$: the floor drops and the corner slides left, while the channel-noise line does not move, since $R_F$ is absent from that term. Raise $C_T$ or $\Gamma$: the channel-noise line moves up and the corner moves left. Raise $g_m$: the line moves down and the corner moves right. In every case the total follows the floor below the corner and the channel-noise line above it.</p>
+</details>
 
 </section>
 
@@ -327,6 +350,9 @@ $$ \begin{aligned} \overline{i_{n,\mathrm{TIA}}^2} &= \alpha_0\,BW_n + \frac{\al
 <tr><td>Brick-wall</td><td class="num">1.00 · BW<sub>3dB</sub></td><td class="num">1.00 · BW<sub>3dB</sub></td></tr>
 </tbody></table></div>
 <p class="lead">Source: Säckinger (2018) Table 4.7. <a class="cite" href="#src-1">[1]</a> A single-pole response never stops collecting $f^2$ noise — the roll-off must be at least second-order.</p>
+<details class="inwords"><summary>In words</summary>
+<p>The sharper the roll-off, the closer both noise bandwidths come to the 3 dB bandwidth, and $BW_{n2}$ is always the larger one except for the ideal brick wall. The ∞ in the first row: a single-pole response falls as $1/f^2$ in power while the $f^2$ noise rises just as fast, so the integrand never decays and the integral never settles.</p>
+</details>
 
 <p>The example below puts numbers into the two terms. The mean-square values add, so the rms values combine as a root sum of squares.</p>
 <div class="ex" data-title="Säckinger's 10 Gb/s FET TIA: the two noise terms">
@@ -338,6 +364,9 @@ $$ \begin{aligned} \overline{i_{n,\mathrm{white}}^2} &= \frac{4kT}{R_F}\,BW_n \;
 $$ i_{n,\mathrm{TIA}}^{\mathrm{rms}} = \sqrt{\overline{i_{n,\mathrm{white}}^2} + \overline{i_{n,f^2}^2}} = \sqrt{(458\un{nA})^2 + (762\un{nA})^2} = 889\un{nA} \qquad\text{(his Eq. 6.54)} $$
 <p>The $f^2$ term dominates even though the low-frequency density, $\sqrt{4kT/R_F}$ (H2.3), is 5.3 pA/√Hz, all feedback-resistor noise. Averaged density, $I_{n,\mathrm{TIA}}^{\mathrm{avg}} = i_{n,\mathrm{TIA}}^{\mathrm{rms}}/\sqrt{BW_n}$ (H2.2) $= 889\un{nA}/\sqrt{7.60\e{9}\un{Hz}} = 10.2$ pA/√Hz — nearly twice the low-frequency value, yet still below the 18 pA/√Hz of a plain 50 Ω resistor.</p>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Looking only at the low-frequency end of the spectrum would miss most of the noise: the 5.3 pA/√Hz floor accounts only for the 458 nA white term, while the $f^2$ term, negligible at low frequency, contributes the larger 762 nA. This is the trap of the input-referred noise section in numbers.</p>
+</details>
 </section>
 
 <section class="sec" id="b3">
@@ -408,6 +437,10 @@ Course.demo('#demo-b3', {
   }
 });
 </script>
+<details class="inwords"><summary>In words</summary>
+<p>At the defaults (28 GHz, $C_D = 50$ fF, $f_T = 250$ GHz, 0.9 A/W) the feedback resistor at the transimpedance limit is 254 Ω and the input-referred noise is 2.25 µA rms; the averaged density is 12.8 pA/√Hz and the NRZ sensitivity −17.6 dBm in average power, −14.5 dBm in OMA.</p>
+<p>Moving the bandwidth slider slides the dot along the total: each doubling multiplies the rms noise by about 2.8 ($2\sqrt2$) and divides $R_F$ by four. Halving $C_D$ moves all three lines down (3 dB electrical, 1.5 dB optical); raising $f_T$ also lowers them. The two dashed lines stay parallel, so bandwidth alone never changes which term wins.</p>
+</details>
 
 <p><b>The cube law holds when $A_0 f_A$, $g_m$ and the capacitances stay fixed.</b> The next example shows what changes when the technology is scaled together with the bandwidth.</p>
 <div class="ex" data-title="What faster transistors buy back">
@@ -452,6 +485,9 @@ $$ \overline{i_{n,f^2}^2} \;\propto\; \frac{(C_D + \tilde C_I)^2}{g_m} = \frac{(
   }));
 })();
 </script>
+<details class="inwords"><summary>In words</summary>
+<p>The curve is symmetric on the log axis: a transistor $x$ times too large costs the same as one $x$ times too small (last step of the derivation above). Because the minimum is so broad, the optimum need not be hit exactly; only a mismatch of many times, too small or too large, costs real sensitivity.</p>
+</details>
 
 <p>The optimised $f^2$ term and the white term at the transimpedance limit are both proportional to capacitance. Any capacitance added between the photodiode and the TIA therefore raises the noise power in proportion, as the example shows.</p>
 <div class="ex" data-title="What 30 fF of packaging costs">
@@ -496,6 +532,9 @@ $$ I_p^{\times} = \frac{\left(I_{n,\mathrm{TIA}}^{\mathrm{avg}}\right)^2}{2q} \q
 $$ I_{n,\mathrm{TIA}}^2(f) = \frac{4kT}{R_F} + \frac{2qI_C}{\beta} + 2qI_C\,\frac{(2\pi\tilde C_T)^2}{g_m^2}\,f^2 + 4kT R_b\,(2\pi C_D)^2 f^2 + \dots, \qquad g_m = \frac{I_C}{V_T} $$
 <div class="where">$I_C$ collector current · $\beta$ current gain · $R_b$ base resistance · $V_T = kT/q \approx 26$ mV. Raising $I_C$ increases the white term and reduces the $f^2$ term, so there is an optimum bias current.</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Term by term: $4kT/R_F$ is the same feedback-resistor floor as in the FET case (H2.3), and $2qI_C/\beta$ is the shot noise of the base current, also white. The collector shot noise is white at the collector; divided by $g_m$ it becomes a voltage at the input, and the input capacitance turns it into an $f^2$ current, exactly as the channel noise does in a FET (H2.4). The last term is the thermal noise of the base resistance $R_b$ driving the photodiode capacitance $C_D$, a second $f^2$ term.</p>
+</details>
 
 <p>Because $g_m = I_C/V_T$, the collector-shot $f^2$ term falls as $1/I_C$ while the base-shot white term rises with $I_C$; that is the origin of the optimum bias. The table compares the two front-ends term by term.</p>
 <div class="tbl-wrap"><table class="tbl">
@@ -506,6 +545,9 @@ $$ I_{n,\mathrm{TIA}}^2(f) = \frac{4kT}{R_F} + \frac{2qI_C}{\beta} + 2qI_C\,\fra
 <tr><td>Main design knob</td><td>transistor width (sets $\tilde C_I$ and $g_m$)</td><td>collector current and emitter area</td></tr>
 <tr><td>Typical use</td><td>monolithic / CMOS receivers, lowest power</td><td>highest bandwidth and linearity, 50–100+ GBd linear TIAs</td></tr>
 </tbody></table></div>
+<details class="inwords"><summary>In words</summary>
+<p>Both front-ends share the feedback-resistor floor, and both have an $f^2$ rise that grows with the square of the input capacitance. They differ only in which transistor noise drives that rise, and so in which knob is turned against it.</p>
+</details>
 </section>
 
 <section class="sec sources" id="sources">

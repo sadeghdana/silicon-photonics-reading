@@ -172,11 +172,17 @@ window.LabelSpot = window.LabelSpot || function (P, curves) {
 <tr><td>7 Tape-out gate</td><td>Layer-map mismatch, stale DRC deck</td></tr>
 <tr><td>8 Fab and test (<a data-ch-link="K5"></a>)</td><td>Model error — fixed only next spin</td></tr>
 </tbody></table></div>
+<details class="inwords"><summary>In words</summary>
+<p>Photonics did not invent a new flow; it took the same steps and asked at each one what else can go wrong when the signal is light. Each failure is cheapest to catch at its own stage; one that slips through to the last row is fixed only next spin.</p>
+</details>
 
 <div class="eq key" data-label="Expected time and cost to working silicon" data-src="Derived: number of spins to the first success is geometric with success probability p">
 $$ \mathbb{E}[N_{\mathrm{spin}}] = \frac{1}{p}, \qquad \mathbb{E}[T] = \frac{T_{\mathrm{cycle}}}{p}, \qquad \mathbb{E}[C] = \frac{C_{\mathrm{spin}}}{p} $$
 <div class="where">$N_{\mathrm{spin}}$ spins until the design meets spec · $p$ success probability per spin · $T_{\mathrm{cycle}}$ design-to-data time per spin · $C_{\mathrm{spin}}$ cost per spin (mask share, wafers, engineering)</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>With a 50 % chance per spin, two spins are expected; time and cost simply scale with the number of spins.</p>
+</details>
 <p>Where (K2.1) comes from: each spin succeeds independently with the same probability $p$, so the first working spin is the $n$-th with probability $(1-p)^{n-1}p$ (a geometric distribution). Its mean is a power series in $1-p$; time and cost are that count times a fixed amount per spin.</p>
 <div class="deriv">
 <div class="dl"><div class="dm">$$ P(N_{\mathrm{spin}} = n) = (1-p)^{n-1}\,p, \qquad n = 1, 2, 3, \dots $$</div><div class="dw">$n-1$ failed spins, then a success; spins independent</div></div>
@@ -209,6 +215,9 @@ $$ p = 0.5 \;\Rightarrow\; \mathbb{E}[T] = \frac{T_{\mathrm{cycle}}}{p} = \frac{
 <tr><td>Fill rules, keep-out layers</td><td>Density windows; <i>SiKO</i>, <i>M1KO</i>: no tile here</td><td>4, 5</td></tr>
 </tbody></table></div>
 <p><span class="asof">Generic Silicon Photonics (GSiP) PDK, Chrostowski &amp; Hochberg <a class="cite" href="#src-1">[1]</a> (C&amp;H) §10.1; layer numbers from their Table 10.2.</span></p>
+<details class="inwords"><summary>In words</summary>
+<p>A waveguide or a junction is never drawn as such: flat shapes go on separate layers and the device appears where they overlap. Almost every stage of the flow reaches into the PDK; it is the foundry's whole description of what it can make, in a form the tools can read.</p>
+</details>
 
 <figure class="fig">
 <svg class="sch" viewBox="0 0 720 340" role="img" aria-label="Drawn mask layers of a rib pn phase shifter, each shown as a bar spanning the x-range of its polygon, aligned above the cross-section the fab produces from them.">
@@ -260,6 +269,9 @@ $$ p = 0.5 \;\Rightarrow\; \mathbb{E}[T] = \frac{T_{\mathrm{cycle}}}{p} = \frac{
 </figure>
 
 <div class="trap"><p><b>Drawn is not printed.</b> Corners round, dense and isolated lines print differently (proximity), sidewalls slope. PCells carry the foundry's corrections, your own devices do not — hence κ- and loss-extraction test structures (C&amp;H §11.1.1).</p></div>
+<details class="inwords"><summary>In words</summary>
+<p>This is "instantiate, don't draw" seen from the other side: drawing an own device takes on the job of finding out what it really prints as.</p>
+</details>
 </section>
 
 <section class="sec" id="models">
@@ -274,6 +286,9 @@ $$ p = 0.5 \;\Rightarrow\; \mathbb{E}[T] = \frac{T_{\mathrm{cycle}}}{p} = \frac{
 <tr><td>3-D FDTD</td><td>Short, abrupt: gratings, Y-branches, crossings</td><td>Full $S(\lambda)$ incl. reflections, one run</td></tr>
 <tr><td>Measurement</td><td>Anything fabricated</td><td>Calibrated model — closes loop 8 → 2</td></tr>
 </tbody></table></div>
+<details class="inwords"><summary>In words</summary>
+<p>As in electronics, the circuit is designed with models, not with a device solver per component. The last row matters most over time: a model is only as good as its last comparison with real silicon.</p>
+</details>
 <figure class="fig">
 <svg class="sch" viewBox="0 0 720 250" role="img" aria-label="From solver to circuit: a solver or a measurement gives an S of lambda table of 32 032 real numbers for a four-port coupler; a cubic fit reduces it to 65 numbers; a passivity test either sends the model back to be refitted or passes it into the model library; the circuit simulator loads the models and cascades the S-matrices of the components.">
   <rect class="box" x="10" y="40" width="140" height="66" rx="8"/>
@@ -335,10 +350,16 @@ $$ p = 0.5 \;\Rightarrow\; \mathbb{E}[T] = \frac{T_{\mathrm{cycle}}}{p} = \frac{
 $$ \mathbf{b} = \mathbf{S}\,\mathbf{a}, \qquad \mathrm{IL} = -20\log_{10}|S_{21}|, \qquad \mathrm{RL} = -20\log_{10}|S_{11}| $$
 <div class="where">$\mathbf{a}$ incident and $\mathbf{b}$ outgoing mode amplitudes per port · $\mathbf{S}$ complex S-matrix (amplitude and phase) · IL insertion loss · RL return loss</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The factor is 20, not 10, because S-parameters are amplitudes and power goes as their square. $S_{21}$ is what reaches port 2 for light sent into port 1; $S_{11}$ is what comes back out of port 1.</p>
+</details>
 <div class="eq key" data-label="Reciprocity and passivity" data-src="Reciprocity: Chrostowski &amp; Hochberg §9.3.2 · passivity norm test: their Eq. (9.3)" data-cite="1">
 $$ \mathbf{S} = \mathbf{S}^{\mathsf T}, \qquad\qquad \lVert \mathbf{S}(j\omega) \rVert_2 \le 1 \;\;\text{at every }\omega $$
 <div class="where">$\mathbf{S}^{\mathsf T}$ transpose: passive optics is reciprocal, $S_{12} = S_{21}$ · $\omega$ angular frequency · $\lVert\cdot\rVert_2$ largest singular value: the component cannot create power</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Two physical laws every model of a passive component must obey: light going one way through it sees the same transmission as light going back, and no combination of inputs comes out with more power than went in. A model that breaks either is not describing a real passive device.</p>
+</details>
 <p>Where (K2.3) comes from: take the amplitudes of (K2.2) power-normalised, so $|a_i|^2$ is the power into port $i$. Reciprocity is the Lorentz reciprocity theorem, which Chrostowski &amp; Hochberg (§9.3.2, and §2.2.4 for the general statement) invoke for any linear, time-invariant passive device; passivity is the requirement that no input comes out with more power than went in, which C&amp;H state as the norm-2 test, their Eq. (9.3).</p>
 <div class="deriv">
 <div class="dl"><div class="dm">$$ \sum_i \left(a_i\,b'_i - b_i\,a'_i\right) = 0 $$</div><div class="dw">Lorentz reciprocity between any two excitations $(\mathbf a, \mathbf b)$ and $(\mathbf a', \mathbf b')$ of a device made of reciprocal materials (symmetric $\varepsilon$, no magneto-optics), the same mode at each port</div></div>
@@ -359,13 +380,22 @@ $$ y(\lambda) = a_0 + a_1(\lambda - \lambda_0) + a_2(\lambda-\lambda_0)^2 + a_3(
 $$ S_{21} = e^{-\alpha \ell/2}\, e^{-j 2\pi \neff(\lambda)\,\ell/\lambda}, \qquad \neff(\lambda) \approx n_1 + n_2(\lambda-\lambda_0), \qquad \ng = n_1 - \lambda_0 n_2 $$
 <div class="where">$\alpha$ power loss per length · $\ell$ routed length (from post-layout extraction) · $n_1$, $n_2$ fit coefficients</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The loss factor has $\alpha/2$ because $\alpha$ is a power loss and $S_{21}$ an amplitude; the second factor is the phase picked up over $\ell$. The length comes from post-layout extraction, so the model is finished only once the layout says how long each route really is.</p>
+</details>
 
 <div class="ex" data-title="Why compact models, in numbers">
 <p>An FDTD result for a directional coupler (4 ports, complex values over 1001 wavelengths) is $4 \times 4 \times 1001 \times 2 = 32\,032$ real numbers; the cubic fit (K2.4) of the same coupler holds 65, with an error of $10^{-3}$–$10^{-4}$ on the through and cross terms (C&amp;H §9.4.3).</p>
 <p>The cost: the fit drops internal-reflection ripple — check once that the circuit does not care.</p>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>A smooth cubic cannot follow a fast ripple, so a circuit sensitive to small reflections inside a component would have them hidden.</p>
+</details>
 
 <div class="trap"><p><b>A non-passive model makes a ring lase.</b> FDTD error can push $\lVert\mathbf S\rVert_2$ slightly above 1 (C&amp;H show it for a low-loss coupler); inside a resonator that becomes a nonphysical gain peak. Test passivity before a model enters the library; enforce it if needed (§9.4.4).</p></div>
+<details class="inwords"><summary>In words</summary>
+<p>A ring sends light round the same coupler many times; a tiny excess above one, multiplied over many round trips, grows into apparent gain, so the simulator shows a ring that amplifies, which no real passive ring can do. Hence (K2.3) is a test run on every model.</p>
+</details>
 </section>
 
 <section class="sec" id="layout">
@@ -387,6 +417,9 @@ $$ S_{21} = e^{-\alpha \ell/2}\, e^{-j 2\pi \neff(\lambda)\,\ell/\lambda}, \qqua
 $$ X = \kappa^2 = \sin^2\!\left(\frac{\pi}{2}\,\frac{L}{L_x(g)}\right), \qquad L_x^{\mathrm{strip}} = 10^{\,0.0037645\,g + 0.799434}\ \mu\mathrm{m} $$
 <div class="where">$X$ power coupled to the neighbour · $L$ parallel run length · $L_x$ cross-over length · $g$ gap in nm</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>This is the directional coupler of the background box: at $L = L_x$ all the power crosses; for $L \ll L_x$ only a small fraction does. $L_x$ grows tenfold for every fixed step in gap, so a modest increase in gap buys a large increase in the length that can run side by side.</p>
+</details>
 <p>Where (K2.6) comes from: two parallel guides are the directional coupler of <a data-ch-link="B2"></a>. Following Chrostowski &amp; Hochberg Eqs. (4.1)–(4.8), solve the coupled-mode equations (B2.1) with all the light launched in the aggressor, and write the coupling per length through the cross-over length (B2.2). The gap law $L_x(g)$ is a fit to mode-solver results (C&amp;H Eq. (4.14), (B2.4)) and is not derived.</p>
 <div class="deriv">
 <div class="dl"><div class="dm">$$ \frac{\dd a_1}{\dd z} = -j\beta a_1 - jC a_2, \qquad \frac{\dd a_2}{\dd z} = -j\beta a_2 - jC a_1 $$</div><div class="dw">identical guides, (B2.1); $a_1$ aggressor, $a_2$ victim, $C$ coupling per length</div></div>
@@ -403,6 +436,9 @@ $$ X = \kappa^2 = \sin^2\!\left(\frac{\pi}{2}\,\frac{L}{L_x(g)}\right), \qquad L
 $$ g_{\min}(L, X) = \frac{1}{A}\left[\log_{10}\!\frac{\pi L}{2\arcsin\sqrt{X}} - B\right] $$
 <div class="where">$A$, $B$ the fit constants ($A = 0.0037645\un{nm^{-1}}$, $B = 0.799434$ for strip) · every decade of run length costs $1/A = 266\un{nm}$ of extra gap (strip)</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>In one sentence: make the parallel run ten times longer and about a quarter of a micrometre more gap keeps the same crosstalk.</p>
+</details>
 
 <div class="demo" id="demo-xtalk"></div>
 <script>
@@ -473,6 +509,10 @@ $$ g_{\min}(L, X) = \frac{1}{A}\left[\log_{10}\!\frac{\pi L}{2\arcsin\sqrt{X}} -
   });
 })();
 </script>
+<details class="inwords"><summary>In words</summary>
+<p>At the defaults (strip, 0.80 µm gap, 1.00 mm run, −30 dB budget) $L_x = 6.47$ mm and the pair couples −12.4 dB, violating the budget: the gap must be at least 1.04 µm at this length (K2.7), or the run at most 130 µm at this gap. Two different neighbours at this gap give −9.4 dB. On the log length axis the contours are straight lines, (K2.7) drawn as a picture.</p>
+<p>Widening the gap past the budget line clears the violation; shortening the run shows how much length the same improvement needs. The rib fit moves the lines to larger gaps; a −50 dB budget shows what a tighter target costs in gap.</p>
+</details>
 
 <div class="ex" data-title="A 1 mm bus next to a waveguide (strip, −30 dB)">
 <p>The minimum gap (K2.7), the coupling law $X = \sin^2(\tfrac{\pi}{2}L/L_x)$ (K2.6) solved for $g$:</p>
@@ -481,8 +521,14 @@ $$ g_{\min} = \frac{1}{A}\left[\log_{10}\!\frac{\pi L}{2\arcsin\sqrt{X}} - B\rig
 $$ g_{\min} = \frac{\log_{10}(4.97\e{4}) - 0.7994}{0.0037645} = \frac{4.696 - 0.799}{0.0037645} = 1035\un{nm} $$
 <p>For a 10 µm run the same budget needs 504 nm. Compare the GSiP deck's minimum spacing, 200 nm, a lithography rule: 1 mm at 200 nm is $L/L_x = 1000/35.7 = 28$ cross-over lengths. Chrostowski &amp; Hochberg call 3 µm of strip separation safe (§10.2.4).</p>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The 200 nm rule is about what lithography can print and says nothing about crosstalk: two guides that close for a millimetre would exchange their light many times over. Passing DRC does not mean the circuit works.</p>
+</details>
 
 <div class="trap"><p><b>A placeholder coupling law is not a spacing rule.</b> A simple exponential, $\kappa = 0.5\,e^{-g/0.25\,\mu\mathrm{m}}\ \mu\mathrm{m}^{-1}$ in $X = \sin^2(\kappa L)$, gives at −30 dB 1.3 µm (10 µm run) and 2.4 µm (1 mm); the strip fit (K2.7) gives 0.50 µm and 1.04 µm. Either is a placeholder until it is calibrated once against the PDK's own coupler cell.</p></div>
+<details class="inwords"><summary>In words</summary>
+<p>The two laws differ by more than a factor of two in the required gap, and neither is the foundry; the real number comes from measuring the foundry's own coupler once.</p>
+</details>
 </section>
 
 <section class="sec" id="floorplan">
@@ -564,6 +610,9 @@ $$ g_{\min} = \frac{\log_{10}(4.97\e{4}) - 0.7994}{0.0037645} = \frac{4.696 - 0.
 <div class="key-row"><span><i class="sw c-opt"></i>optical</span><span><i class="sw c-elec"></i>RF</span><span><i class="sw c-ctrl"></i>DC / control</span><span><i class="sw c-heat"></i>heater</span><span><i class="sw m-metal"></i>pad</span></div>
 <figcaption><b>Drawn:</b> floorplan of a 4-channel ring transmitter PIC, not to scale: light enters left and runs through edge coupler, PSR, four rings, tap and PD; GSG pads on the top edge, DC pads on the bottom edge, a test block of grating couplers; the side notes give the optical, RF, control, thermal and test rule for each region. Light flows left to right, RF drops from the top straight onto the rings, control leaves at the bottom; the test block has its own grating couplers (GC). EC edge coupler · PSR polarisation splitter-rotator · PD photodiode · GSG ground–signal–ground.</figcaption>
 </figure>
+<details class="inwords"><summary>In words</summary>
+<p>Each plane has its own direction and edge: the light never crosses itself, the fast RF lines are as short as possible, and the slow control lines leave the other way, out of the RF's path.</p>
+</details>
 
 <div class="tbl-wrap"><table class="tbl">
 <thead><tr><th>Placement rule</th><th class="num">Number</th><th>Why</th></tr></thead>
@@ -582,6 +631,9 @@ $$ g_{\min} = \frac{\log_{10}(4.97\e{4}) - 0.7994}{0.0037645} = \frac{4.696 - 0.
 $$ \tau_{\mathrm{rt}} = \frac{2\,\ell\, n_{\mathrm{RF}}}{c}, \qquad n_{\mathrm{RF}} = \sqrt{\varepsilon_{\mathrm{eff}}} $$
 <div class="where">$\ell$ stub length · $n_{\mathrm{RF}}$ RF index of the line · $\varepsilon_{\mathrm{eff}}$ effective permittivity · $c$ speed of light. 1 mm stub, $n_{\mathrm{RF}} \approx 2.7$ (unloaded line, <a data-ch-link="D4"></a>; quasi-static coplanar waveguide on Si: $n_{\mathrm{RF}} = \sqrt{\varepsilon_{\mathrm{eff}}}$, $\varepsilon_{\mathrm{eff}} \approx (\varepsilon_r+1)/2$: $\sqrt{(11.7+1)/2} = 2.5$): $\tau_{\mathrm{rt}} = 2\ell n_{\mathrm{RF}}/c \approx 17\text{–}18\un{ps}$ ≈ 2 unit intervals at 112 GBd</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>A 1 mm stub sends back an echo two symbols late, landing on a later symbol as intersymbol interference; a shorter stub returns it sooner, onto a nearer symbol. That is why the RF pads sit directly above the rings in Fig K2.4.</p>
+</details>
 </section>
 
 <section class="sec" id="drc">
@@ -660,6 +712,9 @@ $$ \tau_{\mathrm{rt}} = \frac{2\,\ell\, n_{\mathrm{RF}}}{c}, \qquad n_{\mathrm{R
 $$ s = R\left(1 - \cos\frac{\pi}{N}\right) \approx \frac{\pi^2 R}{2N^2}, \qquad N \ge \pi\sqrt{\frac{R}{2 s_{\max}}} $$
 <div class="where">$s$ largest deviation of the polygon from the true arc · $R$ radius · $N$ vertices per full circle · $s_{\max}$ allowed deviation. $R = 10\um$, $s_{\max} = 0.5\un{nm}$ (half an <b>assumed 1 nm grid</b>): $N \ge \pi\sqrt{R/(2s_{\max})} = \pi\sqrt{10^4/(2\times0.5)} = 314$</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The deviation falls as $1/N^2$, so doubling the vertices cuts the error by four, and a bigger ring needs more vertices for the same accuracy, as $\sqrt R$. A smooth ring on the screen is a polygon with hundreds of corners, each of which must land on the grid.</p>
+</details>
 
 <div class="tbl-wrap"><table class="tbl">
 <thead><tr><th>Rule family</th><th>CMOS meaning</th><th>Photonics twist</th></tr></thead>
@@ -691,8 +746,14 @@ $$ s = R\left(1 - \cos\frac{\pi}{N}\right) \approx \frac{\pi^2 R}{2N^2}, \qquad 
 $$ \Delta\phi = \frac{2\pi\,\neff}{\lambda}\,\Delta\ell, \qquad \Delta\tau = \frac{\ng\,\Delta\ell}{c} $$
 <div class="where">$\Delta\ell$ extracted length difference of two paths that must match (Mach–Zehnder interferometer (MZI) arms, a wavelength-division-multiplexed (WDM) channel set) · $\Delta\phi$ phase error · $\Delta\tau$ skew. $\Delta\ell = 1\um$, 1550 nm, $\neff = 2.44$: $\Delta\phi = 2\pi\neff\Delta\ell/\lambda = 2\pi\times2.44\times1/1.55 = 9.9\un{rad}$ — length matching alone never sets an MZI's bias; a phase trim does</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The two halves answer different questions: the phase error uses $\neff$ and matters for interference; the skew uses $\ng$ and matters for timing, for example between WDM channels.</p>
+</details>
 
 <div class="trap"><p><b>A check that has never caught anything is untested.</b> Plant one deliberate error — an open waveguide, a 1 mm bus at 0.8 µm gap (−12 dB, strip fit) — and confirm each script flags it before trusting a clean report.</p></div>
+<details class="inwords"><summary>In words</summary>
+<p>A clean report means either that the layout is clean or that the script is blind; only a planted error tells which.</p>
+</details>
 </section>
 
 <section class="sec" id="corners">
@@ -703,11 +764,17 @@ $$ \Delta\phi = \frac{2\pi\,\neff}{\lambda}\,\Delta\ell, \qquad \Delta\tau = \fr
 $$ N_{\mathrm{sim}} = 3^{N} \;\;\text{(T, S, F per parameter)}, \qquad N_{\mathrm{sim}} = 2^{N} + 1 \;\;\text{(corners + nominal)} $$
 <div class="where">$N$ number of process parameters · T, S, F typical, slow, fast. $N = 3$: 27 or 9 · $N = 5$: 243 or 33</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The full set grows much faster than the corner set, so the corner set is far cheaper to run.</p>
+</details>
 <p>Each corner is a set of offsets in width and thickness. The resonance shift follows from how strongly $\neff$ depends on each dimension, and the same width offset changes the coupler gap and with it the coupling.</p>
 <div class="eq key" data-label="Corner shift of a resonance, and of a gap" data-src="Δλ: B4 resonance shift with ∂n/∂w, ∂n/∂h (K1) · gap: derived from Eq. (4.14), weak coupling κ ∝ 1/Lₓ, gap = pitch − width">
 $$ \Delta\lambda = \frac{\lambda}{\ng}\left(\frac{\partial\neff}{\partial w}\Delta w + \frac{\partial\neff}{\partial h}\Delta h\right), \qquad \frac{\kappa^2(\Delta w)}{\kappa_0^2} \approx 10^{\,2A\,\Delta w} $$
 <div class="where">$w$ width · $h$ silicon thickness · $\Delta w$, $\Delta h$ their corner offsets · $\kappa_0^2$ nominal power coupling · $A = 0.0037645\un{nm^{-1}}$ (strip). A wider line closes the gap: $\Delta w = +10\un{nm}$ raises $\kappa^2$ by 19 % ($10^{2A\Delta w} = 10^{2\times0.0037645\times10} = 1.19$)</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The first part is the resonance shift split into a width share and a thickness share, each weighted by how sensitive the mode is to that dimension. The second is the coupler's response: the pitch is fixed by the layout, so any extra width comes straight out of the gap.</p>
+</details>
 <p>Where (K2.12) comes from: the first half is the resonance shift (B4.73) of <a data-ch-link="B4"></a>, redone with the index changed through the two process dimensions. The second half takes the gap law (K2.6) in the weak-coupling limit, with the gap closing by as much as the line widens.</p>
 <div class="deriv">
 <div class="dl"><div class="dm">$$ \neff(\lambda, w, h)\,L = m\lambda $$</div><div class="dw">resonance condition (B4.34); $L$ ring circumference, order $m$ fixed while the geometry moves</div></div>
@@ -727,6 +794,9 @@ $$ \Delta\lambda = \frac{\lambda}{\ng}\left(\frac{\partial\neff}{\partial w}\Del
 <tr><td>Thickness</td><td class="num">3.7 × 10⁻³ nm⁻¹</td><td class="num">1.37 nm/nm</td><td>Same mode solve; measured ≈ 1.6 nm/nm (Zortman 2010, <a data-ch-link="K1"></a>)</td></tr>
 <tr><td>Temperature</td><td class="num">—</td><td class="num">70 pm/K</td><td><a data-ch-link="D6"></a></td></tr>
 </tbody></table></div>
+<details class="inwords"><summary>In words</summary>
+<p>Nanometre for nanometre, thickness moves a ring more than twice as much as width does.</p>
+</details>
 
 <div class="tbl-wrap"><table class="tbl">
 <thead><tr><th>Device</th><th>Width corner ±10 nm</th><th>Design response</th></tr></thead>
@@ -823,6 +893,10 @@ $$ \Delta\lambda = \frac{\lambda}{\ng}\left(\frac{\partial\neff}{\partial w}\Del
   });
 })();
 </script>
+<details class="inwords"><summary>In words</summary>
+<p>At the defaults (all-pass ring, $R = 10$ µm, width corner ±10 nm, no thickness corner, $\kappa_0^2 = 3$ %) the nominal dip is 32 dB deep with an 86 pm linewidth and the FSR is 9.10 nm. The narrow corner moves the dip −5.5 nm ($\kappa^2 = 2.5$ %, 24 dB), the wide one +5.5 nm ($\kappa^2 = 3.6$ %, 19 dB): a spread of 11.07 nm, 129 linewidths and more than one FSR, so the as-made position is random.</p>
+<p>Because the spectra repeat every FSR, a shift larger than one FSR looks like a small one. A thickness corner splits the shift line into three and widens the spread; a zero width corner leaves the ring in place. The coupling slider changes the extinction of the corner dips.</p>
+</details>
 
 <div class="ex" data-title="Corner arithmetic that sizes the heater">
 <p>Width corner, $\Delta w = \pm 10\un{nm}$, resonance shift (K2.12) with only the width term:</p>
@@ -830,12 +904,18 @@ $$ \Delta\lambda = \frac{\lambda}{\ng}\frac{\partial\neff}{\partial w}\Delta w =
 <p>Compare it with one FSR, 9.1 nm at $R = 10\um$, and with the thermal band, $S_T\,\Delta T$ = 80 K × 70 pm/K = 5.6 nm. The thickness corner alone, $\Delta\lambda = (\lambda/\ng)(\partial\neff/\partial h)\Delta h$ (K2.12) = 1.37 × (±10 nm) = ±13.7 nm, is more than an FSR.</p>
 <p>Passive alignment is out: the heater must reach the <i>next</i> resonance, so its specification is one FSR plus margin, not the corner.</p>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Once the corner spread exceeds an FSR the corner no longer sets the heater: some resonance order is always within one FSR of the laser, so the FSR does.</p>
+</details>
 
 <p>Corners give the worst case; a yield needs the distribution. A ring can be locked when its as-made offset from the laser lies within the heater reach of some resonance order, so the probability is a sum of Gaussian areas, one window for each order.</p>
 <div class="eq key" data-label="Probability a ring can be locked; die yield" data-src="Derived: Gaussian offset, red-only heater, resonance orders every FSR. Range rule: D6">
 $$ \begin{aligned} P_{\mathrm{lock}} &= \sum_{k} \left[\Phi\!\left(\frac{R_{\mathrm{eff}} - k\,\mathrm{FSR} - \mu}{\sigma}\right) - \Phi\!\left(\frac{-k\,\mathrm{FSR} - \mu}{\sigma}\right)\right] \\ R_{\mathrm{eff}} &= R - S_T\,\Delta T, \qquad Y_{\mathrm{die}} = P_{\mathrm{lock}}^{\,N} \end{aligned} $$
 <div class="where">$d = \lambda_{\mathrm{laser}} - \lambda_{\mathrm{res}}$ as made: Gaussian, mean $\mu$ (designed blue bias), spread $\sigma$ · $\Phi$ standard normal cumulative distribution · $R$ heater reach · $S_T\Delta T$ headroom for ambient drift · $k$ resonance order · $N$ independent rings per die. $R_{\mathrm{eff}} \ge \mathrm{FSR} \Rightarrow P_{\mathrm{lock}} = 1$ for any $\sigma$</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Each term of the sum is the area of the bell curve inside one window, from zero offset for that order to the reach left after the headroom; the windows repeat every FSR. If that reach covers a full FSR the windows touch and every ring locks however wide the spread. The die needs all $N$ rings, so its yield is the ring probability multiplied by itself $N$ times.</p>
+</details>
 <p>Where (K2.13) comes from: the heater can only move a resonance red, by anything from 0 to its reach, and any resonance order may serve the laser. So a ring locks when its as-made offset falls in one of a row of windows spaced by the FSR, and the probability is the Gaussian area inside them: the range rule of <a data-ch-link="D6"></a> with a distribution in place of a worst case.</p>
 <div class="deriv">
 <div class="dl"><div class="dm">$$ \lambda_{\mathrm{res},k} = \lambda_{\mathrm{res}} - k\,\mathrm{FSR}, \qquad k \in \mathbb{Z} $$</div><div class="dw">the ring's resonance orders, one every FSR (B4.9) over the small span involved</div></div>
@@ -905,6 +985,10 @@ $$ \begin{aligned} P_{\mathrm{lock}} &= \sum_{k} \left[\Phi\!\left(\frac{R_{\mat
   });
 })();
 </script>
+<details class="inwords"><summary>In words</summary>
+<p>At the defaults ($\sigma = 3$ nm, blue bias $\mu = 3$ nm, reach 7 nm, FSR 9.1 nm, 20 K headroom, 4 rings) the reach left after headroom is 5.60 nm and $P_{\mathrm{lock}} = 68.4$ %, so the die yield is $0.684^4 = 21.9$ %. Every ring locks at a reach of FSR + $S_T\Delta T$ = 10.50 nm, 42 mW at 0.25 nm/mW.</p>
+<p>Raising the reach to that line brings both curves to one; with a small spread, moving the bias alone can carry the yield. More rings per die pull the yield curve away from the single-ring curve; a wider ambient band eats the reach.</p>
+</details>
 </section>
 
 <section class="sec" id="tapeout">
@@ -915,6 +999,9 @@ $$ \begin{aligned} P_{\mathrm{lock}} &= \sum_{k} \left[\Phi\!\left(\frac{R_{\mat
 $$ P_{\mathrm{det}} = P_{\mathrm{laser}} - \mathrm{IL}_{\mathrm{GC,in}} - \mathrm{IL}_{\mathrm{circuit}} - \mathrm{IL}_{\mathrm{GC,out}} \quad [\mathrm{dBm, dB}] $$
 <div class="where">$P_{\mathrm{det}}$ power at the detector · IL insertion losses. Book example: $P_{\mathrm{det}} = 0 - 6 - 10 - 6 = -22\un{dBm}$; detectors reach about −80 dBm at low frequency</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>With −22 dBm at the detector against a floor near −80 dBm, a slow power measurement has a lot of room.</p>
+</details>
 <figure class="fig">
 <div id="plot-testbudget"></div>
 <figcaption><b>Plotted:</b> the book's test-path budget (K2.14) as a waterfall: laser 0 dBm, input grating coupler −6 dB, circuit −10 dB, output grating coupler −6 dB, leaving −22 dBm at the detector. Dashed line: the detector floor; against a detector usable to about −80 dBm at low frequency that is 58 dB of margin (C&amp;H §12.3.1).</figcaption>
@@ -946,6 +1033,9 @@ $$ P_{\mathrm{det}} = P_{\mathrm{laser}} - \mathrm{IL}_{\mathrm{GC,in}} - \mathr
 <p>A deliberate 100 µm arm mismatch gives fringes every $\lambda^2/(\ng\Delta L) = 1.55^2/(4.2 \times 100) \;\mathrm{µm} = 5.7\un{nm}$. Their shift with heater or bias power reads out the tuning coefficients and $\ng$ (C&amp;H §12.3).</p>
 </div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Every listed structure measures a number this chapter has used as an input: loss, coupling, $Q$, heater efficiency. The self-testing MZI gives a group index and a tuning efficiency from nothing more than a spectrum.</p>
+</details>
 
 <div class="tbl-wrap"><table class="tbl">
 <thead><tr><th>Block (<a data-note="tapeout">tape-out checklist</a>)</th><th>Example line</th><th>Pass criterion</th></tr></thead>
@@ -974,6 +1064,9 @@ $$ R_{\max} \ge 1.2\,\big(\mathrm{FSR} + S_T\,\Delta T_{\mathrm{amb}}\big), \qqu
 $$ \begin{aligned} R_{\max} &\ge 1.2\,\big(\mathrm{FSR} + S_T\,\Delta T_{\mathrm{amb}}\big) = 1.2 \times (9.10 + 1.40) = 12.6\un{nm} \\[4pt] P_{h,\max} &= \frac{R_{\max}}{\eta_h} = \frac{12.6}{0.25} = 50\un{mW}\ \text{per ring} \end{aligned} $$
 <p>Checklist form ($R_{\max} \ge 1.2\,\mathrm{FSR}$ only): 10.9 nm, 44 mW. Four rings: 200 mW of heater power at worst case — a line in the budget of <a data-ch-link="L2"></a>.</p>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The full chain of the section: a process corner becomes a resonance shift; the shift, against the FSR, sets a reach; the reach, through the efficiency, sets a power; and the power lands in the system's energy budget.</p>
+</details>
 
 <div class="industry" data-title="who builds the design flow">
 <p><span class="co">Synopsys</span><span class="co">Keysight</span><span class="co">GDSFactory</span> Synopsys completed its acquisition of Ansys on 17 July 2025, putting Ansys's Lumerical solvers beside its OptoCompiler photonic-IC platform; its product page directs RSoft device tools to Keysight, which acquired Synopsys's Optical Solutions Group. GDSFactory is an MIT-licensed Python flow (PCells, DRC, LVS, simulation plug-ins) with open PDKs such as SiEPIC EBeam (University of British Columbia) and Cornerstone.</p>
@@ -1005,6 +1098,9 @@ $$ \begin{aligned} R_{\max} &\ge 1.2\,\big(\mathrm{FSR} + S_T\,\Delta T_{\mathrm
 $$ X_{\mathrm{same}} \le \Big(\sum_i \sqrt{X_i}\Big)^2, \qquad\qquad X_{\mathrm{different}} = \sum_j X_j $$
 <div class="where">$X_i$ segment $i$ of the same neighbour · $X_j$ total from neighbour $j$. Two equal segments: worst case $4X$ (+6 dB); two different neighbours: $2X$ (+3 dB)</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The same neighbour is the worse case: its leaks can add in phase as amplitudes, so two equal segments quadruple the power, while two unrelated neighbours only add their powers.</p>
+</details>
 </section>
 
 <section class="sec sources" id="sources">

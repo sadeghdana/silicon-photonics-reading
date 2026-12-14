@@ -126,6 +126,9 @@
 <h2>Assumptions behind the derivations</h2>
 <p>Ten assumptions carry the derivations. M1 to M4 give the ideal transfer function, M5 and M6 the phase-shifter models, M7 to M9 the bandwidth model, and M10 the imperfection analysis. Each equation below names what it uses.</p>
 <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Label</th><th>Assumption</th><th>What it allows</th><th>When it breaks</th></tr></thead><tbody><tr><td>M1</td><td>Single-mode waveguides, one polarisation, linear optics</td><td>Each arm carries one complex field amplitude</td><td>High optical power (two-photon absorption in silicon)</td></tr><tr><td>M2</td><td>Ideal, lossless 50:50 splitter and combiner (for example, multimode interference couplers)</td><td>Equal fields in both arms; output is their plain sum</td><td>Real splitters: see M10 and section 12</td></tr><tr><td>M3</td><td>The two arms have the same length and loss, apart from the applied phase</td><td>Only the phase difference matters</td><td>Arm-length mismatch makes the response wavelength-dependent</td></tr><tr><td>M4</td><td>Steady state, or modulation slow enough that light crosses the device in a fraction of a bit</td><td>Quasi-static cosine-squared response</td><td>Long devices at high speed: handled by M7 to M9</td></tr><tr><td>M5</td><td>Silicon phase shift from free carriers follows the Soref–Bennett <a class="cite" href="#src-3">[3]</a> empirical formulas at 1550 nm</td><td>Index and loss change from carrier density</td><td>Other wavelengths or very high doping</td></tr><tr><td>M6</td><td>Depletion width of an abrupt PN junction, full depletion approximation [<a class="cite" href="#src-9">9</a>]</td><td>Phase grows with the square root of reverse bias</td><td>Graded junctions, forward bias</td></tr><tr><td>M7</td><td>Travelling-wave electrode as a uniform transmission line, terminated in its own impedance</td><td>No reflected electrical wave</td><td>Impedance mismatch causes ripple in the response</td></tr><tr><td>M8</td><td>Microwave loss grows with the square root of frequency (conductor skin effect), with an assumed 3 dB/cm/$\sqrt{\mathrm{GHz}}$ for a loaded silicon line</td><td>Closed-form frequency response</td><td>Lines dominated by dielectric or junction loss</td></tr><tr><td>M9</td><td>Small-signal modulation around the bias point</td><td>Linear frequency response</td><td>Large swings: response compresses (section 6)</td></tr><tr><td>M10</td><td>Imperfect splitter modelled by a single power ratio k : 1 − k</td><td>Closed-form extinction ratio</td><td>Imbalance that varies with wavelength</td></tr></tbody></table></div>
+<details class="inwords"><summary>In words</summary>
+<p>Each equation later on names the assumptions it uses, so when an equation stops matching a measurement, this table tells you which assumption to suspect. For the transfer function only M1 to M4 matter; the others return in the later lectures.</p>
+</details>
 </section>
 
 <section class="sec" id="transfer-function">
@@ -175,6 +178,9 @@
 <div class="key-row"><span><i class="sw line" style="border-top-color:var(--s1)"></i>arm a field</span><span><i class="sw line" style="border-top-color:var(--s2)"></i>arm b field</span><span><i class="sw line" style="border-top:2px dashed var(--ink)"></i>output field (their sum)</span><span><i class="sw" style="background:var(--ink);border-radius:50%;width:8px;height:8px"></i>origin (start of the sum)</span></div>
 <figcaption><b>Drawn:</b> the output field as the sum of the two arm fields (arm a and arm b arrows, sum dashed), added head to tail in the complex plane for phase differences Δφ = 0° (peak), 90° (quadrature) and 180° (null); each arm arrow has length $E_{\mathrm{in}}$/2. Output field 1.00, 0.71 and 0 times $E_{\mathrm{in}}$; output power 100%, 50% and 0%. Equation (D3.3).</figcaption>
 </figure>
+<details class="inwords"><summary>In words</summary>
+<p>The factor $1/\sqrt2$ of (D3.1) keeps the total power equal to the input: each arm carries half the power, so $1/\sqrt2$ of the field. At the combiner the output has two parts: a phase factor set by the average of the arm phases, and an amplitude, the cosine of half their difference. Only the difference changes how much light comes out.</p>
+</details>
 <p><b>The output power.</b> Squaring the magnitude removes the average phase:</p>
 <div class="eqp" id="eq-4"><span class="eqno">(D3.4)</span>$$ P_{\text{out}}=P_{\text{in}}\cos^2\frac{\Delta\varphi}{2}=\frac{P_{\text{in}}}{2}\left(1+\cos\Delta\varphi\right) $$</div>
 <p>If the combiner is a 2×2 coupler, the light that leaves the main output goes to the second output instead, which carries $P_{\mathrm{in}}$ sin²($\Delta\varphi$/2). Nothing is lost: the two outputs always add to $P_{\mathrm{in}}$.</p>
@@ -318,6 +324,9 @@ $$ \frac{P_{\mathrm{out}}}{P_{\mathrm{in}}} = \frac{IL}{2}\left[\,1 + \cos\!\lef
 <p><b>Two cases.</b></p>
 <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Drive</th><th>Arm phases during a π/2 change of $\Delta\varphi$</th><th>$\varphi_{\mathrm{avg}}$ change</th><th>|$\alpha_{\mathrm{chirp}}$|</th><th>Peak frequency shift, 20 ps transition</th></tr></thead><tbody><tr><td>one arm (V₂ = 0)</td><td>$\varphi_1$: +π/2, $\varphi_2$: 0</td><td>+π/4</td><td>1</td><td>9.8 GHz</td></tr><tr><td>push-pull (V₂ = −V₁)</td><td>$\varphi_1$: +π/4, $\varphi_2$: −π/4</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div>
 <p>(The 9.8 GHz: by (D3.8) the frequency shift is $|\Delta f| = |d\varphi_{\mathrm{avg}}/dt|/(2\pi)$. In a smooth (raised-cosine) transition of $T = 20$ ps, $\varphi_{\mathrm{avg}}$ rises by $\pi/4$ at a peak rate of $(\pi/4)\cdot\pi/(2T) = \pi^2/(8\times 20\ \text{ps}) = 6.2\times10^{10}$ rad/s, so $|\Delta f| = 6.2\times10^{10}\ \text{rad/s}/(2\pi) = 9.8$ GHz.)</p>
+<details class="inwords"><summary>In words</summary>
+<p>Both cases give the same power change, because $\Delta\varphi$ moves by $\pi/2$ either way; only the first one chirps.</p>
+</details>
 <figure class="fig"><div class="grid2"><div><div id="plot-s5-08a"></div><div id="plot-s5-08b"></div><div id="plot-s5-08c"></div></div>
 <div><div id="plot-s5-08d"></div><div id="plot-s5-08e"></div><div id="plot-s5-08f"></div></div></div>
 <script>
@@ -358,6 +367,10 @@ $$ \frac{P_{\mathrm{out}}}{P_{\mathrm{in}}} = \frac{IL}{2}\left[\,1 + \cos\!\lef
 </script>
 <figcaption><b>Plotted:</b> for one 20 ps transition that changes the phase difference φ1 − φ2 by π/2, against time (ps): the arm phases φ1, φ2 (π rad, top row), the average phase (π rad, middle row) and the |frequency shift| (GHz, bottom row); left column one arm driven, right column push-pull. Left, one arm driven: φ1 rises by π/2 (blue) while φ2 stays at 0 (orange), so the average phase rises by π/4 (green) and the optical frequency shifts by up to 9.8 GHz during the transition (black). Right, push-pull: φ1 rises by π/4 and φ2 falls by π/4, the average phase stays at 0 and there is no frequency shift. Equations (D3.7) to (D3.9), (D3.10) and (D3.11).</figcaption>
 </figure>
+<details class="inwords"><summary>In words</summary>
+<p>The symbol table already tells the plan: the difference of the arm phases sets the power, the average sets the frequency, and chirp is about the average. If the phase holds still the frequency is just $\omega$; if it moves, the frequency is shifted by how fast it moves.</p>
+<p>Read the figure top to bottom: the arm phases set the average phase, and the slope of the average phase is the frequency shift. Where the average moves there is chirp; where it holds still there is none.</p>
+</details>
 <p><b>The travelling-wave response, the origin of equations (D3.18) and (D3.19).</b> In a travelling-wave modulator the voltage is not applied all at once: it travels down the electrode as a wave, alongside the light. Each short piece of the arm adds phase to the light in proportion to the voltage there at the moment the light passes. So we need two things: what voltage the light actually sees at each point, and the sum of those voltages over the length L.</p>
 <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Symbol</th><th>Meaning</th><th>Example value at 40 GHz</th></tr></thead><tbody><tr><td>$n_{m}$</td><td>microwave index: the voltage wave travels at c/$n_{m}$</td><td></td></tr><tr><td>$n_{o}$</td><td>optical group index: the light travels at c/$n_{o}$</td><td>|$n_{m}$ − $n_{o}$| = 0.3</td></tr><tr><td>α</td><td>field attenuation of the voltage wave per unit length</td><td>3 dB/cm at 1 GHz, growing as $\sqrt{f}$: 19 dB/cm = 218 m⁻¹</td></tr><tr><td>$\omega$ = 2πf</td><td>angular frequency of the drive</td><td>f = 40 GHz</td></tr><tr><td>L</td><td>electrode length</td><td>3 mm</td></tr><tr><td>k</td><td>phase added per volt per unit length (set by the phase shifter)</td><td>cancels out</td></tr></tbody></table></div>
 <p><b>What the light sees.</b> The voltage wave, written as a complex exponential:</p>
@@ -579,6 +592,9 @@ $$ \frac{P_{\mathrm{out}}}{P_{\mathrm{in}}} = \frac{IL}{2}\left[\,1 + \cos\!\lef
 $$ \left.\frac{\dd P_{\mathrm{out}}}{\dd V}\right|_{\varphi_b = -\pi/2} = \frac{\pi}{2V_\pi}\,IL\,P_{\mathrm{in}} \qquad\Rightarrow\qquad \mathrm{OMA} \approx \frac{\pi V_{pp}}{2V_\pi}\,IL\,P_{\mathrm{in}} \quad (V_{pp} \ll V_\pi) $$
 <div class="where">$V_{pp}$ peak-to-peak drive swing · OMA optical modulation amplitude, high level minus low level · valid for small swings; the exact result for any swing, $\mathrm{OMA} = P_{\mathrm{in}}\sin x$, follows next as (D3.31)</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>For a small drive the OMA is just slope times swing: halve $V_\pi$ and the OMA doubles for the same swing. The approximation fails as the swing grows, because the sine bends: by (D3.31) the OMA grows as $\sin x$ and saturates when the swing reaches $V_\pi$, while the extinction ratio grows without limit as $\sin x$ approaches one, because the low level approaches the null.</p>
+</details>
 <p><b>Output around quadrature.</b> Writing the voltage as v measured from the quadrature point, equation (D3.4) becomes:</p>
 <div class="eqp" id="eq-30"><span class="eqno">(D3.30)</span>$$ P_{\text{out}}(v)=\frac{P_{\text{in}}}{2}\left[1-\sin\!\left(\frac{\pi v}{V_\pi}\right)\right] $$</div>
 <p><b>Modulation amplitude and extinction.</b> Driving v between −$V_{\mathrm{pp}}$/2 and +$V_{\mathrm{pp}}$/2, the difference between the high and low power levels is the optical modulation amplitude (OMA), and their ratio is the extinction ratio (ER). With x = $\pi V_{\mathrm{pp}}$/(2$V_\pi$):</p>
@@ -696,6 +712,10 @@ Course.demo('#demo-chirp', {
   }
 });
 </script>
+<details class="inwords"><summary>In words</summary>
+<p>At the defaults (drive asymmetry $\eta = 0.5$, swing $V_{pp} = 0.5V_\pi$) the levels are 15 % and 85 % of the power, an extinction ratio of 7.7 dB, and the output phase swings by 22.5°; $\alpha_{\mathrm{chirp}} = \eta = +0.50$ and the peak frequency shift is 4.9 GHz, so the badge reads chirped.</p>
+<p>Move $\eta$ from 0 towards one and the path leaves the real axis: the phase now moves with the power. The extinction ratio does not change with $\eta$; only the swing moves it.</p>
+</details>
 </section>
 
 <section class="sec" id="drive">
@@ -771,6 +791,9 @@ $$ V_\pi = \frac{V_\pi L}{L}\;\;\text{(single arm, series push-pull)}, \qquad V_
 <div class="key-row"><span><i class="sw line" style="border-top-color:var(--c-elec)"></i>RF signal source and its leads</span><span><i class="sw line" style="border-top-color:var(--ink)"></i>junctions, DC bias and ground</span></div>
 <figcaption><b>Drawn:</b> three drive circuits for the two arm junctions (diode symbols): single-arm drive, dual-drive push-pull and series push-pull; RF sources and their leads in colour, junctions, DC bias and ground in black; under each, the arm voltage difference, Vπ, load and chirp. Each diode is one arm's junction, $C_j$ its capacitance; DC reverse bias omitted in the first two. Series push-pull, common in silicon, needs one driver output and halves the load [<a class="cite" href="#src-11">11</a>, <a class="cite" href="#src-13">13</a>].</figcaption>
 </figure>
+<details class="inwords"><summary>In words</summary>
+<p>Compare the three: single arm is simple but chirped and needs the full $V_\pi$; dual drive halves the voltage per output but needs two outputs; series push-pull needs the full $V_\pi$ on one output, but is chirp-free and loads the driver with only half the junction capacitance, because the two junctions are in series.</p>
+</details>
 
 <figure class="fig">
 <svg class="sch" viewBox="0 40 720 284" role="img" aria-label="Cross-section of a series push-pull silicon modulator at an instant when the signal electrode is positive. The two pn junctions are back to back, sharing a p-type contact in the middle that carries only the DC bias. The junction under the signal electrode sees more reverse bias and its depletion region widens; the other junction sees less and its depletion region narrows.">
@@ -823,11 +846,17 @@ $$ V_\pi = \frac{V_\pi L}{L}\;\;\text{(single arm, series push-pull)}, \qquad V_
 $$ s = \sin\!\left(\frac{\pi V_{pp}}{2V_\pi}\right), \qquad ER = \frac{1+s}{1-s}, \qquad \mathrm{OMA} = s\cdot IL\cdot P_{\mathrm{in}}, \qquad P_{\mathrm{avg}} = \tfrac12\,IL\cdot P_{\mathrm{in}} $$
 <div class="where">$s$ fraction of the full swing reached, $0 \le s \le 1$ · $V_{pp}$ peak-to-peak drive, same convention as $V_\pi$ · $P_{\mathrm{avg}}$ average output power · for PAM4: outer $ER$, outer OMA</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>So $s$ is the single number that sets both figures of merit. The average power does not depend on the swing at all: at quadrature it is always half of what gets through.</p>
+</details>
 
 <div class="eq" data-label="Modulation loss (transmitter penalty)" data-src="Derived from the equation above" id="eq-36" data-num="36">
 $$ \frac{\mathrm{OMA}}{P_{\mathrm{in}}}\bigg|_{\mathrm{dB}} = -\,IL_{\mathrm{dB}} \;-\; \underbrace{10\log_{10}\frac{1}{s}}_{\text{finite-swing penalty}} $$
 <div class="where">$IL_{\mathrm{dB}}$ on-chip insertion loss in dB (positive) · penalty: 0 dB at $V_{pp} = V_\pi$, 1.5 dB at $V_\pi/2$, 4.2 dB at $V_\pi/4$</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>So the OMA in decibels loses two things, the optical loss of the chip and a penalty for not swinging the full $V_\pi$, and the two simply add.</p>
+</details>
 
 <p>In the demo, follow the dashed lines: each drive level maps through the transfer curve onto an output level, and those levels set the eye.</p>
 
@@ -906,6 +935,10 @@ Course.demo('#demo-transfer', {
   }
 });
 </script>
+<details class="inwords"><summary>In words</summary>
+<p>At the defaults ($V_\pi = 3$ V, $V_{pp} = 1.5$ V $= 0.5V_\pi$, quadrature, PAM4, linear shifter, no pre-distortion) the inner drive levels sit at 1/3 of the outer, the OMA is $0.707P_{\mathrm{in}}$ (−1.51 dB), the outer extinction ratio 7.66 dB and the average power $0.500P_{\mathrm{in}}$. With equally spaced drive levels the middle eye is the largest, 36.6 % of the OMA against 31.7 % for the outer two: $R_{LM} = 0.902$.</p>
+<p>Move the bias off −90° and the eyes become unequal; push $V_{pp}$ towards $V_\pi$ and $R_{LM}$ falls; switch the pre-distortion on and the inner drive levels move so that the eyes become equal again. The badge warns when the swing folds past a peak or a null, and, with the junction models, when the junction would be forward-biased.</p>
+</details>
 
 <div class="ex" data-title="The design point: 1.5 V into 3 V">
 <p>The conservative design phase shifter of <a data-ch-link="D2"></a>: $V_\pi L = 2.65$ V·cm and 10.4 dB/cm, $L = 4.4$ mm, in dual-drive push-pull with a driver swing $V_{pp} = 1.5$ V per output.</p>
@@ -940,6 +973,9 @@ $$ \frac{V_{pp}}{V_\pi} = \frac{2}{\pi}\arcsin s \;\text{((D3.35) inverted)} = 0
 $$ \mathrm{OMA}(L) = IL_0\,P_{\mathrm{in}}\;e^{-\alpha L}\,\sin(kL), \quad k = \frac{\pi V_{pp}}{2\,(V_\pi \!\cdot\! L)_{\mathrm{drive}}} \qquad\Rightarrow\qquad \tan(kL_{\mathrm{opt}}) = \frac{k}{\alpha} $$
 <div class="where">$IL_0$ length-independent loss (splitters, routing) · $\alpha$ phase-shifter power loss (cm⁻¹ = dB/cm ÷ 4.343) · $(V_\pi\!\cdot\!L)_{\mathrm{drive}}$: $V_\pi L$ per shifter (single arm, series push-pull), half of it per output (dual drive) · $L_{\mathrm{opt}}$ length of maximum OMA · valid for $kL \le \pi/2$<br>$k/\alpha$ depends only on swing ÷ (loss × $V_\pi L$), so $\alpha\cdot V_\pi L$ (dB·V) is the junction's figure of merit.</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The OMA has two factors that depend on length: $V_\pi$ falls as $1/L$, so a longer arm reaches further up the sine, while the transmission falls as $e^{-\alpha L}$; one rises, the other falls, so the product has a peak. Read the condition in words: with a small loss $k/\alpha$ is large and $kL_{\mathrm{opt}}$ moves up towards $\pi/2$, so the best device is long; with a large loss it is short.</p>
+</details>
 
 <p>For a short device the sine dominates and the OMA rises with length; for a long one the exponential dominates and it falls.</p>
 
@@ -1011,6 +1047,10 @@ Course.demo('#demo-length', {
   }
 });
 </script>
+<details class="inwords"><summary>In words</summary>
+<p>At the defaults ($V_\pi L = 2.65$ V·cm, 10.4 dB/cm, 1.5 V per output, 0.7 dB fixed loss, dual drive) the optimum is $L_{\mathrm{opt}} = 3.59$ mm with OMA −6.68 dB: −3.74 dB of phase-shifter loss, −2.25 dB of finite swing and the fixed 0.7 dB. Anything from 2.2 to 5.4 mm is within 0.5 dB. There $V_\pi = 3.69$ V, $V_{pp}/V_\pi = 0.41$ and the extinction ratio is 5.97 dB, above the 3.5 dB minimum of 802.3 DR; the junction figure of merit is 27.6 dB·V.</p>
+<p>Double the loss and the peak moves shorter and drops. A larger swing makes the finite-swing curve climb faster: the optimum moves shorter while the OMA rises. Series push-pull moves the optimum; $\alpha V_\pi L$ is the one number that sets where it lies for a given swing.</p>
+</details>
 
 <div class="ex" data-title="Is 4.4 mm the best length for a 1.5 V driver?">
 <p>Dual drive: $(V_\pi\!\cdot\!L)_{\mathrm{drive}} = 1.325$ V·cm, $V_{pp} = 1.5$ V, $\alpha = (\text{dB/cm})/4.343$ (D3.37) $= 10.4/4.343 = 2.39\un{cm^{-1}}$.</p>
@@ -1036,6 +1076,9 @@ $$ ER = \frac{1+s}{1-s} \;\text{(D3.35)} = \frac{1.596}{0.404} = 3.95 = 6.0\un{d
 <tr><td><b>Average power below $P_{\mathrm{in}}$</b></td><td class="num"><b>8.3 dB</b></td><td>5.3 + 3.0</td></tr>
 <tr><td><b>OMA below $P_{\mathrm{in}}$</b></td><td class="num"><b>6.8 dB</b></td><td>5.3 + 1.5; fibre coupling comes on top — <a data-ch-link="B5"></a></td></tr>
 </tbody></table></div>
+<details class="inwords"><summary>In words</summary>
+<p>The two bottom lines take different paths: the average power pays the 3 dB of quadrature, the OMA pays the finite-swing penalty instead.</p>
+</details>
 </section>
 
 <section class="sec" id="pam4">
@@ -1052,6 +1095,9 @@ $$ \mathrm{RLM} \equiv \min\!\left(3E_{S1},\,3E_{S2},\,2-3E_{S1},\,2-3E_{S2}\rig
 $$ E_{S1} = \frac{P_1 - P_{\mathrm{mid}}}{P_0 - P_{\mathrm{mid}}}, \qquad E_{S2} = \frac{P_2 - P_{\mathrm{mid}}}{P_3 - P_{\mathrm{mid}}}, \qquad P_{\mathrm{mid}} = \frac{P_0+P_3}{2} $$
 <div class="where">$P_k$ power of level $k = 0 \dots 3$ · $x_k$ drive level as a fraction of the half-swing · RLM level-separation mismatch ratio, 1 for equal spacing · $E_{S1}$, $E_{S2}$ relative positions of the two inner levels</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>What $ES$ means: for perfectly spaced levels an inner level sits one third of the way from the middle to the outer level, so $3ES = 1$. The sine compresses the outer levels, which pushes the inner levels outwards relative to them: $ES$ grows past one third, and $2 - 3ES$ drops below one.</p>
+</details>
 
 <p>The sine is symmetric about quadrature, so both inner levels are displaced equally and the minimum reduces to one expression in $\theta$. It tends to 1 for a small swing and falls as the swing grows.</p>
 
@@ -1079,6 +1125,9 @@ $$ E_{S1} = \frac{P_1 - P_{\mathrm{mid}}}{P_0 - P_{\mathrm{mid}}}, \qquad E_{S2}
 $$ x_{1,2} = \mp\,\frac{1}{\theta}\arcsin\!\left(\frac{\sin\theta}{3}\right) \qquad\text{instead of}\qquad \mp\tfrac13 $$
 <div class="where">$x_{1,2}$ inner drive levels, moved inwards by the transmitter's digital-to-analogue converter (DAC) so the optical levels come out equally spaced · outer levels, ER and OMA unchanged</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>So the fix costs nothing at the outer levels: the DAC simply places the two inner voltages a little closer to the middle, where the sine is steepest, and the optical levels land on an even grid.</p>
+</details>
 
 <p>The phase shifter is not linear in voltage either, because the depletion width follows a square root. Expanding that square root in the signal voltage shows which powers of $u$ survive in each drive scheme.</p>
 
@@ -1087,6 +1136,9 @@ $$ \Delta\varphi_{\text{push-pull}} \propto \sqrt{1+u} - \sqrt{1-u} = u + \tfrac
 $$ \Delta\varphi_{\text{single}} \propto 2\left(\sqrt{1+u}-1\right) = u - \tfrac14 u^2 + \tfrac18 u^3 - \dots $$
 <div class="where">$v$ signal voltage on a junction · $V_{bi}$ built-in potential · $V_b$ DC reverse bias · phase ∝ depletion width ∝ $\sqrt{V_{bi}+V}$<br>Push-pull cancels the even terms; its expansive cubic opposes the compressive $-\theta^3/6$ of the sine. Single-arm drive keeps $u^2$: unequal eyes.</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>In push-pull the junction and the sine bend in opposite directions and partly cancel. In single-arm drive the square term makes the top and bottom of the curve different, so the eyes are no longer symmetric.</p>
+</details>
 
 <div class="ex" data-title="PAM4 at half of Vπ">
 <p>$V_{pp} = V_\pi/2$, so $\theta = \pi V_{pp}/(2V_\pi)$ (D3.38) $= 45^\circ$ and the levels $P_k/(IL\,P_{\mathrm{in}}) = \tfrac12\left[1 + \sin(\theta x_k)\right]$ (D3.38) sit at $\tfrac12[1+\sin(\pm45^\circ)]$ and $\tfrac12[1+\sin(\pm15^\circ)]$:</p>
@@ -1158,6 +1210,9 @@ $$ \begin{gathered} u = \frac{v}{V_{bi}+V_b} \;\text{(D3.40)} = \frac{0.75}{2.8}
 </script>
 <figcaption><b>Plotted:</b> electro-optic frequency response 20 log₁₀|H(f)| (dB) against modulation frequency (GHz) for travelling-wave electrodes of length 2 mm (blue), 3 mm (orange) and 4 mm (green); dots mark where each crosses the dashed −3 dB line, the bandwidths 84, 43 and 26 GHz. Index mismatch 0.3, microwave loss 3 dB/cm/$\sqrt{\mathrm{GHz}}$ (assumed), matched termination. Computed from equation (D3.19); illustrative.</figcaption>
 </figure>
+<details class="inwords"><summary>In words</summary>
+<p>So you cannot have both: short electrodes are fast but need more voltage, long electrodes need less voltage but are slow.</p>
+</details>
 <p>With these assumed values, loss dominates: 2, 3 and 4 mm electrodes reach about 84, 43 and 26 GHz. The design trade-off is clear from equations (D3.25) and (D3.19) together: halving the length doubles $V_\pi$ but raises the loss-limited bandwidth about three to four times (26 to 84 GHz for 4 to 2 mm here).</p>
 </section>
 
@@ -1175,6 +1230,9 @@ $$ \begin{gathered} u = \frac{v}{V_{bi}+V_b} \;\text{(D3.40)} = \frac{0.75}{2.8}
 $$ \frac{P_{\mathrm{out}}}{P_{\mathrm{in}}} = b_1^2 + b_2^2 + 2 b_1 b_2\cos\Delta\varphi, \qquad ER_{\mathrm{static}} = \left(\frac{b_1+b_2}{b_1-b_2}\right)^{2} = \left(\frac{1+\sqrt{\gamma}}{1-\sqrt{\gamma}}\right)^{2} $$
 <div class="where">$b_1$, $b_2$ field each arm delivers to the output ($b_1 = b_2 = \tfrac12$ when ideal) · $\Delta\varphi = \varphi_1 - \varphi_2$ · $\gamma = (b_2/b_1)^2 \le 1$ arm power ratio · $ER_{\mathrm{static}}$ peak-to-null ratio, unlimited drive<br>Imbalance (splitter error or arm loss) of 0.5 dB → 31 dB; 1 dB → 25 dB.</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>This is ordinary two-beam interference with unequal beams: the cosine term swings the output between $(b_1+b_2)^2$ and $(b_1-b_2)^2$, and only when $\gamma$ is exactly one does the null reach zero.</p>
+</details>
 <figure class="fig"><div id="plot-s5-16"></div>
 <script>
 (function () {
@@ -1203,6 +1261,9 @@ $$ \frac{P_{\mathrm{out}}}{P_{\mathrm{in}}} = b_1^2 + b_2^2 + 2 b_1 b_2\cos\Delt
 $$ \varphi_b(\lambda) = \frac{2\pi\,\neff\,\Delta L}{\lambda} \qquad\Rightarrow\qquad \frac{\dd\varphi_b}{\dd\lambda} = -\frac{2\pi\,\ng\,\Delta L}{\lambda^2} $$
 <div class="where">$\Delta L$ length difference of the arms · $\neff$, $\ng$ effective and group index · $\lambda$ wavelength<br>$\Delta L = 0$: bias independent of $\lambda$. A deliberate $\Delta L$ is for test structures, to read $V_\pi$ from the fringe shift.</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The group index appears because $n_{\mathrm{eff}}$ itself changes with wavelength: differentiating the product $n_{\mathrm{eff}}\Delta L/\lambda$ brings that change in.</p>
+</details>
 <p>The multimode interference couplers commonly used as the splitter and combiner, and their imbalance, are treated in detail in <a data-ch-link="B2"></a>.</p>
 </section>
 
@@ -1219,6 +1280,9 @@ $$ P_{1,0} = \frac{IL\,P_{\mathrm{in}}}{2}\left[1 + \sin(\delta \pm \theta)\righ
 $$ \mathrm{OMA} = IL\,P_{\mathrm{in}}\,\sin\theta\,\cos\delta, \qquad P_{\mathrm{avg}} = \frac{IL\,P_{\mathrm{in}}}{2}\left[1 + \sin\delta\cos\theta\right] $$
 <div class="where">$\delta = \varphi_b + \pi/2$ bias error from quadrature · $\theta = \pi V_{pp}/2V_\pi$ · $P_{1,0}$ top and bottom levels<br>OMA is forgiving ($\cos 10^\circ = 0.985$); PAM4 eye symmetry is not: any $\delta \ne 0$ makes the three eyes unequal.</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>A 10° bias error costs only 1.5 % of the OMA, because the cosine is flat near zero; but it slides all four PAM4 levels along the sine, so one outer eye is squeezed more than the other.</p>
+</details>
 
 <p class="lead">Heater efficiency, dither locking and the loop itself are in <a data-ch-link="D6"></a>.</p>
 </section>
@@ -1234,6 +1298,9 @@ $$ \mathrm{OMA} = IL\,P_{\mathrm{in}}\,\sin\theta\,\cos\delta, \qquad P_{\mathrm
 $$ \frac{E_{\mathrm{out}}}{E_{\mathrm{in}}} = \frac12\left[\sin\!\left(\frac{\pi v_I}{2V_\pi}\right) + j\,\sin\!\left(\frac{\pi v_Q}{2V_\pi}\right)\right] $$
 <div class="where">$v_I$, $v_Q$ drive voltages of the in-phase and quadrature child MZMs, each biased at its null · factor $j$: the 90° heater of the outer interferometer · a full field swing, $-1$ to $+1$, needs $V_{pp} = 2V_\pi$</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Note the swing: for intensity modulation at quadrature the swings stayed below $V_\pi$; here, to go from −1 to +1 in field, each child modulator needs $2V_\pi$ peak to peak.</p>
+</details>
 
 <p>The real part is set by $v_I$ alone and the imaginary part by $v_Q$ alone, so the two drives address the two axes of the complex plane independently.</p>
 
@@ -1395,6 +1462,10 @@ $$ \frac{\mathrm{OMA}}{IL_0P_{\mathrm{in}}} = e^{-\alpha L}\,\sin(kL) \;\text{(D
 </script>
 <figcaption><b>Plotted:</b> index n against relative permittivity $\varepsilon_{r}$ (0.6 to 16): the curve $n = \sqrt{\varepsilon_{r}}$ (blue), straight lines (dashed) touching it at oxide ($\varepsilon_{r}$ = 2.09, n = 1.44, green dot) and at silicon ($\varepsilon_{r}$ = 12.11, n = 3.48, blue dot), and a step $\Delta \varepsilon_{r}$ = −3 from silicon (orange). Their slopes are 1/(2n): 0.35 at oxide and 0.144 at silicon. Orange: a step of $\Delta \varepsilon_{r}$ = −3 from silicon along the straight line drops the index by 0.43 (equation D3.A1); along the real curve (open circle) it drops by 0.46.</figcaption>
 </figure>
+<details class="inwords"><summary>In words</summary>
+<p>So the chain is: the field makes dipoles, the dipoles set $\chi$, $\chi$ sets $\varepsilon_r$, and $\varepsilon_r$ sets $n$. Whatever changes $\chi$ changes the index: that is the idea behind every modulator in this chapter.</p>
+</details>
+
 <p><b>Free carriers, the Drude model, equations (D3.A2) to (D3.A4).</b> Doping or injecting silicon adds free electrons and holes. Unlike the electrons bound in atoms, a free carrier is not held in place by any spring-like force: the light field simply pushes it, and collisions with the crystal slow it down. Working out how far it moves gives its contribution to $\chi$, and (D3.A1) turns that into an index change.</p>
 <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Symbol</th><th>Meaning</th><th>Value used</th></tr></thead><tbody><tr><td>m*</td><td>effective mass of the carrier in silicon</td><td>0.26 m₀ (electrons), 0.39 m₀ (holes); m₀ = 9.11 × 10⁻³¹ kg</td></tr><tr><td>$\tau$</td><td>average time between collisions</td><td>about 0.04 ps (from the mobility at 10¹⁸ cm⁻³)</td></tr><tr><td>e</td><td>electron charge</td><td>1.60 × 10⁻¹⁹ C</td></tr><tr><td>N</td><td>number of free carriers per unit volume</td><td>10¹⁸ cm⁻³ = 10²⁴ m⁻³ in the example</td></tr><tr><td>$\omega$</td><td>angular frequency of the light, 2πc/λ</td><td>1.22 × 10¹⁵ rad/s at 1550 nm</td></tr></tbody></table></div>
 <p><b>Newton's law for one free electron.</b> The field $E_0e^{j\omega t}$ pulls with force $-eE$; collisions act like friction, $-m^{*}\cdot(\text{velocity})/\tau$:</p>

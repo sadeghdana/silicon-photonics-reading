@@ -64,10 +64,13 @@
 <h2>Why look beyond the pn junction</h2>
 <p class="lead">The silicon junction is weak and its phase comes with loss and with an $RC$ (<a data-ch-link="D2"></a>). One product says how much loss a platform charges per volt saved.</p>
 
-<div class="eq key" data-label="Loss–efficiency product" data-src="Kieninger et al., Opt. Express 28, 24693 (2020), §1: the product aUπL · same form as D2" data-cite="3">
+<div class="eq key" data-label="Loss–efficiency product" data-src="Kieninger et al., Opt. Express 28, 24693 (2020), §1: the product αVπL · same form as D2" data-cite="3">
 $$ \mathrm{IL}_{\mathrm{ps}}\,[\mathrm{dB}] = \alpha L = \frac{\alpha V_\pi L}{V_\pi}, \qquad L = \frac{V_\pi L}{V_\pi} $$
 <div class="where">$\mathrm{IL}_{\mathrm{ps}}$ optical loss of the phase shifter · $\alpha$ its propagation loss (dB/cm) · $V_\pi L$ efficiency (V·cm) · $V_\pi$ the half-wave voltage you design for · $L$ active length · $\alpha V_\pi L$ in V·dB: the loss at $V_\pi = 1$ V</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Why this product: every platform reaches any $V_\pi$ you like if you make it long enough, so $V_\pi$ alone is not a fair comparison; and efficiency alone is not fair either, because a very efficient phase shifter can be very lossy. What matters is the loss paid for a given drive voltage. The product is the loss at $V_\pi = 1$ V; divide it by your target $V_\pi$ and you have the loss in decibels. Smaller is better.</p>
+</details>
 
 <p>The loss of a phase shifter is its propagation loss times its length, and the length is the efficiency divided by the half-wave voltage chosen. The product $\alpha V_\pi L$ therefore fixes the loss at any given $V_\pi$, whatever the length turns out to be.</p>
 
@@ -82,6 +85,9 @@ $$ \mathrm{IL}_{\mathrm{ps}}\,[\mathrm{dB}] = \alpha L = \frac{\alpha V_\pi L}{V
 <tr><td>Plasmonic–organic hybrid (POH)</td><td class="num">0.005</td><td class="num">≥ 4000 *</td><td class="num">&gt; 20</td><td>Heni 2017, as quoted by Kieninger 2020 <a class="cite" href="#src-3">[3]</a></td></tr>
 </tbody></table></div>
 <p><span class="asof">* implied: the source quotes $V_\pi L$ and the product, so $\alpha$ is their ratio.</span></p>
+<details class="inwords"><summary>In words</summary>
+<p>Look at the last column: the best silicon junction sits near 6 V·dB, the plasmonic slot above 20; indium phosphide and the silicon–organic hybrid are near 1; lithium niobate and barium titanate are below 1. The two crystals of this lecture are the cheapest per volt, in loss.</p>
+</details>
 
 <div class="demo" id="demo-platform"></div>
 <script>
@@ -204,6 +210,10 @@ window.plotLabels = window.plotLabels || function (ctx, series, list, avoid) {
   });
 })();
 </script>
+<details class="inwords"><summary>In words</summary>
+<p>At the default $V_\pi = 2$ V the dots read: POH 25 µm and 10 dB, silicon pn 2.3 mm and 2.90 dB, InP 3.0 mm and 0.45 dB, SOH 205 µm and 0.51 dB, TFLN 11.5 mm and 0.35 dB, BTO (one arm) 3.1 mm and 0.16 dB. The lines are parallel because each is the same equation, loss = product / $V_\pi$; only the product shifts them.</p>
+<p>Drag $V_\pi$ towards 0.5 V: every length grows, and every loss in proportion. Drag it up: everything gets shorter and cheaper, but the driver must swing more. Note how far apart the two silicon numbers are: 5.8 V·dB for the best U-shaped junction, 13.8 V·dB in push-pull for the lateral design point of <a data-ch-link="D2"></a>.</p>
+</details>
 
 </section>
 
@@ -215,6 +225,9 @@ window.plotLabels = window.plotLabels || function (ctx, series, list, avoid) {
 $$ \Delta\neff = \Gamma\,\frac{n^3 r}{2}\,\frac{V}{g} \quad\Longrightarrow\quad V_\pi L = \frac{\lambda\,g}{n^3\,r\,\Gamma} \;\;\text{(one arm)}, \qquad V_\pi L = \frac{\lambda\,g}{2\,n^3\,r\,\Gamma} \;\;\text{(push-pull)} $$
 <div class="where">$\Delta\neff$ index change at drive voltage $V$ · $\lambda$ vacuum wavelength · $g$ electrode gap · $n$ index of the electro-optic material · $r$ the Pockels coefficient the field direction uses ($r_{33}$ in LiNbO₃) · $\Gamma \le 1$ electro-optic overlap, defined next</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>In words: the voltage across the gap sets the field, the Pockels effect turns the field into an index change, and $\Gamma$ is the share of that change the light sees. The expression assumes a field of exactly $V/g$ and that all the light sees it; neither is true, and $\Gamma$ corrects for both.</p>
+</details>
 <p>Setting the phase shift to $\pi$ gives a voltage inversely proportional to length, so the product $V_\pi L$ is the figure of merit: a smaller gap $g$ or a larger $n^3 r$ lowers it. The expression assumes a field of exactly $V/g$ seen by all of the light; the overlap $\Gamma$ corrects for both assumptions.</p>
 <p>Where (D7.2) comes from: following Coldren, Corzine &amp; Mašanović Appendix 16, Eq. (A16.11) <a class="cite" href="#src-6">[6]</a>, as derived in <a data-ch-link="D1"></a> (D1.4), the field across the gap changes the index; the phase of (D1.1) then sets the length for π.</p>
 <div class="deriv">
@@ -280,6 +293,9 @@ $$ V_\pi L = \frac{\lambda\,g}{n^3\,r\,\Gamma} = \frac{1.55\e{-6} \times 5\e{-6}
 </div>
 
 <div class="trap"><p><b>The field in the crystal is not $V/g$.</b> RF permittivity is 28 along the LiNbO₃ axis against 3.9 in the oxide beside it, so the voltage drops mostly across the oxide. The ideal one-arm 2.6 V·cm matches the measured push-pull 2.2–2.8 V·cm only because $\Gamma \approx 0.5$–$0.6$ cancels the factor of two.</p></div>
+<details class="inwords"><summary>In words</summary>
+<p>So do not take that agreement as proof that the simple $V/g$ picture is right: $\Gamma$ loses twice, because part of the light lies outside the crystal and the field inside it is below $V/g$, and the factor of two of push-pull happens to hide both.</p>
+</details>
 </section>
 
 <section class="sec" id="tfln">
@@ -329,6 +345,9 @@ $$ V_\pi L = \frac{\lambda\,g}{n^3\,r\,\Gamma} = \frac{1.55\e{-6} \times 5\e{-6}
 <div class="key-row"><span><i class="sw m-ln"></i>LiNbO₃</span><span><i class="sw m-ox"></i>SiO₂</span><span><i class="sw m-metal"></i>metal</span><span><i class="sw m-sub"></i>handle</span><span><i class="sw c-opt" style="opacity:.35"></i>optical mode</span><span><i class="sw c-elec"></i>RF field</span></div>
 <figcaption><b>Drawn:</b> cross-section of the modulator, light travelling into the page: two etched LiNbO₃ ridges on a slab over buried oxide and a silicon (or quartz) handle, G, S, G electrodes on the slab, and arrows for the RF field from S to each G, along $-Z$ in one arm and $+Z$ in the other. X-cut TFLN Mach–Zehnder modulator: one ground–signal–ground (GSG) coplanar line drives both arms in opposite directions, with no junction and no doping.</figcaption>
 </figure>
+<details class="inwords"><summary>In words</summary>
+<p>One signal electrode placed between the two arms gives them opposite fields along Z, so opposite phase shifts: push-pull with no extra wiring. The thin film matters because the gap $g$ sits on top of the design equation: bulk devices need gaps of tens of micrometres, a sub-micron ridge allows about 5 µm.</p>
+</details>
 
 <div class="tbl-wrap"><table class="tbl">
 <thead><tr><th>Quantity</th><th class="num">Bulk-like LiNbO₃ value</th><th>What it does to the modulator</th></tr></thead>
@@ -338,6 +357,9 @@ $$ V_\pi L = \frac{\lambda\,g}{n^3\,r\,\Gamma} = \frac{1.55\e{-6} \times 5\e{-6}
 <tr><td>Ridge propagation loss</td><td class="num" style="white-space:nowrap">typically &lt; 0.3 dB/cm</td><td>A 2 cm phase shifter costs about half a dB</td></tr>
 <tr><td>Coplanar-line RF loss $a_0$</td><td class="num" style="white-space:nowrap">0.7–1.1 dB cm⁻¹ GHz⁻½</td><td>The bandwidth limit; 0.26 with a segmented (capacitively loaded) electrode</td></tr>
 </tbody></table></div>
+<details class="inwords"><summary>In words</summary>
+<p>So the optical side is excellent and the efficiency modest: the electrode is where the fight is.</p>
+</details>
 
 <h3>Bandwidth: the electrode is the whole story</h3>
 <p class="lead">With no junction, the $m(f)$ of <a data-ch-link="D4"></a> loses its $RC$ factor. Velocity matching is nearly free ($n_\mu \approx \ng \approx 2.3$), so metal loss decides.</p>
@@ -352,6 +374,9 @@ $$ m(f) = \left|\frac{1-e^{-u}}{u}\right|, \qquad u = \left(\frac{a_0\sqrt f}{8.
 $$ a_0\sqrt{f_{3\mathrm{dB}}}\;L = 6.4\un{dB} \quad\Longrightarrow\quad f_{3\mathrm{dB}} = \left(\frac{6.4}{a_0 L}\right)^{2} = \left(\frac{6.4\,V_\pi}{a_0\,V_\pi L}\right)^{2} $$
 <div class="where">$f_{3\mathrm{dB}}$ electro-optic 3 dB bandwidth in GHz (velocity- and impedance-matched) · $a_0 L$ in dB at 1 GHz · halving the length quadruples the bandwidth and doubles $V_\pi$</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Shorter is faster but needs more volts; better metal is faster for free.</p>
+</details>
 
 <p>Because skin-effect loss grows as $\sqrt f$, the bandwidth goes as the inverse square of $a_0 L$. Length is also what sets $V_\pi$, so at a fixed $V_\pi L$ the only way to gain bandwidth without paying in voltage is a lower $a_0$.</p>
 <p>Where (D7.5) comes from: with the indices matched, (D7.4) keeps only the electrode attenuation, and the 6.4 dB rule (D4.8) of <a data-ch-link="D4"></a> says where its response is 3 dB down; following Zhu et al. §3.2.2 <a class="cite" href="#src-1">[1]</a>, the skin-effect loss $a_0\sqrt f$ then turns that rule into a bandwidth.</p>
@@ -422,6 +447,10 @@ Course.demo('#demo-tfln', {
   }
 });
 </script>
+<details class="inwords"><summary>In words</summary>
+<p>At the defaults ($L$ = 10 mm, $a_0$ = 0.75 dB/(cm·√GHz), $|n_\mu - n_g| = 0.05$, $V_\pi L$ = 2.3 V·cm) the response is 3 dB down at 65 GHz, against 73 GHz for loss alone and 266 GHz for walk-off alone, with $V_\pi$ = 2.30 V; at the 400G Nyquist frequency, 113 GHz, the electrode has lost 8.0 dB. The badge: covers 200G PAM4, not 400G.</p>
+<p>Set 20 mm, 0.26 and no mismatch to reproduce the worked example's 151 GHz. Halve the length and the bandwidth grows while $V_\pi$ rises; lower $a_0$ instead and the bandwidth grows while $V_\pi$ stays put; raise the mismatch and the solid curve pulls away from the dashed one.</p>
+</details>
 <p>Two further limits do not appear in this response: a line below 50&nbsp;Ω, which raises the effective $V_\pi$, and a DC bias that drifts. Both are in the appendix, (D7.A1) and (D7.A2).</p>
 
 <div class="tbl-wrap"><table class="tbl">
@@ -432,6 +461,9 @@ Course.demo('#demo-tfln', {
 <tr><td>Everything else is missing</td><td>No laser, no photodiode, no CMOS-foundry process</td><td>Bond LiNbO₃ on silicon or SiN, or assemble a TFLN chip beside a silicon one</td></tr>
 <tr><td>Wafer supply</td><td>Films are ion-sliced from bulk crystals and bonded; 6-inch was the largest on sale in 2021</td><td>Foundry lines on 6- and 8-inch wafers (announced 2026, see the industry box)</td></tr>
 </tbody></table></div>
+<details class="inwords"><summary>In words</summary>
+<p>So lithium niobate wins on optical loss and on speed, and loses on length, on drift and on integration; the last is what the next material tries to fix.</p>
+</details>
 </section>
 
 <section class="sec" id="bto">
@@ -462,6 +494,9 @@ Course.demo('#demo-tfln', {
 <div class="key-row"><span><i class="sw m-bto"></i>BaTiO₃</span><span><i class="sw m-si"></i>Si (or SiN) strip</span><span><i class="sw m-ox"></i>SiO₂</span><span><i class="sw m-metal"></i>metal</span><span><i class="sw m-sub"></i>Si wafer</span><span><i class="sw c-elec"></i>drive field</span><span><i class="sw c-opt" style="opacity:.35"></i>optical mode</span></div>
 <figcaption><b>Drawn:</b> cross-section of a barium titanate phase shifter: a BaTiO₃ film on buried oxide on a silicon wafer, a Si or SiN strip on top that guides the light with part of the mode in the film below, and + and − electrodes on either side giving an in-plane field through the film. BTO phase shifter: silicon photonics keeps its waveguides, detectors and wafer size; a Pockels film under the strip replaces the junction.</figcaption>
 </figure>
+<details class="inwords"><summary>In words</summary>
+<p>This is the opposite trade to lithium niobate: instead of a separate crystal platform, keep the silicon platform and add a thin film. The light is guided by an ordinary silicon or silicon nitride strip, and only part of the mode dips into the active film.</p>
+</details>
 
 <div class="tbl-wrap"><table class="tbl">
 <thead><tr><th>Reported</th><th class="num">Value</th><th>Source</th></tr></thead>
@@ -485,8 +520,14 @@ $$ L = \frac{V_\pi L}{V_\pi} = \frac{0.31\un{V\,cm}}{1\un{V}} = 3.1\un{mm}, \qqu
 $$ f_{RC} = \frac{1}{2\pi R\,C'L}, \qquad E_{\mathrm{drv}} = \tfrac14\,C'L\,V_{pp}^2, \qquad C' \propto \varepsilon_{\mathrm{RF}} $$
 <div class="where">$f_{RC}$ lumped bandwidth · $C'$ electrode capacitance per length · $L$ length · $R$ driver resistance · $E_{\mathrm{drv}}$ driver energy per bit for a lumped load · $V_{pp}$ peak-to-peak drive · $\varepsilon_{\mathrm{RF}}$ permittivity seen by the drive field: large and frequency-dependent in BTO (Chelladurai 2025) against a constant 28–44 in LiNbO₃, so the line is slower and lower in impedance</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The capacitance carries the permittivity into both the RC bandwidth and the energy per bit: raise $\varepsilon$ and $C'$ rises, the bandwidth falls and the energy rises, both in proportion. So the high permittivity of BTO takes back some of what its huge Pockels coefficient gives.</p>
+</details>
 
 <div class="trap"><p><b>A Pockels coefficient is not a device.</b> BTO's largest tensor element needs a field at an angle to the polar axis, the film splits into domains, and the value depends on orientation, growth and frequency. Compare measured $V_\pi L$, loss and bandwidth of finished phase shifters, never $r$ alone.</p></div>
+<details class="inwords"><summary>In words</summary>
+<p>A coefficient thirty times larger does not make a modulator thirty times better: compare finished phase shifters, never $r$ alone.</p>
+</details>
 </section>
 
 <section class="sec" id="organic">
@@ -497,6 +538,9 @@ $$ f_{RC} = \frac{1}{2\pi R\,C'L}, \qquad E_{\mathrm{drv}} = \tfrac14\,C'L\,V_{p
 $$ E_{\mathrm{slot}} = \frac{V}{w_{\mathrm{slot}}}, \qquad V_\pi L = \frac{\lambda\,w_{\mathrm{slot}}}{2\,n^3\,r_{33}\,\Gamma} \;\;\text{(push-pull)} $$
 <div class="where">$E_{\mathrm{slot}}$ drive field in the slot at voltage $V$ · $w_{\mathrm{slot}}$ slot width, ≈ 100 nm against the 5 µm gap of TFLN · $n$, $r_{33}$ of the poled polymer · $\Gamma$ fraction of the mode in the slot</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>In the Pockels design equation $V_\pi L$ grows with the electrode gap; in TFLN that gap is micrometres, because metal must stay away from the light. Bring the electrodes to about 100 nm apart, with the light in between, and the field per volt rises enormously: that is what buys the polymer slot its efficiency.</p>
+</details>
 
 <p>This is the push-pull Pockels design equation with the electrode gap $g$ replaced by the slot width. The field for a given voltage rises in the same ratio as the gap shrinks, and $V_\pi L$ falls with it.</p>
 
@@ -547,6 +591,9 @@ $$ E_{\mathrm{slot}} = \frac{V}{w_{\mathrm{slot}}}, \qquad V_\pi L = \frac{\lamb
 <div class="key-row"><span><i class="sw c-elec"></i>drive field across the slot</span><span><i class="sw c-opt" style="opacity:.35"></i>optical mode</span><span><i class="sw c-opt"></i>light</span><span>materials: key under each panel</span></div>
 <figcaption><b>Drawn:</b> two slot-waveguide cross-sections, colours as in the keys: left, silicon–organic hybrid (SOH), two n-doped Si rails with a 130 nm slot, joined to the metal by thin doped slabs and covered by EO polymer that fills the slot; right, plasmonic–organic hybrid (POH), two metal rails forming the slot with polymer in the gap; measured figures under each. Left: the silicon rails are the electrodes, fed through thin doped slabs. Right: metal rails guide a surface plasmon, and every micrometre costs a fraction of a dB.</figcaption>
 </figure>
+<details class="inwords"><summary>In words</summary>
+<p>So the plasmonic version is tiny and extremely fast, but it pays heavily in optical loss.</p>
+</details>
 
 <div class="ex" data-title="Reading the SOH and POH numbers">
 <p>SOH (Kieninger 2020) <a class="cite" href="#src-3">[3]</a>: $L = 280\um$, $V_\pi = 1.48\un{V}$, loss 2.5 dB/mm, slot 130 nm. Product and loss from (D7.1), material figure from (D7.7) solved for $n^3 r_{33}\Gamma$:</p>
@@ -566,6 +613,9 @@ $$ L = \frac{V_\pi L}{V_\pi} = \frac{0.05\un{V\,mm}}{2.5\un{V}} = 20\um, \qquad 
 <tr><td>Photo-oxidation at high optical intensity</td><td>Needs an oxygen-blocking seal</td></tr>
 <tr><td>Slab $RC$</td><td>Low slab doping limits it: 40 GHz only with a gate field that raises the slab conductivity</td></tr>
 </tbody></table></div>
+<details class="inwords"><summary>In words</summary>
+<p>The polymer brings record efficiency; the open questions are about survival, at temperature and at high optical power, and about the speed of the slabs.</p>
+</details>
 </section>
 
 <section class="sec" id="eam">
@@ -576,6 +626,9 @@ $$ L = \frac{V_\pi L}{V_\pi} = \frac{0.05\un{V\,mm}}{2.5\un{V}} = 20\um, \qquad 
 $$ T(V) = e^{-\Gamma\alpha(V)L}, \qquad \mathrm{ER_{dB}} = 4.343\,\Gamma\,\Delta\alpha\,L, \qquad \mathrm{IL_{dB}} = 4.343\,\Gamma\,\alpha_{\mathrm{on}}\,L, \qquad \frac{\mathrm{ER_{dB}}}{\mathrm{IL_{dB}}} = \frac{\Delta\alpha}{\alpha_{\mathrm{on}}} $$
 <div class="where">$T$ power transmission · $\Gamma$ confinement in the absorbing layer · $\alpha(V)$ material absorption · $\Delta\alpha = \alpha_{\mathrm{off}} - \alpha_{\mathrm{on}}$ · $L$ absorber length · ER extinction ratio · IL insertion loss in the on state · length cancels in ER/IL: it is set by material and detuning alone</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>You cannot make the absorber longer to gain extinction without also gaining loss: in the ratio of ER to IL, $\Gamma$ and $L$ cancel, leaving only $\Delta\alpha/\alpha_{\mathrm{on}}$, set by the material and the detuning.</p>
+</details>
 <p>Extinction and insertion loss are the same exponential read at two voltages, so both grow in proportion to $\Gamma L$. The light that is removed does not vanish: the reverse-biased diode collects it as current.</p>
 <p>Where (D7.8) comes from: following Coldren, Corzine &amp; Mašanović §8.2.4 <a class="cite" href="#src-6">[6]</a>, whose Eq. (8.10) is the same exponential solved for the length, the guided power decays at the modal absorption rate $\Gamma\alpha$; extinction and insertion loss are that decay read in decibels at the two voltages.</p>
 <div class="deriv">
@@ -590,6 +643,9 @@ $$ T(V) = e^{-\Gamma\alpha(V)L}, \qquad \mathrm{ER_{dB}} = 4.343\,\Gamma\,\Delta
 $$ I_{\mathrm{ph}} = \frac{q\lambda}{hc}\,\big(1 - T\big)\,P_{\mathrm{in}} $$
 <div class="where">$I_{\mathrm{ph}}$ photocurrent the driver must sink · $q$ electron charge · $h$ Planck constant · $\lambda$ wavelength · $c$ speed of light · $P_{\mathrm{in}}$ optical power entering the absorber · at 1310 nm, $q\lambda/hc = 1.06$ A/W: the absorber heats and saturates at high power</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>One minus $T$ is the fraction absorbed, and every absorbed photon makes current: an EAM is also a photodiode, and the driver sees that current.</p>
+</details>
 
 <figure class="fig">
 <svg class="sch" viewBox="0 0 720 356" role="img" aria-label="Left: cross-section of a germanium-silicon electro-absorption modulator, a germanium block on a silicon slab with p-doped and n-doped sides and a lateral field across the undoped centre. Right: side view of an electro-absorption modulated laser on indium phosphide, a distributed-feedback laser section with a grating driven by a DC current, an isolation gap, and a short absorber section driven by the data voltage, with a high-reflection coating on the back facet and an anti-reflection coating on the output facet.">
@@ -700,6 +756,10 @@ Course.demo('#demo-eam', {
   }
 });
 </script>
+<details class="inwords"><summary>In words</summary>
+<p>At the defaults (laser 80 nm beyond the edge at 25 °C, 2 V swing, 80 µm absorber) the extinction ratio is 4.5 dB, the insertion loss 3.3 dB and the OMA −5.2 dB relative to the input; ER/IL = 1.38, and the badge reads good operating point.</p>
+<p>Lengthen the absorber: extinction and loss grow together, their ratio stays put, (D7.8) in action. A larger swing improves the ratio. A higher temperature moves the edge towards the laser, and both extinction and loss climb, as does a smaller detuning at room temperature.</p>
+</details>
 
 <div class="trap"><p><b>ER and IL are one knob, not two.</b> A smaller detuning, a hotter chip or a longer absorber raise extinction and insertion loss together. Only a sharper edge (quantum wells) or more swing improves $\Delta\alpha/\alpha_{\mathrm{on}}$, which is why EMLs were cooled for decades and uncooled designs detune wide and drive hard.</p></div>
 
@@ -728,6 +788,9 @@ $$ f_{\mathrm{baud}} = \frac{R_{\mathrm{line}}}{\log_2 M}, \qquad f_N = \frac{f_
 $$ s = \sin\!\left(\frac{\pi V_{pp}}{2V_\pi}\right), \qquad \text{swing penalty} = 10\log_{10}\frac1s \;\;\text{dB of optical modulation amplitude} $$
 <div class="where">$V_{pp}$ peak-to-peak drive difference between the arms · $s$ fraction of full on–off swing reached · 0 dB at $V_{pp} = V_\pi$, 1.5 dB at $V_\pi/2$, 4.2 dB at $V_\pi/4$</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The sine is the cosine-squared transfer of the Mach–Zehnder read symmetrically about its half-power point, so halving the drive does not halve the light swing: it costs only 1.5 dB. But the penalty grows quickly as the drive falls further.</p>
+</details>
 
 <div class="demo" id="demo-lane"></div>
 <script>
@@ -767,6 +830,10 @@ Course.demo('#demo-lane', {
   }
 });
 </script>
+<details class="inwords"><summary>In words</summary>
+<p>At the defaults (453.75 Gb/s, bandwidth rule 0.5, the Nyquist frequency) PAM4 needs 226.9 GBd and 113 GHz, PAM6 181.5 GBd and 91 GHz with an eye 4.4 dB smaller, PAM8 151.3 GBd and 76 GHz with an eye 7.4 dB smaller. The PAM4 dot sits above the 100 GHz TFLN line and below the 145 GHz one; the 60 GHz silicon MZM is below all three.</p>
+<p>Raise the rule to 0.7 and every requirement rises; bring the line rate back towards 226 Gb/s, a 200G lane, and see where PAM4 meets the silicon line.</p>
+</details>
 
 <div class="tbl-wrap"><table class="tbl">
 <thead><tr><th>Lane</th><th>Format</th><th class="num">Line rate (Gb/s)</th><th class="num">Symbol rate (GBd)</th><th class="num">Nyquist (GHz)</th><th>Modulators shown at this rate</th></tr></thead>
@@ -856,6 +923,9 @@ $$ V_\pi = \frac{0.75 \times 2.3 \times \sqrt{113}}{6.4} = 2.87\un{V} \;\;(L = V
 <div class="key-row"><span><i class="sw m-org"></i>EO polymer (SOH, POH)</span><span><i class="sw m-ge"></i>GeSi</span><span><i class="sw m-iiiv"></i>InP</span><span><i class="sw m-bto"></i>BaTiO₃</span><span><i class="sw m-si"></i>Si</span><span><i class="sw m-ln"></i>LiNbO₃</span></div>
 <figcaption><b>Drawn:</b> the active-length and bandwidth columns of the table above, on a logarithmic length axis; bars are the reported ranges, narrow marks single values (BTO 2 mm, InP MZM ≈ 4 mm, InP EAM ≈ 100 µm), and “tens of µm” for the GeSi EAM is drawn as 10–100 µm. Three decades separate the plasmonic slot (10–25 µm, hundreds of GHz) from TFLN (5–20 mm, 100 GHz): the slot and the absorbers win on length, the Pockels crystals on loss (the platform chart of Section 1), silicon on maturity.</figcaption>
 </figure>
+<details class="inwords"><summary>In words</summary>
+<p>Length and speed do not simply trade: the shortest, the plasmonic slot, shows hundreds of gigahertz, yet TFLN, the longest, still shows 100 GHz, more than silicon's 60. The plasmonic slot wins on length and speed, BTO and TFLN on loss efficiency, silicon on maturity and stable bias, the absorbers on compactness, though their edge moves with heat. No row wins every column.</p>
+</details>
 
 
 <div class="industry" data-title="Pockels platforms race to 400G per lane">
@@ -912,6 +982,9 @@ $$ \tau_r = \varepsilon\,\rho $$
 <div class="where">$\tau_r$ time for mobile charge to screen a DC field · $\varepsilon$ permittivity · $\rho$ resistivity · observed drift: milliseconds to hours</div>
 </div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>So a DC bias on lithium niobate is slowly cancelled by the crystal itself and the operating point wanders; that is why a TFLN modulator is biased with a heater, held by the loop of <a data-ch-link="D6"></a>.</p>
+</details>
 </section>
 
 <section class="sec sources" id="sources">

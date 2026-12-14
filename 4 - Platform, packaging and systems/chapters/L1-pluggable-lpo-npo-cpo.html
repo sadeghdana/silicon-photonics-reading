@@ -179,6 +179,9 @@
 $$ \mathrm{IL}(f_N) = \underbrace{\alpha_{\mathrm{pkg}}\,\ell_{\mathrm{pkg}}}_{\text{package}} + \underbrace{\alpha_{\mathrm{pcb}}\,\ell_{\mathrm{pcb}}}_{\text{board}} + \sum \mathrm{IL}_{\mathrm{conn}} + \underbrace{\alpha_{\mathrm{mod}}\,\ell_{\mathrm{mod}}}_{\text{module}}, \qquad f_N = \frac{f_{\mathrm{baud}}}{2} $$
 <div class="where">$\mathrm{IL}$ insertion loss (dB) · $\alpha$ loss per length at $f_N$ · $\ell$ segment length · $\mathrm{IL}_{\mathrm{conn}}$ connector or socket · 200G PAM4: $f_{\mathrm{baud}} = 106.25\un{GBd}$, $f_N = 53.125\un{GHz}$</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Each lane-rate doubling doubles $f_N$ and makes the copper lossier per length, while the copper length of a pluggable design does not shrink to match. The sum is bookkeeping (reflections and crosstalk ignored), and it shows the two ways to attack: lower $\alpha$ with better materials, or lower $\ell$ by moving the optics closer. The ladder is the second.</p>
+</details>
 
 <p>The loss per length $\alpha$ of a trace has two parts, which add. Conductor loss grows as $\sqrt f$ and falls as the trace is made wider: the current flows in a skin depth $\delta \propto 1/\sqrt f$ at the copper surface, so the resistance per length goes as $1/(w\,\delta)$ <a class="cite" href="#src-1">[1]</a>. Dielectric loss grows as $f$ and depends only on the laminate.</p>
 
@@ -190,6 +193,9 @@ $$ \begin{aligned} \alpha_{\mathrm{cond}} &= 4.34\,\frac{R_L}{Z_0}, \qquad R_L \
 $$ \begin{aligned} \alpha_{\mathrm{diel}} &= \frac{4.34}{c}\,\omega\,\tan\delta\,\sqrt{\varepsilon_r} = \underbrace{\frac{4.34 \times 2\pi \times 1\un{GHz}}{11.8\un{in/ns}}}_{2.3\ \mathrm{dB/inch}}\;\frac{f}{1\un{GHz}}\,\tan\delta\,\sqrt{\varepsilon_r} \\ &= 2.3\,f\,\tan\delta\,\sqrt{\varepsilon_r} \quad \mathrm{dB/inch} \end{aligned} $$
 <div class="where">$\omega = 2\pi f$ · $c = 11.8$ in/ns speed of light · reference frequency 1 GHz, so in the last form $f$ is in GHz · $\tan\delta = D_f$ dissipation factor · $\varepsilon_r = D_k$ · geometry-independent: only the laminate lowers it</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>In (L1.2) a wider trace spreads the current over more copper, which is why $w$ sits in the denominator. Doubling the lane rate raises the conductor term by only $\sqrt2$ but doubles the dielectric term, so at high rates the dielectric term takes over, and only the material can fix that one.</p>
+</details>
 
 <p>Because the dielectric term is proportional to $f$, it doubles when the lane rate doubles, while the conductor term rises only by $\sqrt 2$. The table evaluates the dielectric loss of three laminates at the Nyquist frequencies of 100G and 200G lanes; the dissipation factor $D_f$ makes the difference between them.</p>
 
@@ -208,6 +214,9 @@ $$ \alpha = \alpha_{\mathrm{cond}} + \alpha_{\mathrm{diel}} = 4.34\,\frac{R_L}{Z
 $$ \begin{aligned} \alpha &= \frac{\sqrt f}{w} + 2.3\,f\,\tan\delta\,\sqrt{\varepsilon_r} \\ \text{100G: } \alpha &= \frac{\sqrt{26.56}}{6} + 2.3 \times 26.56 \times 0.004 \times \sqrt{3.6} = 0.86 + 0.46 = 1.32\un{dB/in} \\ \mathrm{IL} &= 1.32 \times 7.87 = 10.4\un{dB} \\ \text{200G: } \alpha &= \frac{\sqrt{53.13}}{6} + 2.3 \times 53.13 \times 0.004 \times \sqrt{3.6} = 1.21 + 0.93 = 2.14\un{dB/in} \\ \mathrm{IL} &= 2.14 \times 7.87 = 16.9\un{dB} \end{aligned} $$
 <p>100G: near OIF's 11.9 dB host share of 16 dB. NVIDIA's 22 dB (pluggable) against 4 dB (co-packaged) is 18 dB, a factor $10^{\Delta\mathrm{IL}/10} = 10^{1.8} = 63$ in power.</p>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>From 100G to 200G the conductor term rose by $\sqrt2$ (0.86 to 1.21 dB/in) and the dielectric term doubled (0.46 to 0.93 dB/in). The same board that sits near the 100G host share already eats 16.9 dB at 200G; the factor of 63 is how much more signal power the pluggable path throws away.</p>
+</details>
 
 <p>The demo adds up the segments of the insertion-loss sum for each rung of the ladder. With the default settings the board trace is the largest part of the pluggable bar, and the co-packaged bar consists of package substrate only: 12 mm of it, well inside the ≈ 50 mm of substrate that OIF's XSR SerDes was written for.</p>
 
@@ -319,6 +328,10 @@ function putSpot(o, m, color, bold) {
   });
 })();
 </script>
+<details class="inwords"><summary>In words</summary>
+<p>At the defaults (200G PAM4, $f_N = 53.13$ GHz; ultra-low-loss board, 200 mm host trace, 12 mm package trace, 6 mil width) the bars read pluggable 21.0 dB, on-board 14.0, near-packaged 11.9, co-packaged 4.0 and in-package I/O 0.7 dB, landing on NVIDIA's 22 dB and 4 dB; the difference, 17.1 dB, is a factor of 51 in power. Package substrate costs 0.33 dB/mm here, the board trace 1.63 dB/in.</p>
+<p>FR-4 grows the board part of the pluggable bar; 100G changes the budget lines; 400G shows how far the pluggable bar climbs. The host-trace slider moves only the pluggable bar. A wider trace trims the board part a little, because only the conductor term depends on width.</p>
+</details>
 
 </section>
 
@@ -338,9 +351,15 @@ function putSpot(o, m, color, bold) {
 <tr><td>In-package I/O</td><td>die to die, mm</td><td>none, slow lanes</td><td class="num">≈ 4</td><td>none</td></tr>
 </tbody></table></div>
 <p class="lead"><span class="asof">Meta on Bailly (retimed 14–16 W, CPO ≈ 5.4 W, CPO 35 % below LPO); Broadcom as quoted by The Next Platform (Humboldt ≈ 6.4 W, Bailly 5.5 W, Davisson 3.5 W); Intel OCI 5 pJ/bit. Scopes differ; as of 2026.</span></p>
+<details class="inwords"><summary>In words</summary>
+<p>The trade of the chapter in two columns: down the power column 14–16, about 8.5, 3.5–6.4, about 4 W; down the service column hot-swap three times, then open the box, a socket, laser only, none. Integration buys loss and power and costs field swaps and supplier choice.</p>
+</details>
 
 <div class="trap"><p><b>"Near-packaged" is not one thing.</b> OIF 2022: socketed ASIC package and engine on one substrate; vendors use it for any engine near the ASIC, and OIF XSR+ covers PCB as well as substrate channels. Ask where the socket is and which class (XSR, XSR+, VSR) the channel meets.</p>
 <p>OIF host-to-engine options: re-timed (XSR, ≈ 50 mm) · half-retimed · linear amplified · direct drive.</p></div>
+<details class="inwords"><summary>In words</summary>
+<p>OIF's four host-to-engine options are the ladder's choice seen from the electrical side: how much of the DSP stays between the SerDes and the optics.</p>
+</details>
 </section>
 
 <section class="sec" id="linear">
@@ -435,6 +454,9 @@ function putSpot(o, m, color, bold) {
 <div class="key-row"><span><i class="sw c-elec"></i>electrical segment</span><span><i class="sw c-opt"></i>optical segment</span><span><i class="sw c-ctrl"></i>one equalisation domain spanning both</span></div>
 <figcaption><b>Drawn:</b> four link architectures stacked top to bottom (retimed pluggable, LRO, LPO, co-packaged direct drive), each a block chain from switch A's SerDes at left to switch B's SerDes at right; electrical and optical segments are coloured as in the key, and a bracket spans one equalisation domain. One direction, switch A → switch B; a bracket is what one receiver must equalise. DRV driver · MOD modulator · PD photodiode · LRO linear receive optics = OIF RTLR (retimed transmitter, linear receiver).</figcaption>
 </figure>
+<details class="inwords"><summary>In words</summary>
+<p>A retimer is a border: on each side one receiver owns one stretch of channel. As the DSP boxes disappear the brackets merge, and one receiver at the far end owns everything. Direct-drive CPO is linear just like LPO; the difference is that its single channel holds millimetres of copper instead of a board.</p>
+</details>
 
 <p>The two cases need different arithmetic. In a retimed chain each segment ends in a decision, so a bit arrives wrong if any one segment got it wrong, and for small error ratios the ratios add. In a linear chain there is one decision, at the far SerDes, and what arrives there is the signal plus the noise of every segment; independent noise variances add.</p>
 
@@ -448,6 +470,9 @@ $$ \frac{1}{\mathrm{SNR}_{\mathrm{link}}} = \sum_{i} \frac{1}{\mathrm{SNR}_i}, \
 <div class="where">SNR signal-to-noise ratio · $\sigma_i$ noise and residual ISI of segment $i$ at the decision point · $v^{pp}$ eye swing · PAM4: $\mathrm{BER} = \tfrac34 Q(v^{pp}/6\sigma)$ (<a data-ch-link="G2"></a>) · this swing-to-noise ratio $(v^{pp}/\sigma)^2$ is 8.6 dB above the SNR of <a data-ch-link="I5"></a> (average signal power over $\sigma^2$; <a data-ch-link="L5"></a> uses it again): KP4 needs 26.2 dB here, 17.7 dB in that SNR</div>
 </div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Retimed: the sum is approximate because it counts twice a bit that goes wrong in two segments, negligible when every error ratio is small. Linear: independent noise variances add, which is adding the reciprocals of the SNRs. Mind the ruler: the same KP4 requirement reads 26.2 dB in this swing-to-noise ratio and 17.7 dB in the SNR of <a data-ch-link="I5"></a>.</p>
+</details>
 
 <p>Where (L1.5) comes from: every segment adds its own noise, independent of the others, and the linear stages after it scale signal and noise alike; referred to the one decision point at the far SerDes, the noise variances add.</p>
 <div class="deriv">
@@ -471,8 +496,14 @@ $$ \mathrm{BER}_{\mathrm{link}} \approx \sum_{i} \mathrm{BER}_i \;\text{(L1.4)} 
 $$ \begin{aligned} \frac{1}{\mathrm{SNR}_{\mathrm{link}}} &= \sum_{i} \frac{1}{\mathrm{SNR}_i} \;\text{(L1.5)} = \frac{3}{\mathrm{SNR}_i} \;\Rightarrow\; \mathrm{SNR}_{\mathrm{link}} = 29.0 - 10\log_{10}3 = 29.0 - 4.77 = 24.23\un{dB} \\ \mathrm{BER} &= \tfrac34\,Q\!\left(\frac{10^{24.23/20}}{6}\right) = \tfrac34\,Q\!\left(\frac{16.27}{6}\right) = \tfrac34\,Q(2.71) = 2.5\e{-3} \end{aligned} $$
 <p>Ten times over KP4, which needs 26.2 dB. Each segment alone must reach $31.0\un{dB}$ ($\mathrm{BER} \approx 1\e{-9}$).</p>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The same three segments, each fine on its own, give a working link when retimed and a failing one when linear: every part of a linear link must be much better than it would need to be behind a retimer.</p>
+</details>
 
 <div class="trap"><p><b>LPO is a signal-integrity problem, not an optics problem.</b> Driver and TIA linearity and the host equaliser are specified together, so a module that passes on one switch can fail on another. Interoperability and testability, not power, set its pace.</p></div>
+<details class="inwords"><summary>In words</summary>
+<p>When the host SerDes equalises the whole link, module and switch are no longer separate products with a clean border between them; their margins are shared. The agreements that try to fix this are listed in the appendix.</p>
+</details>
 
 </section>
 
@@ -486,11 +517,17 @@ $$ \begin{aligned} \frac{1}{\mathrm{SNR}_{\mathrm{link}}} &= \sum_{i} \frac{1}{\
 $$ P_{\mathrm{optics}} = N_{\mathrm{ports}}\,P_{\mathrm{port}} = \frac{C_{\mathrm{sw}}}{R_{\mathrm{port}}}\,P_{\mathrm{port}} = E_{\mathrm{bit}}\,C_{\mathrm{sw}} $$
 <div class="where">$C_{\mathrm{sw}}$ switch capacity · $R_{\mathrm{port}}$ port rate · $P_{\mathrm{port}}$ module or engine share per port<br>OIF example: switch chip 432 W; 32 × 400G modules at 12 W = 384 W.</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>In the OIF example the optics come within about 50 W of the switch chip itself. For a fixed capacity the only lever on optics power is the energy per bit; doubling the capacity at the same energy per bit doubles the optics power.</p>
+</details>
 
 <div class="ex" data-title="A 51.2 Tb/s switch, 64 ports of 800G">
 $$ \begin{aligned} & P_{\mathrm{optics}} = N_{\mathrm{ports}}\,P_{\mathrm{port}} \;\;\text{(L1.6)} && \Big(E_{\mathrm{bit}} = \frac{P_{\mathrm{optics}}}{C_{\mathrm{sw}}}\Big) \\ \text{retimed: } & 64 \times 14\un{W} = 896\un{W} && (17.5\un{pJ/bit}) \\ \text{linear: } & 64 \times 8.5\un{W} = 544\un{W} && (10.6\un{pJ/bit}) \\ \text{co-packaged (Bailly): } & 64 \times 5.5\un{W} = 352\un{W} && (6.9\un{pJ/bit}) \end{aligned} $$
 <p>Retimed − linear = 5.5 W: to first order, the DSP. Host SerDes excluded (LPO raises it, CPO lowers it).</p>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>LPO raises the host SerDes power because it must now equalise the whole link; CPO lowers it because its copper is so short. Counting the host SerDes would move the comparison further towards co-packaging.</p>
+</details>
 
 <p>The demo plots the same product for all architectures: the first plot is one port, the second the whole switch. The magenta slice on the retimed bar is the DSP, taken as the difference between the retimed and the LPO module.</p>
 
@@ -538,6 +575,10 @@ $$ \begin{aligned} & P_{\mathrm{optics}} = N_{\mathrm{ports}}\,P_{\mathrm{port}}
   });
 })();
 </script>
+<details class="inwords"><summary>In words</summary>
+<p>At the defaults (800G ports, 51.2 Tb/s) one port draws 14.0 W retimed (17.5 pJ/bit), 11.3 W LRO (estimate, half the DSP slice), 8.5 W LPO, 6.4, 5.5 and 3.5 W for the three CPO generations and 4.0 W for optical I/O. Times 64 ports that is 896 W down to 224 W: 672 W saved per switch.</p>
+<p>The pJ/bit box turns the port plot into energy per bit. At 102.4 Tb/s the ranking stays but the saving in watts grows with the capacity, as (L1.6) says. Host SerDes is excluded and the laser is not always counted, so read the bars as a ranking.</p>
+</details>
 </section>
 
 <section class="sec" id="shoreline">
@@ -580,6 +621,9 @@ $$ \begin{aligned} & P_{\mathrm{optics}} = N_{\mathrm{ports}}\,P_{\mathrm{port}}
 $$ D = \frac{N_r\,N_\lambda\,R_\lambda}{2p}, \qquad\qquad L_{\mathrm{edge}} = \frac{C}{D} $$
 <div class="where">$D$ Tb/s per mm · $N_r$ rows · $N_\lambda$ wavelengths per fibre · $R_\lambda$ rate per wavelength · $p$ pitch · 2: separate transmit and receive fibres · $C$ capacity · $L_{\mathrm{edge}}$ edge needed</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Once the optics sit on the package, its edge is the exit door: every bit must cross it in a fibre, and the question becomes how many bits fit through a millimetre. More rows, more wavelengths or a faster rate raise the density; a wider pitch lowers it.</p>
+</details>
 
 <p>Two further counts follow. The number of data fibres is the capacity divided by the rate one fibre carries, doubled for the two directions. The heat per area of an engine is its power, $E_{\mathrm{bit}}$ times its capacity, divided by its footprint.</p>
 
@@ -593,6 +637,9 @@ $$ q = \frac{E_{\mathrm{bit}}\,C_{\mathrm{eng}}}{A_{\mathrm{eng}}} $$
 <div class="where">$C_{\mathrm{eng}}$ engine capacity · $A_{\mathrm{eng}}$ footprint · OIF: 10 pJ/bit × 3.2 Tb/s on 4 cm² = 8 W/cm², "much higher" than optics is used to</div>
 </div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The fibre count is a minimum: laser-feed fibres come on top. An optical engine is not a passive window but a heat source next to the hottest chip in the box.</p>
+</details>
 
 <p>The product $N_\lambda R_\lambda$, the rate carried by one fibre, appears in both $D$ and $N_{\mathrm{fib}}$. Raising it shortens the edge and reduces the fibre count by the same factor, as the last line of the example shows.</p>
 
@@ -635,6 +682,10 @@ Course.demo('#demo-shore', {
   }
 });
 </script>
+<details class="inwords"><summary>In words</summary>
+<p>At the defaults (102.4 Tb/s, 200G per wavelength, one wavelength per fibre, one row, 127 µm pitch, 200 mm of usable edge, an assumption) the escape needs 130 mm, 65 % of the edge, at 0.79 Tb/s/mm with 1024 data fibres. At 250 µm pitch the single-wavelength case would not fit.</p>
+<p>Four wavelengths per fibre bring the edge down to 33 mm; a second row halves it. Raising the capacity towards 400 Tb/s eventually exhausts the edge. Laser feeds, keep-outs and power delivery are not counted, so a real edge fits less.</p>
+</details>
 </section>
 
 <section class="sec" id="laser">
@@ -683,6 +734,9 @@ Course.demo('#demo-shore', {
 $$ P_{\mathrm{ELS}}\,[\mathrm{dBm}] = P_{\mathrm{mod}} + 10\log_{10}N + \mathrm{IL}_{\mathrm{split}} + \mathrm{IL}_{\mathrm{PIC}} + \mathrm{IL}_{\mathrm{fibre}} + \mathrm{IL}_{\mathrm{conn}} $$
 <div class="where">$P_{\mathrm{mod}}$ power per modulator (dBm) · $N$ modulators per fibre · $\mathrm{IL}_{\mathrm{split}}$ splitter excess · $\mathrm{IL}_{\mathrm{PIC}}$ fibre-to-chip · $\mathrm{IL}_{\mathrm{fibre}}$, $\mathrm{IL}_{\mathrm{conn}}$ PM fibre, connectors (dB)</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The laser is the least reliable part and the most sensitive to temperature, and the switch chip runs hot, so it leaves the package for somewhere cool and reachable. The price is a second set of fibres per engine, of the more demanding polarisation-maintaining kind, and a loss chain written in dB so its steps add.</p>
+</details>
 
 <p>The same $N$ sets the laser count. Sharing one laser among more lanes reduces the number of lasers, but raises the power each must launch by $10\log_{10}N$.</p>
 
@@ -690,10 +744,16 @@ $$ P_{\mathrm{ELS}}\,[\mathrm{dBm}] = P_{\mathrm{mod}} + 10\log_{10}N + \mathrm{
 $$ N_{\mathrm{laser}} = \frac{N_{\mathrm{lanes}}}{N} $$
 <div class="where">$N_{\mathrm{lanes}}$ optical lanes · $N$ lanes per laser · sharing is how NVIDIA claims "4× fewer lasers" (2025)</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Fewer lasers means fewer parts to fail and replace, but each must be brighter by $10\log_{10}N$ dB. OIF's figures show what leaving the laser inside costs: 8 W more module power and a maximum case temperature 15 °C lower.</p>
+</details>
 
 <p>OIF's numbers: an ELSFP launches 11–26 dBm per wavelength per fibre core, depending on its power class; a 3.2T co-packaged module may draw 48&nbsp;W without an integrated laser and 56&nbsp;W with one, and its maximum case temperature falls from 85&nbsp;°C to 70&nbsp;°C when the laser is inside.</p>
 
 <div class="trap"><p><b>The laser moved; its watts did not vanish.</b> Every dB between source and modulator is paid in laser power at the panel. +20 dBm in a fibre is an eye-safety matter: OIF uses blind-mate connectors and requires IEC 60825-2 hazard level 1, with a system interlock or automatic power reduction.</p></div>
+<details class="inwords"><summary>In words</summary>
+<p>Moving the laser to the panel helps reliability and temperature but does not make the light free: every lossy step is paid for, and the result is a fibre carrying enough light to need safety rules.</p>
+</details>
 </section>
 
 <section class="sec" id="reliability">
@@ -730,6 +790,9 @@ $$ P_{\ge1}(t) = 1 - e^{-\lambda_{\mathrm{sys}} t} $$
 <div class="where">$t$ in hours · fleet failures per year ≈ $8760\,\lambda_{\mathrm{sys}}$ × switches (failed parts replaced)</div>
 </div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>A switch works only if all its parts work, so the parts are in series and their rates add, each weighted by its count. The fleet figure assumes failed parts are replaced.</p>
+</details>
 
 <p>The failure rate alone does not say how much service is lost; that depends also on how long a repair takes. Availability is the fraction of time the system is up.</p>
 
@@ -737,6 +800,9 @@ $$ P_{\ge1}(t) = 1 - e^{-\lambda_{\mathrm{sys}} t} $$
 $$ A = \frac{\mathrm{MTBF}}{\mathrm{MTBF} + \mathrm{MTTR}} $$
 <div class="where">MTTR mean time to repair: minutes for a hot-swap, hours for a switch replacement</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>A pluggable module is a hot-swap; an engine soldered onto the switch package is a switch replacement. The same failure rate therefore costs far less availability in the first case.</p>
+</details>
 
 <p>MTTR is where the architectures also differ: the same failure rate costs far less availability when the repair is a hot-swap than when it is a switch replacement. The table gives the OIF targets that the example and the demo use.</p>
 
@@ -749,6 +815,9 @@ $$ A = \frac{\mathrm{MTBF}}{\mathrm{MTBF} + \mathrm{MTTR}} $$
 <tr><td>Total system (6-year life)</td><td class="num"></td><td class="num">&lt; 1146</td><td class="num">&lt; 1 %</td><td class="num"></td></tr>
 </tbody></table></div>
 <p class="lead"><span class="asof">OIF-Co-Packaging-FD-01.0 (2022), Table 7; pluggables today ≈ 300 FIT (same document).</span></p>
+<details class="inwords"><summary>In words</summary>
+<p>The laser source fails at five times the rate of the engine: the lead of Section 6, "the laser wears out first", in numbers.</p>
+</details>
 
 <div class="ex" data-title="1 000 switches: pluggable against co-packaged">
 <p><b>Pluggable</b>, 64 × 800G at 300 FIT. System rate (L1.13), failures per switch-year (L1.12), and the fleet of 1 000 (where-line of (L1.14)):</p>
@@ -759,6 +828,9 @@ $$ \begin{aligned} \mathrm{FIT}_{\mathrm{sys}} &= \sum_i N_i\,\mathrm{FIT}_i \;\
 $$ P_{\ge1}(t) = 1 - e^{-\lambda_{\mathrm{sys}} t} \;\text{(L1.14)} = 1 - e^{-160\e{-9} \times 8760 \times 6} = 0.84\,\% $$
 <p>0.84 % of switches lose an engine.</p>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The pluggable fleet has many more failures, each a quick hot-swap; the co-packaged fleet has far fewer, mostly laser swaps at the panel, and a small number that force a whole switch out.</p>
+</details>
 
 <p>The demo plots $P_{\ge1}(t)$ twice: for any optical failure, and for failures that need the switch swapped. With the lasers in front-panel sources only the engine rate enters the second curve.</p>
 
@@ -805,6 +877,10 @@ Course.demo('#demo-rel', {
   }
 });
 </script>
+<details class="inwords"><summary>In words</summary>
+<p>At the defaults (16 engines at 10 FIT, 16 lasers at 50 FIT in front-panel ELSFPs, 1000 switches, 6 years) any optical failure runs at 960 FIT per switch, 83 % of it lasers, and reaches 4.92 % of switches by end of life; switch-swap failures run at 160 FIT and reach 0.84 %. The fleet sees 7.0 laser swaps and 1.4 switch swaps a year, against 168 module swaps for a pluggable fleet.</p>
+<p>With the lasers inside the package every laser failure becomes a switch swap and the two lines merge: that is why the laser left the package. Sharing lasers lowers their share of the rate; a higher engine FIT steepens the switch-swap line. Rates are constant: no infant mortality, no wear-out.</p>
+</details>
 </section>
 
 <section class="sec" id="timeline">
@@ -840,6 +916,9 @@ Course.demo('#demo-rel', {
 </svg>
 <figcaption><b>Drawn:</b> a timeline from 2022 to 2026: standards and agreements are black dots on the axis with their labels above it, products are red dots with their labels below it, each labelled with its month and year. Co-packaging milestones from the issuing body or company. Quantum-X samples: Lambda, reported June 2026.</figcaption>
 </figure>
+<details class="inwords"><summary>In words</summary>
+<p>The OIF framework came first and the first Broadcom switch within the year; the module agreement and the laser pluggable came next, and Bailly followed.</p>
+</details>
 
 <div class="industry" data-title="co-packaged switches">
 <div class="tbl-wrap"><table class="tbl">
@@ -854,6 +933,9 @@ Course.demo('#demo-rel', {
 </tbody></table></div>
 <p><b>Shared challenge:</b> prove field availability with only the laser hot-swappable, and assemble the fibre plant (PM feeds, a thousand data fibres) at switch-level yield. <span class="asof">Company releases, as of November 2026.</span></p>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The thousand data fibres are the shoreline example; the hot-swappable laser is the reliability example.</p>
+</details>
 
 <div class="industry" data-title="optical I/O for accelerators">
 <div class="tbl-wrap"><table class="tbl">
@@ -867,6 +949,9 @@ Course.demo('#demo-rel', {
 </tbody></table></div>
 <p><b>Shared challenge:</b> win the accelerator-to-accelerator link from copper, where latency and pJ/bit outweigh standards, before laser, fibre-attach and test supply exist at volume. <span class="asof">As of November 2026.</span></p>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Lightmatter's eight wavelengths per fibre are exactly the lever of (L1.7) that cuts edge length and fibre count.</p>
+</details>
 </section>
 
 <section class="sec" id="why-now">
@@ -882,8 +967,14 @@ Course.demo('#demo-rel', {
 <tr><td>Savings too small at 25–50G</td><td>≈ 22 dB of board at 200G lanes</td><td>LPO / LRO chase the same watts</td></tr>
 <tr><td>Volumes too low</td><td>AI fabrics: &gt; 100 000 accelerators at 200G per link (Broadcom)</td><td>Field statistics at fleet scale</td></tr>
 </tbody></table></div>
+<details class="inwords"><summary>In words</summary>
+<p>Every row has an answer and every row still has something open; what changed is that the copper loss at 200G and the size of AI fabrics made the answers worth paying for.</p>
+</details>
 
 <div class="trap"><p><b>Each rung moves the bottleneck.</b> Without the board, energy per bit is laser, tuning and SerDes (<a data-ch-link="L2"></a>), escape is fibre pitch, cost is assembly yield. At 400G per lane even the package trace becomes the budget to defend.</p></div>
+<details class="inwords"><summary>In words</summary>
+<p>Co-packaging does not end the problem, it moves it: each step up the ladder fixes one bottleneck and exposes the next.</p>
+</details>
 </section>
 
 <section class="sec check" id="check">

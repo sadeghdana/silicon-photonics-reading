@@ -67,6 +67,9 @@
   <li><b>Silicon drifts</b>≈ 70 pm/K against a 0.8 nm dense grid makes every dense silicon demux a control loop. CWDM survives passively only with a flat passband wider than the lane plus the drift.</li>
 </ul>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Keep this one picture in mind: a passband with a skirt, sitting on a grid of laser lines, and moving when the temperature moves. The whole chapter is about that picture.</p>
+</details>
 
 <section class="sec" id="why-a-chip-needs-wavelength-filters">
 <h2>Why a chip needs wavelength filters</h2>
@@ -262,11 +265,17 @@ $$ \delta_X^{\mathrm{PAM4}}\,[\mathrm{dB}] \approx 10\log_{10}\left(1 + 3X_m\rig
 <div class="eqp" id="eq-10"><span class="eqno">(B6.10)</span>$$ n_{g} \equiv n_{\mathrm{eff}} - \lambda\frac{dn_{\mathrm{eff}}}{d\lambda} $$</div>
 <p>With it, (B6.9) becomes:</p>
 <div class="eqp" id="eq-11"><span class="eqno">(B6.11)</span>$$ \frac{d\phi}{d\lambda} = -\frac{2\pi\,n_{g}\,L}{\lambda^{2}} $$</div>
+<details class="inwords"><summary>In words</summary>
+<p>This is the key result of Tool 1: the phase depends on $n_{\mathrm{eff}}$, but how fast the phase changes with wavelength depends on $n_g$. And every filter in this chapter works by making the phase change with wavelength.</p>
+</details>
 <div class="callout where2"><p><b>Where:</b></p><ul><li>$n_{g}$: group index of the mode (dimensionless). It sets the speed of a pulse, $c/n_{g}$, and, as shown here, how fast phase changes with wavelength.</li><li>$n_{\mathrm{eff}}$: effective index (dimensionless); $dn_{\mathrm{eff}}/d\lambda$ is its slope versus wavelength (per metre).</li><li>$\phi$, $\lambda$, $L$: phase, free-space wavelength, waveguide length, as in (B6.7).</li></ul></div>
 <p><b>Free spectral range of any two-path or round-trip device.</b> Suppose a filter's response depends on the phase $\phi$ of a path of length $L$ only through $\cos\phi$ or $e^{-j\phi}$. The response then repeats every time $\phi$ changes by $2\pi$. Setting $|\Delta\phi| = 2\pi$ in (B6.11):</p>
 <div class="eqp" id="eq-12"><span class="eqno">(B6.12)</span>$$ 2\pi = \frac{2\pi\,n_{g}\,L}{\lambda^{2}}\,\Delta\lambda_{\mathrm{FSR}} $$</div>
 <p>Dividing by $2\pi n_g L/\lambda^2$:</p>
 <div class="eqp" id="eq-13"><span class="eqno">(B6.13)</span>$$ \Delta\lambda_{\mathrm{FSR}} = \frac{\lambda^{2}}{n_{g}\,L} $$</div>
+<details class="inwords"><summary>In words</summary>
+<p>The frequency form is the clean one: $c/(n_g L)$, with no wavelength in it. A longer delay gives a shorter period.</p>
+</details>
 <p>Using (B6.4), the same period in frequency is</p>
 <div class="eqp" id="eq-14"><span class="eqno">(B6.14)</span>$$ \begin{aligned} \Delta\nu_{\mathrm{FSR}} &amp;= \frac{c}{\lambda^2}\Delta\lambda_{\mathrm{FSR}} = \frac{c}{n_{g}\,L}. \end{aligned} $$</div>
 <div class="callout where2"><p><b>Where:</b></p><ul><li>$\Delta\lambda_{\mathrm{FSR}}$: free spectral range in wavelength (metres).</li><li>$\Delta\nu_{\mathrm{FSR}}$: free spectral range in frequency (hertz).</li><li>$\lambda$: free-space wavelength (metres); $c$: speed of light in vacuum (m/s).</li><li>$n_{g}$: group index (dimensionless), equation (B6.10).</li><li>$L$: the length whose phase controls the response: the <i>path-length difference</i> for an interferometer, the <i>round-trip length</i> for a ring.</li></ul></div>
@@ -321,6 +330,9 @@ $$ \delta_X^{\mathrm{PAM4}}\,[\mathrm{dB}] \approx 10\log_{10}\left(1 + 3X_m\rig
 <p>Every on-chip wavelength filter makes light interfere with delayed copies of itself. They differ in <i>how</i> the copies are made:</p>
 <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Family</th><th>How the delayed copies are made</th><th>Examples in this chapter</th></tr></thead><tbody><tr><td>Finite number of delays (feed-forward)</td><td>light is split into a fixed number of paths of different length, then recombined once</td><td>Mach–Zehnder interferometer and lattice (Section 6); arrayed waveguide grating (Section 10)</td></tr><tr><td>Infinite number of delays (feedback, resonant)</td><td>light circulates in a loop and leaks out a little each round trip, so it interferes with infinitely many copies</td><td>ring resonator (Section 7)</td></tr><tr><td>Distributed reflection or diffraction</td><td>a periodic structure scatters a small part of the light at every period</td><td>Bragg grating and contra-directional coupler (Section 9); echelle grating (Section 11)</td></tr></tbody></table></div>
 <p class="tblcap"><b>Table B6.1.</b> The three families of on-chip wavelength filter. Signal-processing engineers call the first family “finite impulse response” filters and the second “infinite impulse response” filters [<a class="cite" href="#src-2">2</a>].</p>
+<details class="inwords"><summary>In words</summary>
+<p>A useful way to remember the difference: a feed-forward filter's response is made of a fixed number of delayed copies, while a ring keeps ringing.</p>
+</details>
 </section>
 
 <section class="sec" id="mach-zehnder-interferometer-filters">
@@ -375,6 +387,9 @@ b_2 &amp;= a_2\,e^{-j\phi_2} = -\tfrac{j}{\sqrt2}E_{\mathrm{in}}\,e^{-j\phi_2}. 
 <div class="eqp" id="eq-30"><span class="eqno">(B6.30)</span>$$ T_{=} = \tfrac12\left(1-\cos\Delta\phi\right) = \sin^2\!\left(\frac{\Delta\phi}{2}\right) $$</div>
 <p>In the same way, the squared magnitude of (B6.28) with $1+\cos x = 2\cos^2(x/2)$ gives the cross-port transmission:</p>
 <div class="eqp" id="eq-31"><span class="eqno">(B6.31)</span>$$ T_{\times} \equiv \frac{|c_2|^2}{|E_{\mathrm{in}}|^2} = \tfrac14\left|1 + e^{-j\Delta\phi}\right|^2 = \tfrac12\left(1+\cos\Delta\phi\right) = \cos^2\!\left(\frac{\Delta\phi}{2}\right) $$</div>
+<details class="inwords"><summary>In words</summary>
+<p>The bar field has a minus sign between the two paths, the cross field a plus sign; that one sign comes from the $-j$ of each cross-coupling, and it is what sorts the wavelengths. With the arms in phase, $\Delta\phi = 0$, all the light goes to the cross port; half a cycle apart, $\Delta\phi = \pi$, all of it goes to the bar port; in between, the two share.</p>
+</details>
 <p>As a check, $T_{=}+T_{\times}=1$: no power is lost.</p>
 <div class="callout where2"><p><b>Where:</b></p><ul><li>$T_{=}$: power transmission to the bar port (linear, 0 to 1).</li><li>$T_{\times}$: power transmission to the cross port (linear, 0 to 1).</li><li>$\Delta\phi = \phi_2 - \phi_1 = \beta\,\Delta L = 2\pi n_{\mathrm{eff}}\Delta L/\lambda$: phase difference between the arms (radians).</li><li>$\phi_1$, $\phi_2$: phases accumulated in the upper and lower arm (radians).</li><li>$\Delta L = L_2 - L_1$: arm-length difference (metres).</li><li>$E_{\mathrm{in}}$: input field; $c_1$, $c_2$: bar and cross output fields; $a_i$, $b_i$: fields at the start and end of arm $i$.</li></ul></div>
 <p>Because the response depends on $\Delta\phi$ only through $\cos\Delta\phi$, it repeats each time $\Delta\phi$ changes by $2\pi$. By (B6.13) with $L \to \Delta L$:</p>
@@ -424,6 +439,9 @@ b_2 &amp;= a_2\,e^{-j\phi_2} = -\tfrac{j}{\sqrt2}E_{\mathrm{in}}\,e^{-j\phi_2}. 
 <div class="trap"><p><b>Numerical trap.</b></p>
 <p>$\Delta\phi = 2\pi n_{\mathrm{eff}}\Delta L/\lambda$ is about $2\pi\times 2.44\times357.5/1.55 \approx 2\pi\times 563$: hundreds of full turns. Only the remainder after removing whole multiples of $2\pi$ matters. A width error that changes $n_{\mathrm{eff}}$ by only $\delta n_{\mathrm{eff}} = 10^{-4}$ changes $\Delta\phi$ by $2\pi\,\delta n_{\mathrm{eff}}\,\Delta L/\lambda = 2\pi\times10^{-4}\times357.5/1.55 = 0.14$ rad and moves the whole comb. This is why long-delay interferometers almost always carry a phase-tuning heater.</p>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>A tiny index error, multiplied by hundreds of turns of phase, becomes a visible shift.</p>
+</details>
 <h3>Cascading interferometers into a $1\times4$ demultiplexer</h3>
 <p>One interferometer separates odd from even channels. A second layer of interferometers, with <i>half</i> the arm difference (twice the free spectral range), then separates each half again. Fig B6.8 shows the tree for four channels spaced $\Delta\nu_{\mathrm{ch}}=200$ GHz.</p>
 <figure class="fig">
@@ -601,6 +619,9 @@ C_i &amp;= \begin{pmatrix} t_i &amp; -j\kappa_i\\ -j\kappa_i &amp; t_i\end{pmatr
 $$ \Delta L_1 = \frac{\lambda^2}{2\,\ng\,\Delta\lambda_{\mathrm{ch}}} = \frac{c}{2\,\ng\,\Delta\nu_{\mathrm{ch}}}, \qquad \Delta L_k = \frac{\Delta L_1}{2^{\,k-1}} $$
 <div class="where">$\Delta\nu_{\mathrm{ch}}$ channel spacing in frequency · $\Delta L_k$ delay in tree stage $k$ (stage 2 separates lanes $2\Delta\lambda_{\mathrm{ch}}$ apart)</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The first stage is an interleaver, so its free spectral range is twice the channel spacing: that puts the factor 2 in the denominator. Every later stage has twice the free spectral range of the one before, so its delay is half as long.</p>
+</details>
 <p>A lane reaches its output after passing one MZI per stage, and the power transmissions multiply. Written in optical frequency, each stage contributes one $\cos^2$ factor with its own delay.</p>
 <div class="eq" data-label="A chain of MZIs" data-src="Agrawal (2021) Eq. (6.2.3), §6.2.1" data-cite="14" id="eq-36" data-num="36">
 $$ T(\nu) = \prod_{m=1}^{M} \cos^2\left(\pi\nu\tau_m\right) $$
@@ -665,10 +686,17 @@ $$ T(\nu) = \prod_{m=1}^{M} \cos^2\left(\pi\nu\tau_m\right) $$
   });
 })();
 </script>
+<details class="inwords"><summary>In words</summary>
+<p>At the defaults (two-delay lattice in every stage, 800 GHz LAN-WDM grid in the O band, no coupler or phase error, laser window ±10 % of the spacing) each port has a flat top 595 GHz wide at 1 dB; the worst insertion loss inside a window is 0.04 dB and the worst crosstalk −20.1 dB, so the badge reads crosstalk below −20 dB. The arm differences are 42.6 µm and 21.3 µm.</p>
+<p>Single interferometers turn the flat tops into rounded humps and raise the crosstalk; a 200 GHz grid makes the delays longer, as (B6.35) requires; a coupler error of +15 % leaves the flat top but spoils the stop band; a phase error moves the passbands off the lane centres. That last one is the thermal problem in miniature: a change of index, from temperature or from a width error, shows up as exactly this kind of phase error.</p>
+</details>
 <div class="ex" data-title="Delays for LAN-WDM and CWDM in the O-band">
 <p><b>Assumed: $\ng = 4.4$ (O-band strip).</b> LAN-WDM, 800 GHz: $\Delta L_1 = c/(2\,\ng\,\Delta\nu_{\mathrm{ch}})$ (B6.35) $= 3\e{8}/(2 \times 4.4 \times 800\e{9}) = 42.6\um$, $\Delta L_2 = \Delta L_1/2$ (B6.35) $= 21.3\um$. CWDM, 20 nm at 1310 nm: $\Delta L_1 = \lambda^2/(2\,\ng\,\Delta\lambda_{\mathrm{ch}})$ (B6.35) $= 1.31^2/(2 \times 4.4 \times 0.020) = 9.8\um$, $\Delta L_2 = \Delta L_1/2 = 4.9\um$.</p>
 <p>Short delays make the tree compact and tolerant. Its weakness is the $\cos^2$ shape: within ±10 % of the spacing, one interleaver stage leaks −16 dB of the other lane; the two-delay lattice of the demo above (couplers of 50, 29 and 8 %, delays $\Delta L$ and $2\Delta L$ on opposite arms) leaks −23 dB, and the 0.50/0.61/0.11 lattice derived above, optimised over a wider ±0.15 FSR window, about −13 dB.</p>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>So the crosstalk number a datasheet quotes depends on the window it was designed and measured over.</p>
+</details>
 </section>
 
 <section class="sec" id="ring-resonator-filters">
@@ -762,10 +790,16 @@ T_d \equiv \frac{|E_d|^2}{|E_{\mathrm{in}}|^2} &amp;= \frac{\kappa_1^2\kappa_2^2
 <p>Two derived figures of merit follow:</p>
 <div class="eqp" id="eq-58"><span class="eqno">(B6.58)</span>$$ \begin{aligned} Q &amp;\equiv \frac{\lambda_{\mathrm{res}}}{\delta\lambda_{\mathrm{FWHM}}}, \qquad
 \mathcal{F} \equiv \frac{\Delta\lambda_{\mathrm{FSR}}}{\delta\lambda_{\mathrm{FWHM}}} = \frac{\lambda^2/(n_{g} L_r)}{(1-x)\lambda^2/(\pi n_{g} L_r\sqrt x)} = \frac{\pi\sqrt{t_1t_2a}}{1-t_1t_2a}. \end{aligned} $$</div>
+<details class="inwords"><summary>In words</summary>
+<p>The closer $x = t_1t_2a$ is to one, the more round trips the light survives, and the narrower the line. The finesse depends only on $x$, not on the size of the ring.</p>
+</details>
 <div class="callout where2"><p><b>Where:</b></p><ul><li>$\delta\lambda_{\mathrm{FWHM}}$: full width at half maximum of the drop peak (m).</li><li>$Q$: loaded quality factor (dimensionless): resonance wavelength divided by linewidth.</li><li>$\mathcal{F}$: finesse (dimensionless): how many linewidths fit in one free spectral range.</li><li>$x = t_1t_2a$: fraction of the field that survives one round trip including both couplers.</li><li>$\delta\phi$: small phase detuning from resonance (rad); $\delta\phi_{1/2}$: its value at half maximum.</li><li>$\lambda$, $\lambda_{\mathrm{res}}$: wavelength and resonance wavelength (m); $n_{g}$: group index; $L_r$: circumference (m); $\Delta\lambda_{\mathrm{FSR}}$: free spectral range (m).</li><li>$t_1, t_2$: field bar coefficients of the two couplers; $a$: round-trip field transmission.</li></ul></div>
 <h3>Worked example</h3>
 <p><b>Take a silicon ring of radius $\rho = 5\ \mu$m, $n_{g} = 4.2$, propagation loss 3 dB/cm, and identical couplers with $\kappa_1^2=\kappa_2^2=0.05$, at $\lambda = 1550$ nm.</b></p>
 <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Quantity</th><th>Calculation</th><th>Value</th></tr></thead><tbody><tr><td>circumference $L_r$</td><td>$2\pi\rho = 2\pi\times5\ \mu\text{m}$</td><td>31.42 µm</td></tr><tr><td>loss per round trip</td><td>$3\ \text{dB/cm}\times L_r = 3\ \text{dB/cm}\times31.42\times10^{-4}\ \text{cm}$</td><td>$9.42\times10^{-3}$ dB</td></tr><tr><td>round-trip power transmission $a^2$</td><td>$10^{-(\text{loss per round trip in dB})/10} = 10^{-9.42\times10^{-3}/10}$</td><td>0.99783</td></tr><tr><td>round-trip field transmission $a$</td><td>$\sqrt{a^2} = \sqrt{0.99783}$</td><td>0.99892</td></tr><tr><td>$t_1 = t_2$, (B6.18)</td><td>$\sqrt{1-\kappa^2} = \sqrt{1-0.05}$</td><td>0.97468</td></tr><tr><td>$x$</td><td>$t_1t_2a = 0.95\times0.99892$</td><td>0.94897</td></tr><tr><td>$\Delta\lambda_{\mathrm{FSR}}$, (B6.13)</td><td>$\lambda^2/(n_{g}L_r) = (1.55\times10^{-6})^2/(4.2\times31.42\times10^{-6})$</td><td>18.2 nm</td></tr><tr><td>$\delta\lambda_{\mathrm{FWHM}}$, (B6.57)</td><td>$(1-x)\lambda^2/(\pi n_{g}L_r\sqrt{x})$<br>$= (1-0.94897)\times2.4025\times10^{-12}/(\pi\times4.2\times31.42\times10^{-6}\times\sqrt{0.94897})$<br>$= 1.226\times10^{-13}/(4.039\times10^{-4})$</td><td>0.304 nm</td></tr><tr><td>$Q$, (B6.58)</td><td>$\lambda_{\mathrm{res}}/\delta\lambda_{\mathrm{FWHM}} = 1550/0.304$</td><td>$5.1\times10^{3}$</td></tr><tr><td>$\mathcal F$, (B6.58)</td><td>$\Delta\lambda_{\mathrm{FSR}}/\delta\lambda_{\mathrm{FWHM}} = 18.2/0.304$</td><td>60</td></tr><tr><td>$T_d^{\mathrm{peak}}$, (B6.54)</td><td>$\kappa_1^2\kappa_2^2a/(1-x)^2$<br>$= 0.05\times0.05\times0.99892/(1-0.94897)^2$<br>$= 2.497\times10^{-3}/(2.604\times10^{-3})$</td><td>0.959 (−0.18 dB)</td></tr><tr><td>$T_t^{\mathrm{min}}$, (B6.54)</td><td>$(t_1-t_2a)^2/(1-x)^2$<br>$= t_1^2(1-a)^2/(1-x)^2$<br>$= 0.95\,(1-0.99892)^2/(1-0.94897)^2$</td><td>$4.3\times10^{-4}$ (−33.7 dB)</td></tr></tbody></table></div>
+<details class="inwords"><summary>In words</summary>
+<p>So this small ring has an 18.2 nm free spectral range, a line about 0.3 nm wide, and drops 96 % of the light on resonance. The through port is deep but not exactly zero, because the ring has a little loss and is therefore not exactly critically coupled.</p>
+</details>
 <figure class="fig">
 <div class="grid2" style="grid-template-columns:1.5fr 1fr"><div id="plot-s9-11a"></div><div id="plot-s9-11b"></div></div>
 <script>
@@ -938,6 +972,10 @@ $$ \Delta\lambda_{\mathrm{FSR,V}} = \frac{\Delta\lambda_{\mathrm{FSR},1}\,\Delta
 <div class="where">Two slightly different rings in series pass only where both resonate · $\rho = 10$ and $11\um$ at 1550 nm, <b>$\ng = 4.2$</b>: $\Delta\lambda_{\mathrm{FSR}} = \lambda^2/(\ng L_r)$ (B6.13) $= (1.55\um)^2/(4.2\times2\pi\times10\um) = 9.104$ nm, and 8.276 nm for 11 µm → $\Delta\lambda_{\mathrm{FSR,V}} = 9.104\times8.276/0.828 = 91\un{nm}$</div>
 </div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>A ring that is too big sees another of its own resonances land on another lane, and drops that lane too.</p>
+<p>Two ordinary rings, each with a free spectral range under 10 nm, together repeat only every 91 nm: their two combs line up again only when the small difference between them has built up to a whole period.</p>
+</details>
 <div class="demo" id="demo-bank"></div>
 <script>
 Course.demo('#demo-bank', {
@@ -998,6 +1036,10 @@ Course.demo('#demo-bank', {
   }
 });
 </script>
+<details class="inwords"><summary>In words</summary>
+<p>At the defaults (8 lanes, 400 pm spacing, 120 pm linewidth, so a loaded Q of 12 900; 9.1 nm FSR; one ring per lane) each port peaks on its own lane, with a slow Lorentzian skirt on one side and, downstream, sharp notches where earlier rings have already taken their lanes. The adjacent rejection is 16.6 dB, the worst total crosstalk −14.6 dB at port 1, and the upstream rings cost port 8 at most 0.15 dB; the crosstalk penalties are 0.15 dB (NRZ) and 0.43 dB (PAM4). Eight lanes need an FSR of at least 3.20 nm, well inside 9.1 nm.</p>
+<p>Two coupled rings per lane drop the skirts and the crosstalk at once: the next section in one click. Halving the linewidth improves the adjacent rejection by only about 6 dB. An FSR smaller than N times the spacing makes lane 1 reappear on the last ring: (B6.61) failing.</p>
+</details>
 <div class="ex" data-title="Design point: 120 pm rings on a 400 pm grid">
 <p><b>Given: $\delta\lambda_{\mathrm{FWHM}} = 120\un{pm}$ and $\Delta\lambda_{\mathrm{ch}} = 400\un{pm}$ at 1550 nm.</b> The linewidth means $Q = \lambda_{\mathrm{res}}/\delta\lambda_{\mathrm{FWHM}}$ (B6.58) $= 1550/0.12 \approx 1.3\e{4}$; in frequency the spacing is, by (B6.4) solved for $\Delta\nu$, $\Delta\nu = c\,\Delta\lambda_{\mathrm{ch}}/\lambda^2 = 3\e{8}\times0.4\e{-9}/(1.55\e{-6})^2 = 50$ GHz. Adjacent and next-but-one lanes, from the rejection in (B6.60) with offsets $\Delta\lambda_{\mathrm{ch}}$ and $2\Delta\lambda_{\mathrm{ch}}\text{:}$</p>
 $$ \begin{aligned} \mathrm{XT}_{\mathrm{adj}} &= 10\log\left[1 + \left(\frac{2\,\Delta\lambda_{\mathrm{ch}}}{\delta\lambda_{\mathrm{FWHM}}}\right)^{2}\right] \\ &= 10\log\left[1 + (800/120)^2\right] = 16.6\un{dB} \\[4pt] \mathrm{XT}_{\pm 2} &= 10\log\left[1 + \left(\frac{4\,\Delta\lambda_{\mathrm{ch}}}{\delta\lambda_{\mathrm{FWHM}}}\right)^{2}\right] \\ &= 10\log\left[1 + (1600/120)^2\right] = 22.5\un{dB} \end{aligned} $$
@@ -1265,6 +1307,9 @@ b_f' - j\delta\,b_f &amp;= +j g\,a_f. \tag{B6.77} \end{align} $$</div>
 <div class="key-row"><span><i class="sw m-si"></i>Si arms, input waveguide and slabs (free propagation regions)</span><span><i class="sw line" style="border-top-color:var(--s1)"></i><i class="sw line" style="border-top-color:var(--s8)"></i><i class="sw line" style="border-top-color:var(--s6)"></i><i class="sw line" style="border-top-color:var(--s2)"></i><bdi>output waveguides λ<sub>1</sub> … λ<sub>N</sub>, one colour per wavelength</bdi></span></div>
 <figcaption><b>Drawn:</b> top-view layout of an arrayed waveguide grating, left to right: input waveguide, free propagation region 1, curved arms of increasing length, free propagation region 2, coloured output waveguides. Light from the input spreads in free propagation region 1 (a slab with no lateral confinement) and illuminates all arms. The arms (curved lines) increase in length by a constant step $\Delta L_a$; only 7 are drawn, real devices have tens to hundreds. In free propagation region 2 the light from all arms interferes and focuses on the output waveguides, a different one for each wavelength (coloured).</figcaption>
 </figure>
+<details class="inwords"><summary>In words</summary>
+<p>So the idea is simple: one device does the work of the whole tree, or the whole ring bank, at once, with no tuning per channel.</p>
+</details>
 <figure class="fig">
 <svg class="sch" id="sch-s9-18" viewBox="0 0 720 336" role="img" aria-label="Geometry inside free propagation region 2: arm ends 2, 1, 0, −1, −2 sit on a vertical line with spacing d_a. A dashed axis from arm 0 reaches the focal spot for λ_c on the output plane; a blue line at angle θ reaches the focal spot for λ ≠ λ_c at x = L_f θ. A red segment at arm 1 marks the extra path d_a sin θ between neighbouring arms. The focal length L_f is the distance from the arm ends to the output plane.">
   <!-- schematic, not to scale: arm spacing 46 px, L_f = 390 px, drawn angle θ = atan(108/390) ≈ 15.5° -->
@@ -1298,6 +1343,9 @@ b_f' - j\delta\,b_f &amp;= +j g\,a_f. \tag{B6.77} \end{align} $$</div>
 <div class="eqp" id="eq-90"><span class="eqno">(B6.90)</span>$$ \begin{aligned} \Delta\Phi(\theta) &amp;= \frac{2\pi}{\lambda}\left(n_{\mathrm{eff}}\,\Delta L_a - n_s\,d_a\sin\theta\right). \end{aligned} $$</div>
 <p>All arms add in phase (bright focus) when $\Delta\Phi = 2\pi m$ for an integer $m$:</p>
 <div class="eqp" id="eq-91"><span class="eqno">(B6.91)</span>$$ \begin{aligned} n_{\mathrm{eff}}\,\Delta L_a - n_s\,d_a\sin\theta &amp;= m\lambda. \end{aligned} $$</div>
+<details class="inwords"><summary>In words</summary>
+<p>The arms provide a fixed path difference, the slab one that depends on the angle; the bright spot sits at the angle where the two together make a whole number of wavelengths.</p>
+</details>
 <div class="callout where2"><p><b>Where:</b></p><ul><li>$\Delta\Phi$: phase difference between light arriving from neighbouring arms (rad).</li><li>$n_{\mathrm{eff}}$: effective index of the arm waveguides; $n_s$: effective index of the slab (free propagation region).</li><li>$\Delta L_a$: length step between neighbouring arms (m); $d_a$: centre-to-centre spacing of arm ends at the slab (m).</li><li>$\theta$: angle of the focal spot from the axis of free propagation region 2 (rad).</li><li>$m$: grating order (integer); $\lambda$: free-space wavelength (m).</li></ul></div>
 <p><b>Centre wavelength.</b> At $\theta=0$, (B6.91) gives $n_{\mathrm{eff}}\Delta L_a = m\lambda_c$, so</p>
 <div class="eqp" id="eq-92"><span class="eqno">(B6.92)</span>$$ \begin{aligned} \Delta L_a &amp;= \frac{m\,\lambda_c}{n_{\mathrm{eff}}}. \end{aligned} $$</div>
@@ -1383,6 +1431,9 @@ b_f' - j\delta\,b_f &amp;= +j g\,a_f. \tag{B6.77} \end{align} $$</div>
 </script>
 <figcaption><b>Plotted:</b> normalised transmission (dB, relative to the best channel) from the input to each of the 8 outputs of the worked-example arrayed waveguide grating, against wavelength λ (nm). Each colour is one output waveguide. Computed with a simplified, idealised far-field model (a 40 × 2 µm aperture is wider than the 59 µm focal length, so a real device needs a longer slab): 40 arms with Gaussian illumination, phases from (B6.91), and overlap with a Gaussian output mode. Channels are 3.2 nm apart (lower arrow); the upper arrow spans one free spectral range, 25.7 nm, from one passband of output 1 to its next. Passbands are Gaussian in shape.</figcaption>
 </figure>
+<details class="inwords"><summary>In words</summary>
+<p>Compare the passband shapes: a ring gives a Lorentzian, a lattice a flat top, and a plain arrayed waveguide grating a Gaussian.</p>
+</details>
 <p><b>Practical points for arrayed gratings.</b> (i) Insertion loss comes mainly from light that spills past the arms in free propagation region 1 and from the junction where the slab meets the arms; typical silicon devices lose 2–3 dB. (ii) Random width and thickness errors give each arm a small random phase error. These errors blur the focus and raise a crosstalk floor, which is why silicon arrayed gratings typically reach only 20–25 dB crosstalk [<a class="cite" href="#src-11">11</a>], while silica ones (lower index contrast, less sensitive) typically reach 30–40 dB (a commonly quoted range). (iii) A short multimode section or parabolic taper at the input broadens the input spot and turns the Gaussian passband into a flatter one, at the cost of about 1–3 dB extra loss.</p>
 <h3>The phase-error crosstalk floor</h3>
 <p>This puts a number on practical point (ii) above. An ideal array focuses each lane cleanly onto its output. Random phase errors on the arms scatter a small part of the light across all outputs, as a background floor. The third expression links the phase error to the waveguide width error that causes it.</p>
@@ -1390,6 +1441,9 @@ b_f' - j\delta\,b_f &amp;= +j g\,a_f. \tag{B6.77} \end{align} $$</div>
 $$ X_{\mathrm{floor}} \approx \frac{\sigma_\phi^2}{N_{\mathrm{eff}}}, \qquad N_{\mathrm{eff}} = \frac{\left(\sum_j w_j\right)^2}{\sum_j w_j^2}, \qquad \sigma_\phi = \frac{2\pi}{\lambda}\,\frac{\partial\neff}{\partial w}\,\sigma_{\bar w}\,L_{\mathrm{arm}} $$
 <div class="where">$\sigma_\phi$ r.m.s. arm phase error · $w_j$ power weight of arm $j$ (both star couplers) · $N_{\mathrm{eff}}$ effective arm count · $\sigma_{\bar w}$ r.m.s. length-averaged width error · $L_{\mathrm{arm}}$ arm length · $\partial\neff/\partial w \approx 1.6\e{-3}\un{nm^{-1}}$, 500 × 220 nm strip (<a data-ch-link="B1"></a>)</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Why an effective number of arms: the arms are not lit equally. The middle arms carry most of the power and the outer ones very little. With equal weights $N_{\mathrm{eff}}$ would simply be the number of arms; with uneven weights it is smaller.</p>
+</details>
 <p>The floor rises as the square of the phase error and falls with the effective number of arms. Since $\sigma_\phi$ grows with $L_{\mathrm{arm}}$ and with $\partial\neff/\partial w$, the worked example after the demo ends on short arms and wide waveguides as the remedy.</p>
 <div class="demo" id="demo-awg"></div>
 <script>
@@ -1440,6 +1494,10 @@ Course.demo('#demo-awg', {
   }
 });
 </script>
+<details class="inwords"><summary>In words</summary>
+<p>At the defaults ($\sigma_\phi = 0.4$ rad per arm, 40 arms, draw 7) eight clean peaks sit on a ragged background: the phase-error floor. The worst adjacent crosstalk is −17.6 dB (output 2 at lane 1) and the worst centre loss 0.62 dB; the mean background two or more lanes away, −22.8 dB, almost meets the prediction $\sigma_\phi^2/N_{\mathrm{eff}}$ = −22.6 dB with $N_{\mathrm{eff}} = 29$. This draw's rms phase error, 0.36 rad, is the same as a 0.31 nm width error on a 200 µm arm.</p>
+<p>With no phase error the background drops away; a larger error raises the floor as its square; more arms lower the predicted floor as $N_{\mathrm{eff}}$ grows; each random draw is another wafer, with its own background and numbers.</p>
+</details>
 <div class="ex" data-title="An 8 × 400 GHz silicon AWG at 1550 nm, and why it leaks">
 <p><b>Assumed: $\ng = 4.2$, $\neff = 2.44$, $\Delta\nu_{\mathrm{FSR}} \approx$ 12 lanes = 4.8 THz.</b> Then $\Delta L_a = c/(\ng\,\Delta\nu_{\mathrm{FSR}})$ ((B6.14) with $L = \Delta L_a$) $= 3\e{8}/(4.2 \times 4.8\e{12}) = 14.88\um$, order $m = \neff\Delta L_a/\lambda$ (B6.92) $= 2.44 \times 14.88/1.55 = 23.4$. Rounding down to $m = 23$ keeps the FSR above 12 lanes: $\Delta L_a = m\lambda_c/\neff$ (B6.92) $= 23\times1.55/2.44 = 14.6\um$, $\Delta\nu_{\mathrm{FSR}} = c/(\ng\,\Delta L_a)$ (B6.14) $= 3\e{8}/(4.2\times14.61\e{-6}) = 4.89$ THz.</p>
 <p><b>Assumed: $\sigma_{\bar w} = 0.5\un{nm}$ on 200 µm arms, $\partial\neff/\partial w = 1.6\e{-3}\un{nm^{-1}}$.</b> Then $\sigma_\phi = (2\pi/\lambda)\,(\partial\neff/\partial w)\,\sigma_{\bar w}\,L_{\mathrm{arm}}$ (B6.100) $= (2\pi/1.55) \times 1.6\e{-3} \times 0.5 \times 200 = 0.65\un{rad}$. With $N_{\mathrm{eff}} \approx 29$ (40 arms with the Gaussian weights of the demo above, which prints $N_{\mathrm{eff}}$), $X_{\mathrm{floor}} \approx \sigma_\phi^2/N_{\mathrm{eff}}$ (B6.100) $\approx 0.65^2/29 = 0.42/29 = 0.0145$, i.e. $-18\un{dB}$. Hence wide arms and short paths.</p>
@@ -1480,6 +1538,9 @@ Course.demo('#demo-awg', {
 <h3>The grating equation</h3>
 <p>Two neighbouring facets are spaced $d_e$ apart along the grating. Light reaching the second facet travels an extra $d_e\sin\theta_i$ on the way in and an extra $d_e\sin\theta_d$ on the way out (both angles measured from the grating normal, on the same side). All in the slab of effective index $n_s$, the reflections add in phase when</p>
 <div class="eqp" id="eq-101"><span class="eqno">(B6.101)</span>$$ \begin{aligned} n_s\,d_e\left(\sin\theta_i + \sin\theta_d\right) &amp;= m\lambda. \end{aligned} $$</div>
+<details class="inwords"><summary>In words</summary>
+<p>Compare with the arrayed grating: there, part of the path difference was in the arms; here all of it is in the slab, on the way in and on the way out, and the curved grating is both the grating and the focusing mirror.</p>
+</details>
 <div class="callout where2"><p><b>Where:</b></p><ul><li>$n_s$: slab effective index; $d_e$: facet pitch along the grating (m).</li><li>$\theta_i$: angle of incidence; $\theta_d$: angle of diffraction, both from the local grating normal (rad).</li><li>$m$: diffraction order (integer); $\lambda$: free-space wavelength (m).</li></ul></div>
 <p><b>Angular dispersion.</b> Differentiate (B6.101) with respect to $\lambda$ at fixed $\theta_i$:</p>
 <div class="deriv">
@@ -1546,6 +1607,9 @@ Course.demo('#demo-awg', {
 <div class="trap"><p><b>Numerical trap.</b></p>
 <p>Equation (B6.110) divides by the <i>group</i> index. Using $n_{\mathrm{eff}}$ instead overestimates the shift by $n_{g}/n_{\mathrm{eff}} = 4.2/2.44\approx1.7\times$.</p>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>It is an easy mistake because the condition started from contains $n_{\mathrm{eff}}$; but the passband shift is a wavelength derivative, and that always brings in the group index.</p>
+</details>
 </section>
 
 <section class="sec" id="thermal">
@@ -1559,6 +1623,9 @@ Course.demo('#demo-awg', {
 $$ \frac{\dd\lambda}{\dd T} = \frac{\lambda}{\ng}\,\frac{\partial\neff}{\partial T}, \qquad \frac{\partial\neff}{\partial T} = \sum_i \Gamma_i\,\frac{\dd n_i}{\dd T}, \quad \Gamma_i \equiv \frac{\partial\neff}{\partial n_i} $$
 <div class="where">$n_i$ index of material $i$ · $\Gamma_i$ its weight in $\neff$ · Si strip, 1550 nm, taking $\partial\neff/\partial T \approx \dd n_{\mathrm{Si}}/\dd T$: $\dd\lambda/\dd T = (\lambda/\ng)\,\partial\neff/\partial T = (1550/4.2) \times 1.87\e{-4} \approx 69\un{pm/K}$ (book: 80 simulated, 84 measured)</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The mode lives partly in the silicon core and partly in the cladding, and each material pulls $n_{\mathrm{eff}}$ with it in proportion to how much it controls the mode: that is what the weights $\Gamma_i$ measure.</p>
+</details>
 
 <p>Two consequences follow. If the weighted sum can be made zero, the filter does not move at all. If it cannot, the passband must be wide enough to hold the laser wherever it sits in its lane, plus the filter's own drift.</p>
 
@@ -1572,6 +1639,10 @@ $$ B_{\varepsilon} \;\ge\; 2\left(W + S_F\,\Delta T\right) $$
 <div class="where">$B_\varepsilon$ width within the allowed penalty · $W$ laser half lane window (CWDM 6.5 nm) · $S_F$ filter $\dd\lambda/\dd T$ · $\Delta T$ excursion from the design point</div>
 </div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Silicon's coefficient is positive and large. To cancel it, a material whose index falls with temperature is needed, and the mode must spend enough time in it; or, in a Mach–Zehnder, both arms can be made to drift by the same phase, so their difference stays put.</p>
+<p>The passband, measured at the allowed penalty, must cover the laser's full lane window, $2W$, plus the filter's drift to either side, $2S_F\,\Delta T$.</p>
+</details>
 
 <div class="demo" id="demo-thermal"></div>
 <script>
@@ -1620,6 +1691,10 @@ Course.demo('#demo-thermal', {
   }
 });
 </script>
+<details class="inwords"><summary>In words</summary>
+<p>At the defaults (35 K from the design point, lane half-window 6.5 nm, a fourth-order flat top 19 nm wide, silicon 0.07 nm/K against a low-drift filter at 0.02 nm/K) the silicon filter has moved 2.45 nm and the low-drift one 0.70 nm. A laser at the far edge of its lane loses 2.10 dB through the silicon filter and 0.45 dB through the low-drift one, so the badge is red; silicon would need a 23.3 nm wide passband to stay within 0.5 dB.</p>
+<p>At zero temperature change both curves sit on the lane; a wider filter lowers the penalty; putting the laser at the same temperature moves the lane too.</p>
+</details>
 
 <div class="ex" data-title="CWDM: silicon versus a slower-drifting filter">
 <p><b>Assumed: $\Delta T = \pm 35\un{K}$, CWDM half-window $W = 6.5$ nm; silicon $S_F = 0.07$ nm/K, the slower filter 0.02 nm/K.</b> Silicon: $B_\varepsilon \ge 2(W + S_F\,\Delta T)$ (B6.113) $= 2(6.5 + 0.07\times35) = 2(6.5 + 2.45) = 17.9\un{nm}$ of a 20 nm spacing; at 0.02 nm/K, $2(6.5 + 0.02\times35) = 14.4$ nm.</p>
@@ -1636,6 +1711,9 @@ Course.demo('#demo-thermal', {
 <tr><td>Negative-$\dd n/\dd T$ cladding</td><td>e.g. polymer over a narrow guide [<a class="cite" href="#src-17">17</a>]</td><td>material outside the complementary metal–oxide–semiconductor (CMOS) process, loss, reliability</td></tr>
 <tr><td>Athermal MZI</td><td>arm widths balance thermal phase [<a class="cite" href="#src-17">17</a>]</td><td>only near the design point</td></tr>
 </tbody></table></div>
+<details class="inwords"><summary>In words</summary>
+<p>The three strategies of the section title map onto these rows: lock it, the first row; widen it, the second; cancel the drift, the last three.</p>
+</details>
 
 <div class="trap"><p><b>Putting laser and filter on the same chip does not make them track.</b> DFB 0.1 nm/K against silicon 0.07 nm/K walks 2.1 nm apart over 70 K (2.4 nm in <a data-ch-link="C4"></a>, which takes 0.066 nm/K for silicon): more than two 100 GHz channels.</p></div>
 </section>
@@ -1682,6 +1760,9 @@ Course.demo('#demo-thermal', {
 <div class="key-row"><span><i class="sw m-ge"></i>Ge photodiode</span><span>PSR: polarisation splitter-rotator</span><span>SMF: single-mode fibre</span><span>TIA: transimpedance amplifier</span><span><i class="sw" style="border:1.2px solid var(--c-opt);background:color-mix(in srgb, var(--c-opt) 12%, var(--surface))"></i>edge coupler and PSR</span><span><i class="sw c-opt"></i>light</span><span><i class="sw c-elec"></i>photocurrent</span></div>
 <figcaption><b>Drawn:</b> block diagram of a polarisation-diversity receiver: fibre, edge coupler and polarisation splitter-rotator; path A (TE) enters the ring bus from the left and path B (TM rotated to TE) from the right; each ring drops A and B to photodiodes at the two ends of its drop waveguide, wired in parallel to one transimpedance amplifier. Polarisation diversity (Chrostowski &amp; Hochberg §5.4 <a class="cite" href="#src-12">[12]</a>). Both polarisations become TE and cross the same rings in opposite directions, so no second bank needs tuning; the summed photocurrent no longer depends on fibre polarisation.</figcaption>
 </figure>
+<details class="inwords"><summary>In words</summary>
+<p>The elegant part: one set of rings, and one set of heaters, serves both halves of the light.</p>
+</details>
 
 <p>Section 12 predicted about 0.6 nm of passband shift per nanometre of width error. Process spread can be measured directly by comparing nominally identical rings on one die. The fit below gives the median resonance mismatch as a function of their separation.</p>
 
@@ -1691,6 +1772,9 @@ $$ \overline{\Delta\lambda}_{\mathrm{ring}} = 0.20\un{nm/mm}\cdot d + 0.37\un{nm
 </div>
 
 <div class="trap"><p><b>Even neighbouring rings do not match.</b> 0.37 nm is three 120 pm linewidths, so every ring needs its own trim. A one-time post-fabrication trim removes the static part; heaters must still follow temperature.</p></div>
+<details class="inwords"><summary>In words</summary>
+<p>So there are two separate jobs: trimming fixes what fabrication did, once; heating and locking follows what the temperature does, all the time.</p>
+</details>
 </section>
 
 <div class="industry" data-title="receive filters in optical I/O">
@@ -1714,6 +1798,9 @@ $$ \overline{\Delta\lambda}_{\mathrm{ring}} = 0.20\un{nm/mm}\cdot d + 0.37\un{nm
 <tr><td>Echelle</td><td>&lt; AWG</td><td>moderate</td><td>like AWG</td><td>Gaussian</td><td>moves as a whole</td><td>etched facet</td></tr>
 <tr><td>Contra-DC</td><td>long</td><td>low–mid</td><td>very low (cascaded)</td><td>flat, wide</td><td>slow</td><td>widths set $n_1 + n_2$</td></tr>
 </tbody></table></div>
+<details class="inwords"><summary>In words</summary>
+<p>Read down the last two columns and the chapter's lessons show up again: rings are tiny but need the most tuning; the gratings move as a whole, so one heater does, but they carry a phase-error floor.</p>
+</details>
 <figure class="fig">
 <svg class="sch" viewBox="0 0 720 250" role="img" aria-label="Footprints of four reported silicon filters drawn to one scale: an arrayed waveguide grating of 305 by 260 micrometres, an MZI lattice of 300 by 100 micrometres, a high-order ring filter of 10 by 30 micrometres, and a chirped contra-directional coupler 4.7 millimetres long, drawn broken because it does not fit.">
   <text x="30" y="22" class="t">Reported silicon filters, one scale</text>

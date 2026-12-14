@@ -84,6 +84,10 @@
 $$ P_{\mathrm{LED}} = \eta_c\,\eta_i\,\eta_r\,\frac{h\nu}{q}\,I = \eta_{ex}\,\frac{h\nu}{q}\,I, \qquad \eta_r = \frac{R_{sp}}{R_{sp} + R_{nr} + R_l} $$
 <div class="where">$\eta_i$ injection · $\eta_r$ radiative (internal quantum efficiency, IQE) · $\eta_c$ extraction into the receiving aperture · $\eta_{ex}$ external quantum efficiency (EQE) · $R_{sp}$, $R_{nr}$, $R_l$ spontaneous, non-radiative, leakage rates · $h\nu$ photon energy · $q$ electron charge · linear in $I$ from zero: no threshold</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>A laser and an LED can be built from the same junction and the same wells; the laser adds mirrors, the mirrors store photons, and the stored photons trigger stimulated emission. Take the mirrors away and each electron and hole recombine whenever they happen to, sending their photon in their own direction, at their own wavelength within the band.</p>
+<p>$(h\nu/q)\,I$ is the power you would get if every electron gave one photon and you collected it; each $\eta$ then takes its share away.</p>
+</details>
 
 <p>Two geometric limits keep $\eta_c$ small: only rays inside the escape cone leave a flat face, and a fibre accepts the fraction $\mathrm{NA}^2$ of the Lambertian pattern that does leave.</p>
 
@@ -97,6 +101,10 @@ $$ \theta_c = \sin^{-1}\frac{1}{n}, \qquad \eta_{\mathrm{ext}} \approx \frac{1}{
 <div class="where">$\theta_c$ critical angle · $\eta_{\mathrm{ext}}$ fraction escaping · $n$ semiconductor index · one flat face · $n = 3.5$: 1.4 % · $n = 2.5$ (GaN at 450 nm: 2.49, Barker &amp; Ilegems 1973): 3.3 %, $\theta_c = 24°$ · roughened or shaped surfaces: 70–80 % (Coldren §2.3 <a class="cite" href="#src-1">[1]</a>)</div>
 </div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>A Lambertian emitter is brightest straight ahead and fills the whole half space in front of it; a fibre accepts only rays inside its acceptance cone, and integrating the cosine pattern over that cone gives simply $\mathrm{NA}^2$. Even a generous fibre throws away more than 90 % of a bare LED's light.</p>
+<p>Light is born inside a high-index crystal, travelling in every direction; only the rays that meet the top face within the critical angle get out, and all the others are totally reflected back inside. So a flat LED wastes almost all of its light, and real LEDs shape their surfaces to fight that.</p>
+</details>
 
 <figure class="fig">
 <svg class="sch" viewBox="0 0 720 300" role="img" aria-label="Three sources compared. LED: Lambertian emission pattern and a broad spectrum tens of nanometres wide. VCSEL: a narrow circular beam and a few closely spaced transverse-mode lines. DFB laser: an elliptical beam from the cleaved facet and one spectral line.">
@@ -146,12 +154,18 @@ $$ \theta_c = \sin^{-1}\frac{1}{n}, \qquad \eta_{\mathrm{ext}} \approx \frac{1}{
 $$ \frac{\dd N}{\dd t} = \frac{J}{q\,d} - \left(AN + BN^2 + CN^3\right), \qquad J = \frac{\eta_i I}{\text{area}} $$
 <div class="where">$N$ carrier density · $J$ current density reaching the active layer · $d$ active-layer thickness (all quantum wells) · $A$ defect (Shockley–Read–Hall), $B$ radiative, $C$ Auger coefficient</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Carriers are pumped in at $J/qd$ per unit volume and removed by three processes: defects in proportion to $N$, radiative recombination as $N^2$, since it needs an electron and a hole, and Auger as $N^3$, since it involves three carriers. There is no stimulated term, because there is no cavity: the light simply follows the carrier population.</p>
+</details>
 <p>Linearise the recombination rate $R$ about the operating point. The slope $\partial R/\partial N$ is the rate at which a small excess of carriers decays, so the response has a single pole.</p>
 
 <div class="eq key" data-label="Differential lifetime and LED bandwidth" data-src="Small-signal form derived from Coldren Eq. (2.9); single-pole response Coldren Eq. (2.10); differential-lifetime analysis: David &amp; Grundmann, APL 96, 103504 (2010)" data-cite="1">
 $$ \frac{1}{\tau_d} = \frac{\partial R}{\partial N} = A + 2BN + 3CN^2, \qquad H(f) = \frac{1}{1 + j2\pi f\tau_d}, \qquad f_{3\mathrm{dB}} = \frac{1}{2\pi\tau_d} $$
 <div class="where">$R = AN + BN^2 + CN^3$ recombination rate · $\tau_d$ differential (small-signal) lifetime, shorter than $N/R$ · $H$ optical-power response · $f_{3\mathrm{dB}}$ where the detected electrical power falls by half ($|H| = 1/\sqrt2$)</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Why $\tau_d$ is shorter than $N/R$: the derivative weights $B$ by two and $C$ by three, so the small-signal lifetime is shorter than the average lifetime of a carrier.</p>
+</details>
 
 <p>Where (C6.5) comes from: following Coldren <a class="cite" href="#src-1">[1]</a> §2.3, Eqs. (2.9)–(2.10), but linearised: put a small sinusoidal current on top of the bias in the rate equation (C6.4), keep the recombination rate to first order in the carrier change, and solve for the carrier and light response.</p>
 <div class="deriv">
@@ -169,6 +183,9 @@ $$ \frac{1}{\tau_d} = \frac{\partial R}{\partial N} = A + 2BN + 3CN^2, \qquad H(
 $$ \eta_{\mathrm{IQE}} = \frac{BN^2}{AN + BN^2 + CN^3}, \qquad \text{peak at } N^\ast = \sqrt{A/C}: \quad \eta_{\max} = \frac{B}{B + 2\sqrt{AC}} $$
 <div class="where">$N^\ast$ carrier density of peak efficiency $\eta_{\max}$ · below $N^\ast$ defects win; above it Auger wins: efficiency <b>droop</b> at high current density</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>To see where the peak comes from, divide top and bottom by $N$: the efficiency is $BN/(A + BN + CN^2)$. At low $N$ the $A$ term dominates the bottom and the efficiency is small; at high $N$ the $CN^2$ term dominates and it falls again.</p>
+</details>
 
 <p>Bandwidth keeps rising with $N$, while efficiency peaks at $N^\ast$ and then falls. The demo below plots both against current density.</p>
 
@@ -266,6 +283,10 @@ Course.demo('#demo-abc', {
   }
 });
 </script>
+<details class="inwords"><summary>In words</summary>
+<p>At the defaults ($J = 1000\un{A/cm^2}$, $d = 5$ nm, a 5 µm mesa, $A = 10^7\un{s^{-1}}$, $B = 10^{-11}\un{cm^3/s}$, $C = 1.5\e{-30}\un{cm^6/s}$) the carrier density is $1.82\e{19}\un{cm^{-3}}$, $\tau_d = 0.538$ ns and $f_{3\mathrm{dB}} = 296$ MHz (513 MHz in Agrawal's convention), from a drive current of 196 µA. The IQE peaks at 9.5 A/cm²; at the operating point it is 26.4 %, and the badge reads fast, in droop: the LED runs about a hundred times above its efficiency peak and pays for a few hundred megahertz in efficiency.</p>
+<p>Slide $J$ down towards 10 A/cm²: the efficiency climbs to its peak, but the bandwidth drops a long way. Past 10 000 A/cm² the bandwidth crosses the 1 GHz line while the efficiency keeps falling. Changing the mesa diameter changes only the drive current, the subject of Section 3.</p>
+</details>
 
 <div class="ex" data-title="lifetime to bandwidth">
 <p>A microLED with $\tau_d = 0.5\un{ns}$: $f_{3\mathrm{dB}} = 1/(2\pi\tau_d)$ (C6.5) $= 1/(2\pi\times 0.5\e{-9}) = 318\un{MHz}$ (Agrawal <a class="cite" href="#src-2">[2]</a>'s convention, $\sqrt3\,f_{3\mathrm{dB}}$: 551 MHz). At $\tau_d = 0.2\un{ns}$, same (C6.5): 796 MHz. Agrawal <a class="cite" href="#src-2">[2]</a> quotes 2–5 ns (55–140 MHz in his convention, $\sqrt3/(2\pi\tau_d)$) for InGaAsP LEDs; the microLED's lifetime is 4–25× shorter because it runs at kA/cm².</p>
@@ -328,6 +349,9 @@ Course.demo('#demo-abc', {
 $$ J = \frac{I}{\pi D^2/4} \qquad\Rightarrow\qquad I = 100\un{\mu A},\; D = 5\um: \; J = 509\un{A/cm^2} $$
 <div class="where">$D$ mesa diameter · the area shrinks as $D^2$, so microamps give kA/cm²: the operating point of the demo above</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Check the numbers: a 5 µm circle has an area of about $2\e{-7}\un{cm^2}$, and $10^{-4}$ A over that is about 500 A/cm². Halve the diameter and the current density rises fourfold for the same current.</p>
+</details>
 
 </section>
 
@@ -339,6 +363,9 @@ $$ J = \frac{I}{\pi D^2/4} \qquad\Rightarrow\qquad I = 100\un{\mu A},\; D = 5\um
 $$ \eta_{\mathrm{couple}} \le \frac{G_{\mathrm{fibre}}}{G_{\mathrm{LED}}} = \frac{A_{\mathrm{core}}\,\mathrm{NA}_f^{2}}{A_{\mathrm{LED}}\cdot 1} $$
 <div class="where">$G$ étendue · $A$ areas · $\mathrm{NA}_f$ fibre NA · 5 µm LED into a 9 µm, NA 0.14 core: ≤ 6.4 % · into a 50 µm, NA 0.2 core: the bound exceeds 1, so a good lens can collect most of the light</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>A lens or a mirror cannot reduce the étendue: it can trade a small spot for a wide angle, or a wide spot for a small angle, but not both. So if the fibre's étendue is smaller than the source's, the ratio is the best possible coupling.</p>
+</details>
 
 <p>A larger core removes the coupling limit, but a pulse then spreads in time for two reasons, given after the figure: rays at different angles travel different path lengths, and different wavelengths travel at different group velocities.</p>
 
@@ -377,6 +404,9 @@ $$ \eta_{\mathrm{couple}} \le \frac{G_{\mathrm{fibre}}}{G_{\mathrm{LED}}} = \fra
 </svg>
 <figcaption><b>Drawn:</b> fibre end faces side by side: single-mode (G.652, 9 µm core), multimode (OM3/OM4/OM5, 50 µm core) and an imaging fibre with thousands of cores, where one microLED spot covers a few cores. Not to scale; OM3–OM5 are the optical-multimode fibre classes. Imaging fibres (made for endoscopy) carry up to about 10 000 cores (MOSAIC §3.3); several cores per LED relax alignment, and one shared draw makes lane skew negligible.</figcaption>
 </figure>
+<details class="inwords"><summary>In words</summary>
+<p>So the imaging fibre gives each LED a large-area, large-angle target, and still keeps hundreds of lanes in one rod.</p>
+</details>
 
 <div class="grid2">
 <div class="eq" data-label="Modal delay, step-index core" data-src="Agrawal 5e Eq. (2.1.5); restricted-launch form derived from the ray picture of §2.1.1" data-cite="2">
@@ -388,6 +418,10 @@ $$ \Delta T_{\mathrm{chr}} = |D|\,L\,\Delta\lambda, \qquad D = -\frac{\lambda}{c
 <div class="where">$\Delta T_{\mathrm{chr}}$ delay spread · $D$ dispersion parameter, ps/(nm·km) (material term only, which dominates far below 1.3 µm) · $n$ glass index · $\Delta\lambda$ source full width at half maximum (FWHM)</div>
 </div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The ray picture: the ray straight down the axis takes the shortest path, the steepest guided ray zig-zags and takes the longest, and the difference in their arrival times grows with length. The first form is the full spread with the whole core filled; launch only shallow rays, up to $\mathrm{NA}_\ell$, and the spread is smaller, as $\mathrm{NA}_\ell^2$.</p>
+<p>Each wavelength in the source travels at its own group velocity, so the spread in arrival time is the dispersion parameter times the length times the spectral width. A laser has a tiny $\Delta\lambda$, an LED tens of nanometres: the warning of the trap box in Section 1.</p>
+</details>
 
 <p>Where (C6.10) comes from: following Agrawal <a class="cite" href="#src-2">[2]</a> §2.3, Eqs. (2.3.1)–(2.3.4) and (2.3.9), each wavelength travels at its own group velocity, so the arrival time depends on $\lambda$; its slope times the source width is the spread. For the glass alone the group index is $n_g = n - \lambda\,\dd n/\dd\lambda$. Pulse spreading in single-mode fibre is taken further in <a data-ch-link="G4"></a> (G4.7, Course 2).</p>
 <div class="deriv">
@@ -415,6 +449,9 @@ $$ \Delta T_{\mathrm{chr}} = |D|\,L\,\Delta\lambda, \qquad D = -\frac{\lambda}{c
     marks: [{ h: 0 }, { pt: [450, Dps(0.45)], label: '450 nm: ' + Dps(0.45).toFixed(0).replace('-', '−'), color: 1, anchor: 'start', dx: 6, dy: 24 }, { pt: [850, Dps(0.85)], label: '850 nm: ' + Dps(0.85).toFixed(0).replace('-', '−'), color: 2, anchor: 'start', dy: 30 }, { pt: [1310, Dps(1.31)], label: '1310 nm: ≈ 0', color: 3, anchor: 'end', dy: -8 }] });
 })();
 </script>
+<details class="inwords"><summary>In words</summary>
+<p>So the blue microLED pays twice: its spectrum is wide, and the glass is most dispersive exactly where it emits.</p>
+</details>
 
 <div class="ex" data-title="two Gb/s over twenty metres">
 <p>450 nm, $\Delta\lambda = 20\un{nm}$, $|D| = 768\un{ps/(nm\,km)}$, $L = 20\un{m}$; launch NA 0.1 into a step-index core with $n_1 = 1.46$:</p>
@@ -431,6 +468,9 @@ $$ \begin{aligned} \Delta T_{\mathrm{chr}} &= |D|\,L\,\Delta\lambda \;\text{(C6.
 $$ \mathcal{R} = \eta\,\frac{q}{h\nu} = \eta\,\frac{\lambda[\mu\mathrm{m}]}{1.24}, \qquad \frac{P_{\mathrm{abs}}}{P_{\mathrm{in}}} = 1 - e^{-\alpha W} $$
 <div class="where">$\mathcal{R}$ responsivity (A/W) · $\eta$ quantum efficiency · $\alpha$ absorption coefficient · $W$ absorbing depth · blue photons carry 2.88 eV, so the ideal responsivity is only 0.35 A/W</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Each photon gives at most one electron, so a photon that carries more energy gives fewer electrons per watt: a 2.88 eV blue photon allows only 0.35 A/W. The second part, the fraction actually caught, depends only on $\alpha W$. The two pull in opposite directions: the first prefers long wavelengths, the second short ones, where $\alpha$ is large.</p>
+</details>
 
 <p>The table evaluates both expressions for silicon. Responsivity favours the longer wavelength, but absorption favours the blue: one micron of silicon takes nearly all of it.</p>
 
@@ -442,6 +482,9 @@ $$ \mathcal{R} = \eta\,\frac{q}{h\nu} = \eta\,\frac{\lambda[\mu\mathrm{m}]}{1.24
 <tr><td>850 nm (VCSEL)</td><td class="num">5.4 × 10²</td><td class="num">19 µm</td><td class="num">5 %</td><td class="num">0.48 A/W</td></tr>
 </tbody></table></div>
 <p>At 850 nm silicon would need ~20 µm of absorber, so VCSEL receivers use GaAs. Germanium at 1310 nm comes later, in <a data-ch-link="E1"></a>.</p>
+<details class="inwords"><summary>In words</summary>
+<p>This is the quiet advantage of a blue source: the transmitter is GaN, but the receiver can be plain silicon, made in the same kind of process as a camera sensor, and one micrometre of it catches more than 90 % of the light.</p>
+</details>
 </section>
 
 <section class="sec" id="link">
@@ -496,12 +539,18 @@ $$ \mathcal{R} = \eta\,\frac{q}{h\nu} = \eta\,\frac{\lambda[\mu\mathrm{m}]}{1.24
 $$ k = \left\lceil \frac{R_{\mathrm{tot}}}{R_{\mathrm{lane}}} \right\rceil, \qquad n = \frac{k}{b}\,p, \qquad 2^p \ge b + p + 1 $$
 <div class="where">$R_{\mathrm{tot}}$ aggregate rate · $R_{\mathrm{lane}}$ lane rate · $k$ data lanes · $b$ data lanes per code block · $p$ parity lanes per block (single-error correction across lanes) · $n$ parity lanes · 800 Gb/s at 2 Gb/s: $k = 400$; $b = 40$, $p = 6$: $n = 60$, 460 lanes (15 %)</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Why the Hamming condition: $p$ parity bits can name $2^p$ different things, and they must name any one of the $b + p$ lanes in the block, or say that nothing failed: $b + p + 1$ cases.</p>
+</details>
 <p>Every lane, data or not, costs the analog energy per bit at the lane rate; the digital and fixed parts are added on top.</p>
 
 <div class="eq" data-label="Link power per end" data-src="Definition (L2); breakdown values from MOSAIC Fig. 8">
 $$ P = E_{\mathrm{lane}}\,R_{\mathrm{lane}}\,(k + n + n_s) + E_{\mathrm{dig}}\,R_{\mathrm{tot}} + P_{0} $$
 <div class="where">$P$ power at one end · $E_{\mathrm{lane}}$ analog energy per lane-bit (driver, LED, TIA) · $n_s$ spare and clock lanes · $E_{\mathrm{dig}}$ gearbox and parity logic · $P_0$ host interface, controller, DC/DC</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Three terms: the first grows with the total number of lanes, because every lane runs at the lane rate whether it carries data or not; the second grows with the aggregate data rate; the third is fixed.</p>
+</details>
 
 <figure class="fig">
 <div id="bars-mosaic"></div>
@@ -554,6 +603,10 @@ Course.demo('#demo-planner', {
   }
 });
 </script>
+<details class="inwords"><summary>In words</summary>
+<p>At the defaults (800 Gb/s, 2 Gb/s lanes, 40 data lanes per block, no hot spares, 40 µm pitch, 1.3 pJ per lane-bit analog, 0.5 pJ/bit digital) there are 400 data lanes, 60 parity lanes ($p = 6$ per block) and one clock lane: 461 lanes, a 15.3 % overhead, on a 22 × 22 array 0.88 mm on a side. One end draws 1.60 W, 2.00 pJ per data bit, against 8.2 W for today's optics scaled to the same rate; the badge reads fits one fibre-sized array.</p>
+<p>Add hot spares and watch the lane count and the power climb; raise the aggregate rate and see when the array stops fitting one fibre-sized bundle.</p>
+</details>
 </section>
 
 <section class="sec" id="vcsel">
@@ -622,6 +675,10 @@ $$ \alpha_m = \frac{1}{2L}\ln\frac{1}{R_1 R_2} $$
 <div class="where">$\alpha_m$ mirror loss · $R_1$, $R_2$ mirror reflectivities · $L$ effective cavity length including mirror penetration · $\alpha_m$ must be supplied by the gain of only ~25 nm of wells</div>
 </div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>$n_1/n_2$ is less than one, so raised to a large power it goes to zero and $r_g$ goes to one. A larger index contrast makes the ratio smaller, so fewer pairs are needed for the same reflectivity.</p>
+<p>This is the contrast with the edge emitter of <a data-ch-link="C1"></a>: there the light travels a long way through the gain; here it crosses a few tens of nanometres of gain once per pass. The $1/L$ is the problem: with a short cavity the same mirrors cost far more loss per unit length, and very little gain per round trip means very little loss can be tolerated.</p>
+</details>
 
 <p>Where (C6.14) comes from: following Coldren <a class="cite" href="#src-1">[1]</a> §3.5, Eqs. (3.44)–(3.56), cascade the transmission matrices of $m$ periods. At the Bragg wavelength every layer is a quarter wave thick, all the interface reflections add in phase, and the field falls by the same factor in each period.</p>
 <div class="deriv">
@@ -645,10 +702,16 @@ $$ \begin{aligned} (n_1/n_2)^{2m} &= \frac{1 - r_g}{1 + r_g}:\quad (0.838)^{2m} 
 $$ I_{th} = \frac{qV}{\eta_i}\,\frac{N_{th}}{\tau} $$
 <div class="where">$V$ active volume · $N_{th}$ threshold carrier density · $\tau$ carrier lifetime · $\eta_i$ injection efficiency · C1's $N_{th} = 1.89\e{18}\un{cm^{-3}}$, $\tau = 1\un{ns}$, $\eta_i = 1$: 3.5 µm aperture, 3 × 8 nm wells ($V = 2.3\e{-13}\un{cm^3}$) → 70 µA; C1's edge emitter ($V = 4\e{-12}\un{cm^3}$) → 1.21 mA. Real devices sit higher (current spreading, leakage).</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>At threshold the current must replace every carrier in the active volume once per lifetime: halve the volume and you halve the threshold current.</p>
+</details>
 <div class="eq key" data-label="Relaxation frequency and bandwidth" data-src="Coldren (2012) Eqs. (2.55)–(2.56)" data-cite="1">
 $$ \omega_R = \left[\frac{\Gamma\,v_g\,a}{qV}\,\eta_i\,(I - I_{th})\right]^{1/2}, \qquad f_{3\mathrm{dB}} \approx 1.55\,f_R \;\;\text{(light damping)} $$
 <div class="where">$\omega_R = 2\pi f_R$ relaxation frequency · $\Gamma$ confinement · $v_g$ group velocity · $a$ differential gain · small $V$ = high $f_R$ at low current: the VCSEL reached 25 GHz at 1.8 mA and 30 GHz peak (Haglund et al. 2015) <a class="cite" href="#src-8">[8]</a>. Dynamics: <a data-ch-link="C2"></a></div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>$V$ sits in the denominator under the square root, so a small volume gives a high relaxation frequency at a low current: the same small volume that gave the low threshold of (C6.16).</p>
+</details>
 
 <p>Where (C6.17) comes from: the same small-signal laser analysis as <a data-ch-link="C2"></a> (Coldren <a class="cite" href="#src-1">[1]</a> §5.3.1, Chapter 2 form Eqs. (2.55)–(2.56)): take the relaxation frequency (C2.8), write the mode volume through the confinement factor, and find where the undamped response (C2.4) falls by 3 dB.</p>
 <div class="deriv">
@@ -670,6 +733,9 @@ $$ \omega_R = \left[\frac{\Gamma\,v_g\,a}{qV}\,\eta_i\,(I - I_{th})\right]^{1/2}
 $$ T_r^2 = T_{tx}^2 + T_{\mathrm{mod}}^2 + T_{\mathrm{chr}}^2 + T_{rx}^2 \;\le\; \left(\frac{0.7}{R_b}\right)^2_{\mathrm{NRZ}}, \qquad T = \frac{0.35}{\Delta f}, \qquad \Delta f_{\mathrm{MMF}} \approx \frac{\mathrm{EMB}}{L} $$
 <div class="where">$T_r$ system 10–90 % rise time · $T_{tx}$, $T_{rx}$ from source and receiver bandwidths · $T_{\mathrm{mod}}$, $T_{\mathrm{chr}}$ modal and chromatic terms · $R_b$ bit rate (Agrawal <a class="cite" href="#src-2">[2]</a>’s $B$) · $\Delta f$ 3-dB bandwidth · EMB effective modal bandwidth · MMF multimode fibre · $L$ length</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>So when the bit rate doubles the allowed total rise time halves, and the fibre length that fits shrinks with it.</p>
+</details>
 
 <p>The rise times of the separate parts add as squares, and the total must stay below a fixed fraction of the bit period. The modal bandwidth is EMB divided by length, so $T_{\mathrm{mod}}$ grows in proportion to $L$.</p>
 
@@ -736,8 +802,15 @@ Course.demo('#demo-reach', {
   }
 });
 </script>
+<details class="inwords"><summary>In words</summary>
+<p>At the defaults (450 nm microLED, 2 GHz, 20 nm wide, launch NA 0.1; VCSEL 25 GHz, 1 nm wide) the microLED delay is 11.4 ps/m modal and 15.4 ps/m chromatic, so the badge reads chromatic-limited: the model reach is 7.9 m at 2 Gb/s and none at 4 Gb/s. The VCSEL reaches 380 m at 10.3 Gb/s and 100 m at 25.8 Gb/s on OM4, 58 m at 25.8 Gb/s on OM3. The MOSAIC measurements beat the microLED estimate by about 2.5×, with analog equalisation: treat the model as a conservative first cut.</p>
+<p>Narrow the microLED spectrum and the blue curve rises, since chromatic spread is its limit; a longer wavelength, where $|D|$ is smaller, helps too, and a lower launch NA cuts the modal term. Raise the VCSEL bandwidth and see how far right its curves move before the fibre takes over.</p>
+</details>
 
 <div class="trap"><p><b>EMB is a minimum, measured with a laser launch.</b> Older datasheets print smaller overfilled-launch bandwidths (1 500 and 3 500 MHz·km for OM3 and OM4), measured with an LED-like launch. An LED overfills the core, so for an LED that smaller number is the relevant one.</p></div>
+<details class="inwords"><summary>In words</summary>
+<p>So do not plan a microLED or LED link with the laser-launch EMB of the fibre-class table: for an LED the fibre is slower than the table says.</p>
+</details>
 </section>
 
 <section class="sec" id="compare">

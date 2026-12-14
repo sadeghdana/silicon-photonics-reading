@@ -148,6 +148,9 @@ window.LabelSpot = window.LabelSpot || function (P, curves) {
 $$ -\frac{\partial \mathbf V}{\partial z} = \mathbf L\,\frac{\partial \mathbf I}{\partial t}, \quad -\frac{\partial \mathbf I}{\partial z} = \mathbf C\,\frac{\partial \mathbf V}{\partial t}, \qquad \mathbf L = \begin{bmatrix} L_s & L_m \\ L_m & L_s \end{bmatrix}, \quad \mathbf C = \begin{bmatrix} C_g + C_m & -C_m \\ -C_m & C_g + C_m \end{bmatrix} $$
 <div class="where">$L_s$ self-inductance · $L_m$ mutual inductance · $C_g$ capacitance of one line to ground · $C_m$ capacitance between the lines (all per metre). The diagonal of $\mathbf C$ is the <i>total</i> capacitance of a line with its neighbour grounded.</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>These are the single-line telegrapher's equations written twice and tied together: with $L_m = C_m = 0$ the matrices become diagonal and two independent copies of the line of <a data-ch-link="J1"></a> remain. The off-diagonal terms are the coupling; the minus sign on the off-diagonal of $\mathbf C$ is bookkeeping, because the charge on the mutual capacitor depends on the voltage difference between the lines.</p>
+</details>
 
 <figure class="fig">
 <svg class="sch" viewBox="0 0 720 270" role="img" aria-label="Cross-sections of a coupled microstrip pair. Even mode: both traces at plus V, field lines go only to the ground plane. Odd mode: traces at plus and minus V, field lines also run between the traces, partly through air.">
@@ -192,10 +195,16 @@ $$ -\frac{\partial \mathbf V}{\partial z} = \mathbf L\,\frac{\partial \mathbf I}
 $$ \begin{aligned} Z_{\mathrm{even}} &= \sqrt{\frac{L_s + L_m}{C_g}}, & v_{\mathrm{even}} &= \frac{1}{\sqrt{(L_s+L_m)\,C_g}} \\[4pt] Z_{\mathrm{odd}} &= \sqrt{\frac{L_s - L_m}{C_g + 2C_m}}, & v_{\mathrm{odd}} &= \frac{1}{\sqrt{(L_s-L_m)(C_g+2C_m)}} \end{aligned} $$
 <div class="where">Even: both lines driven alike · odd: driven equal and opposite.</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>In the odd mode $C_m$ sees $+V$ on one side and $-V$ on the other, so it carries twice the charge a capacitor to ground would, hence $2C_m$. Even: $L$ up, $C$ unchanged, both push $Z$ up; odd: $L$ down, $C$ up, both push $Z$ down. For the velocities the two changes pull in opposite directions in each mode; whether they end equal depends on the dielectric (Section 4). A coupled pair is two single lines in disguise.</p>
+</details>
 <div class="eq" data-label="Differential and common-mode impedance" data-src="Hall &amp; Heck (2009) Eq. (7-5a) · Bogatin (2018) Eqs. (11-14), (11-15)" data-cite="1,2">
 $$ Z_{\mathrm{diff}} = 2\,Z_{\mathrm{odd}}, \qquad Z_{\mathrm{comm}} = \tfrac12\,Z_{\mathrm{even}} $$
 <div class="where">A differential signal is a pure odd mode (two $Z_{\mathrm{odd}}$ in series); a common-mode signal is a pure even mode (two $Z_{\mathrm{even}}$ in parallel).</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>So the differential impedance of a pair is twice the odd-mode impedance of each line, not twice the impedance of each line on its own.</p>
+</details>
 
 <div class="ex" data-title="a 50 Ω microstrip pair">
 <p>$L_s = 298.35$, $L_m = 44.75\un{nH/m}$; $C_g = 119.34$, $C_m = 9.55\un{pF/m}$ (mutual over self terms: $L_m/L_s = 15$ % inductive, $C_m/(C_g + C_m) = 7.4$ % capacitive coupling).</p>
@@ -205,6 +214,9 @@ $$ \begin{aligned} v_{\mathrm{even}} &= \frac{1}{\sqrt{(L_s+L_m)\,C_g}} \;\text{
 <p>Over 200 mm of board the modal skew is $0.474\un{ps/mm} \times 200\un{mm} = 95$ ps.</p>
 <p>At 106 GBd one unit interval, $T = 1/f_{\mathrm{baud}}$, is 9.4 ps: the two modes arrive ten symbols apart. On stripline, with one uniform dielectric, the two modes travel together and the skew is zero (section 4, (J3.9)).</p>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The odd mode is the faster one because more of its field is in air, which is why the modes separate on microstrip.</p>
+</details>
 </section>
 
 <section class="sec" id="next">
@@ -217,12 +229,18 @@ $$ \begin{aligned} v_{\mathrm{even}} &= \frac{1}{\sqrt{(L_s+L_m)\,C_g}} \;\text{
 $$ K_L \equiv \frac{L_m}{L_s}, \quad K_C \equiv \frac{C_m}{C_g + C_m}, \qquad \frac{\dd v_b}{\dd z} = \frac{K_C + K_L}{2v}\,\frac{\dd v_1}{\dd t}, \quad \frac{\dd v_f}{\dd z} = \frac{K_C - K_L}{2v}\,\frac{\dd v_1}{\dd t} $$
 <div class="where">$v_1$ aggressor voltage · $v_b$ backward (near-end) noise · $v_f$ forward (far-end) noise · $v$ velocity on the quiet line. Capacitive current splits both ways with the same sign; the inductive voltage drives the two directions with opposite signs.</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Backward the two couplings add, forward they subtract: the first take-away of the big picture, now as an equation. Both noise terms are proportional to the time derivative of the aggressor voltage: a flat aggressor, high or low, couples nothing; only edges couple.</p>
+</details>
 <p>The near-end noise is the sum of the backward pieces over the coupled length. A piece launched further down the line arrives later, so the sum turns the time derivative back into the aggressor waveform itself, minus a copy delayed by the round trip $2t_d$.</p>
 
 <div class="eq key" data-label="Near-end crosstalk (both lines matched)" data-src="Hall &amp; Heck (2009) Eq. (4-63) · Bogatin (2018) Eq. (10-20)" data-cite="1,2">
 $$ v_b(t) = \frac{K_L + K_C}{4}\,\Big[v_1(t) - v_1(t - 2t_d)\Big] \qquad\Rightarrow\qquad \mathrm{NEXT} = \frac{V_b}{V} = \frac14\,(K_L + K_C) $$
 <div class="where">$V$ aggressor step · $V_b$ height of the near-end plateau · $t_d$ one-way delay of the coupled length.</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>A piece launched further down the line has to travel out with the edge and then back, so the pieces arrive spread over $2t_d$. Length therefore sets how long the plateau lasts, not how tall it is: the trapezoid on the left of Fig J3.1.</p>
+</details>
 <p>Where (J3.5) comes from: following Hall &amp; Heck (2009) §4.3.2, add up the backward pieces of (J3.4) from the whole coupled length, each delayed by its own round trip to the near end. <b>Weak coupling is assumed: the noise on the victim does not couple back onto the aggressor, and both lines have the same velocity $v$.</b></p>
 <div class="deriv">
 <div class="dl"><div class="dm">$$ \mathrm{d}v_b(t) = \frac{K_C + K_L}{2v}\,v_1'\!\left(t - \frac{2z}{v}\right)\mathrm{d}z $$</div><div class="dw">(J3.4) for the piece at $z$, with $v_1' = \mathrm{d}v_1/\mathrm{d}t$: the edge needs $z/v$ to reach it and the backward noise another $z/v$ to come back; the matched near end absorbs it</div></div>
@@ -238,8 +256,14 @@ $$ v_b(t) = \frac{K_L + K_C}{4}\,\Big[v_1(t) - v_1(t - 2t_d)\Big] \qquad\Rightar
 $$ \ell_{\mathrm{sat}} = \tfrac12\,v\,t_r \qquad (\text{coupled length beyond which NEXT stops growing}) $$
 <div class="where">$t_r$ rise time of the aggressor edge.</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Below $\ell_{\mathrm{sat}}$ the delayed copy arrives before the edge has fully risen, the two overlap and the peak stays below the plateau value. Above it, a longer coupled run only widens the plateau, so shortening a run that is still longer than $\ell_{\mathrm{sat}}$ does not reduce the near-end noise at all.</p>
+</details>
 
 <div class="trap"><p><b>Which capacitance goes under $C_m$?</b> The diagonal of $\mathbf C$, $C_g + C_m$, not $C_g$. Using $C_m/C_g$ ("8 % coupling") as $K_C$ overstates it: $K_C = C_m/(C_g + C_m)$ (J3.4) $= 9.55/128.89 = 7.4$ %.</p></div>
+<details class="inwords"><summary>In words</summary>
+<p>The self term to normalise by is the total capacitance of a line with its neighbour grounded, the diagonal of $\mathbf C$ in (J3.1).</p>
+</details>
 </section>
 
 <section class="sec" id="fext">
@@ -252,6 +276,9 @@ $$ \ell_{\mathrm{sat}} = \tfrac12\,v\,t_r \qquad (\text{coupled length beyond wh
 $$ \mathrm{FEXT} = \frac{V_f}{V} = \frac12\,(K_C - K_L)\,\frac{t_d}{t_r} $$
 <div class="where">$V_f$ peak of the far-end pulse · $t_d = \ell/v$ delay of the coupled section. On microstrip $K_L \gt K_C$: the pulse is opposite in sign to the aggressor edge.</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Backward the pieces were spread over $2t_d$ and made a long plateau; forward they are stacked on top of each other and make one short pulse that grows with every millimetre. Double the coupled length and FEXT doubles; halve the rise time and it doubles again. On microstrip a rising aggressor edge gives a negative far-end pulse, the downward dip of Fig J3.1.</p>
+</details>
 <p>Where (J3.7) comes from: following Hall &amp; Heck (2009) §4.3.2, add up the forward pieces of (J3.4). Each piece travels with the aggressor edge, so all of them reach the far end at the same instant and the sum over the length becomes a multiplication by $\ell$. This holds for weak coupling and a short coupled length, while the two modes have not yet separated (modal skew below $t_r$, see (J3.8)).</p>
 <div class="deriv">
 <div class="dl"><div class="dm">$$ \mathrm{d}v_f(\ell, t) = \frac{K_C - K_L}{2v}\,v_1'\!\left(t - \frac{z}{v} - \frac{\ell - z}{v}\right)\mathrm{d}z $$</div><div class="dw">(J3.4) for the piece at $z$: the edge reaches $z$ after $z/v$, the forward noise covers the remaining $\ell - z$ at the same velocity</div></div>
@@ -267,12 +294,18 @@ $$ \mathrm{FEXT} = \frac{V_f}{V} = \frac12\,(K_C - K_L)\,\frac{t_d}{t_r} $$
 $$ v_f(t) = \tfrac12\,v_1(t - t_{\mathrm{even}}) - \tfrac12\,v_1(t - t_{\mathrm{odd}}), \qquad t_{\mathrm{even,odd}} = t_d\sqrt{(1 \pm K_L)(1 \mp K_C)}, \qquad |v_f| \le \tfrac12 V $$
 <div class="where">$t_{\mathrm{even}}, t_{\mathrm{odd}}$ modal delays. Driving one line launches half even, half odd: arriving together they cancel on the victim, arriving apart the difference is FEXT. Once the skew exceeds $t_r$ the pulse stays at 50 % and only widens.</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Aggressor at $V$ and victim at 0 is the same as an even mode with both lines at $V/2$ plus an odd mode at $\pm V/2$: on the aggressor the halves add to $V$, on the victim they cancel, but only while they travel together. FEXT is two half-amplitude copies of the edge, one subtracted from the other, shifted by the modal skew, so it can never exceed half the aggressor step.</p>
+</details>
 <p>While the difference between the modal delays is shorter than $t_r$, the two shifted edges overlap and leave the short pulse of the first formula. If the modes travel at the same velocity the two halves never separate, which is the case whenever a single dielectric surrounds both conductors.</p>
 
 <div class="eq key" data-label="Uniform dielectric: no far-end crosstalk" data-src="Paul (2007) Eq. (3.37a) · Hall &amp; Heck (2009) §4.3.2" data-cite="3,1">
 $$ \mathbf L\,\mathbf C = \mu\varepsilon\,\mathbf 1 \;\;\Longrightarrow\;\; K_C = K_L \;\;\Longleftrightarrow\;\; \frac{L_m}{L_s - L_m} = \frac{C_m}{C_g} \;\;\Longrightarrow\;\; v_{\mathrm{even}} = v_{\mathrm{odd}},\quad \mathrm{FEXT} = 0 $$
 <div class="where">$\mu, \varepsilon$ permeability and permittivity of the single dielectric around both conductors (stripline) · $\mathbf 1$ identity matrix.</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>When one dielectric surrounds everything, every mode sees the same material and travels at the same speed; the inductive and capacitive couplings then balance exactly, and their difference, which drives FEXT, is zero.</p>
+</details>
 <p>Where (J3.9) comes from: following Paul (2007) §3.5, in a single homogeneous dielectric every TEM field, and hence every line voltage, obeys the plane-wave equation with speed $1/\sqrt{\mu\varepsilon}$. Comparing this with the wave equation that follows from (J3.1) fixes the product $\mathbf L\,\mathbf C$, and its off-diagonal element is the condition $K_C = K_L$.</p>
 <div class="deriv">
 <div class="dl"><div class="dm">$$ \frac{\partial^2 \mathbf V}{\partial z^2} = \mathbf L\,\mathbf C\,\frac{\partial^2 \mathbf V}{\partial t^2} $$</div><div class="dw">differentiate the first of (J3.1) with respect to $z$ and insert the second</div></div>
@@ -340,12 +373,19 @@ Course.demo('#demo-xtalk', {
   }
 });
 </script>
+<details class="inwords"><summary>In words</summary>
+<p>At the defaults (50 mm, 50 ps edge, $K_L = 15.0$ %, $K_C = 7.4$ %, the example pair) the near-end plateau is 5.60 %, already saturated beyond 4.0 mm. The far-end pulse peaks at −23.7 % against −23.5 % from the short-line formula (J3.7), with the two modes arriving 23.7 ps apart; the mode impedances are 53.6 and 42.8 Ω.</p>
+<p>Set $K_C = K_L$, the stripline case: FEXT disappears and NEXT grows. Lengthen the coupling: the far-end pulse deepens to the −50 % ceiling and then only widens, while the near-end plateau keeps its height and lengthens. Below the saturation length the plateau no longer reaches full height; a slower edge shrinks the far-end pulse and lengthens $\ell_{\mathrm{sat}}$.</p>
+</details>
 
 <div class="ex" data-title="the same pair, 50 mm, 50 ps edge">
 <p>$K_L = L_m/L_s = 44.75/298.35 = 0.1500$, $K_C = C_m/(C_g + C_m) = 9.55/128.89 = 0.0741$ (J3.4). The velocity on the quiet line is that of one line with its neighbour grounded, from the diagonal terms of (J3.1): $v = 1/\sqrt{L_s(C_g + C_m)} = 1/\sqrt{298.35\e{-9} \times 128.89\e{-12}} = 161\un{Mm/s}$, so $t_d = \ell/v = 50\un{mm}/161\un{Mm/s} = 310\un{ps}$.</p>
 $$ \begin{aligned} \mathrm{NEXT} &= \tfrac14\,(K_L + K_C) \;\text{(J3.5)} = \tfrac14(0.150 + 0.074) = 5.6\,\% \\[4pt] \mathrm{FEXT} &= \tfrac12\,(K_C - K_L)\,\frac{t_d}{t_r} \;\text{(J3.7)} = \tfrac12(0.0741 - 0.1500)\times\frac{310}{50} = -23.5\,\% \end{aligned} $$
 <p>NEXT is saturated beyond $\ell_{\mathrm{sat}} = \tfrac12\,v\,t_r$ (J3.6) $= \tfrac12 \times 161\un{Mm/s} \times 50\un{ps} = 4.0\un{mm}$. FEXT grows 0.47 % per mm ((J3.7) with $t_d = \ell/v$) and reaches its 50 % ceiling (J3.8) at about 106 mm, where the modal skew $t_{\mathrm{even}} - t_{\mathrm{odd}}$ equals the rise time.</p>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>FEXT is negative, as expected on microstrip, and four times larger in magnitude than NEXT on this run.</p>
+</details>
 
 <div class="tbl-wrap"><table class="tbl">
 <thead><tr><th>Lever</th><th>NEXT $\propto K_L + K_C$</th><th>FEXT $\propto (K_C - K_L)\,\ell / t_r$</th></tr></thead>
@@ -355,6 +395,9 @@ $$ \begin{aligned} \mathrm{NEXT} &= \tfrac14\,(K_L + K_C) \;\text{(J3.5)} = \tfr
 <tr><td>Stripline instead of microstrip</td><td>rises: 5.6 % → 7.5 % in the example, as $K_C$ rises to $K_L = 0.150$</td><td>vanishes</td></tr>
 <tr><td>More spacing / ground between</td><td>falls</td><td>falls</td></tr>
 </tbody></table></div>
+<details class="inwords"><summary>In words</summary>
+<p>Only the last lever helps both. Length and edge rate act on FEXT alone, and moving to stripline trades FEXT for a larger NEXT: $K_C$ rises to meet $K_L$, so their difference is zero and their sum larger.</p>
+</details>
 </section>
 
 <section class="sec" id="many">
@@ -367,12 +410,18 @@ $$ \begin{aligned} \mathrm{NEXT} &= \tfrac14\,(K_L + K_C) \;\text{(J3.5)} = \tfr
 $$ \begin{aligned} \sigma_{\mathrm{XT}} &= \sqrt{\sum_{i=1}^{N} v_i^2}\;\;(\text{rms, independent data}), \qquad V_{\mathrm{worst}} = \sum_{i=1}^{N} |v_i| \\[4pt] \text{for equal } v_i &:\;\; 10\log_{10}N \;\text{ vs }\; 20\log_{10}N \;\text{ dB above one aggressor} \end{aligned} $$
 <div class="where">$v_i$ noise amplitude from aggressor $i$ · $N$ number of aggressors.</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The power sum grows as $\sqrt N$, the worst case as $N$: on a decibel scale the worst case grows twice as fast, and with many neighbours the gap between the two answers is large. Which one to design for is the question.</p>
+</details>
 <p>Which of the two to budget depends on how often full alignment occurs compared with the target error rate. Each aggressor pushes up or down with equal probability, so the chance that all $N$ agree halves with every aggressor added.</p>
 
 <div class="eq" data-label="When is the worst case reachable?" data-src="Derived: binomial statistics of N independent ±1 data">
 $$ P(\text{all } N \text{ aligned}) = 2^{\,1-N} \;\gt\; \mathrm{BER} \quad\Longleftrightarrow\quad N \;\lt\; 1 - \log_2(\mathrm{BER}) \;\approx\; 41 \;\;\text{for } 10^{-12} $$
 <div class="where">BER bit error rate. A sum of $N$ random ±1 terms cannot exceed $N$. For small $N$ full alignment is common, so the worst case <i>is</i> the limit; rms × a Gaussian $Q$ of 7 predicts more noise than can exist.</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Each aggressor is up or down like a coin; all $N$ agree in two of the $2^N$ outcomes, hence $2^{1-N}$. If full alignment happens more often than the allowed errors, it will be seen within the error budget and the worst case must be budgeted; with 4 to 15 neighbours a real array is far below the threshold of about 41. A Gaussian has tails that go on forever; a sum of a few ±1 terms stops at $N$.</p>
+</details>
 
 <div class="demo" id="demo-many"></div>
 <script>
@@ -414,6 +463,10 @@ Course.demo('#demo-many', {
   }
 });
 </script>
+<details class="inwords"><summary>In words</summary>
+<p>At the defaults ($N = 7$, 1 % each, $10^{-12}$) the exact level at this error rate equals the worst case, 7.00 %, the rms is 2.65 %, and the Gaussian estimate $Q\sqrt N a$ gives 18.61 %, more than seven aggressors at 1 % can ever produce. All seven align with probability 0.016; the power-sum penalty is 8.5 dB.</p>
+<p>Past about 40 aggressors the exact curve leaves the worst case and statistics help. A looser error target moves that point to much smaller $N$. The coupling only scales all four curves; $N$ and the error rate set their shape.</p>
+</details>
 
 <p>Real coupling is a transfer function of frequency, not one number per aggressor. The power sum is therefore taken at each frequency, weighted by the energy the aggressor's data has there and by what the receiver lets through, and then integrated.</p>
 
@@ -421,6 +474,9 @@ Course.demo('#demo-many', {
 $$ \sigma_{\mathrm{ICN}}^2 = 2\int_0^\infty \underbrace{\frac{A^2}{f_{\mathrm{baud}}}\,\mathrm{sinc}^2\!\Big(\frac{f}{f_{\mathrm{baud}}}\Big)}_{\text{aggressor spectrum}}\;\underbrace{\sum_i |H_i(f)|^2}_{\text{power sum of couplings}}\;\underbrace{|H_{\mathrm{rx}}(f)|^2}_{\text{receiver filter}}\;\dd f $$
 <div class="where">$A$ aggressor amplitude · $f_{\mathrm{baud}}$ symbol (baud) rate, Bd · $H_i$ crosstalk transfer function from aggressor $i$ · $H_{\mathrm{rx}}$ receiver bandwidth. One rms number in millivolts replaces a stack of crosstalk curves.</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The first factor says where the aggressor's data puts its energy, the second is the power sum of the first card done frequency by frequency, and the third keeps only noise inside the receiver's bandwidth; the integral is one variance. Being a power sum, it carries the assumption of independent aggressors, so the warning of (J3.11) still applies.</p>
+</details>
 
 <h3>Bump and ball fields</h3>
 <p class="lead">In a bump array the conductors share their return path. A ground bump stops being an aggressor <i>and</i> gives every remaining signal a closer return.</p>
@@ -432,6 +488,9 @@ $$ \sigma_{\mathrm{ICN}}^2 = 2\int_0^\infty \underbrace{\frac{A^2}{f_{\mathrm{ba
 $$ \underbrace{\Delta\mathrm{XT} \ge 10\log_{10}(1-g)}_{\text{floor: a fraction } g \text{ of neighbours no longer aggress}} \qquad\qquad \underbrace{\mathbf L_{\mathrm{loop}} = \mathbf L_{SS} - \mathbf L_{SG}\,\mathbf L_{GG}^{-1}\,\mathbf L_{GS}}_{\text{what actually happens: grounds carry the return}} $$
 <div class="where">$\Delta\mathrm{XT}$ crosstalk benefit of the grounds in dB (the bound is a floor on its size) · $g$ ground fraction · $\mathbf L_{SS}, \mathbf L_{SG}, \mathbf L_{GG}$ blocks of the partial-inductance matrix ($S$ signal bumps, $G$ ground bumps) · $\mathbf L_{\mathrm{loop}}$: diagonal = loop inductance, off-diagonal = coupling through the shared return.</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>In a checkerboard half the neighbours become grounds, so $1 - g = \tfrac12$ and the floor is 3 dB of benefit, the least the grounds can do just by not aggressing. On the right, the subtracted term $\mathbf L_{SG}\mathbf L_{GG}^{-1}\mathbf L_{GS}$ is the effect of return current in the nearby grounds; it lowers each signal's loop inductance and the coupling between signals.</p>
+</details>
 
 <figure class="fig">
 <svg class="sch" viewBox="0 0 720 306" role="img" aria-label="Three five-by-five bump maps seen from above, victim in the centre: all bumps signal; a one-to-one signal-ground checkerboard; and two grounds per signal. Under each: loop inductance of the centre bump, its strongest coupling and its power-summed coupling.">
@@ -461,6 +520,9 @@ $$ \underbrace{\Delta\mathrm{XT} \ge 10\log_{10}(1-g)}_{\text{floor: a fraction 
 </svg>
 <figcaption><b>Drawn:</b> top view of a 5 × 5 micro-bump field (40 µm pitch, 25 µm tall) in three ground patterns: no grounds, a 1:1 checkerboard, and two grounds per signal; the key marks the centre victim, signal (aggressor) and ground bumps, and under each pattern are the centre bump's inductance $L$, its strongest coupling $k = L_{ij}/L_{ii}$ and the power-summed $k$. The geometry is the bump field that <a data-ch-link="J4"></a> tabulates with real grounds; here the grounds are ideal: every ground bump is held at zero volts at both ends and eliminated with the Schur complement $\mathbf L_{\mathrm{loop}} = \mathbf L_{SS} - \mathbf L_{SG}\mathbf L_{GG}^{-1}\mathbf L_{GS}$ of (J3.13), right. J4 also forces the grounds to carry all the return current, so its values differ. A checkerboard halves $L$ and cuts the power-summed coupling by 26.5 dB; the counting floor of (J3.13), left, predicts 3 dB.</figcaption>
 </figure>
+<details class="inwords"><summary>In words</summary>
+<p>The lesson is about return paths, not counting: a ground bump next to a signal is worth far more than the aggressor it replaces.</p>
+</details>
 </section>
 
 <section class="sec" id="mode-conversion">
@@ -473,6 +535,9 @@ $$ \underbrace{\Delta\mathrm{XT} \ge 10\log_{10}(1-g)}_{\text{floor: a fraction 
 $$ V_d = \frac{V_a - V_b}{\sqrt2}, \quad V_c = \frac{V_a + V_b}{\sqrt2}, \qquad \mathbf S_{\mathrm{mm}} = \mathbf M\,\mathbf S\,\mathbf M^{\mathsf T} = \begin{bmatrix} \mathbf S_{dd} & \mathbf S_{dc} \\ \mathbf S_{cd} & \mathbf S_{cc} \end{bmatrix} $$
 <div class="where">$V_a, V_b$ wire voltages · $\mathbf M$ applies this change of coordinates at every port · $S_{dd21}$ differential in → differential out (the signal) · $S_{cd21}$ differential in → common out (the leak) · $S_{dc21}$ common in → differential out (noise let in). With the $1/\sqrt2$ convention $|S_{cd21}|^2$ is the fraction of power converted.</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Rejecting whatever is common to both wires is the strength of differential signalling; this section is its weak point. Read the subscripts as output mode, input mode, output port, input port: $S_{cd21}$ is common out at port 2 for differential in at port 1. The $1/\sqrt2$ makes the new coordinates carry power the way the old ones did.</p>
+</details>
 
 <figure class="fig">
 <svg class="sch" viewBox="0 0 720 210" role="img" aria-label="A differential pair in which one wire is slightly longer. At the receiver the positive and negative edges arrive at different times; their sum, the common-mode voltage, shows a pulse as wide as the skew.">
@@ -503,6 +568,9 @@ $$ V_d = \frac{V_a - V_b}{\sqrt2}, \quad V_c = \frac{V_a + V_b}{\sqrt2}, \qquad 
 <div class="key-row"><span><i class="sw line" style="border-top-color:var(--c-elec)"></i>the two wires and their voltages</span><span><i class="sw line" style="border-top-color:var(--c-ctrl)"></i>common mode: their sum</span></div>
 <figcaption><b>Drawn:</b> top, a differential pair a (+), b (−) from TX to RX with extra length on b; below, the waveforms $V_a$, $V_b$ against time and their sum $V_a + V_b$, a common-mode pulse $\Delta\tau$ wide. Intra-pair skew: the two halves of the edge arrive $\Delta\tau$ apart, and for that time the missing differential signal is common mode.</figcaption>
 </figure>
+<details class="inwords"><summary>In words</summary>
+<p>In a perfect pair $a$ rises exactly when $b$ falls and their sum stays at zero. Delay $b$, and for a short window the two wires move together: that shared movement is common mode, taken directly out of the differential signal.</p>
+</details>
 
 <p>To quantify the figure, take two identical lines whose delays differ by $\Delta\tau$ and drive them differentially. At frequency $f$ the delay difference is a phase difference $2\pi f\,\Delta\tau$ between the wires. The part of the two outputs still in antiphase is the differential signal; the part in phase is common mode.</p>
 
@@ -510,6 +578,9 @@ $$ V_d = \frac{V_a - V_b}{\sqrt2}, \quad V_c = \frac{V_a + V_b}{\sqrt2}, \qquad 
 $$ |S_{cd21}| = \big|\sin(\pi f\,\Delta\tau)\big|, \qquad |S_{dd21}| = \big|\cos(\pi f\,\Delta\tau)\big| \quad\Rightarrow\quad \text{signal null at } f = \frac{1}{2\,\Delta\tau} $$
 <div class="where">$f$ frequency · $\Delta\tau$ intra-pair skew (delay difference between the two wires).</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>At low frequency the sine is near zero and all the signal stays differential; as the phase difference grows, power moves into common mode. Because $\sin^2 + \cos^2 = 1$ nothing is lost, it only changes mode. When $\pi f\Delta\tau = \pi/2$ the wires are in phase and the differential signal vanishes: 9.4 ps of skew would null a 53.125 GHz Nyquist tone entirely.</p>
+</details>
 <p>Where (J3.15) comes from: send a unit differential wave into two matched, lossless, uncoupled wires with delays $\tau \pm \Delta\tau/2$, and split the outputs back into differential and common parts with the coordinates of (J3.14).</p>
 <div class="deriv">
 <div class="dl"><div class="dm">$$ a_a = \frac{1}{\sqrt2}, \qquad a_b = -\frac{1}{\sqrt2} $$</div><div class="dw">unit differential input, $V_d = 1$, $V_c = 0$, written on the two wires with (J3.14)</div></div>
@@ -527,6 +598,9 @@ $$ |S_{cd21}| = \big|\sin(\pi f\,\Delta\tau)\big|, \qquad |S_{dd21}| = \big|\cos
 $$ |S_{cd21}| = \epsilon \;\;(\text{gains } 1\pm\epsilon,\ \text{flat in frequency}), \qquad f_{\mathrm{cross}} = \frac{\epsilon}{\pi\,\Delta\tau} $$
 <div class="where">$\epsilon$ fractional gain mismatch between the wires · $f_{\mathrm{cross}}$ frequency above which skew converts more than imbalance.</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Imbalance converts a fixed $\epsilon$, skew about $\pi f\Delta\tau$; setting them equal gives $f_{\mathrm{cross}}$. Below it imbalance dominates, above it skew.</p>
+</details>
 
 <div class="demo" id="demo-skew"></div>
 <script>
@@ -561,6 +635,10 @@ Course.demo('#demo-skew', {
   }
 });
 </script>
+<details class="inwords"><summary>In words</summary>
+<p>At the defaults (1 ps, 1 %, 200G PAM4) $S_{cd21} = -15.6$ dB at the 53.1 GHz Nyquist frequency while the signal loses only 0.12 dB; skew overtakes imbalance at $f_{\mathrm{cross}} = 3.2$ GHz and the first null is at 500 GHz, off the plot. One picosecond is only 0.16 mm of trace at 0.161 mm/ps.</p>
+<p>Less skew lowers the conversion and pushes $f_{\mathrm{cross}}$ up and off the plot; toward 20 ps the first null enters the plot, $S_{dd21}$ dives there and $S_{cd21}$ peaks. With zero imbalance the low-frequency floor disappears. A slower lane reads the same skew at a lower Nyquist frequency, where it converts less. Hence length matching is specified in tens of microns, gain matching rarely at all.</p>
+</details>
 
 </section>
 
@@ -601,6 +679,9 @@ Course.demo('#demo-skew', {
 $$ Z_{\mathrm{in}} = \frac{Z_0^2}{Z_L}\Big|_{\ell = \lambda/4} \to 0 \;\text{ for an open end} \qquad\Rightarrow\qquad f_{\mathrm{res}} = \frac{(2n-1)\,c}{4\,\ell_{\mathrm{stub}}\sqrt{\varepsilon_{\mathrm{eff}}}}, \quad n = 1, 2, \dots $$
 <div class="where">$Z_L$ load at the far end of the stub (infinite for an open) · $\lambda$ wavelength in the board · $c$ speed of light · $\varepsilon_{\mathrm{eff}}$ effective permittivity around the barrel · $\ell_{\mathrm{stub}}$ stub length.</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Here the trouble comes from the signal's own path, not a neighbour. A quarter-wave line turns its load upside down, so an open becomes a short; the higher resonances sit at three and five times the first. A longer stub gives a lower resonance: halve the stub and the notch moves up by a factor of two.</p>
+</details>
 <p>Where (J3.17) comes from: following Pozar (2012) §2.3, take the input impedance of a lossless line of length $\ell$ ending in a load $Z_L$, make the load an open circuit, and ask at which frequencies the input becomes a short.</p>
 <div class="deriv">
 <div class="dl"><div class="dm">$$ Z_{\mathrm{in}} = Z_0\,\frac{Z_L + jZ_0\tan\beta\ell}{Z_0 + jZ_L\tan\beta\ell} $$</div><div class="dw">Pozar Eq. (2.44): line of impedance $Z_0$ and phase constant $\beta$</div></div>
@@ -614,6 +695,9 @@ $$ Z_{\mathrm{in}} = \frac{Z_0^2}{Z_L}\Big|_{\ell = \lambda/4} \to 0 \;\text{ fo
 $$ S_{21}(f_{\mathrm{res}}) = \frac{2}{2 + \coth(\alpha\ell)} \approx 2\,\alpha\ell \qquad (\alpha \text{ stub attenuation, Np/m}) $$
 <div class="where">The stub's own loss limits the null, so it is broad (low $Q$). No equaliser recovers it: a null is information that never arrived.</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>A lossless stub would be a perfect short and $S_{21}$ would be zero; only the stub's small loss lets a little signal through, so the null is deep but finite, and the low $Q$ makes it wide, dragging down its neighbourhood. An equaliser boosts what was attenuated, but at the bottom of a deep null almost nothing arrived, and boosting it boosts noise: an in-band stub resonance has to be moved out of the band.</p>
+</details>
 
 <div class="demo" id="demo-stub"></div>
 <script>
@@ -660,6 +744,10 @@ Course.demo('#demo-stub', {
   }
 });
 </script>
+<details class="inwords"><summary>In words</summary>
+<p>At the defaults (1.0 mm stub, $\varepsilon_{\mathrm{eff}} = 3.5$, 20 dB/m at 20 GHz, 200G PAM4) the first resonance is at 40.1 GHz, 0.75 times Nyquist, with a −43.8 dB null; even at Nyquist, on the notch's skirt, the loss is 2.57 dB. The badge reads notch inside the band.</p>
+<p>A shorter stub slides the notch past Nyquist; once the resonance passes three times Nyquist the badge clears. A longer one moves it deep into the band and brings in higher resonances. A higher permittivity lowers the notch a little; more stub loss makes the null shallower and broader. On a 100G lane the same stub may sit outside the band.</p>
+</details>
 
 <div class="tbl-wrap"><table class="tbl">
 <thead><tr><th class="num">Stub length (ε<sub>eff</sub> = 3.5)</th><th class="num">First resonance</th><th>Inside a 53 GHz band?</th><th class="num">Null depth</th></tr></thead>
@@ -669,8 +757,14 @@ Course.demo('#demo-stub', {
 <tr><td class="num">0.76 mm</td><td class="num">52.7 GHz</td><td>yes — on Nyquist</td><td class="num">−45 dB</td></tr>
 <tr><td class="num">2.0 mm</td><td class="num">20 GHz</td><td>yes — mid-band</td><td class="num">−41 dB</td></tr>
 </tbody></table></div>
+<details class="inwords"><summary>In words</summary>
+<p>The null is deep in every row, about 40 to 50 dB, so the depth is not what saves the channel; where the null sits is. A short stub pushes it far above the band, which is why boards for these lanes are back-drilled.</p>
+</details>
 
 <div class="trap"><p><b>Unequal stubs convert modes.</b> The two vias of a pair never get the same back-drill depth, so near resonance their transmissions differ: 10 µm of stub mismatch gives about −24 dB of $S_{cd21}$ (0.25 mm against 0.26 mm stubs at the 160 GHz resonance of the shorter one, with the stub model of the demo above). Back-drill tolerance is a mode-conversion specification as well as a loss specification.</p></div>
+<details class="inwords"><summary>In words</summary>
+<p>This ties back to Section 6: a stub is a sharp resonance, so a tiny difference in length moves the two notches apart, and near resonance the two wires see very different transmissions. That difference is mode conversion.</p>
+</details>
 </section>
 
 <section class="sec" id="engine">
@@ -724,6 +818,9 @@ Course.demo('#demo-stub', {
 $$ i_{\mathrm{XT}} = 2\pi f\,C_c\,V_{\mathrm{agg}} $$
 <div class="where">$i_{\mathrm{XT}}$ current injected into the receiver input · $C_c$ stray capacitance from driver node to receiver node · $V_{\mathrm{agg}}$ driver swing amplitude · $f$ frequency.</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Until now aggressor and victim were alike; here a large modulator drive sits next to a tiny photocurrent. The injected current rises in proportion to frequency, so the same stray capacitance hurts twice as much when the lane rate doubles.</p>
+</details>
 <div class="ex" data-title="how small must the stray capacitance be?">
 <p>Driver node swing 1 V at 50 GHz; TIA input-referred noise about 2 µA rms (<a data-ch-link="H2"></a>). Keep injected crosstalk at 1 µA:</p>
 $$ C_c = \frac{i_{\mathrm{XT}}}{2\pi f\,V_{\mathrm{agg}}} \;\text{(J3.19)} = \frac{1\e{-6}}{2\pi \times 50\e{9} \times 1} = 3.2\un{aF} $$

@@ -78,6 +78,9 @@
   <li><b>The target moves the answer</b>Forward error correction (FEC) lowers $\mathcal{Q}$ from 7.0 to 3.4–3.5: about 3 dB of optical sensitivity. PAM4 costs 4.8 dB at equal noise but wins most of it back by halving the bandwidth.</li>
 </ul>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The TIA noise is drawn as a second current into the same node as the photocurrent, so the two can be compared directly; every ingredient comes from an earlier chapter. The rest of the chapter refines the first take-away formula one step at a time: shot noise and APD gain, PAM4 with FEC, floors, penalties and stressed testing.</p>
+</details>
 
 <section class="sec" id="ber">
 <h2>From noise to bit errors</h2>
@@ -89,6 +92,9 @@
 $$ \mathrm{BER} = \int_{\mathcal{Q}}^{\infty}\frac{e^{-x^2/2}}{\sqrt{2\pi}}\,\dd x = \frac12\,\mathrm{erfc}\!\left(\frac{\mathcal{Q}}{\sqrt2}\right), \qquad \mathcal{Q} = \frac{i_S^{pp}}{i_{n,0}^{\mathrm{rms}} + i_{n,1}^{\mathrm{rms}}} \;\xrightarrow{\;i_{n,0} = i_{n,1}\;}\; \frac{i_S^{pp}}{2\,i_n^{\mathrm{rms}}} $$
 <div class="where">$i_S^{pp}$ peak-to-peak signal current (input-referred) · $i_{n,0}^{\mathrm{rms}}$, $i_{n,1}^{\mathrm{rms}}$ rms noise on the zeros and ones · threshold at the optimum (where the two error rates balance) · zeros and ones equally likely</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The integral is the area under the tail of a unit Gaussian beyond $\mathcal{Q}$ standard deviations. The only way the receiver can lower the BER is to raise $\mathcal{Q}$, which grows in proportion to the signal current. With equal noise on both levels the threshold sits in the middle, the distance from either level to it is half the swing, and that half swing over the noise is $\mathcal{Q}$.</p>
+</details>
 
 <figure class="fig">
 <svg class="sch" viewBox="0 0 720 290" role="img" aria-label="Left: a noisy NRZ waveform 0 1 0 0 1 1 0; the ones are noisier than the zeros. Right: sideways probability densities of the sampled values, narrow for zeros, wide for ones, with the decision threshold placed below the midpoint and the error tails shaded.">
@@ -119,6 +125,9 @@ $$ \mathrm{BER} = \int_{\mathcal{Q}}^{\infty}\frac{e^{-x^2/2}}{\sqrt{2\pi}}\,\dd
 <div class="key-row"><span><i class="sw c-elec"></i>received signal and its level densities</span><span><i class="sw c-ctrl"></i>threshold and error tails</span></div>
 <figcaption><b>Drawn:</b> left, a noisy NRZ waveform (bits 0 1 0 0 1 1 0) with its one and zero levels $I_1$, $I_0$ and the threshold $V_{DTH}$; right, the sampled values as two Gaussian densities turned sideways, wide for ones and narrow for zeros, with the error tails shaded. With signal-dependent noise (shot, avalanche, RIN) the ones are noisier, so the best threshold sits below the midpoint and $\mathcal{Q} = (I_1-I_0)/(\sigma_0+\sigma_1)$. Drawn at $\mathcal{Q} \approx 2$ so that the error tails (shaded violet) are visible.</figcaption>
 </figure>
+<details class="inwords"><summary>In words</summary>
+<p>The ones carry the shot, avalanche and RIN noise that grow with the photocurrent; the zeros carry little more than the TIA noise. At a real target BER the shaded tails would be far too small to draw.</p>
+</details>
 
 <div class="tbl-wrap"><table class="tbl">
 <thead><tr><th class="num">Reference BER</th><th class="num">$\mathcal{Q}$</th><th>Where it is used</th></tr></thead>
@@ -130,6 +139,9 @@ $$ \mathrm{BER} = \int_{\mathcal{Q}}^{\infty}\frac{e^{-x^2/2}}{\sqrt{2\pi}}\,\dd
 <tr><td class="num">10⁻¹⁵</td><td class="num">7.94</td><td>Component makers' internal target</td></tr>
 </tbody></table></div>
 <p>Säckinger Table 4.1 <a class="cite" href="#src-1">[1]</a>, except the 2.4 × 10⁻⁴ row: computed (PAM4 from $\tfrac34 Q(x)$, section on PAM4 below).</p>
+<details class="inwords"><summary>In words</summary>
+<p>Going from $10^{-12}$ to $10^{-2}$ cuts $\mathcal{Q}$ to a third, from about 7 to 2.3: that is why FEC is worth so much.</p>
+</details>
 </section>
 
 <section class="sec" id="sensitivity">
@@ -169,6 +181,9 @@ $$ \begin{aligned} \bar P_{\mathrm{sens}} &= \frac{\mathcal{Q}\,i_n^{\mathrm{rms
 
 
 <div class="trap"><p><b>An average-power sensitivity hides the extinction ratio.</b> Säckinger <a class="cite" href="#src-1">[1]</a>'s $\bar P_{\mathrm{sens}}$ assumes $ER = \infty$, so two datasheets quoting −20 dBm average can differ by 4 dB in what they need from a real transmitter. Ethernet therefore specifies receivers in OMA (outer OMA for PAM4).</p></div>
+<details class="inwords"><summary>In words</summary>
+<p>Whenever a datasheet quotes a sensitivity, ask which of the three it is: electrical, average power, or OMA.</p>
+</details>
 </section>
 
 <section class="sec" id="detector">
@@ -179,18 +194,27 @@ $$ \begin{aligned} \bar P_{\mathrm{sens}} &= \frac{\mathcal{Q}\,i_n^{\mathrm{rms
 $$ \bar P_{\mathrm{sens,PIN}} = \frac{\mathcal{Q}\,i_{n,\mathrm{ckt}}^{\mathrm{rms}}}{\mathcal{R}} + \frac{\mathcal{Q}^2\,q\,\mathrm{BW}_n}{\mathcal{R}} $$
 <div class="where">$i_{n,\mathrm{ckt}}^{\mathrm{rms}}$ circuit (TIA) noise · $q$ electron charge · $\mathrm{BW}_n$ noise bandwidth · second term: shot noise of the ones, $4q\bar P\,\mathrm{BW}_n$ for NRZ</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The first term is the circuit-noise sensitivity of (H3.3). The second is new: it does not depend on the circuit at all and grows with $\mathcal{Q}^2$. For a PIN with a decent TIA it is small.</p>
+</details>
 <div class="ex" data-title="25.78 Gb/s NRZ, PIN photodiode, no FEC">
 <p>The H2 TIA demo at 19 GHz bandwidth gives $i_n^{\mathrm{rms}} = 1.26\un{\mu A}$; $\mathcal{R} = 0.9$ A/W; <b>zero level dark</b>; <b>noise bandwidth $\mathrm{BW}_n = 0.75\,R_b$</b> (the value Säckinger uses for his sensitivity tables) $= 0.75 \times 25.78 = 19.3$ GHz.</p>
 $$ \bar P_{\mathrm{sens,PIN}} = \frac{\mathcal{Q}\,i_{n,\mathrm{ckt}}^{\mathrm{rms}}}{\mathcal{R}} + \frac{\mathcal{Q}^2\,q\,\mathrm{BW}_n}{\mathcal{R}} \;\text{(H3.6)} $$
 $$ \begin{aligned} \bar P_{\mathrm{sens}} &= \underbrace{\frac{7.03 \times 1.26\un{\mu A}}{0.9\un{A/W}}}_{9.84\,\mu\mathrm{W}} + \underbrace{\frac{7.03^2 \times 1.602\e{-19}\un{C} \times 19.3\e{9}\un{Hz}}{0.9\un{A/W}}}_{0.17\,\mu\mathrm{W}\ (\text{shot})} \\[4pt] &= 10.0\un{\mu W} = -20.0\un{dBm}, \qquad \mathrm{OMA} = 2\bar P_{\mathrm{sens}} = 20.0\un{\mu W} = -17.0\un{dBm} \end{aligned} $$
 <p>At $ER = 6$ dB the average-power requirement rises by the factor $(ER+1)/(ER-1)$ (H3.5), 2.2 dB, to −17.8 dBm; the OMA requirement does not move.</p>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Shot noise adds less than 2 % here (0.17 of 10.0 µW): the TIA noise dominates.</p>
+</details>
 <p>An APD multiplies the signal by $M$, so the circuit term, referred to the optical input, falls as $1/M$. The price is the excess noise factor $F$ on the shot term, and $F$ grows with $M$. The optimum gain $M_{\mathrm{opt}}$ minimises the sum of the falling circuit term and the rising shot term.</p>
 
 <div class="eq key" data-label="APD receiver and its optimum gain" data-src="Säckinger (2018) Eqs. (4.31), (4.33), (3.17) · Agrawal (2021) Eqs. (4.6.17), (4.6.19)" data-cite="1,2">
 $$ \begin{gathered} \bar P_{\mathrm{sens,APD}} = \frac{1}{M}\,\frac{\mathcal{Q}\,i_{n,\mathrm{ckt}}^{\mathrm{rms}}}{\mathcal{R}} + F\,\frac{\mathcal{Q}^2\,q\,\mathrm{BW}_n}{\mathcal{R}}, \qquad F = k_A M + (1-k_A)\left(2 - \frac1M\right) \\[8pt] M_{\mathrm{opt}} = \sqrt{\frac{i_{n,\mathrm{ckt}}^{\mathrm{rms}}}{k_A\,\mathcal{Q}\,q\,\mathrm{BW}_n} - \frac{1 - k_A}{k_A}} \end{gathered} $$
 <div class="where">$M$ avalanche gain · $\mathcal{R}$ primary (unity-gain) responsivity · $F$ excess noise factor · $k_A$ ionisation-coefficient ratio (≈ 0.6 InGaAs, 0.03 Si per Säckinger <a class="cite" href="#src-1">[1]</a>; 0.09 for the Ge/Si APD of his §3.4, <a data-ch-link="E2"></a>)<br>A lower target $\mathcal{Q}$ shrinks the shot term faster ($\mathcal{Q}^2$) than the circuit term ($\mathcal{Q}$): with FEC the best gain is higher.</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The circuit term is divided by $M$, so gain helps; the shot term is multiplied by $F$, which grows roughly as $k_A M$, so gain also hurts. A small $k_A$ makes $F$ grow slowly and pushes the optimum gain up. $\mathcal{Q}$ sits in the denominator under the square root of $M_{\mathrm{opt}}$, which is the formula behind the remark that FEC raises the best gain.</p>
+</details>
 <p>Where (H3.7) comes from: following Säckinger <a class="cite" href="#src-1">[1]</a> §4.4, repeat the PIN calculation of (H3.6) with the signal multiplied by $M$ and the shot noise of the ones multiplied by $M^2F$ (his Eq. (3.16)), solve for the power, then set its derivative with respect to $M$ to zero. $F(M)$ is McIntyre's excess-noise result, his Eq. (3.17), taken as given.</p>
 <div class="deriv">
 <div class="dl"><div class="dm">$$ i_S^{pp} = M\mathcal{R}\,(P_1 - P_0) = 2M\mathcal{R}\,\bar P $$</div><div class="dw">NRZ with a dark zero: $P_1 = 2\bar P$, $P_0 = 0$; the avalanche gain multiplies the primary photocurrent</div></div>
@@ -240,6 +264,9 @@ $$ \begin{gathered} \bar P_{\mathrm{sens,APD}} = \frac{1}{M}\,\frac{\mathcal{Q}\
 <tr><td>Optical preamplifier + PIN, $G = 100$</td><td class="num">−40.6 dBm</td><td class="num">−36.2 dBm</td><td class="num">−35.5 dBm</td></tr>
 </tbody></table></div>
 <p>Säckinger Tables <a class="cite" href="#src-1">[1]</a> 4.3–4.5 ($\mathcal{R} = 0.8$ A/W, $\mathrm{BW}_n = 0.75\,R_b$). Shot noise barely moves the PIN; it costs the APD 1.8 dB.</p>
+<details class="inwords"><summary>In words</summary>
+<p>In the first column each row is exactly 10 dB better than the one above, because the circuit term falls as one over the gain and the gains are 10 and 100. The second column shows how much the detector's own noise takes back: 0.1 dB for the PIN, 1.8 dB for the APD, 4.4 dB for the optical preamplifier.</p>
+</details>
 </section>
 
 <section class="sec" id="pam4">
@@ -279,6 +306,9 @@ $$ \begin{gathered} \bar P_{\mathrm{sens,APD}} = \frac{1}{M}\,\frac{\mathcal{Q}\
 $$ \begin{gathered} \mathrm{OMA}_{\mathrm{outer}}^{\mathrm{sens}} = \frac{2\,(M-1)\,x_M\,i_n^{\mathrm{rms}}}{\mathcal{R}}, \qquad x_M = Q^{-1}\!\left(\frac{\mathrm{BER}\,\log_2 M}{2\,(1-1/M)}\right) \\[8pt] M = 4,\ \mathrm{BER} = 2.4\times10^{-4}: \qquad x_4 = 3.41, \qquad \mathrm{OMA}_{\mathrm{outer}}^{\mathrm{sens}} = \frac{6 \times 3.41\;i_n^{\mathrm{rms}}}{\mathcal{R}} = \frac{20.5\,i_n^{\mathrm{rms}}}{\mathcal{R}} \end{gathered} $$
 <div class="where">$M$ number of levels · $x_M$ distance from level to threshold, in rms noise units · $Q^{-1}$ inverse Gaussian tail · equal noise on every level · NRZ ($M = 2$) gives back $2\mathcal{Q}\,i_n/\mathcal{R}$</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Here $M$ is the number of levels, not the APD gain. At the same BER PAM4 needs three times the outer swing of NRZ, 4.8 dB, the figure of the big picture. The $\log_2 M$ and $1 - 1/M$ inside $x_M$ are small corrections: they move $x_4$ to 3.41 from the NRZ value of 3.49.</p>
+</details>
 <p>Where (H3.8) comes from: start from the PAM-M error rate (G2.8) of <a data-ch-link="G2"></a>, write the level spacing as photocurrent, fix the BER and solve for the outer OMA.</p>
 <div class="deriv">
 <div class="dl"><div class="dm">$$ \mathrm{BER} = \frac{2\,(1 - 1/M)}{\log_2 M}\;Q\!\left(\frac{d}{2\sigma}\right) $$</div><div class="dw">(G2.8): Gray coding, nearest-neighbour errors, equal Gaussian noise $\sigma$ on every level</div></div>
@@ -308,6 +338,9 @@ $$ \begin{aligned} \mathrm{OMA}_{\mathrm{outer}}^{\mathrm{sens}} &= \frac{2\,(M-
 </tbody></table></div>
 <p>PAM4 is only 0.1–0.2 dB worse than NRZ here: the $\mathrm{BW}^3$ law of H2 at work (<a data-ch-link="G2"></a> gives 0.26 dB).</p>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>PAM4 pays 4.8 dB for its smaller eyes and earns almost all of it back, because at half the symbol rate it can use a slower, quieter TIA.</p>
+</details>
 
 </section>
 
@@ -321,6 +354,9 @@ $$ \begin{aligned} \mathrm{OMA}_{\mathrm{outer}}^{\mathrm{sens}} &= \frac{2\,(M-
 $$ \bar P_{\mathrm{sens}}(r_I) = \frac{\mathcal{Q}\,i_n^{\mathrm{rms}} + \mathcal{Q}^2 q\,\mathrm{BW}_n}{\mathcal{R}\,(1 - r_I^2\mathcal{Q}^2)}, \qquad r_I^2 = \mathrm{RIN}\cdot \mathrm{BW}_n, \qquad \mathcal{Q}_{\max}^{\mathrm{NRZ}} = \frac{1}{r_I}, \quad \mathcal{Q}_{\max}^{\mathrm{PAM4,\,top}} = \frac{1}{5\,r_I} $$
 <div class="where">RIN relative intensity noise of the transmitter, 1/Hz · $r_I$ its rms relative fluctuation in the noise bandwidth · above $\mathcal{Q}_{\max}$ no power is enough: the BER floor</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>While $r_I\mathcal{Q}$ is small the denominator is close to one and the PIN formula (H3.6) is unchanged. As $r_I\mathcal{Q}$ approaches one the required power goes to infinity: adding light no longer helps, because the noise grows as fast as the signal. For PAM4 the limit is five times lower, set by the top eye between the brightest levels.</p>
+</details>
 
 <p>In the demo the dashed curve is a PIN with TIA noise only. The solid curve departs from it as extinction ratio, APD gain, RIN or eye closure come in; with enough RIN it flattens into a floor.</p>
 
@@ -455,8 +491,15 @@ Course.demo('#demo-ber', {
   }
 });
 </script>
+<details class="inwords"><summary>In words</summary>
+<p>At the defaults, the lane of the PAM4 example (53.125 GBd, 2.25 µA, 0.9 A/W, PIN, $ER = 3.5$ dB, RIN $-150$ dB/Hz, no eye closure), the receiver is thermal-noise limited. It reaches the KP4 limit at $-12.5$ dBm outer OMA ($-11.3$ dBm average) and $10^{-12}$ at $-8.5$ dBm; at the FEC sensitivity the noise on the top level is 77 % TIA, 18 % shot and 5 % RIN.</p>
+<p>Set $M = 10$ ($F = 2.63$) and the APD advantage appears; lower the extinction ratio and it shrinks as the zero level brightens (worked out in the appendix). Set the RIN to $-135$ dB/Hz with PAM4: the curve bends away and flattens into a floor, the denominator of (H3.10) reaching zero. With NRZ the same RIN lets the curve go much further before it stops.</p>
+</details>
 
 <div class="trap"><p><b>Extrapolating a BER plot needs three conditions</b> (Säckinger §4.4 <a class="cite" href="#src-1">[1]</a>): Gaussian noise over many sigmas, noise independent of power, no distortion at high power. An APD, RIN or multipath interference (MPI) breaks the second: the line bends into a floor, and no extrapolation below it is valid.</p></div>
+<details class="inwords"><summary>In words</summary>
+<p>A straight line on $\mathcal{Q}$-scaled paper may be extended; a line that has begun to bend may not.</p>
+</details>
 </section>
 
 <section class="sec" id="rate">
@@ -469,6 +512,10 @@ Course.demo('#demo-ber', {
 $$ \begin{gathered} \bar P_{\mathrm{sens}} \propto R_b^{\,p}: \qquad p = \begin{cases} 1.5 & \text{TIA, fixed technology } (\overline{i_n^2} \propto C_T R_b^3) \\ 0.5 & \text{fixed load resistor (white noise)} \\ 1 & \text{shot-limited, or APD at } M_{\mathrm{opt}} \end{cases} \\[10pt] \text{quantum limit:}\qquad \mathrm{BER} = \tfrac12 e^{-N_p}, \qquad \bar P_{\mathrm{QL}} = \bar N_p\,h\nu\,R_b \end{gathered} $$
 <div class="where">$R_b$ bit rate, b/s · $C_T$ total capacitance at the TIA input (<a data-ch-link="H2"></a>) · $N_p$ photons in a one, $\bar N_p = N_p/2$ average photons per bit (zero is dark) · $h\nu$ photon energy (0.946 eV at 1310 nm) · BER 10⁻⁹: $\bar N_p = 10$; 10⁻¹²: $\bar N_p = 13.5$</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The exponent is the cost of going faster. A TIA in a fixed technology is the worst case: its noise power grows as the cube of the rate because the bandwidth must grow while the input capacitance does not shrink. A fixed resistor adds white noise over a wider band, so its noise current grows only as the square root. A shot-limited receiver, or an APD at its best gain, is linear in the rate.</p>
+<p>The quantum limit holds even for an ideal receiver: a one is missed when it yields no photon, so the BER fixes the photons per bit, and the power grows linearly with the rate.</p>
+</details>
 <p>Where (H3.11) comes from: each exponent is the sensitivity formula of this page, (H3.3), (H3.6) or (H3.7), with the noise written as a power of the bandwidth and the bandwidth proportional to the bit rate, following Agrawal <a class="cite" href="#src-2">[2]</a> §4.6.2. The quantum limit follows Agrawal §4.6.3: count photons with Poisson statistics instead of Gaussian noise.</p>
 <div class="deriv">
 <div class="dl"><div class="dm">$$ \bar P_{\mathrm{sens}} = \frac{\mathcal{Q}\,i_n^{\mathrm{rms}}}{\mathcal{R}} \;\propto\; i_n^{\mathrm{rms}}, \qquad \mathrm{BW}_n = 0.75\,R_b \;\propto\; R_b $$</div><div class="dw">circuit-noise-limited receiver, (H3.3), at a fixed target $\mathcal{Q}$; the receiver bandwidth scales with the bit rate</div></div>
@@ -528,6 +575,10 @@ Course.demo('#demo-rate', {
   }
 });
 </script>
+<details class="inwords"><summary>In words</summary>
+<p>At the defaults (1 µA at 10 GBd, fixed technology $p = 1.5$, NRZ at $10^{-12}$, $k_A = 0.09$, read at 25.8 Gb/s) the PIN needs $-14.4$ dBm, about 9360 photons per bit, the APD at its best gain ($M_{\mathrm{opt}} = 26.4$) $-26.6$ dBm, and the quantum limit is $-42.8$ dBm, 13.5 photons per bit: the PIN sits 28.4 dB above it. At high rates the APD line closes in on the PIN, because a 340 GHz gain-bandwidth product caps the usable gain.</p>
+<p>Switch to a fixed resistor ($p = 0.5$) and the PIN line flattens. PAM4 at the KP4 limit runs at half the symbol rate with a lower $\mathcal{Q}$. Raising $k_A$ towards 0.7 lifts the APD line towards the PIN, as the excess noise grows and the best gain falls.</p>
+</details>
 
 <p>For the 25.78 Gb/s PIN example of Section 3 (−20.0 dBm), the quantum limit is $\bar P_{\mathrm{QL}} = \bar N_p\,h\nu\,R_b$ (H3.11) $= 13.5 \times 1.52\e{-19}\un{J} \times 25.78\e{9}\un{s^{-1}} = 52.9\un{nW} = -42.8\un{dBm}$: about 23 dB lower. In a fixed technology, $\bar P_{\mathrm{sens}} \propto R_b^{1.5}$ (H3.11), so every doubling of the rate costs $10\log_{10}2^{1.5} = 4.5$ dB.</p>
 </section>
@@ -540,6 +591,9 @@ Course.demo('#demo-rate', {
 $$ PP = \frac{\bar P_{\mathrm{sens}}\ \text{with the impairment}}{\bar P_{\mathrm{sens}}\ \text{without it}}, \qquad PP_{\mathrm{total}} \approx \prod_i PP_i \quad\Longleftrightarrow\quad PP_{\mathrm{dB}} \approx \sum_i PP_{i,\mathrm{dB}} $$
 <div class="where">$PP$ power penalty · the product ignores interactions between impairments (the demo below shows how large they are)</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Keep the ideal formula and charge each imperfection in the one currency that matters at the receiver, extra optical power: a 1.5 dB penalty means 1.5 dB more light for the same BER. Several small impairments multiply as ratios, so their dB add; that is how a link budget is built.</p>
+</details>
 
 <figure class="fig">
 <svg class="sch" viewBox="0 0 720 270" role="img" aria-label="Three eye diagrams. Left: an ideal eye whose opening just equals the keep-out band set by noise. Middle: inter-symbol interference pulls some traces into the eye, so the opening is smaller than the keep-out band. Right: more optical power scales everything up until the reduced opening again equals the keep-out band.">
@@ -583,6 +637,9 @@ $$ PP = \frac{\bar P_{\mathrm{sens}}\ \text{with the impairment}}{\bar P_{\mathr
 <div class="key-row"><span><i class="sw" style="background:var(--ink)"></i>eye traces, clean</span><span><i class="sw c-elec"></i>dashed: traces pulled in by ISI or crosstalk</span><span><i class="sw c-ctrl"></i>keep-out band 2𝒬σ that noise demands</span></div>
 <figcaption><b>Drawn:</b> a power penalty in three eye diagrams: (a) ideal, at sensitivity; (b) with ISI or crosstalk, dashed traces, drawn for $c = 0.3$; (c) with the optical power raised by the penalty PP. The violet band is the opening the noise demands at the target BER ($2\mathcal{Q}\sigma$, signal-independent noise). ISI or crosstalk closes the eye by a fraction $c$; raising the power by $1/(1-c)$ scales the whole eye back over the band.</figcaption>
 </figure>
+<details class="inwords"><summary>In words</summary>
+<p>Scaling the signal back over the band is enough because the noise does not grow with the power: the violet band stays the same height while the eye grows.</p>
+</details>
 
 <div class="tbl-wrap"><table class="tbl">
 <thead><tr><th>Impairment</th><th>Power penalty (ratio)</th><th>Source</th><th>Numbers</th></tr></thead>
@@ -601,6 +658,9 @@ $$ PP = \frac{\bar P_{\mathrm{sens}}\ \text{with the impairment}}{\bar P_{\mathr
 $$ PP_{\mathrm{ISI}} = \frac{1}{1 - c}, \qquad\qquad PP_{\mathrm{XT}} = \frac{1}{1 - (M-1)\,\varepsilon} $$
 <div class="where">$c$ fraction of each eye's height lost to inter-symbol interference (ISI) · $\varepsilon$ peak-to-peak crosstalk amplitude relative to the outer OMA · $(M-1)$: the same interferer against one third of the swing for PAM4 · statistical ISI and crosstalk cost less than this worst case: TDECQ (transmitter and dispersion eye closure, quaternary) measures the eye from histograms convolved with Gaussian noise at a target symbol error ratio (J. King <a class="cite" href="#src-8">[8]</a>, P802.3bs, 2016; <a data-ch-link="G2"></a>, <a data-ch-link="I1"></a>)</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The factor $M-1$ means that the same crosstalk hurts PAM4 three times as much as NRZ: the interferer acts against one third of the swing.</p>
+</details>
 <div class="eq" data-label="Timing-jitter penalty (NRZ)" data-src="Agrawal (2021) Eqs. (4.7.16), (4.7.19)" data-cite="2">
 $$ PP_j = \frac{1 - b/2}{(1 - b/2)^2 - b^2\mathcal{Q}^2/2}, \qquad b = \left(\frac{4\pi^2}{3} - 8\right)(B\tau_j)^2 $$
 <div class="where">$\tau_j$ rms sampling-time jitter, which moves the sample off the top of the pulse and lowers the sampled level · $B = R_b$, bit rate (Agrawal <a class="cite" href="#src-2">[2]</a>’s symbol) · raised-cosine pulse, Gaussian jitter · infinite near $B\tau_j \approx 0.2$ (at $\mathcal{Q} = 6$): keep rms jitter below ≈ 10 % of a bit. Jitter in depth: <a data-ch-link="I3"></a></div>
@@ -656,6 +716,10 @@ Course.demo('#demo-stack', {
   }
 });
 </script>
+<details class="inwords"><summary>In words</summary>
+<p>At the defaults (PAM4 53 GBd at the KP4 limit, $ER = 3.5$ dB, RIN $-145$ dB/Hz, $c = 15$ %, $\varepsilon = 2$ %, $S = -32$ dB) the ideal sensitivity is $-15.8$ dBm. The extinction ratio is by far the largest step, +4.38 dB (4.17 dB from the closed form; the bar uses the full BER model of the first demo); RIN adds 0.25, ISI 0.88, crosstalk 0.42 and MPI 0.06 dB. The receiver needs $-9.8$ dBm: 6.0 dB in total.</p>
+<p>Order matters: RIN costs more once the extinction-ratio penalty has raised the power, because RIN grows with power. Raise the extinction ratio to 10 dB and the biggest bar shrinks; push the RIN towards $-130$ dB/Hz and, with a low extinction ratio, its penalty can become infinite, a BER floor. In NRZ mode the jitter bar appears and grows quickly towards the runaway near 0.2 UI.</p>
+</details>
 </section>
 
 <section class="sec" id="srs">
@@ -668,6 +732,9 @@ Course.demo('#demo-stack', {
 $$ \begin{gathered} RS = \max\left(RS_0,\; \mathrm{SECQ} - K\right) \\[6pt] \text{100G-FR: } RS_0 = -4.5\un{dBm},\; K = 5.9\un{dB} \qquad \text{100G-LR: } RS_0 = -6.1\un{dBm},\; K = 7.5\un{dB} \end{gathered} $$
 <div class="where">MSA multi-source agreement · $RS$ receiver sensitivity in outer OMA (informative) · $RS_0$ floor of the mask · $K$ offset between SECQ and $RS$ · SECQ stressed eye closure (quaternary) of the test transmitter, in dB, measured like TDECQ (<a data-ch-link="G2"></a>) · above $\mathrm{SECQ} = RS_0 + K$ the receiver may lose 1 dB of sensitivity per dB of eye closure · the normative test is the stressed sensitivity at SECQ = 3.4 dB</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The mask has a flat part and a sloped part. For a clean test transmitter the receiver must reach the floor $RS_0$; for a dirtier one the requirement relaxes decibel for decibel, so the receiver is not blamed for eye closure that came from the transmitter.</p>
+</details>
 
 <figure class="fig">
 <svg class="sch" viewBox="0 36 720 264" role="img" aria-label="Stressed receiver test: a pattern generator with a jittered clock drives a summing node where Gaussian noise and a sinusoidal interferer are added, then a low-pass filter adds inter-symbol interference, an electrical-to-optical converter makes light, an optical attenuator sets the OMA, a splitter feeds a reference receiver and scope for calibration and the receiver under test, whose output goes to an error counter.">
@@ -712,6 +779,9 @@ $$ \begin{gathered} RS = \max\left(RS_0,\; \mathrm{SECQ} - K\right) \\[6pt] \tex
 <tr><td>400G-FR4, 2 km, 4 wavelengths</td><td class="num">max(−4.6, SECQ − 6.0)</td><td class="num">−2.6 dBm</td><td class="num">−7.3 dBm</td><td class="num">3.5 dB</td></tr>
 </tbody></table></div>
 <p>Outer OMA except the average power; stressed values at SECQ = 3.4 dB; BER as specified in IEEE 802.3 for the corresponding physical-medium-dependent (PMD) sublayer (2.4 × 10⁻⁴).</p>
+<details class="inwords"><summary>In words</summary>
+<p>In every row the stressed value is 2 dB above the floor of the mask: the mask evaluated at SECQ = 3.4 dB, e.g. $3.4 - 5.9 = -2.5$ dBm for 100G-FR.</p>
+</details>
 
 <div class="ex" data-title="How much room does −4.5 dBm leave?">
 <p>The 53.125 GBd PIN example needs −12.8 dBm of outer OMA. The 100G-FR mask asks for −4.5 dBm:</p>

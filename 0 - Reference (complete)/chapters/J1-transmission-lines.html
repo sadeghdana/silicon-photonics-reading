@@ -153,6 +153,9 @@ window.LabelSpot = window.LabelSpot || function (P, curves) {
 $$ v_p = \frac{c}{\sqrt{\varepsilon_{\mathrm{eff}}}}, \qquad \lambda = \frac{v_p}{f}, \qquad T_D = \frac{\ell}{v_p} $$
 <div class="where">$v_p$ phase velocity · $c$ speed of light · $\varepsilon_{\mathrm{eff}}$ effective relative permittivity · $\lambda$ wavelength · $f$ frequency · $\ell$ length · $T_D$ one-way delay</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>In circuit theory a wire means the same voltage at both ends at every instant, which holds only if the signal settles across the whole wire before it changes again. A higher permittivity means a slower wave, a shorter wavelength at a given frequency and a longer delay for a given length.</p>
+</details>
 <p>The interconnect is electrically long when the one-way delay $T_D$ is a noticeable fraction of the rise time $t_r$.</p>
 <div class="eq" data-label="Rule of thumb: electrically long" data-src="Bogatin (2018) ch. 8: reflections matter once T_D exceeds 20 % of the rise time" data-cite="3">
 $$ T_D \;\gt\; 0.2\,t_r \qquad\text{or, roughly,}\qquad \ell \;\gtrsim\; \frac{\lambda}{10}\ \text{ at the highest frequency of interest} $$
@@ -171,6 +174,9 @@ $$ T_D \;\gt\; 0.2\,t_r \qquad\text{or, roughly,}\qquad \ell \;\gtrsim\; \frac{\
 <tr><td>Board trace</td><td class="num">≈ 200 mm</td><td class="num">67</td><td>transmission line, loss-dominated</td></tr>
 </tbody></table></div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Only the bump is safely lumped and the wirebond sits on the boundary; everything from the modulator electrode upwards is a line, and for the longest ones the loss matters more than anything else.</p>
+</details>
 </section>
 
 <section class="sec" id="telegrapher">
@@ -182,16 +188,25 @@ $$ T_D \;\gt\; 0.2\,t_r \qquad\text{or, roughly,}\qquad \ell \;\gtrsim\; \frac{\
 $$ \frac{\partial v}{\partial z} = -R\,i - L\,\frac{\partial i}{\partial t}, \qquad\qquad \frac{\partial i}{\partial z} = -G\,v - C\,\frac{\partial v}{\partial t} $$
 <div class="where">$v(z,t)$, $i(z,t)$ voltage and current along the line · $z$ position</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The voltage changes along the line because current flows through the series resistance and inductance; the current changes because the voltage drives current through the shunt conductance and charges the shunt capacitance. Each equation feeds the other, and that coupling is what makes a wave.</p>
+</details>
 <p class="lead">For sinusoids the solution is two waves, one in each direction.</p>
 <div class="eq" data-label="Travelling-wave solution" data-src="Pozar (2012) §2.1" data-cite="1">
 $$ V(z) = V^+ e^{-\gamma z} + V^- e^{+\gamma z}, \qquad I(z) = \frac{V^+}{Z_0}\,e^{-\gamma z} - \frac{V^-}{Z_0}\,e^{+\gamma z} $$
 <div class="where">$V^+$, $V^-$ amplitudes of the forward and reflected wave · $\gamma$ propagation constant · $Z_0$ characteristic impedance</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>These are phasors, so the time dependence $e^{j\omega t}$ is hidden: the $e^{-\gamma z}$ wave moves towards larger $z$, the $e^{+\gamma z}$ wave back. The minus sign in the current is there because the reflected wave carries its current the other way. For each wave on its own $V/I = Z_0$; for the sum of the two it is not.</p>
+</details>
 <p>Putting a single wave $e^{-\gamma z}$ back into the telegrapher's equations, with the time derivative replaced by $j\omega$, fixes the two constants. $\gamma$ is the square root of the product of the series impedance $R + j\omega L$ and the shunt admittance $G + j\omega C$ per metre, and $Z_0$ is the square root of their ratio.</p>
 <div class="eq key" data-label="Propagation constant and characteristic impedance" data-src="Pozar (2012) Eqs. (2.5), (2.7)" data-cite="1">
 $$ \gamma = \alpha + j\beta = \sqrt{(R + j\omega L)(G + j\omega C)}, \qquad\qquad Z_0 = \sqrt{\frac{R + j\omega L}{G + j\omega C}} $$
 <div class="where">$\alpha$ attenuation constant, Np/m · $\beta$ phase constant, rad/m · $Z_0$ in Ω · $\omega = 2\pi f$</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The series branch $R + j\omega L$ is an impedance per metre, the shunt branch $G + j\omega C$ an admittance per metre. The square root of their product says how fast the wave decays and turns in phase; the square root of their ratio gives the volts per ampere of one wave. $\alpha$ comes out in nepers per metre: multiply by 8.686 for dB.</p>
+</details>
 <p>Where (J1.5) comes from: following Pozar §2.1 <a class="cite" href="#src-1">[1]</a>, write the telegrapher's equations (J1.3) for phasors, eliminate the current to get a wave equation whose constant is $\gamma^2$, then put the voltage wave of (J1.4) back into the first equation and read off the ratio of voltage to current.</p>
 <div class="deriv">
 <div class="dl"><div class="dm">$$ \frac{\mathrm{d}V}{\mathrm{d}z} = -(R + j\omega L)\,I, \qquad \frac{\mathrm{d}I}{\mathrm{d}z} = -(G + j\omega C)\,V $$</div><div class="dw">(J1.3) for sinusoids: $\partial/\partial t \to j\omega$ (Pozar Eqs. 2.3a, 2.3b)</div></div>
@@ -214,6 +229,9 @@ $$ \alpha \simeq \frac12\left(\frac{R}{Z_0} + G\,Z_0\right) $$
 <div class="where">first term: conductor loss · second: dielectric loss</div>
 </div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Lossless: $Z_0$ is a plain real number and $\beta$ is proportional to $\omega$, so every frequency travels at the same velocity and a pulse keeps its shape. Low loss: the two mechanisms simply add, the conductor term scaled down by $Z_0$ and the dielectric term scaled up by it. How $R$ and $G$ depend on frequency is the subject of Sections 6 and 7.</p>
+</details>
 <figure class="fig narrow">
 <div id="plot-z0f"></div>
 <figcaption><b>Plotted:</b> magnitude of the characteristic impedance $|Z_0|$ from (J1.5) against frequency (log–log), for $L = 333$ nH/m and $C = 133$ pF/m (the 50 Ω, $\varepsilon_{\mathrm{eff}} = 4$ line of the worked example below), $G = 0$ and a series resistance held at $R = 45$ Ω/m (the conductor loss $A = 0.10$ dB/inch of the loss model, read at 1 GHz through $R = 2Z_0\alpha_c$); an illustrative model, not a measured line. Dashed: the low-frequency asymptote $\sqrt{R/\omega C}$ and the lossless value $\sqrt{L/C} = 50$ Ω (J1.6). The two meet at $\omega L = R$, $f = R/2\pi L = 21.6$ MHz, where $|Z_0| = 59.5$ Ω; at 1 GHz it is 50.006 Ω. Above that corner the line is lossless for impedance purposes; below it, it behaves as a distributed RC.</figcaption>
@@ -252,6 +270,9 @@ $$ \begin{aligned} L &= \frac{Z_0}{v_p} = \frac{50}{1.5\e{8}} = 333\un{nH/m} = 0
 $$ \Gamma = \frac{Z_L - Z_0}{Z_L + Z_0}, \qquad\qquad RL = -20\log_{10}|\Gamma| \ \ \mathrm{dB} $$
 <div class="where">$\Gamma$ reflected / incident voltage at the load $Z_L$ · $RL$ return loss (larger is better)</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The incoming wave arrives with a fixed ratio $V/I = Z_0$ and the load insists on $Z_L$; one wave cannot satisfy both, so a second wave is born at the junction and travels back to make up the difference. A matched load reflects nothing; a load below $Z_0$ gives a negative $\Gamma$, one above it a positive $\Gamma$. Return loss uses 20 log because $\Gamma$ is a voltage ratio.</p>
+</details>
 <p>Where (J1.8) comes from: following Pozar §2.3 <a class="cite" href="#src-1">[1]</a>, put the load at $z = 0$, write the line voltage and current there as the sum of the two waves of (J1.4), and require their ratio to equal $Z_L$. Return loss is then the reflected power, $|\Gamma|^2$, in decibels.</p>
 <div class="deriv">
 <div class="dl"><div class="dm">$$ V(0) = V^+ + V^-, \qquad I(0) = \frac{V^+ - V^-}{Z_0} $$</div><div class="dw">(J1.4) at $z = 0$: the reflected wave enters the current with a minus sign</div></div>
@@ -279,11 +300,17 @@ $$ \Gamma = \frac{Z_L - Z_0}{Z_L + Z_0}, \qquad\qquad RL = -20\log_{10}|\Gamma| 
 <div class="key-row"><span><i class="sw m-metal"></i>conductors of the two lines</span><span><i class="sw line" style="border-top-color:var(--c-elec)"></i>incident and transmitted voltage wave</span><span><i class="sw line" style="border-top-color:var(--c-elec);border-top-style:dashed"></i>reflected voltage wave</span><span><i class="sw line" style="border-top:2px dashed var(--ink-3)"></i>the junction</span></div>
 <figcaption><b>Drawn:</b> a 50 Ω line meeting a 35 Ω line, with the incident (1), transmitted (0.82) and reflected (−0.18) voltage waves as arrows. Voltage amplitudes at a 50 Ω → 35 Ω step (a 50 Ω driver into a junction-loaded modulator electrode). Power is conserved: $1 - \Gamma^2 = 0.97$ goes on.</figcaption>
 </figure>
+<details class="inwords"><summary>In words</summary>
+<p>Voltages add at the junction: the transmitted 0.82 is the incident 1 plus the reflected −0.18. Powers do not: 97 % continues and about 3 % comes back.</p>
+</details>
 <p>Away from the load the forward and reflected waves have each picked up a different phase, so their sum, and with it the ratio $V/I$, depends on the distance from the load. Carrying the reflection back through a length $\ell$ of lossless line gives the input impedance.</p>
 <div class="eq" data-label="Impedance seen through a length of line" data-src="Pozar (2012) Eq. (2.44)" data-cite="1">
 $$ Z_{\mathrm{in}} = Z_0\,\frac{Z_L + jZ_0\tan\beta\ell}{Z_0 + jZ_L\tan\beta\ell} \qquad\xrightarrow{\ \ell = \lambda/4\ }\qquad Z_{\mathrm{in}} = \frac{Z_0^2}{Z_L} $$
 <div class="where">$Z_{\mathrm{in}}$ input impedance of a lossless line of length $\ell$ ending in $Z_L$ · repeats every $\lambda/2$, inverts every $\lambda/4$, so a mismatch looks different at every frequency</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Through a quarter wave a low load looks high and a high load looks low. As the frequency sweeps, $\beta\ell$ sweeps with it and the impedance seen at the input swings around, which is why a mismatched channel never looks like a simple constant error.</p>
+</details>
 
 <p>The table evaluates $\Gamma$ for several loads on a 50 Ω line. The sign follows the load: negative below $Z_0$, positive above it. Loads of 25 Ω and 100 Ω, a factor of two either side of $Z_0$, reflect the same power.</p>
 <div class="tbl-wrap"><table class="tbl">
@@ -295,6 +322,9 @@ $$ Z_{\mathrm{in}} = Z_0\,\frac{Z_L + jZ_0\tan\beta\ell}{Z_0 + jZ_L\tan\beta\ell
 <tr><td>100 Ω</td><td class="num">+0.333</td><td class="num">9.5 dB</td><td class="num">11 %</td></tr>
 <tr><td>Open / short</td><td class="num">+1 / −1</td><td class="num">0 dB</td><td class="num">100 %</td></tr>
 </tbody></table></div>
+<details class="inwords"><summary>In words</summary>
+<p>A 10 % impedance error costs almost nothing in power, and even the 35 Ω electrode sends back only about 3 %. A factor of two either way returns the same 11 %, with opposite sign; an open or a short returns everything.</p>
+</details>
 
 <h3>In time: the bounce diagram</h3>
 <p class="lead">A step divides between source resistance and $Z_0$, then bounces between the ends, scaled by $\Gamma_L$ and $\Gamma_S$ on each visit.</p>
@@ -331,6 +361,10 @@ $$ \Gamma_S = \frac{R_S - Z_0}{R_S + Z_0}, \qquad \Gamma_L = \frac{R_L - Z_0}{R_
 <div class="trap"><p><b>Terminating one end stops the ringing, not the reflection.</b> With $R_S = Z_0$ the reflection from an open load is absorbed at the source, but it has already doubled the launched $V_S/2$ to $V_S$ at the load.</p></div>
 </div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>At the start the line looks like a resistor $Z_0$, so the launched step in (J1.10) is a simple divider between $R_S$ and $Z_0$; at the end, after the bounces have died out, the line is just a wire again and the final value is the divider between $R_S$ and $R_L$. The bounce diagram gives the path between, each end with its own $\Gamma$ of the form (J1.8).</p>
+<p>The trap worked through: with $R_S = Z_0$ the launched step is $V_S/2$; at an open load $\Gamma_L = +1$, so the reflected wave adds another $V_S/2$ and the load sees $V_S$. That reflection travels back and stops at the source, where $\Gamma_S = 0$: no ringing, but the reflection happened and the load saw it.</p>
+</details>
 
 <p>The demo sums these bounces for an edge with a finite rise time. The default has a low source resistance and a high load resistance, so $\Gamma_S$ is negative and $\Gamma_L$ is positive: the load voltage overshoots and then rings around the final value.</p>
 <div class="demo" id="demo-bounce"></div>
@@ -377,6 +411,10 @@ Course.demo('#demo-bounce', {
   }
 });
 </script>
+<details class="inwords"><summary>In words</summary>
+<p>At the defaults ($R_S = 15$ Ω, $R_L = 2$ kΩ, $Z_0 = 50$ Ω, $t_r/T_D = 0.5$) the launched step is 0.77 V and the load peaks at 1.50 V, 51 % overshoot, before ringing down to the final 0.99 V. $\Gamma_S = -0.538$ and $\Gamma_L = 0.951$, so the round-trip factor is −0.512: negative and below one in size, the steps alternate and shrink every two delays.</p>
+<p>Set $R_S = 50$ Ω: $\Gamma_S = 0$ and the ringing stops, but the load end still jumps to its full value in one step, as the trap says. Set $R_L = 50$ Ω too and both ends see a clean step. Slow the edge past $t_r/T_D = 5$, i.e. $T_D$ below 20 % of the rise time, and the ringing merges into the edge: the line behaves as a lumped element, the rule of Section 1 seen in time.</p>
+</details>
 </section>
 
 <section class="sec" id="sparams">
@@ -420,12 +458,18 @@ Course.demo('#demo-bounce', {
 $$ \mathbf{b} = \mathbf{S}\,\mathbf{a}, \qquad S_{ij} = \left.\frac{b_i}{a_j}\right|_{a_k = 0,\ k\ne j}, \qquad a = \frac{V + Z_0 I}{2\sqrt{Z_0}}, \quad b = \frac{V - Z_0 I}{2\sqrt{Z_0}} $$
 <div class="where">$a$ incident, $b$ outgoing wave ($|a|^2$ ∝ power: $\tfrac12|a|^2$ with peak phasors) · $V$, $I$ port voltage, current · $Z_0$ reference impedance (50 Ω) · insertion loss $-20\log|S_{21}|$ · return loss $-20\log|S_{11}|$ · reciprocal: $\mathbf S = \mathbf S^T$</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>$a$ is the mix of voltage and current travelling into a port, $b$ the mix travelling out: if the port voltage and current are those of a wave going in on a 50 Ω line, $b = 0$. Defining every term with the other ports matched is what makes the ratios measurable: nothing comes back in from the far side.</p>
+</details>
 
 <p>The simplest device is a uniform line whose impedance $Z_c$ differs from the reference. The wave is partly reflected at each end, and the part caught between the two ends keeps bouncing. Summing that series of bounces gives the denominators below.</p>
 <div class="eq" data-label="A mismatched line measured in a Z₀ system" data-src="Derived by summing the multiple reflections between the two ends">
 $$ S_{21} = \frac{(1-\Gamma^2)\,e^{-\gamma\ell}}{1 - \Gamma^2 e^{-2\gamma\ell}}, \qquad S_{11} = \frac{\Gamma\,(1 - e^{-2\gamma\ell})}{1 - \Gamma^2 e^{-2\gamma\ell}}, \qquad \Gamma = \frac{Z_c - Z_0}{Z_c + Z_0} $$
 <div class="where">$Z_c$ line impedance · $\ell$ length · matched ($\Gamma = 0$): $S_{21} = e^{-\gamma\ell}$, pure loss and delay · mismatched: ripple, $S_{11}$ nulls where $\ell = n\lambda/2$</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>In $S_{21}$, $1 - \Gamma^2$ is the product of the two transmissions, in at one end and out at the other, and $e^{-\gamma\ell}$ is one pass with its loss and delay. The denominator sums all the round trips, each multiplying by $\Gamma^2$ for the two reflections and by $e^{-2\gamma\ell}$ for the two passes.</p>
+</details>
 <p>The denominator returns to the same value each time the round-trip phase $2\beta\ell$ advances by $2\pi$, which sets the ripple period.</p>
 <div class="grid2">
 <div class="eq" data-label="Ripple period" data-src="Derived from e^{-2jβℓ} = 1">
@@ -437,11 +481,17 @@ $$ \begin{bmatrix} A & B\\ C & D\end{bmatrix} = \begin{bmatrix} \cosh\gamma\ell 
 <div class="where">$A, B, C, D$ relate $(V_1, I_1)$ to $(V_2, I_2)$ · ABCD (chain) matrices of cascaded blocks multiply; S-matrices do not</div>
 </div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The ripple spacing measures the distance between the two reflections: a long cavity gives fine ripple, a short one coarse ripple. To string a connector, a line and a via together, convert each to its ABCD matrix, multiply, and convert back.</p>
+</details>
 <p>For a differential pair the four single-ended transmission terms are combined into one. The two through paths add and the two cross paths subtract, because the two inputs are driven with opposite signs and the output is taken as a difference.</p>
 <div class="eq" data-label="Mixed-mode: differential insertion loss" data-src="Hall &amp; Heck (2009) Eq. (9-62b), ports 1, 3 on one side and 2, 4 on the other" data-cite="2">
 $$ S_{dd21} = \tfrac12\left(S_{21} + S_{43} - S_{23} - S_{41}\right) $$
 <div class="where">$S_{dd21}$ differential out (ports 2, 4) per differential in (ports 1, 3)</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The through paths $S_{21}$ and $S_{43}$ add; the cross paths $S_{23}$ and $S_{41}$ enter with a minus sign because they carry the opposite input polarity across; the ½ normalises the result. Coupled lines are treated in <a data-ch-link="J3"></a>.</p>
+</details>
 
 <p>Compare the mismatched trace with the matched one: the mismatch adds ripple to the smooth loss curve, and the arrow above the curves marks the spacing of the ripple, the period (J1.13). The matched loss is labelled at two frequencies: 53.125 GHz (dashed vertical line), the Nyquist frequency of 200 Gb/s per lane with four-level pulse-amplitude modulation (PAM4), half its 106.25 GBd symbol rate; and 26.56 GHz, the same for 100 Gb/s per lane.</p>
 <div class="demo" id="demo-sline"></div>
@@ -493,6 +543,10 @@ Course.demo('#demo-sline', {
   }
 });
 </script>
+<details class="inwords"><summary>In words</summary>
+<p>At the defaults ($Z_c = 40$ Ω, 20 mm, $\varepsilon_{\mathrm{eff}} = 4$, conductor 0.004 dB/mm at 1 GHz, dielectric 0.0014 dB/mm per GHz) the one-way delay is 133 ps and the ripple period 3.75 GHz. The matched line loses 1.16 dB at 26.56 GHz and 2.07 dB at 53.125 GHz, 72 % of it dielectric. $\Gamma = -0.111$ at each end, so the return-loss peaks reach −13.2 dB at low frequency and sit a little lower higher up, because loss weakens the wave returning from the far end.</p>
+<p>At $Z_c = 50$ Ω the ripple and the return-loss pattern vanish. A longer line gives finer ripple; a larger mismatch deeper ripple and higher return-loss peaks; the dielectric slider moves the dielectric share. The model has loss without matching phase dispersion, the shortcut <a data-ch-link="J2"></a> shows to be non-causal.</p>
+</details>
 </section>
 
 <section class="sec" id="geometries">
@@ -561,6 +615,9 @@ Course.demo('#demo-sline', {
 $$ \begin{aligned} \varepsilon_e &= \frac{\varepsilon_r + 1}{2} + \frac{\varepsilon_r - 1}{2}\,\frac{1}{\sqrt{1 + 12\,d/W}} \\[14pt] Z_0 &= \frac{120\pi}{\sqrt{\varepsilon_e}\left[\,W/d + 1.393 + 0.667\ln\!\left(W/d + 1.444\right)\right]} \qquad (W/d \ge 1) \end{aligned} $$
 <div class="where">$W$ strip width · $d$ dielectric thickness · $\varepsilon_r$ substrate permittivity · $\varepsilon_e$ effective permittivity · curve fits to quasi-static solutions · for $W/d \le 1$: $Z_0 = (60/\sqrt{\varepsilon_e})\ln(8d/W + W/4d)$</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>For a very narrow strip $d/W$ is large, the second term fades and $\varepsilon_e$ tends to $(\varepsilon_r + 1)/2$, as if half the field were in air; for a very wide one it tends to $\varepsilon_r$. A larger $W/d$ enlarges the bracket and lowers $Z_0$.</p>
+</details>
 
 <figure class="fig narrow">
 <div id="plot-microstrip"></div>
@@ -587,6 +644,9 @@ $$ \begin{aligned} \varepsilon_e &= \frac{\varepsilon_r + 1}{2} + \frac{\varepsi
 $$ \delta = \sqrt{\frac{2}{\omega\mu\sigma}} = \frac{1}{\sqrt{\pi f\mu\sigma}}, \qquad Z_s = (1+j)\,R_s, \qquad R_s = \frac{1}{\sigma\delta} = \sqrt{\frac{\omega\mu}{2\sigma}}, \qquad L_{\mathrm{int}} = \frac{R_s}{\omega} $$
 <div class="where">$\delta$ skin depth · $\mu$ permeability ($\mu_0 = 4\pi\e{-7}$ H/m) · $\sigma$ conductivity (Cu: $5.8\e{7}$ S/m) · $Z_s$ surface impedance · $R_s$ surface resistance, Ω per square · $L_{\mathrm{int}}$ internal inductance per square · $(1+j)$: equal real and imaginary parts at every frequency</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>$\delta$ shrinks as $1/\sqrt f$; the current flows in a sheet that thick, so $R_s$ grows as $\sqrt f$. The imaginary part of $Z_s$ is as large as the real part; divided by $\omega$ it gives an internal inductance falling as $1/\sqrt f$, the phase rotation of the field inside the metal. For copper at 1 GHz, $\delta = 2.09$ µm and $R_s = 8.25$ mΩ per square.</p>
+</details>
 <p>Where (J1.17) comes from: following Pozar §1.4 (Eqs. 1.59–1.61) and §1.6 (Eq. 1.98) <a class="cite" href="#src-1">[1]</a>, solve Maxwell's equations for a plane wave entering a good conductor, where the conduction current dwarfs the displacement current. The decay length of that wave is $\delta$, and its ratio of $E$ to $H$ at the surface is $Z_s$.</p>
 <div class="deriv">
 <div class="dl"><div class="dm">$$ \nabla\times\mathbf H = (\sigma + j\omega\varepsilon)\,\mathbf E \simeq \sigma\,\mathbf E, \qquad \nabla\times\mathbf E = -j\omega\mu\,\mathbf H $$</div><div class="dw">good conductor: $\sigma \gg \omega\varepsilon$ (Cu: $\sigma/\omega\varepsilon_0 \approx 10^{8}$ at 10 GHz)</div></div>
@@ -633,6 +693,9 @@ $$ K_H = 1 + \frac{2}{\pi}\arctan\!\left[1.4\left(\frac{\Delta}{\delta}\right)^{
 <div class="where">$\Delta$ root-mean-square (rms) roughness · $K_H$ multiplies $R_s$</div>
 </div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The microstrip form says a narrower strip, or a lower impedance, loses more. In $K_H$, a skin depth much larger than the roughness makes the arctangent near zero and $K_H \approx 1$: roughness does not matter. A skin depth much smaller makes it tend to $\pi/2$ and $K_H \to 2$: the current follows every tooth of the surface.</p>
+</details>
 <div class="trap"><p><b>Hammerstad saturates at 2×.</b> Measured rough copper at tens of GHz exceeds that; the Huray "snowball" model (Hall &amp; Heck §5.3.3) is not capped at 2. And $R \propto \sqrt f$ without its partner $L_{\mathrm{int}} \propto 1/\sqrt f$ is non-causal (<a data-ch-link="J2"></a>).</p></div>
 </section>
 
@@ -645,6 +708,9 @@ $$ K_H = 1 + \frac{2}{\pi}\arctan\!\left[1.4\left(\frac{\Delta}{\delta}\right)^{
 $$ \varepsilon_r = \varepsilon_r' - j\varepsilon_r'', \qquad \tan\delta = \frac{\varepsilon_r''}{\varepsilon_r'}, \qquad \alpha_d = \frac{\pi f\sqrt{\varepsilon_{\mathrm{eff}}}}{c}\,\tan\delta \ \ \mathrm{Np/m} $$
 <div class="where">$\varepsilon_r'$ = datasheet $D_k$ (dielectric constant) · $\tan\delta$ = datasheet $D_f$ (dissipation factor) · $\alpha_d$ dielectric attenuation · mixed air/dielectric line: multiply by the filling factor (Pozar Eq. 3.198 <a class="cite" href="#src-1">[1]</a>)</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>This $\delta$ is an angle, not the skin depth of Section 6. Each cycle loses a fixed fraction of its energy, set by $\tan\delta$; the number of cycles per metre grows with frequency, so the loss per metre grows in proportion to $f$.</p>
+</details>
 
 <div class="ex" data-title="A mid-grade laminate at 10 GHz">
 <p>$D_k = 3.8$, $D_f = 0.008$, stripline ($\varepsilon_{\mathrm{eff}} = D_k$, $\tan\delta = D_f$), with $\alpha_d = \dfrac{\pi f\sqrt{\varepsilon_{\mathrm{eff}}}}{c}\tan\delta$ (J1.20) and 1 Np = 8.686 dB:</p>
@@ -668,6 +734,9 @@ $$ \alpha(f) = A\sqrt{f} + B\,f, \qquad\qquad f_{\times} = \left(\frac{A}{B}\rig
 $$ \kappa = \sqrt{\frac{1 + \cos\theta}{1 - \cos\theta}}, \quad \cos\theta = \frac{\langle\sqrt f,\,f\rangle}{\lVert\sqrt f\rVert\,\lVert f\rVert} \qquad\Longrightarrow\qquad \kappa_\infty = \begin{cases} 5 + 2\sqrt6 = 9.90 & \text{linear sweep}\\[2pt] 3 + 2\sqrt2 = 5.83 & \text{log sweep}\end{cases} $$
 <div class="where">$\kappa$ amplifies measurement noise into parameter error · $\theta$ angle between the two columns of the design matrix</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Sampled at the sweep frequencies, $\sqrt f$ and $f$ are two vectors pointing in nearly the same direction, so many different mixes of them fit the data almost equally well, and a little noise moves $A$ and $B$ a lot, in opposite directions. Widening the band helps, but only down to the floor; spacing the points on a log scale lowers the floor itself.</p>
+</details>
 
 <div class="demo" id="demo-losssep"></div>
 <script>
@@ -717,6 +786,10 @@ Course.demo('#demo-losssep', {
   }
 });
 </script>
+<details class="inwords"><summary>In words</summary>
+<p>At the defaults (1 to 5 GHz, linear spacing, 0.2 dB noise) $\kappa = 11.90$ and the fit trades one mechanism for the other: $A = 0.029$ against a true 0.100, $B = 0.0737$ against 0.036, with expected errors of 49 % on $A$ and 73 % on $B$, while the sum still hugs the data. The badge warns that the split is not trustworthy.</p>
+<p>Stepping the noise realisation swings the two fitted parts about their true values; the fit is unbiased but unstable. A wider band and log spacing bring $\kappa$ and the expected errors down; with zero noise the true values return.</p>
+</details>
 
 <div class="trap"><p><b>Do not separate loss mechanisms by curve-fitting one insertion-loss trace.</b> Separate them by experiment: two line lengths (removes the launch), a smooth-foil coupon (isolates roughness), an independent $D_k/D_f$ measurement, and a log-spaced sweep (conditioning 9.9 → 5.8 for free). In a silicon modulator electrode the dominant loss is often neither term but the doped slab feeding the junction, which grows as $f^2$ (<a data-ch-link="D4"></a>).</p></div>
 </section>
@@ -734,6 +807,9 @@ Course.demo('#demo-losssep', {
 <tr><td>Modulator electrode (coplanar strip)</td><td>Al or Cu, 1–2 µm</td><td>SiO₂, high-resistivity Si</td><td>junction series resistance ($\propto f^2$) plus conductor</td><td>periodically loaded: junction capacitance lowers $Z_0$, often below 50 Ω</td></tr>
 </tbody></table></div>
 <p class="lead">Ranges are typical values, not specifications.</p>
+<details class="inwords"><summary>In words</summary>
+<p>As the line gets smaller and moves onto the chip, the dielectric term matters less and the resistance of the metal, and of the silicon, matters more.</p>
+</details>
 
 <div class="industry" data-title="the loss budget at 200 Gb/s per lane">
 <p><span class="co">IEEE 802.3dj</span><span class="co">OIF CEI-224G</span> 200 Gb/s per lane with four-level pulse-amplitude modulation (PAM4) puts the Nyquist frequency at 53.125 GHz. The P802.3dj (draft) backplane objective allows up to 40 dB of die-to-die insertion loss at that frequency. <span class="co">Panasonic</span> (MEGTRON), <span class="co">Isola</span> and <span class="co">Rogers</span> sell lower-loss laminates and smoother copper; <span class="co">Samtec</span>, <span class="co">Molex</span> and <span class="co">TE Connectivity</span> sell twin-axial cables that carry the signal over the board instead of through it.</p>

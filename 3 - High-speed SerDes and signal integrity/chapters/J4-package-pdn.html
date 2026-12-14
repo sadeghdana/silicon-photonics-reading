@@ -156,16 +156,25 @@ window.LabelSpot = window.LabelSpot || function (P, curves) {
 $$ L_p = \frac{\mu_0\,\ell}{2\pi}\left[\ln\frac{2\ell}{r} - \frac34\right] $$
 <div class="where">$L_p$ partial self-inductance · $\mu_0 = 4\pi\e{-7}$ H/m · $\ell$ length · $r$ radius</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Inductance is defined for a closed path; a single bump is not one, so "the inductance of a bump" is a share of a loop's flux, calculable but never measurable alone, because any measurement closes a loop. In (J4.1) the length is a plain factor and the radius sits inside a logarithm: double the length and the inductance roughly doubles, double the radius and only $\ln 2$ comes off the bracket.</p>
+</details>
 <div class="eq" data-label="Partial mutual inductance of two parallel conductors" data-src="Grover's parallel-filament formula · its d ≪ ℓ expansion is Bogatin (2018) Eq. (6-8) · far limit derived" data-cite="4,1">
 $$ M = \frac{\mu_0\,\ell}{2\pi}\left[\ln\!\Big(\frac{\ell}{d}+\sqrt{1+\frac{\ell^2}{d^2}}\Big) - \sqrt{1+\frac{d^2}{\ell^2}} + \frac{d}{\ell}\right] \;\to\; \begin{cases} \dfrac{\mu_0\ell}{2\pi}\Big[\ln\dfrac{2\ell}{d} - 1 + \dfrac{d}{\ell} - \Big(\dfrac{d}{2\ell}\Big)^2\Big] & d \ll \ell \\[10pt] \dfrac{\mu_0\,\ell^2}{4\pi d} & d \gg \ell \end{cases} $$
 <div class="where">$M$ partial mutual inductance · $d$ centre spacing · $\ell$ length. Exact for filaments; meaningless if $d \lt 2r$ or $\ell \lt 1.5r$. Eq. (6-6) needs $\ell \gg r$: for a squat bump ($\ell = 2r$) it is ≈ 1.6 × low, the bare loop ≈ 2.2 × (DC) and 1.7 × (50 GHz) low by an axial-filament partial-element solution with skin and proximity effect, computed here. Bump values show scaling.</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Far apart, the mutual falls as $1/d$: the two conductors barely see each other. For squat bumps these filament formulas show how things scale; they do not give exact values.</p>
+</details>
 <p>A real current goes out on one conductor and comes back on another. The two currents are opposite, so the flux each leg sends past the other subtracts, once for each leg; that is the origin of the $-2M_{ab}$.</p>
 
 <div class="eq key" data-label="Loop inductance" data-src="Bogatin (2018) Eq. (6-12)" data-cite="1">
 $$ L_{\mathrm{loop}} = L_a + L_b - 2M_{ab} $$
 <div class="where">$L_a$, $L_b$ partial self-inductances of signal and return legs · $M_{ab}$ their mutual. A closer return raises $M_{ab}$.</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Each leg contributes its own share and the mutual is subtracted twice. Bring the return closer and $M_{ab}$ grows, so the loop inductance falls; move it far away and $M_{ab}$ shrinks towards zero, so the loop rises towards $L_a + L_b$. The return decides half of the answer.</p>
+</details>
 <div class="eq" data-label="Two closed-form cases" data-src="Bogatin (2018) Eq. (6-15) in SI · wire over a plane by image theory (the plane replaced by an image wire)" data-cite="1">
 $$ L_{\mathrm{loop}} \approx \frac{\mu_0}{\pi}\,\ell\,\ln\frac{s}{r} \;\;(\text{two rods, } s \gg r), \qquad L \approx \frac{\mu_0}{2\pi}\,\ell\,\ln\frac{2h}{r} \;\;(\text{wire at height } h \text{ over a plane}) $$
 <div class="where">$s$ rod spacing · $h$ height over the plane, which acts as an image wire at $2h$</div>
@@ -224,6 +233,9 @@ $$ L_{\mathrm{loop}} \approx \frac{\mu_0}{\pi}\,\ell\,\ln\frac{s}{r} \;\;(\text{
 </svg>
 <figcaption><b>Drawn:</b> three cases of a signal micro-bump (S) and its return: left, ground bump (G) next door ($s$ = 40 µm); middle, return far away ($s$ = 200 µm), with the loop area shaded; right, top view of a checkerboard field with four returns; under each, the loop inductance $L_{\mathrm{loop}}$. Micro-bump 25 µm tall, 12.5 µm radius, long-rod formulas: 3.3, 5.7 or 1.7 pH depending only on the return. A 50 GHz filament solution gives 5.8, 8.4 and 3.1 pH: same order, ≈ 1.5–1.8 × higher.</figcaption>
 </figure>
+<details class="inwords"><summary>In words</summary>
+<p>The bump is the same in all three panels; only where the current comes back changes, and the loop inductance changes by more than a factor of three from the far return to the four close ones.</p>
+</details>
 
 <p>The demo compares each loop with 30 pH: the most a joint may add on a 200 Gb/s lane, set in section 3 by 20 dB of return loss at its 53.1 GHz Nyquist frequency.</p>
 <div class="demo" id="demo-loop"></div>
@@ -259,6 +271,10 @@ Course.demo('#demo-loop', {
   }
 });
 </script>
+<details class="inwords"><summary>In words</summary>
+<p>At the defaults (micro-bump, return at 3.2 radii = 40 µm) the loop is 3.33 pH, 0.11 of the 30 pH budget, and $\omega L = 1.11$ Ω at 53 GHz. The gap up to $2L_p = 6.36$ pH is $2M = 3.03$ pH, with $k = M/L_p = 0.477$. The long-rod formula needs $\ell \gg s$, so for bumps it is off the scale.</p>
+<p>Moving the return away raises the loop towards $2L_p$ as $2M$ shrinks. The wirebond is in nanohenries and over the budget; the four conductors show how far a millimetre of wire stands from the short bumps and the TSV.</p>
+</details>
 
 <div class="ex" data-title="a 1 mm bond wire">
 <p>Gold wire, $\ell = 1\un{mm}$, $r = 12.5\um$, return wire $100\um$ away:</p>
@@ -267,6 +283,9 @@ $$ \begin{aligned} L_p &= \frac{\mu_0\,\ell}{2\pi}\left[\ln\frac{2\ell}{r} - \fr
 </div>
 
 <div class="trap"><p><b>"The bump is 20 pH" means nothing without its return.</b> Every quoted value is a loop value for one return: ask whether it is the bare joint, with pads, or the full loop.</p></div>
+<details class="inwords"><summary>In words</summary>
+<p>The bare joint, the joint with pads and the full loop can differ by several times, as the next section shows.</p>
+</details>
 </section>
 
 <section class="sec" id="hierarchy">
@@ -279,6 +298,9 @@ $$ \begin{aligned} L_p &= \frac{\mu_0\,\ell}{2\pi}\left[\ln\frac{2\ell}{r} - \fr
 $$ |Z_L| = 2\pi f L, \qquad R_{\mathrm{ac}} \approx \frac{\rho\,\ell}{2\pi r\,\delta}, \qquad \delta = \frac{1}{\sqrt{\pi f \mu_0 \sigma}} = \sqrt{\frac{\rho}{\pi f \mu_0}} $$
 <div class="where">$\rho = 1/\sigma$ resistivity (Au 2.44, Cu 1.72 × 10⁻⁸ Ω·m) · $\delta$ skin depth</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>$R_{\mathrm{ac}}$ is simply the resistance of a conductor of length $\ell$ whose cross-section is the ring $2\pi r\delta$; since $\delta$ shrinks as $1/\sqrt f$, the resistance grows only as $\sqrt f$ while the reactance grows as $f$.</p>
+</details>
 
 <p>The reactance rises as $f$ and the resistance only as $\sqrt{f}$, so their ratio grows with frequency, as the first table shows for a bond wire. For scale, $|Z_L| = 2\pi f L$ of 1 nH is 63 Ω at 10 GHz, 188 Ω at 30 GHz and 628 Ω at 100 GHz.</p>
 
@@ -290,6 +312,9 @@ $$ |Z_L| = 2\pi f L, \qquad R_{\mathrm{ac}} \approx \frac{\rho\,\ell}{2\pi r\,\d
 <tr><td>$|Z_L| = 2\pi f L$</td><td class="num">4.4 Ω</td><td class="num">44 Ω</td><td class="num">131 Ω</td><td class="num">231 Ω</td><td class="num">436 Ω</td></tr>
 <tr><td>$|Z_L| / R$</td><td class="num">35</td><td class="num">110</td><td class="num">191</td><td class="num">254</td><td class="num">348</td></tr>
 </tbody></table></div>
+<details class="inwords"><summary>In words</summary>
+<p>The reactance is already 35 times the resistance at 1 GHz and hundreds of times larger in the bands that matter: the resistance is a rounding error and the wire is an inductor.</p>
+</details>
 <figure class="fig narrow">
 <div id="plot-zlr"></div>
 <figcaption><b>Plotted:</b> the two impedances of the table's 1 mm gold bond wire (diameter 25 µm, 693 pH) against frequency, log–log, from (J4.5): the reactance $|Z_L| = 2\pi f L$, slope 1, and the skin-effect resistance $R_{\mathrm{ac}} = \rho\ell/(2\pi r\delta)$, slope ½ ($\rho_{\mathrm{Au}} = 2.44\times10^{-8}$ Ω·m). The gap between them is the ratio in the last row of the table: 35 at 1 GHz, 348 at 100 GHz. The reactance alone reaches $Z_0 = 50$ Ω at 11.5 GHz; the resistance is still 0.42 Ω there. Only a shorter joint moves the upper line down.</figcaption>
@@ -335,6 +360,9 @@ $$ |Z_L| = 2\pi f L, \qquad R_{\mathrm{ac}} \approx \frac{\rho\,\ell}{2\pi r\,\d
 $$ |S_{11}| = \frac{|Z_s|}{|2Z_0 + Z_s|} = g \;\Rightarrow\; |Z_s| = \underbrace{\frac{2g}{\sqrt{1-g^2}}}_{0.201\ \text{at}\ g\,=\,0.1}\,Z_0 \;\Rightarrow\; L_{\max} = \frac{Z_0}{10\pi f}, \qquad C_{\max} = \frac{1}{10\pi f Z_0} $$
 <div class="where">$Z_s = j\omega L$ series impedance · $Z_0$ line impedance · $g = 10^{-\mathrm{RL}/20}$, 0.1 for 20 dB: the bracket is then 0.201, rounded to 0.2, and $\omega L_{\max} = 0.2\,Z_0$ gives the $10\pi$ · shunt: $|YZ_0| = 0.201$ · $f$ usually Nyquist. Time-domain forms (Bogatin <a class="cite" href="#src-1">[1]</a>), $t_r$ rise time: $L_{\max} = 0.2Z_0t_r$, $C_{\max} = t_r/(5Z_0)$.</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>For 20 dB of return loss a joint may present a reactance of only about one fifth of the line impedance at the Nyquist frequency, so both limits fall as $1/f$. This holds for a lossless joint between two matched lines.</p>
+</details>
 <p>Where (J4.6) comes from: the line after the joint terminates it in $Z_0$, so the joint plus that line is a load on the incoming line, and its reflection coefficient is $S_{11}$. Setting $|S_{11}|$ to $g$ for a purely reactive joint gives the largest reactance, and the reactance gives $L$ or $C$.</p>
 <div class="deriv">
 <div class="dl"><div class="dm">$$ Z_{\mathrm{load}} = Z_s + Z_0, \qquad S_{11} = \frac{Z_{\mathrm{load}} - Z_0}{Z_{\mathrm{load}} + Z_0} = \frac{Z_s}{2Z_0 + Z_s} $$</div><div class="dw">series joint: it adds to the matched line behind it; reflection coefficient of a load on a $Z_0$ line</div></div>
@@ -363,12 +391,18 @@ $$ |S_{11}| = \frac{|Z_s|}{|2Z_0 + Z_s|} = g \;\Rightarrow\; |Z_s| = \underbrace
 $$ \begin{aligned} &A = D = 1-\omega^2LC, \quad B = j\omega L, \quad C_{\mathrm{abcd}} = j\omega C\,(2-\omega^2 LC) \\[4pt] &S_{21} = \frac{2}{A + B/Z_0 + C_{\mathrm{abcd}}Z_0 + D}, \qquad f_{\mathrm{res}} = \frac{1}{2\pi\sqrt{LC}} \end{aligned} $$
 <div class="where">$C$ at each end · $A, B, C_{\mathrm{abcd}}, D$ transmission (ABCD) matrix</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>At low frequency $A$ and $D$ are close to one and $B$, $C_{\mathrm{abcd}}$ close to zero, so $S_{21} = 2/2 = 1$: the joint is invisible. As frequency rises the inductor's $B$ term and the capacitors' $C_{\mathrm{abcd}}$ term grow and the transmission falls; at $f_{\mathrm{res}}$, $A$ and $D$ reach zero. This assumes a lossless network with all the inductance lumped in one place.</p>
+</details>
 <p>Well below the resonance the same network behaves like a short piece of transmission line, with an impedance set by its series inductance and its total shunt capacitance. If that impedance equals $Z_0$, the joint reflects little.</p>
 
 <div class="eq" data-label="Compensation: make the joint look like a 50 Ω line" data-src="Bogatin (2018) Eqs. (8-42)–(8-44)" data-cite="1">
 $$ Z_\pi = \sqrt{\frac{L}{C_{\mathrm{tot}}}} = Z_0 \quad\Longleftrightarrow\quad C_{\mathrm{tot}} = \frac{L}{Z_0^2}, \;\text{half on each side} $$
 <div class="where">$C_{\mathrm{tot}} = 2C$. Read backwards: unavoidable pad capacitance is hidden by <i>adding</i> inductance, until the resonance enters the band.</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Up to now inductance was the enemy; here it becomes a tool. Too capacitive pads make the joint look like a low-impedance line; the right amount of added inductance makes it look like a 50 Ω line again. More $L$ with the same $C$ lowers $f_{\mathrm{res}}$, and once that falls into the signal band the trick stops working.</p>
+</details>
 
 <figure class="fig">
 <svg class="sch" viewBox="0 0 720 222" role="img" aria-label="Circuit of a die-to-die joint: a 50 ohm line from die A, a shunt pad capacitance to ground, a series inductance of the bump or wire, a second shunt pad capacitance, and a 50 ohm line into die B.">
@@ -459,6 +493,10 @@ Course.demo('#demo-clc', {
   }
 });
 </script>
+<details class="inwords"><summary>In words</summary>
+<p>At the defaults (20 pH, 30 fF per pad, 10 ps edge, 200G lane) $|S_{11}| = -8.3$ dB and $|S_{21}| = -0.70$ dB at Nyquist; $Z_\pi = 18.3$ Ω and $f_{\mathrm{res}} = 205$ GHz, beyond the plot. The TDR shows only a dip, −10.4 %: the pads dominate. $L$ alone would pass (30 pH limit), $C$ alone not (12.0 fF limit), so the joint fails return loss.</p>
+<p>Raising $L$ towards $2CZ_0^2 = 150$ pH compensates: $S_{11}$ falls at Nyquist, an inductive peak grows to meet the dip, and $f_{\mathrm{res}}$ moves down towards the band. The other fix is smaller pads. Changing the lane moves only the Nyquist line; the joint stays the same.</p>
+</details>
 
 <div class="ex" data-title="the die-to-die budget for a 200G lane, done twice">
 <p>An allocation along the path, series inductances adding, $L = \sum_i L_i$: pad + ESD 4 + micro-bump 1.7 + routing 10 + pad + ESD 4 $= 19.7\un{pH} \lt 30\un{pH}$ (21 pH with the ≈ 3 pH filament bump: still inside). With 30 fF per pad:</p>
@@ -467,8 +505,14 @@ $$ \begin{aligned} Z_\pi &= \sqrt{\frac{L}{C_{\mathrm{tot}}}} \;\text{(J4.8)} = 
 $$ \begin{aligned} |S_{11}| &= \frac{|0.132 - 0.968|}{|1.868 + j1.100|} = \frac{0.836}{2.168} = 0.386 = -8.3\un{dB} \\ |S_{21}| &= \frac{2}{2.168} = 0.922 = -0.70\un{dB} \end{aligned} $$
 <p>$L$ passes; $C$ fails ($C_{\max} = 1/(10\pi f Z_0)$ (J4.6) $= 12\un{fF}$). Fixes: 10 fF pads ($-20.1\un{dB}$), or compensate with $L = C_{\mathrm{tot}}Z_0^2 = 2CZ_0^2$ (J4.8) $= 150\un{pH}$ ($-18.1\un{dB}$, $f_{\mathrm{res}} = 1/(2\pi\sqrt{LC})$ (J4.7) $= 75\un{GHz}$); on chip, a T-coil (<a data-book="razavi">Razavi §5.5.1</a>).</p>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Hence "done twice": the inductance budget alone said the joint was fine; including the pads said it was not.</p>
+</details>
 
 <div class="trap"><p><b>Insertion loss hides the problem.</b> At the 30 pH limit $|S_{21}|$ has lost 0.04 dB while 10 % of the voltage is sent back.</p></div>
+<details class="inwords"><summary>In words</summary>
+<p>Looking only at insertion loss, the joint looks perfect; the reflection is what hurts the link, and it is visible only in $S_{11}$.</p>
+</details>
 </section>
 
 <section class="sec" id="tdr">
@@ -502,6 +546,9 @@ $$ \begin{aligned} |S_{11}| &= \frac{|0.132 - 0.968|}{|1.868 + j1.100|} = \frac{
 <div class="key-row"><span><i class="sw m-metal"></i>pads and via / bump</span><span><i class="sw line" style="border-top-color:var(--c-elec)"></i>50 Ω line (top) and its TDR trace (bottom)</span></div>
 <figcaption><b>Drawn:</b> top, a transition between two 50 Ω lines: pad (excess $C$), via / bump (excess $L$), pad (excess $C$); below, aligned with it, its TDR trace (impedance against round-trip time): a dip at each pad and a peak at the via, about $Z_0$. Pads pull the trace below $Z_0$, the via pushes it above. A compensated transition is nearly flat.</figcaption>
 </figure>
+<details class="inwords"><summary>In words</summary>
+<p>This is compensation in the time domain: the dips from the pads and the peak from the via have opposite signs and, balanced, cancel.</p>
+</details>
 
 <p>A series inductor or a shunt capacitor reflects only while the edge is passing through it, so it shows as a short pulse on the trace. The area of that pulse is proportional to $L$ or $C$ and contains no rise time, which makes it the quantity to measure.</p>
 
@@ -515,9 +562,15 @@ $$ L = \frac{4Z_0\,A_{\mathrm{ind}}}{v_s}, \qquad C = \frac{4A_{\mathrm{cap}}}{v
 $$ \rho_L \approx \frac{L}{2Z_0\,t_r}, \qquad \rho_C \approx -\frac{Z_0\,C}{2\,t_r} \qquad \Big(\tfrac{L}{2Z_0},\; \tfrac{Z_0 C}{2} \ll t_r\Big) $$
 <div class="where">$\rho$ peak reflection / step · $t_r$ ramp duration. A slower edge makes a feature smaller.</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>$L/2Z_0$ and $Z_0C/2$ are the time constants of the joint; for an edge much slower than those, the height is simply the time constant divided by the edge time, positive for an inductor, negative for a capacitor. A slow TDR can make a real discontinuity almost disappear in height while its area is unchanged.</p>
+</details>
 <div class="ex" data-title="what a 10 ps TDR sees">
 <p>$t_r = 10\un{ps}$: a 60 pH bump gives $\rho_L \approx L/(2Z_0\,t_r)$ (J4.10) $= 60\e{-12}/(100 \times 10\e{-12}) = +6\,\%$; a 30 fF pad $\rho_C \approx -Z_0\,C/(2\,t_r)$ (J4.10) $= -50 \times 30\e{-15}/(2 \times 10\e{-12}) = -7.5\,\%$. A 1 nH wire has $\tau = L/2Z_0 = 10\un{ps}$: the exact ramp response $\tfrac{\tau}{t_r}(1 - e^{-t_r/\tau})$ peaks at 63 %.</p>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>With a 10 ps edge the 30 fF pad dips further than the 60 pH bump peaks. For the 1 nH wire the time constant is not small against the edge, so the approximation of (J4.10) fails and the exact ramp response is needed.</p>
+</details>
 </section>
 
 <section class="sec" id="bumps">
@@ -530,12 +583,18 @@ $$ \rho_L \approx \frac{L}{2Z_0\,t_r}, \qquad \rho_C \approx -\frac{Z_0\,C}{2\,t
 $$ \mathbf L_{\mathrm{loop}} = \underbrace{\mathbf L_{SS} - \mathbf L_{SG}\mathbf L_{GG}^{-1}\mathbf L_{GS}}_{\text{ideal grounds}} + \frac{\mathbf b\,\mathbf b^{\mathsf T}}{a}, \qquad a = \mathbf 1^{\mathsf T}\mathbf L_{GG}^{-1}\mathbf 1, \quad \mathbf b = \mathbf L_{SG}\mathbf L_{GG}^{-1}\mathbf 1 - \mathbf 1 $$
 <div class="where">$\mathbf L_{SS}, \mathbf L_{SG}, \mathbf L_{GG}$ partial-inductance blocks ($S$ signal, $G$ ground) · $\mathbf 1$ ones · diagonal: loop inductances; off-diagonal: coupling. One signal, one ground: $L_a + L_b - 2M$.</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The ground bumps are tied at both ends and between them carry all of the return current, so their currents are not free and can be eliminated, leaving a smaller matrix for the signal bumps alone. The first term is the ideal-ground result of (J3.13); the $\mathbf b\mathbf b^{\mathsf T}/a$ term is what forcing all the return current into the grounds adds.</p>
+</details>
 <p>An off-diagonal entry divided by the victim's own loop inductance is the coupling ratio $k$. It is a ratio of inductances, not of voltages: the voltage induced in the victim is scaled again by $\omega L_{\mathrm{loop}}/2Z_0$, which is small for a bump.</p>
 
 <div class="eq" data-label="Coupling ratio is not crosstalk" data-src="Derived: induced EMF k·jωL·I across the victim loop, split between two matched ends">
 $$ \frac{V_{\mathrm{victim}}}{V_{\mathrm{inc}}} \approx k\,\frac{\omega L_{\mathrm{loop}}}{2Z_0}, \qquad k = \frac{L_{\mathrm{loop},vj}}{L_{\mathrm{loop},vv}} $$
 <div class="where">$k$ coupling from aggressor $j$ to victim $v$ · $V_{\mathrm{inc}}$ wave on the aggressor</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>$k$ says how much of the aggressor's flux links the victim; $\omega L_{\mathrm{loop}}/2Z_0$ says how much voltage a bump-sized inductance can develop against a matched line. A bump has only a few picohenries, so the second factor is a large reduction, and a coupling that sounds alarming can still mean tiny crosstalk.</p>
+</details>
 
 <div class="demo" id="demo-bumps"></div>
 <script>
@@ -595,6 +654,10 @@ Course.demo('#demo-bumps', {
   }
 });
 </script>
+<details class="inwords"><summary>In words</summary>
+<p>At the defaults (checkerboard, 40 µm pitch, 25 µm tall: 13 signals, 12 grounds, 1.92 bumps per signal) the power-summed coupling into the centre bump is −23.4 dB (strongest single −30.0 dB), the loop inductance 1.68 pH, and $\omega L/2Z_0 = -45.0$ dB at 53 GHz, so the crosstalk is −68.4 dB. Ideal grounds at zero volts, the model of Fig J3.3, make the 2:1 and 3:1 patterns look about 5 dB better.</p>
+<p>With no grounds only partial values exist. Two and three grounds per signal barely change the loop inductance once there is a checkerboard. Sweeping the pitch shows a coupling minimum; taller bumps raise the inductance curve.</p>
+</details>
 
 <div class="tbl-wrap"><table class="tbl">
 <thead><tr><th>40 µm pitch, 25 µm tall</th><th class="num">Signals / grounds</th><th class="num">Centre $L_{\mathrm{loop}}$</th><th class="num">Strongest $k$</th><th class="num">Power-sum $k$</th><th class="num">Crosstalk at 53 GHz</th></tr></thead>
@@ -604,6 +667,9 @@ Course.demo('#demo-bumps', {
 <tr><td>2 grounds per signal</td><td class="num">9 / 16</td><td class="num">1.67 pH</td><td class="num">−39.4 dB</td><td class="num">−34.7 dB</td><td class="num">−79.7 dB</td></tr>
 <tr><td>3 grounds per signal</td><td class="num">7 / 18</td><td class="num">1.67 pH</td><td class="num">−39.1 dB</td><td class="num">−32.7 dB</td><td class="num">−77.8 dB</td></tr>
 </tbody></table></div>
+<details class="inwords"><summary>In words</summary>
+<p>From no grounds to a checkerboard is the big step: the inductance roughly halves and the coupling falls by more than 20 dB. After that more grounds barely change the inductance; two per signal buys about 11 dB more crosstalk suppression, and three is no better than two while spending more bumps.</p>
+</details>
 
 <div class="ex" data-title="coupling −23 dB, crosstalk −68 dB">
 <p>Checkerboard, $V_{\mathrm{victim}}/V_{\mathrm{inc}} \approx k\,\omega L_{\mathrm{loop}}/2Z_0$ (J4.12): $\omega L_{\mathrm{loop}}/2Z_0 = 2\pi \times 53.1\e9 \times 1.68\e{-12}/100 = -45.0\un{dB}$; with $k = -23.4\un{dB}$ the crosstalk is $-45.0 - 23.4 = -68.4\un{dB}$.</p>
@@ -620,12 +686,18 @@ Course.demo('#demo-bumps', {
 $$ V_{\mathrm{gb}} = L_{\mathrm{total}}\,\frac{\dd I}{\dd t} = (L_b - L_{ab})\,\frac{\dd I}{\dd t} $$
 <div class="where">$L_b$ return-leg partial self-inductance · $L_{ab}$ mutual to the signal leg · $I$ loop current</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The return leg carries its share of the loop inductance, its partial self less the mutual to the signal leg; a changing loop current drops a voltage across it and the die ground moves by exactly that. A close signal leg helps here too: a larger mutual leaves less inductance in the return.</p>
+</details>
 <p>With $N$ drivers on the same return their current steps add, so the rate of change is about $N\Delta I/t_r$. Spreading the return over $n$ ground bumps puts their self-inductances in parallel, but the mutual inductance between the bumps does not divide down, which leaves a floor of $kL$.</p>
 
 <div class="eq key" data-label="SSN: many drivers on shared ground returns" data-src="Parallel return pins: Bogatin (2018) Eq. (6-27), generalised to n equal pins with equal mutual M (derived)" data-cite="1">
 $$ V_{\mathrm{SSN}} \approx N\,\frac{\Delta I}{t_r}\,L_{\mathrm{eff}}, \qquad L_{\mathrm{eff}} = \frac{L + (n-1)M}{n} = L\,\frac{1+(n-1)k}{n} $$
 <div class="where">$N$ drivers · $\Delta I$ step per driver · $t_r$ edge · $n$ ground bumps, each $L$, mutual $M = kL$. Large $n$: $L_{\mathrm{eff}} \to kL$.</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The first part, $L/n$, shrinks as bumps are added; the second, $\tfrac{n-1}{n}kL$, grows towards $kL$. Beyond a handful of bumps, adding more does almost nothing, because the coupling between the ground bumps does not divide down.</p>
+</details>
 <p>Where (J4.14) comes from: the $n$ ground bumps are in parallel, so they share one voltage and, being identical, split the return current equally. The voltage across any one of them is its own $L\,\dd I/\dd t$ plus the mutual terms from the other $n-1$, following Bogatin's two-pin case, Eq. (6-27) <a class="cite" href="#src-1">[1]</a>, with $n$ pins in place of two.</p>
 <div class="deriv">
 <div class="dl"><div class="dm">$$ I_{\mathrm{tot}} = N\,I_{\mathrm{drv}}, \qquad \frac{\dd I_{\mathrm{tot}}}{\dd t} \approx \frac{N\,\Delta I}{t_r} $$</div><div class="dw">$N$ drivers switch together, each stepping by $\Delta I$ on a linear edge of duration $t_r$</div></div>
@@ -672,6 +744,9 @@ $$ V_{\mathrm{SSN}} \approx N\,\frac{\Delta I}{t_r}\,L_{\mathrm{eff}}, \qquad L_
 <div class="key-row"><span><i class="sw c-elec"></i>signal</span><span><i class="sw c-ctrl"></i>shared return inductance</span></div>
 <figcaption><b>Drawn:</b> left, $N$ single-ended lanes returning through one shared die ground of inductance $L_{\mathrm{eff}}$; right, a CML differential pair with a constant tail current $I_{\mathrm{tail}}$ steered between the two outputs. Why fast drivers are differential current-mode logic (CML): the tail current only moves sides, so the ground sees almost no $\dd I/\dd t$.</figcaption>
 </figure>
+<details class="inwords"><summary>In words</summary>
+<p>On the left every switching edge adds to the current through the shared inductance; on the right the total current is fixed by the tail and switching only decides which side carries it.</p>
+</details>
 
 <div class="demo" id="demo-ssn"></div>
 <script>
@@ -710,6 +785,10 @@ Course.demo('#demo-ssn', {
   }
 });
 </script>
+<details class="inwords"><summary>In words</summary>
+<p>At the defaults (16 drivers, 20 mA, 8 ps, 20 pH per ground bump, 4 bumps, $k = 0.3$) the current slew is 40 A/ns, $L_{\mathrm{eff}} = 9.50$ pH and the single-ended bounce 380 mV, far above the 45 mV line (5 % of 0.9 V); the floor $kL = 6.0$ pH means 240 mV however many bumps are added. Differential CML with 5 % imbalance gives 19.0 mV.</p>
+<p>Thirty-two bumps barely move the single-ended curve; with $k = 0$ the bumps really do divide the inductance. A slower edge or fewer drivers bring it under the line. Changing the circuit does far more than adding bumps.</p>
+</details>
 
 <div class="ex" data-title="16 single-ended lanes at 8 ps">
 <p>SSN of $N$ drivers on $n$ ground returns (J4.14), $V_{\mathrm{SSN}} \approx N\,(\Delta I/t_r)\,L_{\mathrm{eff}}$. The current slope: $N\Delta I/t_r = 16 \times 20\un{mA}/8\un{ps} = 40\un{A/ns}$. Four ground bumps of 20 pH with $k = 0.3$: $L_{\mathrm{eff}} = L\,\frac{1+(n-1)k}{n}$ (J4.14) $= 20 \times (1 + 3 \times 0.3)/4 = 9.5\un{pH}$, so</p>
@@ -726,6 +805,9 @@ $$ V_{\mathrm{SSN}} \approx N\,\frac{\Delta I}{t_r}\,L_{\mathrm{eff}} \;\text{(J
 $$ Z_{\mathrm{PDN}}(f) \lt Z_{\mathrm{target}} = \frac{V_{dd}\cdot\text{ripple}}{I_{\mathrm{transient}}}, \qquad I_{\mathrm{transient}} \sim \tfrac12 I_{\max} $$
 <div class="where">$V_{dd}$ supply voltage · ripple: allowed fraction (e.g. 5 %) · $I_{\mathrm{transient}}$ worst current change · $I_{\max}$ maximum current. Flat from DC up unless the current spectrum is known.</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Everything between the regulator and the transistors is lumped into one impedance seen from the die. Since the frequency at which the chip will change its current is usually unknown, the impedance must stay below the target at every frequency.</p>
+</details>
 <p>Capacitors keep the impedance low, but each one is a series resistor, inductor and capacitor, and above its self-resonance it behaves as an inductor. Placing $n$ in parallel divides the inductance and resistance by $n$ and multiplies the capacitance by $n$.</p>
 
 <div class="grid2">
@@ -738,12 +820,18 @@ $$ C_n = nC, \quad \mathrm{ESR}_n = \frac{\mathrm{ESR}}{n}, \quad \mathrm{ESL}_n
 <div class="where">ESR equivalent series resistance</div>
 </div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Below its self-resonance a part acts as a capacitor, above it as its ESL. In parallel, $L$ falls by $n$ while $C$ rises by $n$, so the resonance does not move; the whole impedance curve just drops by a factor of $n$.</p>
+</details>
 <p>Where one stage is already inductive and the next is still capacitive, the two form a parallel resonant circuit. The impedance peaks there.</p>
 
 <div class="eq key" data-label="Anti-resonance between two stages" data-src="Bogatin (2018) Eqs. (13-40), (13-42)" data-cite="1">
 $$ f_{\mathrm{PRF}} \approx \frac{1}{2\pi\sqrt{L_1 C_2}}, \qquad Z_{\mathrm{peak}} \sim \frac{L_1}{C_2}\cdot\frac{1}{R_1 + R_2} $$
 <div class="where">$L_1$ upstream inductance (ESL or package) · $C_2$ downstream capacitance · $R_1, R_2$ their resistances</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The peak is set by the ratio of inductance to capacitance and damped only by the resistance, a factor that returns in the trap at the end of the section.</p>
+</details>
 <p>Where (J4.18) comes from: Bogatin <a class="cite" href="#src-1">[1]</a> gives Eqs. (13-40) and (13-42) as approximations without a derivation; they follow from the two stages as two branches in parallel across the rail, the upstream one reduced to $R_1 + j\omega L_1$ and the downstream one to $R_2 + 1/(j\omega C_2)$.</p>
 <div class="deriv">
 <div class="dl"><div class="dm">$$ Z_1 = R_1 + j\omega L_1, \qquad Z_2 = R_2 + \frac{1}{j\omega C_2} $$</div><div class="dw">upstream stage far above its self-resonance (its capacitance is a short), downstream stage far below its own (its ESL is negligible)</div></div>
@@ -761,6 +849,9 @@ $$ f_{\mathrm{PRF}} \approx \frac{1}{2\pi\sqrt{L_1 C_2}}, \qquad Z_{\mathrm{peak
 $$ Z_{\mathrm{target}} \lt 2\pi L_{\mathrm{pkg}} f_{\max} $$
 <div class="where">$L_{\mathrm{pkg}}$ loop inductance of all package power paths · $f_{\max}$ highest frequency where board capacitors still help</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Read it the other way round: $f_{\max} = Z_{\mathrm{target}}/2\pi L_{\mathrm{pkg}}$. Above it the board is cut off, however many capacitors are put there; only capacitance on the package or the die helps.</p>
+</details>
 
 <figure class="fig">
 <svg class="sch" viewBox="0 0 720 286" role="img" aria-label="Ladder circuit of a power distribution network from left to right: the voltage regulator with its output inductance; bulk capacitors; ceramic capacitors; the board, ball and via inductance; on-package capacitors; the package and bump inductance; and the on-die capacitance with its resistance, in parallel with the chip's switching current. Each stage covers a band of frequency.">
@@ -805,6 +896,9 @@ $$ Z_{\mathrm{target}} \lt 2\pi L_{\mathrm{pkg}} f_{\max} $$
 <div class="key-row"><span><i class="sw line" style="border-top-color:var(--ink)"></i>supply network: sources, inductances, capacitor banks</span><span><i class="sw line" style="border-top-color:var(--c-elec)"></i>the chip's current draw I(f)</span></div>
 <figcaption><b>Drawn:</b> the PDN as a ladder circuit from the board (left) to the die (right): VRM, bulk capacitors, MLCC bank, on-package capacitors and on-die $C_{\mathrm{die}}$, separated by series inductances; the die draws current $I(f)$, and the label under each bank is the frequency band it covers. VRM voltage regulator module, MLCC multilayer ceramic capacitor. Each bank covers about one band (after Bogatin §13.6 <a class="cite" href="#src-1">[1]</a>); between bands one stage's L resonates with the next stage's C.</figcaption>
 </figure>
+<details class="inwords"><summary>In words</summary>
+<p>Every series inductor, with the capacitor after it, can make a peak: the figure is (J4.18) drawn out.</p>
+</details>
 
 <div class="demo" id="demo-pdn"></div>
 <script>
@@ -851,6 +945,10 @@ Course.demo('#demo-pdn', {
   }
 });
 </script>
+<details class="inwords"><summary>In words</summary>
+<p>At the defaults (2 A on 0.8 V with 5 % ripple, so a 20.0 mΩ target; ten board MLCCs, four package caps, 30 pH package and bump, 50 nF and 5 mΩ on die) the peaks at 35 kHz and 4.9 MHz stay at or below the target, but the one at 107 MHz reaches 119.5 mΩ, six times the target: 239 mV of noise for the 2 A step. The package barrier sits at 14 MHz, and without package caps the package-to-die resonance would be at 46.9 MHz, the numbers of the worked example below.</p>
+<p>Sixteen package caps with 300 nF and 15 mΩ on die pass. Extra board MLCCs hardly move the 100 MHz peak: the package barrier. Lower decap resistance makes that peak taller; a larger transient current lowers the target and every peak becomes a problem.</p>
+</details>
 
 <div class="ex" data-title="a 0.8 V engine rail">
 <p>Electronic IC (EIC) rail, 0.8 V, 5 %, 2 A step: $Z_{\mathrm{target}} = V_{dd}\cdot\text{ripple}/I_{\mathrm{transient}}$ (J4.15) $= 0.8 \times 0.05/2 = 20\,\mathrm{m}\Omega$. Through 230 pH of via, ball and package:</p>
@@ -860,6 +958,9 @@ $$ f_{\max} = \frac{Z_{\mathrm{target}}}{2\pi L_{\mathrm{pkg}}} \;\text{(J4.19)}
 
 
 <div class="trap"><p><b>Lower ESR can make it worse.</b> The peak scales as $1/(R_1 + R_2)$: low-loss parts make a high-$Q$ tank. Bogatin <a class="cite" href="#src-1">[1]</a> recommends controlled-ESR capacitors, parallel ESR just below the target.</p></div>
+<details class="inwords"><summary>In words</summary>
+<p>This runs against intuition: lower resistance sounds better, but here the resistance is the only thing damping the resonance.</p>
+</details>
 </section>
 
 <section class="sec" id="interposer">
@@ -872,6 +973,9 @@ $$ f_{\max} = \frac{Z_{\mathrm{target}}}{2\pi L_{\mathrm{pkg}}} \;\text{(J4.19)}
 $$ R' = \frac{\rho}{w\,t}, \qquad C_{\mathrm{TSV}} \le \frac{2\pi\varepsilon_{\mathrm{ox}}\,\ell}{\ln\!\big((r+t_{\mathrm{ox}})/r\big)} $$
 <div class="where">$w \times t$ line section · $\varepsilon_{\mathrm{ox}} = 3.9\,\varepsilon_0$ · $\ell$ depth · $r$ copper radius · $t_{\mathrm{ox}}$ liner</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The TSV is a coaxial capacitor: copper core, oxide liner, silicon outside. The formula is an upper bound because depletion in the silicon adds series capacitance and lowers the total.</p>
+</details>
 <div class="ex" data-title="RDL line and TSV">
 <p>2 × 2 µm Cu, $R' = \rho/(w\,t)$ (J4.20): $1.72\e{-8}/(2\e{-6})^2 = 4.3\,\Omega\mathrm{/mm}$. TSV, $r = 2.5\um$, 0.5 µm oxide, 50 µm deep: $C_{\mathrm{TSV}} \le 2\pi\varepsilon_{\mathrm{ox}}\,\ell/\ln\!\big((r+t_{\mathrm{ox}})/r\big)$ (J4.20) $= 2\pi \times 3.9 \times 8.85\e{-12} \times 50\e{-6}/\ln 1.2 = 59.5\un{fF}$: one TSV alone is about five times the 12 fF a joint may add on a 200G lane (J4.6).</p>
 </div>
@@ -954,10 +1058,16 @@ $$ i_{\mathrm{bias}} = 2\pi f\,C_{\mathrm{PD}}\,v_{\mathrm{bias}}, \qquad \text{
 $$ \frac{\partial v_{\mathrm{out}}}{\partial V_{DD}} = \frac{1}{1 + g_{m1}R_D}, \qquad i_{\mathrm{eq}} = \frac{v_{dd}}{(1+g_{m1}R_D)\,Z_T} $$
 <div class="where">$g_{m1}$, $R_D$ input-transistor transconductance and load · $v_{dd}$ supply ripple · $Z_T$ transimpedance · $i_{\mathrm{eq}}$ equivalent input current</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Path ① is the current through a capacitor for a sine wave, more at higher ripple frequency; far above the corner the filter divides it by about $f/f_c$. The supply rejection of this simple TIA is only one plus its own gain, and referring the ripple to the input lets it be compared directly with the input noise current.</p>
+</details>
 <div class="eq" data-label="③ Shared ground" data-src="Bogatin (2018) Eq. (6-11)" data-cite="1">
 $$ v_{\mathrm{gnd}} = L_g\,\frac{\dd I_{\mathrm{drv}}}{\dd t} $$
 <div class="where">$L_g$ ground inductance shared by driver and TIA</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>This is the ground bounce of (J4.13) again, with the driver as the aggressor and the TIA reference as the victim.</p>
+</details>
 
 <div class="ex" data-title="three leaks">
 <p>Against about 2 µA rms TIA noise (<a data-ch-link="H2"></a>):</p>
@@ -995,6 +1105,9 @@ $$ \text{③}\;\; v_{\mathrm{gnd}} = L_g\,\frac{\dd I_{\mathrm{drv}}}{\dd t} \;\
 $$ I_{\mathrm{transient}} = n\,\frac{V_{cc}}{Z_0}, \qquad Z_{\mathrm{target}} \lt \frac{V_{cc}\cdot\text{ripple}}{I_{\mathrm{transient}}} = \underbrace{\text{ripple}}_{0.05}\,\frac{Z_0}{n} = 0.05\,\frac{Z_0}{n} $$
 <div class="where">$n$ outputs into lines of $Z_0$ · $V_{cc}$ I/O rail · the general target $V_{cc}\cdot\text{ripple}/I_{\mathrm{transient}}$ with this $I_{\mathrm{transient}}$: $V_{cc}$ cancels, and the ripple is taken as 5 % · 16 lanes, 50 Ω: $0.05 \times 50/16 = 0.16\,\Omega$.</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Each switching output draws $V_{cc}/Z_0$ into its line, so $n$ of them draw $n$ times that, and the rail must hold still while they do.</p>
+</details>
 <h3>IR drop and on-die capacitance</h3>
 <p>Two more numbers for the power distribution network of section 7: the DC drop across the power bumps, and the capacitance the die itself provides, the $C_{\mathrm{die}}$ at the right end of Fig J4.7.</p>
 <div class="eq" data-label="IR drop and on-die capacitance" data-src="Ohm's law · gate-oxide capacitance per area: Bogatin (2018) Eqs. (13-16)–(13-18)" data-cite="1" data-num="A2" id="eq-A2">

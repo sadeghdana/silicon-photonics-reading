@@ -130,6 +130,9 @@
 <div class="key-row"><span><i class="sw c-opt"></i>optical power</span><span><i class="sw line" style="border-top-color:var(--ink-3);border-top-style:dashed"></i>levels</span><span><i class="sw line" style="border-top-color:var(--c-ctrl);border-top-style:dashed"></i>average power P<sub>avg</sub></span></div>
 <figcaption><b>Drawn:</b> optical power against time for non-return-to-zero (NRZ, left: levels $P_0$, $P_1$) and PAM4 (right: levels $P_0$ to $P_3$), with the double arrows marking the optical modulation amplitude (OMA) and the always-on light below $P_0$. Power below $P_0$ carries no information; it only adds noise and uses up laser power.</figcaption>
 </figure>
+<details class="inwords"><summary>In words</summary>
+<p>Only the distance between the levels carries the bits; the light below $P_0$ is the price of a modulator that never turns fully off. In PAM4 the four levels leave three gaps between neighbours, so three eyes share the same outer swing and each eye gets one third of the outer OMA.</p>
+</details>
 
 <p>The two levels $P_1$ and $P_0$ in the figure can be described by their ratio or by their mean. The ratio is the extinction ratio. The mean is the average power, provided ones and zeros are equally frequent.</p>
 
@@ -162,6 +165,10 @@ $$ \mathrm{OMA} = P_1 - P_0 = 2\,P_{\mathrm{avg}}\,\frac{ER - 1}{ER + 1} $$
 $$ PP_{ER} = \frac{ER + 1}{ER - 1} \qquad\Longrightarrow\qquad \text{penalty in dB} = 10\log_{10}\frac{ER+1}{ER-1} $$
 <div class="where">$PP_{ER}$ extra average power, relative to $ER = \infty$, for the same OMA at a thermal-noise-limited receiver.</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>$PP_{ER}$ answers one question: how much more average power must the transmitter launch, compared with a perfectly dark zero level, to keep the same OMA? It holds at a thermal-noise-limited receiver, one whose noise does not depend on the light falling on it.</p>
+<p>Agrawal writes the ratio the other way up, $P_0/P_1$, so his formulas look different. Check which convention a book uses before copying a formula.</p>
+</details>
 <p>Where (G1.4) comes from: following Agrawal <a class="cite" href="#src-2">[2]</a> §4.7.1, write the Personick $\mathcal{Q}$ in terms of the average received power, take the noise as thermal (the same on both levels and independent of the signal), and compare the average power needed at finite $ER$ with that needed at $ER = \infty$ for the same $\mathcal{Q}$, hence the same BER.</p>
 <div class="deriv">
 <div class="dl"><div class="dm">$$ \mathcal{Q} = \frac{I_1 - I_0}{\sigma_1 + \sigma_0} $$</div><div class="dw">Personick $\mathcal{Q}$ (Agrawal Eq. 4.6.11): distance between the current levels over the sum of their rms noises</div></div>
@@ -296,12 +303,19 @@ Course.demo('#demo-er', {
   }
 });
 </script>
+<details class="inwords"><summary>In words</summary>
+<p>At the defaults (0 dBm, $ER = 3.5$ dB, NRZ) the levels are 1.382 and 0.618 mW, the OMA is 0.765 mW ($-1.16$ dBm) and the penalty is 4.17 dB. More than half of the 1 mW average sits in the always-on light below the zero level.</p>
+<p>Raise the extinction ratio to 10 dB or beyond: the grey band shrinks and the dot slides down the flat part of the curve. Lower it towards 1 dB: the levels squeeze together and the penalty shoots up. The average-power slider scales every level together and leaves the penalty unchanged, because the penalty depends only on $ER$. The PAM4 setting puts four equally spaced levels between the same top and bottom, and the swing becomes the outer OMA.</p>
+</details>
 
 <div class="ex" data-title="A 3.5 dB extinction ratio">
 <p>From $10\log_{10}ER$ (G1.1), $ER = 3.5\un{dB} = 2.24$; and $P_{\mathrm{avg}} = 0\un{dBm} = 1\un{mW}$. With $\mathrm{OMA} = 2\,P_{\mathrm{avg}}\,(ER-1)/(ER+1)$ (G1.3) and $PP_{ER} = (ER+1)/(ER-1)$ (G1.4):</p>
 $$ \mathrm{OMA} = 2 \times 1\un{mW} \times \frac{1.24}{3.24} = 0.765\un{mW} = -1.16\un{dBm}, \qquad PP_{ER} = \frac{3.24}{1.24} = 2.61 = 4.2\un{dB} $$
 <p>By the same penalty, $10\log_{10}\frac{ER+1}{ER-1}$ (G1.4), $ER = 6\un{dB}$ costs 2.2 dB and $ER = 10\un{dB}$ only 0.87 dB: low extinction is paid for in laser power.</p>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Silicon modulators are usually run at 3 to 6 dB of extinction, because more extinction costs driver power and modulator length. Over that range the penalty is 4.8 to 2.2 dB, a real cost in laser power, not a footnote.</p>
+</details>
 </section>
 
 <section class="sec" id="rx-chain">
@@ -335,6 +349,9 @@ $$ \mathrm{OMA} = 2 \times 1\un{mW} \times \frac{1.24}{3.24} = 0.765\un{mW} = -1
 $$ \begin{aligned} I_p = \mathcal{R}\,P_{\mathrm{in}}, \qquad \mathcal{R} = \frac{\eta\,q}{h\nu} = \frac{\eta\,q\lambda}{hc} &= \eta\,\underbrace{\frac{q\,(1\um)}{hc}}_{1/1.24\ \mathrm{A/W}}\,\frac{\lambda}{1\um} \\[4pt] &= \frac{\eta\,\lambda\,[\mu\mathrm{m}]}{1.24}\;\;\mathrm{A/W} \end{aligned} $$
 <div class="where">$I_p$ photocurrent · $P_{\mathrm{in}}$ optical power · $\mathcal{R}$ responsivity in A/W · $\eta$ quantum efficiency (electrons per photon, ≤ 1) · $q$ electron charge · $h\nu$ photon energy · $\lambda$ wavelength · ceiling 1.06 A/W at 1310 nm, 1.25 A/W at 1550 nm<br>Reference: $q\,(1\um)/hc = 1/1.24$ A/W, the responsivity at $\eta = 1$ for a 1 µm wavelength.</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Each absorbed photon gives at most one electron, so the current counts photons. At a longer wavelength each photon carries less energy, so one watt contains more photons and the ceiling on $\mathcal{R}$ rises in proportion to $\lambda$: 1.06 A/W at 1310 nm, 1.25 A/W at 1550 nm. A real photodiode reaches $\eta$ times that ceiling.</p>
+</details>
 <p>The photon energy $h\nu$ falls as the wavelength grows, so the ceiling on $\mathcal{R}$ is higher at 1550 nm than at 1310 nm. Because the photodiode is linear in power, the same relation applies to the difference between the levels: the current swing is the responsivity times the OMA, and the TIA multiplies it by $Z_T$ to give a voltage swing. $\mathcal{Q}$ then compares half the current swing, the distance from either level to a threshold midway between them, with the rms noise.</p>
 <div class="eq key" data-label="Signal swing at the receiver" data-src="Säckinger (2018) §4.4 (electrical and OMA sensitivity)" data-cite="1">
 $$ i^{pp} = \mathcal{R} \cdot \mathrm{OMA}, \qquad v^{pp} = Z_T\,\mathcal{R}\cdot\mathrm{OMA}, \qquad \mathcal{Q} = \frac{i^{pp}}{2\,i_n^{\mathrm{rms}}} \;\;\text{(two levels, equal noise)} $$
@@ -373,8 +390,15 @@ Course.demo('#demo-chain', {
   }
 });
 </script>
+<details class="inwords"><summary>In words</summary>
+<p>At the defaults (OMA $-8$ dBm, 0.9 A/W, $Z_T = 2$ kΩ, $i_n = 2.3$ µA rms) the photocurrent swing is 142.6 µA and the TIA output swing 285.3 mV. As NRZ, $\mathcal{Q} = 31.0$ and the BER is below $10^{-30}$; as PAM4 it is $1.8\times10^{-25}$: a lot of margin. The two dashed lines are the swings needed: $2 \times 7.03 = 14.1$ times $i_n$ for NRZ at $10^{-12}$, and $6 \times 3.41 = 20.5$ times $i_n$ for PAM4 at $2.4\times10^{-4}$. Where the rising line meets a dashed line is the sensitivity for that format.</p>
+<p>Lower the OMA: the dot crosses the PAM4 line first (the badge flips to fail), then the NRZ line. Change $Z_T$: $v_{pp}$ changes but $\mathcal{Q}$ and both BERs do not move, since a larger transimpedance amplifies the noise just as much as the signal. Raise the noise: both dashed lines rise. Lower the responsivity: the signal line drops. Either way more light is needed.</p>
+</details>
 
 <div class="trap"><p><b>Optical dB are not electrical dB.</b> Current follows optical power and electrical power follows current squared, so a 3 dB optical loss costs 6 dB of electrical signal power. Budgets here are in optical dB.</p></div>
+<details class="inwords"><summary>In words</summary>
+<p>When a number from an optics data sheet is compared with one from an electronics data sheet, first check which kind of dB each one is.</p>
+</details>
 </section>
 
 <section class="sec" id="budget">
@@ -387,6 +411,9 @@ Course.demo('#demo-chain', {
 $$ P_{\mathrm{rx}} = P_{\mathrm{tx}} - \sum_i L_i, \qquad\qquad \text{margin} = P_{\mathrm{rx}} - P_{\mathrm{sens}} - \sum_j PP_j $$
 <div class="where">$P_{\mathrm{tx}}$, $P_{\mathrm{rx}}$ transmitted and received power · $L_i$ losses (coupling, modulator, mux, fibre, connectors) · $P_{\mathrm{sens}}$ receiver sensitivity: the power that just meets the target BER with an ideal signal · $PP_j$ power penalties</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Read (G1.7) as a ledger. The first line walks the light from the laser to the photodiode, one loss at a time. The second compares what arrived with what the receiver needs, plus an allowance for every imperfection. A positive margin means the link closes, a negative one that it does not. Both sides must be the same quantity: an average power cannot be compared with an OMA.</p>
+</details>
 
 <p>A positive margin means the link closes. The received power and the sensitivity must be expressed in the same quantity. In the demo both are OMA, which is why the waterfall contains a step that converts CW power to OMA. Each step down is one loss; the last bar stacks sensitivity and penalties, and the margin is the gap between it and the OMA at the photodiode.</p>
 
@@ -442,6 +469,10 @@ Course.demo('#demo-budget', {
   }
 });
 </script>
+<details class="inwords"><summary>In words</summary>
+<p>At the defaults the laser gives +13 dBm and the six steps (2, 5, 1.5, 1.5, 3 and 1.5 dB) remove 14.5 dB, so the OMA at the photodiode is $-1.5$ dBm: 708 µW, or a 637 µA current swing at 0.9 A/W. The receiver needs $-6 + 2 = -4$ dBm, leaving a margin of +2.5 dB. The modulator insertion loss is the largest single step, and 10 dB of the 14.5 dB is gone before the light leaves the chip.</p>
+<p>Raise the modulator loss and every bar after it drops, the total-loss arrow grows and the margin shrinks. Lower the laser output and the margin runs out quickly. Raise the penalties and the yellow cap on the needed bar grows until it passes the OMA bar; the badge then shows a negative margin. The bars are one lane without an optical amplifier, CW power up to the modulator and OMA after the CW-to-OMA step.</p>
+</details>
 
 <h3>Where a silicon-photonics transmitter loses its light</h3>
 <div class="tbl-wrap"><table class="tbl">
@@ -478,6 +509,10 @@ $$ \mathrm{OMA}_{\mathrm{rx}} = \frac{6 \times 3.43 \times 1.74\un{\mu A}}{0.8\u
 $$ PP = \frac{P_{\mathrm{sens}}\ \text{with the impairment}}{P_{\mathrm{sens}}\ \text{without it}}, \qquad PP_{\mathrm{dB}} = 10\log_{10}PP $$
 <div class="where">$PP$ power penalty (a ratio ≥ 1) · $P_{\mathrm{sens}}$ sensitivity in linear units (mW)</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The penalty puts every impairment in one currency. A slow transmitter, a noisy laser and a dispersive fibre each harm the BER in their own way, but each can be offset, up to a point, by giving the receiver more light; how much more, in dB, is the penalty. It is never below one, because an impairment can only make the receiver need more power.</p>
+<p>An OMA already accounts for the light on the zero level, which is why the extinction-ratio penalty must not be added again in an OMA budget.</p>
+</details>
 
 <p>A ratio of powers becomes a difference in dB, which is how the penalties enter the margin in the link budget above. The table lists the usual ones. The extinction-ratio penalty must not be counted a second time when the budget is already written in OMA.</p>
 
@@ -492,6 +527,9 @@ $$ PP = \frac{P_{\mathrm{sens}}\ \text{with the impairment}}{P_{\mathrm{sens}}\ 
 <tr><td>Crosstalk</td><td>Neighbouring wavelength or lane leaking in</td><td>Set by demux isolation</td><td><a data-ch-link="B6"></a></td></tr>
 <tr><td>Ageing, temperature</td><td>Laser power and coupling drift over life</td><td>Reserved as end-of-life margin, typically 1–3 dB</td><td><a data-ch-link="C4"></a></td></tr>
 </tbody></table></div>
+<details class="inwords"><summary>In words</summary>
+<p>The rows fall into three groups: signal shape and fibre (extinction ratio, TDECQ, dispersion), noise and unwanted light (RIN, MPI, crosstalk), and time (ageing). Each costs a slice of the margin. RIN is the odd one: its noise grows with the signal, so beyond a point more power does not help, and the penalty becomes a floor on the BER.</p>
+</details>
 </section>
 
 <section class="sec" id="dr4">
@@ -531,6 +569,9 @@ Course.bars('#plot-dr4', {
 </script>
 
 <div class="trap"><p><b>A 3 dB unamplified budget leaves nothing to waste.</b> One dirty connector (0.5 dB) or a TDECQ 0.5 dB worse than planned is not covered: the 0.1 dB left over is already allocated to other penalties. Hence the tests at both ends: TDECQ at the transmitter, stressed sensitivity at the receiver.</p></div>
+<details class="inwords"><summary>In words</summary>
+<p>Because there is no slack between transmitter and receiver, each side must meet its own number on its own test; neither can borrow from the other.</p>
+</details>
 </section>
 
 <section class="sec" id="parallel-wdm">
@@ -567,6 +608,9 @@ Course.bars('#plot-dr4', {
 <figcaption><b>Drawn:</b> the same 400 Gb/s built two ways: top, DR4 (one wavelength, four modulators, each on its own fibre to its own photodiode); bottom, FR4 (four lasers at $\lambda_1$ to $\lambda_4$ combined by a mux onto one fibre and split again by a demux); the notes under each give fibre count, reach and loss. Parallel fibre (MPO = multi-fibre push-on connector) spends on glass and saves on lasers and filters; WDM does the opposite. Fibre is cheap over 100 m and expensive over 2 km, which sets the crossover (<a data-ch-link="G5"></a>).</figcaption>
 </figure>
 <p>In budget terms the two options differ in one line. The WDM link adds the mux and demux loss to every lane; the parallel link has neither, but needs four fibres in each direction.</p>
+<details class="inwords"><summary>In words</summary>
+<p>The 400GBASE-DR4 budget above closes with essentially no margin and contains no mux or demux. A WDM link must find room for 2 to 4 dB of mux plus demux loss in every lane.</p>
+</details>
 </section>
 
 <section class="sec" id="coherent">
@@ -631,6 +675,9 @@ $$ \begin{aligned} I(t) &= \mathcal{R}\,(P_s + P_{LO}) \\ &\quad + 2\mathcal{R}\
 <p>A pluggable module is an assembly of specialist parts: indium-phosphide lasers from <span class="co">Lumentum</span><span class="co">Coherent</span><span class="co">Broadcom</span><span class="co">Sumitomo Electric</span>; PAM4 DSPs from <span class="co">Marvell</span><span class="co">Broadcom</span><span class="co">MaxLinear</span><span class="co">Credo</span>; drivers and TIAs from <span class="co">MACOM</span><span class="co">Semtech</span><span class="co">Marvell</span>; silicon-photonics chips made at foundries such as <span class="co">Tower Semiconductor</span><span class="co">GlobalFoundries</span><span class="co">TSMC</span>; and final assembly by module houses such as <span class="co">InnoLight</span><span class="co">Eoptolink</span><span class="co">Coherent</span><span class="co">Cisco</span>.</p>
 <p><b>The shared challenge:</b> each lane-rate doubling keeps the unamplified loss budget near 3–6 dB while the receiver needs more power. Every tenth of a dB in the transmitter chip (coupling, modulator loss, modulation loss) is fought over, and the laser is the largest single item in the power and cost budgets. <span class="asof">Supplier landscape as of 2026.</span></p>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Laser to fibre is often 10 dB or more (table above), so every decibel saved on the chip is a decibel the laser does not have to make.</p>
+</details>
 </section>
 
 <section class="sec check" id="check">

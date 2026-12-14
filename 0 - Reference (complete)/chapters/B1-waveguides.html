@@ -291,6 +291,9 @@ window.WG = (function () {
 </div>
 <p>This is the critical angle of <a data-ch-link="A2"></a>. Each such reflection adds a phase $-\varphi(\theta)$, the total-internal-reflection phase, which for transverse electric light is (<a data-ch-link="A2"></a>, equation (A2.40), with $n = n_2/n_1$):</p>
 <div class="eqp" id="eq-13"><span class="eqno">(B1.13)</span>$$ \tan\frac{\varphi_{TE}}{2}=\frac{\sqrt{n_1^2\sin^2\theta-n_2^2}}{n_1\cos\theta} $$</div>
+<details class="inwords"><summary>In words</summary>
+<p>The square root on top is real only beyond the critical angle. At the critical angle it is zero, so the reflection adds no phase; as the ray becomes more grazing, the phase grows.</p>
+</details>
 <p>Fig B1.5 puts these pieces together for a slab: a ray at angle $\theta$ bounces between the two walls and picks up the phase $-\varphi$ at each one. What to look at is the condition written under the ray, which the rest of this section derives.</p>
 <figure class="fig">
 <svg class="sch" viewBox="0 0 720 405" role="img" aria-label="A ray zigzags between the two walls of a slab core by total internal reflection, at angle theta from the wall normal, picking up a reflection phase minus phi at each wall. One round trip spans two crossings of the core.">
@@ -609,6 +612,9 @@ window.WG = (function () {
 <figcaption><b>Plotted:</b> normalised index b = ($n_{\mathrm{eff}}$² − n₂²)/(n₁² − n₂²) against V number for the first five modes of a symmetric slab, silicon (3.476) in oxide (1.444): solid TE, dashed TM; the vertical lines mark the 220 nm and 780 nm slabs. Mode m appears at V = mπ/2. Computed from equations (B1.25) to (B1.29) and (B1.32).</figcaption>
 </figure>
 <p>For the 220 nm silicon slab: TE₀ has u = 0.889, $n_{\mathrm{eff}}$ = 2.848; TM₀ has u = 1.251, $n_{\mathrm{eff}}$ = 2.053. For the 780 nm slab, the four TE modes have $n_{\mathrm{eff}}$ = 3.376, 3.064, 2.488 and 1.566 [<a class="cite" href="#src-1">1</a>, <a class="cite" href="#src-2">2</a>, <a class="cite" href="#src-4">4</a>].</p>
+<details class="inwords"><summary>In words</summary>
+<p>Each dashed TM curve lies below the solid TE curve of the same order: at the same $V$ the TM mode has the lower normalised index, and so the lower effective index. And each higher mode has a lower effective index; the last mode of the 780 nm slab, at 1.566, sits close to the cladding index because it is close to its cutoff.</p>
+</details>
 <p><b>The same condition for unequal claddings.</b> Equations (B1.25) to (B1.29) assume the same cladding above and below the core. The card below writes the resonance condition, equation (B1.18), for a substrate of index $n_s$ below and a cover of index $n_c$ above, with a decay rate $\gamma_s$, $\gamma_c$ in each and $\rho$ carrying the TM factor of (B1.29). With $n_s = n_c = n_2$, $\gamma_s = \gamma_c = \gamma$, and dividing by 2 gives $u - m\pi/2 = \arctan(\rho\,w/u)$, which is (B1.25) and (B1.26) for TE ($\rho = 1$) and (B1.29) for TM.</p>
 <div class="eq key" data-label="Slab dispersion relation" data-src="Derived from field continuity at the two interfaces; this is what Chrostowski's analytic slab solver (§3.2.2) evaluates" data-cite="4" id="eq-33" data-num="33">
 $$ k_x\,d = m\pi + \arctan\!\left(\rho_s\frac{\gamma_s}{k_x}\right) + \arctan\!\left(\rho_c\frac{\gamma_c}{k_x}\right), \qquad \rho = \begin{cases} 1 &amp; \text{TE} \\ n_1^2/n_{s,c}^2 &amp; \text{TM}\end{cases} $$
@@ -756,6 +762,10 @@ Course.demo('#demo-slab', {
   }
 });
 </script>
+<details class="inwords"><summary>In words</summary>
+<p>At the defaults (220 nm silicon in oxide, 1550 nm, TE profiles) the slab guides one TE and one TM mode, and the badge reads single-mode slab. TE0 has $n_{\mathrm{eff}} = 2.845$, keeps 81 % of $|E_y|^2$ in the core and reaches $1/\gamma = 101$ nm into the oxide; TM0 has 2.051. TE1 starts at 245 nm. The fitted silicon index is 3.473, slightly below the 3.476 of the derivation, hence 2.845 and 2.051 here against 2.848 and 2.053 above.</p>
+<p>Drag the thickness past 245 nm and a second TE mode appears. The TM profiles show how much further TM reaches into the cladding (about 1.7 times the TE tail). An air top cladding makes the slab asymmetric (assumption W6) and moves the cutoffs; a silicon-nitride core allows a much thicker layer before a second mode; towards 1310 nm, 220 nm is no longer strictly single-mode.</p>
+</details>
 </section>
 
 <section class="sec" id="mode-shapes-confinement-and-group-index">
@@ -775,6 +785,9 @@ Course.demo('#demo-slab', {
 <div class="eqp" id="eq-35"><span class="eqno">(B1.35)</span>$$ \Gamma_{\text{even}}=\frac{1+\dfrac{\sin2u}{2u}}{1+\dfrac{\sin2u}{2u}+\dfrac{\cos^2u}{w}} $$</div>
 <p>For odd modes, sin replaces cos and the sign of the $\sin 2u$ term flips:</p>
 <div class="eqp" id="eq-36"><span class="eqno">(B1.36)</span>$$ \Gamma_{\text{odd}}=\frac{1-\dfrac{\sin2u}{2u}}{1-\dfrac{\sin2u}{2u}+\dfrac{\sin^2u}{w}} $$</div>
+<details class="inwords"><summary>In words</summary>
+<p>The last term in the denominator, $\cos^2u/w$ (or $\sin^2u/w$), is the cladding share. A small $w$ means a slow decay and a long tail, so less power in the core, and a mode near cutoff has a small $w$.</p>
+</details>
 <p>TE₀ in 220 nm silicon keeps 81% of its power in the silicon. In the 780 nm slab, the four TE modes keep 99%, 95%, 86% and 51%: the mode nearest cutoff spreads furthest into the cladding.</p>
 <figure class="fig">
 <div id="plot-s1-10a"></div>
@@ -933,6 +946,9 @@ $$ v_p = \frac{c}{\neff}, \qquad v_g = \frac{c}{\ng}, \qquad \ng(\lambda) = \nef
 $$ D(\lambda) = \frac{\dd}{\dd\lambda}\!\left(\frac{\ng}{c}\right) = -\frac{\lambda}{c}\,\frac{\dd^2 \neff}{\dd\lambda^2} \qquad \left[\mathrm{ps/(nm\cdot km)}\right] $$
 <div class="where">$D$ dispersion parameter: spread in group delay per nanometre of bandwidth and kilometre of guide</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Only the second derivative survives because, when $\ng = \neff - \lambda\,\dd\neff/\dd\lambda$ is differentiated, the first derivative of $\neff$ appears twice with opposite signs and cancels.</p>
+</details>
 <p>The table sorts common device quantities by the index that controls them. Anything that depends on the phase at one wavelength uses $\neff$; anything that depends on how the phase changes from one wavelength to the next uses $\ng$.</p>
 <div class="tbl-wrap"><table class="tbl">
 <thead><tr><th>Quantity</th><th>Set by</th><th>Typical value, 500 × 220 nm strip, TE, 1550 nm</th></tr></thead>
@@ -1119,6 +1135,10 @@ Course.demo('#demo-eim', {
   }
 });
 </script>
+<details class="inwords"><summary>In words</summary>
+<p>At the defaults (500 × 220 nm strip, read out at 1550 nm) the method gives $n_{\mathrm{eff}} = 2.489$ with two TE-like modes guided (it puts the single-mode width at 316 nm), and $n_g = 4.02$, a delay of 134 ps/cm. The sensitivities are $1.30\e{-3}$ per nm of width and $3.42\e{-3}$ per nm of thickness, and a ring resonance moves 0.50 nm per nm of width.</p>
+<p>Narrow the width towards 300 nm and $n_{\mathrm{eff}}$ falls while the width sensitivity grows; widen it past a micrometre and the count of TE-like modes grows. The thickness slider shows that thickness errors weigh more than width errors; the rib geometry changes both the index and the mode count; in the O band $n_{\mathrm{eff}}$ is higher.</p>
+</details>
 </section>
 
 <section class="sec" id="optical-fiber-the-v-number-in-a-round-core">
@@ -1216,6 +1236,9 @@ Course.demo('#demo-eim', {
 <div class="key-row"><span><i class="sw" style="background:var(--s1)"></i>light intensity |F(r)cos(lϕ)|² (paler = weaker)</span><span><i class="sw line" style="border-top:2px dashed var(--ink)"></i>core edge, r = a</span></div>
 <figcaption><b>Drawn:</b> intensity patterns |F(r)cos(lϕ)|² across the fibre cross-section for the four guided modes of a step-index fibre with V = 5: LP₀₁ (one spot), LP₁₁ (two lobes), LP₂₁ (four lobes), LP₀₂ (a spot with one ring). Dashed circle: core edge r = a. Values of u, w and b from solving equation (B1.48) with u² + w² = V². Computed from equations (B1.44) to (B1.47).</figcaption>
 </figure>
+<details class="inwords"><summary>In words</summary>
+<p>Look at the trend in $b$: as the patterns get more structure, $b$ falls and more of the light sits near or outside the core edge, the same story as the higher slab modes.</p>
+</details>
 <p>For standard fibre at 1550 nm (V = 1.99), only l = 0, m = 1 has a solution: u = 1.525, w = 1.279. That single mode is the LP₀₁ mode, and it is very close to a Gaussian, which is why every coupling calculation in <a data-ch-link="B5"></a> and <a data-ch-link="B7"></a> treats the fibre mode as a Gaussian of radius about 5.2 µm.</p>
 <figure class="fig">
 <div id="plot-s1-17a"></div>
@@ -1321,6 +1344,9 @@ Course.demo('#demo-eim', {
 </script>
 <figcaption><b>Plotted:</b> fibre mode radius divided by core radius, w₀/a, versus V number (Marcuse <a class="cite" href="#src-6">[6]</a> fit, equation B1.50); the shaded region above V = 2.405 guides two or more modes. Dots: a fibre with a = 4.1 µm and NA = 0.12 at 1310 nm (V = 2.36, w₀ = 4.56 µm) and 1550 nm (V = 1.99, w₀ = 5.21 µm).</figcaption>
 </figure>
+<details class="inwords"><summary>In words</summary>
+<p>The trade: pushing $V$ down keeps the fibre single-mode, but the mode swells and becomes easier to lose in a bend.</p>
+</details>
 </section>
 
 <section class="sec" id="geometries">
@@ -1405,6 +1431,9 @@ Course.demo('#demo-eim', {
 <tr><td>Sensitivity to a 1 nm width error</td><td>high</td><td>several times lower</td></tr>
 <tr><td>Fast modulators and photodiodes</td><td>yes (doping, Ge)</td><td>no — passive only</td></tr>
 </tbody></table></div>
+<details class="inwords"><summary>In words</summary>
+<p>So silicon does the active work, modulators and photodiodes. Nitride is passive only, but it drifts less with temperature, has no two-photon absorption and is less sensitive to width errors.</p>
+</details>
 </section>
 
 <section class="sec" id="loss">
@@ -1454,6 +1483,9 @@ Course.demo('#demo-eim', {
 $$ P(z) = P_0\,e^{-\alpha z}, \qquad \alpha\,[\mathrm{m^{-1}}] = \frac{\alpha\,[\mathrm{dB/m}]}{10\log_{10}e} = \frac{\alpha\,[\mathrm{dB/m}]}{4.34}, \qquad k = \frac{\lambda\,\alpha}{4\pi} $$
 <div class="where">$P(z)$ power after a distance $z$ · $P_0$ launched power · $\alpha$ power attenuation coefficient · $k$ imaginary part of the effective index, the form a mode solver reports (the extinction coefficient $\kappa$ of <a data-ch-link="A1"></a>)</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Two conversions worth memorising: a loss in dB per length divided by 4.34 gives the natural coefficient $\alpha$, and an imaginary effective index from a mode solver multiplied by $4\pi/\lambda$ gives $\alpha$.</p>
+</details>
 
 <p>For sidewall scattering, the size of $\alpha$ follows from three things: how rough the wall is, how large the index step at the wall is, and what share of the mode's field sits at the wall.</p>
 
@@ -1461,6 +1493,9 @@ $$ P(z) = P_0\,e^{-\alpha z}, \qquad \alpha\,[\mathrm{m^{-1}}] = \frac{\alpha\,[
 $$ \alpha_{\text{scat}} \;\propto\; \sigma^2\,\big(n_1^2 - n_2^2\big)^2\,\frac{|E_{\text{wall}}|^2}{\int |E|^2\,\dd A} $$
 <div class="where">$\sigma$ root-mean-square (rms) roughness of the etched sidewall · $E_{\text{wall}}$ field at the sidewall · $A$ cross-section area. High index contrast makes silicon wires compact and, for the same roughness, lossy.</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The first two factors belong to the process and the material. Silicon against oxide has a very large index step, and it enters squared.</p>
+</details>
 
 <p>The last factor is the one a designer controls. A wider guide or a rib puts a smaller share of the field on the etched sidewalls, which is the design response in the first row of the table.</p>
 
@@ -1528,6 +1563,10 @@ Course.demo('#demo-loss', {
   }
 });
 </script>
+<details class="inwords"><summary>In words</summary>
+<p>At the defaults (3 dB/cm, 10 mm of routing, 40 bends of 5 µm radius, strip) one bend costs 0.012 dB, and the best radius is 10.5 µm, where the falling mismatch term meets the rising arc term. The route budget is 3.00 dB in straight sections, 0.40 dB in bend joints and 0.09 dB in bend arcs: 3.49 dB in total, 45 % of the power delivered.</p>
+<p>A lower propagation loss moves the best radius outwards, a higher one inwards. Towards 1 µm radius the bend-joint bar grows until it dominates; more bends add up quickly; the rib moves the whole curve to larger radii; a longer route grows the straight-section bar.</p>
+</details>
 
 <div class="ex" data-title="Loss, three ways">
 <p>A 2 dB/cm strip waveguide, converted with $\alpha\,[\mathrm{m^{-1}}] = \alpha\,[\mathrm{dB/m}]/4.34$ and $k = \lambda\alpha/4\pi$ (B1.51):</p>
@@ -1547,6 +1586,9 @@ $$ \alpha = \frac{2\un{dB/cm}}{4.34} = 0.46\un{cm^{-1}}, \qquad k = \frac{\lambd
 $$ \delta\phi = \frac{2\pi}{\lambda}\left(\frac{\partial\neff}{\partial W}\,\delta W + \frac{\partial\neff}{\partial h}\,\delta h\right) L $$
 <div class="where">$\delta\phi$ phase error · $\delta W$, $\delta h$ width and thickness deviations averaged over the length $L$. Full-vector values for the oxide-clad 500 × 220 nm strip at 1550 nm: $\partial\neff/\partial W \approx 1.6\e{-3}\un{nm^{-1}}$ (the mode-solver fit of Chrostowski &amp; Hochberg <a class="cite" href="#src-4">[4]</a> Table 4.1, used in their Bragg-grating listing, ch. 4), $\partial\neff/\partial h \approx 3.7\e{-3}\un{nm^{-1}}$ (finite-difference full-vector solve, same indices). The effective-index demo above reads lower ($1.3\e{-3}$ and $3.4\e{-3}$).</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Nanometre for nanometre, thickness matters more than width: $3.7\e{-3}$ against $1.6\e{-3}$ per nm.</p>
+</details>
 
 <p>Temperature acts in the same way: it changes $\neff$ through the material index, and the phase follows with the same factor.</p>
 
@@ -1648,6 +1690,10 @@ Course.demo('#demo-tpa', {
   }
 });
 </script>
+<details class="inwords"><summary>In words</summary>
+<p>At the defaults (10 mm, $\tau = 5$ ns, $A_{\mathrm{eff}} = 0.1\um^2$, 2 dB/cm, silicon) the output follows the linear-loss line ($P_{\mathrm{out}} = P_{\mathrm{in}} - 2.0$ dB) at low power, bends away from it, and at the highest powers barely rises at all; the excess loss reaches 1 dB at 17.0 dBm. At 20 mW (13.0 dBm), the power of the worked example, the intensity is 20.0 MW/cm² and the carrier density $5.5\e{15}\un{cm^{-3}}$.</p>
+<p>The carrier lifetime is the lever: shorten it towards 0.1 ns and the 1 dB point moves to higher power; lengthen it and saturation comes sooner. A larger mode area does the same as a shorter lifetime, because the intensity falls; a silicon-nitride core follows the linear line all the way; a longer guide piles up more nonlinear loss.</p>
+</details>
 
 <div class="ex" data-title="20 mW in a silicon wire">
 <p>$P = 20\un{mW}$ (13 dBm) in $A_{\mathrm{eff}} = 0.1\um^2$ gives $I = P/A_{\mathrm{eff}} = 2\e{11}\un{W/m^2} = 20\un{MW/cm^2}$. With $\beta_{\mathrm{TPA}} = 0.7\un{cm/GW}$ and $\tau = 5\un{ns}$, the TPA loss rate $\beta_{\mathrm{TPA}} I$, the carrier density $N$ and the free-carrier loss rate $\sigma N$ of (B1.56), with the photon energy $h\nu = hc/\lambda = 1.28\e{-19}\un{J}$ at 1550 nm, $\sigma_{\mathrm{FCA}} = 1.45\e{-17}\un{cm^2}$ from the card, and dB/cm from (B1.51), $\alpha_{\mathrm{dB}} = 4.34\,\alpha$:</p>

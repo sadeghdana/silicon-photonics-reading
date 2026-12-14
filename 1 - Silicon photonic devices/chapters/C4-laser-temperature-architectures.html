@@ -86,16 +86,25 @@
 $$ I_{th}(T) = I_0\,e^{T/T_0} \qquad\Longrightarrow\qquad \frac{I_{th}(T_2)}{I_{th}(T_1)} = e^{(T_2 - T_1)/T_0} $$
 <div class="where">$I_0$ fitted prefactor · $T$ temperature · $T_0$ characteristic temperature of the threshold, in kelvin · large $T_0$ = insensitive · $\dd I_{th}/\dd T = I_{th}/T_0$</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The threshold rises by a fixed fraction of itself per kelvin, $1/T_0$: with $T_0 = 60$ K, under 2 % per kelvin. That sounds small, but it compounds like interest, and over tens of kelvin it becomes a large factor. The ratio form needs no $I_0$, only the temperature step and $T_0$; that is why $T_0$ alone is enough to compare gain materials.</p>
+</details>
 <p>The same kind of fit is applied above threshold. The current needed above $I_{th}$ to hold a fixed output power grows as $e^{T/T_\eta}$. Since the output power is the slope times $I - I_{th}$, this is the same statement as the slope efficiency $\eta_d$ falling as $e^{-T/T_\eta}$.</p>
 
 <div class="eq" data-label="Current above threshold and slope efficiency" data-src="Coldren (2012) Eqs. (2.70), (2.72)" data-cite="1">
 $$ I - I_{th} = I_{p0}\,e^{T/T_\eta} \;\;\text{(for a fixed output power)} \qquad\Longleftrightarrow\qquad \frac{\eta_d(T_2)}{\eta_d(T_1)} = e^{-(T_2-T_1)/T_\eta} $$
 <div class="where">$I_{p0}$ fitted prefactor · $\eta_d$ differential quantum efficiency (slope of the light–current, L–I, curve) · $T_\eta$ its characteristic temperature, generally two to three times $T_0$</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>So a hot laser is hit twice: its threshold rises, set by $T_0$, and above threshold its slope falls, set by $T_\eta$. Since $T_\eta$ is two to three times larger than $T_0$, the slope suffers less than the threshold, but both mean less light for the same current.</p>
+</details>
 <div class="eq" data-label="Measuring T₀ from two thresholds" data-src="Coldren (2012) Eq. (4.110)" data-cite="1">
 $$ T_0 = \frac{T_2 - T_1}{\ln\!\left(I_{th,2}/I_{th,1}\right)} $$
 <div class="where">$I_{th,1}$, $I_{th,2}$ thresholds measured at $T_1$, $T_2$</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>This is (C4.1) turned around: measure the threshold at two temperatures and take the log of the ratio. A small log ratio for a given temperature step means a large $T_0$, which is what you want.</p>
+</details>
 
 <p>The table lists $T_0$ for the common gain materials. The InP-based wells used at 1.3–1.55 µm have the smallest values, so their threshold is the most sensitive to temperature. The example puts numbers on that.</p>
 
@@ -150,12 +159,18 @@ $$ \frac{I_{th}(85)}{I_{th}(25)} = e^{60/60} = 2.72, \qquad\text{while a laser w
 $$ P_{in} = I^2R_s + I\,V_d, \qquad P_D = P_{in} - P_{out} = P_{in}\,(1 - \eta_{wp}), \qquad \Delta T = P_D\,Z_T $$
 <div class="where">$P_{in}$ electrical input power at drive current $I$ · $P_D$ dissipated power · $R_s$ series resistance · $V_d$ diode voltage (≈ photon energy in volts, clamped above threshold; Coldren <a class="cite" href="#src-1">[1]</a>'s extra series-voltage term $IV_s$ is omitted) · $\eta_{wp} = P_{out}/P_{in}$ wall-plug efficiency · $Z_T$ thermal impedance in K/W (Coldren <a class="cite" href="#src-1">[1]</a>'s symbol; written $R_{\mathrm{th}}$ in <a data-ch-link="D6"></a> and <a data-ch-link="H5"></a>; not the transimpedance $Z_T$ of <a data-ch-link="H1"></a>)</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Read the three parts in turn. The first says where the electrical power goes: part is lost in the series resistance, growing as the current squared, the rest is the current times the diode voltage. The second says that whatever is not emitted as light is heat. The third is Ohm's law for heat: heat flow plays the current, $Z_T$ the resistance and the temperature rise the voltage. The square in the first part is the seed of roll-over.</p>
+</details>
 <p>$Z_T$ is set by the geometry and material of the heat path. For a narrow stripe on a thick substrate the heat spreads out as it flows down, so the ratio $h/w$ enters only through a logarithm, while the thermal conductivity $\xi$ and the stripe length $l$ enter directly.</p>
 
 <div class="eq" data-label="Thermal impedance of a stripe laser on a thick substrate" data-src="Coldren (2012) Eq. (2.67)" data-cite="1">
 $$ Z_T \approx \frac{\ln(4h/w)}{\pi\,\xi\,l} $$
 <div class="where">$w$, $l$ stripe width and length · $h$ substrate thickness · $\xi$ thermal conductivity (InP ≈ 0.68, InGaAsP ≈ 0.06 W/cm·K). Longer laser, lower impedance: $Z_T \propto 1/l$.</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>In practice the width and the substrate thickness hardly matter, because they sit inside a logarithm. The length matters directly: a laser twice as long gives the heat twice the area, and the impedance halves. The material matters directly too: the quaternary alloy conducts heat more than ten times worse than InP.</p>
+</details>
 
 <figure class="fig narrow">
 <svg class="sch" viewBox="0 0 560 206" role="img" aria-label="Heat path of a laser chip: heat generated in the active stripe flows down through solder, submount, optional thermoelectric cooler and heat sink. Beside it the equivalent circuit: a heat source in parallel with a thermal impedance.">
@@ -189,6 +204,9 @@ $$ Z_T \approx \frac{\ln(4h/w)}{\pi\,\xi\,l} $$
 <div class="key-row"><span><i class="sw m-iiiv"></i>III-V laser chip</span><span><i class="sw m-solder"></i>solder</span><span><i class="sw m-glass"></i>ceramic submount</span><span><i class="sw m-poly"></i>cooler</span><span><i class="sw m-metal"></i>metal heat sink</span><span><i class="sw c-opt"></i>light out, P<sub>out</sub></span><span><i class="sw c-heat"></i>heat flow</span></div>
 <figcaption><b>Drawn:</b> left, cross-section of a laser chip mounted active-stripe down on solder, submount, optional thermoelectric cooler and heat sink (materials in the key), with downward arrows for heat flow; right, its thermal circuit: dissipated power $P_D$ through the thermal impedance $Z_T$ lifts the junction temperature $T_j$ above the heat sink by $\Delta T = P_D Z_T$. Heat flows from the active stripe to the sink through the thermal impedance $Z_T$. Mounting the chip junction-side down shortens the path.</figcaption>
 </figure>
+<details class="inwords"><summary>In words</summary>
+<p>The electrical analogy of (C4.4) drawn out literally: the dissipated power is a current source, the thermal impedance a resistor, the heat sink is ground, and the junction sits above it by the "voltage" across the resistor.</p>
+</details>
 
 <p>The demo closes the loop described in the lead. The junction temperature sets the threshold and the slope through the two exponentials, these set the output power, and the output power sets the dissipation and so the junction temperature. The loop is solved at each current. With the thermal impedance at zero the curves are straight lines; raising it bends them over.</p>
 
@@ -296,6 +314,10 @@ Course.demo('#demo-li', {
   }
 });
 </script>
+<details class="inwords"><summary>In words</summary>
+<p>At the defaults ($T_0 = 60$ K, $T_\eta = 150$ K, $Z_T = 100$ K/W, $R_s = 6\,\Omega$) the cold threshold is 10.0 mA at 25 °C and 23.0 mA at 75 °C. At 100 mA the junction on the 25 °C curve is 13.1 K above ambient and the wall-plug efficiency is 15.5 %: only about a sixth of the electrical power comes out as light, even at room temperature. At 75 °C it nearly halves, to 8.9 %, and that curve rolls over at 27.6 mW, at 264 mA.</p>
+<p>Raise $T_0$ towards 250 K and the four thresholds bunch together: the direction of the high-$T_0$ materials in the table of Section 1. A larger series resistance makes the curves bend over sooner, because the resistive heating grows as the current squared; a larger $T_\eta$ brings the slopes of the warm curves closer to the cold one.</p>
+</details>
 
 <div class="ex" data-title="Coldren's Example 2.5, reproduced">
 <p>A 250 µm long, 3 µm wide ridge laser ($l = 250\um$, $w = 3\um$) on a 100 µm InP substrate ($h = 100\um$, $\xi = 0.6\un{W/cm\cdot K}$ in Coldren's numbers): $I_{th} = 15\un{mA}$, $\eta_d = 0.482$ (both facets), $h\nu/q = 0.8\un{V}$, $R_s = 50\,\Omega$, $V_d = 0.88\un{V}$, $T_0 = 25\un{K}$, $T_\eta = 110\un{K}$, driven at 50 mA. Thermal impedance, (C4.5):</p>
@@ -313,6 +335,9 @@ $$ \begin{aligned}
 </div>
 
 <div class="trap"><p><b>"25 °C" on a datasheet is the case, not the junction.</b> Lifetime, wavelength and threshold follow the junction temperature $T_j = T_{case} + P_D Z_T$. A laser dissipating 1 W through 20 K/W runs 20 K hotter than its package says.</p></div>
+<details class="inwords"><summary>In words</summary>
+<p>So whenever a laser specification gives a temperature, ask which one it is: every equation in this chapter needs the junction temperature, and the case temperature is only the starting point.</p>
+</details>
 </section>
 
 <section class="sec" id="drift">
@@ -325,6 +350,9 @@ $$ \begin{aligned}
 $$ \lambda_B = 2\,\neff\,\Lambda \quad\Longrightarrow\quad \frac{1}{\lambda}\frac{\dd\lambda}{\dd T} = \frac{1}{\neff}\frac{\dd \neff}{\dd T} + \alpha_L \qquad\Rightarrow\qquad \frac{\dd\lambda}{\dd T} \approx 0.1\un{nm/K} $$
 <div class="where">$\Lambda$ grating period · $\alpha_L$ thermal expansion (small next to the index term) · the gain peak moves ≈ 0.5 nm/K, five times faster, so a Fabry–Perot spectrum drifts and hops with the gain</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Why a Fabry–Perot laser hops: with no grating to pin it, it lases on whichever cavity mode sits nearest the gain peak, and the peak moves five times faster than the modes, so it soon slides past one mode to the next. In a DFB the grating, not the gain peak, picks the wavelength, so the line moves smoothly at the slower rate.</p>
+</details>
 <p>Where (C4.6) comes from: the Bragg condition is a product of two temperature-dependent factors, so its logarithmic derivative splits into a sum of fractional rates, one for the index and one for the period. Approximation: the wavelength dependence (dispersion) of $\neff$ is neglected; keeping it, as in Coldren's differential of the mode condition (Eq. (5.71) <a class="cite" href="#src-1">[1]</a>), multiplies the right-hand side by $\neff/n_g$.</p>
 <div class="deriv">
 <div class="dl"><div class="dm">$$ \lambda_B = 2\,\neff(T)\,\Lambda(T) $$</div><div class="dw">Bragg condition of the DFB grating; both the effective index and the period change with temperature, and $\lambda = \lambda_B$ is the lasing wavelength</div></div>
@@ -352,6 +380,10 @@ $$ \lambda_B = 2\,\neff\,\Lambda \quad\Longrightarrow\quad \frac{1}{\lambda}\fra
 $$ \Delta\lambda_{\mathrm{walk}} = \left(\frac{\dd\lambda_{\mathrm{laser}}}{\dd T} - \frac{\dd\lambda_{\mathrm{filter}}}{\dd T}\right)\Delta T = (0.100 - 0.070)\un{nm/K}\times 70\un{K} = 2.1\un{nm} $$
 <div class="where">2.1 nm ≈ 2.6 channels of a 100 GHz grid at 1550 nm (0.8 nm each). Laser and filter do not track even at the same temperature.</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The pattern of the drift table above: the gain peak is the fastest by far; the DFB line and the silicon filter are both slower and close to each other, but not equal, the filter somewhat slower. That small difference is the subject of this card.</p>
+<p>You might hope that a laser and a silicon filter at the same temperature would move together and stay aligned. They do not: each moves at its own rate, and a difference of only 0.03 nm/K becomes more than two channels of a dense grid over 70 K. A receiver filter aligned at one temperature would be looking at the wrong channel at the other.</p>
+</details>
 
 <div class="demo" id="demo-drift"></div>
 <script>
@@ -392,6 +424,10 @@ Course.demo('#demo-drift', {
   }
 });
 </script>
+<details class="inwords"><summary>In words</summary>
+<p>At the defaults (laser 0.1 nm/K, filter 0.07 nm/K, 70 K rise, ring $Q$ = 10 000, C-band) the laser has moved 7.00 nm, the filter 4.90 nm, and the walk-off is 2.10 nm: 2.6 channels of the 100 GHz grid, or 13.5 ring linewidths $\lambda/Q$. The walk-off covers one ring linewidth every 5.2 K, while a 13 nm CWDM passband gives the laser 130 K of room.</p>
+<p>Switch to the O-band: the walk-off is the same in nanometres but rises to 3.7 channels of 100 GHz. Set the filter drift equal to the laser drift and the walk-off line lies flat on zero, the ideal case of perfect tracking.</p>
+</details>
 
 </section>
 
@@ -405,12 +441,18 @@ Course.demo('#demo-drift', {
 $$ \mathrm{AF} = \frac{t_F(T_{\mathrm{use}})}{t_F(T_{\mathrm{stress}})} = \exp\!\left[\frac{E_a}{k_B}\left(\frac{1}{T_{\mathrm{use}}} - \frac{1}{T_{\mathrm{stress}}}\right)\right] $$
 <div class="where">$t_F$ time to failure · $E_a$ activation energy of the degradation mechanism · $k_B = 8.617\e{-5}\un{eV/K}$ · temperatures in kelvin, at the junction</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The use temperature is lower than the stress temperature, so $1/T_{\mathrm{use}}$ is the larger term, the bracket is positive and AF is greater than one: how many times longer the laser lives in use than in the hot test. A larger activation energy makes the same temperature step count for more. And "at the junction" means the case temperature plus $P_DZ_T$: a poor heat path shortens the life through this exponential.</p>
+</details>
 <p>The acceleration factor converts a lifetime measured hot into a lifetime in use. For a system the quantity of interest is the failure rate, counted in FIT. With a constant rate per laser the rates of $N$ lasers add, and the mean time between failures is the reciprocal of the sum.</p>
 
 <div class="eq" data-label="Failure rate of many lasers" data-src="Definition of FIT (failures in time)">
 $$ 1\un{FIT} = \frac{1\ \text{failure}}{10^9\ \text{device-hours}}, \qquad \lambda_{\mathrm{system}} = N\cdot\mathrm{FIT}, \qquad \mathrm{MTBF} = \frac{10^9\un{h}}{N\cdot\mathrm{FIT}} $$
 <div class="where">FIT failures in time, per laser · $N$ lasers in the system · $\lambda_{\mathrm{system}}$ system failure rate · MTBF mean time between failures</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Ten to the nine device-hours is a very long time for one laser, so a single laser looks very reliable. The trouble is the factor $N$: a switch with hundreds of lasers adds all their rates, and the system MTBF shrinks by the same factor. That is why reliability belongs in an architecture chapter.</p>
+</details>
 
 <div class="demo" id="demo-life"></div>
 <script>
@@ -440,6 +482,10 @@ Course.demo('#demo-life', {
   }
 });
 </script>
+<details class="inwords"><summary>In words</summary>
+<p>At the defaults (0.7 eV, a 55 °C junction, 200 FIT at 85 °C, 512 lasers) the lifetime is 7.95 times that at 85 °C, so each laser runs at 25.1 FIT. For the system that is 12 900 FIT: 0.11 laser failures per year, a mean time between failures of 8.87 years.</p>
+<p>Drag the junction temperature towards 100 °C and watch the failures per year climb. A larger activation energy makes the curve steeper: the same temperature change buys, or costs, more lifetime. Changing the number of lasers leaves the acceleration factor alone but scales the system rate and the MTBF directly.</p>
+</details>
 
 <div class="ex" data-title="Forty kelvin cooler">
 <p>Stress at 85 °C (358 K), use at 45 °C (318 K), in the acceleration factor (C4.8):</p>
@@ -458,12 +504,18 @@ $$ \begin{aligned} \mathrm{AF} &= \exp\!\left[\frac{E_a}{k_B}\left(\frac{1}{T_{\
 $$ \begin{aligned} P_{\mathrm{mod}}\,[\mathrm{dBm}] &= P_{\mathrm{laser}} - L_{\mathrm{conn}} - L_{\mathrm{fibre\to chip}} - 10\log_{10}N - L_{\mathrm{excess}} \\[4pt] \Longleftrightarrow\quad P_{\mathrm{laser}} &= N\cdot P_{\mathrm{mod}}\cdot\prod(\text{losses}) \end{aligned} $$
 <div class="where">$P_{\mathrm{mod}}$ power at each modulator input · $P_{\mathrm{laser}}$ laser power per fibre · first line in dB, second in linear units · $N$ modulators fed from one laser fibre · $L_{\mathrm{conn}}$ connector loss · $L_{\mathrm{fibre\to chip}}$ coupling loss into the silicon chip (<a data-ch-link="B5"></a>) · $L_{\mathrm{excess}}$ splitter excess loss</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The $10\log_{10}N$ term is not a loss in the sense of wasted light: each modulator simply gets its share. For the budget it counts the same way, though: every doubling of the number of modulators per fibre takes 3 dB more from the laser.</p>
+</details>
 <p>Read the other way, the second line gives the laser power needed for a required power at each modulator. That optical power has to be made from electrical power. The wall-plug efficiency sets the ratio, and a cooler, if there is one, adds its own consumption.</p>
 
 <div class="eq" data-label="Electrical cost of the light" data-src="Definition of wall-plug efficiency, Coldren (2012) §2.8.3" data-cite="1">
 $$ P_{\mathrm{elec}} = \frac{P_{\mathrm{laser}}}{\eta_{wp}} \;(+\,P_{\mathrm{cooler}}), \qquad \eta_{wp} = \frac{P_{\mathrm{out}}}{I\,V} $$
 <div class="where">$P_{\mathrm{elec}}$ electrical power drawn · $P_{\mathrm{cooler}}$ thermoelectric-cooler power, if cooled · $I$, $V$ laser current and voltage</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>So every decibel lost on the way to the modulator has to be made up at the laser, and every milliwatt at the laser costs $1/\eta_{wp}$ milliwatts at the wall. A hotter laser, with a higher threshold and a lower slope, makes less light from the same electrical power: another reason to keep it cool.</p>
+</details>
 
 <p>ELSFP = external laser small form-factor pluggable (Optical Internetworking Forum, OIF): a front-panel laser module with a blind-mate optical connector at the rear, so high optical power is not exposed at the faceplate. Classes from OIF-ELSFP-02.0 (January 2025), Table 6, per wavelength per core, ±1.5 dB tolerance; the first edition, 01.0, is dated August 2023.</p>
 
@@ -525,8 +577,16 @@ Course.demo('#demo-els', {
   }
 });
 </script>
+<details class="inwords"><summary>In words</summary>
+<p>From the class table above: stepping up one class buys exactly one more doubling of the split: one class per factor of two in modulators per fibre.</p>
+<p>At the defaults (HP class, 17 dBm; four channels per fibre; 0.5 dB connectors, 1.5 dB fibre-to-chip, 6.5 dB modulator and routing, 2.5 dB mux and out-coupling; 15 % wall-plug; 0 dBm required) the 1:4 split costs 6.2 dB, each modulator sees 8.8 dBm, and the total loss is 17.2 dB. The launched power is −0.2 dBm, so the badge reads short by 0.2 dB. The laser draws 334 mW, 83.5 mW per channel.</p>
+<p>Step up to VHP, 20 dBm: a margin appears and the electrical power doubles. Two channels per fibre give a similar margin but need twice as many lasers; eight channels need two classes more, UHP. The wall-plug efficiency changes only the electrical readouts: the optical budget does not care, the power bill does.</p>
+</details>
 
 <div class="trap"><p><b>More power per fibre is not free.</b> Silicon waveguides lose light to two-photon and free-carrier absorption above a few tens of milliwatts (<a data-ch-link="B1"></a>), so a 23 dBm fibre must be split before the light enters narrow silicon. The fibre must also preserve polarisation, because the chip's couplers and modulators accept one polarisation only.</p></div>
+<details class="inwords"><summary>In words</summary>
+<p>So the remedy for the budget, a bigger laser, runs into the silicon itself: 200 mW cannot simply be poured into one narrow waveguide, and the fibre that carries it must keep the polarisation the chip expects.</p>
+</details>
 </section>
 
 <section class="sec" id="cavities">
@@ -586,6 +646,9 @@ Course.demo('#demo-els', {
 $$ \mathrm{FSR}_{\mathrm{Vernier}} = \frac{\mathrm{FSR}_1\,\mathrm{FSR}_2}{\left|\mathrm{FSR}_1 - \mathrm{FSR}_2\right|} \qquad\text{e.g. } \frac{200 \times 220}{20} = 2200\un{GHz} $$
 <div class="where">$\mathrm{FSR}_{1,2}$ free spectral ranges of the two rings, here in frequency ($\Delta f_{\mathrm{FSR}}$ of <a data-ch-link="B4"></a>) · a small heater shift of one ring moves the coincidence by a whole ring FSR: wide tuning from little heat · the long, low-loss silicon cavity also narrows the linewidth (<a data-ch-link="C3"></a>).</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Look at the denominator: the closer the two free spectral ranges, the wider the Vernier range. Two nearly equal rings give one coincidence over a very wide span, which is what makes the laser single-mode, and the same small difference is the tuning lever.</p>
+</details>
 
 <p>In the example the two spacings differ by 20 GHz and the combs coincide every 2200 GHz, eleven periods of the first ring. The figure shows the layout and, below it, the two combs with the coincidences boxed.</p>
 
@@ -622,6 +685,9 @@ $$ \mathrm{FSR}_{\mathrm{Vernier}} = \frac{\mathrm{FSR}_1\,\mathrm{FSR}_2}{\left
 <div class="key-row"><span><i class="sw m-iiiv"></i>III-V gain</span><span><i class="sw m-si"></i>silicon</span><span><i class="sw c-opt"></i>waveguide; dashed boxes: where the combs coincide</span><span><i class="sw c-heat"></i>heater (dashed)</span><span><i class="sw line"></i>ring 1 comb</span><span><i class="sw c-ctrl"></i>ring 2 comb</span></div>
 <figcaption><b>Drawn:</b> top view of a hybrid external-cavity laser: a III-V gain chip butt-coupled to a silicon chip with a phase heater, two rings with heaters and a loop mirror (heaters dashed); below, the two combs of ring resonances on a common wavelength axis, which coincide at only one wavelength per Vernier FSR. The gain chip's left facet is the output mirror; ring pair and loop mirror form a tunable, narrow-band back mirror.</figcaption>
 </figure>
+<details class="inwords"><summary>In words</summary>
+<p>The cavity runs from the left facet of the gain chip, through both rings, to the loop mirror and back. Light makes the round trip only at a wavelength that passes both rings; the heaters are the controls.</p>
+</details>
 
 </section>
 
@@ -692,6 +758,9 @@ $$ \mathrm{FSR}_{\mathrm{Vernier}} = \frac{\mathrm{FSR}_1\,\mathrm{FSR}_2}{\left
 <div class="key-row"><span><i class="sw c-opt"></i>light: guided path, arrows, the optical mode (shaded glow) and, in panel 4, the quantum dots (red dots)</span><span><i class="sw m-poly"></i>adhesive (panel 3)</span></div>
 <figcaption><b>Drawn:</b> four ways to put a III-V laser on silicon, one panel each: heterogeneous bonding, flip-chip in a trench, micro-transfer printing and direct growth; panels 1 and 3 are cross-sections across the waveguide (light travels into the page), panels 2 and 4 side views along the light path.</figcaption>
 </figure>
+<details class="inwords"><summary>In words</summary>
+<p>There are two coupling styles here. In panels 1 and 3 the light moves from the III–V into the silicon from above, through the shared mode; in panels 2 and 4 it is passed end to end, butt-coupled.</p>
+</details>
 
 <div class="tbl-wrap"><table class="tbl">
 <thead><tr><th>Approach</th><th>Coupling</th><th>Alignment</th><th>Heat path</th><th>Test before commitment</th><th>Examples</th></tr></thead>
@@ -702,12 +771,18 @@ $$ \mathrm{FSR}_{\mathrm{Vernier}} = \frac{\mathrm{FSR}_1\,\mathrm{FSR}_2}{\left
 <tr><td>Micro-transfer printing</td><td>evanescent</td><td>stamp, ≈ µm</td><td>as bonded</td><td>coupons can be screened</td><td>research and pilot lines</td></tr>
 <tr><td>Direct quantum-dot growth</td><td>butt</td><td>lithographic</td><td>to the silicon substrate: good</td><td>after growth</td><td>university groups; Quintessent (heterogeneous quantum-dot first)</td></tr>
 </tbody></table></div>
+<details class="inwords"><summary>In words</summary>
+<p>Read the table by column and a trade appears. The approaches with the best alignment, lithographic, can be tested only late, and bonding among them has the worst heat path; those that can be tested first, the external module and the flip-chip die, need a fibre or a mechanical placement. The heat-path column brings back the first half of the chapter: a laser that cannot shed its heat has a higher threshold, a moving line and a shorter life.</p>
+</details>
 
 <div class="industry" data-title="who puts lasers where">
 <p><span class="co">Intel</span> bonds InP material onto 300 mm silicon wafers; in 2022 Intel Labs announced an eight-wavelength DFB array made this way, with the gratings defined in the silicon. <span class="co">OpenLight</span> offers InP lasers, amplifiers and modulators on <span class="co">Tower Semiconductor</span>'s PH18DA silicon photonics process. <span class="co">Scintil Photonics</span> offers LEAF Light, a single-chip source with 8 or 16 wavelengths per port at 200 or 100 GHz spacing; in February 2026 Tower and Scintil announced that Scintil's SHIP heterogeneous-integration technology is validated on Tower's silicon photonics platform.</p>
 <p><span class="co">Ayar Labs</span> takes the opposite route: its SuperNova is a remote source with up to 16 wavelengths on up to 16 ports.</p>
 <p><b>The shared challenge:</b> enough optical power per wavelength, on the grid, over the whole temperature range, at a failure rate that hundreds of lasers per switch can tolerate, with a way to replace the one that fails. <span class="asof">Company facts from press releases and conference papers, as of 2026.</span></p>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>The shared challenge is this chapter in one sentence: power per wavelength is the budget of Section 5, on the grid over temperature is the drift of Section 3, the failure rate with hundreds of lasers is Section 4, and replacing the one that fails is the reason for the external laser source.</p>
+</details>
 </section>
 
 <section class="sec check" id="check">
@@ -730,6 +805,9 @@ $$ \mathrm{FSR}_{\mathrm{Vernier}} = \frac{\mathrm{FSR}_1\,\mathrm{FSR}_2}{\left
 $$ G_0 = \exp\!\big[(\Gamma g_0 - \alpha_i)L\big], \qquad G = G_0\,\exp\!\left[-\frac{(G-1)}{G}\frac{P_{\mathrm{out}}}{P_s}\right] $$
 <div class="where">$G_0$ small-signal gain · $\Gamma$ confinement factor · $g_0$ small-signal material gain · $\alpha_i$ internal loss · $L$ length · $G$ saturated gain at output power $P_{\mathrm{out}}$ · $P_s$ saturation power of the gain medium · noise figure ≥ 3 dB for a high-gain amplifier</div>
 </div>
+<details class="inwords"><summary>In words</summary>
+<p>Read the second part at its two limits. When $P_{\mathrm{out}} \ll P_s$ the exponent is close to zero and $G = G_0$; as $P_{\mathrm{out}}$ grows towards $P_s$ the gain drops below its small-signal value. So an SOA gives its full gain only for weak signals, and it always adds noise.</p>
+</details>
 </section>
 
 <section class="sec sources" id="sources">
