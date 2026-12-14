@@ -463,13 +463,14 @@ $$ \mathrm{BER} = \tfrac12\,e^{-N_p}, \qquad \bar P_{\mathrm{rec}} = \bar N_p\,h
 <tr><td>$10^{-12}$</td><td class="num">26.9</td><td class="num">13.5</td><td>raw Ethernet target</td></tr>
 <tr><td>$2.4\times10^{-4}$</td><td class="num">7.6</td><td class="num">3.8</td><td>with KP4 FEC behind it</td></tr>
 </tbody></table></div>
+<p>The photon count hardly depends on the target: the eight decades of BER from $2.4\times10^{-4}$ to $10^{-12}$ cost only 3.5 times the photons (7.6 → 26.9).</p>
 
 <div class="ex" data-title="How far is a real receiver from the limit?">
 <p>50 Gb/s on–off keying at 1310 nm ($h\nu = 1.52\e{-19}$ J), BER $10^{-12}$. From $\mathrm{BER} = \tfrac12\,e^{-N_p}$ (G3.12): $N_p = \ln\big(1/(2\,\mathrm{BER})\big) = 26.9$ photons in a one, $\bar N_p = \tfrac12 N_p = 13.5$ per bit:</p>
 $$ \bar P_{\mathrm{quantum}} = \bar N_p\,h\nu\,B\ \text{(G3.12)} = 13.5 \times 1.52\e{-19}\un{J} \times 50\e{9}\un{s^{-1}} = 0.10\un{µW} = -39.9\un{dBm} $$
 <p>Compare the thermal-limited PIN receiver of Section 3 ($\sigma_T = 1.74\un{µA}$, $\mathcal{R} = 0.8$ A/W). <b>With equal noise $\sigma_1 = \sigma_0 = \sigma_T$, a dark zero ($I_0 = 0$)</b> and a one at $I_1 = 2\mathcal{R}\bar P$, the Q factor (G3.9) gives its sensitivity at $\mathcal{Q} = 7.03$, the Q of BER $10^{-12}$:</p>
 $$ \mathcal{Q} = \frac{I_1 - I_0}{\sigma_1 + \sigma_0}\ \text{(G3.9)} = \frac{2\mathcal{R}\bar P}{2\sigma_T} \;\Rightarrow\; \bar P = \frac{\mathcal{Q}\,\sigma_T}{\mathcal{R}} = \frac{7.03 \times 1.74\un{µA}}{0.8\un{A/W}} = 15.3\un{µW} = -18.2\un{dBm} $$
-<p>That is about 2 000 photons per bit, 22 dB above the limit. Agrawal <a class="cite" href="#src-1">[1]</a> quotes the same gap: 20 dB or more for real receivers.</p>
+<p>That is about 2 000 photons per bit, 22 dB above the limit: the gap is what the electronics cost, not physics. Agrawal <a class="cite" href="#src-1">[1]</a> quotes the same gap: 20 dB or more for real receivers.</p>
 </div>
 </section>
 
@@ -688,7 +689,7 @@ $$ I(t) \approx I_p\left[1 + 2\sqrt{R_1R_2}\,\cos\theta(t)\right] \qquad\Longrig
 </div>
 <div class="eq" data-label="Worst-case MPI penalty, PAM-m" data-src="Bhatt &amp; Smith (Inphi), “Estimating MPI Penalty”, IEEE P802.3bs SMF ad hoc, January 2016, slides 7–9 (upper bound, discount factor D = 1; checked against their Table 1)" data-cite="6">
 $$ PP_{\mathrm{MPI}} \le 10\log_{10}\frac{1}{1 - x}\ \text{dB}, \qquad x = 4\,(m-1)\,S\,\frac{ER}{ER-1}, \qquad S = \sum_{\text{pairs } i \lt j}\sqrt{R_iR_j} $$
-<div class="where">$PP_{\mathrm{MPI}}$ optical power penalty · $m$ number of levels (2 for NRZ, 4 for PAM4) · $S$ sum over every pair of reflection points, including the transmitter and the receiver · $(m-1)$ is the PAM4 handicap: the same peak-to-peak beat against one third of the eye</div>
+<div class="where">$PP_{\mathrm{MPI}}$ optical power penalty · $m$ number of levels (2 for NRZ, 4 for PAM4) · $S$ sum over every pair of reflection points, including the transmitter and the receiver, of field amplitudes $\sqrt{R_iR_j}$, not of powers · $(m-1)$ is the PAM4 handicap: the same peak-to-peak beat against one third of the eye</div>
 </div>
 
 <div class="ex" data-title="Two connectors in a PAM4 link">
@@ -696,7 +697,7 @@ $$ PP_{\mathrm{MPI}} \le 10\log_{10}\frac{1}{1 - x}\ \text{dB}, \qquad x = 4\,(m
 $$ S = \sum_{\text{pairs } i \lt j}\sqrt{R_iR_j}\ \text{(G3.19)} = \underbrace{2.5\e{-3}}_{\text{Tx–Rx}} + \underbrace{4 \times 8.9\e{-4}}_{\text{Tx or Rx with a connector}} + \underbrace{3.2\e{-4}}_{\text{connector pair}} = 6.4\e{-3} $$
 $$ x = 4\,(m-1)\,S\,\frac{ER}{ER-1}, \quad PP_{\mathrm{MPI}} \le 10\log_{10}\frac{1}{1 - x}\ \text{(G3.19)}: $$
 $$ x_{\mathrm{PAM4}} = 4 \times 3 \times 6.4\e{-3} \times \frac{3.98}{2.98} = 0.102 \;\Rightarrow\; 0.47\un{dB}, \qquad x_{\mathrm{NRZ}} = 0.034 \;\Rightarrow\; 0.15\un{dB} $$
-<p>Bhatt &amp; Smith's <a class="cite" href="#src-6">[6]</a> table gives the same 0.47 dB. Angled connectors at −55 dB bring the PAM4 bound down to 0.20 dB, of which 0.18 dB is the transmitter–receiver pair alone.</p>
+<p>Bhatt &amp; Smith's <a class="cite" href="#src-6">[6]</a> table gives the same 0.47 dB. Angled connectors at −55 dB bring the PAM4 bound down to 0.20 dB, of which 0.18 dB is the transmitter–receiver pair alone: better connectors cannot remove the two ends of the link.</p>
 </div>
 
 <div class="industry" data-title="RIN and reflections at 100G and 200G per lane">
