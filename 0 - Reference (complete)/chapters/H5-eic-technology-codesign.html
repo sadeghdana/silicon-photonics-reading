@@ -108,7 +108,7 @@ $$ \begin{gathered} A_0^{\mathrm{HBT}} = \frac{V_R}{V_T}\;\;\Big(\approx \frac{V
 </div>
 <details class="inwords"><summary>In words</summary>
 <p>$f_T$ is a ratio: how much current the device gives per volt at its input, against how much capacitance that input loads onto whatever drives it.</p>
-<p>The gain card is the heart of the section. A bipolar transistor is steered by $V_T \approx 25$ mV, a field-effect transistor needs an overdrive of a few hundred millivolts, so for the same drop across the load the bipolar stage gains several times more. With a low supply, $V_R$ cannot grow to make up for it.</p>
+<p>The gain card is the heart of the section. A bipolar transistor is steered by $V_T \approx 25$ mV. A field-effect transistor needs an overdrive of a few hundred millivolts. So for the same drop across the load the bipolar stage gains several times more, and with a low supply $V_R$ cannot grow to make up for it.</p>
 </details>
 
 <p>The next card turns the transimpedance limit $R_T \le A_0 f_A/(2\pi C_T BW^2)$ (H1.9) round: for a wanted $BW$, $R_T$ and $C_T$ it gives the gain–bandwidth product the amplifier must supply. <b>Assuming $A_0 f_A \approx f_T/2$</b> (one stage loaded by about twice its own input capacitance) converts that into a required $f_T$.</p>
@@ -118,7 +118,8 @@ $$ A_0 f_A \;\ge\; 2\pi\,C_T\,BW^2\,R_T \qquad\Longrightarrow\qquad f_T \;\gtrsi
 <div class="where">$A_0 f_A$ gain–bandwidth product of the voltage amplifier · $BW$ 3 dB bandwidth · $R_T$ transimpedance of the TIA core</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>The step from the first form to the second is only the assumption $A_0 f_A \approx f_T/2$: half of $f_T$ must cover $2\pi C_T BW^2 R_T$, so $f_T$ must cover twice that. Double the bandwidth and four times the $f_T$ is needed; halve the capacitance and half is enough.</p>
+<p>The step from the first form to the second is only the assumption $A_0 f_A \approx f_T/2$. Half of $f_T$ must cover $2\pi C_T BW^2 R_T$, so $f_T$ must cover twice that.</p>
+<p>In practice: double the bandwidth and four times the $f_T$ is needed; halve the capacitance and half is enough.</p>
 </details>
 <p>Where (H5.3) comes from: following Säckinger (2018) §6.2, p. 216 <a class="cite" href="#src-1">[1]</a>, start from the pole frequency of the shunt-feedback TIA with a single-pole amplifier, (H1.6) of <a data-ch-link="H1"></a>, demand a response without peaking, and solve for the amplifier instead of for $R_T$.</p>
 <div class="deriv">
@@ -138,7 +139,13 @@ $$ V_{pp,\mathrm{diff}} = 2\,V_{pp,\mathrm{se}}, \qquad N_{\mathrm{stack}} \;\ge
 <div class="where">$V_{pp,\mathrm{se}}$, $V_{pp,\mathrm{diff}}$ swing per output and differential · $V_{\mathrm{headroom}}$ bias headroom (0.3 V in the demo) · $BV$ what one device survives ($BV_{CEO}$, open-base breakdown, conservative; or the CMOS supply) · $N_{\mathrm{stack}}$ devices in series. Topologies: <a data-ch-link="H4"></a></div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>As a recipe: take the differential swing the modulator wants, put half of it on each output, add the bias headroom, divide by what one device survives and round up. That is how many devices must share the voltage, one on top of the other.</p>
+<p>As a recipe:</p>
+<ul>
+<li>take the differential swing the modulator wants and put half of it on each output;</li>
+<li>add the bias headroom;</li>
+<li>divide by what one device survives, and round up.</li>
+</ul>
+<p>That is how many devices must share the voltage, one on top of the other.</p>
 </details>
 
 <p>The table lists published processes against these three numbers. Within one process the faster HBT has the lower breakdown: the high-voltage device gives up $f_T$ for $BV_{CEO}$.</p>
@@ -249,8 +256,13 @@ Course.demo('#demo-tech', {
 });
 </script>
 <details class="inwords"><summary>In words</summary>
-<p>At the defaults (55 GHz, 200 Ω, 60 fF, $A_0 f_A = 0.5\,f_T$, 1 V per output) the requirement is $A_0 f_A = 228$ GHz, i.e. $f_T \ge 456$ GHz, and only SG13G3Cu (250 GHz available) qualifies: 1 of 6. For the driver, both SG13G2 devices need a single transistor for 1 V per output.</p>
-<p>Lower $C_T$ and the requirement line drops and more bars pass; raise the bandwidth and it climbs fast, with the square. Raise the swing to see where the fast SG13G2 needs two devices in series while the high-voltage device still manages with one. A near miss may still be possible with post-amplifier gain and inductive peaking.</p>
+<p>At the defaults (55 GHz, 200 Ω, 60 fF, $A_0 f_A = 0.5\,f_T$, 1 V per output) the requirement is $A_0 f_A = 228$ GHz, i.e. $f_T \ge 456$ GHz. Only SG13G3Cu (250 GHz available) qualifies: 1 of 6. For the driver, both SG13G2 devices need a single transistor for 1 V per output.</p>
+<ul>
+<li>Lower $C_T$: the requirement line drops and more bars pass.</li>
+<li>Raise the bandwidth: the line climbs fast, with the square.</li>
+<li>Raise the swing: the fast SG13G2 needs two devices in series, while the high-voltage device still manages with one.</li>
+</ul>
+<p>A near miss may still be possible with post-amplifier gain and inductive peaking.</p>
 </details>
 
 <div class="ex" data-title="A 200G-per-lane TIA core">
@@ -358,7 +370,12 @@ $$ \begin{aligned} A_0 f_A &\ge 2\pi\,C_T\,BW^2\,R_T = 2\pi \times 60\e{-15} \ti
 </tbody></table></div>
 <p class="lead">Säckinger (2018) §3.4 <a class="cite" href="#src-1">[1]</a>, pp. 77–79; more examples in <a data-ch-link="K1"></a>, Course 4. <span class="asof">as of 2026</span></p>
 <details class="inwords"><summary>In words</summary>
-<p>No choice is free: monolithic removes the joint but ties the design to one transistor node; bumping allows any transistor but adds a joint; hybrid bonding shrinks the joint almost to nothing but cannot be reworked and brings the heat close.</p>
+<p>No choice is free:</p>
+<ul>
+<li>monolithic removes the joint, but ties the design to one transistor node;</li>
+<li>bumping allows any transistor, but adds a joint;</li>
+<li>hybrid bonding shrinks the joint almost to nothing, but cannot be reworked and brings the heat close.</li>
+</ul>
 </details>
 </section>
 
@@ -423,7 +440,8 @@ $$ f_{\mathrm{res}} = \frac{1}{2\pi\sqrt{L\,C}}, \qquad Q = \frac{1}{R}\sqrt{\fr
 </div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>$L$ is absent from $a_1$, adds $L(C_A + C_j)$ to $a_2$, and is the only reason $a_3$ exists. Set $L = 0$ and the two-node result of <a data-ch-link="D5"></a> returns: the inductance turns a gentle second-order roll-off into a third-order response that can peak. (H5.6) shows the danger without solving the cubic.</p>
+<p>Where $L$ enters: it is absent from $a_1$, adds $L(C_A + C_j)$ to $a_2$, and is the only reason $a_3$ exists.</p>
+<p>Set $L = 0$ and the two-node result of <a data-ch-link="D5"></a> returns. So the inductance turns a gentle second-order roll-off into a third-order response that can peak. (H5.6) shows the danger without solving the cubic.</p>
 </details>
 <p>Where (H5.5) comes from: the circuit of the figure has one node between the joint and the ring, at the top of $C_A$; call its voltage $V_A$. Divide it down to the junction, write Kirchhoff's current law at that node, and collect powers of $s$.</p>
 <div class="deriv">
@@ -599,8 +617,13 @@ $$ \Delta P_{\mathrm{sens}} = \begin{cases} 5\log_{10}(C_D'/C_D) & \text{re-size
 })();
 </script>
 <details class="inwords"><summary>In words</summary>
-<p>At the defaults (0.5 mm wirebond, 500 pH and 30 fF, 20 fF ESD, 50 Ω driver, $R_I = 50$ Ω, 100G PAM4 with Nyquist at 26.6 GHz) the joint resonates at 24 GHz. The transmit response peaks by +4.0 dB close to Nyquist and falls through −3 dB at 34.9 GHz, far below the on-die curve; the receive response peaks by +6.7 dB just above Nyquist and crosses −3 dB at 48.9 GHz. A wirebond can widen the receive bandwidth, Säckinger's series-inductor trick, but only with peaking a PAM4 eye will not forgive.</p>
-<p>Switch to a micro-bump and both curves fold back onto the on-die references; a longer wirebond moves the peak into the band. Setting the ESD capacitance to zero shows how much of the penalty it carried. Changing the lane moves the Nyquist line against a fixed resonance.</p>
+<p>At the defaults (0.5 mm wirebond, 500 pH and 30 fF, 20 fF ESD, 50 Ω driver, $R_I = 50$ Ω, 100G PAM4 with Nyquist at 26.6 GHz) the joint resonates at 24 GHz.</p>
+<ul>
+<li>Transmit: the response peaks by +4.0 dB close to Nyquist and falls through −3 dB at 34.9 GHz, far below the on-die curve.</li>
+<li>Receive: the response peaks by +6.7 dB just above Nyquist and crosses −3 dB at 48.9 GHz.</li>
+</ul>
+<p>So a wirebond can widen the receive bandwidth (Säckinger's series-inductor trick), but only with peaking a PAM4 eye will not forgive.</p>
+<p>Switch to a micro-bump and both curves fold back onto the on-die references. A longer wirebond moves the peak into the band. Setting the ESD capacitance to zero shows how much of the penalty it carried. Changing the lane moves the Nyquist line against a fixed resonance.</p>
 </details>
 
 <div class="tbl-wrap"><table class="tbl">
@@ -614,7 +637,8 @@ $$ \Delta P_{\mathrm{sens}} = \begin{cases} 5\log_{10}(C_D'/C_D) & \text{re-size
 </tbody></table></div>
 <p class="lead">L, C: typical orders of magnitude (wire ≈ 1 nH/mm, Bogatin's rule of thumb; packaging in K4, Course 4). Bandwidths, penalties: the demo at 20 pH / 10 fF, 60 pH / 35 fF, 1 nH / 30 fF.</p>
 <details class="inwords"><summary>In words</summary>
-<p>Down the rows the transmit bandwidth holds until the inductance grows and then collapses with the wire, while the receive penalty grows with the capacitance. The wirebond's penalty is slightly below the C4 bump's because its capacitance is slightly lower, but the wire pays in ringing instead.</p>
+<p>Down the rows the transmit bandwidth holds until the inductance grows, and then collapses with the wire. The receive penalty grows with the capacitance.</p>
+<p>The wirebond's penalty is slightly below the C4 bump's, because its capacitance is slightly lower. But the wire pays in ringing instead.</p>
 </details>
 
 <div class="ex" data-title="What the ESD diodes cost">
@@ -723,7 +747,8 @@ $$ \begin{gathered} DR_{\mathrm{el}} = 2\,\big(\mathrm{OMA}_{\max} - \mathrm{OMA
 </div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>The 6 dB of driver gain control is just the factor of two in the host amplitude, in decibels. In (H5.11) the factor 2 is the point: photocurrent follows optical power linearly, so one optical decibel is two electrical ones, and 9.3 dB optical becomes 18.6 dB electrical.</p>
+<p>The 6 dB of driver gain control is just the factor of two in the host amplitude, in decibels.</p>
+<p>In (H5.11) the factor 2 is the point. Photocurrent follows optical power linearly, so one optical decibel is two electrical ones, and 9.3 dB optical becomes 18.6 dB electrical.</p>
 </details>
 <p>The third is linearity. Suppose the TIA compresses only the highest PAM4 level, by a fraction $\delta$ of its distance from the centre. Measured against the new outer levels, the upper inner level no longer sits at the ideal ⅓, and RLM falls below 1.</p>
 
@@ -732,7 +757,8 @@ $$ ES_2 = \frac{\tfrac13 + \tfrac{\delta}{2}}{1 - \tfrac{\delta}{2}}, \qquad \ma
 <div class="where">$\delta$ compression of the highest PAM4 level (largest photocurrent) · $ES_2$ upper inner level, ideal ⅓ · RLM level-separation mismatch ratio</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>With no compression $\delta = 0$, $ES_2 = \tfrac13$ and $\mathrm{RLM} = 1$. As the top level compresses the outer span shrinks, so the upper inner level looks relatively higher: $ES_2$ rises and RLM falls. Setting RLM to the 0.95 transmitter limit gives about 2.5 %: a TIA linearity specification read straight off the transmitter limit.</p>
+<p>With no compression, $\delta = 0$, $ES_2 = \tfrac13$ and $\mathrm{RLM} = 1$.</p>
+<p>As the top level compresses, the outer span shrinks, so the upper inner level looks relatively higher: $ES_2$ rises and RLM falls. Setting RLM to the 0.95 transmitter limit gives about 2.5 %. That is a TIA linearity specification read straight off the transmitter limit.</p>
 </details>
 <p>Where (H5.12) comes from: put the four ideal levels at $-1, -\tfrac13, +\tfrac13, +1$ about the centre, pull only the top one in by $\delta$, and evaluate the IEEE 802.3 definition (G2.11) of <a data-ch-link="G2"></a>.</p>
 <div class="deriv">
@@ -817,8 +843,13 @@ Course.demo('#demo-power', {
 });
 </script>
 <details class="inwords"><summary>In words</summary>
-<p>At the defaults (3.3 V driver supply, 1.5 V swing, 200 mW TIA, half the DSP on the transmit side) one lane draws 1.75 W retimed, 1.41 W as LRO and 1.06 W as LPO; for the eight-lane module that is 14.0, 11.3 and 8.5 W, or 17.5, 14.1 and 10.6 pJ/bit. The DSP is 39 % of the retimed lane, while driver plus TIA together take 398 mW.</p>
-<p>Raising the driver supply or the swing grows the driver block in all three bars at once: the driver costs the same with or without a DSP. The transmit-share slider changes only the LRO bar. Comparing the driver-plus-TIA label with the DSP block is the whole argument of the section.</p>
+<p>At the defaults (3.3 V driver supply, 1.5 V swing, 200 mW TIA, half the DSP on the transmit side) one lane draws:</p>
+<ul>
+<li>1.75 W retimed, 1.41 W as LRO and 1.06 W as LPO;</li>
+<li>for the eight-lane module, 14.0, 11.3 and 8.5 W, or 17.5, 14.1 and 10.6 pJ/bit.</li>
+</ul>
+<p>The DSP is 39 % of the retimed lane, while driver plus TIA together take 398 mW.</p>
+<p>Raise the driver supply or the swing and the driver block grows in all three bars at once: the driver costs the same with or without a DSP. The transmit-share slider changes only the LRO bar. Comparing the driver-plus-TIA label with the DSP block is the whole argument of the section.</p>
 </details>
 
 <div class="trap"><p><b>The DSP's watts partly move.</b> The host SerDes equalises a longer channel; driver and TIA gain CTLE and gain control. Count the host. At 1.6T, the initial solutions needed more than 30 W; LRO promises below 20 W (IEEE EPS, June 2025).</p></div>
@@ -841,7 +872,8 @@ $$ i_{x,pp} = 2\pi f\,C_c\,V_{pp} $$
 </div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>Supply ripple: the stage's own gain suppresses it at the output by $1 + g_{m1}R_D$, and dividing by $R_T$ turns that output voltage back into an input current that can be set against the photocurrent. Crosstalk is $i = C\,\dd V/\dd t$ for a sinusoid: the higher the frequency, the larger the current, so the Nyquist frequency is the worst case.</p>
+<p>Supply ripple: the stage's own gain suppresses it at the output by $1 + g_{m1}R_D$. Dividing by $R_T$ turns that output voltage back into an input current, which can be set against the photocurrent.</p>
+<p>Crosstalk is $i = C\,\dd V/\dd t$ for a sinusoid. The higher the frequency, the larger the current, so the Nyquist frequency is the worst case.</p>
 </details>
 
 <div class="grid2">
@@ -913,7 +945,8 @@ $$ \frac{\dd x}{\dd t} = -\frac{\gamma}{2}x - \Delta(t)\,y + \sqrt{\gamma_c}\,s_
 <div class="where">$a = x + jy$ mode amplitude · $s = s_x + js_y$ input field · $\gamma$, $\gamma_c$ total and coupling decay rates · $\Delta(t) = \omega_r(V_j(t)) - \omega_L$ detuning between ring resonance $\omega_r$ and laser $\omega_L$, set by the circuit's $V_j$ · $s_{\mathrm{out}} = s - \sqrt{\gamma_c}\,a$</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>Each equation has a decay term, $-\gamma/2$, that empties the ring, and a drive term from the input field through the coupling. The detuning couples $x$ into $y$ and $y$ into $x$, a rotation; when the junction voltage moves, the detuning moves with it in the same simulation. For a circuit simulator these are just two coupled first-order node equations.</p>
+<p>Each equation has two parts: a decay term, $-\gamma/2$, that empties the ring, and a drive term from the input field through the coupling.</p>
+<p>The detuning couples $x$ into $y$ and $y$ into $x$, a rotation. When the junction voltage moves, the detuning moves with it in the same simulation. For a circuit simulator these are just two coupled first-order node equations.</p>
 </details>
 <p>Where (H5.17) comes from: start from the coupled-mode equation (D5.8) of <a data-ch-link="D5"></a> (Little et al. 1997), whose amplitudes oscillate at optical frequency; factor out the laser carrier so that only the slow envelope is left, and split that complex envelope into two real ones.</p>
 <div class="deriv">

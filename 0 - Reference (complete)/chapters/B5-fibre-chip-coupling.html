@@ -86,7 +86,7 @@ $$ E_f(r)=\exp\!\left(-\frac{r^2}{w_0^2}\right),\qquad \frac{w_0}{a}\approx0.65+
 <div class="where">$r$ distance from the fibre axis · $w_0$ mode radius, where the field falls to $1/e$ and the power to $1/e^2$ (MFD $= 2w_0$) · $a$ core radius · NA numerical aperture · $V$ normalised frequency (single-mode below 2.405)<br>Standard fibre, $a = 4.1\um$, NA $= 0.12$, at 1550 nm: $V = 2\pi \times 4.1 \times 0.12/1.55 = 1.99$, $w_0/a = 1.27$, $w_0 = 5.2\um$ (MFD 10.4 µm)</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>For standard fibre $w_0/a = 1.27$: the mode is more than a quarter wider than the core. A smaller $V$, from a longer wavelength or a weaker guide, pushes more of the light out into the cladding.</p>
+<p>The fibre mode is bigger than its core: for standard fibre $w_0/a = 1.27$, more than a quarter wider. A smaller $V$, from a longer wavelength or a weaker guide, pushes more of the light out into the cladding.</p>
 </details>
 <p>Fig B5.2 puts the fibre's cross-section and its field on one radius axis: the mode is wider than the core, so the mode field diameter, not the core, sets the coupling.</p>
 <figure class="fig">
@@ -156,7 +156,9 @@ $$ \eta_{\text{overlap}} = \frac{\left|\iint E_1\,E_2^{*}\,\dd x\,\dd y\right|^2
 <div class="where">$E_1$ field arriving at the interface · $E_2$ mode of the receiving guide · $\eta_{\text{overlap}} \le 1$, equal to 1 only when the two fields have the same shape and phase · a constant factor on either field cancels, so neither needs normalising</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>The numerator asks how well the two field shapes line up, point by point, in amplitude and in phase; the denominator normalises each field by its own power. Any difference in size, position, tilt or phase pulls the ratio below one.</p>
+<p>How to read the overlap:</p>
+<ul><li>The numerator asks how well the two field shapes line up, point by point, in amplitude and in phase.</li><li>The denominator normalises each field by its own power.</li></ul>
+<p>So any difference in size, position, tilt or phase pulls the ratio below one.</p>
 </details>
 <p>For two Gaussian spots the integral can be done by hand. Fig B5.3 draws the four ways two spots can disagree, and the card under it gives the factor each one costs.</p>
 <figure class="fig">
@@ -220,7 +222,8 @@ $$ \begin{aligned} \eta_{\mathrm{size+gap}} &= \frac{4}{\left(\dfrac{w_1}{w_2} +
 <div class="where">$w_1, w_2$ spot radii ($1/e^2$ intensity) · $z$ gap between the two waists · $n$ index of the gap · $d$ lateral offset between the axes · $\theta$ tilt between the axes (rad, in the gap) · $\lambda$ vacuum wavelength<br>The spot radii enter the offset and tilt factors in opposite ways: larger spots forgive offset and punish tilt. A spot-size ratio of 1.63 alone costs 1 dB.</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>Read each factor in turn. In the size term, $w_1/w_2 + w_2/w_1$ is smallest, 2, when the spots are equal, and then the efficiency at zero gap is 1; it does not matter which spot is the larger. The gap term grows with the gap and the wavelength, and shrinks with larger spots and a higher gap index. In the offset exponent the spot radii sit in the denominator, in the tilt exponent in the numerator: that is the "forgive offset, punish tilt" of the where line.</p>
+<p>Read each factor in turn.</p>
+<ul><li>Size: $w_1/w_2 + w_2/w_1$ is smallest, 2, when the spots are equal, and then the efficiency at zero gap is 1. It does not matter which spot is the larger.</li><li>Gap: the loss grows with the gap and the wavelength, and shrinks with larger spots and a higher gap index.</li><li>Offset and tilt: the spot radii sit in the denominator of the offset exponent but in the numerator of the tilt exponent. That is the "forgive offset, punish tilt" of the where line.</li></ul>
 </details>
 <p>Setting each factor to a loss of 1 dB, for equal spots, gives the tolerances. The offset tolerance grows in proportion to $w$ and the tilt tolerance falls as $1/w$, so their product is fixed.</p>
 <div class="eq" data-label="1 dB tolerances, equal spots" data-src="Derived: set each factor of the two-spot card to 10^(−0.1)" id="eq-4" data-num="4">
@@ -228,7 +231,8 @@ $$ d_{1\mathrm{dB}} = \underbrace{\sqrt{0.1\ln 10}}_{0.48}\,w, \qquad \theta_{1\
 <div class="where">$w$ common spot radius · the constants: with $w_1 = w_2 = w$, (B5.3) gives $\eta_d = e^{-d^2/w^2}$ and $\eta_\theta = e^{-(\pi n w\theta/\lambda)^2}$, and setting each to $10^{-0.1}$ (1 dB) gives $\sqrt{0.1\ln 10} = 0.48$; it gives $\eta_{\mathrm{size+gap}} = 4/\big(4 + (\lambda z/\pi n w^2)^2\big)$, and setting that to $10^{-0.1}$ gives $2\sqrt{10^{0.1}-1} = 1.02$ · product fixed: $d_{1\mathrm{dB}}\,\theta_{1\mathrm{dB}} = (0.48^2/\pi)\,\lambda/n = 0.073\,\lambda/n$</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>So the lateral tolerance is about half a spot radius, the angular tolerance shrinks as the spot grows, and the gap tolerance grows with the square of the spot radius.</p>
+<p>The three tolerances in words:</p>
+<ul><li>lateral: about half a spot radius;</li><li>angular: shrinks as the spot grows;</li><li>gap: grows with the square of the spot radius.</li></ul>
 </details>
 <p>The live panel below evaluates the two cards above for the fibre and chip-side spot you choose: the loss against lateral offset $d$, with the tilt $\theta$ and gap $z$ as set, and the loss from size mismatch (and gap) alone against the spot-size ratio $w_1/w_2$.</p>
 <div class="demo" id="demo-align"></div>
@@ -313,8 +317,10 @@ $$ d_{1\mathrm{dB}} = \underbrace{\sqrt{0.1\ln 10}}_{0.48}\,w, \qquad \theta_{1\
 })();
 </script>
 <details class="inwords"><summary>In words</summary>
-<p>At the defaults (standard fibre at 1550 nm, MFD 10.4 µm; chip-side spot 8 µm; offset 1 µm; tilt 0.5°; 5 µm of air gap) the size mismatch costs 0.30 dB and the gap 0.01 dB; with the offset (0.20 dB) and the tilt (0.03 dB) the total is 0.54 dB, and the badge reads under 1 dB. The 1 dB offset tolerance is ±2.23 µm and the 1 dB tilt tolerance ±3.03°.</p>
-<p>A large gap filled with index-matching glue instead of air loses less, because the higher index shrinks the gap term of (B5.3).</p>
+<p>At the defaults (standard fibre at 1550 nm, MFD 10.4 µm; chip-side spot 8 µm; offset 1 µm; tilt 0.5°; 5 µm of air gap) the badge reads under 1 dB. The loss budget:</p>
+<ul><li>size mismatch 0.30 dB;</li><li>gap 0.01 dB;</li><li>offset 0.20 dB;</li><li>tilt 0.03 dB;</li><li>total 0.54 dB.</li></ul>
+<p>The 1 dB tolerances are ±2.23 µm in offset and ±3.03° in tilt.</p>
+<p>A large gap loses less when filled with index-matching glue instead of air, because the higher index shrinks the gap term of (B5.3).</p>
 </details>
 <div class="ex" data-title="Butt-coupling a fibre to a bare wire, and to a converter">
 <p>Fibre $w_2 = 5.2\um$. Treat the 500 × 220 nm wire mode as a spot of $w_1 \approx 0.25$–$0.3\um$ (estimate; a semi-vectorial mode solve gives $w_1 = 0.25\um$). The size factor of (B5.3) at $z = 0$:</p>
@@ -416,7 +422,7 @@ $$ \neff - n_c \sin\theta = \frac{\lambda}{\Lambda} \qquad\Longleftrightarrow\qq
 <div class="where">$\neff$ effective index of the guided mode in the grating · $n_c$ cladding index · $\theta$ fibre angle from the normal, in the cladding; $\theta_{\mathrm{air}}$ the same angle in air ($n_c\sin\theta = \sin\theta_{\mathrm{air}}$) · $\Lambda$ period · $\lambda$ vacuum wavelength<br>Running example: $\Lambda = 1.55/(2.85 - 1.444\sin 8^\circ) = 1.55/(2.85 - 0.201) = 0.585\um$</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>The grating vector must make up the difference between the guided wavenumber and the part of the fibre's wavenumber that runs along the chip.</p>
+<p>What the grating has to do: its grating vector must make up the difference between two wavenumbers. One is the guided wavenumber; the other is the part of the fibre's wavenumber that runs along the chip.</p>
 </details>
 <div class="deriv">
 <div class="dl"><div class="dm">$$ E(x,z)=\sum_m A_m(z)\,e^{-j(\beta-mK)x} $$</div><div class="dw">a field that repeats every $\Lambda$ is a Fourier series in $K = 2\pi/\Lambda$: the guided wave $e^{-j\beta x}$ gets orders at $\beta - mK$</div></div>
@@ -610,7 +616,7 @@ $$ \eta_x=\sqrt{\frac{\pi}{2}}\;\alpha w_x\,\left|\,e^{p^2w_x^2/4-px_0}\,\operat
 <figcaption><b>Plotted:</b> the overlap along the grating, (B5.9), in two panels: the grating field, the fibre spot and their product against position x (µm; the grating starts at 0). (a) In step (Δ = 0): the uniform grating's field A(x) = e<sup>−αx</sup> (blue), starting at the grating edge x = 0, and the fibre spot $G_{x}$(x) centred at x₀ = 3.8 µm (green dashed); their product (orange, shaded) is the overlap integral, giving $\eta_{x}$ = 80.1 %. (b) Out of step (Δ = 0.2 rad/µm): the real part of the product oscillates, its positive and negative parts cancel, and $\eta_{x}$ drops to 61.0 %. α = 0.130 µm⁻¹, $w_{x}$ = 5.25 µm.</figcaption>
 </figure>
 <details class="inwords"><summary>In words</summary>
-<p>Between the two panels the grating field and the fibre spot are the same; only the phase changed, yet the overlap drops from 80.1 % to 61.0 %. Shape and phase both matter.</p>
+<p>The lesson: shape and phase both matter. Between the two panels the grating field and the fibre spot are the same; only the phase changed. Yet the overlap drops from 80.1 % to 61.0 %.</p>
 </details>
 <p>The best a uniform grating can do is 80.1 %, at α·$w_x$ = 0.684 with the fibre centre x₀ = 0.73 $w_x$ from the grating edge; for $w_x$ = 5.25 µm that is α = 0.130 µm⁻¹ (a 1/e field decay length of 7.7 µm) and x₀ = 3.8 µm, the values of the running example (Fig B5.8).</p>
 <figure class="fig">
@@ -639,7 +645,9 @@ $$ \eta_x=\sqrt{\frac{\pi}{2}}\;\alpha w_x\,\left|\,e^{p^2w_x^2/4-px_0}\,\operat
 <figcaption><b>Plotted:</b> best overlap $\eta_{x}$ (%) of a uniform grating's exponential beam with the fibre's Gaussian against the dimensionless product α·$w_{x}$ of leak rate and spot radius, with the fibre position optimised at each point (solid); peak 80.1 % at α·$w_{x}$ = 0.684. The dashed line is an apodised grating with a Gaussian beam, which approaches 100 %. Computed from equation (B5.9) at zero phase mismatch.</figcaption>
 </figure>
 <details class="inwords"><summary>In words</summary>
-<p>Why a peak: a grating that leaks too weakly spreads its light over a length much longer than the fibre spot, and most of it misses; one that leaks too strongly sends it out in a short burst, narrower than the spot. In between there is a best match, but it is never perfect.</p>
+<p>Why there is a best leak rate, and why it is never perfect:</p>
+<ul><li>Too weak: the grating spreads its light over a length much longer than the fibre spot, and most of it misses.</li><li>Too strong: it sends the light out in a short burst, narrower than the spot.</li></ul>
+<p>In between there is a best match, but the shapes still differ.</p>
 </details>
 <p>A uniform grating's exponential beam is lopsided against the fibre's symmetric Gaussian, and that caps the overlap. Apodising the grating, that is, varying its strength along x so that A(x) becomes Gaussian, removes the cap; that is the route to coupling losses near 1 dB and below [<a class="cite" href="#src-5">5</a>, <a class="cite" href="#src-18">18</a>].</p>
 <p><b>Across the grating</b> the overlap is the one-dimensional form of the size and offset factors of (B5.3), with the width of the grating's beam in place of $w_1$ (Fig B5.9):</p>
@@ -684,7 +692,8 @@ $$ \eta_y=\frac{2w_yw_0}{w_y^2+w_0^2}\exp\!\left(-\frac{2y_0^2}{w_y^2+w_0^2}\rig
 <div class="where">$w_y$ radius of the grating's beam across the grating (Gaussian equivalent) · $w_0$ fibre mode radius · $y_0$ lateral offset of the fibre from the grating's centre line<br>A real taper's lateral mode is closer to a cosine than a Gaussian; put directly into (B5.2) it gives $\eta_y$ ≈ 96 % for a 12 µm wide grating and 98 % for 13 µm, with $w_0 = 5.2\um$</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>Compare it with the two-spot card (B5.3): the first factor is the size mismatch in one dimension, the square root of the two-dimensional size term, because only one direction is involved; the exponential is the offset factor, unchanged.</p>
+<p>The link to the two-spot card (B5.3):</p>
+<ul><li>The first factor is the size mismatch in one dimension: the square root of the two-dimensional size term, because only one direction is involved.</li><li>The exponential is the offset factor, unchanged.</li></ul>
 </details>
 <p><b>Alignment tolerance.</b> Equations (B5.10) and (B5.9) also give how far the fibre can drift before the loss grows. Across the grating the overlap falls as a symmetric Gaussian, with 1 dB lost at ±2.5 µm. Along the grating the uniform beam makes it lopsided: moving toward the grating edge (negative x) costs more, because the grating's field starts abruptly there.</p>
 <figure class="fig">
@@ -717,7 +726,7 @@ $$ \eta_y=\frac{2w_yw_0}{w_y^2+w_0^2}\exp\!\left(-\frac{2y_0^2}{w_y^2+w_0^2}\rig
 <figcaption><b>Plotted:</b> extra coupling loss (dB) against fibre offset from the best position (µm), one curve along the grating (x, lopsided: −2.4 to +2.7 µm at 1 dB) and one across it (y, symmetric: ±2.5 µm); the horizontal line marks 1 dB. Uniform grating, α = 0.130 µm⁻¹, $w_{x}$ = 5.25 µm. Computed from equations (B5.9) and (B5.10).</figcaption>
 </figure>
 <details class="inwords"><summary>In words</summary>
-<p>So a grating coupler with standard fibre leaves a window of a few micrometres in each direction, far more forgiving than the ±0.7 µm of a 3 µm spot in Section 2. The large spot is the grating coupler's advantage in alignment.</p>
+<p>The grating coupler's advantage in alignment: its large spot. With standard fibre it leaves a window of a few micrometres in each direction. That is far more forgiving than the ±0.7 µm of a 3 µm spot in Section 2.</p>
 </details>
 <p><b>The whole coupler.</b> Only the fraction of the guided power that the grating sends upward can reach the fibre. <b>Assumption: no multiple reflections between the fibre facet and the chip</b> (an air gap that rings is treated in Section 9). The peak efficiency is then a product of three factors, after Chrostowski and Hochberg <a class="cite" href="#src-9">[9]</a>:</p>
 <div class="eq key" data-label="Grating-coupler efficiency and peak insertion loss" data-src="Decomposition following the three loss mechanisms of Chrostowski &amp; Hochberg §5.2.1 (penetration, mode mismatch, back-reflection)" data-cite="9" id="eq-11" data-num="11">
@@ -757,7 +766,7 @@ $$ \begin{gathered} IL(\lambda)=IL_0+C\,(\lambda-\lambda_0)^2,\qquad C=\frac{10\
 <div class="where">$IL_0$ peak loss (B5.11) · $C$ curvature of the loss parabola · $\Delta\lambda_{x\,\mathrm{dB}}$ full width where the extra loss stays below $x$ dB · $0.96 = 2\sqrt{\ln 10/10}$ · the width grows as the square root of the loss level, hence $\sqrt3$<br>Running example: $C = 10\pi^2\times5.25^2\times3.40^2/(2.303\times1.55^4) = 2365$ dB/µm² $= 0.002365$ dB/nm², so 20 nm off the peak costs $0.002365\times20^2 = 0.95$ dB; $\Delta\lambda_{1\,\mathrm{dB}} = 0.96\times2.4025/(\pi\times5.25\times3.40) = 0.0411\um = 41.1$ nm; $\Delta\lambda_{3\,\mathrm{dB}} = 1.732\times41.1 = 71.2$ nm · Book design ($w_0 = 5.2\um$, $\ng = 3.6$, $\theta = 13.7^\circ$): 42 nm (1 dB), 73 nm (3 dB); OpSIS measured 75 nm (3 dB)</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>For the book's design ($w_0 = 5.2\um$, $\ng = 3.6$, 13.7° in oxide) the card gives 42 nm at 1 dB and 73 nm at 3 dB; the OpSIS device measured 75 nm at 3 dB. The simple model lands within a few nanometres of the measured device.</p>
+<p>The check against a real device: the card's 73 nm at 3 dB for the book's design is within a few nanometres of the 75 nm measured on the OpSIS device.</p>
 </details>
 <div class="deriv">
 <div class="dl"><div class="dm">$$ \frac{\left|\int e^{-2x^2/w_x^2}\,e^{-j\Delta x}\,dx\right|^2}{\left(\int e^{-2x^2/w_x^2}\,dx\right)^2}=\exp\!\left(-\frac{w_x^2\Delta^2}{4}\right) $$</div><div class="dw">the overlap (B5.2) along x of two equal Gaussians with a relative phase tilt $e^{-j\Delta x}$; 1 when the phases match</div></div>
@@ -824,7 +833,8 @@ $$ \begin{gathered} \frac{\dd\lambda_0}{\dd\theta}=-\frac{\lambda_0\,n_c\cos\the
 <div class="where">$\theta$ fibre angle in the cladding, $\theta_{\mathrm{air}}$ in air (per radian; multiply by π/180 for per degree) · the minus sign: a larger angle moves the peak to a shorter wavelength; the band keeps its shape<br>Running example: $n_c\cos\theta = 1.444\times\cos 8^\circ = 1.430$; $-1550\times1.430/3.40 = -652$ nm/rad $= -11.4$ nm per degree of oxide angle · Book design (20° in air, $\ng \approx 3.6$ from our solver): −7.8 nm/° and 1.7 nm/nm; FDTD: −7 nm/° and 1.56 nm/nm (Chrostowski Table 5.1 <a class="cite" href="#src-9">[9]</a>); ignoring dispersion would give −10.8 nm/°</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>Always check which angle a quoted sensitivity is per: the running example moves −11.4 nm per degree of oxide angle, the book's design −7.8 nm per degree of air angle (−7 nm by FDTD), and ignoring dispersion would give −10.8 nm per degree.</p>
+<p>Always check which angle a quoted sensitivity is per. The same physics gives quite different numbers:</p>
+<ul><li>running example: −11.4 nm per degree of oxide angle;</li><li>the book's design: −7.8 nm per degree of air angle (−7 nm by FDTD);</li><li>ignoring dispersion: −10.8 nm per degree.</li></ul>
 </details>
 <p>The live panel below takes the period Λ, fill factor and fibre angle in air you set, and draws the coupling spectrum at that angle and at ±2°, and the emission angle in air against wavelength with the fibre angle marked. Its defaults are the book's design.</p>
 <div class="demo" id="demo-gc"></div>
@@ -887,8 +897,10 @@ $$ \begin{gathered} \frac{\dd\lambda_0}{\dd\theta}=-\frac{\lambda_0\,n_c\cos\the
 })();
 </script>
 <details class="inwords"><summary>In words</summary>
-<p>At the defaults, the book's design (period 660 nm, fill factor 0.5, 20° in air), the peak sits at 1552 nm, inside the C band; the grating has $\neff = 2.694$ and $\ng = 3.60$, the angle in oxide is 13.7°, and the period moves the peak 1.69 nm per nm. The passband is 42 nm wide at 1 dB and 73 nm at 3 dB, and tilting the fibre 2° further moves it by −15.5 nm, to shorter wavelength.</p>
-<p>A longer period slides the whole spectrum to longer wavelength; the fill factor changes the grating index and moves the peak with it. Bringing the peak out of the C band and back with the angle alone is what an assembler does with a re-polished fibre.</p>
+<p>At the defaults, the book's design (period 660 nm, fill factor 0.5, 20° in air), the peak sits at 1552 nm, inside the C band.</p>
+<ul><li>Grating $\neff = 2.694$, $\ng = 3.60$; the angle in oxide is 13.7°.</li><li>The period moves the peak 1.69 nm per nm.</li><li>Passband: 42 nm wide at 1 dB, 73 nm at 3 dB.</li><li>Tilting the fibre 2° further moves it by −15.5 nm, to shorter wavelength.</li></ul>
+<p>What the controls do:</p>
+<ul><li>Longer period: slides the whole spectrum to longer wavelength.</li><li>Fill factor: changes the grating index and moves the peak with it.</li><li>Angle: can bring the peak out of the C band and back. That is what an assembler does with a re-polished fibre.</li></ul>
 </details>
 <p>Fabrication moves the peak too. In the table, etch depth and silicon thickness move it most per nanometre; the fibre angle is the one parameter that can still be adjusted at assembly.</p>
 <div class="tbl-wrap"><table class="tbl">
@@ -901,7 +913,7 @@ $$ \begin{gathered} \frac{\dd\lambda_0}{\dd\theta}=-\frac{\lambda_0\,n_c\cos\the
 <tr><td>Fibre angle</td><td class="num">7 nm/°</td><td>The assembly knob: a re-polish retunes the coupler</td></tr>
 </tbody></table></div>
 <details class="inwords"><summary>In words</summary>
-<p>The vertical dimensions, etch depth and film thickness, are the dangerous ones: they are set by the process, not the mask, and each nanometre of error costs nearly two nanometres of peak shift. The fibre angle is the knob left to correct it after the chip is made.</p>
+<p>The dangerous dimensions are the vertical ones, etch depth and film thickness. They are set by the process, not the mask, and each nanometre of error costs nearly two nanometres of peak shift. The fibre angle is the knob left to correct it after the chip is made.</p>
 </details>
 </section>
 
@@ -986,7 +998,8 @@ $$ \theta_{1/e^2} = \frac{\lambda}{\pi n w} $$
 <tr><td>Back-reflection</td><td>Low if detuned from vertical</td><td>Facet: anti-reflection (AR) coating or angled facet</td></tr>
 </tbody></table></div>
 <details class="inwords"><summary>In words</summary>
-<p>So the choice is a trade: the grating wins on wafer-level testing and placement anywhere on the chip; the edge coupler wins on bandwidth, polarisation and loss.</p>
+<p>The choice is a trade:</p>
+<ul><li>the grating wins on wafer-level testing and placement anywhere on the chip;</li><li>the edge coupler wins on bandwidth, polarisation and loss.</li></ul>
 </details>
 </section>
 
@@ -1002,7 +1015,7 @@ $$ B = |n_x - n_y|, \qquad L_B = \frac{\lambda}{B} $$
 <div class="where">$n_x, n_y$ indices of the two polarisation modes · $L_B$ length over which the polarisation state cycles<br>Standard fibre: $B \sim 10^{-7}$, $L_B \sim 15\un{m}$ · PM fibre: $B \sim 10^{-4}$ (Agrawal <a class="cite" href="#src-15">[15]</a>) · Si wire 500 × 220 nm: $B \approx 0.67$ (TE 2.443, TM 1.771), $L_B \approx 2.3\um$</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>Compare the extremes: standard fibre needs metres to cycle the polarisation state, a silicon wire about 2 µm. A silicon filter designed for TE is simply a different filter for TM.</p>
+<p>Compare the extremes: standard fibre needs metres to cycle the polarisation state, a silicon wire about 2 µm. So a silicon filter designed for TE is simply a different filter for TM.</p>
 </details>
 
 <p>Two figures of merit describe the consequence. Polarisation-dependent loss compares the best and worst transmission over all input states; the polarisation extinction ratio compares the wanted and the leaked power.</p>
@@ -1169,8 +1182,11 @@ $$ P_{\mathrm{rx}} = P_{\mathrm{in}}\left[\,T_{\mathrm{TE}}\,\frac{1 + S_1}{2} +
 })();
 </script>
 <details class="inwords"><summary>In words</summary>
-<p>At the defaults (TE-only 1-D grating with 20 dB of rejection) the received power wanders with the polarisation: the worst case is −20.0 dB, the mean −7.6 dB, the PDL 20.00 dB, and the power is more than 3 dB down 63 % of the time; the badge reads fades with polarisation. On the right, the power rises from −20 dB at $S_1 = -1$ to 0 dB at $S_1 = +1$: (B5.19) in dB.</p>
-<p>The diversity front end with its default 0.5 dB path imbalance keeps the trace within 0.5 dB (PDL 0.50 dB, never 3 dB down) and the badge turns to polarisation-insensitive; raising the imbalance grows the PDL with it. For the TE-only grating the worst case follows the rejection exactly: more rejection makes the fades deeper. The drift speed changes how often the fades come, not how deep they are.</p>
+<p>At the defaults (TE-only 1-D grating with 20 dB of rejection) the received power wanders with the polarisation, and the badge reads fades with polarisation.</p>
+<ul><li>Worst case −20.0 dB, mean −7.6 dB, PDL 20.00 dB.</li><li>The power is more than 3 dB down 63 % of the time.</li><li>On the right, the power rises from −20 dB at $S_1 = -1$ to 0 dB at $S_1 = +1$: (B5.19) in dB.</li></ul>
+<p>The diversity front end, with its default 0.5 dB path imbalance, keeps the trace within 0.5 dB: PDL 0.50 dB, never 3 dB down. The badge turns to polarisation-insensitive.</p>
+<p>The other controls:</p>
+<ul><li>Path imbalance: the PDL grows with it.</li><li>Rejection of the TE-only grating: the worst case follows it exactly, so more rejection makes the fades deeper.</li><li>Drift speed: changes how often the fades come, not how deep they are.</li></ul>
 </details>
 
 <div class="ex" data-title="Transmit side versus receive side">
@@ -1301,7 +1317,8 @@ $$ r=\frac{n_1-n_2}{n_1+n_2},\qquad R=r^2,\qquad T_F=1-r^2=\frac{4n_1n_2}{(n_1+n
 <div class="where">$n_1, n_2$ indices either side of the boundary · $r$ field reflection · $R$ reflected power fraction · $T_F$ transmitted power fraction; an 8° tilt in the oxide changes $T_F$ by about 0.2 % (Fig B5.A1 in the appendix)<br>Oxide (1.444) to air: $R = 3.3$ % ($-14.8$ dB), $T_F = 96.7$ % ($-0.15$ dB) · air to fibre core (1.449): $R = 3.4$ % ($-14.7$ dB), $T_F = 96.6$ % ($-0.15$ dB) · Si (3.476) to air: $R = -5.1$ dB · fibre core to index-matching gel (1.444): $R = -55$ dB, $T_F$ above 99.99 %</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>So a bare silicon facet reflects almost a third of the light, oxide or glass to air a few percent, and index-matching gel all but removes the step.</p>
+<p>What the numbers mean in practice:</p>
+<ul><li>a bare silicon facet reflects almost a third of the light;</li><li>oxide or glass to air reflects a few percent;</li><li>index-matching gel all but removes the step.</li></ul>
 </details>
 <p><b>Two surfaces with an air gap form a weak cavity. Assumptions: the two surfaces are parallel and the beam is treated as a plane wave across the gap.</b> Summing the bounces is the same geometric series as for the ring resonator of <a data-ch-link="B4"></a>, equation (B4.23), with two weak mirrors instead of a coupler <a class="cite" href="#src-11">[11]</a>:</p>
 <div class="eq" data-label="Air gap between chip and fibre: transmission and ripple" data-src="Multiple-beam (Airy) transmission of a thin layer (Born &amp; Wolf; book not on disk, section not checked), written with the Fresnel coefficients of (B5.20)" data-cite="11" id="eq-21" data-num="21">

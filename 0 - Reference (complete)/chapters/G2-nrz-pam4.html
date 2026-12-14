@@ -77,7 +77,8 @@ $$ b = \log_2 M, \qquad f_{\mathrm{baud}} = \frac{R_b}{\log_2 M}, \qquad T = \fr
 <div class="where">$M$ number of levels (2 for NRZ, 4 for PAM4) · $b$ bits per symbol · $R_b$ bit rate on the line · $f_{\mathrm{baud}}$ symbol rate · $T$ symbol period, also called the unit interval (UI)</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>For NRZ, $\log_2 2 = 1$ and the symbol rate equals the bit rate. For PAM4, $\log_2 4 = 2$: the symbol rate is half the bit rate and the symbol period twice as long. The driver, modulator, photodiode and amplifiers see only the symbol rate; they do not know how many bits each symbol carries, so they see edges half as often.</p>
+<p>For NRZ, $\log_2 2 = 1$, so the symbol rate equals the bit rate. For PAM4, $\log_2 4 = 2$, so the symbol rate is half the bit rate and the symbol period twice as long.</p>
+<p>Why this matters: the driver, modulator, photodiode and amplifiers see only the symbol rate. They do not know how many bits each symbol carries, so with PAM4 they see edges half as often.</p>
 </details>
 
 <figure class="fig narrow">
@@ -139,7 +140,13 @@ $$ \begin{aligned} R_b &= R_{\mathrm{payload}}\times\frac{66}{64} && \text{64B/6
 <div class="where">$R_{\mathrm{payload}}$ data rate of the lane · 64B/66B: 2 framing bits per 64 · 256B/257B: 1 per 256 · RS(544,514): the Reed–Solomon code called KP4, 30 parity symbols per 514 · KR4: RS(528,514) (<a data-ch-link="I4"></a>)</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>The line rate is always a little more than the payload. The 66/64 factor carries framing; with FEC, 257/256 carries the transcoding and 544/514 the Reed–Solomon parity. The two KP4 factors multiply to exactly 17/16, which is why the line rates in this field have so many decimal places.</p>
+<p>The line rate is always a little more than the payload, because three factors are added on top:</p>
+<ul>
+<li>66/64 carries the framing;</li>
+<li>with FEC, 257/256 carries the transcoding;</li>
+<li>544/514 carries the Reed–Solomon parity.</li>
+</ul>
+<p>The two KP4 factors multiply to exactly 17/16. That is why the line rates in this field have so many decimal places.</p>
 </details>
 
 <div class="tbl-wrap"><table class="tbl">
@@ -168,7 +175,8 @@ $$ S_{\mathrm{NRZ}}(f) = \frac{(v^{pp})^2}{2\,f_{\mathrm{baud}}}\,\mathrm{sinc}^
 <div class="where">$S(f)$ one-sided power spectral density without the DC line · $v^{pp}$ peak-to-peak swing · first null at $f_{\mathrm{baud}}$ · half-power point at $0.44\,f_{\mathrm{baud}}$</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>Both spectra have the same $\mathrm{sinc}^2$ shape, set only by the symbol rate: a rectangular symbol of length $T$ always has it, with the first null at $f_{\mathrm{baud}}$ and half power at $0.44\,f_{\mathrm{baud}}$. Only the prefactors differ, $\tfrac12$ for NRZ and $\tfrac{5}{18}$ for PAM4. At the same swing PAM4 carries less power because its two inner levels sit closer to the middle; the ratio $\tfrac{5}{18}/\tfrac12 = \tfrac59$ is the one quoted in Fig G2.4.</p>
+<p>Both spectra have the same $\mathrm{sinc}^2$ shape, set only by the symbol rate. A rectangular symbol of length $T$ always has it: first null at $f_{\mathrm{baud}}$, half power at $0.44\,f_{\mathrm{baud}}$.</p>
+<p>Only the prefactors differ: $\tfrac12$ for NRZ, $\tfrac{5}{18}$ for PAM4. At the same swing PAM4 carries less power, because its two inner levels sit closer to the middle. The ratio $\tfrac{5}{18}/\tfrac12 = \tfrac59$ is the one quoted in Fig G2.4.</p>
 </details>
 
 <figure class="fig">
@@ -249,7 +257,8 @@ $$ f_N = \frac{f_{\mathrm{baud}}}{2} = \frac{R_b}{2\log_2 M}, \qquad\qquad BW_{3
 <div class="where">$f_N$ Nyquist frequency, the fastest alternating pattern · $BW_{3\mathrm{dB}}$ bandwidth of the transmitter–receiver chain · in Säckinger <a class="cite" href="#src-1">[1]</a>’s Eq. (4.66) $B$ is the bit rate, $B = R_b = f_{\mathrm{baud}}$ for NRZ · narrower: inter-symbol interference (ISI, <a data-ch-link="I1"></a>) · wider: more noise for no more signal</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>The rule is set by the baud, not the bit rate, and that is why PAM4 halves the bandwidth every component needs; the bandwidth column of the lane table is this rule applied to each symbol rate. Too little bandwidth smears one symbol into the next; too much only lets in noise. The window of 0.5 to 0.7 times the baud is the compromise.</p>
+<p>The rule is set by the baud, not the bit rate. That is why PAM4 halves the bandwidth every component needs, and the bandwidth column of the lane table is this rule applied to each symbol rate.</p>
+<p>Too little bandwidth smears one symbol into the next. Too much only lets in noise. The window of 0.5 to 0.7 times the baud is the compromise.</p>
 </details>
 
 <div class="ex" data-title="One 100G lane">
@@ -270,7 +279,8 @@ $$ \begin{gathered} h_{\mathrm{eye}} = \frac{v^{pp}}{M-1} \\[6pt] \text{penalty}
 <div class="where">$h_{\mathrm{eye}}$ height of one eye with ideal, equally spaced levels · $v^{pp}$ peak-to-peak swing · PAM4: $20\log_{10}3 = 9.54$ dB electrical, $10\log_{10}3 = 4.77$ dB optical</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>The receiver noise $\sigma$ does not change with the format, so each PAM4 eye has a third of the distance to fight the same noise. The two dB numbers describe the same factor of 3: the eye is a current, and current follows optical power, so the factor is $10\log_{10}3$ in optical power but $20\log_{10}3$ in electrical power.</p>
+<p>The receiver noise $\sigma$ does not change with the format. So each PAM4 eye has a third of the distance to fight the same noise.</p>
+<p>The two dB numbers describe the same factor of 3. The eye is a current, and current follows optical power. So the factor is $10\log_{10}3$ in optical power but $20\log_{10}3$ in electrical power.</p>
 </details>
 <p>Where (G2.5) comes from: equally spaced levels split the swing into $M-1$ equal gaps, and the eye is one gap. The penalty is the factor by which the swing must grow to give back the NRZ eye; the photocurrent is proportional to optical power, so that one factor is 20 log in current and 10 log in light.</p>
 <div class="deriv">
@@ -311,7 +321,8 @@ $$ \begin{gathered} h_{\mathrm{eye}} = \frac{v^{pp}}{M-1} \\[6pt] \text{penalty}
 <figcaption><b>Drawn:</b> PAM4 level (0 to 3) against time across one edge, the 6 rising and 6 falling ramps overlaid, with the upper, middle and lower thresholds; the bars mark the edge duration $t_e$ and the spread of threshold-crossing times, ⅔ $t_e$ at the outer thresholds and ½ $t_e$ at the middle one. All 12 PAM4 transitions (step of 1, 2 or 3 levels) as straight ramps of equal duration $t_e$. A one-level step crosses its threshold mid-edge; a three-level step crosses the outer thresholds early or late.</figcaption>
 </figure>
 <details class="inwords"><summary>In words</summary>
-<p>The steep ramp from level 0 to level 3 reaches the upper threshold only near the end of the edge, while the ramp from 3 down to 0 passes the same threshold near the start; these two set the spread. In NRZ there are only two edges, one up and one down, and they cross the single threshold at the same moment.</p>
+<p>Which edges set the spread: the steep ramp from level 0 to level 3 reaches the upper threshold only near the end of the edge. The ramp from 3 down to 0 passes the same threshold near the start.</p>
+<p>In NRZ there are only two edges, one up and one down, and they cross the single threshold at the same moment.</p>
 </details>
 
 <div class="eq" data-label="Eye width lost to the edges (straight-ramp model)" data-src="Derived from the figure: threshold-crossing times of the 12 ramps, all of duration t_e">
@@ -425,8 +436,13 @@ Course.demo('#demo-eye', {
 });
 </script>
 <details class="inwords"><summary>In words</summary>
-<p>At the defaults (PAM4, bandwidth 0.60 × baud, swing 30 dB above the rms noise, RLM = 1) the three eyes read 32.4 % of the outer swing each, against the ideal 33.3 %; the small loss is from the finite bandwidth. The eye width is 0.69 UI, the smallest eye over twice the rms noise is 5.12, and the BER is $6.7\times10^{-8}$, below the KP4 limit.</p>
-<p>Switch to NRZ: one eye, one threshold, and the ideal eye is the whole swing, (G2.5) in action. Lower the bandwidth: the edges slow, the traces smear, the eyes close from ISI and the BER climbs past $2.4\times10^{-4}$; raise it past 0.5 to 0.7 and they open again. Lower the swing over noise: the fuzz on every level grows and the BER rises. Pull RLM below 1: the inner levels move outward, the outer eyes shrink and the middle eye grows.</p>
+<p>At the defaults (PAM4, bandwidth 0.60 × baud, swing 30 dB above the rms noise, RLM = 1) the three eyes read 32.4 % of the outer swing each, against the ideal 33.3 %. The small loss comes from the finite bandwidth. The eye width is 0.69 UI, the smallest eye over twice the rms noise is 5.12, and the BER is $6.7\times10^{-8}$, below the KP4 limit.</p>
+<ul>
+<li>Switch to NRZ: one eye, one threshold, and the ideal eye is the whole swing, (G2.5) in action.</li>
+<li>Lower the bandwidth: the edges slow, the traces smear, the eyes close from ISI and the BER climbs past $2.4\times10^{-4}$. Raise it past 0.5 to 0.7 and they open again.</li>
+<li>Lower the swing over noise: the fuzz on every level grows and the BER rises.</li>
+<li>Pull RLM below 1: the inner levels move outward, the outer eyes shrink and the middle eye grows.</li>
+</ul>
 </details>
 </section>
 
@@ -439,7 +455,13 @@ $$ \mathrm{BER} = Q(\mathcal{Q}) = \tfrac12\,\mathrm{erfc}\!\left(\frac{\mathcal
 <div class="where">$\mu_1$, $\mu_0$ mean sampled values of a one and a zero · $\sigma_1$, $\sigma_0$ rms noise on each · $\mathcal{Q}$ the Personick Q of <a data-ch-link="G1"></a> · $Q(\cdot)$ the Gaussian tail function · threshold set where both error probabilities are equal</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>The distance from either level to the threshold is half the swing. Divide that distance by the noise and you have $\mathcal{Q}$; the tail function, the probability that a Gaussian variable lands more than $\mathcal{Q}$ standard deviations from its mean, then gives the error ratio. With equal noise on both levels everything collapses to one number, the swing over twice the noise.</p>
+<p>The steps from noise to error ratio:</p>
+<ul>
+<li>The distance from either level to the threshold is half the swing.</li>
+<li>Divide that distance by the noise and you have $\mathcal{Q}$.</li>
+<li>The tail function, the probability that a Gaussian variable lands more than $\mathcal{Q}$ standard deviations from its mean, then gives the error ratio.</li>
+</ul>
+<p>With equal noise on both levels everything collapses to one number: the swing over twice the noise.</p>
 </details>
 <p>For $M$ levels the same argument applies at each threshold, with the level spacing $d$ in place of $v^{pp}$: a sample sits $d/2$ from its nearest threshold. The prefactor counts the thresholds next to a level, averaged over the levels.</p>
 
@@ -513,8 +535,12 @@ Course.demo('#demo-ber', {
 });
 </script>
 <details class="inwords"><summary>In words</summary>
-<p>At the defaults (26 dB, baud and noise held equal) the dots on the KP4 line give the swings needed: NRZ 16.9 dB, PAM4 26.2 dB, PAM8 33.4 dB, the KP4 row of the table; the bar between NRZ and PAM4 reads 9.35 dB electrical, 4.67 dB optical. At the slider, PAM4 is just above the limit at $3.3\times10^{-4}$, PAM8 is far off at 0.045, and NRZ is essentially error-free at $9.7\times10^{-24}$.</p>
-<p>Switch the menu to "Bit rate, white noise": each format now runs at its own baud, its noise shrinks with its narrower bandwidth, and the PAM4 and PAM8 curves slide left towards NRZ. With "Bit rate, $f^2$ noise" the noise falls as the cube of the bandwidth and PAM4 lands almost on top of NRZ, the subject of the next section.</p>
+<p>At the defaults (26 dB, baud and noise held equal) the dots on the KP4 line give the swings needed: NRZ 16.9 dB, PAM4 26.2 dB, PAM8 33.4 dB, the KP4 row of the table. The bar between NRZ and PAM4 reads 9.35 dB electrical, 4.67 dB optical.</p>
+<p>At the slider, PAM4 is just above the limit at $3.3\times10^{-4}$, PAM8 is far off at 0.045, and NRZ is essentially error-free at $9.7\times10^{-24}$.</p>
+<ul>
+<li>"Bit rate, white noise": each format now runs at its own baud. Its noise shrinks with its narrower bandwidth, so the PAM4 and PAM8 curves slide left towards NRZ.</li>
+<li>"Bit rate, $f^2$ noise": the noise falls as the cube of the bandwidth, and PAM4 lands almost on top of NRZ. This is the subject of the next section.</li>
+</ul>
 </details>
 
 <div class="ex" data-title="The capstone receiver of G1, as NRZ and as PAM4">
@@ -536,7 +562,13 @@ $$ \begin{gathered} PP_{\mathrm{opt}} = 10\log_{10}\frac{M-1}{(\log_2 M)^{p/2}}\
 <div class="where">$PP_{\mathrm{opt}}$ extra OMA for the same BER, ignoring the ¾ factor · $p$ exponent of the noise law $\sigma^2 \propto BW^{\,p}$: 0 same receiver, 1 white noise, 3 a transimpedance amplifier (TIA) whose input noise density rises as $f^2$, so $\sigma^2 \propto \int_0^{BW} f^2\,df = BW^3/3$ (derived in <a data-ch-link="H2"></a>, Course 2)</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>For PAM4, $M-1 = 3$ and $\log_2 M = 2$. With $p = 0$ nothing divides the 3 and the penalty is 4.77 dB; with $p = 1$ the 3 is divided by $\sqrt2$, giving 3.27 dB; with $p = 3$ it is divided by $2^{3/2} = 2.83$, nearly 3, and the penalty almost vanishes, 0.26 dB. Whether PAM4 costs sensitivity therefore depends entirely on how the receiver noise grows with bandwidth.</p>
+<p>For PAM4, $M-1 = 3$ and $\log_2 M = 2$. How much of the 3 survives depends on $p$:</p>
+<ul>
+<li>$p = 0$: nothing divides the 3, and the penalty is 4.77 dB.</li>
+<li>$p = 1$: the 3 is divided by $\sqrt2$, giving 3.27 dB.</li>
+<li>$p = 3$: it is divided by $2^{3/2} = 2.83$, nearly 3, and the penalty almost vanishes, 0.26 dB.</li>
+</ul>
+<p>So whether PAM4 costs sensitivity depends entirely on how the receiver noise grows with bandwidth.</p>
 </details>
 <p>Where (G2.10) comes from: hold the BER fixed, so the eye must stand the same number of $\sigma$ above the threshold in both formats; at equal bit rate the PAM-M receiver is narrower and its $\sigma$ smaller, which takes back part of the factor $M-1$ of (G2.5).</p>
 <div class="deriv">
@@ -597,8 +629,14 @@ Course.demo('#demo-same', {
 });
 </script>
 <details class="inwords"><summary>In words</summary>
-<p>At the defaults (106.25 Gb/s, 25 GHz, 14 pA/√Hz, noise 2.26 µA rms for both) PAM4 needs $-12.2$ dBm of outer OMA and NRZ $-11.0$ dBm: PAM4 is 1.2 dB better. The 25 GHz is only about a quarter of the NRZ baud of 106.3 GBd, so the NRZ eye has closed to 20 % of its ideal height from ISI, while PAM4 at 53.1 GBd keeps 73 %. Although each PAM4 eye starts a third as tall, it ends up ahead.</p>
-<p>Widen the bandwidth: the NRZ eye opens and NRZ wins, by up to 4.7 dB when bandwidth is plentiful. Narrow it below about 0.26 times the bit rate and the NRZ eye collapses first; narrower still, only PAM4 works. Raising the bit rate at fixed bandwidth shows the same from the other side. The noise slider moves both dots along the KP4 line.</p>
+<p>At the defaults (106.25 Gb/s, 25 GHz, 14 pA/√Hz, noise 2.26 µA rms for both) PAM4 needs $-12.2$ dBm of outer OMA and NRZ $-11.0$ dBm. So PAM4 is 1.2 dB better.</p>
+<p>Why: 25 GHz is only about a quarter of the NRZ baud of 106.3 GBd. ISI closes the NRZ eye to 20 % of its ideal height, while PAM4 at 53.1 GBd keeps 73 %. Each PAM4 eye starts a third as tall, yet ends up ahead.</p>
+<ul>
+<li>Widen the bandwidth: the NRZ eye opens and NRZ wins, by up to 4.7 dB when bandwidth is plentiful.</li>
+<li>Narrow it below about 0.26 times the bit rate: the NRZ eye collapses first. Narrower still, only PAM4 works.</li>
+<li>Raise the bit rate at fixed bandwidth: the same result, seen from the other side.</li>
+<li>Move the noise slider: both dots move along the KP4 line.</li>
+</ul>
 </details>
 
 <div class="trap"><p><b>PAM4 was not chosen for sensitivity.</b> With unlimited bandwidth NRZ needs less light at any bit rate; PAM4 wins when bandwidth is scarce (drivers, modulators, photodiodes, packages and electrical channels good to 25–30 GHz but not to 50 GHz). Electrical-channel form: NRZ meets the channel loss at its Nyquist frequency $f_N$, PAM4 at $f_N/2$ but with $20\log_{10}3 = 9.54$ dB less swing per eye, so PAM4 wins when the channel loses more than 9.54 dB across its top octave (<a data-ch-link="I1"></a>, Course 3).</p></div>
@@ -644,7 +682,12 @@ $$ \begin{gathered} \mathrm{RLM} = \min\!\big(3\,ES_1,\; 3\,ES_2,\; 2-3\,ES_1,\;
 <div class="where">$V_0 \ldots V_3$ mean measured levels · $ES_1$, $ES_2$ effective symbol levels: how far each inner level sits from the mid-point, ideal value ⅓ · $\mathrm{RLM} = 1$ for equal spacing</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>Why four terms: if an inner level slides towards the middle, its $ES$ drops below ⅓ and $3\,ES$ falls below 1; if it slides outward, $ES$ rises above ⅓ and $2 - 3\,ES$ falls below 1. The minimum catches either case, so one number covers both inner levels and both directions. The standard requires $\mathrm{RLM} \ge 0.95$.</p>
+<p>Why four terms: one number has to cover both inner levels and both directions.</p>
+<ul>
+<li>If an inner level slides towards the middle, its $ES$ drops below ⅓ and $3\,ES$ falls below 1.</li>
+<li>If it slides outward, $ES$ rises above ⅓ and $2 - 3\,ES$ falls below 1.</li>
+</ul>
+<p>The minimum catches either case. The standard requires $\mathrm{RLM} \ge 0.95$.</p>
 </details>
 <p>When an outer eye is the compressed one, its inner level has moved outward, so $ES \gt \tfrac13$ and $\mathrm{RLM} = 2 - 3\,ES$. That eye is $(1 - ES)$ of the half-swing, which gives the ratio below.</p>
 <div class="eq" data-label="What RLM does to the worst outer eye" data-src="Derived from the definition: top eye = (1 − ES₂) × half-swing, and RLM = 2 − 3·ES₂ when the top eye is the compressed one">
@@ -687,7 +730,9 @@ $$ \begin{gathered} \sigma_k^2 = \sigma_T^2 + (\mathcal{R}\,P_k\,r_I)^2, \qquad 
 <div class="where">$\sigma_k$ rms noise on level $k$ · $\sigma_T$ thermal (TIA) noise · $\mathcal{R}$ photodiode responsivity · $P_k$ optical power of level $k$ · $r_I$ rms relative intensity noise in the noise bandwidth $\mathrm{BW}_n$ · RIN in 1/Hz · $\mathcal{Q}_{\mathrm{top}}$ Q of the top eye</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>Equal noise on every level is right for the TIA's thermal noise and wrong for noise that rides on the light itself. In the RIN limit the top eye is $\tfrac13 P_3$ while its two bordering levels bring noise in proportion to $P_3$ and $\tfrac23 P_3$; their sum, $\tfrac53 P_3$, against the $\tfrac13 P_3$ eye is the factor 5. For NRZ the eye is the whole of $P_1$ and, with a dark zero, only the top level is noisy, so the ratio is $1/r_I$: PAM4 is five times more sensitive to RIN.</p>
+<p>Equal noise on every level is right for the TIA's thermal noise, and wrong for noise that rides on the light itself.</p>
+<p>Where the factor 5 comes from, in the RIN limit: the top eye is $\tfrac13 P_3$. Its two bordering levels bring noise in proportion to $P_3$ and $\tfrac23 P_3$. Their sum, $\tfrac53 P_3$, against the $\tfrac13 P_3$ eye is the factor 5.</p>
+<p>For NRZ the eye is the whole of $P_1$. With a dark zero only the top level is noisy, so the ratio is $1/r_I$. So PAM4 is five times more sensitive to RIN.</p>
 </details>
 
 <p>With the thermal noise removed, eye and noise both scale with the optical power, so $\mathcal{Q}_{\mathrm{top}}$ no longer depends on it. The top eye is one third of $P_3$, while the noise comes from levels at $P_3$ and $\tfrac23 P_3$: that is the factor 5.</p>
@@ -699,7 +744,7 @@ $$ \mathrm{RIN} = \frac{r_I^2}{\mathrm{BW}_n}\;\text{(G2.13)} \;\Rightarrow\; \m
 <p>At this RIN the link fails at any power. (3.41 assumes all three eyes equally closed, $\mathrm{BER} = \tfrac34 Q(\mathcal{Q})$, and is conservative here: if only the top eye makes errors, $\mathrm{BER} \approx \tfrac14 Q(\mathcal{Q}_{\mathrm{top}})$ reaches $2.4\e{-4}$ at $\mathcal{Q}_{\mathrm{top}} \approx 3.1$ and the limit moves to −128 dB/Hz, <a data-ch-link="C3"></a>.) NRZ at the same $\mathcal{Q}$ ($1/r_I$ instead of $1/(5\,r_I)$, (G2.13)) tolerates $20\log_{10}5 = 14$ dB more. Budgets and finite extinction ratio: <a data-ch-link="G3"></a>.</p>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>Thermal noise can be beaten with more light; RIN and MPI cannot, because they grow with the light. They set a floor on the BER, and PAM4 tolerates 14 dB less RIN than NRZ before it reaches that floor.</p>
+<p>Thermal noise can be beaten with more light. RIN and MPI cannot, because they grow with the light. So they set a floor on the BER, and PAM4 tolerates 14 dB less RIN than NRZ before it reaches that floor.</p>
 </details>
 
 <h3>TDECQ: the PAM4 eye as one number</h3>

@@ -116,7 +116,9 @@
 <figcaption><b>Plotted:</b> left, a simulated wafer map, die position y (mm) against x (mm) on a 300 mm wafer, each die coloured by its ring resonance offset (one hue below target, the other above, deeper for larger offsets); right, the mean offset (nm) of each ring of dies against distance from the wafer centre (mm), showing the bowl. Model: an 8 nm centre-to-edge bowl, a 4 nm tilt and 3 nm of random die-to-die scatter; illustrative.</figcaption>
 </figure>
 <details class="inwords"><summary>In words</summary>
-<p>Read the map: the middle of the wafer is mostly blue, below target; towards the rim the dies turn orange; and one side is more orange than the other. That is the bowl and the tilt. On top of the smooth pattern, neighbouring dies still differ a little: the random scatter. On the right, the mean climbs steadily from the centre to the edge: the bowl, seen from the side.</p>
+<p>Read the map in three layers:</p>
+<ul><li>The bowl: the middle of the wafer is mostly blue, below target, and towards the rim the dies turn orange.</li><li>The tilt: one side is more orange than the other.</li><li>The random scatter: on top of the smooth pattern, neighbouring dies still differ a little.</li></ul>
+<p>On the right, the mean climbs steadily from the centre to the edge: the bowl, seen from the side.</p>
 </details>
 <p><b>Symbols used in this chapter.</b> Every symbol is explained again where it is first used.</p>
 <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Symbol</th><th>Meaning in plain words</th><th>Example value</th></tr></thead><tbody><tr><td>$y$</td><td>the value of the quantity studied on one device (here the ring's resonance offset: how far its resonance sits from the 1550 nm target); in Section 7, where the reading must be told apart from it, the true value</td><td>in nm</td></tr><tr><td>$m$</td><td>what the test station reads (Section 7): the true value $y$ plus the station's own error</td><td>in nm</td></tr><tr><td>μ (mu)</td><td>the mean: the average value over many devices</td><td>0 nm (on target)</td></tr><tr><td>σ (sigma)</td><td>the standard deviation: the typical distance of a device from the average</td><td>9.3 nm in total</td></tr><tr><td>σ²</td><td>the variance: the standard deviation squared; variances of independent causes add (Section 4)</td><td>86 nm²</td></tr><tr><td>$\sigma_{L}$, $\sigma_{W}$, $\sigma_{D}$, $\sigma_{E}$</td><td>the standard deviation contributed by the lot, the wafer, the die and the measurement</td><td>5.0, 5.7, 5.4, 0.3 nm</td></tr><tr><td>$p$, $\delta p$</td><td>a physical quantity the factory controls (waveguide width, film thickness) and its error from target</td><td>width error in nm</td></tr><tr><td>$S$</td><td>sensitivity: how much $y$ moves per unit change of a physical quantity</td><td>1.0 nm of resonance per nm of width</td></tr><tr><td>ρ (rho)</td><td>correlation: how strongly two dies move together, from 0 (unrelated) to 1 (identical)</td><td>0.66 for two dies on the same wafer</td></tr><tr><td>LSL, USL</td><td>lower and upper specification limits: the range the product must stay inside</td><td>±30 nm</td></tr><tr><td>ppm</td><td>parts per million: 1 ppm is 1 device in a million</td><td>1350 ppm = 0.135%</td></tr></tbody></table></div>
@@ -137,7 +139,8 @@
 <p><b>In (B8.1):</b> $\mu$ is the mean (average) value; $\mathbb E[y]$ is read "the expected value of $y$", which is just another name for the average over very many devices; $f(y)$ is the probability density, the smoothed histogram; the integral adds up every value $y$ weighted by how common it is.</p>
 <div class="eqp" id="eq-2"><span class="eqno">(B8.2)</span>$$ \sigma^2=\mathbb E\!\left[(y-\mu)^2\right] $$</div>
 <details class="inwords"><summary>In words</summary>
-<p>The mean is a weighted average: common values count a lot, rare values a little. The distance from the mean is squared so that a die above it and a die below it both count as spread; the square root at the end brings the units back to nanometres.</p>
+<p>What each piece does:</p>
+<ul><li>The mean is a weighted average: common values count a lot, rare values a little.</li><li>The distance from the mean is squared, so that a die above it and a die below it both count as spread.</li><li>The square root at the end brings the units back to nanometres.</li></ul>
 </details>
 <p><b>In (B8.2):</b> $\sigma^2$ is the variance, the average of (distance from the mean)²; $\sigma$, its square root, is the standard deviation, in the same units as $y$ (nm here). $\sigma$ is the "typical distance" of a device from the average.</p>
 <p><b>Worked example.</b> Five dies measure −4, −1, 0, +2 and +3 nm. For a list of $n$ values the averages of (B8.1) and (B8.2) are plain sums over the list.</p>
@@ -149,7 +152,7 @@
 <p>The fraction of devices below a value is the area under the bell to its left:</p>
 <div class="eqp" id="eq-4"><span class="eqno">(B8.4)</span>$$ F(y)=\Phi\!\left(\frac{y-\mu}{\sigma}\right),\qquad \Phi(z)=\int_{-\infty}^{z}\phi(u)\,du $$</div>
 <details class="inwords"><summary>In words</summary>
-<p>This is the tool that turns a spread into a yield: once $\mu$ and $\sigma$ are known, $\Phi$ gives the fraction of devices below any limit.</p>
+<p>The tool that turns a spread into a yield: once $\mu$ and $\sigma$ are known, $\Phi$ gives the fraction of devices below any limit.</p>
 </details>
 <p><b>In (B8.4):</b> $F(y)$ is the fraction of devices with a value at or below $y$; $\Phi(z)$ (capital phi) is the same thing for the standard bell, the area to the left of $z$; $u$ is just the variable being integrated over.</p>
 <p>The three numbers worth memorising (Fig B8.3): 68.3% of devices lie within ±1σ of the mean, 95.4% within ±2σ and 99.73% within ±3σ. Beyond +3σ on one side lie 1350 ppm (parts per million), beyond +4σ only 32 ppm. In the table form used later: $\Phi(2) = 0.977$, $\Phi(3) = 0.99865$, $\Phi(4) = 0.999968$.</p>
@@ -199,7 +202,7 @@
 <figcaption><b>Plotted:</b> probability density (1/nm) against the ring resonance offset from target, a bell curve (normal distribution) with mean μ = 0 and standard deviation σ = 9.3 nm, the bottom axis marked both in standard deviations and in nm, shaded bands for ±1σ, ±2σ and ±3σ: 68.3% of dies lie within ±1σ (dark band), 95.4% within ±2σ and 99.73% within ±3σ; the 1350 ppm beyond +3σ (orange) are 0.135% of dies, 1 in 741. Computed from equations (B8.3) and (B8.4).</figcaption>
 </figure>
 <details class="inwords"><summary>In words</summary>
-<p>Notice how fast the tail falls: going from $3\sigma$ to $4\sigma$ cuts the fraction outside from 1350 ppm to 32 ppm.</p>
+<p>How fast the tail falls: going from $3\sigma$ to $4\sigma$ cuts the fraction outside from 1350 ppm to 32 ppm.</p>
 </details>
 <p><b>Why variances add but standard deviations do not.</b> Suppose a die's offset is the sum of two independent pushes, $a$ from its lot and $b$ from its die, each averaging zero. Independent means knowing one tells you nothing about the other. Square the total and average it:</p>
 <div class="deriv">
@@ -228,7 +231,8 @@
 <p><b>The value as a sum of offsets.</b> <b>Assumption (S1): each parameter is the sum of independent lot, wafer, die and measurement contributions (a nested, additive model).</b> <b>Assumption (S2): each contribution is normally distributed with mean zero.</b> Pick lot number $i$, wafer $j$ in that lot and die $k$ on that wafer. Its measured value is the average plus one offset from each level:</p>
 <div class="eqp" id="eq-9"><span class="eqno">(B8.9)</span>$$ y_{ijk}=\mu+L_i+W_{ij}+D_{ijk}+E_{ijk} $$</div>
 <details class="inwords"><summary>In words</summary>
-<p>The subscripts are the nesting of Fig B8.1 written as algebra: the lot offset carries only $i$, so every die in lot $i$ shares it; the wafer offset carries $i$ and $j$; only the die and measurement terms carry all three.</p>
+<p>The subscripts are the nesting of Fig B8.1 written as algebra.</p>
+<ul><li>The lot offset carries only $i$, so every die in lot $i$ shares it.</li><li>The wafer offset carries $i$ and $j$.</li><li>Only the die and measurement terms carry all three.</li></ul>
 </details>
 <p><b>In equation (B8.9):</b> $y_{ijk}$ is the measured value of die $k$ on wafer $j$ of lot $i$; $\mu$ is the overall average; $L_i$ is the offset of lot $i$, shared by every die in that lot; $W_{ij}$ is the extra offset of wafer $j$, shared by every die on that wafer; $D_{ijk}$ is the die's own offset; $E_{ijk}$ is the error of this one measurement. Each offset is a bell-shaped random amount with average zero and its own standard deviation $\sigma_L$, $\sigma_W$, $\sigma_D$, $\sigma_E$.</p>
 <p><b>Worked example.</b> A die whose lot ran +6 nm high, on a wafer that sits −2 nm relative to its lot, with its own die offset +1 nm, measured with a +0.2 nm error, reads $y_{ijk} = \mu + L_i + W_{ij} + D_{ijk} + E_{ijk}$ (B8.9) $= 0 + 6 - 2 + 1 + 0.2 = 5.2$ nm.</p>
@@ -238,7 +242,7 @@
 <p><b>Numbers for the running example.</b> Each level's resonance variance comes from its width and thickness errors through their sensitivities ($S_w$ = 1.0 nm of resonance per nm of width, $S_t$ = 2.0 per nm of thickness), squared as in $\sigma_y = |S|\,\sigma_p$ from (B8.7), and added as in (B8.5): $\sigma^2 = S_w^2\sigma_w^2 + S_t^2\sigma_t^2$, with $\sigma_w$ and $\sigma_t$ the width and thickness spreads of that level. The total is then $\sigma_y^2 = \sigma_L^2 + \sigma_W^2 + \sigma_D^2$ (B8.10), the measurement term left out here.</p>
 <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Level</th><th>Width spread (nm)</th><th>Thickness spread (nm)</th><th>Resonance variance $S_w^2\sigma_w^2 + S_t^2\sigma_t^2$ (nm²)</th><th>Resonance σ (nm)</th><th>Share of total</th></tr></thead><tbody><tr><td>Lot</td><td>3</td><td>2</td><td>$1^2 \times 3^2 + 2^2 \times 2^2 = 9 + 16 = 25$</td><td>5.0</td><td>29%</td></tr><tr><td>Wafer</td><td>4</td><td>2</td><td>$1^2 \times 4^2 + 2^2 \times 2^2 = 16 + 16 = 32$</td><td>5.7</td><td>37%</td></tr><tr><td>Die</td><td>5</td><td>1</td><td>$1^2 \times 5^2 + 2^2 \times 1^2 = 25 + 4 = 29$</td><td>5.4</td><td>34%</td></tr><tr><td>Total, (B8.10)</td><td></td><td></td><td>$25 + 32 + 29 = 86$</td><td>$\sqrt{86} = 9.3$</td><td>100%</td></tr></tbody></table></div>
 <details class="inwords"><summary>In words</summary>
-<p>At the lot level thickness contributes 16 of the 25 nm², more than width does, although its spread is smaller: its sensitivity is twice as large, and the sensitivity enters squared.</p>
+<p>Why thickness dominates the lot level although its spread is smaller. It contributes 16 of the 25 nm², more than width does. Its sensitivity is twice as large, and the sensitivity enters squared.</p>
 </details>
 <p>Notice that the total σ is 9.3 nm, not 5.0 + 5.7 + 5.4 = 16.1 nm.</p>
 <p>The three levels are about equally important here, so reducing only one of them would help less than you might expect: removing the whole lot term still leaves $\sigma_y = \sqrt{\sigma_W^2 + \sigma_D^2}$ (B8.10) $= \sqrt{32 + 29} = \sqrt{61} = 7.8$ nm.</p>
@@ -280,7 +284,9 @@
 <figcaption><b>Plotted:</b> left, simulated ring resonance offsets (nm) of 144 dies (green dots), grouped in columns as 3 lots × 4 wafers × 12 dies, with each wafer's average (short thick orange lines) and each lot's average (long blue dashed lines); right, one stacked bar of the share of total variance (%) from lot (29%), wafer (37%) and die (34%); total σ = 9.3 nm. Computed from equations (B8.9) and (B8.10) with the example spreads (Assumptions S9 and S10: sensitivities 1.0 nm/nm for width and 2.0 nm/nm for thickness; width spreads 3 / 4 / 5 nm and thickness spreads 2 / 2 / 1 nm at lot / wafer / die); one random draw.</figcaption>
 </figure>
 <details class="inwords"><summary>In words</summary>
-<p>All three levels of variation are visible in one picture: dots around the short orange lines, orange lines around the dashed lines, and dashed lines around zero. Another random draw would place the dots differently, but not the shares.</p>
+<p>All three levels of variation are visible in one picture:</p>
+<ul><li>dots around the short orange lines (die);</li><li>orange lines around the dashed lines (wafer);</li><li>dashed lines around zero (lot).</li></ul>
+<p>Another random draw would place the dots differently, but not the shares.</p>
 </details>
 <p><b>Finding the three spreads from real data.</b> In practice you do not know $\sigma_L$, $\sigma_W$ and $\sigma_D$; you have a table of measurements. The idea is to compare differences at each level. Differences between dies on the same wafer can only come from the die term. Differences between wafer averages come from the wafer term, plus a little die noise left over in each average. Differences between lot averages come from the lot term, plus leftovers from both lower levels. Subtracting the leftovers isolates each level.</p>
 <p>Suppose there are $a$ lots, $b$ wafers per lot and $c$ dies per wafer (a balanced data set, the same counts everywhere). Three "mean squares" summarise the differences, as in a nested analysis of variance [<a class="cite" href="#src-1">1</a>]:</p>
@@ -325,7 +331,7 @@
 <p><b>Curved maps shift and skew.</b> If f curves, the second derivative moves the mean even when the physical mean is on target:</p>
 <div class="eqp" id="eq-18"><span class="eqno">(B8.18)</span>$$ \mathbb{E}[y]\approx f(\mu_p)+\tfrac12\sum_i\frac{\partial^2 f}{\partial p_i^2}\,\sigma_i^2 $$</div>
 <details class="inwords"><summary>In words</summary>
-<p>So a symmetric spread on a curved map gives a measured mean that is off target by half the curvature times the variance. A straight map gives no shift.</p>
+<p>What curvature does: a symmetric spread on a curved map gives a measured mean that is off target by half the curvature times the variance. A straight map gives no shift.</p>
 </details>
 <p>The shape changes too. For a monotonic map $y = f(p)$ with inverse $p = g(y)$, the probability density transforms by the slope of the inverse; equation (B8.19) is the rule (B8.8) of the Foundations section, given its number here:</p>
 <div class="eqp" id="eq-19"><span class="eqno">(B8.19)</span>$$ f_Y(y)=f_P\!\left(g(y)\right)\left|\frac{dg}{dy}\right| $$</div>
@@ -356,7 +362,7 @@
 <figcaption><b>Plotted:</b> probability density of the phase-shifter efficiency η (left, blue, a normal distribution, 1 ± 0.1) and of the resulting half-wave voltage Vπ = K/η (right, orange, volts, K = 2 V), with the Gaussian from linear propagation (2.00 ± 0.20 V) dashed grey; vertical lines mark the failure limits. Above the upper limit USL = 2.4 V: 4.8% true versus 2.3% predicted by the Gaussian. Computed from equation (B8.19); illustrative.</figcaption>
 </figure>
 <details class="inwords"><summary>In words</summary>
-<p>The linear Gaussian underestimates the failures by about a factor of two: 2.3 % predicted against 4.8 % true.</p>
+<p>The cost of assuming a straight map: the linear Gaussian underestimates the failures by about a factor of two, 2.3 % predicted against 4.8 % true.</p>
 </details>
 <p>The practical lesson: a device exceeds an upper limit of 2.4 V when $\eta \lt K/\text{USL} = 0.833$, a share $\Phi\big((0.833 - 1)/0.1\big)$ (B8.4) $= \Phi(-1.67) = 4.8\%$; but a Gaussian centred on the median with the linearly propagated spread ($\sigma = |K/\eta^2|\,\sigma_\eta = 0.20$ V, equation B8.17, so 2.00 ± 0.20 V) predicts $1 - \Phi\big((2.4 - 2.00)/0.20\big)$ (B8.4) $= 1 - \Phi(2) = 2.3\%$. Fit the distribution in the space where it is symmetric (here η, or 1/Vπ), then transform; never assume the measured parameter is normal just because the process is.</p>
 <p><b>Going back from measured to physical.</b> When two measured parameters respond differently to two physical ones (for example, two rings of different width, or a ring's resonance and its free spectral range), the sensitivity matrix $\mathbf S$ can be inverted to recover the physical deviations die by die:</p>
@@ -365,7 +371,7 @@
 <p><b>The test station adds its own spread.</b> <b>Assumption (S6): measurement error is additive, unbiased and independent of the true value.</b> No measurement is perfect. If you put the same chip on the test station ten times, you get ten slightly different readings, because the fibre is aligned a little differently each time, the instrument has some noise and the temperature drifts. The test station and its procedure together are called the gauge (an old manufacturing word for any measuring tool). The gauge's own spread, $\sigma_{\mathrm{meas}}$, is added on top of the true chip-to-chip spread. Because the two are independent, their variances add, exactly as in (B8.5):</p>
 <div class="eqp" id="eq-21"><span class="eqno">(B8.21)</span>$$ \sigma_{\text{obs}}^2=\sigma_{\text{true}}^2+\sigma_{\text{meas}}^2 $$</div>
 <details class="inwords"><summary>In words</summary>
-<p>The variances add, not the standard deviations, so a small gauge error barely changes the observed spread.</p>
+<p>Why a small gauge error barely matters: the variances add, not the standard deviations.</p>
 </details>
 <p><b>In equation (B8.21):</b> $\sigma_{\mathrm{obs}}$ is the observed standard deviation, the spread you see in the test data; $\sigma_{\mathrm{true}}$ is the real chip-to-chip spread you would see with a perfect gauge; $\sigma_{\mathrm{meas}}$ is the gauge's own standard deviation, the typical size of its reading error.</p>
 <p><b>Measuring the gauge: a gauge study.</b> To find $\sigma_{\mathrm{meas}}$, measure the same chips several times. Two kinds of gauge error are separated:</p>
@@ -409,7 +415,7 @@
 <p><b>Robust location and spread.</b> The median and the median absolute deviation (MAD) ignore up to half the data being wild. Scaled by 1.4826, the MAD equals the standard deviation for normal data [<a class="cite" href="#src-5">5</a>]. Equation (B8.24) defines the MAD of the data set $y_1, y_2, \dots$; (B8.25) uses it to give the robust z-score of a point $y_i$, its distance from the median in robust standard deviations:</p>
 <div class="eqp" id="eq-24"><span class="eqno">(B8.24)</span>$$ \operatorname{MAD}(y)=\operatorname{median}\left|y_i-\operatorname{median}(y)\right| $$</div>
 <details class="inwords"><summary>In words</summary>
-<p>A few wild points change the median of the distances very little; that is what makes the MAD robust.</p>
+<p>What makes the MAD robust: a few wild points change the median of the distances very little.</p>
 </details>
 <div class="eqp" id="eq-25"><span class="eqno">(B8.25)</span>$$ z_i=\frac{y_i-\operatorname{median}(y)}{1.4826\,\operatorname{MAD}(y)} $$</div>
 <p>Points with $|z|$ above about 3.5 are candidates for review.</p>
@@ -487,7 +493,7 @@
 <p><b>The system condition couples parameters.</b> <b>Assumption (S8): the system requirement can be written as a pass/fail condition on one or more component parameters.</b> Take a modulator with insertion loss IL (the loss at peak transmission, with the drive swinging symmetrically about the half-power point, so the average output is P − IL − 3 dB) and extinction ratio ER, both in decibels, fed with laser power P. The modulation amplitude at the output, in dBm, is:</p>
 <div class="eqp" id="eq-31"><span class="eqno">(B8.31)</span>$$ \text{OMA}=P-\text{IL}+10\log_{10}\frac{r-1}{r+1},\qquad r=10^{\text{ER}/10} $$</div>
 <details class="inwords"><summary>In words</summary>
-<p>The log term is always negative and approaches zero as $r$ grows: a higher extinction ratio gives back more of the signal swing.</p>
+<p>How to read the log term: it is always negative and approaches zero as $r$ grows. So a higher extinction ratio gives back more of the signal swing.</p>
 </details>
 <p>The system needs $\text{OMA} \ge \text{OMA}_{\min}$. Solving for IL gives the true acceptance boundary, a curve and not a box:</p>
 <div class="deriv">
@@ -537,7 +543,8 @@
 <figcaption><b>Plotted:</b> modulator insertion loss IL (dB) against extinction ratio ER (dB), one dot per simulated device (1500), the dashed lines the component box, dots coloured by outcome: passes both, false accept (inside the component box IL ≤ 4, ER ≥ 5 but failing the system), false reject (outside the box but passing), fails both. Solid curve: the system limit OMA ≥ −6 dBm. The percentages in the legend count these 1500 dots; the larger run of 200,000 devices in the text gives 0.7% false accepts and 2.8% false rejects. Computed from equations (B8.31) and (B8.32); illustrative.</figcaption>
 </figure>
 <details class="inwords"><summary>In words</summary>
-<p>Where the errors sit: the yellow false accepts lie just right of the ER line and above the curve, where the curve is still below 4 dB; the orange false rejects lie left of the ER line but under the curve, or above the 4 dB line where a high extinction ratio still keeps them under the curve.</p>
+<p>Where the two kinds of error sit:</p>
+<ul><li>False accepts (yellow): just right of the ER line and above the curve, where the curve is still below 4 dB.</li><li>False rejects (orange): left of the ER line but under the curve; or above the 4 dB line, where a high extinction ratio still keeps them under the curve.</li></ul>
 </details>
 <p>With 200,000 simulated devices the system passes 98.5% but the box passes 96.3%. The box accepts 0.7% that will fail in the system and rejects 2.8% that would have worked. Better: test against equation (B8.32) directly, computing OMA from the measured IL and ER for each device; or, if the test must be per parameter, choose the box corner to meet the escape target and accept the waste knowingly.</p>
 <p><b>The gauge blurs the limit.</b> Each device has a true value $y$ and a measured value $m = y + e$, with $e$ the measurement error (<b>Assumption (S6): $e$ is additive, unbiased and independent of $y$</b>). A test limit TL sorts by $m$, not $y$. Two kinds of mistakes follow:</p>
@@ -683,7 +690,8 @@
 <figcaption><b>Drawn:</b> flow diagram of an eight-step workflow from raw test data to system yield and test limits, in two rows of four boxes (blue: understand the data, steps 1 to 4; orange: use it, steps 5 to 8), each with the equations used at that step; arrows give the order, and the dashed arrow shows the last step feeding back into the first.</figcaption>
 </figure>
 <details class="inwords"><summary>In words</summary>
-<p>Notice the order. The gauge study and the outlier classification come before the variance split, so the split is done on clean data with the gauge removed. And the system simulation comes before the limits, so the limits are flowed down from the system rather than guessed.</p>
+<p>The order of the steps matters.</p>
+<ul><li>The gauge study and the outlier classification come before the variance split. So the split is done on clean data, with the gauge removed.</li><li>The system simulation comes before the limits. So the limits are flowed down from the system rather than guessed.</li></ul>
 </details>
 <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Symptom</th><th>Likely cause</th><th>Where to look</th></tr></thead><tbody><tr><td>Simulated system yield is higher than the line's</td><td>Independent sampling of correlated dies when the requirement is on an average or sum of dies (for an all-dies-must-pass requirement independent sampling errs low instead, equations B8.38 and B8.39), or the system needs differences between dies that vary more than assumed</td><td>Section 8, equations (B8.36) to (B8.39)</td></tr><tr><td>Simulated system yield is lower than the line's</td><td>Measurement noise included in the simulation spreads, or outliers inflating σ</td><td>Equations (B8.21), (B8.24) and (B8.25)</td></tr><tr><td>Tail failures far above the Gaussian prediction</td><td>Skewed parameter (nonlinear map) or a separate population</td><td>Equations (B8.19) and (B8.29)</td></tr><tr><td>Test floor and system team disagree on limits</td><td>Component limits not flowed down from the system condition, or no guardband accounted for</td><td>Equations (B8.32) to (B8.35)</td></tr><tr><td>Capability looks fine but customers see escapes</td><td>Measurement error near the limit; no guardband</td><td>Equation (B8.33)</td></tr><tr><td>Yield jumps from lot to lot</td><td>Large lot component or a mixture of lot populations</td><td>Equations (B8.13) and (B8.29)</td></tr></tbody></table></div>
 </section>

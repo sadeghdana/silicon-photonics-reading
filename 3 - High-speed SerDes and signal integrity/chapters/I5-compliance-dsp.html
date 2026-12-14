@@ -89,8 +89,9 @@ $$ \mathrm{FOM} = 10\log_{10}\frac{A_s^2}{\sigma_{TX}^2 + \sigma_{ISI}^2 + \sigm
 <div class="where">FOM figure of merit · $A_s$ signal at the sampler after equalisation · $\sigma_{TX}$ transmitter noise · $\sigma_{ISI}$ residual ISI · $\sigma_J$ jitter as amplitude · $\sigma_{XT}$ crosstalk · $\sigma_N$ receiver noise · the equaliser setting with the highest FOM is kept</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>A mask fails because a modern receiver adapts: the same channel can look closed before equalisation and open after it. So the standard describes a test instead of a waveform: put a reference receiver on the channel, let it find its best setting, and see what margin is left. The FOM is a signal-to-noise ratio in dB with one entry per impairment; the reference receiver computes it for each setting and keeps the best.</p>
-<p>Because the largest variance dominates the sum, if crosstalk is most of the total, halving the ISI barely moves the result.</p>
+<p>Why a mask fails: a modern receiver adapts, so the same channel can look closed before equalisation and open after it.</p>
+<p>So the standard describes a test instead of a waveform. Put a reference receiver on the channel, let it find its best setting, and see what margin is left.</p>
+<p>The FOM is a signal-to-noise ratio in dB, with one entry per impairment. The reference receiver computes it for each setting and keeps the best. Because the largest variance dominates the sum, if crosstalk is most of the total, halving the ISI barely moves the result.</p>
 </details>
 
 <p>The terms are variances, so they add, and the largest one dominates the sum. Each metric in the table below sees only some of them.</p>
@@ -204,8 +205,8 @@ $$ \Delta\mathrm{COM}_i = 10\log_{10}\frac{\sigma_{\mathrm{tot}}^2}{\sigma_{\mat
 </div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>Why $h_0/(L-1)$: with $L$ levels the swing is split into $L-1$ gaps and the sampler only has to tell neighbouring levels apart, so the signal that matters is one gap, a third of $h_0$ for PAM4.</p>
-<p>The ratio in (I5.4) is one over one minus the share of term $i$ in the total variance. A small term is worth very little; a term that is most of the variance is worth a lot, and the gain grows without limit as its share approaches the whole: the largest variance dominates, written as a number.</p>
+<p>Why $h_0/(L-1)$: with $L$ levels the swing is split into $L-1$ gaps, and the sampler only has to tell neighbouring levels apart. So the signal that matters is one gap, a third of $h_0$ for PAM4.</p>
+<p>The ratio in (I5.4) is one over one minus the share of term $i$ in the total variance. A small term is worth very little. A term that is most of the variance is worth a lot, and the gain grows without limit as its share approaches the whole. That is "the largest variance dominates", written as a number.</p>
 </details>
 <p>Three of the terms of $\sigma_{\mathrm{tot}}$ are sums of squares over the symbols that can disturb the sampled one. Residual ISI sums the cursors the DFE does not cancel, and crosstalk sums the aggressor pulse at the sampling instants. Jitter becomes a voltage through the slope of the equalised pulse.</p>
 
@@ -214,13 +215,26 @@ $$ \sigma_{ISI}^2 = \sigma_a^2\!\sum_{m \notin \mathrm{DFE}}\! h_m^2, \qquad \si
 <div class="where">$\sigma_a^2$ symbol variance (1 for NRZ, 5/9 for PAM4 $\pm1, \pm\tfrac13$) · $h_m$ residual cursors · $x_m$ aggressor pulse at the victim's sampling instants · $\dot p$ slope of the equalised pulse · $t_s$ sampling instant · $\sigma_t$ rms jitter · $T$ one UI</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>All three have the same shape, the symbol variance times a sum of squares, because each neighbouring symbol is random and independent and the contributions add as variances. The DFE removes the cursors it covers, so only the others count as ISI; crosstalk is the aggressor's pulse at the victim's sampling instants; and a small timing error times the slope of the pulse at each instant gives a voltage. A steep edge near the sampling instant turns jitter into a lot of noise, a flat pulse into very little.</p>
+<p>All three have the same shape, the symbol variance times a sum of squares. Each neighbouring symbol is random and independent, so the contributions add as variances.</p>
+<ul>
+<li>ISI: the DFE removes the cursors it covers, so only the others count.</li>
+<li>Crosstalk: the aggressor's pulse at the victim's sampling instants.</li>
+<li>Jitter: a small timing error times the slope of the pulse at each instant gives a voltage.</li>
+</ul>
+<p>So a steep edge near the sampling instant turns jitter into a lot of noise, and a flat pulse into very little.</p>
 </details>
 
 <div class="demo" id="demo-com"></div>
 <details class="inwords"><summary>In words</summary>
-<p>At the defaults (no extra loss, crosstalk 1×, jitter 0.015 UI rms, noise 0.012, NRZ with $k = 3$) the 27-point search picks no transmitter FFE and a 9 dB CTLE, giving $h_0 = A_s = 1.368$, $\sigma_{\mathrm{tot}} = 0.0375$ and COM = 21.69 dB: a pass. Crosstalk is 63 % of the variance and removing it would buy 4.32 dB; noise is 25 %, worth 1.22 dB; ISI and jitter about 6 % each, worth under 0.3 dB.</p>
-<p>Add loss and the winning setting moves: the search picks more equalisation. Add crosstalk and only the number moves, because no equaliser setting removes crosstalk. Switching to PAM4 divides $A_s$ by three and raises $k$, so COM falls a lot on the same channel. This is a toy: one Gaussian sum, an ideal 4-tap DFE, no reference packages.</p>
+<p>At the defaults (no extra loss, crosstalk 1×, jitter 0.015 UI rms, noise 0.012, NRZ with $k = 3$) the 27-point search picks no transmitter FFE and a 9 dB CTLE. That gives $h_0 = A_s = 1.368$, $\sigma_{\mathrm{tot}} = 0.0375$ and COM = 21.69 dB: a pass.</p>
+<p>The variance splits as follows:</p>
+<ul>
+<li>crosstalk 63 %; removing it would buy 4.32 dB;</li>
+<li>noise 25 %, worth 1.22 dB;</li>
+<li>ISI and jitter about 6 % each, worth under 0.3 dB.</li>
+</ul>
+<p>Add loss and the winning setting moves: the search picks more equalisation. Add crosstalk and only the number moves, because no equaliser setting removes crosstalk. Switch to PAM4: $A_s$ is divided by three and $k$ rises, so COM falls a lot on the same channel.</p>
+<p>This is a toy: one Gaussian sum, an ideal 4-tap DFE, no reference packages.</p>
 </details>
 
 <div class="ex" data-title="the toy budget, term by term">
@@ -279,8 +293,8 @@ $$ \begin{gathered} \sigma_{x}^2 = 2\Delta f\sum_n W(f_n)\,10^{-\mathrm{MDXT}(f_
 </div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>The fit in (I5.7) has smooth shapes only ($\sqrt f$, $f$, $f^2$), so what is left after subtracting it is what the fit cannot follow: a notch, a ripple, a resonance. The figure of merit is a weighted rms of that leftover, so a ripple counts more where the signal has more energy.</p>
-<p>In (I5.8) each aggressor's coupling is turned from a loss in dB back into a power ratio, weighted by the signal spectrum and summed over frequency into a variance; the NEXT and FEXT variances add. That is the kind of term that enters $\sigma_{XT}$ in (I5.1).</p>
+<p>The fit in (I5.7) has smooth shapes only ($\sqrt f$, $f$, $f^2$). So what is left after subtracting it is what the fit cannot follow: a notch, a ripple, a resonance. The figure of merit is a weighted rms of that leftover, so a ripple counts more where the signal has more energy.</p>
+<p>In (I5.8) each aggressor's coupling is turned from a loss in dB back into a power ratio. It is weighted by the signal spectrum and summed over frequency into a variance, and the NEXT and FEXT variances add. That is the kind of term that enters $\sigma_{XT}$ in (I5.1).</p>
 </details>
 
 <p>Structure in arrival time needs a third metric. A single echo of amplitude $\rho$ and delay $\tau$ gives the same $|S_{11}|$ whatever the delay, so return loss cannot tell an early echo from a late one. ERL works on the echo in the time domain instead: it sums the echo samples $e_m$ that fall outside the own symbol and the DFE span.</p>
@@ -290,7 +304,8 @@ $$ S_{11}(f) = \rho\,e^{-j2\pi f\tau} \;\Rightarrow\; |S_{11}(f)| = \rho \ \text
 <div class="where">$\rho$, $\tau$ echo amplitude and delay: the delay lives in the phase · $e_m$ echo at the cursor instants · ERL gates the own symbol and the DFE span; larger is better</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>The proof is one line because the delay only multiplies the reflection by a phase, $e^{-j2\pi f\tau}$, of magnitude one; return loss looks only at the magnitude and cannot see the delay. Yet the delay decides whether an echo hurts. ERL puts the echo back in time, removes the samples the receiver handles anyway, and prices what is left in the same dB form as COM.</p>
+<p>Why return loss misses the delay: the delay only multiplies the reflection by a phase, $e^{-j2\pi f\tau}$, of magnitude one. Return loss looks only at the magnitude, so it cannot see the delay.</p>
+<p>Yet the delay decides whether an echo hurts. ERL puts the echo back in time, removes the samples the receiver handles anyway, and prices what is left in the same dB form as COM.</p>
 </details>
 
 <figure class="fig">
@@ -343,8 +358,8 @@ $$ \begin{gathered} J_{RMS}^2 = A_{DD}^2 + \sigma_{RJ}^2 \\ \tfrac12 J_{3u} = A_
 </div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>SNDR: a linear transmitter would be completely described by one pulse, so the best linear pulse is fitted to the captured waveform. What it cannot reproduce is distortion, $\sigma_e$; scatter on long flat runs is noise, $\sigma_n$. A clean but nonlinear transmitter is penalised just as a noisy one is.</p>
-<p>Jitter: two measured numbers for two unknowns. $J_{RMS}$ adds the Dirac and Gaussian parts as variances; the percentile range adds them linearly, with the Gaussian part stretched by $Q_{3d} \approx 3.1$, the point where the Gaussian tail is $10^{-3}$. The worked example solves for both.</p>
+<p>SNDR: a linear transmitter would be completely described by one pulse, so the best linear pulse is fitted to the captured waveform. What the pulse cannot reproduce is distortion, $\sigma_e$. Scatter on long flat runs is noise, $\sigma_n$. So a clean but nonlinear transmitter is penalised just as a noisy one is.</p>
+<p>Jitter: two measured numbers give two unknowns. $J_{RMS}$ adds the Dirac and Gaussian parts as variances. The percentile range adds them linearly, with the Gaussian part stretched by $Q_{3d} \approx 3.1$, the point where the Gaussian tail is $10^{-3}$. The worked example solves for both.</p>
 </details>
 
 <div class="ex" data-title="jitter numbers into COM inputs">
@@ -370,7 +385,12 @@ $$ \mathrm{EH} = \min(V_{upp}, V_{mid}, V_{low}), \qquad \mathrm{VEC} = 20\log_{
 <div class="where">$V$ inner height of each eye at $10^{-6}$ · $AV$ difference of the two mean levels bounding it</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>Host and module come from different companies, so each is tested on its own at the connector between them, with an eye instead of a full COM. EH is absolute, in millivolts: the smallest eye must still be open by some amount. VEC is a ratio: a perfectly open eye has $V = AV$ and 0 dB, and as the eye closes $V$ shrinks while $AV$ stays, so VEC grows. Taking the maximum lets the worst of the three PAM4 eyes decide.</p>
+<p>Host and module come from different companies. So each is tested on its own at the connector between them, with an eye instead of a full COM.</p>
+<ul>
+<li>EH is absolute, in millivolts: the smallest eye must still be open by some amount.</li>
+<li>VEC is a ratio. A perfectly open eye has $V = AV$ and 0 dB. As the eye closes, $V$ shrinks while $AV$ stays, so VEC grows.</li>
+</ul>
+<p>Taking the maximum lets the worst of the three PAM4 eyes decide.</p>
 </details>
 
 <div class="tbl-wrap"><table class="tbl">
@@ -477,14 +497,20 @@ $$ \mathrm{OMA_{outer}} - \mathrm{TDECQ} \;\ge\; P_{\min} $$
 </div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>The reference equaliser has unit gain at DC, its taps summing to one, but to open an eye closed by ISI it boosts the high frequencies, and the noise with them. $C_{eq}$ is that rms gain on the noise: 1 for taps $(1, 0, 0)$, above 1 when a large main tap is flanked by negative side taps.</p>
-<p>Both terms of the launch-power rule are in dB, so subtracting TDECQ from the OMA gives an effective amplitude: a messy eye can still pass with more launch power, a clean one with less, one decibel for one decibel.</p>
+<p>The reference equaliser has unit gain at DC, its taps summing to one. But to open an eye closed by ISI it boosts the high frequencies, and the noise with them. $C_{eq}$ is that rms gain on the noise: 1 for taps $(1, 0, 0)$, above 1 when a large main tap is flanked by negative side taps.</p>
+<p>Both terms of the launch-power rule are in dB, so subtracting TDECQ from the OMA gives an effective amplitude. A messy eye can still pass with more launch power, a clean one with less, one decibel for one decibel.</p>
 </details>
 
 <div class="demo" id="demo-tdecq"></div>
 <details class="inwords"><summary>In words</summary>
-<p>At the defaults (transmitter bandwidth 0.6 × baud, slow pole 0.5 × baud, 5 % reflection at 5 UI, 1 % inner-level push, 0.5 % noise, 5-tap FFE, target SER $4.8\e{-4}$) the eye has $\mathrm{RLM} = 0.940$. The ideal eye tolerates added noise of 4.88 % of OMA ($1/(6Q_t)$), this transmitter only 3.23 %: TDECQ = 1.80 dB, below the 3.4 dB pass mark. $Q_t = 3.414$, $C_{eq} = 1.201$, with reference taps 1.191, −0.056 and −0.148.</p>
-<p>Lower the bandwidth: the eye closes, the side taps grow, $C_{eq}$ rises and TDECQ lengthens. Raise the reflection, then switch to the 15-tap FFE, which reaches the echo at 5 UI that the 5-tap one cannot. With no equaliser the bare transmitter shows. Changing the target SER moves TDECQ by at most 0.018 dB.</p>
+<p>At the defaults (transmitter bandwidth 0.6 × baud, slow pole 0.5 × baud, 5 % reflection at 5 UI, 1 % inner-level push, 0.5 % noise, 5-tap FFE, target SER $4.8\e{-4}$) the eye has $\mathrm{RLM} = 0.940$.</p>
+<p>The ideal eye tolerates added noise of 4.88 % of OMA ($1/(6Q_t)$); this transmitter only 3.23 %. So TDECQ = 1.80 dB, below the 3.4 dB pass mark. $Q_t = 3.414$ and $C_{eq} = 1.201$, with reference taps 1.191, −0.056 and −0.148.</p>
+<ul>
+<li>Lower the bandwidth: the eye closes, the side taps grow, $C_{eq}$ rises and TDECQ lengthens.</li>
+<li>Raise the reflection, then switch to the 15-tap FFE: it reaches the echo at 5 UI, which the 5-tap one cannot.</li>
+<li>Choose no equaliser: the bare transmitter shows.</li>
+<li>Change the target SER: TDECQ moves by at most 0.018 dB.</li>
+</ul>
 </details>
 
 <div class="ex" data-title="a transmitter against the 400GBASE-DR4 rule">
@@ -576,7 +602,12 @@ $$ R = \frac{\mathrm{OMA_{outer}}}{6\,Q_t\,10^{\mathrm{TDECQ}/10}} = \frac{1.122
 </tbody></table></div>
 <p class="lead"><span class="asof">OIF-CEI-06.0 (Nov 2026); OIF OFC 2024 brief; Pfaff et al., ISSCC 2024. Single data points, not limits (<a data-ch-link="L2"></a>).</span></p>
 <details class="inwords"><summary>In words</summary>
-<p>Down the table the loss grows from about 10 to 40 dB, the equaliser from no DFE to a full reference receiver with sequence detection, and the raw BER loosens from $10^{-9}$ to $10^{-4}$, because a stronger FEC cleans it up.</p>
+<p>Down the table three things change together:</p>
+<ul>
+<li>the loss grows from about 10 to 40 dB;</li>
+<li>the equaliser grows from no DFE to a full reference receiver with sequence detection;</li>
+<li>the raw BER loosens from $10^{-9}$ to $10^{-4}$, because a stronger FEC cleans it up.</li>
+</ul>
 </details>
 </section>
 
@@ -659,8 +690,8 @@ $$ \mathrm{SNR}_j = -20\log_{10}\!\left(2\pi f\,\sigma_t\right) $$
 </div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>The full range $\pm V_{FS}$ is cut into $2^N$ steps; the rounding error spreads evenly over one step, hence $\Delta^2/12$. PAM4 levels at $\pm1$ and $\pm\tfrac13$ of $V_{pk}$ have mean square $\tfrac59 V_{pk}^2$. More headroom avoids clipping but enlarges the step for the same bits: doubling it costs 6 dB.</p>
-<p>A timing error becomes a voltage error that grows with how fast the signal moves, so a faster signal and a worse clock lower the ceiling; the amplitude cancels. Skew between sub-ADCs counts as jitter, because each samples at a slightly different time.</p>
+<p>Quantisation: the full range $\pm V_{FS}$ is cut into $2^N$ steps, and the rounding error spreads evenly over one step, hence $\Delta^2/12$. PAM4 levels at $\pm1$ and $\pm\tfrac13$ of $V_{pk}$ have mean square $\tfrac59 V_{pk}^2$. More headroom avoids clipping, but enlarges the step for the same bits: doubling it costs 6 dB.</p>
+<p>Jitter: a timing error becomes a voltage error that grows with how fast the signal moves. So a faster signal and a worse clock lower the ceiling, and the amplitude cancels. Skew between sub-ADCs counts as jitter, because each samples at a slightly different time.</p>
 </details>
 <p>Where (I5.16) comes from: the rounding error of a fine quantiser is spread evenly over one step, so its variance is that of a uniform distribution; the signal power is the mean square of the four equally likely PAM4 levels. This is the standard uniform-quantiser result used by Walden (1999).</p>
 <div class="deriv">
@@ -694,14 +725,25 @@ $$ e_k = y_k\,\hat a_{k-1} - y_{k-1}\,\hat a_k \;\;\xrightarrow{\;\mathrm{E}\;}\
 </div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>Each noise adds a variance; divided by the same signal power these become reciprocal SNRs that add, so one source much worse than the rest sets the total almost alone. In the second line $\sqrt{\mathrm{SNR}/5}$ is the half-eye over the noise for these levels.</p>
-<p>The Mueller–Müller error, averaged, is proportional to the first post-cursor minus the first pre-cursor; when the phase is off one is larger and the error pushes the phase back, settling where they are equal. Its advantage is one sample per UI: an ADC receiver needs nothing more.</p>
+<p>Each noise adds a variance. Divided by the same signal power these become reciprocal SNRs that add, so one source much worse than the rest sets the total almost alone. In the second line $\sqrt{\mathrm{SNR}/5}$ is the half-eye over the noise for these levels.</p>
+<p>The Mueller–Müller error, averaged, is proportional to the first post-cursor minus the first pre-cursor. When the phase is off, one is larger and the error pushes the phase back, settling where they are equal. Its advantage is one sample per UI: an ADC receiver needs nothing more.</p>
 </details>
 
 <div class="demo" id="demo-adc"></div>
 <details class="inwords"><summary>In words</summary>
-<p>At the defaults (6 bits ENOB, headroom 1.5, 100 fs jitter, 106.25 GBd, 20 dB for everything else) quantisation alone gives 34.8 dB and the jitter ceiling at the 53.125 GHz Nyquist tone 29.5 dB, so the ADC gives 28.4 dB and the link 19.41 dB: an ADC penalty of 0.59 dB and a BER of $1.1\e{-5}$, below the KP4 threshold. With $M = 64$ each sub-ADC runs at 1.66 GS/s. Past the jitter ceiling, more bits buy almost nothing.</p>
-<p>More jitter lowers the ceiling and extra bits stop helping; less jitter makes them count again. More headroom drops the quantisation line by 6 dB per doubling. At 212.5 GBd the Nyquist frequency doubles and the ceiling falls 6 dB for the same clock. A lower "everything else" shrinks the ADC penalty, because the weakest SNR dominates.</p>
+<p>At the defaults (6 bits ENOB, headroom 1.5, 100 fs jitter, 106.25 GBd, 20 dB for everything else):</p>
+<ul>
+<li>quantisation alone gives 34.8 dB, and the jitter ceiling at the 53.125 GHz Nyquist tone 29.5 dB;</li>
+<li>so the ADC gives 28.4 dB and the link 19.41 dB: an ADC penalty of 0.59 dB;</li>
+<li>the BER is $1.1\e{-5}$, below the KP4 threshold.</li>
+</ul>
+<p>With $M = 64$ each sub-ADC runs at 1.66 GS/s. Past the jitter ceiling, more bits buy almost nothing.</p>
+<ul>
+<li>More jitter: the ceiling falls and extra bits stop helping. Less jitter makes them count again.</li>
+<li>More headroom: the quantisation line drops by 6 dB per doubling.</li>
+<li>212.5 GBd: the Nyquist frequency doubles and the ceiling falls 6 dB for the same clock.</li>
+<li>A lower "everything else": the ADC penalty shrinks, because the weakest SNR dominates.</li>
+</ul>
 </details>
 
 <div class="ex" data-title="how good must the ADC be at 106.25 GBd?">
@@ -729,7 +771,8 @@ $$ \begin{aligned} \mathrm{SNR_{other}} = 20\un{dB} \;\Rightarrow\; \mathrm{SNR_
 <tr><td><code>AMI_GetWave</code></td><td>processed waveform blocks</td><td>bit by bit, slow</td><td>adaptation, DFE, CDR, compression</td></tr>
 </tbody></table></div>
 <details class="inwords"><summary>In words</summary>
-<p>A SerDes vendor hands over a compiled model rather than its circuit, and how the simulator calls it decides the kind of simulation. The fast path assumes a linear, fixed receiver; anything that adapts, decides or saturates needs the slow waveform path.</p>
+<p>A SerDes vendor hands over a compiled model rather than its circuit, and how the simulator calls it decides the kind of simulation.</p>
+<p>The fast path assumes a linear, fixed receiver. Anything that adapts, decides or saturates needs the slow waveform path.</p>
 </details>
 <div class="trap"><p><b>An Init-only model of an adaptive, nonlinear receiver</b> prints confident tails and nothing flags it. Spot-check with GetWave.</p></div>
 <details class="inwords"><summary>In words</summary>

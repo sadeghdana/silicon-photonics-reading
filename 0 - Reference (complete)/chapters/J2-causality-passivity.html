@@ -413,7 +413,13 @@ $$ \begin{aligned} h(t) = 0 \ \ \text{for}\ t \lt 0 \quad &\Longleftrightarrow\q
 <div class="where">$h(t)$ impulse response · $H(s)$ its Laplace transform · $s = \sigma + j\omega$ complex frequency</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>In time, causality is obvious: a line cannot respond before it is driven. But S-parameters are sampled in frequency, so the question is what causality looks like there. The first statement is in time, the second about the shape of $H$ in the complex plane (analytic: no poles or singularities anywhere in the right half-plane), and the third is the one that can be tested on data sitting on the $j\omega$ axis.</p>
+<p>In time, causality is obvious: a line cannot respond before it is driven. But S-parameters are sampled in frequency, so the question is what causality looks like there.</p>
+<p>The three statements say the same thing in three places:</p>
+<ul>
+<li>the first is in time;</li>
+<li>the second is about the shape of $H$ in the complex plane (analytic: no poles or singularities anywhere in the right half-plane);</li>
+<li>the third is the one that can be tested on data sitting on the $j\omega$ axis.</li>
+</ul>
 </details>
 <p>The third statement can be written out. Because $H$ is analytic in the right half-plane, its value at one frequency is fixed by an integral over all the others. Splitting that integral into real and imaginary parts gives a pair of relations: $V$ determines $U$, and $U$ determines $V$. A model whose real and imaginary parts were chosen separately will almost never satisfy them.</p>
 <div class="eq key" data-label="Kramers–Kronig (dispersion) relations" data-src="Grivet-Talocia &amp; Gustavsen (2016) Eqs. (2.54), (2.55a), (2.55b)" data-cite="1">
@@ -421,7 +427,8 @@ $$ \begin{gathered} H(j\omega) = \frac{1}{j\pi}\,\mathrm{PV}\!\!\int_{-\infty}^{
 <div class="where">$U = \mathrm{Re}\,H$, $V = \mathrm{Im}\,H$ · PV principal value · needs square-integrable $H$; bounded S-parameters need the <a href="#subtract">subtracted form</a></div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>Read it as a statement about information: knowing the imaginary part at every frequency fixes the real part at any one frequency, and the other way round. That is how a non-causal model is caught. Bounded S-parameters that do not fall to zero at high frequency need the subtracted form of Section 4.</p>
+<p>Read it as a statement about information: knowing the imaginary part at every frequency fixes the real part at any one frequency, and the other way round. That is how a non-causal model is caught.</p>
+<p>Bounded S-parameters that do not fall to zero at high frequency need the subtracted form of Section 4.</p>
 </details>
 <p>Where (J2.2) comes from: following Grivet-Talocia &amp; Gustavsen (2016) §2.9.3, a causal $h(t)$ makes $H(s)$ analytic in the right half-plane, so Cauchy's theorem applies on a path that runs up the $j\omega$ axis and steps round the point $j\omega$ on a small semicircle.</p>
 <div class="deriv">
@@ -446,7 +453,8 @@ $$ \varepsilon'(\omega) - \varepsilon_\infty = \frac{2}{\pi}\,\mathrm{PV}\!\!\in
 </div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>Only positive frequencies appear in the one-sided form, and measured data exist only there. In the permittivity form the sign is positive because the imaginary part of $H$ is $-\varepsilon''$. Its consequence is the heart of the chapter: a dielectric cannot have loss and a constant dielectric constant at the same time.</p>
+<p>Only positive frequencies appear in the one-sided form, and measured data exist only there. In the permittivity form the sign is positive because the imaginary part of $H$ is $-\varepsilon''$.</p>
+<p>The consequence is the heart of the chapter: a dielectric cannot have loss and a constant dielectric constant at the same time.</p>
 </details>
 <figure class="fig narrow">
 <div id="plot-kkpole"></div>
@@ -495,7 +503,8 @@ $$ \frac{\dd\varepsilon'}{\dd\ln\omega} \approx -\frac{2}{\pi}\,\varepsilon'' \;
 </div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>Debye: the loss and the change in the dielectric constant sit in the same decade, causality at work in the simplest model. The local rule says the dielectric constant must fall with frequency at a rate set by the loss tangent; the 1.47 is $(2/\pi)\ln 10$, the step in $\ln\omega$ over one decade. Near a relaxation peak $\varepsilon''$ changes fast and the full integral is needed.</p>
+<p>Debye: the loss and the change in the dielectric constant sit in the same decade. That is causality at work in the simplest model.</p>
+<p>The local rule says the dielectric constant must fall with frequency, at a rate set by the loss tangent. The 1.47 is $(2/\pi)\ln 10$, the step in $\ln\omega$ over one decade. Near a relaxation peak $\varepsilon''$ changes fast, and the full integral is needed.</p>
 </details>
 <p>Where (J2.6) comes from: write the permittivity relation (J2.4) on a logarithmic frequency axis, differentiate it, and keep the leading term when $\varepsilon''$ changes slowly with $\ln\omega$.</p>
 <div class="deriv">
@@ -600,8 +609,12 @@ $$ \begin{aligned} k &= \frac{2}{\pi}\varepsilon'' = \frac{2}{\pi}D_kD_f = \frac
 })();
 </script>
 <details class="inwords"><summary>In words</summary>
-<p>At the defaults (flat model, $D_k = 3.80$, $D_f = 0.0080$) both the model and the loss tangent are flat lines, but $\varepsilon'$ rebuilt from $\varepsilon''$ slopes down through the 1 GHz anchor along the local-rule tangent, −1.17 % per decade, against the model's 0.00 %. The largest gap, 0.13 at the plot edges, is $(2/\pi)D_kD_f\ln(f/1\,\mathrm{GHz})$, and the badge reads non-causal.</p>
-<p>Switch to Djordjevic–Sarkar and the two curves coincide; a Debye pole or a Lorentz resonance also pass, with a residual gap of about $10^{-14}$, the accuracy of the integral. Moving the Debye frequency moves the loss peak and the step together, and near that peak the model slope departs from the local rule. Back on the flat model, a larger $D_f$ widens the gap.</p>
+<p>At the defaults (flat model, $D_k = 3.80$, $D_f = 0.0080$) both the model and the loss tangent are flat lines. But $\varepsilon'$ rebuilt from $\varepsilon''$ slopes down through the 1 GHz anchor, along the local-rule tangent: −1.17 % per decade, against the model's 0.00 %. The largest gap, 0.13 at the plot edges, is $(2/\pi)D_kD_f\ln(f/1\,\mathrm{GHz})$, and the badge reads non-causal.</p>
+<ul>
+<li>Switch to Djordjevic–Sarkar: the two curves coincide. A Debye pole or a Lorentz resonance also pass, with a residual gap of about $10^{-14}$, the accuracy of the integral.</li>
+<li>Move the Debye frequency: the loss peak and the step move together. Near that peak the model slope departs from the local rule.</li>
+<li>Back on the flat model, a larger $D_f$: the gap widens.</li>
+</ul>
 </details>
 
 <h3>In time: the flat-$D_f$ precursor</h3>
@@ -611,7 +624,8 @@ $$ H(j\omega) = e^{-a|\omega|}\,e^{-j\omega b} \;\Longrightarrow\; h(t) = \frac{
 <div class="where">$\ell$ line length · $c_0$ speed of light · $a$ half-width · $b$ arrival time · symmetric about $b$, so it extends to $t \lt \ell/c_0$</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>A flat $D_f$ makes the loss exactly proportional to $|\omega|$ with no dispersion to go with it. Its transform is symmetric about the arrival time, with tails on both sides, and a causal response cannot have the early one.</p>
+<p>A flat $D_f$ makes the loss exactly proportional to $|\omega|$, with no dispersion to go with it.</p>
+<p>Its transform is symmetric about the arrival time, with tails on both sides. A causal response cannot have the early one.</p>
 </details>
 <p>A Lorentzian has tails on both sides, so part of it arrives before the vacuum light time $\ell/c_0$. The metric $\eta$ is the fraction of the pulse energy in that early tail. Because $a$ and the gap $b - \ell/c_0$ both scale with $\ell$, their ratio $X$ depends only on $D_k$ and $D_f$.</p>
 <div class="eq" data-label="Precursor metric and its closed form" data-src="Metric: energy before ℓ/c₀ over total energy · tail integral of the Lorentzian derived here">
@@ -627,7 +641,8 @@ $$ X = \frac{2\,(1 - 1/\sqrt{D_k})}{D_f} = \frac{2\,(1 - 1/1.949)}{0.008} = 121.
 <p>For 20 cm, from (J2.8): $a = \sqrt{D_k}\,D_f\,\ell/(2c_0) = 5.20$ ps, $b = \sqrt{D_k}\,\ell/c_0 = 1.300$ ns, $\ell/c_0 = 0.667$ ns. Fast Fourier transform (FFT) of the same line on a 400 GHz, 25 MHz grid (the demo below): $\eta = -69.3$ dB, as predicted; Djordjevic–Sarkar on the same grid: $-105$ dB.</p>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>The non-causal model puts about −69 dB of its energy into the forbidden region; the causal model far less. Part of what any transform finds before $\ell/c_0$ comes from the frequency grid, not from the model, the subject of the next section.</p>
+<p>The non-causal model puts about −69 dB of its energy into the forbidden region; the causal model far less.</p>
+<p>Part of what any transform finds before $\ell/c_0$ comes from the frequency grid, not from the model. That is the subject of the next section.</p>
 </details>
 
 <figure class="fig">
@@ -706,7 +721,8 @@ $$ E_{\mathrm{meas}}(t \lt 0) = E_{\mathrm{causality}} + \underbrace{\frac{|H(0)
 <div class="where">$H[0]$ value used at DC (real part counts); pedestal energy $|\Delta H(0)|^2/N$, half of it at $t \lt 0$ · Gibbs: convolution with $2f_{\max}\mathrm{sinc}(2f_{\max}t)$, tails $\propto 1/|t|$ · one-pole tail (pole $\omega_p$, delay $\tau$): $E_{\mathrm{wrap}}/E = e^{-2\omega_p(T/2 - \tau)}$</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>The transform itself creates precursors, even from a perfectly causal model. Only the first of the four terms is the thing to be measured; the other three are set by the choice of grid. The pedestal energy is $|\Delta H(0)|^2/N$ and half of it lands at negative time, hence the $2N$.</p>
+<p>The transform itself creates precursors, even from a perfectly causal model. Only the first of the four terms is the thing to be measured. The other three are set by the choice of grid.</p>
+<p>The pedestal energy is $|\Delta H(0)|^2/N$, and half of it lands at negative time, hence the $2N$.</p>
 </details>
 
 <div class="tbl-wrap"><table class="tbl">
@@ -781,13 +797,18 @@ $$ E_{\mathrm{meas}}(t \lt 0) = E_{\mathrm{causality}} + \underbrace{\frac{|H(0)
 })();
 </script>
 <details class="inwords"><summary>In words</summary>
-<p>At the defaults (20 cm, 400 GHz, 50 MHz, true DC, no taper) both curves peak at the arrival time, but before it the flat-$D_f$ curve rises smoothly out of the shaded region, the Lorentzian tail, with $\eta = -69.2$ dB against the closed form −69.3 dB. The causal curve drops to a flat rippled floor at −95.6 dB, and that floor is the grid, not physics. $|H(f_{\max})| = 4.2\e{-5}$ and $N = 16\,384$.</p>
-<p>At 50 GHz both curves hit the same Gibbs floor and the flat model hides; a zero DC sample adds a pedestal that swamps both. At 400 GHz and 25 MHz the causal floor drops to −105 dB while the flat model stays at −69 dB: a real violation does not move when the grid improves. By (J2.9) the flat model's $\eta$ does not change with length.</p>
+<p>At the defaults (20 cm, 400 GHz, 50 MHz, true DC, no taper) both curves peak at the arrival time. $|H(f_{\max})| = 4.2\e{-5}$ and $N = 16\,384$.</p>
+<ul>
+<li>Flat $D_f$: before the arrival the curve rises smoothly out of the shaded region, the Lorentzian tail. $\eta = -69.2$ dB, against the closed form −69.3 dB.</li>
+<li>Causal: the curve drops to a flat rippled floor at −95.6 dB, and that floor is the grid, not physics.</li>
+</ul>
+<p>At 50 GHz both curves hit the same Gibbs floor, and the flat model hides. A zero DC sample adds a pedestal that swamps both. At 400 GHz and 25 MHz the causal floor drops to −105 dB while the flat model stays at −69 dB: a real violation does not move when the grid improves. By (J2.9) the flat model's $\eta$ does not change with length.</p>
 </details>
 
 <div class="trap"><p><b>A raw precursor is an upper bound, not a measurement.</b> Report which knob ($f_{\max}$, $\Delta f$, DC) stopped moving it. Keep the bulk delay for this test: removing it parks the arrival at $t = 0$ so the Gibbs ripple of the main pulse falls into $t \lt 0$ and the precursor can read 1000× too large.</p></div>
 <details class="inwords"><summary>In words</summary>
-<p>The test boundary is the vacuum light time $\ell/c_0$, and the response arrives well after it (Fig J2.3); keeping the delay keeps the main pulse, and its Gibbs ripple, far from the region being tested.</p>
+<p>The test boundary is the vacuum light time $\ell/c_0$, and the response arrives well after it (Fig J2.3).</p>
+<p>So keeping the delay keeps the main pulse, and its Gibbs ripple, far from the region being tested.</p>
 </details>
 </section>
 
@@ -801,7 +822,8 @@ $$ \Delta U(\omega) \approx -\frac{2}{\pi}\int_W^\infty \frac{V(\omega')}{\omega
 <div class="where">$W$ top of the data · $c$ tail coefficient, $V(\omega') \approx -c/\omega'$ · ten times the bandwidth per extra digit</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>With the tail $V \approx -c/\omega'$ the integrand is $c/\omega'^2$ with its sign flipped; its integral from $W$ to infinity is $c/W$, times $2/\pi$. One more correct digit therefore needs data going ten times higher in frequency, which can rarely be bought.</p>
+<p>Why the truncation error falls so slowly. Far above the measured band the response falls off as $V \approx -c/\omega'$. The part of the integral beyond the last point $W$ is then $(2/\pi)\,c/W$, so the error shrinks only as $1/W$.</p>
+<p>In practice: one more correct digit needs data reaching ten times higher in frequency, and such data are rarely available.</p>
 </details>
 <p>The remedy uses a point $\omega_1$ where $H$ is already known. Writing the relation for the difference $H(j\omega') - H(j\omega_1)$ divided by $\omega' - \omega_1$ puts that extra factor in the denominator, so the integrand decays faster and the missing tail matters much less.</p>
 <div class="eq" data-label="One subtraction" data-src="Grivet-Talocia &amp; Gustavsen (2016) Eqs. (2.58), (2.59)" data-cite="1">
@@ -809,7 +831,8 @@ $$ H(j\omega) = H(j\omega_1) + \frac{\omega - \omega_1}{j\pi}\,\mathrm{PV}\!\!\i
 <div class="where">$\omega_1$ point where $H$ is known · integrand $\propto \omega'^{-2}$ · the high-frequency constant cancels</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>The tail that cannot be measured is now divided by an extra power of $\omega'$, so its contribution falls much faster as $W$ grows: the same data, with the same top frequency, give a far better rebuilt response. The appendix generalises this to many subtracted points.</p>
+<p>Why subtraction helps: the tail that cannot be measured is now divided by an extra power of $\omega'$. So its contribution falls much faster as $W$ grows.</p>
+<p>The same data, with the same top frequency, give a far better rebuilt response. The appendix generalises this to many subtracted points.</p>
 </details>
 
 <figure class="fig narrow">
@@ -853,7 +876,9 @@ $$ E(t) = \int_{-\infty}^{t} p(\tau)\,\dd\tau \;\ge\; 0 \quad \forall t,\ \text{
 <div class="where">$p$ net power into all ports · power may flow out after it flowed in</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>Causality was about when a response may happen, passivity about how much: a passive network cannot be a source of energy. $E(t)$ is the total energy absorbed up to time $t$; giving some back later is fine, having given back more than was received is not. In time this needs every excitation to be tried; wave variables make it testable.</p>
+<p>Causality was about when a response may happen; passivity is about how much. A passive network cannot be a source of energy.</p>
+<p>$E(t)$ is the total energy absorbed up to time $t$. Giving some back later is fine; having given back more than was received is not.</p>
+<p>In time this needs every excitation to be tried. Wave variables make it testable.</p>
 </details>
 <p>Incident and reflected waves $a$ and $b$ make the definition easy to test. The power into a port is $|a|^2 - |b|^2$, and the reflected vector is $\mathbf S\mathbf a$, so the absorbed power is a quadratic form in the incident vector.</p>
 <div class="eq" data-label="Wave variables carry power" data-src="Grivet-Talocia &amp; Gustavsen (2016) §2.7.1, Eq. (2.41)" data-cite="1">
@@ -861,7 +886,8 @@ $$ |a|^2 - |b|^2 = \mathrm{Re}\{V^*I\}, \qquad P_{\mathrm{abs}} = \lVert\mathbf 
 <div class="where">$a = (V + Z_0I)/2\sqrt{Z_0}$, $b = (V - Z_0I)/2\sqrt{Z_0}$ · $V, I$ port voltage and current · $Z_0$ reference impedance · ${}^{\mathsf H}$ conjugate transpose</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>The wave picture and the voltage–current picture give the same power. The incoming power is the squared length of $\mathbf a$, the outgoing power the squared length of $\mathbf S\mathbf a$, and the difference is what the network keeps.</p>
+<p>The wave picture and the voltage–current picture give the same power.</p>
+<p>The incoming power is the squared length of $\mathbf a$, the outgoing power the squared length of $\mathbf S\mathbf a$. The difference is what the network keeps.</p>
 </details>
 <p>Absorbed power must be non-negative for every $\mathbf a$, so $\mathbf I - \mathbf S^{\mathsf H}\mathbf S$ must be positive semidefinite. Equivalently, $\mathbf S$ may not lengthen any vector, and the largest stretch it can apply is its largest singular value $\sigma_{\max}$.</p>
 <div class="eq key" data-label="Bounded-real (scattering) condition" data-src="Grivet-Talocia &amp; Gustavsen (2016) Thm 9.10, Eqs. (9.66), (9.67) · Triverio et al. (2007) Thm IV.4" data-cite="1,2">
@@ -869,7 +895,8 @@ $$ \mathbf I - \mathbf S^{\mathsf H}(j\omega)\,\mathbf S(j\omega) \succeq 0 \qua
 <div class="where">rational model: plus poles in $\mathrm{Re}\,s \lt 0$ and $\mathbf S^*(j\omega) = \mathbf S(-j\omega)$ · tabulated data: plus the dispersion relations (Triverio Thm V.3)</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>The test: at every frequency compute the largest singular value of $\mathbf S$; if it never exceeds one, the matrix never creates power at that frequency. That checks the magnitude only; causality has to be checked as well.</p>
+<p>The test: at every frequency compute the largest singular value of $\mathbf S$. If it never exceeds one, the matrix never creates power at that frequency.</p>
+<p>That checks the magnitude only. Causality has to be checked as well.</p>
 </details>
 <p>Where (J2.16) comes from: following Grivet-Talocia &amp; Gustavsen (2016) §9.3.1, the absorbed power (J2.15) must be non-negative for every incident vector, and the singular value decomposition turns that matrix condition into one number per frequency.</p>
 <div class="deriv">
@@ -890,7 +917,8 @@ $$ \mathbf S = \mathbf S^{T}; \quad \mathbf S = \begin{bmatrix} s_{11} & s_{21}\
 </div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>The bounded-real condition is the passivity test for $\mathbf S$; the positive-real condition is the same test for $\mathbf Z$ or $\mathbf Y$, and for one port it rules out a negative resistance, which would deliver power. For a symmetric reciprocal two-port no general singular-value routine is needed: check $|s_{11} + s_{21}|$ and $|s_{11} - s_{21}|$, both at most one.</p>
+<p>The bounded-real condition is the passivity test for $\mathbf S$. The positive-real condition is the same test for $\mathbf Z$ or $\mathbf Y$. For one port it rules out a negative resistance, which would deliver power.</p>
+<p>For a symmetric reciprocal two-port no general singular-value routine is needed: check $|s_{11} + s_{21}|$ and $|s_{11} - s_{21}|$, both at most one.</p>
 </details>
 
 <figure class="fig">
@@ -950,7 +978,13 @@ $$ \Gamma_{\mathrm{in}} = S_{11} + \frac{S_{12}S_{21}\Gamma_L}{1 - S_{22}\Gamma_
 <div class="where">$\Gamma_L$ load reflection · passive network and load ⇒ $|\Gamma_{\mathrm{in}}| \le 1$</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>Plotted on its own, a slightly non-passive $S_{21}$ looks fine: an excess of a tenth of a decibel. Terminated, waves travel back and forth. Read (J2.20) as a path: $S_{11}$ is the direct reflection, $S_{21}$ carries the wave to port 2, $\Gamma_L$ reflects it, $S_{12}$ carries it back, and the denominator sums the extra bounces between port 2 and the load.</p>
+<p>Plotted on its own, a slightly non-passive $S_{21}$ looks fine: an excess of a tenth of a decibel. Terminated, waves travel back and forth.</p>
+<p>Read (J2.20) as a path:</p>
+<ul>
+<li>$S_{11}$ is the direct reflection;</li>
+<li>$S_{21}$ carries the wave to port 2, $\Gamma_L$ reflects it, and $S_{12}$ carries it back;</li>
+<li>the denominator sums the extra bounces between port 2 and the load.</li>
+</ul>
 </details>
 <p>If the model is not passive, $|\Gamma_{\mathrm{in}}|$ can exceed one. With a fully reflecting source, every round trip then multiplies the wave by the same factor $g \gt 1$, and the growth is geometric.</p>
 <div class="eq" data-label="Growth in a lossless loop" data-src="Derived: each round trip multiplies the wave by Γ_in Γ_S">
@@ -958,7 +992,8 @@ $$ |a_n| = g^{\,n}|a_0|, \qquad g = |\Gamma_{\mathrm{in}}\Gamma_S|, \qquad n_{10
 <div class="where">$a_n$ wave after $n$ round trips · $\Gamma_S$ source reflection, reactive source $|\Gamma_S| = 1$ · $n_{10^6}$ round trips to grow $10^6\times$ · round trip $T_{rt} = 2\ell\sqrt{D_k}/c_0$</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>When $g$ is only a little above one, $\ln g$ is small and many round trips are needed; but the round trip of a short line is very short, so many of them still add up to a short time, after which the wave has grown a million times.</p>
+<p>When $g$ is only a little above one, $\ln g$ is small and many round trips are needed.</p>
+<p>But the round trip of a short line is very short. So many of them still add up to a short time, after which the wave has grown a million times.</p>
 </details>
 
 <div class="demo" id="demo-pass"></div>
@@ -1021,8 +1056,13 @@ $$ |a_n| = g^{\,n}|a_0|, \qquad g = |\Gamma_{\mathrm{in}}\Gamma_S|, \qquad n_{10
 })();
 </script>
 <details class="inwords"><summary>In words</summary>
-<p>At the defaults (+0.10 dB transmission tracking error, 45 Ω, 25 mm) $\sigma_{\max}$ peaks at 1.0105 (0.09 dB) and exceeds one from 0.01 to 0.7 GHz, where the line is nearly lossless. Shorted, the loop gain is $g = 1.0211$ and the wave grows $10^6$ times after 662 round trips of 0.330 ns, at 219 ns, while the true line decays. The badge reads not passive.</p>
-<p>With zero tracking error the model is the physical line again. Towards +0.5 dB the $10^6$ point moves earlier. A longer line has a longer round trip and more loss, so both the violation band and the growth time change.</p>
+<p>At the defaults (+0.10 dB transmission tracking error, 45 Ω, 25 mm) $\sigma_{\max}$ peaks at 1.0105 (0.09 dB). It exceeds one from 0.01 to 0.7 GHz, where the line is nearly lossless.</p>
+<p>Shorted, the loop gain is $g = 1.0211$. The wave grows $10^6$ times after 662 round trips of 0.330 ns, at 219 ns, while the true line decays. The badge reads not passive.</p>
+<ul>
+<li>Zero tracking error: the model is the physical line again.</li>
+<li>Towards +0.5 dB: the $10^6$ point moves earlier.</li>
+<li>A longer line: a longer round trip and more loss, so both the violation band and the growth time change.</li>
+</ul>
 </details>
 
 <div class="ex" data-title="0.1 dB of tracking error">
@@ -1040,7 +1080,8 @@ $$ \begin{aligned} n_{10^6} &= \frac{\ln 10^6}{\ln g} = \frac{13.82}{\ln 1.0233}
 <p>$\sigma_{\max}(\omega) = 0.95 + 0.09\,e^{-[(\omega - 5)/0.25]^2}$ peaks at 1.04 and violates $\sigma_{\max} \le 1$ (J2.16) where $|\omega - 5| \lt 0.25\sqrt{\ln(0.09/0.05)}$, i.e. for $\omega \in [4.808, 5.192]$. Sampled every 0.6 from 3.0, the largest value seen is 0.9975 at 4.8. Every sample passes.</p>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>The model is not passive and the sweep says it is: the violation band is narrower than the grid spacing and falls between two samples. A finer grid would catch this one, but a grid can never be known to be fine enough.</p>
+<p>The model is not passive, and the sweep says it is. The violation band is narrower than the grid spacing and falls between two samples.</p>
+<p>A finer grid would catch this one. But a grid can never be known to be fine enough.</p>
 </details>
 
 <p>To close the gap, use the structure of the model: a rational $\mathbf S(s)$ can be written in state-space form, and a singular value equals one exactly where the determinant in the second card vanishes. That determinant is rational in $s$, so its zeros can be computed instead of searched for.</p>
@@ -1055,7 +1096,8 @@ $$ \det\!\big(\mathbf I - \mathbf S^{T}(-j\omega)\mathbf S(j\omega)\big) = \prod
 </div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>Any sum of poles and residues packs into the four matrices: $\mathbf A$ holds the dynamics, $\mathbf B$ and $\mathbf C$ connect ports and states, $\mathbf D$ passes straight through; a circuit simulator integrates this form. Each factor $1 - \sigma_i^2$ vanishes exactly when one singular value equals one, so the determinant vanishes at the edges of every violation band, and being rational in $s$ it can be solved rather than sampled.</p>
+<p>Any sum of poles and residues packs into the four matrices. $\mathbf A$ holds the dynamics, $\mathbf B$ and $\mathbf C$ connect ports and states, and $\mathbf D$ passes straight through. A circuit simulator integrates this form.</p>
+<p>Each factor $1 - \sigma_i^2$ vanishes exactly when one singular value equals one. So the determinant vanishes at the edges of every violation band. Being rational in $s$, it can be solved rather than sampled.</p>
 </details>
 <p>The frequencies where it vanishes are found as eigenvalues of one matrix $\mathbf M$ built from $\mathbf A$, $\mathbf B$, $\mathbf C$ and $\mathbf D$. Only the purely imaginary eigenvalues matter: each is a frequency where a singular value equals one.</p>
 <div class="eq key" data-label="Hamiltonian matrix of a scattering model" data-src="Grivet-Talocia &amp; Gustavsen (2016) Eq. (9.84), Thms 9.11, 9.12" data-cite="1">
@@ -1063,7 +1105,8 @@ $$ \mathbf M = \begin{bmatrix} \mathbf A + \mathbf B\mathbf R^{-1}\mathbf D^{T}\
 <div class="where">$j\omega_0 \in \mathrm{eig}\,\mathbf M$ ⇔ 1 is a singular value of $\mathbf S(j\omega_0)$ · needs $\sigma_{\max}(\mathbf D) \lt 1$</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>The whole test is the first fact in the where line; the condition $\sigma_{\max}(\mathbf D) \lt 1$ means the model must be strictly passive at infinite frequency. The $-\mathbf A^{T}$ in the lower right mirrors $\mathbf A$; that mirror is what makes $\mathbf M$ Hamiltonian, so its eigenvalues come in sets symmetric about the imaginary axis.</p>
+<p>The whole test is the first fact in the where line. The condition $\sigma_{\max}(\mathbf D) \lt 1$ means the model must be strictly passive at infinite frequency.</p>
+<p>The $-\mathbf A^{T}$ in the lower right mirrors $\mathbf A$. That mirror is what makes $\mathbf M$ Hamiltonian, so its eigenvalues come in sets symmetric about the imaginary axis.</p>
 </details>
 <p>Where (J2.24) comes from: following the proof of Grivet-Talocia &amp; Gustavsen (2016) Thm 9.11, a singular value equal to 1 means a pair of vectors that $\mathbf S$ and $\mathbf S^{\mathsf H}$ map onto each other; writing both maps in state-space form (J2.22) and eliminating the port vectors leaves an eigenvalue problem.</p>
 <div class="deriv">
@@ -1109,7 +1152,8 @@ $$ \mathbf M = \begin{bmatrix} \mathbf A + \mathbf B\mathbf R^{-1}\mathbf D^{T}\
 
 <div class="trap"><p><b>A checker that fails silently is worse than none.</b> A checker with a wrong $(2,1)$ block still builds a Hamiltonian-looking matrix, yet in a test it reported <i>no</i> violation in four of five non-passive systems. Validate against brute-force bisection.</p></div>
 <details class="inwords"><summary>In words</summary>
-<p>A matrix can have the right symmetry and still be wrong: a bug in one block crashes nothing, it simply says passive when the model is not. Test the code on models whose crossings are already known from a slow direct search.</p>
+<p>A matrix can have the right symmetry and still be wrong. A bug in one block crashes nothing; it simply says passive when the model is not.</p>
+<p>So test the code on models whose violation-band edges are already known from a slow direct search.</p>
 </details>
 </section>
 
@@ -1130,7 +1174,8 @@ $$ \sigma(s) = 1 + \sum_{m=1}^{N}\frac{\tilde c_m}{s - \bar a_m}, \qquad \sum_m\
 <div class="where">$\bar a_m$ starting poles · $s_k = j\omega_k$ sample points, $H(s_k)$ data · linear in $c_m, d, e, \tilde c_m$ · the 1 in $\sigma$ removes the trivial solution</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>Each sample gives one linear equation and many samples an overdetermined set, solved by least squares: no search, and no starting guess for the unknowns themselves, only for the poles.</p>
+<p>Each sample gives one linear equation, and many samples an overdetermined set, solved by least squares.</p>
+<p>So there is no search, and no starting guess for the unknowns themselves, only for the poles.</p>
 </details>
 <p>The fitted $f$ is the ratio of the two sums. Their common denominator cancels, so the poles of $f$ are the zeros of $\sigma$, and these come from an eigenvalue problem. The new poles replace the starting ones and the step is repeated; a pole that lands in the right half-plane is reflected back.</p>
 <div class="grid2">
@@ -1144,7 +1189,9 @@ $$ \bar a = -\beta/100 \pm j\beta; \qquad \mathrm{Re}\,a \gt 0 \;\Rightarrow\; a
 </div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>$\sigma f$ and $\sigma$ are written over the same starting poles, so in their ratio the shared denominator drops out; the denominator of $f$ becomes the numerator of $\sigma$, whose zeros, the new poles, are the eigenvalues of a small matrix. The starting poles are lightly damped pairs, real part one hundredth of the imaginary part, spread across the band. A pole returned in the right half-plane has the sign of its real part flipped: its frequency stays, its damping becomes positive.</p>
+<p>Why the poles can be relocated in one linear step: $\sigma f$ and $\sigma$ are written over the same starting poles, so in their ratio the shared denominator drops out. The denominator of $f$ becomes the numerator of $\sigma$. Its zeros, the new poles, are the eigenvalues of a small matrix.</p>
+<p>The starting poles are lightly damped pairs, real part one hundredth of the imaginary part, spread across the band.</p>
+<p>A pole returned in the right half-plane has the sign of its real part flipped: its frequency stays, and its damping becomes positive.</p>
 </details>
 
 <figure class="fig">
@@ -1293,8 +1340,13 @@ $$ \bar a = -\beta/100 \pm j\beta; \qquad \mathrm{Re}\,a \gt 0 \;\Rightarrow\; a
 })();
 </script>
 <details class="inwords"><summary>In words</summary>
-<p>At the defaults (rational target, $N = 6$, one pass) the fit lies on the data, the relative rms error is $1.0\e{-13}$, no pole is flipped and $d = 0.0500$. The three labelled poles are the true pairs $-0.30 \pm j2$, $-0.80 \pm j7$ and $-1.50 \pm j15$ Grad/s, each under its own resonance. The error stays high at two and four poles and drops at six: three peaks need six poles.</p>
-<p>Zero passes gives plain least squares on the fixed starting poles; order four fails. On the line with the delay removed the error falls as the order rises; with the delay kept it stays large even at 20 poles, the trap beside the example.</p>
+<p>At the defaults (rational target, $N = 6$, one pass) the fit lies on the data. The relative rms error is $1.0\e{-13}$, no pole is flipped, and $d = 0.0500$. The three labelled poles are the true pairs $-0.30 \pm j2$, $-0.80 \pm j7$ and $-1.50 \pm j15$ Grad/s, each under its own resonance.</p>
+<p>The error stays high at two and four poles and drops at six: three peaks need six poles.</p>
+<ul>
+<li>Zero passes: plain least squares on the fixed starting poles. Order four fails.</li>
+<li>The line with the delay removed: the error falls as the order rises.</li>
+<li>The line with the delay kept: the error stays large even at 20 poles, the trap beside the example.</li>
+</ul>
 </details>
 
 <div class="grid2">
@@ -1304,7 +1356,8 @@ $$ \bar a = -\beta/100 \pm j\beta; \qquad \mathrm{Re}\,a \gt 0 \;\Rightarrow\; a
 <div class="trap"><p><b>A delay is not rational.</b> On the raw line 20 poles still leave 80–95 % relative error. Extract $e^{-s\tau}$ first (Grivet-Talocia &amp; Gustavsen §12.9.1); the skin-effect $\sqrt s$ branch cut and the echo comb also slow convergence.</p></div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>One relocation pass moves every pole from a poor guess to the true value, to machine precision: a nonlinear search has become a linear least-squares problem plus an eigenvalue problem. A pure delay, by contrast, winds the phase round without end as frequency rises, which no finite sum of poles can do; so pull the delay out, fit the rest, and put it back.</p>
+<p>One relocation pass moves every pole from a poor guess to the true value, to machine precision. A nonlinear search has become a linear least-squares problem plus an eigenvalue problem.</p>
+<p>A pure delay, by contrast, winds the phase round without end as frequency rises, which no finite sum of poles can do. So pull the delay out, fit the rest, and put it back.</p>
 </details>
 
 <h3>Passivity enforcement, and its price</h3>
@@ -1315,7 +1368,8 @@ $$ \sigma_k + \mathrm{Re}\{\mathbf u_k^{\mathsf H}\,\Delta\mathbf S(j\omega_k)\,
 <div class="where">$\sigma_k$, $\mathbf u_k, \mathbf v_k$ singular value and vectors at a violating $\omega_k$ · $\Delta\mathbf S$ linear in the residue changes · iterate with a line search</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>To first order a singular value moves by the projection of the change onto its own singular vectors, so each violation gives one linear inequality on the residue changes, and the smallest change satisfying all of them is taken. Being first order, it is applied, re-tested with the Hamiltonian matrix and repeated: the loop between steps 6 and 8 of Fig J2.8.</p>
+<p>To first order a singular value moves by the projection of the change onto its own singular vectors. So each violation gives one linear inequality on the residue changes, and the smallest change satisfying all of them is taken.</p>
+<p>Being first order, it is applied, re-tested with the Hamiltonian matrix, and repeated: the loop between steps 6 and 8 of Fig J2.8.</p>
 </details>
 <div class="tbl-wrap"><table class="tbl">
 <thead><tr><th>Enforcement on a fitted resonant 2-port</th><th>Result</th></tr></thead>
@@ -1327,7 +1381,8 @@ $$ \sigma_k + \mathrm{Re}\{\mathbf u_k^{\mathsf H}\,\Delta\mathbf S(j\omega_k)\,
 </tbody></table></div>
 <div class="trap"><p><b>Clipping singular values is not enforcement.</b> $\mathbf S \to \mathbf U\min(\Sigma, 1)\mathbf V^{\mathsf H}$ is pointwise and can kink $\mathbf S(\omega)$: a causality error in time. Quote passivity <i>and</i> the accuracy it cost.</p></div>
 <details class="inwords"><summary>In words</summary>
-<p>The shortcut trades a passivity error for a causality error. Changing the residues keeps the model smooth and rational; a passive model should be reported together with how much it moved.</p>
+<p>The shortcut trades a passivity error for a causality error. Changing the residues keeps the model smooth and rational.</p>
+<p>A passive model should be reported together with how much it moved.</p>
 </details>
 
 <div class="tbl-wrap"><table class="tbl">
@@ -1358,7 +1413,13 @@ $$ \sigma_k + \mathrm{Re}\{\mathbf u_k^{\mathsf H}\,\Delta\mathbf S(j\omega_k)\,
 <p class="lead">FAIL: unphysical model, do not simulate. WARN: the data cannot support one analysis.</p>
 <p>The constant in row 4 is empirical. For a one-pole channel cut off at $f_{\max}$, the Gibbs precursor of (J2.11) came out at $7.6\e{-3}$ times the square of the fraction of $\int|H|^2\,\dd f$ that lies above $f_{\max}$ (study notes, Day 4 <a class="cite" href="#src-8">[8]</a>). The script applies it to $|H(f_{\max})|^2$ and flags a precursor only above 50 times that floor.</p>
 <details class="inwords"><summary>In words</summary>
-<p>The order of the checks follows the chapter: the first three are structure and energy, four and five causality and the grid, six the loss split of <a data-ch-link="J1"></a>, and seven the macromodel of Section 8.</p>
+<p>The order of the checks follows the chapter:</p>
+<ul>
+<li>one to three: structure and energy;</li>
+<li>four and five: causality and the grid;</li>
+<li>six: the loss split of <a data-ch-link="J1"></a>;</li>
+<li>seven: the macromodel of Section 8.</li>
+</ul>
 </details>
 
 <div class="trap"><p><b>The 2-port ordering trap.</b> Touchstone 1.x stores a 2-port as $S_{11}, S_{21}, S_{12}, S_{22}$ (3-ports and up are row order), so read row-wise $S_{12}$ and $S_{21}$ swap: invisible if reciprocal, fatal if not. Version 2.x declares it: <code>[Two-Port Data Order]</code>.</p></div>
@@ -1392,7 +1453,8 @@ $$ H(j\omega) = L_n^H(j\omega) + \frac{\prod_{i=1}^{n}(\omega - \omega_i)}{j\pi}
 <div class="where">$L_n^H$ Lagrange polynomial through $H(j\omega_i)$ · truncation error is zero at each $\omega_i$; points clustered toward the band edges equalise it; its rigorous bound sets the test threshold</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>At each subtracted point the answer is the known value, so the truncation error there is zero. The practical point is the bound: a causality test on real data needs to know how large a mismatch the missing tail alone can cause. Anything below that bound is not evidence of a violation; anything above it is.</p>
+<p>At each subtracted point the answer is the known value, so the truncation error there is zero.</p>
+<p>The practical point is the bound. A causality test on real data needs to know how large a mismatch the missing tail alone can cause. Anything below that bound is not evidence of a violation; anything above it is.</p>
 </details>
 <h3>A second loop: a 1 cm line with a 0.3 dB overshoot</h3>
 <p>The growth law (J2.21) of section 6 again, for a shorter line with a larger overshoot; the numbers were re-run from the study-note script <a class="cite" href="#src-8">[8]</a>.</p>
@@ -1408,7 +1470,8 @@ $$ x(t_k) = e^{p\Delta t}\,x(t_{k-1}) + \int_{t_{k-1}}^{t_k} e^{p(t_k - \tau)}u(
 <div class="where">term $R/(s - p)$: pole $p$, residue $R$ · $u$ input, $x$ state, $y$ output · $\Delta t$ time step · exact recursion: cost per time step independent of history</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>Convolution with a sampled impulse response needs the whole past at every step. Here each pole carries its own state: to advance one step, scale that state by $e^{p\Delta t}$ and add the new input, so the cost per step is fixed however long the simulation runs.</p>
+<p>Convolution with a sampled impulse response needs the whole past at every step.</p>
+<p>Here each pole carries its own state. To advance one step, scale that state by $e^{p\Delta t}$ and add the new input. So the cost per step is fixed, however long the simulation runs.</p>
 </details>
 </section>
 

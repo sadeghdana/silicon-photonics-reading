@@ -92,7 +92,8 @@ $$ E_{\mathrm{bit}} = \frac{P}{R} \qquad\Longleftrightarrow\qquad 1\un{pJ/bit} =
 <div class="where">$P$ electrical power drawn (W) · $R$ bit rate carried (bit/s) · $E_{\mathrm{bit}}$ in joules per bit</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>Dividing by the bit rate puts a fast and a slow link on the same footing: drawing more power is not worse if proportionally more bits are carried. The units check once: $10^{-3}$ J/s over $10^{9}$ bit/s is $10^{-12}$ J/bit, and scaling top and bottom by a thousand leaves 1 W per Tb/s. The number depends on what is included in $P$.</p>
+<p>Dividing by the bit rate puts a fast and a slow link on the same footing: drawing more power is not worse if proportionally more bits are carried.</p>
+<p>The units check once: $10^{-3}$ J/s over $10^{9}$ bit/s is $10^{-12}$ J/bit. Scaling top and bottom by a thousand leaves 1 W per Tb/s. The number depends on what is included in $P$.</p>
 </details>
 
 <p>Turn the definition round to get power. One link draws its energy per bit times its rate, and a switch or a cluster is the sum over all its links. When every port is the same, the sum becomes a product of three numbers.</p>
@@ -102,7 +103,8 @@ $$ P_{\mathrm{link}} = E_{\mathrm{bit}}\,R, \qquad\qquad P_{\mathrm{system}} = \
 <div class="where">$P_{\mathrm{link}}$ power of one link · $N_{\mathrm{ports}}$ number of ports · $R_{\mathrm{port}}$ rate of one port. Count both ends of every link once.</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>The optics power of a whole switch is three numbers multiplied, and the last two make its capacity: halve the energy per bit and the optics power halves at the same capacity. Counting both ends of a link twice doubles the power on paper but not in reality.</p>
+<p>The optics power of a whole switch is three numbers multiplied, and the last two make its capacity. So halve the energy per bit and the optics power halves at the same capacity.</p>
+<p>Counting both ends of a link twice doubles the power on paper, but not in reality.</p>
 </details>
 
 <div class="ex" data-title="A pluggable module, and a switch full of them">
@@ -136,7 +138,8 @@ Course.bars('#plot-published', {
 });
 </script>
 <details class="inwords"><summary>In words</summary>
-<p>Removing the retimer brings the number down, moving the optics onto the package brings it down again: co-packaged optics in 2024–25 sits at about 4–7 pJ/bit. Intel's OCI, at 5, uses 64 lanes of 32 Gb/s, a slow-and-wide design like the top half of Fig L2.1. The SerDes bar shows how much of a co-packaged budget one electrical interface would take.</p>
+<p>Removing the retimer brings the number down; moving the optics onto the package brings it down again. Co-packaged optics in 2024–25 sits at about 4–7 pJ/bit.</p>
+<p>Intel's OCI, at 5, uses 64 lanes of 32 Gb/s: a slow-and-wide design like the top half of Fig L2.1. The SerDes bar shows how much of a co-packaged budget one electrical interface would take.</p>
 </details>
 
 <div class="trap"><p><b>Compare like with like.</b> A quoted pJ/bit may or may not include the laser, the host SerDes, thermal tuning, or both ends of the link. A "200 fJ/bit" transmitter and a "5 pJ/bit" link are not on the same scale until the scope is the same.</p></div>
@@ -193,7 +196,8 @@ $$ E_{\mathrm{static}} = \frac{P_{\mathrm{static}}}{R} $$
 </div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>The receiver needs $P_{\mathrm{sens}}$; the link loses $L$ dB and $M$ dB of margin is kept, so the laser launches the sensitivity multiplied up by those decibels, and at 10–25 % wall-plug efficiency the electrical power is four to ten times the optical. Like the heater, the laser has $R$ in the denominator: the same 5 mW heater costs about six times less per bit at 200 Gb/s than at 32 Gb/s because about six times more bits share it. That is the cost of slow-and-wide: every lane pays its fixed power.</p>
+<p>The laser: the receiver needs $P_{\mathrm{sens}}$, the link loses $L$ dB, and $M$ dB of margin is kept. So the laser launches the sensitivity multiplied up by those decibels. At 10–25 % wall-plug efficiency the electrical power is four to ten times the optical.</p>
+<p>Like the heater, the laser has $R$ in the denominator. The same 5 mW heater costs about six times less per bit at 200 Gb/s than at 32 Gb/s, because about six times more bits share it. That is the cost of slow-and-wide: every lane pays its fixed power.</p>
 </details>
 
 <p>Both expressions have $R$ in the denominator, so these blocks get cheaper per bit as the lane speeds up. The driver is different, and its law depends on the load it drives: a capacitor or a terminated line.</p>
@@ -246,7 +250,8 @@ $$ E_{\mathrm{drv}} = \frac{V_{\mathrm{supply}}\,V_{pp}}{R_{\mathrm{eff}}\,R}, \
 </div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>Capacitive: the supply delivers $CV^2$ on each rising transition, one bit in four, so $\tfrac14 CV^2$ per bit with no $R$ in it; double the lane rate and the power doubles but the energy per bit stays. 50 Ω: the current $V_{pp}/25\,\Omega$ flows all the time, times the supply gives a power, and divided by the bit rate it joins the static blocks, falling as $1/R$.</p>
+<p>Capacitive: the supply delivers $CV^2$ on each rising transition, one bit in four, so $\tfrac14 CV^2$ per bit, with no $R$ in it. Double the lane rate and the power doubles, but the energy per bit stays.</p>
+<p>50 Ω: the current $V_{pp}/25\,\Omega$ flows all the time. Times the supply it gives a power, and divided by the bit rate it joins the static blocks, falling as $1/R$.</p>
 </details>
 
 <p>Where (L2.5) comes from: count the energy the supply delivers when it charges the capacitance through the driver, then weight it by how often random NRZ data makes a 0→1 transition (the standard CMOS switching argument, as in Miller 2017 <a href="#src-1">[1]</a>).</p>
@@ -360,8 +365,17 @@ Course.demo('#demo-budget', {
 });
 </script>
 <details class="inwords"><summary>In words</summary>
-<p>At the defaults (100 Gb/s, 8 lanes, 10 mW of light at 15 % wall-plug, 30 fF ring at 1.5 V, 5 mW tuning, 60 mW receiver, two XSR+ SerDes at 3.6 pJ/bit) the laser costs 0.67 pJ/bit, the driver 17 fJ, tuning 50 fJ, the receiver 0.60 pJ and the SerDes 3.6 pJ: 4.93 pJ/bit in all, 493 mW per lane, 27 % of it static, 3.95 W for the 800 Gb/s link. The SerDes dominates.</p>
-<p>A lower lane rate grows the laser, tuning and receiver bars as fewer bits share their power; at 400 Gb/s almost only the SerDes is left. The travelling-wave MZM lifts the driver from femtojoules to picojoules and makes it fall with rate. The SerDes menu spans 0.6 pJ/bit (forwarded clock, no equaliser) to 10 (retiming DSP with FEC); here it does not grow with rate.</p>
+<p>At the defaults (100 Gb/s, 8 lanes, 10 mW of light at 15 % wall-plug, 30 fF ring at 1.5 V, 5 mW tuning, 60 mW receiver, two XSR+ SerDes at 3.6 pJ/bit) the blocks cost:</p>
+<ul>
+<li>laser 0.67 pJ/bit, driver 17 fJ, tuning 50 fJ, receiver 0.60 pJ, SerDes 3.6 pJ;</li>
+<li>4.93 pJ/bit in all: 493 mW per lane, 27 % of it static, 3.95 W for the 800 Gb/s link.</li>
+</ul>
+<p>The SerDes dominates.</p>
+<ul>
+<li>Lower lane rate: the laser, tuning and receiver bars grow, as fewer bits share their power. At 400 Gb/s almost only the SerDes is left.</li>
+<li>Travelling-wave MZM: the driver rises from femtojoules to picojoules, and falls with rate.</li>
+<li>SerDes menu: from 0.6 pJ/bit (forwarded clock, no equaliser) to 10 (retiming DSP with FEC). Here it does not grow with rate.</li>
+</ul>
 </details>
 
 <div class="tbl-wrap"><table class="tbl">
@@ -375,7 +389,8 @@ Course.demo('#demo-budget', {
 <tr><td>SerDes, equaliser, FEC</td><td>per bit</td><td>rises with $R$ and channel loss</td><td class="num">1–5 pJ/bit per end</td></tr>
 </tbody></table></div>
 <details class="inwords"><summary>In words</summary>
-<p>Most blocks fall as $1/R$, the ring driver does not move and the SerDes rises. Two rows hint at what comes next: the laser stops falling as $1/R$ once its power must follow the receiver sensitivity, and the receiver power rises with bandwidth.</p>
+<p>Most blocks fall as $1/R$; the ring driver does not move; the SerDes rises.</p>
+<p>Two rows hint at what comes next. The laser stops falling as $1/R$ once its power must follow the receiver sensitivity, and the receiver power rises with bandwidth.</p>
 </details>
 </section>
 
@@ -390,7 +405,8 @@ $$ E_{\mathrm{opt}} = \frac{\bar P_{\mathrm{sens}}}{R} = \frac{\mathcal{Q}\; i_{
 <div class="where">$\bar P_{\mathrm{sens}}$ average optical power at sensitivity · $\mathcal{Q}$ the Q-factor for the target error rate · $i_n^{\mathrm{rms}}$ receiver input-referred noise · $\mathcal{R}$ photodiode responsivity (A/W). A faster lane needs more photons <i>per bit</i>, not just per second.</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>At sensitivity the photocurrent must be $\mathcal Q$ times the noise current, so the optical power needed is $\mathcal Q\,i_n^{\mathrm{rms}}/\mathcal R$; dividing by the bit rate gives the energy per bit. The noise rises as $R^{3/2}$ and one power of $R$ sits in the denominator, leaving $\sqrt R$.</p>
+<p>At sensitivity the photocurrent must be $\mathcal Q$ times the noise current. So the optical power needed is $\mathcal Q\,i_n^{\mathrm{rms}}/\mathcal R$, and dividing by the bit rate gives the energy per bit.</p>
+<p>The noise rises as $R^{3/2}$ and one power of $R$ sits in the denominator, leaving $\sqrt R$.</p>
 </details>
 
 <p>Noise rising as $R^{3/2}$ with one power of $R$ in the denominator leaves $\sqrt{R}$, and this is the second term of the model below. The third term stands for the SerDes, equaliser and FEC, whose energy per bit rises with lane rate at a pace set by the exponent $\gamma$.</p>
@@ -400,7 +416,13 @@ $$ E_{\mathrm{bit}}(R) = \underbrace{\frac{P_{\mathrm{static}}}{R}}_{\text{fixed
 <div class="where">$P_{\mathrm{static}}$ power a lane draws at any rate · $E_{\mathrm{ph}}$, $E_{\mathrm{eq}}$ energies at the reference rate $R_0 = 50$ Gb/s · $\gamma \ge 0$: growth of electronics energy per bit with lane rate ($\gamma = 0$: none; $\gamma \approx 1$: doubles when the rate doubles)</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>Each term carries one behaviour: the static term is the laser, heaters and clocks, shared among more bits as the lane speeds up; the photon term is (L2.7); the electronics term is the SerDes, equaliser and FEC. It is a model, and $\gamma$ a modelling choice, not a law.</p>
+<p>Each term carries one behaviour:</p>
+<ul>
+<li>the static term is the laser, heaters and clocks, shared among more bits as the lane speeds up;</li>
+<li>the photon term is (L2.7);</li>
+<li>the electronics term is the SerDes, equaliser and FEC.</li>
+</ul>
+<p>It is a model, and $\gamma$ is a modelling choice, not a law.</p>
 </details>
 
 <p>The first term falls with $R$ and the other two rise, so the sum has a minimum. To find it in closed form, drop the photon term, write the electronics term as $aR^{\gamma}$ and set the derivative with respect to $R$ to zero.</p>
@@ -482,8 +504,13 @@ Course.demo('#demo-optimum', {
 });
 </script>
 <details class="inwords"><summary>In words</summary>
-<p>At the defaults (100 mW static, 0.3 pJ/bit photons and 1 pJ/bit electronics at 50 Gb/s, $\gamma = 0.9$) the minimum is 3.14 pJ/bit at about 70 Gb/s; the total is 4.03 pJ/bit at 32 Gb/s, 3.35 at 106, 4.76 at 212 and 7.97 at 425 Gb/s. The defaults are a calibration, not a fit: within about 20 % of Intel OCI (5 pJ/bit at 32 Gb/s) and Broadcom TH6 Davisson (4.4 pJ/bit at 200 Gb/s).</p>
-<p>Less static power moves the optimum towards slow and wide, more towards fast. A smaller $\gamma$ flattens the electronics line and sends the optimum to high rates; a $\gamma$ near 2 pulls it back down. A high $\gamma$ stands for a lossy channel with a heavy equaliser, a low one for a short co-packaged channel.</p>
+<p>At the defaults (100 mW static, 0.3 pJ/bit photons and 1 pJ/bit electronics at 50 Gb/s, $\gamma = 0.9$) the minimum is 3.14 pJ/bit at about 70 Gb/s. The total is 4.03 pJ/bit at 32 Gb/s, 3.35 at 106, 4.76 at 212 and 7.97 at 425 Gb/s.</p>
+<p>The defaults are a calibration, not a fit: within about 20 % of Intel OCI (5 pJ/bit at 32 Gb/s) and Broadcom TH6 Davisson (4.4 pJ/bit at 200 Gb/s).</p>
+<ul>
+<li>Less static power: the optimum moves towards slow and wide. More: towards fast.</li>
+<li>A smaller $\gamma$: the electronics line flattens and the optimum goes to high rates. A $\gamma$ near 2 pulls it back down.</li>
+</ul>
+<p>A high $\gamma$ stands for a lossy channel with a heavy equaliser, a low one for a short co-packaged channel.</p>
 </details>
 
 <div class="ex" data-title="Three lanes, three optima">
@@ -508,7 +535,8 @@ $$ N_{\mathrm{lanes}} = \frac{R_{\mathrm{total}}}{R_{\mathrm{lane}}}, \qquad N_{
 <div class="where">$R_{\mathrm{total}}$ traffic to carry · $R_{\mathrm{lane}}$ lane rate · $n_\lambda$ wavelengths per fibre · $p$ fibre pitch (127 µm or 250 µm) · $D_{\mathrm{edge}}$ one-direction bandwidth per millimetre of chip edge, single row of fibres</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>Each lane brings its own modulator and photodiode, so the lane rate fixes the amount of hardware. The edge density depends on the rate one fibre carries, $n_\lambda R_{\mathrm{lane}}$, not on the lane rate alone: a slow lane can still fill the edge if each fibre carries enough wavelengths.</p>
+<p>Each lane brings its own modulator and photodiode, so the lane rate fixes the amount of hardware.</p>
+<p>The edge density depends on the rate one fibre carries, $n_\lambda R_{\mathrm{lane}}$, not on the lane rate alone. So a slow lane can still fill the edge if each fibre carries enough wavelengths.</p>
 </details>
 
 <p>The edge density depends on the product $n_\lambda R_{\mathrm{lane}}$, the rate carried by one fibre, not on the lane rate alone. The figure compares two cases at the same pitch: sixteen slow wavelengths in a fibre carry more than one fast wavelength.</p>
@@ -600,8 +628,13 @@ Course.demo('#demo-planner', {
 });
 </script>
 <details class="inwords"><summary>In words</summary>
-<p>At the defaults (3.2 Tb/s per direction; 32 Gb/s × 16 λ against 200 Gb/s × 1 λ at 127 µm pitch; 100 mW static, $\gamma = 0.9$) slow-and-wide needs 100 lanes, 7 fibres per direction and 1.8 mm of edge (4.0 Tb/s/mm), fast-and-narrow 16 lanes, 16 fibres and 4.1 mm (1.6 Tb/s/mm). Energy is close, 4.03 against 4.58 pJ/bit (12.9 W against 14.7 W), but for opposite reasons: the slow bar is mostly static, the fast bar mostly electronics; only the fast side pays about 150 ns of FEC.</p>
-<p>A 12.8 Tb/s target multiplies the lane and fibre counts; four wavelengths on the fast side raise its edge density.</p>
+<p>At the defaults (3.2 Tb/s per direction; 32 Gb/s × 16 λ against 200 Gb/s × 1 λ at 127 µm pitch; 100 mW static, $\gamma = 0.9$):</p>
+<ul>
+<li>slow-and-wide needs 100 lanes, 7 fibres per direction and 1.8 mm of edge (4.0 Tb/s/mm);</li>
+<li>fast-and-narrow needs 16 lanes, 16 fibres and 4.1 mm (1.6 Tb/s/mm).</li>
+</ul>
+<p>Energy is close, 4.03 against 4.58 pJ/bit (12.9 W against 14.7 W), but for opposite reasons: the slow bar is mostly static, the fast bar mostly electronics. Only the fast side pays about 150 ns of FEC.</p>
+<p>A 12.8 Tb/s target multiplies the lane and fibre counts. Four wavelengths on the fast side raise its edge density.</p>
 </details>
 </section>
 
@@ -665,7 +698,8 @@ $$ \begin{gathered} E_{\mathrm{opt}} = \frac{C\,\Delta V}{\eta}\cdot\frac{h\nu}{
 <div class="where">$C$ total capacitance at the photodiode node · $\Delta V$ logic swing wanted · $\eta$ quantum efficiency · $h\nu$ photon energy, $q$ electron charge: $h\nu/q = 0.947$ V at 1310 nm. With $C \sim 1$ fF the light itself can drive the logic with no amplifier.</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>Read it as a count: $C\Delta V/q$ electrons are needed, $1/\eta$ photons per electron, $h\nu$ per photon. $10^{-15}$ C over the electron charge is the 6240 electrons, and at 0.947 eV per photon the total is just under a femtojoule.</p>
+<p>Read it as a count: $C\Delta V/q$ electrons are needed, $1/\eta$ photons per electron, and $h\nu$ per photon.</p>
+<p>$10^{-15}$ C over the electron charge is the 6240 electrons. At 0.947 eV per photon the total is just under a femtojoule.</p>
 </details>
 
 <p>With a femtofarad of capacitance the result is about a femtojoule, more than three orders of magnitude below the picojoules a whole link spends per bit. The figure shows where the rest is added, layer by layer.</p>

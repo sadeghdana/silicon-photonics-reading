@@ -88,7 +88,8 @@ $$ p_{\mathrm{Gb}} = \frac{P_{\mathrm{module}}}{R_{\mathrm{module}}}\qquad [\$\ 
 <div class="where">$p_{\mathrm{Gb}}$ price per Gb/s ("dollars per gig") · $P_{\mathrm{module}}$ module or engine price · $R_{\mathrm{module}}$ its aggregate rate (800 Gb/s for an 800G module)</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>Two ideas meet in this section: how the market states a price, and how the factory builds up a cost. Price per Gb/s is the buyer's figure of merit; it puts a module and a co-packaged engine of different rates side by side.</p>
+<p>Two ideas meet in this section: how the market states a price, and how the factory builds up a cost.</p>
+<p>Price per Gb/s is the buyer's figure of merit. It puts a module and a co-packaged engine of different rates side by side.</p>
 </details>
 <p>Cost builds up step by step. Each step adds its own cost $c_k$ to every unit that enters, but only a fraction $Y_k$ leave it good. The money spent on the scrapped units is carried by the survivors, hence the division by $Y_k$.</p>
 
@@ -97,7 +98,13 @@ $$ C_k = \frac{C_{k-1} + c_k}{Y_k} $$
 <div class="where">$C_{k-1}$ cost of a good unit entering step $k$ · $c_k$ cost the step adds (labour, tool time, parts) · $Y_k$ fraction that leaves the step good · $C_k$ cost per good unit leaving it</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>Read it as a recipe: take what the good unit was already worth, add what this step spends on it, and divide by the step's yield, because the bad ones were paid for too. Chained, a late loss scraps everything already spent: the big-picture figure written as an equation.</p>
+<p>Read it as a recipe:</p>
+<ul>
+<li>take what the good unit was already worth;</li>
+<li>add what this step spends on it;</li>
+<li>divide by the step's yield, because the bad ones were paid for too.</li>
+</ul>
+<p>Chained, a late loss scraps everything already spent: the big-picture figure written as an equation.</p>
 </details>
 
 <p>Applied step after step, the division compounds: a loss late in the chain scraps everything already spent on the unit, so it costs more than the same loss early on. In the chart below, note the last three bars: assembly, test and yield loss.</p>
@@ -187,7 +194,8 @@ $$ C_{\mathrm{die}} = \frac{C_{\mathrm{wafer}}}{N_{\mathrm{die}}\;Y} $$
 </div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>The first term is the area of a circle of diameter $d$ over the die area; in the second, $\pi d$ is the circumference and $\sqrt{2S}$ the diagonal of a square die, so the rim costs about one die per diagonal of edge. (L4.4) is (L4.2) for one step: the whole wafer cost spread over only the dies that work.</p>
+<p>The first term is the area of a circle of diameter $d$ over the die area. In the second, $\pi d$ is the circumference and $\sqrt{2S}$ the diagonal of a square die, so the rim costs about one die per diagonal of edge.</p>
+<p>(L4.4) is (L4.2) for one step: the whole wafer cost spread over only the dies that work.</p>
 </details>
 
 <p>A large die is penalised three times: fewer fit on the wafer, the edge loss takes a larger share of them, and the yield $Y$ falls. The wafer maps below show that $Y$ depends not only on how many defects there are but also on how they are spread.</p>
@@ -440,7 +448,8 @@ $$ Y_{\mathrm{NB}} = \left(1 + \frac{A D_0}{\alpha}\right)^{-\alpha} $$
 </div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>Murphy keeps the mean $D_0$ but lets some dies see more defects and some fewer. As $\alpha \to \infty$ the negative-binomial yield returns to Poisson. Clustered defects land on dies already dead, so for the same mean both averaged models yield more than Poisson: an 800 mm² ASIC at 0.1 cm⁻² gives 51 % ($\alpha = 2$) against 45 %.</p>
+<p>Murphy keeps the mean $D_0$, but lets some dies see more defects and some fewer. As $\alpha \to \infty$ the negative-binomial yield returns to Poisson.</p>
+<p>Clustered defects land on dies already dead. So for the same mean, both averaged models yield more than Poisson: an 800 mm² ASIC at 0.1 cm⁻² gives 51 % ($\alpha = 2$) against 45 %.</p>
 </details>
 <p>Where (L4.7) comes from: following Stapper, Armstrong and Saji <a class="cite" href="#src-3">[3]</a>, each die keeps the Poisson yield (L4.5) for its own defect density $D$, and the yield of the wafer is that Poisson yield averaged over a gamma distribution of $D$ with mean $D_0$.</p>
 <div class="deriv">
@@ -545,8 +554,14 @@ $$ Y_{\mathrm{NB}} = \left(1 + \frac{A D_0}{\alpha}\right)^{-\alpha} $$
 })();
 </script>
 <details class="inwords"><summary>In words</summary>
-<p>At the defaults (300 mm wafer, 5 × 6 mm die, 3 mm edge exclusion, $D_0 = 0.2\un{cm^{-2}}$, Poisson, a wafer cost of 4000 dollars, assumed) the wafer holds 2160 whole dies by exact count against 2144 from (L4.3); $AD_0 = 0.060$ gives 94.2 % yield, 2034 good dies and 1.97 dollars per good die. The killed dies on the map are one random sample.</p>
-<p>Towards ASIC sizes the map empties, the yield falls and the cost climbs the steep part of the curve, where the three models separate (Poisson dearest, negative binomial cheapest). A higher $D_0$ kills more dies; a low $\alpha$ shows clustering rescuing a large die; the 200 mm wafer holds fewer whole dies. This is defect-limited, functional yield only.</p>
+<p>The defaults are a 300 mm wafer, 5 × 6 mm die, 3 mm edge exclusion, $D_0 = 0.2\un{cm^{-2}}$, Poisson, and a wafer cost of 4000 dollars (assumed).</p>
+<ul>
+<li>The wafer holds 2160 whole dies by exact count, against 2144 from (L4.3).</li>
+<li>$AD_0 = 0.060$ gives 94.2 % yield: 2034 good dies, 1.97 dollars per good die.</li>
+<li>The killed dies on the map are one random sample.</li>
+</ul>
+<p>Towards ASIC sizes the map empties, the yield falls, and the cost climbs the steep part of the curve. There the three models separate: Poisson dearest, negative binomial cheapest.</p>
+<p>A higher $D_0$ kills more dies. A low $\alpha$ shows clustering rescuing a large die. The 200 mm wafer holds fewer whole dies. This is defect-limited, functional yield only.</p>
 </details>
 
 <div class="ex" data-title="An 800G-class PIC on a 300 mm wafer">
@@ -563,7 +578,8 @@ $$ Y_{\mathrm{par}} = \left[\operatorname{erf}\!\left(\frac{W}{2\sqrt{2}\,\sigma
 <div class="where">$W$ full tuning window (e.g. heater range in nm) · $\sigma$ standard deviation of the as-built parameter · $N$ elements that must all be in the window · erf error function</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>The error function is the fraction of one element landing within ±$W/2$ for a Gaussian spread; the power $N$ says every element must make it. Defect and parametric yields multiply because a die must be both free of killer defects and in specification.</p>
+<p>The error function is the fraction of one element landing within ±$W/2$ for a Gaussian spread. The power $N$ says every element must make it.</p>
+<p>Defect and parametric yields multiply, because a die must be both free of killer defects and in specification.</p>
 </details>
 <div class="ex" data-title="A 16-ring bank">
 <p>$\sigma = 1.5$ nm, $N = 16$ rings. A ±2σ window, $W = 6$ nm, then a ±3σ window, $W = 9$ nm:</p>
@@ -595,7 +611,7 @@ $$ Y_{\mathrm{assy}} = \prod_i Y_i^{\,n_i} \qquad\Rightarrow\qquad Y_i \ge Y_{\m
 <div class="where">$Y_i$ yield of part or step $i$ · $n_i$ how many of it the assembly contains · $Y_{\mathrm{target}}$ required assembly yield</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>Independent probabilities multiply; inverted, a sixteen-engine package needs each engine at the sixteenth root of the target, and the sixteenth root of a number below one is very close to one.</p>
+<p>Independent probabilities multiply. Inverted, a sixteen-engine package needs each engine at the sixteenth root of the target, and the sixteenth root of a number below one is very close to one.</p>
 </details>
 <p>No test catches every fault. The defect level below gives the fraction of bad parts among those that pass, from the true yield and the test coverage.</p>
 
@@ -711,7 +727,8 @@ $$ \begin{aligned} t_{\mathrm{wafer}} &= N_{\mathrm{die}}\,t_{\mathrm{cycle}} = 
 <tr><td>System</td><td>traffic, link flaps over time</td><td>—</td><td class="num no-tex">package + downtime</td></tr>
 </tbody></table></div>
 <details class="inwords"><summary>In words</summary>
-<p>The value at risk climbs by orders of magnitude from wafer to package: each test catches what the earlier one could not see, but the later it catches it, the more is thrown away with it. That is "test early".</p>
+<p>The value at risk climbs by orders of magnitude from wafer to package.</p>
+<p>Each test catches what the earlier one could not see. But the later it catches it, the more is thrown away with it. That is "test early".</p>
 </details>
 
 <div class="trap"><p><b>A linear engine has no clean test point.</b> A retimed module is tested against digital references at both ends. A linear engine (linear pluggable, LPO, or CPO) is half a link, specified with a host SerDes it is not yet attached to: its test needs a golden host or loopback, and some escapes surface only in the package.</p></div>
@@ -779,7 +796,8 @@ $$ \begin{aligned} \text{no rework:}\quad C_{\mathrm{pkg}} &amp;= \frac{C_A + N 
 <div class="where">$C_A$ ASIC on its substrate · $C_e$ cost per engine · $C_{\mathrm{asm}}$ package assembly · $Y_0$ yield of everything else · $y_e$ probability an engine works in the package · $M$ expected engine replacements · $c_{\mathrm{rw}}$ cost of one rework · $\delta$ probability that a rework damages the package</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>Without rework every bad engine scraps the ASIC with it; with rework a bad engine costs only a replacement and a small risk to the package, so the cost stays close to the sum of the parts even when engines fail.</p>
+<p>Without rework, every bad engine scraps the ASIC with it.</p>
+<p>With rework, a bad engine costs only a replacement and a small risk to the package. So the cost stays close to the sum of the parts, even when engines fail.</p>
 </details>
 <p>Where (L4.12) comes from: the package is one step of the cost-per-good-unit rule (L4.2), with all parts spent before the test and the compound yield (L4.9) as the step yield; with rework, each engine site is retried until it works, and the expected number of retries replaces the yield loss.</p>
 <div class="deriv">
@@ -851,8 +869,14 @@ $$ \begin{aligned} \text{no rework:}\quad C_{\mathrm{pkg}} &amp;= \frac{C_A + N 
 })();
 </script>
 <details class="inwords"><summary>In words</summary>
-<p>At the defaults (16 engines; untested engine 82.1 %, known-good escapes 0.20 %, attach 99.5 %; an 8000-dollar ASIC; 1 % damage per rework) one engine in the package is good 81.7 % untested and 99.30 % known-good. The package yield is 3.9 % untested, 88.5 % known-good and 98.9 % with rework, costing about 236 700, 10 740 and 9 636 dollars per good package.</p>
-<p>More engines send the untested curve off a cliff while the known-good one only bends. More escapes sag the known-good curve; more rework damage lifts the rework curve towards it; a dearer ASIC scales the untested cost with it. Rework uses the expected number of replacements, an average; the dollars are illustrative, the shapes are the lesson.</p>
+<p>At the defaults (16 engines; untested engine 82.1 %, known-good escapes 0.20 %, attach 99.5 %; an 8000-dollar ASIC; 1 % damage per rework) one engine in the package is good 81.7 % untested and 99.30 % known-good.</p>
+<ul>
+<li>Untested: package yield 3.9 %, about 236 700 dollars per good package.</li>
+<li>Known-good: 88.5 %, about 10 740 dollars.</li>
+<li>With rework: 98.9 %, about 9 636 dollars.</li>
+</ul>
+<p>More engines send the untested curve off a cliff, while the known-good one only bends. More escapes sag the known-good curve. More rework damage lifts the rework curve towards it. A dearer ASIC scales the untested cost with it.</p>
+<p>Rework uses the expected number of replacements, an average. The dollars are illustrative; the shapes are the lesson.</p>
 </details>
 
 <div class="ex" data-title="Sixteen known-good engines on an 8 000-dollar package">
@@ -910,7 +934,12 @@ $$ \sum_{k=0}^{s} \frac{\mu^k e^{-\mu}}{k!} \ge P, \qquad \mu = N\,\lambda\,t_r 
 </div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>$\mu$ is the number of failures expected while waiting for new stock; the sum is the probability that no more than $s$ units fail in that time; $s$ is the smallest stock that reaches the confidence.</p>
+<p>The three pieces:</p>
+<ul>
+<li>$\mu$ is the number of failures expected while waiting for new stock;</li>
+<li>the sum is the probability that no more than $s$ units fail in that time;</li>
+<li>$s$ is the smallest stock that reaches the confidence.</li>
+</ul>
 </details>
 
 <p>The demo sets the energy term against a price premium paid at purchase. With a positive premium the line starts below zero by that premium times the number of ports and rises with the energy saved each year; where it crosses zero is the break-even time.</p>
@@ -955,8 +984,9 @@ Course.demo('#demo-tco', {
 });
 </script>
 <details class="inwords"><summary>In words</summary>
-<p>At the defaults (8.5 W saved per port, 64 ports, PUE 1.3, 9.5 cents per kWh, 5 years, a 25-dollar premium per port, assumed) the line starts 1600 dollars below zero and saves 589 dollars per switch-year (6195 kWh), breaking even at 2.7 years; over five years it saves 2943 dollars, 1343 net of the premium, 46 per port.</p>
-<p>A larger premium pushes break-even past the service life; less saved power flattens the slope; a higher PUE or price steepens it.</p>
+<p>At the defaults (8.5 W saved per port, 64 ports, PUE 1.3, 9.5 cents per kWh, 5 years, a 25-dollar premium per port, assumed) the line starts 1600 dollars below zero.</p>
+<p>It saves 589 dollars per switch-year (6195 kWh) and breaks even at 2.7 years. Over five years it saves 2943 dollars: 1343 net of the premium, 46 per port.</p>
+<p>A larger premium pushes break-even past the service life. Less saved power flattens the slope. A higher PUE or price steepens it.</p>
 </details>
 
 <div class="ex" data-title="A 51.2 Tb/s switch and a 100 000-GPU cluster">
@@ -1038,8 +1068,14 @@ Course.demo('#demo-learn', {
 });
 </script>
 <details class="inwords"><summary>In words</summary>
-<p>At the defaults (a unit cost of 100 dollars after year one, 15 % per doubling so $b = 0.234$, $10^5$ units in year one growing 50 % a year, 5 million dollars of NRE) the variable cost and NRE share are 100 and 50 dollars in year one, 69 and 10.50 in year three, 40 and 1.02 in year eight: the NRE share starts above the variable cost and soon falls below it.</p>
-<p>A higher learning rate tilts the variable cost down more steeply; faster volume growth brings the doublings sooner; more NRE raises the early total and barely changes the late one.</p>
+<p>The defaults are a unit cost of 100 dollars after year one, 15 % per doubling (so $b = 0.234$), $10^5$ units in year one growing 50 % a year, and 5 million dollars of NRE. Variable cost and NRE share per unit are:</p>
+<ul>
+<li>year one: 100 and 50 dollars;</li>
+<li>year three: 69 and 10.50;</li>
+<li>year eight: 40 and 1.02.</li>
+</ul>
+<p>So in year one the NRE share adds half again to the variable cost; by year three it adds about 15 %, and by year eight under 3 %.</p>
+<p>A higher learning rate tilts the variable cost down more steeply. Faster volume growth brings the doublings sooner. More NRE raises the early total and barely changes the late one.</p>
 </details>
 
 <p>Prototypes share a multi-project wafer (MPW): one block buys a few tens of dies (<a data-ch-link="K1"></a>; 2026 prices in the appendix). Product NRE (own masks, qualification) is far larger: millions of dollars as an order-of-magnitude assumption, hence the demo default.</p>

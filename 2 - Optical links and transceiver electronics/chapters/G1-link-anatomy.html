@@ -131,7 +131,8 @@
 <figcaption><b>Drawn:</b> optical power against time for non-return-to-zero (NRZ, left: levels $P_0$, $P_1$) and PAM4 (right: levels $P_0$ to $P_3$), with the double arrows marking the optical modulation amplitude (OMA) and the always-on light below $P_0$. Power below $P_0$ carries no information; it only adds noise and uses up laser power.</figcaption>
 </figure>
 <details class="inwords"><summary>In words</summary>
-<p>Only the distance between the levels carries the bits; the light below $P_0$ is the price of a modulator that never turns fully off. In PAM4 the four levels leave three gaps between neighbours, so three eyes share the same outer swing and each eye gets one third of the outer OMA.</p>
+<p>What carries the bits: only the distance between the levels. The light below $P_0$ is the price of a modulator that never turns fully off.</p>
+<p>In PAM4 the four levels leave three gaps between neighbours. So three eyes share the same outer swing, and each eye gets one third of the outer OMA.</p>
 </details>
 
 <p>The two levels $P_1$ and $P_0$ in the figure can be described by their ratio or by their mean. The ratio is the extinction ratio. The mean is the average power, provided ones and zeros are equally frequent.</p>
@@ -304,8 +305,13 @@ Course.demo('#demo-er', {
 });
 </script>
 <details class="inwords"><summary>In words</summary>
-<p>At the defaults (0 dBm, $ER = 3.5$ dB, NRZ) the levels are 1.382 and 0.618 mW, the OMA is 0.765 mW ($-1.16$ dBm) and the penalty is 4.17 dB. More than half of the 1 mW average sits in the always-on light below the zero level.</p>
-<p>Raise the extinction ratio to 10 dB or beyond: the grey band shrinks and the dot slides down the flat part of the curve. Lower it towards 1 dB: the levels squeeze together and the penalty shoots up. The average-power slider scales every level together and leaves the penalty unchanged, because the penalty depends only on $ER$. The PAM4 setting puts four equally spaced levels between the same top and bottom, and the swing becomes the outer OMA.</p>
+<p>At the defaults (0 dBm, $ER = 3.5$ dB, NRZ) the levels are 1.382 and 0.618 mW. The OMA is 0.765 mW ($-1.16$ dBm) and the penalty 4.17 dB. So more than half of the 1 mW average is always-on light below the zero level.</p>
+<ul>
+<li>Raise the extinction ratio to 10 dB or beyond: the grey band shrinks and the dot slides down the flat part of the curve.</li>
+<li>Lower it towards 1 dB: the levels squeeze together and the penalty shoots up.</li>
+<li>Move the average-power slider: every level scales together and the penalty stays put, because the penalty depends only on $ER$.</li>
+<li>Choose PAM4: four equally spaced levels fill the same top and bottom, and the swing becomes the outer OMA.</li>
+</ul>
 </details>
 
 <div class="ex" data-title="A 3.5 dB extinction ratio">
@@ -350,7 +356,8 @@ $$ \begin{aligned} I_p = \mathcal{R}\,P_{\mathrm{in}}, \qquad \mathcal{R} = \fra
 <div class="where">$I_p$ photocurrent · $P_{\mathrm{in}}$ optical power · $\mathcal{R}$ responsivity in A/W · $\eta$ quantum efficiency (electrons per photon, ≤ 1) · $q$ electron charge · $h\nu$ photon energy · $\lambda$ wavelength · ceiling 1.06 A/W at 1310 nm, 1.25 A/W at 1550 nm<br>Reference: $q\,(1\um)/hc = 1/1.24$ A/W, the responsivity at $\eta = 1$ for a 1 µm wavelength.</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>Each absorbed photon gives at most one electron, so the current counts photons. At a longer wavelength each photon carries less energy, so one watt contains more photons and the ceiling on $\mathcal{R}$ rises in proportion to $\lambda$: 1.06 A/W at 1310 nm, 1.25 A/W at 1550 nm. A real photodiode reaches $\eta$ times that ceiling.</p>
+<p>Why the responsivity has a ceiling: each absorbed photon gives at most one electron, so the current counts photons.</p>
+<p>At a longer wavelength each photon carries less energy, so one watt holds more photons. The ceiling on $\mathcal{R}$ therefore rises in proportion to $\lambda$: 1.06 A/W at 1310 nm, 1.25 A/W at 1550 nm. A real photodiode reaches $\eta$ times that ceiling.</p>
 </details>
 <p>The photon energy $h\nu$ falls as the wavelength grows, so the ceiling on $\mathcal{R}$ is higher at 1550 nm than at 1310 nm. Because the photodiode is linear in power, the same relation applies to the difference between the levels: the current swing is the responsivity times the OMA, and the TIA multiplies it by $Z_T$ to give a voltage swing. $\mathcal{Q}$ then compares half the current swing, the distance from either level to a threshold midway between them, with the rms noise.</p>
 <div class="eq key" data-label="Signal swing at the receiver" data-src="Säckinger (2018) §4.4 (electrical and OMA sensitivity)" data-cite="1">
@@ -391,8 +398,14 @@ Course.demo('#demo-chain', {
 });
 </script>
 <details class="inwords"><summary>In words</summary>
-<p>At the defaults (OMA $-8$ dBm, 0.9 A/W, $Z_T = 2$ kΩ, $i_n = 2.3$ µA rms) the photocurrent swing is 142.6 µA and the TIA output swing 285.3 mV. As NRZ, $\mathcal{Q} = 31.0$ and the BER is below $10^{-30}$; as PAM4 it is $1.8\times10^{-25}$: a lot of margin. The two dashed lines are the swings needed: $2 \times 7.03 = 14.1$ times $i_n$ for NRZ at $10^{-12}$, and $6 \times 3.41 = 20.5$ times $i_n$ for PAM4 at $2.4\times10^{-4}$. Where the rising line meets a dashed line is the sensitivity for that format.</p>
-<p>Lower the OMA: the dot crosses the PAM4 line first (the badge flips to fail), then the NRZ line. Change $Z_T$: $v_{pp}$ changes but $\mathcal{Q}$ and both BERs do not move, since a larger transimpedance amplifies the noise just as much as the signal. Raise the noise: both dashed lines rise. Lower the responsivity: the signal line drops. Either way more light is needed.</p>
+<p>Read the plot this way: the rising line is the swing you have, the two dashed lines are the swings you need. Where the rising line meets a dashed line is the sensitivity for that format.</p>
+<p>The dashed lines sit at $2 \times 7.03 = 14.1$ times $i_n$ (NRZ at $10^{-12}$) and $6 \times 3.41 = 20.5$ times $i_n$ (PAM4 at $2.4\times10^{-4}$).</p>
+<p>At the defaults (OMA $-8$ dBm, 0.9 A/W, $Z_T = 2$ kΩ, $i_n = 2.3$ µA rms) the photocurrent swing is 142.6 µA and the TIA output swing 285.3 mV. As NRZ, $\mathcal{Q} = 31.0$ and the BER is below $10^{-30}$. As PAM4 the BER is $1.8\times10^{-25}$. Both have a lot of margin.</p>
+<ul>
+<li>Lower the OMA: the dot crosses the PAM4 line first (the badge flips to fail), then the NRZ line.</li>
+<li>Change $Z_T$: $v_{pp}$ changes, but $\mathcal{Q}$ and both BERs do not move. A larger transimpedance amplifies the noise just as much as the signal.</li>
+<li>Raise the noise: both dashed lines rise. Lower the responsivity: the signal line drops. Either way more light is needed.</li>
+</ul>
 </details>
 
 <div class="trap"><p><b>Optical dB are not electrical dB.</b> Current follows optical power and electrical power follows current squared, so a 3 dB optical loss costs 6 dB of electrical signal power. Budgets here are in optical dB.</p></div>
@@ -470,8 +483,14 @@ Course.demo('#demo-budget', {
 });
 </script>
 <details class="inwords"><summary>In words</summary>
-<p>At the defaults the laser gives +13 dBm and the six steps (2, 5, 1.5, 1.5, 3 and 1.5 dB) remove 14.5 dB, so the OMA at the photodiode is $-1.5$ dBm: 708 µW, or a 637 µA current swing at 0.9 A/W. The receiver needs $-6 + 2 = -4$ dBm, leaving a margin of +2.5 dB. The modulator insertion loss is the largest single step, and 10 dB of the 14.5 dB is gone before the light leaves the chip.</p>
-<p>Raise the modulator loss and every bar after it drops, the total-loss arrow grows and the margin shrinks. Lower the laser output and the margin runs out quickly. Raise the penalties and the yellow cap on the needed bar grows until it passes the OMA bar; the badge then shows a negative margin. The bars are one lane without an optical amplifier, CW power up to the modulator and OMA after the CW-to-OMA step.</p>
+<p>At the defaults the laser gives +13 dBm and the six steps (2, 5, 1.5, 1.5, 3 and 1.5 dB) remove 14.5 dB. So the OMA at the photodiode is $-1.5$ dBm: 708 µW, or a 637 µA current swing at 0.9 A/W.</p>
+<p>The receiver needs $-6 + 2 = -4$ dBm, which leaves a margin of +2.5 dB. The modulator insertion loss is the largest single step, and 10 dB of the 14.5 dB is gone before the light leaves the chip.</p>
+<ul>
+<li>Raise the modulator loss: every bar after it drops, the total-loss arrow grows and the margin shrinks.</li>
+<li>Lower the laser output: the margin runs out quickly.</li>
+<li>Raise the penalties: the yellow cap on the needed bar grows until it passes the OMA bar, and the badge shows a negative margin.</li>
+</ul>
+<p>The bars are one lane without an optical amplifier: CW power up to the modulator, OMA after the CW-to-OMA step.</p>
 </details>
 
 <h3>Where a silicon-photonics transmitter loses its light</h3>
@@ -510,8 +529,9 @@ $$ PP = \frac{P_{\mathrm{sens}}\ \text{with the impairment}}{P_{\mathrm{sens}}\ 
 <div class="where">$PP$ power penalty (a ratio ≥ 1) · $P_{\mathrm{sens}}$ sensitivity in linear units (mW)</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>The penalty puts every impairment in one currency. A slow transmitter, a noisy laser and a dispersive fibre each harm the BER in their own way, but each can be offset, up to a point, by giving the receiver more light; how much more, in dB, is the penalty. It is never below one, because an impairment can only make the receiver need more power.</p>
-<p>An OMA already accounts for the light on the zero level, which is why the extinction-ratio penalty must not be added again in an OMA budget.</p>
+<p>The penalty puts every impairment in one currency. A slow transmitter, a noisy laser and a dispersive fibre each harm the BER in their own way. But each can be offset, up to a point, by giving the receiver more light. How much more, in dB, is the penalty.</p>
+<p>It is never below one, because an impairment can only make the receiver need more power.</p>
+<p>An OMA already accounts for the light on the zero level. So in an OMA budget the extinction-ratio penalty must not be added again.</p>
 </details>
 
 <p>A ratio of powers becomes a difference in dB, which is how the penalties enter the margin in the link budget above. The table lists the usual ones. The extinction-ratio penalty must not be counted a second time when the budget is already written in OMA.</p>

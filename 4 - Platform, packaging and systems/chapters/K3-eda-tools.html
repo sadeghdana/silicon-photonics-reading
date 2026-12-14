@@ -159,7 +159,13 @@ $$ \begin{gathered} N_{\mathrm{cells}} = \frac{L_x L_y L_z}{\Delta x^3}, \qquad 
 <div class="where">$L_x, L_y, L_z$ simulation box · $\Delta x$ cubic mesh step · $\Delta t$ time step · $c$ vacuum light speed · $t_{\mathrm{sim}} \approx L\,\ng/c$: one transit of a device of length $L$ ($\ng$ group index) · in 2D, work $\propto \Delta x^{-3}$</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>Climbing the ladder is forced: full Maxwell solutions are affordable for one small device, not for anything larger. Three powers of $\Delta x$ come from the cells, one per direction; the fourth comes from time, because the stability limit says the field may cross at most one cell per step, so a smaller mesh forces a smaller step and the same simulated time needs more steps. In 2D one direction of cells is lost and the power drops to three.</p>
+<p>Climbing the ladder is forced: full Maxwell solutions are affordable for one small device, not for anything larger.</p>
+<p>Where the fourth power comes from:</p>
+<ul>
+<li>three powers of $\Delta x$ come from the cells, one per direction;</li>
+<li>the fourth comes from time. The stability limit says the field may cross at most one cell per step, so a smaller mesh forces a smaller step, and the same simulated time needs more steps.</li>
+</ul>
+<p>In 2D one direction of cells is lost, and the power drops to three.</p>
 </details>
 
 <div class="ex" data-title="One directional coupler in 3D FDTD">
@@ -186,7 +192,8 @@ Course.plot('#plot-mesh', {
 });
 </script>
 <details class="inwords"><summary>In words</summary>
-<p>Going finer in 3D is much costlier than in 2D, and going coarser makes 3D cheaper faster, but the mesh must still give 14 to 18 points per wavelength in silicon, so the band is where the work is done.</p>
+<p>Going finer in 3D is much costlier than in 2D, and going coarser makes 3D cheaper faster.</p>
+<p>But the mesh must still give 14 to 18 points per wavelength in silicon, so the band is where the work is done.</p>
 </details>
 
 <div class="tbl-wrap"><table class="tbl">
@@ -259,7 +266,12 @@ $$ \neff(\lambda, T) \approx n_0 - (\ng - n_0)\,\frac{\lambda - \lambda_0}{\lamb
 <div class="where">$n_0$ effective index at $\lambda_0$ · $\ng$ group index · $T_0$ reference temperature · three numbers from one mode-solver run<br>Check: the book's rib fit $\neff = 2.57 - 0.85(\lambda[\mu\mathrm{m}] - 1.55)$ gives $\ng = \neff - \lambda\,\dd\neff/\dd\lambda = 2.57 + 1.55 \times 0.85 = 3.89$, matching its simulated $\ng$ curve.</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>Start from the effective index at the centre wavelength, move it in a straight line with wavelength at a slope set by how far the group index lies above it, and add a straight-line shift with temperature: three numbers describe the guide across the band and over temperature.</p>
+<p>Three numbers describe the guide across the band and over temperature:</p>
+<ul>
+<li>the effective index at the centre wavelength;</li>
+<li>a straight-line change with wavelength, at a slope set by how far the group index lies above it;</li>
+<li>a straight-line shift with temperature.</li>
+</ul>
 </details>
 
 <div class="tbl-wrap"><table class="tbl">
@@ -290,7 +302,9 @@ $$ \begin{gathered} \phi(\lambda, T) = \frac{2\pi\,\neff(\lambda, T)\,L}{\lambda
 <div class="where">$L = 2\pi R$ ring length · $\alpha_{\mathrm{dB}}$ propagation loss in dB per unit length · $a$ round-trip field amplitude · $\kappa^2$ power coupling · $r$ self-coupling · seven parameters: $R, n_0, \ng, \dd\neff/\dd T, \alpha_{\mathrm{dB}}, \kappa^2, \lambda_0$</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>The circuit simulator never solves Maxwell's equations; at each wavelength it evaluates this formula. Temperature enters only through $\neff$, hence only through $\phi$: a warmer chip raises $\phi$ and moves the dip. The division by 20 is there because $a$ is a field amplitude. The all-pass formula is that of <a data-ch-link="B4"></a>; what is new is only that $\phi$ is a fitted function of wavelength and temperature.</p>
+<p>The circuit simulator never solves Maxwell's equations; at each wavelength it evaluates this formula.</p>
+<p>Temperature enters only through $\neff$, hence only through $\phi$: a warmer chip raises $\phi$ and moves the dip. The division by 20 is there because $a$ is a field amplitude.</p>
+<p>The all-pass formula is that of <a data-ch-link="B4"></a>. What is new is only that $\phi$ is a fitted function of wavelength and temperature.</p>
 </details>
 
 <p>Where (K3.4) comes from: the all-pass ring is solved once in <a data-ch-link="B4"></a>, following Bogaerts et al. <a class="cite" href="#src-6">[6]</a>; here its field ratio (B4.21) is written with a real self-coupling $r$, its squared magnitude is taken, and the loss in dB is turned into the round-trip amplitude with (B4.2).</p>
@@ -368,8 +382,14 @@ Course.demo('#demo-ring', {
 });
 </script>
 <details class="inwords"><summary>In words</summary>
-<p>At the defaults (ΔT = 0.5 K, $\kappa^2 = 2.5$ %, 10 dB/cm, $R = 10$ µm) the cold dip sits on the laser with a 58 pm linewidth (loaded $Q = 26\,900$) and 11.3 dB extinction; half a kelvin moves it 35 pm, 0.61 linewidths, and the laser now sees −2.0 dB. The FSR, 9.09 nm, is far wider than the window.</p>
-<p>Past about 1 K the dip leaves the laser line entirely. More coupling widens the dip, lowers $Q$ and makes the same warming hurt less; more loss changes depth and $Q$; the radius sets the FSR. Each case is just the formula of (K3.4) evaluated again, which is why a circuit with many rings can be simulated where FDTD could not.</p>
+<p>At the defaults (ΔT = 0.5 K, $\kappa^2 = 2.5$ %, 10 dB/cm, $R = 10$ µm) the cold dip sits on the laser with a 58 pm linewidth (loaded $Q = 26\,900$) and 11.3 dB extinction. Half a kelvin moves it 35 pm, 0.61 linewidths, and the laser now sees −2.0 dB. The FSR, 9.09 nm, is far wider than the window.</p>
+<ul>
+<li>Past about 1 K: the dip leaves the laser line entirely.</li>
+<li>More coupling: the dip widens, $Q$ falls, and the same warming hurts less.</li>
+<li>More loss: depth and $Q$ change.</li>
+<li>The radius: sets the FSR.</li>
+</ul>
+<p>Each case is just the formula of (K3.4) evaluated again. That is why a circuit with many rings can be simulated where FDTD could not.</p>
 </details>
 
 </section>
@@ -419,7 +439,8 @@ $$ \tau_{\mathrm{E}} = \sum_{i} C_i \!\!\sum_{k\,\in\,\mathrm{path}(i)}\!\! R_k 
 <div class="where">$C_i$ capacitance at node $i$ · $R_k$ resistances between the driver and node $i$ · $R_d$ driver output resistance · $R_w = r\ell$, $C_w = c\ell$ wire resistance and capacitance for length $\ell$ · $C_L$ load · for a single RC the 50 % delay is $0.69\,\tau$</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>Unlike the photonic flow, the pre-layout simulation here is only a first guess: the drawn wires add the resistance, capacitance and inductance that decide the bandwidth. In the special form, the part of the wire capacitance near the driver sees almost none of the wire resistance and the far end sees all of it, on average half.</p>
+<p>Unlike the photonic flow, the pre-layout simulation here is only a first guess. The drawn wires add the resistance, capacitance and inductance that decide the bandwidth.</p>
+<p>In the special form, the wire capacitance near the driver sees almost none of the wire resistance, and the far end sees all of it: on average half.</p>
 </details>
 
 <p>For a driver, a uniform wire and a load, the driver resistance charges all the capacitance, while the wire resistance charges the load and only half of the wire's own capacitance, because that capacitance is spread along the wire.</p>
@@ -587,7 +608,8 @@ $$ P = \frac{R_s}{f_{\mathrm{clk}}}, \qquad N_{\mathrm{mult}} = P \times N_{\mat
 <div class="where">$R_s$ symbol rate · $f_{\mathrm{clk}}$ DSP clock · $P$ samples handled per clock (parallel lanes) · $N_{\mathrm{taps}}$ FFE taps · $N_{\mathrm{mult}}$ multipliers working every clock</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>Here no one draws a transistor: a tool does the drawing from code that says what the registers hold at each clock edge. The hardware cost grows with both factors: a slower clock means more parallel copies, a longer filter more multipliers in each copy.</p>
+<p>Here no one draws a transistor. A tool does the drawing, from code that says what the registers hold at each clock edge.</p>
+<p>The hardware cost grows with both factors: a slower clock means more parallel copies, and a longer filter means more multipliers in each copy.</p>
 </details>
 
 <pre class="code no-tex"><span class="cm">// 3-tap feed-forward equaliser, one sample per clock (illustrative)</span>
@@ -662,7 +684,9 @@ $$ S_{\mathrm{su}} = \big(T_{\mathrm{clk}} + t_{\mathrm{skew}}\big) - \big(t_{cq
 <div class="where">$T_{\mathrm{clk}}$ clock period · $t_{\mathrm{skew}}$ capture minus launch clock arrival · $t_{cq}$ clock-to-Q delay · $t_{\mathrm{logic}}^{\max}$ slowest logic path · $t_{\mathrm{su}}$ setup time · $t_{\mathrm{unc}}$ jitter and margin</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>No data patterns are simulated: static timing adds the delays along every path, whatever the data. The first bracket is what the clock gives, the second what the data needs; positive slack is time to spare, negative means the data is captured before it has settled. Mind the sign: here skew is capture minus launch, the opposite of Li's definition.</p>
+<p>No data patterns are simulated: static timing adds the delays along every path, whatever the data.</p>
+<p>The first bracket is what the clock gives, the second what the data needs. Positive slack is time to spare. Negative slack means the data is captured before it has settled.</p>
+<p>Mind the sign: here skew is capture minus launch, the opposite of Li's definition.</p>
 </details>
 <p>The hold check uses the fastest path instead of the slowest: new data must not reach the capturing flip-flop until its hold time has passed after the same clock edge arrives there, so a late capture clock (positive skew) makes hold harder.</p>
 
@@ -734,8 +758,13 @@ Course.demo('#demo-sta', {
 });
 </script>
 <details class="inwords"><summary>In words</summary>
-<p>At the defaults (the values of the worked example below) the data needs 532 ps and the clock gives 592 ps, so the setup slack is 60.4 ps and $f_{\max} = 1.845$ GHz; the hold slack, 64.0 ps, is the same at every frequency, and the lane needs 64 samples per clock.</p>
-<p>More skew grows setup slack and shrinks hold slack by the same amount; at +60 ps of skew with a zero-gate shortest path, hold fails at every frequency. Slowing the clock leaves the hold slack unchanged. Twenty-one gates violate setup. A slower clock means more samples per clock, and so more copies of the FFE.</p>
+<p>At the defaults (the values of the worked example below) the data needs 532 ps and the clock gives 592 ps. So the setup slack is 60.4 ps and $f_{\max} = 1.845$ GHz. The hold slack, 64.0 ps, is the same at every frequency, and the lane needs 64 samples per clock.</p>
+<ul>
+<li>More skew: setup slack grows and hold slack shrinks by the same amount. At +60 ps of skew with a zero-gate shortest path, hold fails at every frequency.</li>
+<li>Slower clock: the hold slack is unchanged.</li>
+<li>Twenty-one gates: setup is violated.</li>
+<li>A slower clock also means more samples per clock, and so more copies of the FFE.</li>
+</ul>
 </details>
 
 <div class="ex" data-title="Closing one DSP path at 1.66 GHz">
@@ -759,7 +788,8 @@ $$ P_{\mathrm{dyn}} = \alpha\,C\,V_{DD}^2\,f_{\mathrm{clk}} $$
 <div class="where">$\alpha$ activity factor: fraction of clock cycles in which a node makes a 0→1 transition · $C$ switched capacitance (gates + wires) · $V_{DD}$ supply voltage · leakage power is additional</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>Power is linear in frequency and capacitance but quadratic in the supply, which makes $V_{DD}$ the lever; lowering it slows every gate, so power and timing pull against each other.</p>
+<p>Power is linear in frequency and capacitance but quadratic in the supply, which makes $V_{DD}$ the lever.</p>
+<p>But lowering $V_{DD}$ slows every gate, so power and timing pull against each other.</p>
 </details>
 
 <p>Where (K3.10) comes from: follow one node through a 0→1 and a 1→0 transition, with the node a capacitance $C$ charged from $V_{DD}$ through the pull-up transistor and emptied to ground through the pull-down; the energy stored in a capacitor is Hall and Heck's Eq. (2-77) <a class="cite" href="#src-3">[3]</a>.</p>
@@ -956,7 +986,8 @@ module ring_ap(in, thru);
 endmodule</pre>
 <div class="trap"><p><b>Verilog-A has no complex numbers and no wavelength axis.</b> The pseudo-code is the physics, not a working module: photonic Verilog-A libraries carry the field on several real-valued nodes, vendor-specifically. A model fitted at one corner but used at another fails silently.</p></div>
 <details class="inwords"><summary>In words</summary>
-<p>The whole ring model is a few lines and seven numbers; the danger is that nothing warns when it is used outside the corner it was fitted at: the simulation runs and the answer is wrong.</p>
+<p>The whole ring model is a few lines and seven numbers.</p>
+<p>The danger is that nothing warns when it is used outside the corner it was fitted at: the simulation runs, and the answer is wrong.</p>
 </details>
 </section>
 

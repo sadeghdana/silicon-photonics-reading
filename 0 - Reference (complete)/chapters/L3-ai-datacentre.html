@@ -165,7 +165,8 @@
 <figcaption><b>Drawn:</b> a GB200 NVL72 rack: front view (left), back view (middle) and a top view of one compute tray (right); colours follow the key (copper, optical ports, liquid cooling, power). GB200 NVL72: 18 compute trays (2 Grace CPUs + 4 Blackwell GPUs each), 9 NVLink switch trays (2 chips each), ≈ 120 kW, liquid-cooled. CPU: central processing unit · NIC: network interface card · DPU: data-processing unit (BlueField-3). Counts from NVIDIA's DGX GB200 user guide; tray order and spine drawn schematically.</figcaption>
 </figure>
 <details class="inwords"><summary>In words</summary>
-<p>The unit that is designed and bought is the whole rack, in which every GPU reaches every other through the NVLink switches over copper. Inside a tray the GPUs reach the rest of the rack over copper and the rest of the cluster through the optical ports of the NICs and DPUs.</p>
+<p>The unit that is designed and bought is the whole rack. In it every GPU reaches every other through the NVLink switches, over copper.</p>
+<p>Inside a tray the GPUs reach the rest of the rack over copper, and the rest of the cluster through the optical ports of the NICs and DPUs.</p>
 </details>
 
 <p>The scale-up capacity of the rack follows by adding up the NVLink bandwidth of every GPU in the domain.</p>
@@ -258,7 +259,8 @@ $$ t_{\mathrm{AR}} = 2\,\frac{N-1}{N}\,\frac{S}{B} \;+\; 2\,(N-1)\,\alpha $$
 <div class="where">$t_{\mathrm{AR}}$ time to sum a buffer over $N$ GPUs and return the result to all · $S$ buffer size (bytes) · $B$ per-GPU bandwidth, one direction · $\alpha$ latency of one step. Term 1 wants bandwidth (scale-up); term 2 wants low latency (no deep FEC, few hops).</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>Once $N$ is more than a few, $(N-1)/N$ is close to one, so the first term falls only with more bandwidth per GPU, while the second grows with $N$. That is why scale-up is built for both high bandwidth and low latency, and why the 100–200 ns of each FEC decode matters.</p>
+<p>Once $N$ is more than a few, $(N-1)/N$ is close to one. So the first term falls only with more bandwidth per GPU, while the second grows with $N$.</p>
+<p>That is why scale-up is built for both high bandwidth and low latency, and why the 100–200 ns of each FEC decode matters.</p>
 </details>
 
 <p>The first term hardly changes with $N$ and falls only with more bandwidth $B$. The second grows in proportion to $N$, so with many GPUs or a small buffer the latency per step dominates.</p>
@@ -294,7 +296,8 @@ $$ \begin{aligned} \ell_{\mathrm{Cu}} &\approx \ell_0\left(\frac{R_{\mathrm{lane
 </div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>From 25G NRZ to 50G PAM4 the bit rate doubled but the Nyquist frequency hardly moved, because PAM4 carries two bits per symbol; after that each doubling doubles $f_N$. The reach law is empirical, not physical: each doubling of the lane rate multiplies the reach by $2^{-0.76}$, a little more than a half, so the copper–optics boundary moves towards the GPU.</p>
+<p>From 25G NRZ to 50G PAM4 the bit rate doubled but the Nyquist frequency hardly moved, because PAM4 carries two bits per symbol. After that, each doubling doubles $f_N$.</p>
+<p>The reach law is empirical, not physical. Each doubling of the lane rate multiplies the reach by $2^{-0.76}$, a little more than a half. So the copper–optics boundary moves towards the GPU.</p>
 </details>
 
 <div class="tbl-wrap"><table class="tbl">
@@ -425,8 +428,13 @@ Course.demo('#demo-media', {
 });
 </script>
 <details class="inwords"><summary>In words</summary>
-<p>At the defaults (200G PAM4, 3 m, 8 lanes per port) passive copper reaches only 1.0 m, so the cheapest medium is the active electrical cable: +17.5 pJ/bit for both ends, 28 W on a 1.6 Tb/s port, with 15 ns of flight.</p>
-<p>At 1 m passive copper takes over with no added power. Beyond the AEC line at 200G, with no multimode objective, the choice jumps to single-mode DR and the energy rises; linear-drive optics lower the DR and FR energy. At 25G copper reaches much further, at 400G (extrapolated) below a metre; further out the choice steps through FR, LR and coherent ZR.</p>
+<p>At the defaults (200G PAM4, 3 m, 8 lanes per port) passive copper reaches only 1.0 m. So the cheapest medium is the active electrical cable: +17.5 pJ/bit for both ends, 28 W on a 1.6 Tb/s port, with 15 ns of flight.</p>
+<ul>
+<li>At 1 m: passive copper takes over, with no added power.</li>
+<li>Beyond the AEC line at 200G, with no multimode objective: the choice jumps to single-mode DR, and the energy rises. Linear-drive optics lower the DR and FR energy.</li>
+<li>At 25G copper reaches much further; at 400G (extrapolated) below a metre.</li>
+<li>Further out, the choice steps through FR, LR and coherent ZR.</li>
+</ul>
 </details>
 
 <figure class="fig">
@@ -545,7 +553,8 @@ $$ N_{\max} = 2\left(\frac{k}{2}\right)^{L} \;\Rightarrow\; \frac{k^2}{2},\;\fra
 </div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>The same chip can be a switch with few fast ports or many slow ones, which the multi-plane design uses. The top tier turns all $k$ ports downwards and every tier below only half, so each tier multiplies the count by $k/2$. Doubling the radix multiplies a two-tier fabric by four and a three-tier fabric by eight.</p>
+<p>The same chip can be a switch with few fast ports or many slow ones, which the multi-plane design uses.</p>
+<p>The top tier turns all $k$ ports downwards, and every tier below only half. So each tier multiplies the count by $k/2$. Doubling the radix multiplies a two-tier fabric by four and a three-tier fabric by eight.</p>
 </details>
 <p>Where (L3.7) comes from: build the tree from the bottom up, as Al-Fares et al. <a class="cite" href="#src-10">[10]</a> do for three tiers. Below the top, every switch uses half its ports down and half up; the top tier has nothing above it, so it turns all $k$ ports downward.</p>
 <div class="deriv">
@@ -563,7 +572,8 @@ $$ N_{\mathrm{links}} = N p\left(1 + \frac{L-1}{o}\right), \qquad N_{\mathrm{xcv
 <div class="where">$N_{\mathrm{links}}$ cables in the fabric ($N_{\mathrm{links}}^{\mathrm{optical}}$ the optical ones) · $N$ GPUs · $p$ scale-out ports per GPU · $o$ oversubscription (down : up at the leaf; 1 = non-blocking) · $N_{\mathrm{xcvr}}$ transceivers, one per end of each optical link · $N_{\mathrm{sw}}$ switches</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>Non-blocking, there are $L$ links per GPU port: three tiers, all optical, means three links and six transceivers per port, the "about 6 per GPU port" of the big picture. Oversubscription thins the upper tiers, because fewer uplinks leave each leaf.</p>
+<p>Non-blocking, there are $L$ links per GPU port. Three tiers, all optical, means three links and six transceivers per port: the "about 6 per GPU port" of the big picture.</p>
+<p>Oversubscription thins the upper tiers, because fewer uplinks leave each leaf.</p>
 </details>
 <p>Where (L3.8) comes from: count the cables at each boundary between tiers, then the switches each tier needs to terminate them. The switch count assumes a non-blocking fabric ($o = 1$) built for exactly $Np$ host ports.</p>
 <div class="deriv">
@@ -651,8 +661,15 @@ Course.demo('#demo-cluster', {
 });
 </script>
 <details class="inwords"><summary>In words</summary>
-<p>At the defaults (Design A: 100 000 GPUs, one 800G port each, 102.4 Tb/s switches with $k = 128$, non-blocking, all links optical, 17.5 pJ/bit, 1.4 kW per GPU) the fabric has three tiers, 300 000 links, 600 000 transceivers (6.00 per GPU, 200 000 per tier) and 3908 switches: 84 W per GPU, 8.40 MW, 6.0 % of GPU power. Optics per GPU stays flat as the cluster grows and jumps where a tier is added.</p>
-<p>Four 200G ports per GPU, each on its own plane, give Design B and drop the fabric to two tiers. Oversubscription shrinks the upper bars; a copper GPU-to-leaf hop removes the first one.</p>
+<p>The defaults are Design A: 100 000 GPUs, one 800G port each, 102.4 Tb/s switches with $k = 128$, non-blocking, all links optical, 17.5 pJ/bit, 1.4 kW per GPU. The fabric then has:</p>
+<ul>
+<li>three tiers and 300 000 links;</li>
+<li>600 000 transceivers, 6.00 per GPU, 200 000 per tier;</li>
+<li>3908 switches;</li>
+<li>84 W per GPU, 8.40 MW in all, 6.0 % of GPU power.</li>
+</ul>
+<p>Optics per GPU stays flat as the cluster grows, and jumps where a tier is added.</p>
+<p>Four 200G ports per GPU, each on its own plane, give Design B and drop the fabric to two tiers. Oversubscription shrinks the upper bars. A copper GPU-to-leaf hop removes the first one.</p>
 </details>
 
 </section>
@@ -754,7 +771,13 @@ $$ t = \underbrace{\frac{n_g\,\ell}{c}}_{4.9\,\mathrm{ns/m}} + H\,t_{\mathrm{sw}
 <div class="where">$t$ one-way latency · $n_g \approx 1.468$ fibre group index · $c$ speed of light · $\ell$ total path length · $H$ switch hops · $t_{\mathrm{sw}}$ switch latency · $t_{\mathrm{FEC}}$ FEC decode per link ($H+1$ links) · $S$ packet size · $h_{\mathrm{sf}}$ store-and-forward hops (0 for cut-through)</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>Four terms: flight at 4.9 ns per metre; the switches; FEC, once per link, and a path through $H$ switches has $H+1$ links; and serialisation, paid once by a cut-through switch, which forwards the packet as it arrives, but again at every store-and-forward hop, which waits for the whole packet.</p>
+<p>Four terms:</p>
+<ul>
+<li>flight, at 4.9 ns per metre;</li>
+<li>the switches;</li>
+<li>FEC, once per link; a path through $H$ switches has $H+1$ links;</li>
+<li>serialisation: paid once by a cut-through switch, which forwards the packet as it arrives, but again at every store-and-forward hop, which waits for the whole packet.</li>
+</ul>
 </details>
 
 <p>Only the first term grows with distance; the next two grow with the number of hops $H$.</p>
@@ -792,7 +815,13 @@ Course.demo('#demo-latency', {
 });
 </script>
 <details class="inwords"><summary>In words</summary>
-<p>At the defaults (250 ns switches, 150 ns FEC per link, 4096 B packets at 800G, cut-through) one hop over 3 m takes 0.61 µs, almost all switch and FEC; three hops over 200 m 2.37 µs; five hops over 800 m 6.11 µs, now mostly flight. Your path, one hop over 20 m, is 0.69 µs one way (98 ns flight, 250 switch, 300 FEC, 41 serialisation), 1.38 µs round trip.</p>
+<p>At the defaults (250 ns switches, 150 ns FEC per link, 4096 B packets at 800G, cut-through):</p>
+<ul>
+<li>one hop over 3 m takes 0.61 µs, almost all switch and FEC;</li>
+<li>three hops over 200 m take 2.37 µs;</li>
+<li>five hops over 800 m take 6.11 µs, now mostly flight.</li>
+</ul>
+<p>Your path, one hop over 20 m, is 0.69 µs one way (98 ns flight, 250 switch, 300 FEC, 41 serialisation), 1.38 µs round trip.</p>
 <p>Above roughly 100 m fibre flight dominates; inside a rack switches and FEC do. Removing FEC empties much of the in-rack bar. Store-and-forward at 200G with jumbo packets makes serialisation grow with every hop.</p>
 </details>
 
@@ -819,7 +848,8 @@ $$ \lambda_{\mathrm{sys}} = \sum_i N_i\,\lambda_i, \qquad \mathrm{MTBF}_{\mathrm
 <div class="where">$N_i$ number of parts of kind $i$ · $\lambda_i$ failure rate of one part (1/h; 1 FIT = 1 failure per 10⁹ h) · MTBF mean time between failures · $P_{\mathrm{no\;fail}}$ probability a job of length $t$ runs without interruption</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>The job stops when any one part fails; independent survival probabilities multiply, so the rates add, and ten times more parts means ten times less time between failures. For the Llama 3 run below, a day-long job has only a $4.3\e{-4}$ chance of running without interruption.</p>
+<p>The job stops when any one part fails. Independent survival probabilities multiply, so the rates add, and ten times more parts means ten times less time between failures.</p>
+<p>For the Llama 3 run below, a day-long job has only a $4.3\e{-4}$ chance of running without interruption.</p>
 </details>
 <p>Where (L3.12) comes from: a part with a constant failure rate has an exponential survival probability; the job survives only if every part does, and independent survival probabilities multiply.</p>
 <div class="deriv">
@@ -868,7 +898,8 @@ $$ \frac{1}{\lambda_{\mathrm{GPU}}} = \frac{N\,t}{\text{failures in } t} = \frac
 <div class="trap"><p><b>Optics are counted in hundreds of thousands.</b> <b>Assume a transceiver MTBF of 10⁶ h</b> (a round number). With 600 000 of them, $\mathrm{MTBF}_{\mathrm{sys}} = 1/(N_i\lambda_i) = \mathrm{MTBF}_i/N_i$ (L3.12) $= 10^6/6\e{5} = 1.7$ h: an optics event every couple of hours. (10⁶ h is 1000 FIT; at the ≈ 300 FIT OIF figure used in <a data-ch-link="L1"></a> (and used again later in <a data-ch-link="L4"></a>), $\mathrm{MTBF} = 10^9/\mathrm{FIT} = 10^9/300 = 3.3\e{6}$ h, the interval is 5.6 h.)</p>
 <p>Probably pessimistic for job-stopping events: at 10⁶ h, even 3 × 10⁴ transceivers would fail $\lambda_{\mathrm{sys}}t = N_i\lambda_i t$ ≈ 40 times in Llama 3's 1 296 h, yet Meta logged 35 switch-and-cable interruptions in all. Fewer, cooler parts and links that retry instead of flapping matter as much as pJ/bit.</p></div>
 <details class="inwords"><summary>In words</summary>
-<p>The box checks itself against the field: at $10^6$ h even 30 000 transceivers would stop Llama 3 about 40 times, but Meta logged only 35 switch-and-cable interruptions in all, so the round number is probably pessimistic for job-stopping events.</p>
+<p>The box checks itself against the field. At $10^6$ h even 30 000 transceivers would stop Llama 3 about 40 times. But Meta logged only 35 switch-and-cable interruptions in all.</p>
+<p>So the round number is probably pessimistic for job-stopping events.</p>
 </details>
 </section>
 
@@ -938,7 +969,13 @@ $$ \ell_{\mathrm{domain}} \le \ell_{\mathrm{Cu}}(R_{\mathrm{lane}}) \;\Rightarro
 <tr><td>Rack power</td><td>≈ 120 kW (GB200) toward 1 MW racks on 800 V DC</td><td>NVIDIA: 800 V DC "starting in 2027", with Kyber</td></tr>
 </tbody></table></div>
 <details class="inwords"><summary>In words</summary>
-<p>Read top to bottom, the order in which optics moves inward: the scale-out switch (shipping), between racks, inside the scale-up fabric, and last the accelerator package itself, still at the sample stage.</p>
+<p>Read top to bottom: the order in which optics moves inward.</p>
+<ul>
+<li>the scale-out switch (shipping);</li>
+<li>between racks;</li>
+<li>inside the scale-up fabric;</li>
+<li>last, the accelerator package itself, still at the sample stage.</li>
+</ul>
 </details>
 
 <div class="industry" data-title="co-packaged optics in the scale-out fabric">
@@ -970,7 +1007,8 @@ $$ \ell_{\mathrm{domain}} \le \ell_{\mathrm{Cu}}(R_{\mathrm{lane}}) \;\Rightarro
 <p>16 GPUs per rack on one top-of-rack switch; 192 racks per pod $= 3\,072$ GPUs, non-blocking; 8 pods $= 24\,576$ GPUs, aggregation tier oversubscribed 1 : 7. The scheduler keeps traffic inside pods.</p>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>A real design need not be non-blocking everywhere: here it is non-blocking inside a pod and thin above it. The oversubscription sits one tier higher than in (L3.8) but has the same effect, fewer uplinks and so fewer optics, at the price of placing jobs so that most traffic stays inside a pod.</p>
+<p>A real design need not be non-blocking everywhere. Here it is non-blocking inside a pod and thin above it.</p>
+<p>The oversubscription sits one tier higher than in (L3.8), but has the same effect: fewer uplinks, and so fewer optics. The price is placing jobs so that most traffic stays inside a pod.</p>
 </details>
 </section>
 

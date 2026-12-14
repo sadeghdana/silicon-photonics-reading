@@ -121,8 +121,8 @@ $$ s = \sin\!\left(\frac{\pi V_{pp}}{2V_\pi}\right), \qquad \text{penalty} = 10\
 </div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>When one output rises by its swing the other falls by the same amount, so the difference moves twice as far: 1 V per side is 2 V$_{ppd}$. Check the convention whenever a swing is quoted.</p>
-<p>At quadrature the MZM output follows the sine of the drive. With the full $V_\pi$ the argument is $\pi/2$, the sine is 1 and the whole OMA is obtained; with less, only the fraction $s$. The aim is not to reach $V_\pi$ but to get onto the flat part of the sine.</p>
+<p>When one output rises by its swing, the other falls by the same amount, so the difference moves twice as far: 1 V per side is 2 V$_{ppd}$. Check the convention whenever a swing is quoted.</p>
+<p>At quadrature the MZM output follows the sine of the drive. With the full $V_\pi$ the argument is $\pi/2$, the sine is 1 and the whole OMA is obtained. With less, only the fraction $s$. So the aim is not to reach $V_\pi$, but to get onto the flat part of the sine.</p>
 </details>
 
 <p>The sine flattens towards its peak: half of $V_\pi$ already costs only 1.5 dB. Driving at about half of $V_\pi$ or more therefore gives up little OMA, which makes the MZM swing in the table, below $V_\pi$, tolerable.</p>
@@ -200,7 +200,11 @@ $$ \frac{V(Z_0)}{V(50\,\Omega)} = \frac{2\,Z_0}{Z_0 + 50\,\Omega} $$
 </div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>Read (H4.4) as a trade. Without back-termination all the tail current goes into the line and the swing is largest, but a wave coming back finds an open circuit and is reflected again in full. With a matched back-termination half the current is lost in $R_{BT}$, so the swing falls by 6 dB or the current must double; in exchange the source absorbs whatever comes back.</p>
+<p>Read (H4.4) as a trade:</p>
+<ul>
+<li>Without back-termination all the tail current goes into the line and the swing is largest. But a wave coming back finds an open circuit and is reflected again in full.</li>
+<li>With a matched back-termination half the current is lost in $R_{BT}$, so the swing falls by 6 dB or the current must double. In exchange the source absorbs whatever comes back.</li>
+</ul>
 <p>(H4.5) adds that an electrode below 50 Ω costs swing even before any reflection.</p>
 </details>
 
@@ -347,8 +351,13 @@ Course.demo('#demo-cml', {
 });
 </script>
 <details class="inwords"><summary>In words</summary>
-<p>At the defaults (2 V$_{ppd}$ into 50 Ω lines, $R_{BT} = 50$ Ω, 3.3 V, 200 Gb/s) the source is matched: the driver needs 40.0 mA, twice the 20.0 mA of an open collector (6.0 dB of swing lost to $R_{BT}$), and draws 132 mW, 0.66 pJ/bit, of which 15 % reaches the modulator termination. The open collector draws 66 mW, 0.33 pJ/bit, with 30 % reaching the modulator.</p>
-<p>Tick the open collector and the back-termination share vanishes and the power halves. $R_{BT} = 100$ Ω reproduces the table of the first example; $Z_0 = 30$ Ω with $R_{BT} = 50$ Ω ends the match. Raising the swing while lowering $V_{DD}$ turns the badge red when the headroom runs out. In every bar the transistors and tail take the largest block: most of the supply power never reaches either resistor.</p>
+<p>At the defaults (2 V$_{ppd}$ into 50 Ω lines, $R_{BT} = 50$ Ω, 3.3 V, 200 Gb/s) the source is matched.</p>
+<ul>
+<li>Matched: the driver needs 40.0 mA, twice the 20.0 mA of an open collector (6.0 dB of swing lost to $R_{BT}$). It draws 132 mW, 0.66 pJ/bit, of which 15 % reaches the modulator termination.</li>
+<li>Open collector: 66 mW, 0.33 pJ/bit, with 30 % reaching the modulator.</li>
+</ul>
+<p>Tick the open collector: the back-termination share vanishes and the power halves. $R_{BT} = 100$ Ω reproduces the table of the first example. $Z_0 = 30$ Ω with $R_{BT} = 50$ Ω ends the match. Raise the swing while lowering $V_{DD}$ and the badge turns red when the headroom runs out.</p>
+<p>In every bar the transistors and tail take the largest block: most of the supply power never reaches either resistor.</p>
 </details>
 </section>
 
@@ -363,7 +372,8 @@ $$ P = V_{DD}\,I_T, \qquad E_b = \frac{P}{R_b} = \frac{V_{DD}\,V_{ppd}}{2\,(R_{B
 <div class="where">$P$ output-stage supply power · $V_{DD}$ supply voltage · $E_b$ energy per bit · $R_b$ bit rate</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>Term by term, the energy per bit grows with the supply and the swing and falls with the load resistance and with the bit rate. The last is unusual: a faster current-mode driver spends less energy per bit, because it burns the same power and sends more bits.</p>
+<p>Term by term, the energy per bit grows with the supply and the swing, and falls with the load resistance and with the bit rate.</p>
+<p>The last is unusual: a faster current-mode driver spends less energy per bit. It burns the same power and sends more bits.</p>
 </details>
 
 <p>Only part of that power reaches the modulator. $I_T$ divides between $R_{BT}$ and the line in inverse proportion to their resistances, and each share dissipates $I^2R$ in its own resistor. The rest of $V_{DD}I_T$ is dropped across the transistors and the tail source.</p>
@@ -372,7 +382,8 @@ $$ P_{\mathrm{mod}} = I_T^2\Big(\frac{R_{BT}}{R_{BT}+Z_0}\Big)^2 Z_0, \qquad P_{
 <div class="where">$P_{\mathrm{mod}}$ in the modulator's termination · $P_{BT}$ in the back-termination · $\eta$ share reaching the modulator</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>Each bracket is a current divider: the line takes the fraction $R_{BT}/(R_{BT}+Z_0)$ of $I_T$, the back-termination $Z_0/(R_{BT}+Z_0)$. Square each current and multiply by its own resistor. With $R_{BT} = Z_0$ both fractions are one half and the two resistors take equal power.</p>
+<p>Each bracket is a current divider. The line takes the fraction $R_{BT}/(R_{BT}+Z_0)$ of $I_T$, the back-termination $Z_0/(R_{BT}+Z_0)$. Square each current and multiply by its own resistor.</p>
+<p>With $R_{BT} = Z_0$ both fractions are one half, so the two resistors take equal power.</p>
 </details>
 
 <p>A capacitive load has no DC path. The supply provides a charge $C\,\Delta V$ only when the output rises, so the energy depends on how often that happens, $\alpha$, and not on the bit period.</p>
@@ -457,8 +468,12 @@ Course.demo('#demo-cap', {
 });
 </script>
 <details class="inwords"><summary>In words</summary>
-<p>At the defaults (19.8 fF, 1.6 V swing from a 1.6 V supply, PAM4 as two NRZ segments, 200 Gb/s) the capacitive load costs 6.3 fJ/bit, 1.27 mW, against 660 fJ/bit (132 mW) for the matched CML driver: 104 times more. Each rising edge draws $Q = C\Delta V = 32$ fC.</p>
-<p>Move the lane rate: the capacitive energy per bit stays put while its power grows in proportion, and the CML line falls, so the ratio shrinks at high rate. Raise the swing with the supply tied to it and the energy grows as the square; lower the swing with the supply fixed and it falls only linearly: a small swing from a large supply wastes energy.</p>
+<p>At the defaults (19.8 fF, 1.6 V swing from a 1.6 V supply, PAM4 as two NRZ segments, 200 Gb/s) the capacitive load costs 6.3 fJ/bit, 1.27 mW. The matched CML driver costs 660 fJ/bit (132 mW): 104 times more. Each rising edge draws $Q = C\Delta V = 32$ fC.</p>
+<ul>
+<li>Move the lane rate: the capacitive energy per bit stays put while its power grows in proportion. The CML line falls, so the ratio shrinks at high rate.</li>
+<li>Raise the swing with the supply tied to it: the energy grows as the square.</li>
+<li>Lower the swing with the supply fixed: the energy falls only linearly. So a small swing from a large supply wastes energy.</li>
+</ul>
 </details>
 
 <div class="tbl-wrap"><table class="tbl">
@@ -485,7 +500,8 @@ $$ f_T \approx \frac{v_s}{2\pi\,\ell}, \quad V_{\max} \approx E_c\,\ell \quad\Lo
 <div class="where">$f_T$ transit frequency · $V_{\max}$ breakdown voltage · $\ell$ high-field length · $v_s$ saturation velocity · $E_c$ breakdown field</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>Speed and voltage cannot both be had from one device: make it shorter and it gets faster but breaks down sooner, and their product is fixed by the material. More of both at once needs a higher breakdown field or saturation velocity.</p>
+<p>Speed and voltage cannot both be had from one device. Make it shorter and it gets faster but breaks down sooner, and their product is fixed by the material.</p>
+<p>More of both at once needs a higher breakdown field or saturation velocity.</p>
 </details>
 <p>Where (H4.10) comes from: following Johnson's argument <a class="cite" href="#src-4">[4]</a>, both limits are written for the same high-field region of length $\ell$. The transit frequency is set by the time a carrier needs to cross it, the breakdown voltage by the field it can hold; the product no longer contains $\ell$.</p>
 <div class="deriv">
@@ -624,8 +640,9 @@ $$ V_{\mathrm{swing}} \lesssim N\,V_{\max} $$
 
 <p>The gate capacitances are absorbed into the gate line: they lower its impedance to the loaded value $Z_{0L}$ instead of forming a pole. Each transistor then adds its contribution to the wave on the drain line, and with equal delays on the two lines the $n$ contributions arrive at the output in phase.</p>
 <details class="inwords"><summary>In words</summary>
-<p>Why it matters: more transconductance needs a wider transistor, whose gate capacitance forms a pole with the source resistance, so a single stage loses bandwidth as it grows. The distributed amplifier does not remove the capacitance; it hides it inside a line, where it only lowers the impedance and the velocity. It is the travelling-wave electrode of <a data-ch-link="D4"></a> built from transistor capacitance instead of modulator capacitance.</p>
-<p>Follow the input wave along the gate line: transistor 1 injects a current into the drain line, part of which travels forward at the same speed; transistor 2 adds its current on top of it, and so on, so the forward wave grows step by step. The backward parts do not add in phase and are absorbed in $R_D$ and $R_G$.</p>
+<p>Why it matters: more transconductance needs a wider transistor. Its gate capacitance forms a pole with the source resistance, so a single stage loses bandwidth as it grows.</p>
+<p>The distributed amplifier does not remove the capacitance. It hides it inside a line, where it only lowers the impedance and the velocity. It is the travelling-wave electrode of <a data-ch-link="D4"></a>, built from transistor capacitance instead of modulator capacitance.</p>
+<p>Follow the input wave along the gate line. Transistor 1 injects a current into the drain line, and part of it travels forward at the same speed. Transistor 2 adds its current on top, and so on, so the forward wave grows step by step. The backward parts do not add in phase and are absorbed in $R_D$ and $R_G$.</p>
 </details>
 
 <div class="eq key" data-label="Distributed amplifier, lossless lines" data-src="Razavi (2012) §5.4.2, Eqs. (5.73)–(5.74) and (5.84)" data-cite="1">
@@ -633,7 +650,8 @@ $$ Z_{0L} = \sqrt{\frac{L_0}{C_0 + nC_{GS}/l}}, \qquad |A_v| = \frac{n\,g_m\,Z_{
 <div class="where">$Z_{0L}$ loaded line impedance · $A_v$ voltage gain · $L_0$, $C_0$ per-length line inductance and capacitance · $n$ transistors over length $l$ · $C_{GS}$ gate capacitance · $g_m$ transconductance · $v$ loaded velocity · gains add, not multiply</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>$Z_{0L}$ is an ordinary $\sqrt{L/C}$ with the gate capacitance of the $n$ transistors added to the line's own: the line becomes slower and its impedance drops, and that is all the gate capacitance does. In the gain each transistor contributes $g_m Z_{0L}/2$, the half because its current splits forward and backward. Gains add instead of multiplying, as in a cascade, but no $RC$ pole forms. The approximate form says the gain is set by the device speed $f_T$ and the line delay $l/v$.</p>
+<p>$Z_{0L}$ is an ordinary $\sqrt{L/C}$ with the gate capacitance of the $n$ transistors added to the line's own. The line becomes slower and its impedance drops, and that is all the gate capacitance does.</p>
+<p>In the gain each transistor contributes $g_m Z_{0L}/2$; the half is there because its current splits forward and backward. The gains add, instead of multiplying as in a cascade, but no $RC$ pole forms. The approximate form says the gain is set by the device speed $f_T$ and the line delay $l/v$.</p>
 </details>
 <p>Where (H4.13) comes from: following Razavi §5.4.2 <a class="cite" href="#src-1">[1]</a>, the gate capacitances are spread along the line and counted as extra capacitance per unit length; each transistor's current then launches a wave on the drain line, and the $n$ waves add in phase.</p>
 <div class="deriv">
@@ -652,7 +670,9 @@ $$ G = \frac{g_m^2 Z_d Z_g}{4}\,\frac{\big(e^{-N\alpha_g\ell_g} - e^{-N\alpha_d\
 <div class="where">$G$ power gain · $Z_g$, $Z_d$ line impedances · $N$ stages · gate-line loss per section $\alpha_g\ell_g = \omega^2R_iC_{gs}^2Z_g/2$ ($\propto f^2$) · drain-line loss $\alpha_d\ell_d = Z_d/2R_{ds}$ · $C_{gs}$ gate–source capacitance per transistor (the $C_{GS}$ of (H4.13)) · $R_i$ gate resistance · $R_{ds}$ output resistance</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>With small losses both exponentials are close to one and their difference grows in proportion to $N$, so the gain grows as $N^2$. Each exponential also decays with $N$, so beyond some number of stages more stages add nothing and then take gain away. $N_{\mathrm{opt}}$ depends only on the two losses per section, and because the gate-line loss grows as $f^2$ it falls as the frequency rises: at the frequency of interest more stages can be worse.</p>
+<p>With small losses both exponentials are close to one, and their difference grows in proportion to $N$, so the gain grows as $N^2$.</p>
+<p>But each exponential also decays with $N$. So beyond some number of stages, more stages add nothing and then take gain away.</p>
+<p>$N_{\mathrm{opt}}$ depends only on the two losses per section. Because the gate-line loss grows as $f^2$, $N_{\mathrm{opt}}$ falls as the frequency rises: at the frequency of interest, more stages can be worse.</p>
 </details>
 
 <figure class="fig narrow">
@@ -692,7 +712,12 @@ $$ \tau_g(\omega) = -\frac{\dd\varphi}{\dd\omega} $$
 </div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>For NRZ, clipping only sharpens the edges; with four levels it squeezes the outer levels towards the inner ones and the eyes are no longer equal. THD is measured by driving with one pure sine and measuring what comes out at two, three and more times its frequency; $\mathrm{RLM} = 1$ means four equal spacings. Group-delay ripple matters because if the low frequencies of an edge arrive later than the high ones, the edge arrives smeared.</p>
+<p>Why linearity matters here: for NRZ, clipping only sharpens the edges. With four levels it squeezes the outer levels towards the inner ones, and the eyes are no longer equal.</p>
+<ul>
+<li>THD is measured by driving with one pure sine and measuring what comes out at two, three and more times its frequency.</li>
+<li>$\mathrm{RLM} = 1$ means four equal spacings.</li>
+<li>Group-delay ripple matters because if the low frequencies of an edge arrive later than the high ones, the edge arrives smeared.</li>
+</ul>
 </details>
 
 <p>A linear transmit path can also correct in advance for the roll-off of the modulator. A two-tap equaliser subtracts a fraction of the previous symbol from the current one: a transition keeps the full swing, a repeated symbol is reduced to $1 - 2|c_1|$. The boost is the ratio of the two.</p>
@@ -744,7 +769,8 @@ $$ y[n] = c_0\,x[n] + c_1\,x[n-1], \qquad |c_0| + |c_1| = 1, \qquad \text{boost}
 })();
 </script>
 <details class="inwords"><summary>In words</summary>
-<p>The dashed driver output jumps to the full level on every transition and steps back to about ±0.6 when the next bit is the same. Without FFE the level at the end of a bit depends on its history: a run keeps climbing, an isolated bit falls short. With FFE each transition gets the full kick and runs settle at the reduced level, so run ends and isolated bits land at nearly the same height.</p>
+<p>The dashed driver output jumps to the full level on every transition, and steps back to about ±0.6 when the next bit is the same.</p>
+<p>Without FFE the level at the end of a bit depends on its history: a run keeps climbing, an isolated bit falls short. With FFE each transition gets the full kick and runs settle at the reduced level. So run ends and isolated bits land at nearly the same height.</p>
 </details>
 
 <div class="tbl-wrap"><table class="tbl">
@@ -761,7 +787,8 @@ $$ y[n] = c_0\,x[n] + c_1\,x[n-1], \qquad |c_0| + |c_1| = 1, \qquad \text{boost}
 
 <div class="trap"><p><b>Pre-emphasis does not create swing.</b> The peak is fixed by the output stage; equalisation lowers the low-frequency level. Below $V_\pi$, each dB of boost is OMA given up at low frequency.</p></div>
 <details class="inwords"><summary>In words</summary>
-<p>Pre-emphasis flattens the response by bringing the low frequencies down to meet the high ones, never by lifting the highs. In Fig H4.6 the eye opened by 20 %, but long runs now sit at about 60 % of the peak; if the driver was already short of swing for the modulator, that low-frequency swing is lost OMA.</p>
+<p>Pre-emphasis flattens the response by bringing the low frequencies down to meet the high ones, never by lifting the highs.</p>
+<p>In Fig H4.6 the eye opened by 20 %, but long runs now sit at about 60 % of the peak. If the driver was already short of swing for the modulator, that low-frequency swing is lost OMA.</p>
 </details>
 </section>
 
@@ -825,7 +852,14 @@ $$ \frac{V_2}{v_s} = \frac{Z_2}{Z_2 + sL}\cdot\frac{1}{1 + sR_SC_1 + \dfrac{R_S}
 <div class="where">$s = j\omega$ · $V_2$ at the modulator · $v_s$ driver source voltage · $R_S$ source resistance · $C_1$, $C_2$ pad capacitances · $L$ bond or bump · $R_L$ electrode impedance (∞ for a ring) · $f_0$ bond–pad resonance</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>The first factor is a divider: at low frequency $sL$ is small and the factor is one; as the frequency rises $sL$ grows while $Z_2$ falls, near $f_0$ the inductor and $C_2$ resonate, and above it the signal is choked off. The second factor is the loading of the source: $sR_SC_1$ is the driver's own pad, and $R_S/(sL + Z_2)$ the divider with everything beyond. At DC, with 50 Ω at both ends, it halves the voltage: the same factor of two as back-termination (H4.4).</p>
+<p>The first factor is a divider. As the frequency rises:</p>
+<ul>
+<li>at low frequency $sL$ is small and the factor is one;</li>
+<li>then $sL$ grows while $Z_2$ falls;</li>
+<li>near $f_0$ the inductor and $C_2$ resonate;</li>
+<li>above $f_0$ the signal is choked off.</li>
+</ul>
+<p>The second factor is the loading of the source: $sR_SC_1$ is the driver's own pad, and $R_S/(sL + Z_2)$ the divider with everything beyond. At DC, with 50 Ω at both ends, it halves the voltage: the same factor of two as back-termination (H4.4).</p>
 </details>
 <p>Where (H4.18) comes from: nodal analysis of the left circuit of the figure. Call $V_1$ the voltage on the driver pad; $L$ and $Z_2$ form a divider from $V_1$ to $V_2$, and Kirchhoff's current law at the driver pad gives $V_1$ from $v_s$.</p>
 <div class="deriv">
@@ -897,8 +931,12 @@ Course.demo('#demo-bond', {
 });
 </script>
 <details class="inwords"><summary>In words</summary>
-<p>At the defaults (0.5 nH, about half a millimetre of wire, two 50 fF pads, 50 Ω at both ends, 200G lane) $f_0 = 32$ GHz and $f_{3\mathrm{dB}} = 38$ GHz, below the 56.7 GHz Nyquist frequency, with 3.0 ps of group-delay spread up to Nyquist: the bond alone stops a 200G lane.</p>
-<p>Set $L$ to 20–50 pH, the post-assembly range of bumps, and the resonance moves far above Nyquist. Switch the load to a ring: with no 50 Ω to damp the series resonance the response peaks by +6.4 dB at the defaults, with a tall group-delay spike inside the band. The 400G lane shows how little inductance is left to spend.</p>
+<p>At the defaults (0.5 nH, about half a millimetre of wire, two 50 fF pads, 50 Ω at both ends, 200G lane) $f_0 = 32$ GHz and $f_{3\mathrm{dB}} = 38$ GHz. That is below the 56.7 GHz Nyquist frequency, with 3.0 ps of group-delay spread up to Nyquist. So the bond alone stops a 200G lane.</p>
+<ul>
+<li>Set $L$ to 20–50 pH, the post-assembly range of bumps: the resonance moves far above Nyquist.</li>
+<li>Switch the load to a ring: with no 50 Ω to damp the series resonance, the response peaks by +6.4 dB at the defaults, with a tall group-delay spike inside the band.</li>
+<li>Choose the 400G lane: it shows how little inductance is left to spend.</li>
+</ul>
 </details>
 
 <p>The coupling capacitor of the figure makes a high-pass filter. When the bias is fed through a resistor $R_B$, as in the card below, the voltage after the capacitor decays towards the bias level during a long run of equal bits with the time constant $R_BC$, so that time constant must be much longer than the longest run.</p>
@@ -915,7 +953,7 @@ $$ 1.8\un{V} \times 10^{-2.88/20} = 1.29\un{V_{ppd}} $$
 </div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>Baseline wander: during a long run of equal bits nothing changes at the input, so the coupling capacitor charges and the level drifts back towards the bias; when the run ends the eye is shifted. A long $R_BC$ keeps the drift small.</p>
+<p>Baseline wander: during a long run of equal bits nothing changes at the input. So the coupling capacitor charges and the level drifts back towards the bias, and when the run ends the eye is shifted. A long $R_BC$ keeps the drift small.</p>
 <p>In the example the loss is divided by 20, not 10, because it is a voltage ratio: 2.88 dB leaves 0.72 of the swing.</p>
 </details>
 </section>
@@ -957,7 +995,7 @@ $$ 1.8\un{V} \times 10^{-2.88/20} = 1.29\un{V_{ppd}} $$
 <figcaption><b>Drawn:</b> an optical digital-to-analogue converter (DAC): a PAM4 symbol is split into bits $b_1 b_0$; the LSB drives a segment of length $\ell$ and the MSB, delayed by $\tau$, a segment of length $2\ell$ over the same arm, each through an inverter; right, the four phase steps the bit pairs give. Binary-weighted segments add phase (or, in a ring, resonance shift), so the electronics stay binary.</figcaption>
 </figure>
 <details class="inwords"><summary>In words</summary>
-<p>This is the fourth way around the Johnson limit: instead of one driver making many volts into a 50 Ω line, the modulator is split into pieces short enough to be lumped capacitors, each switched rail to rail by a plain inverter, with no termination.</p>
+<p>This is the fourth way around the Johnson limit. Instead of one driver making many volts into a 50 Ω line, the modulator is split into pieces short enough to be lumped capacitors. Each is switched rail to rail by a plain inverter, with no termination.</p>
 </details>
 
 <p>A segment twice as long gives twice the phase for the same drive voltage. Two segments in the ratio 1 : 2, each switched by one bit, therefore give four equally spaced phase values. The delay $\tau$ makes the second bit reach its segment together with the light that passed the first.</p>
@@ -967,7 +1005,9 @@ $$ \Delta\phi = \Delta\phi_{\ell}\,\big(b_0 + 2\,b_1\big), \qquad \ell_{\mathrm{
 <div class="where">$\Delta\phi_\ell$ phase from the LSB segment · $\ell$ segment length · $n_g$ group index · $c$ speed of light · $b_0$, $b_1$ the bits · $\Delta z$ segment spacing · equal phase steps; the MZM sine still compresses outer levels (<a data-ch-link="D3"></a>)</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>The bits are 0 or 1, so $b_0 + 2b_1$ runs through 0, 1, 2 and 3: a two-bit binary number turned directly into phase. $\tau$ is the time the light takes from the first segment to the second at the group velocity; delaying the MSB by the same amount makes both bits act on the same slice of light. Equal phase steps are not yet equal optical levels, because the MZM sine still compresses the outer ones.</p>
+<p>The bits are 0 or 1, so $b_0 + 2b_1$ runs through 0, 1, 2 and 3: a two-bit binary number turned directly into phase.</p>
+<p>$\tau$ is the time the light takes from the first segment to the second at the group velocity. Delaying the MSB by the same amount makes both bits act on the same slice of light.</p>
+<p>Equal phase steps are not yet equal optical levels, because the MZM sine still compresses the outer ones.</p>
 </details>
 
 
@@ -1049,7 +1089,12 @@ $$ \Delta\phi = \Delta\phi_{\ell}\,\big(b_0 + 2\,b_1\big), \qquad \ell_{\mathrm{
 </tbody></table></div>
 <p>SiGe values: Rücker (IHP), 2022. Technology choice in depth: <a data-ch-link="H5"></a>.</p>
 <details class="inwords"><summary>In words</summary>
-<p>Read the table through the Johnson limit (H4.10): SiGe is fast with modest breakdown; FinFET is dense with the lowest supply, so it needs stacking; InP moves the limit itself through its larger breakdown field.</p>
+<p>Read the table through the Johnson limit (H4.10):</p>
+<ul>
+<li>SiGe is fast, with modest breakdown;</li>
+<li>FinFET is dense, with the lowest supply, so it needs stacking;</li>
+<li>InP moves the limit itself, through its larger breakdown field.</li>
+</ul>
 </details>
 
 <h3>Reported segmented and ring drivers</h3>

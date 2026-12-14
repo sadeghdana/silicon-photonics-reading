@@ -128,7 +128,8 @@ $$ V = \frac{2\pi a}{\lambda}\,\mathrm{NA} \;\lt\; 2.405 $$
 
 <p>The core radius $a$ sits in the numerator of $V$ and the wavelength in the denominator. A small core with a small index step keeps $V$ below 2.405 at every wavelength above the cut-off; a larger core or a shorter wavelength raises $V$ and more modes are guided.</p>
 <details class="inwords"><summary>In words</summary>
-<p>$V$ bundles the size of the core, measured in wavelengths, and the strength of the index step into one number. That is why the cut-off is a wavelength: below about 1260 nm the same fibre stops being single-mode. It is also why the multimode fibre of Fig G4.2 carries hundreds of modes: its 50 µm core and its 850 nm light both push $V$ up.</p>
+<p>$V$ bundles two things into one number: the size of the core, measured in wavelengths, and the strength of the index step.</p>
+<p>That is why the cut-off is a wavelength: below about 1260 nm the same fibre stops being single-mode. It is also why the multimode fibre of Fig G4.2 carries hundreds of modes. Its 50 µm core and its 850 nm light both push $V$ up.</p>
 </details>
 
 <div class="tbl-wrap"><table class="tbl">
@@ -159,8 +160,8 @@ $$ \alpha_R = \frac{C}{\lambda^4}, \qquad C = 0.7\text{–}0.9\ \mathrm{dB\,km^{
 </div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>(G4.3) is a recipe: take ten times the log of the output-to-input power ratio and divide by the length; the minus sign makes the loss positive, and 4.343 converts the natural exponential decay into decibels.</p>
-<p>The fourth power in (G4.4) is what makes the loss so sensitive to wavelength. The loss curve of Fig G4.1 is the sum of two effects pulling in opposite directions, Rayleigh scattering falling with wavelength and infrared absorption rising; the bottom of the valley, near 1550 nm, is where they balance.</p>
+<p>(G4.3) is a recipe. Take ten times the log of the output-to-input power ratio and divide by the length. The minus sign makes the loss positive, and 4.343 converts the natural exponential decay into decibels.</p>
+<p>The fourth power in (G4.4) is what makes the loss so sensitive to wavelength. The loss curve of Fig G4.1 is the sum of two effects pulling in opposite directions: Rayleigh scattering falls with wavelength, infrared absorption rises. The bottom of the valley, near 1550 nm, is where they balance.</p>
 </details>
 <p>Where (G4.4) comes from: Agrawal §2.5.3 traces the loss to frozen-in density fluctuations, regions much smaller than $\lambda$ whose index differs slightly from the glass around them, and states that their scattering cross-section varies as $\lambda^{-4}$. Each region acts as a small induced dipole, and a dipole radiates in proportion to $\omega^4$; that is where the $\lambda^{-4}$ comes from. The constant $C$ is measured, not derived.</p>
 <div class="deriv">
@@ -230,7 +231,8 @@ $$ D(\lambda) = \frac{S_0}{4}\left(\lambda - \frac{\lambda_0^4}{\lambda^3}\right
 <div class="where">$\lambda_0$ zero-dispersion wavelength · $S_0$ slope at $\lambda_0$. With $\lambda_0 = 1310$ nm and $S_0 = 0.09$: $D(1550) = 17.1$, $D(1271) = -3.7$, $D(1331) = +1.8$ ps/(nm·km).</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>At $\lambda = \lambda_0$ the bracket is zero. Below $\lambda_0$ the term $\lambda_0^4/\lambda^3$ wins and $D$ is negative; above it $\lambda$ wins and $D$ is positive. The formula is a fit with ranges, not one fibre: any fibre that meets the standard has its $\lambda_0$ somewhere in the 24 nm window, and a link designer must plan for the worst one.</p>
+<p>At $\lambda = \lambda_0$ the bracket is zero. Below $\lambda_0$ the term $\lambda_0^4/\lambda^3$ wins and $D$ is negative. Above it $\lambda$ wins and $D$ is positive.</p>
+<p>The formula is a fit with ranges, not one fibre. Any fibre that meets the standard has its $\lambda_0$ somewhere in the 24 nm window, so a link designer must plan for the worst one.</p>
 </details>
 <p>The demo puts the two halves of the trade side by side: the loss of the previous section (left) and this dispersion fit (right), at a probe wavelength you choose.</p>
 
@@ -332,8 +334,13 @@ window.Fit = window.Fit || function (res, opt) {
 })();
 </script>
 <details class="inwords"><summary>In words</summary>
-<p>At the defaults (probe 1310 nm, $\lambda_0 = 1310$ nm, $S_0 = 0.090$) the loss is 0.302 dB/km, so 0.60 dB over 2 km and 24.1 dB over 80 km, and $D = 0$. Over 2 km the loss difference between the O-band and the C-band is only 0.2 dB; over 80 km it is 9 dB, and at 1550 nm the dispersion accumulates to 1370 ps/nm.</p>
-<p>Drag the probe from the O-band to the C-band: the loss falls while the dispersion rises, the trade of the whole chapter in one slider. The legacy-fibre box adds the water peak near 1383 nm. Moving $\lambda_0$ and $S_0$ across their allowed ranges shifts and tilts the point where the dispersion passes through zero; the worked example below needs that worst-case fibre.</p>
+<p>At the defaults (probe 1310 nm, $\lambda_0 = 1310$ nm, $S_0 = 0.090$) the loss is 0.302 dB/km and $D = 0$. That is 0.60 dB over 2 km and 24.1 dB over 80 km.</p>
+<p>Over 2 km the loss difference between the O-band and the C-band is only 0.2 dB. Over 80 km it is 9 dB, and at 1550 nm the dispersion accumulates to 1370 ps/nm.</p>
+<ul>
+<li>Drag the probe from the O-band to the C-band: the loss falls while the dispersion rises, the trade of the whole chapter in one slider.</li>
+<li>Tick the legacy-fibre box: the water peak near 1383 nm appears.</li>
+<li>Move $\lambda_0$ and $S_0$ across their allowed ranges: the point where the dispersion passes through zero shifts and tilts. The worked example below needs that worst-case fibre.</li>
+</ul>
 </details>
 
 <p>$D$ is negative below $\lambda_0$, zero at $\lambda_0$ and positive above it, and it keeps growing towards the C-band. Two wavelengths $\Delta\lambda$ apart therefore arrive $|D|\,L\,\Delta\lambda$ apart in time, which is the pulse spread. Requiring the spread to stay a small fraction of the symbol period gives a limit on the product of rate and length.</p>
@@ -342,7 +349,8 @@ $$ \Delta\tau = |D|\,L\,\Delta\lambda, \qquad\qquad B\,L\,|D|\,\sigma_\lambda \l
 <div class="where">$\Delta\tau$ pulse spread · $L$ length · $\Delta\lambda$ source spectral width · $\sigma_\lambda$ its rms value · $B$ the book's rate symbol; in the course convention $B = f_{\mathrm{baud}}$, the symbol rate (Bd)</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>The first part is the definition of $D$ turned around: delay per nanometre per kilometre, times the nanometres of spectrum and the kilometres of fibre, gives the spread in picoseconds. In the second, $B$ times the spread is the spread as a fraction of the symbol period $1/B$; the rule keeps that fraction below about a quarter, so rate times length is limited, more tightly as $D$ or the spectral width grows.</p>
+<p>The first part is the definition of $D$ turned around. Delay per nanometre per kilometre, times the nanometres of spectrum and the kilometres of fibre, gives the spread in picoseconds.</p>
+<p>In the second part, $B$ times the spread is the spread as a fraction of the symbol period $1/B$. The rule keeps that fraction below about a quarter. So rate times length is limited, and more tightly as $D$ or the spectral width grows.</p>
 </details>
 <p>That limit holds when the source spectrum is wider than the modulation. For a narrow-line laser the spectral width is set by the modulation itself and grows with $B$, so $B$ enters twice and the limit becomes one on $B^2 L$.</p>
 <div class="eq key" data-label="Dispersion limit for a narrow-line laser" data-src="Agrawal 5e Eq. (2.4.30); criterion: rms pulse width ≤ ¼ of the symbol slot, chirp-free Gaussian pulses" data-cite="1">
@@ -406,8 +414,13 @@ Course.demo('#demo-reach', {
 });
 </script>
 <details class="inwords"><summary>In words</summary>
-<p>At the defaults (53.1 GBd, 1271 nm, 2 km, $\lambda_0 = 1310$ nm) $D = -3.67$ ps/(nm·km) and $L_{\max} = 7.0$ km, so the link is within the limit. It accumulates $|D|L = 7.3$ ps/nm; with a signal width of 0.29 nm that is a 2.1 ps spread, 11 % of the 18.8 ps unit interval.</p>
-<p>Slide the wavelength to 1550 nm and the dot drops below the link line. Back in the O-band, raise the symbol rate: the curve sinks and the window around $\lambda_0$ narrows; doubling the rate quarters $L_{\max}$. Moving $\lambda_0$ to 1324 nm shows how much the 1271 nm lane loses on worst-case fibre. The criterion is deliberately conservative: standards allow a dispersion penalty of a decibel or two, receiver equalisers recover some spreading, and chirp can help or hurt.</p>
+<p>At the defaults (53.1 GBd, 1271 nm, 2 km, $\lambda_0 = 1310$ nm) $D = -3.67$ ps/(nm·km) and $L_{\max} = 7.0$ km, so the link is within the limit. It accumulates $|D|L = 7.3$ ps/nm. With a signal width of 0.29 nm that is a 2.1 ps spread, 11 % of the 18.8 ps unit interval.</p>
+<ul>
+<li>Slide the wavelength to 1550 nm: the dot drops below the link line.</li>
+<li>Back in the O-band, raise the symbol rate: the curve sinks and the window around $\lambda_0$ narrows. Doubling the rate quarters $L_{\max}$.</li>
+<li>Move $\lambda_0$ to 1324 nm: you see how much the 1271 nm lane loses on worst-case fibre.</li>
+</ul>
+<p>The criterion is deliberately conservative. Standards allow a dispersion penalty of a decibel or two, receiver equalisers recover some spreading, and chirp can help or hurt.</p>
 </details>
 
 <div class="ex" data-title="53 GBd at 1550 nm versus the O-band">
@@ -480,7 +493,7 @@ $$ \sigma_T \approx D_p\,\sqrt{L}, \qquad D_p \lt 0.1\ \mathrm{ps/\sqrt{km}} \te
 
 <p>In the lower half of the figure the power follows a sawtooth, while the accumulated dispersion rises in a straight line.</p>
 <details class="inwords"><summary>In words</summary>
-<p>Loss is a problem that can be fixed every 80 km; dispersion is carried to the end of the link and fixed there. Each EDFA also adds noise, so a long amplified link is limited by its optical signal-to-noise ratio.</p>
+<p>Loss can be fixed every 80 km. Dispersion is carried to the end of the link and fixed there. Each EDFA also adds noise, so a long amplified link is limited by its optical signal-to-noise ratio.</p>
 </details>
 
 <div class="tbl-wrap"><table class="tbl">
@@ -497,7 +510,11 @@ $$ \sigma_T \approx D_p\,\sqrt{L}, \qquad D_p \lt 0.1\ \mathrm{ps/\sqrt{km}} \te
 <tr><td>Where</td><td>inside and between data-centre buildings (<a data-ch-link="G5"></a>)</td><td>metro, long-haul, submarine, ZR interconnect</td></tr>
 </tbody></table></div>
 <details class="inwords"><summary>In words</summary>
-<p>Read the table as two consistent packages: short reach, no amplifier, direct detection, cheap lasers, near-zero dispersion; or long reach, amplifiers, coherent detection, tunable lasers, and dispersion removed in the DSP.</p>
+<p>Read the table as two consistent packages:</p>
+<ul>
+<li>short reach: no amplifier, direct detection, cheap lasers, near-zero dispersion;</li>
+<li>long reach: amplifiers, coherent detection, tunable lasers, and dispersion removed in the DSP.</li>
+</ul>
 </details>
 </section>
 
@@ -630,8 +647,13 @@ Course.demo('#demo-grid', {
 });
 </script>
 <details class="inwords"><summary>In words</summary>
-<p>At the defaults (CWDM4, no temperature rise, 0.1 nm/K) each laser line sits in the middle of a ±6.50 nm window: the spacing is 20.00 nm (3654 GHz), the margin 6.50 nm, and the swing that fits the full window is 130 K. The lasers start at the lane centre with no fabrication offset, so a one-way rise may use only half the window: 65 K.</p>
-<p>Slide the rise towards 70 K: the lines walk right together, the windows stay put, and a little before 70 K they leave their lanes. On LAN-WDM4 (about 10 K one way, 20 K in all) a small rise is enough, so that laser sits on a thermoelectric cooler. On the dense grids a few kelvin puts a line on the edge, and more heat moves it into the neighbouring lane; there lasers and ring filters are locked to each other actively (<a data-ch-link="D6"></a>). Ticking "temperature-controlled" sets the drift to zero: what a cooler buys.</p>
+<p>At the defaults (CWDM4, no temperature rise, 0.1 nm/K) each laser line sits in the middle of a ±6.50 nm window. The spacing is 20.00 nm (3654 GHz) and the margin 6.50 nm. The swing that fits the full window is 130 K. But the lasers start at the lane centre with no fabrication offset, so a one-way rise may use only half the window: 65 K.</p>
+<ul>
+<li>Slide the rise towards 70 K: the lines walk right together, the windows stay put, and a little before 70 K the lines leave their lanes.</li>
+<li>LAN-WDM4 (about 10 K one way, 20 K in all): a small rise is enough, so that laser sits on a thermoelectric cooler.</li>
+<li>Dense grids: a few kelvin puts a line on the edge, and more heat moves it into the neighbouring lane. There lasers and ring filters are locked to each other actively (<a data-ch-link="D6"></a>).</li>
+<li>Tick "temperature-controlled": the drift is set to zero, which is what a cooler buys.</li>
+</ul>
 </details>
 
 <div class="ex" data-title="Why 20 nm">
@@ -655,7 +677,13 @@ $$ \omega_4 = \omega_1 + \omega_2 - \omega_3, \qquad \Delta = \beta(\omega_3) + 
 <div class="where">$\omega_1,\omega_2,\omega_3$ channel frequencies · $\omega_4$ generated frequency · $\Delta$ phase mismatch (not the index step of Eq. G4.1). The Kerr nonlinearity makes three channels generate a fourth, which grows only when $\Delta \approx 0$: evenly spaced channels near the zero-dispersion wavelength.</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>Why evenly spaced channels near $\lambda_0$: with even spacing the new frequency $\omega_4$ lands exactly on another channel of the grid, and near zero dispersion all the frequencies travel at nearly the same speed, so the phases stay matched and the product keeps adding up along the fibre. The very place where O-band plans crowd their lanes is where four-wave mixing is strongest.</p>
+<p>Why evenly spaced channels near $\lambda_0$ are the worst case:</p>
+<ul>
+<li>with even spacing the new frequency $\omega_4$ lands exactly on another channel of the grid;</li>
+<li>near zero dispersion all the frequencies travel at nearly the same speed, so the phases stay matched;</li>
+<li>so the product keeps adding up along the fibre.</li>
+</ul>
+<p>The very place where O-band plans crowd their lanes is where four-wave mixing is strongest.</p>
 </details>
 <p>The second card is bookkeeping in decibels: the fibre loss over the length, plus a fixed loss for every connector and every splice. Over the short links inside a data centre the connector term is the largest of the three.</p>
 <div class="eq" data-label="Channel loss inventory" data-src="Agrawal 5e §5.2 (power budget) and §2.7.3 (splices below 0.1 dB, connectors ≈ 0.3 dB on average); IEC 61753-1 connector grades" data-cite="1">
@@ -706,7 +734,12 @@ $$ \mathrm{IL}_{\mathrm{channel}} = \alpha_{\mathrm{dB}}\,L + N_{\mathrm{con}}\,
 <p><b>The challenge:</b> microring transmitters (<a data-ch-link="D5"></a>) want many wavelengths per fibre, but an O-band grid at 200–400 GHz has lanes of about one nanometre. Laser array or comb (<a data-ch-link="C5"></a>), ring modulators and ring filters each drift at a different rate with temperature, so the wavelength plan becomes a control problem, with no optical amplifier to cover the extra loss. <span class="asof">As of 2026.</span></p>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>The chapter's threads meet here: a one-nanometre lane survives only a few kelvin (Section 6), dense evenly spaced lanes near zero dispersion invite four-wave mixing, and connectors are the largest loss on a short link (Section 7). Dense O-band WDM has to solve all three at once.</p>
+<p>The chapter's threads meet here. Dense O-band WDM has to solve three problems at once:</p>
+<ul>
+<li>a one-nanometre lane survives only a few kelvin (Section 6);</li>
+<li>dense, evenly spaced lanes near zero dispersion invite four-wave mixing;</li>
+<li>connectors are the largest loss on a short link (Section 7).</li>
+</ul>
 </details>
 </section>
 

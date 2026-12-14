@@ -135,7 +135,8 @@ $$ \alpha(f)\,[\mathrm{dB}] = a_0 + a_1\sqrt{f} + a_2\,f, \qquad\qquad |H(f)| = 
 <div class="where">$a_0$ frequency-independent loss (DC resistance, mismatch) · $a_1\sqrt f$ conductor (skin-effect) loss · $a_2 f$ dielectric loss · $|H|$ voltage transfer, $|S_{21}|$</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>Each loss mechanism has its own frequency law. Of the two frequency terms the square-root one grows faster at first, and the linear one catches up and takes over at high frequency. The division by 20 is there because $\alpha$ is a voltage ratio in decibels: 20 dB is a factor of ten in voltage.</p>
+<p>Each loss mechanism has its own frequency law. Of the two frequency terms, the square-root one grows faster at first. The linear one catches up and takes over at high frequency.</p>
+<p>The division by 20 is there because $\alpha$ is a voltage ratio in decibels: 20 dB is a factor of ten in voltage.</p>
 </details>
 <p>The fit gives the loss at every frequency. To name a channel with one number, the loss is quoted at the highest fundamental frequency the data contains, which is set by the symbol rate and not by the bit rate.</p>
 <div class="eq" data-label="Nyquist frequency" data-src="Definition">
@@ -143,7 +144,8 @@ $$ f_N = \frac{f_{\mathrm{baud}}}{2} = \frac{R_b}{2\log_2 M} $$
 <div class="where">$f_{\mathrm{baud}}$ symbol (baud) rate · $R_b$ bit rate · $M$ number of levels (2 for NRZ, 4 for PAM4) · the pattern 1010… is a tone at $f_N$, the highest fundamental in the data · 53.125 GBd (100G PAM4): $f_N$ = 26.56 GHz; 106.25 GBd (200G PAM4): 53.125 GHz</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>The fastest a signal can wiggle is to change level every symbol; one full cycle of that wiggle takes two symbols, so its frequency is half the baud rate. At a fixed bit rate PAM4 carries two bits per symbol, runs at half the baud of NRZ and has half the Nyquist frequency; Section 3 depends on that. Doubling the lane rate doubles the Nyquist frequency at which the loss is quoted.</p>
+<p>Why the Nyquist frequency is half the baud rate: the fastest a signal can wiggle is to change level every symbol. One full cycle of that wiggle takes two symbols.</p>
+<p>At a fixed bit rate PAM4 carries two bits per symbol, so it runs at half the baud of NRZ and has half the Nyquist frequency. Section 3 depends on that. Doubling the lane rate doubles the Nyquist frequency at which the loss is quoted.</p>
 </details>
 
 <figure class="fig">
@@ -292,8 +294,11 @@ Course.demo('#demo-water', {
 });
 </script>
 <details class="inwords"><summary>In words</summary>
-<p>At the defaults (30 dB at 100 GHz, $\mathrm{SNR}_0 = 30$ dB) the bowl stays low and then rises steeply, and the water covers 0–128 GHz. Water-filling gives $C = 736$ Gb/s against 498 Gb/s for the same power spread flat over 600 GHz: shaping gains 48 %. The optimum refuses to spend power where the bowl rises above the water.</p>
-<p>More loss makes the bowl rise sooner and the used band shrink; less loss spreads it out. More SNR raises the water relative to the bowl, so more of the band is used.</p>
+<p>At the defaults (30 dB at 100 GHz, $\mathrm{SNR}_0 = 30$ dB) the bowl stays low and then rises steeply, and the water covers 0–128 GHz. Water-filling gives $C = 736$ Gb/s, against 498 Gb/s for the same power spread flat over 600 GHz. So shaping gains 48 %. The optimum refuses to spend power where the bowl rises above the water.</p>
+<ul>
+<li>More loss: the bowl rises sooner and the used band shrinks. Less loss spreads it out.</li>
+<li>More SNR: the water rises relative to the bowl, so more of the band is used.</li>
+</ul>
 </details>
 </section>
 
@@ -369,7 +374,14 @@ $$ p(t) = \bigl(h * \mathrm{rect}_T\bigr)(t) = \int_0^T h(t-s)\,\dd s, \qquad\qq
 <div class="where">$h(t)$ channel impulse response · $P(f)$ spectrum of $p(t)$ (not the power density of (I1.3)) · $T = 1/f_{\mathrm{baud}}$ one unit interval · $\mathrm{sinc}(x) = \sin(\pi x)/(\pi x)$ · the rectangle is itself a low-pass with nulls at multiples of the baud rate</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>The integral says that the output at time $t$ is the impulse response added up over one bit's worth of time. In frequency three factors multiply: $H(f)$ is the channel, $T\,\mathrm{sinc}(fT)$ the spectrum of the rectangle, and $e^{-j\pi fT}$ only a delay of half a UI to the centre of the rectangle. The pulse therefore sees two low-pass filters in a row: the channel and the rectangle itself.</p>
+<p>The integral says that the output at time $t$ is the impulse response added up over one bit's worth of time.</p>
+<p>In frequency three factors multiply:</p>
+<ul>
+<li>$H(f)$ is the channel;</li>
+<li>$T\,\mathrm{sinc}(fT)$ is the spectrum of the rectangle;</li>
+<li>$e^{-j\pi fT}$ is only a delay of half a UI, to the centre of the rectangle.</li>
+</ul>
+<p>So the pulse sees two low-pass filters in a row: the channel and the rectangle itself.</p>
 </details>
 <p>The sinc factor depends only on the symbol period. Evaluating it at $f_N = 1/(2T)$, where $fT = \tfrac12$, gives the loss the rectangle adds on top of the channel.</p>
 <div class="eq" data-label="The rectangle's droop at Nyquist" data-src="Derived: sinc(½) = 2/π" data-cite="1">
@@ -467,8 +479,14 @@ Course.demo('#demo-chan', {
 });
 </script>
 <details class="inwords"><summary>In words</summary>
-<p>At the defaults (20 dB at Nyquist, 40 % skin effect, 53.125 GBd, NRZ) the main cursor is only $c_0 = 0.294$ of the swing, with $c_{-1} = 0.264\,c_0$ and $c_1 = 0.604\,c_0$; the pre-cursors sum to 0.078 and the post-cursors to 0.629, more than twice $c_0$. With $G = 1$, $c_0/G$ is under one half and the worst-case eye is $-0.41$ of ideal: closed, it needs equalisation. In frequency, the gap between the two curves at Nyquist is the rectangle's droop, and the null near the baud rate is the rectangle's null.</p>
-<p>Lower the loss and $c_0$ climbs towards the height of the bit; raise it and the tail grows until the eye closes. The skin-effect share changes the tail at fixed loss. PAM4 closes sooner. Changing the symbol rate moves the Nyquist line but, at the same loss at Nyquist, leaves the pulse in UI unchanged: the loss at Nyquist names the channel.</p>
+<p>At the defaults (20 dB at Nyquist, 40 % skin effect, 53.125 GBd, NRZ) the main cursor is only $c_0 = 0.294$ of the swing, with $c_{-1} = 0.264\,c_0$ and $c_1 = 0.604\,c_0$. The pre-cursors sum to 0.078 and the post-cursors to 0.629, more than twice $c_0$.</p>
+<p>With $G = 1$, $c_0/G$ is under one half, and the worst-case eye is $-0.41$ of ideal: closed, so it needs equalisation. In frequency, the gap between the two curves at Nyquist is the rectangle's droop, and the null near the baud rate is the rectangle's null.</p>
+<ul>
+<li>Lower the loss: $c_0$ climbs towards the height of the bit. Raise it: the tail grows until the eye closes.</li>
+<li>Change the skin-effect share: the tail changes at fixed loss.</li>
+<li>Switch to PAM4: the eye closes sooner.</li>
+<li>Change the symbol rate: the Nyquist line moves, but at the same loss at Nyquist the pulse in UI is unchanged. The loss at Nyquist names the channel.</li>
+</ul>
 </details>
 </section>
 
@@ -527,7 +545,8 @@ $$ y_n = \underbrace{a_n\,c_0}_{\text{signal}} + \underbrace{\sum_{k\neq 0} a_{n
 <figcaption><b>Drawn:</b> a row of symbols $n-2 \dots n+2$ with the decision made at $n$; arrows carry each neighbour into sample $n$ weighted by its cursor ($\times c_2, c_1$ from the decided side, $\times c_{-1}, c_{-2}$ from the undecided side). Each neighbour reaches sample $n$ weighted by its cursor. The two halves of the cursor list need different machinery, which shapes every receiver architecture in <a data-ch-link="I2"></a>.</figcaption>
 </figure>
 <details class="inwords"><summary>In words</summary>
-<p>The past is known, so its interference can be cancelled cleanly; the future is not, so its interference can only be filtered, and filtering costs noise. Causality gives a fast leading edge and a long tail: a few small pre-cursors and many post-cursors. The hard half is small and the easy half large.</p>
+<p>The past is known, so its interference can be cancelled cleanly. The future is not, so its interference can only be filtered, and filtering costs noise.</p>
+<p>Causality gives a fast leading edge and a long tail: a few small pre-cursors and many post-cursors. So the hard half is small and the easy half large.</p>
 </details>
 
 <p>If the neighbouring symbols are random and independent, the ISI sum can be treated as one more noise source. Its variance is the sum of the variances of its terms, each a cursor squared times the variance of the symbol alphabet.</p>
@@ -550,7 +569,8 @@ $$ \mathrm{EH} = 2\left(\frac{c_0}{M-1} - \sum_{k\neq 0} |c_k|\right) $$
 <div class="where">Outer levels at $\pm1$ before the channel · adjacent levels sit $2c_0/(M-1)$ apart after it · each neighbour can move the sample by at most $\pm|c_k|$ · NRZ: $2(c_0 - \sum|c_k|)$ · PAM4: $2(c_0/3 - \sum|c_k|)$</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>The eye height is the wanted spacing minus twice the worst interference. If the interfering cursors add up to more than half the level spacing, it goes negative: some pattern makes a lower level land above an upper one, and the eye is closed. Only magnitudes count, so a negative cursor hurts as much as a positive one; the worst pattern simply picks the symbol sign that pushes the wrong way.</p>
+<p>The eye height is the wanted spacing minus twice the worst interference. If the interfering cursors add up to more than half the level spacing, it goes negative. Some pattern then makes a lower level land above an upper one, and the eye is closed.</p>
+<p>Only magnitudes count, so a negative cursor hurts as much as a positive one. The worst pattern simply picks the symbol sign that pushes the wrong way.</p>
 </details>
 <p>Where (I1.12) comes from: following Hall &amp; Heck §13.5.2, the worst-case pattern drives every interfering symbol against the decision; the eye is the gap between the lowest sample of the upper level and the highest sample of the lower level. Written here for symbols with outer levels $\pm1$ and $M$ levels.</p>
 <div class="deriv">
@@ -665,8 +685,12 @@ Course.demo('#demo-eye', {
 });
 </script>
 <details class="inwords"><summary>In words</summary>
-<p>At the defaults (8 dB at Nyquist, 40 % skin effect, NRZ) $c_0 = 0.613$ and the other cursors sum to 0.387, so $c_0 + \sum|c_k| = G = 1$ and $c_0 \gt 0.5$: the eye is open. Its worst-case height is $2(2 \times 0.613 - 1) = 0.453$ (ideal 2.000), while the smallest eye seen in the 342 random symbols is 0.645, more open than the bound, as it always is.</p>
-<p>Switch to PAM4: the required $c_0$ rises to three quarters of $G$ and the eye closes at less than half the loss. In NRZ, raise the loss and watch $c_0$ fall, the post-cursors grow and the badge turn red.</p>
+<p>At the defaults (8 dB at Nyquist, 40 % skin effect, NRZ) $c_0 = 0.613$ and the other cursors sum to 0.387. So $c_0 + \sum|c_k| = G = 1$ and $c_0 \gt 0.5$: the eye is open.</p>
+<p>Its worst-case height is $2(2 \times 0.613 - 1) = 0.453$ (ideal 2.000). The smallest eye seen in the 342 random symbols is 0.645: more open than the bound, as it always is.</p>
+<ul>
+<li>Switch to PAM4: the required $c_0$ rises to three quarters of $G$, and the eye closes at less than half the loss.</li>
+<li>In NRZ, raise the loss: $c_0$ falls, the post-cursors grow and the badge turns red.</li>
+</ul>
 </details>
 
 <div class="ex" data-title="Is this eye open?">
@@ -677,7 +701,13 @@ $$ \mathrm{EH}_{\mathrm{NRZ}} = 2\,(2c_0 - G)\ \text{(I1.13)} = 2\,(2 \times 0.2
 
 <div class="trap"><p><b>An eye diagram does not contain the events that decide the link.</b> To see an event of probability $p$ takes about $1/p$ symbols: $10^{12}$ UI lasts $t = N/f_{\mathrm{baud}} = 10^{12}/53.125\e{9} =$ 18.8 s of data at 53.125 GBd, and a scope captures perhaps $10^6$ waveforms.</p><p>Conversely, the worst-case bound is exact at $10^{-12}$ for up to about 40 significant cursors ($2^{-40} \approx 10^{-12}$, NRZ) but pessimistic at today's pre-FEC error rates (for a typical lossy channel, by about 1.2 dB at $10^{-4}$), which is why compliance moved to statistical methods (<a data-ch-link="I5"></a>).</p></div>
 <details class="inwords"><summary>In words</summary>
-<p>A measured eye shows the common events; a link fails on the rare ones. There are now three views of the same cursors: the noise view (I1.11), the worst-case view (I1.12), pessimistic at today's error rates, and the eye on a scope, which cannot see rare events at all. The statistical methods of <a data-ch-link="I5"></a> start from the noise view but keep the full distribution of the sum.</p>
+<p>A measured eye shows the common events; a link fails on the rare ones. There are now three views of the same cursors:</p>
+<ul>
+<li>the noise view (I1.11);</li>
+<li>the worst-case view (I1.12), pessimistic at today's error rates;</li>
+<li>the eye on a scope, which cannot see rare events at all.</li>
+</ul>
+<p>The statistical methods of <a data-ch-link="I5"></a> start from the noise view but keep the full distribution of the sum.</p>
 </details>
 </section>
 
@@ -729,7 +759,8 @@ $$ \begin{aligned} \Delta f_{\mathrm{ripple}} &= \frac{1}{2\tau} = \frac{v}{2\el
 </div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>The main path and the echo add with a phase difference that grows with frequency; every time the frequency rises by $1/(2\tau)$ the echo comes back into phase, which spaces the maxima. At a maximum the echo adds, $1 + \Gamma_1\Gamma_2$; at a minimum it subtracts, $1 - \Gamma_1\Gamma_2$. Their ratio in decibels is the peak-to-peak ripple. (I1.15) keeps only the first term of the multiple-reflection series.</p>
+<p>The main path and the echo add with a phase difference that grows with frequency. Every time the frequency rises by $1/(2\tau)$ the echo comes back into phase, which sets the spacing of the maxima.</p>
+<p>At a maximum the echo adds, $1 + \Gamma_1\Gamma_2$. At a minimum it subtracts, $1 - \Gamma_1\Gamma_2$. Their ratio in decibels is the peak-to-peak ripple. (I1.15) keeps only the first term of the multiple-reflection series.</p>
 </details>
 
 <p>A longer section gives a later echo and a more closely spaced ripple; larger reflections give a deeper one. In the demo, the mark at $2\tau$ shows where the echo lands among the post-cursors.</p>
@@ -775,8 +806,14 @@ Course.demo('#demo-refl', {
 });
 </script>
 <details class="inwords"><summary>In words</summary>
-<p>At the defaults ($|\Gamma| = 0.2$, 2.5 UI one way, 10 dB at Nyquist) the echo is $0.2 \times 0.2 = 4.0$ % ($-28$ dB) and lands at $2\tau = 5.0$ UI, on post-cursor 5; it is 12 % of a PAM4 eye. The insertion loss ripples with a 10.6 GHz period ($53.125/5$) and 0.70 dB peak to peak. Small against the main cursor, the echo is large against a PAM4 eye only $2c_0/3$ high, and it lands beyond the reach of a short DFE.</p>
-<p>A longer delay moves the echo further out and shortens the ripple period; a larger reflection deepens the ripple and grows the bump; zero reflection makes the two curves coincide. The ripple rides on whatever smooth loss is there.</p>
+<p>At the defaults ($|\Gamma| = 0.2$, 2.5 UI one way, 10 dB at Nyquist) the echo is $0.2 \times 0.2 = 4.0$ % ($-28$ dB). It lands at $2\tau = 5.0$ UI, on post-cursor 5, and is 12 % of a PAM4 eye. The insertion loss ripples with a 10.6 GHz period ($53.125/5$) and 0.70 dB peak to peak.</p>
+<p>So the echo is small against the main cursor, but large against a PAM4 eye only $2c_0/3$ high, and it lands beyond the reach of a short DFE.</p>
+<ul>
+<li>A longer delay: the echo moves further out and the ripple period shortens.</li>
+<li>A larger reflection: the ripple deepens and the bump grows.</li>
+<li>Zero reflection: the two curves coincide.</li>
+</ul>
+<p>The ripple rides on whatever smooth loss is there.</p>
 </details>
 
 <div class="ex" data-title="A via and a connector, 10 mm apart">
@@ -827,7 +864,8 @@ $$ p(t) = \mathrm{sinc}\!\left(\frac{t}{T}\right)\frac{\cos(\pi\beta t/T)}{1 - (
 })();
 </script>
 <details class="inwords"><summary>In words</summary>
-<p>Sampled exactly at the dots, all three are perfect. If the sampling instant wanders, the large swings of the $\beta = 0$ pulse near the dots add interference, while the small ones of $\beta = 1$ add little. That is tolerance to timing error, and why a wide horizontal eye costs bandwidth.</p>
+<p>Sampled exactly at the dots, all three are perfect. If the sampling instant wanders, the large swings of the $\beta = 0$ pulse near the dots add interference, while the small ones of $\beta = 1$ add little.</p>
+<p>That is tolerance to timing error, and it is why a wide horizontal eye costs bandwidth.</p>
 </details>
 
 <div class="industry" data-title="the channel at 200 Gb/s per lane">

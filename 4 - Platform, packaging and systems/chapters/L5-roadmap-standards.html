@@ -275,8 +275,14 @@ Course.demo('#demo-roadmap', {
 });
 </script>
 <details class="inwords"><summary>In words</summary>
-<p>At the defaults (electrical lane, P802.3dj left out, projected to 2030) the four approved points, 802.3ap, bj, cd and ck, sit almost on the fitted line: $T_2 = 4.72$ years per doubling, ×10 in 15.7 years. The trend reaches 200G in 2028.0 and 268 Gb/s in 2030.0, while the P802.3dv plan, September 2029, sits above it: the plan is ahead of the old trend.</p>
-<p>Including P802.3dj changes the doubling time; the optical-lane series is a cruder fit because optical lanes jumped from 25G to 100G in one standard; the port rate has its own trend. Dates are Standards Board approvals, the end of the SA ballot for P802.3dj, and the PAR's RevCom date for P802.3dv.</p>
+<p>At the defaults (electrical lane, P802.3dj left out, projected to 2030) the four approved points, 802.3ap, bj, cd and ck, sit almost on the fitted line: $T_2 = 4.72$ years per doubling, ×10 in 15.7 years.</p>
+<p>The trend reaches 200G in 2028.0 and 268 Gb/s in 2030.0. The P802.3dv plan, September 2029, sits above it: the plan is ahead of the old trend.</p>
+<ul>
+<li>Include P802.3dj: the doubling time changes.</li>
+<li>The optical-lane series: a cruder fit, because optical lanes jumped from 25G to 100G in one standard.</li>
+<li>The port rate: it has its own trend.</li>
+</ul>
+<p>Dates are Standards Board approvals, the end of the SA ballot for P802.3dj, and the PAR's RevCom date for P802.3dv.</p>
 </details>
 
 <div class="ex" data-title="Doubling times of the electrical lane">
@@ -347,7 +353,7 @@ $$ f_{\mathrm{baud}} = \frac{R_{\mathrm{line}}}{b}, \quad b = \log_2 M, \quad f_
 </tbody></table></div>
 <p><span class="asof">Status as of November 2026, from the IEEE 802.3 pages.</span></p>
 <details class="inwords"><summary>In words</summary>
-<p>Each lane rate gets an electrical project and an optical one, often a few years apart; multimode fibre has had projects of its own, 802.3db and P802.3ds.</p>
+<p>Each lane rate gets an electrical project and an optical one, often a few years apart. Multimode fibre has had projects of its own, 802.3db and P802.3ds.</p>
 </details>
 <figure class="fig">
 <svg class="sch" viewBox="0 0 720 284" role="img" aria-label="Timeline of IEEE 802.3 projects from 2017 to 2030, one row per lane rate. 50G: bs (2017, optical) and cd (2018, electrical and optical). 100G: bs (2017, optical), cu (2021, optical), ck (2022, electrical) and db (2022, multimode optical), df (2024). 200G: dj, approval pending in late 2026; ds for multimode fibre, from its PAR in December 2025 to a target in 2027. 400G: dv, from its PAR in September 2026 to a target in 2029.">
@@ -525,7 +531,8 @@ $$ \frac{1}{f_{\mathrm{tot}}^2} = \sum_{i=1}^{N} \frac{1}{f_i^2} \;\;\xrightarro
 <div class="where">$f_{\mathrm{tot}}$ end-to-end 3 dB bandwidth · $N$ number of blocks · $f_i$ bandwidth of block $i$ (digital-to-analogue converter (DAC) and driver, modulator, photodiode and TIA) · $k$ bandwidth-to-baud ratio, typical range 0.35–0.7: ≈ 0.5 without heavy equalisation (Agrawal <a class="cite" href="#src-10">[10]</a>: $\Delta f \approx B/2$ for NRZ, his $B$ = bit rate $R_b$, equal to $f_{\mathrm{baud}}$ for NRZ), lower with a feed-forward equaliser (the lower end, 0.35, is an assumption)</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>Every modulator, driver, photodiode and amplifier has to follow the symbol rate, so a lower baud is easier on all of them; the decision circuit at the end must tell the levels apart. Each block rounds the edges a little and the roundings stack: three equal blocks must each be $\sqrt3 \approx 1.73$ times faster than the chain. A rise-time budget, rewritten for bandwidths.</p>
+<p>Every modulator, driver, photodiode and amplifier has to follow the symbol rate, so a lower baud is easier on all of them. The decision circuit at the end must tell the levels apart.</p>
+<p>Each block rounds the edges a little, and the roundings stack. So three equal blocks must each be $\sqrt3 \approx 1.73$ times faster than the chain: a rise-time budget, rewritten for bandwidths.</p>
 </details>
 <p>Where (L5.6) comes from: following Agrawal §5.2.4, Eqs. (5.2.7) and (5.2.9) <a class="cite" href="#src-10">[10]</a>, and <a data-ch-link="F2"></a> (F2.7), (F2.11). The impulse responses of the blocks convolve, so their spreads in time add as squares; for Gaussian blocks both the rise time and $1/f_{3\mathrm{dB}}$ are fixed multiples of that spread, which turns the rise-time rule into one for bandwidths. For other smooth, non-peaking responses it is the approximation Agrawal states.</p>
 <div class="deriv">
@@ -560,7 +567,12 @@ $$ \Delta P_{\mathrm{opt}} = 10\log_{10}\frac{M-1}{3} - \frac{p}{2}\,10\log_{10}
 </div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>PAM4 at the floor needs 11.8 dB and the slicer 17.7 dB: about 6 dB between a plain slicer and the limit. In the penalty, the first term is the eye: at a fixed swing the PAM-$M$ eye is $3/(M-1)$ of the PAM4 eye, so the OMA must grow by $(M-1)/3$. The second gives some back: a lower baud means a narrower receiver and less noise, by an amount set by the noise law $p$.</p>
+<p>PAM4 at the floor needs 11.8 dB and the slicer 17.7 dB: about 6 dB between a plain slicer and the limit.</p>
+<p>The penalty has two terms:</p>
+<ul>
+<li>The first is the eye. At a fixed swing the PAM-$M$ eye is $3/(M-1)$ of the PAM4 eye, so the OMA must grow by $(M-1)/3$.</li>
+<li>The second gives some back. A lower baud means a narrower receiver and less noise, by an amount set by the noise law $p$.</li>
+</ul>
 </details>
 <p>Where (L5.9) comes from: (G2.10) of <a data-ch-link="G2"></a> gives each format's optical penalty against NRZ at the same bit rate. PAM-M and PAM4 are measured against the same NRZ reference, so their difference in dB is the penalty of PAM-M against PAM4. In (G2.10) the receiver bandwidth scales as $1/\log_2 M$ because $\log_2 M$ is the number of bits per symbol; here the bits actually carried, $b$, take its place (PAM6 as used carries $b = 2.5$).</p>
 <div class="deriv">
@@ -655,8 +667,15 @@ Course.demo('#demo-req', {
 });
 </script>
 <details class="inwords"><summary>In words</summary>
-<p>At the defaults (400G payload, KP4 only, so 425 Gb/s on the line; $k = 0.5$, three blocks, white noise) each block needs 184 GHz for PAM4 (212.5 GBd), 147 GHz for PAM6 (170 GBd) and still more than 110 GHz for PAM8 (141.7 GBd); only DP-16QAM, at 53.1 GBd per tributary, sits well below. The optical cost against PAM4 is +1.73 dB for PAM6 and +2.80 dB for PAM8, with slicer SNRs of 17.7, 21.3 and 23.7 dB.</p>
-<p>A smaller $k$, as if an equaliser did more of the work, lowers every bar; more blocks raise them as $\sqrt N$. With $p = 0$ the PAM6 and PAM8 penalties grow, with $p = 3$ they shrink: the second term of (L5.9).</p>
+<p>At the defaults (400G payload, KP4 only, so 425 Gb/s on the line; $k = 0.5$, three blocks, white noise) each block needs:</p>
+<ul>
+<li>184 GHz for PAM4 (212.5 GBd);</li>
+<li>147 GHz for PAM6 (170 GBd);</li>
+<li>still more than 110 GHz for PAM8 (141.7 GBd);</li>
+<li>only DP-16QAM, at 53.1 GBd per tributary, sits well below.</li>
+</ul>
+<p>The optical cost against PAM4 is +1.73 dB for PAM6 and +2.80 dB for PAM8, with slicer SNRs of 17.7, 21.3 and 23.7 dB.</p>
+<p>A smaller $k$, as if an equaliser did more of the work, lowers every bar. More blocks raise them as $\sqrt N$. With $p = 0$ the PAM6 and PAM8 penalties grow, with $p = 3$ they shrink: the second term of (L5.9).</p>
 </details>
 
 <div class="ex" data-title="400G PAM4 through three blocks">
@@ -711,7 +730,7 @@ $$ \text{PAM6: } f_{\mathrm{baud}} = \frac{425}{2.5} = 170\un{GBd}, \;\; f_i = \
 <figcaption><b>Drawn:</b> a roadmap arrow of lane rates 50G, 100G, 200G and 400G left to right, with symbol rates and years; below it one bar per modulator platform (silicon pn, InP electro-absorption, Pockels) spanning the generations it covers, and a receiver row; solid bars are in products or baselines, dashed ones research and samples. Platform hand-offs along the lane-rate roadmap. Silicon pn modulators carried 50G to 200G; at 400G the open question is whether silicon and InP absorbers stretch, or the Pockels platforms of <a data-ch-link="D7"></a> take over. Receiver targets from Rodes (802.3dv, Nov 2026). MZM Mach–Zehnder modulator · EML electro-absorption modulated laser · EAM electro-absorption modulator · EO electro-optic.</figcaption>
 </figure>
 <details class="inwords"><summary>In words</summary>
-<p>The modulators have candidates, but none is proven in products at 400G yet; the receiver keeps the same building blocks but must meet tighter numbers.</p>
+<p>The modulators have candidates, but none is proven in products at 400G yet. The receiver keeps the same building blocks, but must meet tighter numbers.</p>
 </details>
 
 <p>On the receiver side the question is sensitivity. The slicer needs each level to sit $x_M$ times the rms noise from its threshold; dividing the resulting current swing by the responsivity gives the smallest OMA the receiver can detect. The rms noise is the noise density times the square root of the noise bandwidth.</p>
@@ -721,7 +740,7 @@ $$ \mathrm{OMA}_{\mathrm{sens}} = \frac{2(M-1)\,x_M\,i_n^{\mathrm{rms}}}{\mathca
 <div class="where">$\mathcal{R}$ effective responsivity (A/W, after coupling) · $i_n^{\mathrm{rms}}$ input-referred rms noise current · $I_{\mathrm{RN}}$ average input-referred noise density (A/√Hz) · $\mathrm{BW}_n$ noise bandwidth · $\mathrm{BW}$ receiver 3 dB bandwidth · PAM4 at KP4: $2(M-1)x_M = 20.5$</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>Count the steps: between the lowest and highest levels there are $M-1$ gaps, each $2x_M$ noise units wide; that is the current swing, and dividing by the responsivity gives the optical swing, the OMA.</p>
+<p>Count the steps: between the lowest and highest levels there are $M-1$ gaps, each $2x_M$ noise units wide. That is the current swing. Dividing by the responsivity gives the optical swing, the OMA.</p>
 </details>
 
 <p>The sensitivity therefore worsens as the square root of the bandwidth, in direct proportion to the noise density, and inversely with the responsivity.</p>
@@ -758,7 +777,8 @@ $$ \begin{aligned} i_n^{\mathrm{rms}} &= I_{\mathrm{RN}}\sqrt{\mathrm{BW}_n} \;\
 <figcaption><b>Drawn:</b> the front faces of QSFP-DD, OSFP and OSFP-XD modules side by side to scale (10 mm scale bar), each labelled with its width × height and electrical lanes. Front faces to scale. Width sets how many ports fit on a 1U panel; height sets the heatsink. Dimensions from OSFP MSA Rev 5.22 Fig. 3-2, OSFP-XD Rev 1.11 Fig. 3-2 and QSFP-DD Rev 7.1 Figs. 42–43; OSFP-XD lane modes from its §10.4.</figcaption>
 </figure>
 <details class="inwords"><summary>In words</summary>
-<p>A narrower face packs more ports on a panel, a taller face leaves more room to remove heat; doubling the electrical lanes is one way to double the module rate without waiting for a faster lane.</p>
+<p>A narrower face packs more ports on a panel; a taller face leaves more room to remove heat.</p>
+<p>Doubling the electrical lanes is one way to double the module rate without waiting for a faster lane.</p>
 </details>
 
 <p>Each optical lane needs one path out and one back. Wavelength multiplexing puts $n_\lambda$ lanes on one fibre, so the fibre count is the two-way lane count divided by $n_\lambda$.</p>
@@ -797,8 +817,13 @@ Course.demo('#demo-module', {
 });
 </script>
 <details class="inwords"><summary>In words</summary>
-<p>At the defaults (200G lanes at 106.25 GBd, eight optical lanes, one wavelength per fibre) the port is 1.6 Tb/s in a QSFP-DD or OSFP; DR needs 16 fibres on an MPO-16, FR4 four on an MPO-12 with four used, FR8 two on a duplex LC.</p>
-<p>At 400G per lane four lanes keep 1.6 Tb/s and halve the DR fibre count; four wavelengths per fibre cut it again; sixteen lanes reach 3.2 Tb/s and change the module class.</p>
+<p>At the defaults (200G lanes at 106.25 GBd, eight optical lanes, one wavelength per fibre) the port is 1.6 Tb/s in a QSFP-DD or OSFP.</p>
+<ul>
+<li>DR needs 16 fibres on an MPO-16.</li>
+<li>FR4 needs four, on an MPO-12 with four used.</li>
+<li>FR8 needs two, on a duplex LC.</li>
+</ul>
+<p>At 400G per lane, four lanes keep 1.6 Tb/s and halve the DR fibre count. Four wavelengths per fibre cut it again. Sixteen lanes reach 3.2 Tb/s and change the module class.</p>
 </details>
 </section>
 

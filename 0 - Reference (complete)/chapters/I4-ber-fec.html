@@ -181,8 +181,13 @@ Course.demo('#demo-conf', {
 });
 </script>
 <details class="inwords"><summary>In words</summary>
-<p>At the defaults (BER $10^{-12}$, 106.25 Gb/s, 95 % confidence, no errors allowed) the test must run 28.2 s, $N = 3\e{12} = 3.00/\mathrm{BER}$ bits; counting 100 errors instead, for a value with 10 % precision, would take 15.7 minutes. A test that only shows a clean run gives a bound, never a value.</p>
-<p>At $10^{-15}$ the time grows a thousandfold; a 25 Gb/s NRZ lane takes about four times longer. A higher confidence level needs a larger $N\cdot\mathrm{BER}$, and allowing a few errors during the test lengthens it further, because more bits are needed to prove the same bound. Bursty errors need longer still.</p>
+<p>At the defaults (BER $10^{-12}$, 106.25 Gb/s, 95 % confidence, no errors allowed) the test must run 28.2 s: $N = 3\e{12} = 3.00/\mathrm{BER}$ bits. Counting 100 errors instead, for a value with 10 % precision, would take 15.7 minutes. A test that only shows a clean run gives a bound, never a value.</p>
+<ul>
+<li>At $10^{-15}$ the time grows a thousandfold. A 25 Gb/s NRZ lane takes about four times longer.</li>
+<li>A higher confidence level needs a larger $N\cdot\mathrm{BER}$.</li>
+<li>Allowing a few errors during the test lengthens it further, because more bits are needed to prove the same bound.</li>
+<li>Bursty errors need longer still.</li>
+</ul>
 </details>
 
 <div class="ex" data-title="proving a 100G lane">
@@ -206,7 +211,8 @@ $$ \mathrm{BER} = Q\!\left(\frac{h_0}{\sigma}\right), \qquad Q(x) = \int_x^{\inf
 <div class="where">$h_0$ distance from signal level to threshold (half the inner eye height) · $\sigma$ rms noise at the slicer</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>Neither $h_0$ nor $\sigma$ matters on its own, only their ratio: double the eye and double the noise and the BER is unchanged. The approximation shows why the BER falls so fast as the eye opens: the tail goes as $e^{-x^2/2}$, faster than any exponential.</p>
+<p>Neither $h_0$ nor $\sigma$ matters on its own, only their ratio. Double the eye and double the noise, and the BER is unchanged.</p>
+<p>The approximation shows why the BER falls so fast as the eye opens: the tail goes as $e^{-x^2/2}$, faster than any exponential.</p>
 </details>
 <p>Where (I4.3) comes from: following Säckinger §4.2, Eqs. (4.8)–(4.9), the error probability is the Gaussian area beyond the threshold; the closed-form tail comes from one integration by parts.</p>
 <div class="deriv">
@@ -271,7 +277,8 @@ $$ \mathrm{BER}(t) \approx Q\!\left(\frac{t - \tfrac12 DJ}{\sigma_{RJ}}\right) +
 <div class="where">$t$ sampling offset in UI · $DJ$ dual-Dirac deterministic jitter (peak-to-peak) · $\sigma_{RJ}$ rms random jitter · $W_{\mathrm{eye}}$ eye width in UI · transition density absorbed into the prefactor, as in the usual total jitter $TJ = DJ + 14.07\,\sigma_{RJ}$ at $10^{-12}$</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>This is the timing version of the slicer: the sampling instant moves instead of the voltage. Read the eye width as a budget: start with one UI, take away all the deterministic jitter, then the random jitter from both sides, each side costing $Q^{-1}(\mathrm{BER})\,\sigma_{RJ}$. At $10^{-12}$, $2 \times 7.03$ is the 14.07 of the total-jitter formula.</p>
+<p>This is the timing version of the slicer: the sampling instant moves instead of the voltage.</p>
+<p>Read the eye width as a budget. Start with one UI and take away all the deterministic jitter. Then take away the random jitter from both sides, each side costing $Q^{-1}(\mathrm{BER})\,\sigma_{RJ}$. At $10^{-12}$, $2 \times 7.03$ is the 14.07 of the total-jitter formula.</p>
 </details>
 <p>Where (I4.5) comes from: following Li §5.3.4 and §5.4, each eye crossing is a pair of Dirac edges $\tfrac12 DJ$ either side of it, blurred by Gaussian random jitter; only the inner edge of each crossing reaches the sampling point, and solving each wall for $t$ gives the eye width.</p>
 <div class="deriv">
@@ -338,13 +345,18 @@ Course.demo('#demo-bathtub', {
 });
 </script>
 <details class="inwords"><summary>In words</summary>
-<p>At the defaults ($DJ = 0.15$ UI, $\sigma = 0.02$ UI, measured down to $10^{-7}$, fitted $\sigma$ 10 % high) the true eye is 0.569 UI wide at $10^{-12}$ ($TJ = 0.431$ UI) and 0.710 UI at $2.4\e{-4}$; the extrapolated fit predicts 0.541 UI at $10^{-12}$. Extrapolation multiplies any error in the fitted $\sigma$ by about fourteen: 10 % of 0.02 UI moves the $10^{-12}$ eye by 0.028 UI. At the pre-FEC threshold the lever arm is half as long.</p>
+<p>At the defaults ($DJ = 0.15$ UI, $\sigma = 0.02$ UI, measured down to $10^{-7}$, fitted $\sigma$ 10 % high):</p>
+<ul>
+<li>the true eye is 0.569 UI wide at $10^{-12}$ ($TJ = 0.431$ UI) and 0.710 UI at $2.4\e{-4}$;</li>
+<li>the extrapolated fit predicts 0.541 UI at $10^{-12}$.</li>
+</ul>
+<p>So extrapolation multiplies any error in the fitted $\sigma$ by about fourteen: 10 % of 0.02 UI moves the $10^{-12}$ eye by 0.028 UI. At the pre-FEC threshold the lever arm is half as long.</p>
 <p>With no fitting error the fit lies on the true walls; at ±20 % it drifts away. A shallower measured depth leaves more of each wall to the model. Raising $DJ$ and $\sigma$ eventually closes the eye at $10^{-12}$.</p>
 </details>
 
 <div class="trap"><p><b>A bathtub fit is only as good as its tail assumption.</b> The straight Q-scale line assumes a Gaussian tail beyond the measured depth; bounded crosstalk, a nonlinearity, or a spur that appears once in $10^{9}$ bits will not show in a wall measured to $10^{-7}$. Dual-Dirac $DJ$ and $\sigma$ are fit parameters of a model, not physical quantities.</p></div>
 <details class="inwords"><summary>In words</summary>
-<p>Deep decades are cheap in eye opening, so the model places the $10^{-12}$ point within a small fraction of a UI; but everything below the measured depth is the model talking, not the link.</p>
+<p>Deep decades are cheap in eye opening, so the model places the $10^{-12}$ point within a small fraction of a UI. But everything below the measured depth is the model talking, not the link.</p>
 </details>
 </section>
 
@@ -413,7 +425,8 @@ $$ n \le 2^m - 1, \qquad d_{\min} = n - k + 1, \qquad t = \left\lfloor\frac{n-k}
 <div class="where">$n$ codeword length in symbols · $k$ data symbols · $m$ bits per symbol · $d_{\min}$ minimum distance between codewords · $t$ correctable symbols per codeword</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>The key word is symbols: the code works on groups of $m$ bits, so a symbol with one wrong bit and a symbol with ten cost it the same. Every parity symbol adds one to the distance between codewords (a maximum-distance-separable code), and every two parity symbols buy one correctable symbol.</p>
+<p>The key word is symbols. The code works on groups of $m$ bits, so a symbol with one wrong bit and a symbol with ten cost it the same.</p>
+<p>Every parity symbol adds one to the distance between codewords (a maximum-distance-separable code). So every two parity symbols buy one correctable symbol.</p>
 </details>
 <p>Where (I4.7) comes from: a Reed–Solomon codeword is the list of values of a message polynomial at $n$ distinct points of the field GF($2^m$); a polynomial has few roots, which fixes the distance, and the Singleton bound shows no code can do better.</p>
 <div class="deriv">
@@ -479,7 +492,8 @@ $$ P_{\mathrm{UC}} = \sum_{j=t+1}^{n}\binom{n}{j}\,p_s^{\,j}\,(1-p_s)^{\,n-j} \;
 <div class="where">$P_{\mathrm{UC}}$ probability that a codeword holds more than $t$ bad symbols · KP4 slope 16: one decade of raw BER buys sixteen decades of output</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>Read the sum as a list of bad outcomes: exactly $t+1$ bad symbols, or $t+2$, and so on. Each extra bad symbol costs another factor of $p_s$, so the later terms fall off fast and the first carries the sum. It goes as $p_s^{\,t+1}$, a straight line on log–log axes with slope $t+1$: the waterfall.</p>
+<p>Read the sum as a list of bad outcomes: exactly $t+1$ bad symbols, or $t+2$, and so on.</p>
+<p>Each extra bad symbol costs another factor of $p_s$, so the later terms fall off fast and the first carries the sum. It goes as $p_s^{\,t+1}$: a straight line on log–log axes with slope $t+1$, the waterfall.</p>
 </details>
 <p>Where (I4.9) comes from: with independent symbol errors the number of bad symbols in a codeword is binomial; the decode fails when it exceeds $t$, and well below threshold the first term of the tail carries the sum.</p>
 <div class="deriv">
@@ -508,7 +522,7 @@ $$ G_{\mathrm{gross}} = 20\log_{10}\frac{Q^{-1}(\mathrm{BER}_{\mathrm{target}})}
 <div class="where">gains in electrical dB ($20\log_{10}$ of the amplitude ratio at the slicer); in optical power they are half as many dB: KP4 from its $3.6\times10^{-4}$ threshold (table of Section 5) to $10^{-12}$ gives $\tfrac12 \times 20\log_{10}(7.03/3.38) = 3.2$ dB optical gross (<a data-ch-link="H3"></a> starts from the $2.4\times10^{-4}$ budget with PAM4 prefactors and finds 3.1 dB) · $b^{*}$ pre-FEC threshold · $10\log_{10}(n/k)$ extra noise bandwidth of the faster line rate (white noise only; a lossy channel costs more)</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>The rate penalty exists because the code adds $n-k$ parity symbols to every $k$ data symbols: to carry the same data the lane runs $n/k$ faster, and a faster lane admits a wider noise bandwidth.</p>
+<p>Why there is a rate penalty: the code adds $n-k$ parity symbols to every $k$ data symbols. To carry the same data the lane runs $n/k$ faster, and a faster lane admits a wider noise bandwidth.</p>
 </details>
 
 <div class="demo" id="demo-fec"></div>
@@ -575,8 +589,16 @@ $$ G_{\mathrm{gross}} = 20\log_{10}\frac{Q^{-1}(\mathrm{BER}_{\mathrm{target}})}
 })();
 </script>
 <details class="inwords"><summary>In words</summary>
-<p>At the defaults (pre-FEC BER $2\e{-4}$, target $10^{-15}$, 20-symbol bursts, depth 4) the thresholds are $2.2\e{-5}$ for KR4 and $2.26\e{-4}$ for KP4, and the link is below threshold. On the left, both coded curves merge with the no-FEC diagonal at high input, where the code is overwhelmed, then bend into straight lines, KP4 steeper (slope 16 against 8) and reaching the target at a much higher raw BER. On the right, at the operating point, a KP4 codeword fails with probability $5.4\e{-14}$ for random errors, 0.053 for 20-symbol bursts and $7.8\e{-5}$ with depth-4 interleaving. Gross and net coding gains are 7.10 and 6.85 dB; the interleaver costs 205 ns per end.</p>
-<p>Push the operating point past the KP4 threshold and the badge flips. A $10^{-12}$ target raises both thresholds. Longer bursts move the burst curves; a deeper interleave steepens the green curve and lengthens the delay.</p>
+<p>At the defaults (pre-FEC BER $2\e{-4}$, target $10^{-15}$, 20-symbol bursts, depth 4) the thresholds are $2.2\e{-5}$ for KR4 and $2.26\e{-4}$ for KP4, and the link is below threshold.</p>
+<p>Left panel: both coded curves merge with the no-FEC diagonal at high input, where the code is overwhelmed. Then they bend into straight lines. KP4 is steeper (slope 16 against 8) and reaches the target at a much higher raw BER.</p>
+<p>Right panel, at the operating point, a KP4 codeword fails with probability:</p>
+<ul>
+<li>$5.4\e{-14}$ for random errors;</li>
+<li>0.053 for 20-symbol bursts;</li>
+<li>$7.8\e{-5}$ with depth-4 interleaving.</li>
+</ul>
+<p>Gross and net coding gains are 7.10 and 6.85 dB, and the interleaver costs 205 ns per end.</p>
+<p>Push the operating point past the KP4 threshold and the badge flips. A $10^{-12}$ target raises both thresholds. Longer bursts move the burst curves. A deeper interleave steepens the green curve and lengthens the delay.</p>
 </details>
 
 <div class="ex" data-title="the KP4 threshold on paper">
@@ -639,7 +661,8 @@ $$ T_{\mathrm{cw}} = \frac{n\,m}{R_{\mathrm{line}}}, \qquad T_{\mathrm{interleav
 </div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>Depth multiplies the longest correctable burst by $D$: the figure's 20-symbol burst becomes 5 per codeword, well inside 15. The price: 544 symbols of 10 bits at 106.25 Gb/s take 51.2 ns, so depth 4 buffers about 205 ns at each end.</p>
+<p>Depth multiplies the longest correctable burst by $D$: the figure's 20-symbol burst becomes 5 per codeword, well inside 15.</p>
+<p>The price: 544 symbols of 10 bits at 106.25 Gb/s take 51.2 ns, so depth 4 buffers about 205 ns at each end.</p>
 </details>
 <p>Precoding shortens the burst itself instead of spreading it. The transmitter subtracts the previous transmitted symbol from each data symbol, modulo 4, and the receiver undoes this by adding each sliced symbol to the one before it. A slicer error therefore enters two consecutive decoded symbols, and in an alternating run the two contributions cancel.</p>
 
@@ -701,7 +724,8 @@ $$ \text{TX: } p_k = (d_k - p_{k-1}) \bmod 4 \qquad\qquad \text{RX: } \hat d_k =
 <figcaption><b>Drawn:</b> two link chains host → module → fibre → module → host: top, one KP4 code spanning all three segments; bottom, concatenated, with an inner Hamming(128,120) code over the optical hop only. At 200 Gb/s per lane the optical hop alone can use up the KP4 budget, so the IEEE P802.3dj drafts define two optical modes: KP4 only at 106.25 GBd, and KP4 plus an inner Hamming(128,120) code at 113.4375 GBd.</figcaption>
 </figure>
 <details class="inwords"><summary>In words</summary>
-<p>In the top chain the three segments share one error budget: whatever the fibre spends, the two electrical lanes cannot. The faster symbol rate on the fibre in the bottom chain is the price of the inner code's parity, the same $n/k$ penalty as in (I4.11).</p>
+<p>In the top chain the three segments share one error budget: whatever the fibre spends, the two electrical lanes cannot.</p>
+<p>In the bottom chain the faster symbol rate on the fibre is the price of the inner code's parity: the same $n/k$ penalty as in (I4.11).</p>
 </details>
 
 <div class="tbl-wrap"><table class="tbl">
@@ -770,8 +794,9 @@ Course.demo('#demo-hist', {
 });
 </script>
 <details class="inwords"><summary>In words</summary>
-<p>At the defaults (pre-FEC BER $2.4\e{-4}$, the KP4 optical budget) a codeword holds 1.30 bad symbols on average, 27.1 % need no correction, and the histogram falls decade after decade past $t = 15$; the probability of more than 15, an uncorrectable codeword, is $8.2\e{-13}$. A healthy histogram dies away well before bin $t$; bursts would show as a second hump at high $j$ that the average pre-FEC BER does not reveal.</p>
-<p>Raise the BER and the whole curve shifts towards $t$; KR4 moves the $t$ line to 7. How far the histogram dies away before the $t$ line is the margin.</p>
+<p>At the defaults (pre-FEC BER $2.4\e{-4}$, the KP4 optical budget) a codeword holds 1.30 bad symbols on average, and 27.1 % need no correction. The histogram falls decade after decade past $t = 15$. The probability of more than 15, an uncorrectable codeword, is $8.2\e{-13}$.</p>
+<p>A healthy histogram dies away well before bin $t$. Bursts would show as a second hump at high $j$, which the average pre-FEC BER does not reveal.</p>
+<p>Raise the BER and the whole curve shifts towards $t$. KR4 moves the $t$ line to 7. How far the histogram dies away before the $t$ line is the margin.</p>
 </details>
 </section>
 

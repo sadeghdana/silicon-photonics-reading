@@ -82,7 +82,8 @@ $$ R_T = R, \qquad BW_{3\mathrm{dB}} = \frac{1}{2\pi R\,C_T}, \qquad I_{n}^2 = \
 <div class="where">$R$ load resistor · $C_T$ total capacitance at the input node · $I_n^2$ input-referred noise current density (A²/Hz) · $k$ Boltzmann constant, $T$ temperature</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>Read the three parts together: a larger $R$ raises the gain and lowers the noise current, both good, but lowers the bandwidth. Two of the three want a large resistor; speed does not, and there is only one knob.</p>
+<p>Read the three parts together. A larger $R$ raises the gain and lowers the noise current, both good, but it lowers the bandwidth.</p>
+<p>So two of the three want a large resistor, speed does not, and there is only one knob.</p>
 </details>
 <p>Multiplying the first two expressions removes $R$: the product of transimpedance and bandwidth depends only on $C_T$.</p>
 <div class="eq" data-label="The fixed product" data-src="Derived from the line above">
@@ -142,7 +143,12 @@ $$ R_T \times BW_{3\mathrm{dB}} = \frac{1}{2\pi C_T} \qquad\Rightarrow\qquad \te
 <tr><td>Noise density from the resistor alone</td><td class="num">18 pA/√Hz</td><td class="num">5.8 pA/√Hz</td><td class="num">5.3 pA/√Hz</td></tr>
 </tbody></table></div>
 <details class="inwords"><summary>In words</summary>
-<p>The low-impedance front-end wins on speed and overload but has ten times less gain and the worst noise; the high-impedance one has the gain and low noise but far too little bandwidth for 10 Gb/s. The shunt-feedback TIA keeps the same 500 Ω gain with slightly lower noise, yet reaches 6.85 GHz, over six times faster, and takes five times more input current: it escapes the fixed product (H1.2). The next section shows how.</p>
+<p>Each plain front-end wins on some rows and loses on others:</p>
+<ul>
+<li>the low-impedance one wins on speed and overload, but has ten times less gain and the worst noise;</li>
+<li>the high-impedance one has the gain and low noise, but far too little bandwidth for 10 Gb/s.</li>
+</ul>
+<p>The shunt-feedback TIA keeps the same 500 Ω gain with slightly lower noise, yet reaches 6.85 GHz, over six times faster, and takes five times more input current. So it escapes the fixed product (H1.2). The next section shows how.</p>
 </details>
 </section>
 
@@ -281,7 +287,8 @@ $$ BW_{3\mathrm{dB}} = \frac{\sqrt{2A_0(A_0+1)}}{2\pi R_F\,C_T} $$
 </div>
 <p class="lead">About $\sqrt2$ more than with an infinitely fast amplifier: its phase lag makes the input look slightly inductive and tunes out part of $C_T$.</p>
 <details class="inwords"><summary>In words</summary>
-<p>For large $A_0$ the numerator $\sqrt{2A_0(A_0+1)}$ is about $\sqrt2\,(A_0+1)$, against $A_0+1$ in (H1.4). So a slower amplifier, chosen with care, gives more bandwidth than an infinitely fast one: this is how Säckinger's 10 Gb/s design reaches 6.85 GHz instead of 5.3 GHz.</p>
+<p>For large $A_0$ the numerator $\sqrt{2A_0(A_0+1)}$ is about $\sqrt2\,(A_0+1)$, against $A_0+1$ in (H1.4).</p>
+<p>So a slower amplifier, chosen with care, gives more bandwidth than an infinitely fast one. This is how Säckinger's 10 Gb/s design reaches 6.85 GHz instead of 5.3 GHz.</p>
 </details>
 <p>Where (H1.8) comes from: following Säckinger (2018) §6.2 <a class="cite" href="#src-1">[1]</a>, first show that a Butterworth response ($Q = 1/\sqrt2$) has its 3-dB point exactly at $\omega_0$, then solve the $Q$ condition of (H1.6) for the amplifier time constant $T_A$ (this is (H1.7)) and put it into $\omega_0$.</p>
 <div class="deriv">
@@ -405,8 +412,13 @@ Course.demo('#demo-zt', {
 });
 </script>
 <details class="inwords"><summary>In words</summary>
-<p>At the defaults, Säckinger's 40 Gb/s example ($R_F = 300$ Ω, $C_T = 150$ fF, $A_0 = 5$, $f_A = 35.4$ GHz), $Q = 0.70$: the response is flat, $R_T = 250$ Ω (48.0 dBΩ), the bandwidth 27.3 GHz, the step overshoot 4.2 %, and $R_I = 50$ Ω. The real two-pole amplifier stays flat longer than the ideal one-pole amplifier and reaches its −3 dB point later: the $\sqrt2$ gain of the Butterworth design, drawn.</p>
-<p>Lower $f_A$: $Q$ rises, the badge moves from Butterworth to peaking and then ringing, the frequency response grows a bump and the step overshoots and rings. Raise $f_A$ well above the default: the peaking goes, but the bandwidth falls back towards the one-pole curve. Lower $C_T$ at the default $f_A$: $Q$ rises too, which is the trap below.</p>
+<p>The defaults are Säckinger's 40 Gb/s example ($R_F = 300$ Ω, $C_T = 150$ fF, $A_0 = 5$, $f_A = 35.4$ GHz). Here $Q = 0.70$ and the response is flat: $R_T = 250$ Ω (48.0 dBΩ), bandwidth 27.3 GHz, step overshoot 4.2 %, $R_I = 50$ Ω.</p>
+<p>The real two-pole amplifier stays flat longer than the ideal one-pole amplifier and reaches its −3 dB point later. That is the $\sqrt2$ gain of the Butterworth design, drawn.</p>
+<ul>
+<li>Lower $f_A$: $Q$ rises and the badge moves from Butterworth to peaking and then ringing. The frequency response grows a bump, and the step overshoots and rings.</li>
+<li>Raise $f_A$ well above the default: the peaking goes, but the bandwidth falls back towards the one-pole curve.</li>
+<li>Lower $C_T$ at the default $f_A$: $Q$ rises too, which is the trap below.</li>
+</ul>
 </details>
 
 <div class="tbl-wrap"><table class="tbl">
@@ -424,7 +436,8 @@ Course.demo('#demo-zt', {
 
 <div class="trap"><p><b>A faster amplifier is not always better, and a smaller photodiode can make a TIA unstable.</b> Reduce $C_T$ (a smaller detector, a better package) without re-tuning and $f_I$ rises toward $f_A$: $Q$ goes up and the response peaks. A TIA is designed <i>for</i> a capacitance.</p></div>
 <details class="inwords"><summary>In words</summary>
-<p>Instinct says less capacitance is always good, and for the plain resistor of Section 1 it was. In a feedback TIA the damping depends on how far apart the two poles are, and the input pole depends on $C_T$: changing the detector moves one of them. The TIA and the photodiode are one design, not two.</p>
+<p>Instinct says less capacitance is always good, and for the plain resistor of Section 1 it was.</p>
+<p>In a feedback TIA the damping depends on how far apart the two poles are. The input pole depends on $C_T$, so changing the detector moves one of them. The TIA and the photodiode are one design, not two.</p>
 </details>
 </section>
 
@@ -439,7 +452,8 @@ $$ R_T \;\le\; \frac{A_0 f_A}{2\pi\,C_T\,BW_{3\mathrm{dB}}^2} $$
 <div class="where">$A_0 f_A$ gain-bandwidth product of the amplifier stage, roughly proportional to the transistor $f_T$ · with the input transistor sized to the detector, $C_T \approx 2C_D$</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>$R_F$ does not appear: once a flat response is demanded, the choice of feedback resistor is no longer free. For a plain resistor $R_T\times BW$ was fixed (H1.2); with feedback $R_T\times BW^2$ is fixed. Feedback bought the speed back, but the bill is still there, and at high speed it grows faster.</p>
+<p>$R_F$ does not appear: once a flat response is demanded, the feedback resistor is no longer a free choice.</p>
+<p>For a plain resistor $R_T\times BW$ was fixed (H1.2). With feedback $R_T\times BW^2$ is fixed. So feedback bought the speed back, but the bill is still there, and at high speed it grows faster.</p>
 </details>
 <p>Where (H1.9) comes from: following Säckinger (2018) §6.2 and Appendix H <a class="cite" href="#src-1">[1]</a>, a response without peaking ($Q \le 1/\sqrt2$) cannot reach past $\omega_0$; bound the bandwidth by $\omega_0$ of (H1.6) and replace $R_F$ by $R_T$.</p>
 <div class="deriv">
@@ -457,7 +471,8 @@ $$ R_T \;\le\; \Big(\sqrt[4]{\,2^{1/(n+1)}-1\,}\Big)^{n+2}\,\frac{(A_0 f_A)^{n+1
 <div class="where">$n$ number of post-amplifier stages, each a second-order Butterworth with the same gain-bandwidth product · extra stages help whenever $A_0f_A/BW \gtrsim 2$</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>For $n = 0$ the first factor is 1 and (H1.10) falls back to (H1.9). Each extra stage multiplies in another $A_0 f_A$, which helps when there is spare gain-bandwidth, but divides by another power of the bandwidth, which hurts when the bandwidth is close to what the technology can give; hence the headroom condition of about 2.</p>
+<p>For $n = 0$ the first factor is 1, and (H1.10) falls back to (H1.9).</p>
+<p>Each extra stage multiplies in another $A_0 f_A$, which helps when there is spare gain-bandwidth. But it also divides by another power of the bandwidth, which hurts when the bandwidth is close to what the technology can give. Hence the headroom condition of about 2.</p>
 </details>
 
 <p>The demo plots these limits against bandwidth on logarithmic axes. Everything above a line cannot be built with the chosen technology and capacitance. The dashed lines lie above the solid one only while the headroom $A_0 f_A/BW_{3\mathrm{dB}}$ is larger than about 2.</p>
@@ -496,8 +511,12 @@ Course.demo('#demo-limit', {
 });
 </script>
 <details class="inwords"><summary>In words</summary>
-<p>At the defaults (177 GHz, 150 fF, 27.4 GHz) the TIA alone reaches at most 250 Ω (48.0 dBΩ), the same 250 Ω as the first demo and Säckinger's 40 Gb/s prediction; one post-amplifier stage allows 834 Ω. The headroom $A_0f_A/BW$ is 6.5, and a feedback resistor of 250 Ω has a thermal noise density of 8.1 pA/√Hz.</p>
-<p>Drag the bandwidth right: the dots slide down their lines and the noise climbs; doubling the bandwidth drops the solid line by four and doubles the resistor's noise density, the start of the $B^3$ noise law of <a data-ch-link="H2"></a>. A larger $A_0 f_A$ or a smaller $C_T$ moves all the lines up. When the headroom falls towards 2 the dashed lines meet the solid one and post-amplifiers stop helping.</p>
+<p>At the defaults (177 GHz, 150 fF, 27.4 GHz) the TIA alone reaches at most 250 Ω (48.0 dBΩ). That is the same 250 Ω as the first demo and Säckinger's 40 Gb/s prediction. One post-amplifier stage allows 834 Ω. The headroom $A_0f_A/BW$ is 6.5, and a 250 Ω feedback resistor has a thermal noise density of 8.1 pA/√Hz.</p>
+<ul>
+<li>Drag the bandwidth right: the dots slide down their lines and the noise climbs. Doubling the bandwidth drops the solid line by four and doubles the resistor's noise density, the start of the $B^3$ noise law of <a data-ch-link="H2"></a>.</li>
+<li>Raise $A_0 f_A$ or lower $C_T$: all the lines move up.</li>
+<li>Let the headroom fall towards 2: the dashed lines meet the solid one, and post-amplifiers stop helping.</li>
+</ul>
 </details>
 
 <div class="ex" data-title="from 40 Gb/s to a 100 GBd-class receiver">
@@ -587,7 +606,8 @@ $$ R_T \;\le\; \frac{A_0 f_A}{2\pi\,C_T\,BW_{3\mathrm{dB}}^2} \;\text{(H1.9)} \;
 <figcaption><b>Drawn:</b> three transistor-level TIA input stages, left to right: a common-source transistor with load $R_D$ and feedback $R_F$, a CMOS inverter self-biased by $R_F$, and a regulated cascode (a common-gate transistor whose gate is driven by a booster amplifier $-B$), with the key expression noted below each. Photocurrent enters on the blue wire. In the feedback circuits $A_0$ sets how hard the input node is held; in the regulated cascode the input transistor's own $1/g_m$, boosted by $B_0+1$, does the job.</figcaption>
 </figure>
 <details class="inwords"><summary>In words</summary>
-<p>Every TIA needs a low impedance at its input node so that the photodiode capacitance charges quickly. Shunt feedback makes that low impedance with a loop; the common-gate stage gets it directly, because the source of a transistor looks like a resistance $1/g_m$.</p>
+<p>Every TIA needs a low impedance at its input node, so that the photodiode capacitance charges quickly.</p>
+<p>Shunt feedback makes that low impedance with a loop. The common-gate stage gets it directly, because the source of a transistor looks like a resistance $1/g_m$.</p>
 </details>
 
 <p>In the inverter both transistors drive the same output node, so their transconductances add in the numerator and their output conductances add in the denominator. The common-gate stage has no feedback loop around it, so its two poles are separate and real.</p>
@@ -603,8 +623,8 @@ $$ R_T = R_D, \qquad \omega_{p1} = \frac{g_m}{C_T}, \qquad \omega_{p2} = \frac{1
 </div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>In the inverter both transistors carry the same bias current and both amplify the input, so it gets the transconductance of two transistors for the current of one: the most gain per milliampere.</p>
-<p>In the common-gate stage all the photocurrent flows through the input transistor into $R_D$, so $R_T = R_D$. The first pole is $C_T$ charged through $1/g_m$, the second is at the output. Changing the detector capacitance only moves the input pole, which is why there is no peaking for any $C_T$.</p>
+<p>The inverter gives the most gain per milliampere. Both transistors carry the same bias current and both amplify the input, so it gets the transconductance of two transistors for the current of one.</p>
+<p>In the common-gate stage all the photocurrent flows through the input transistor into $R_D$, so $R_T = R_D$. The first pole is $C_T$ charged through $1/g_m$; the second is at the output. Changing the detector capacitance moves only the input pole, which is why there is no peaking for any $C_T$.</p>
 </details>
 
 <div class="tbl-wrap"><table class="tbl">
@@ -615,7 +635,7 @@ $$ R_T = R_D, \qquad \omega_{p1} = \frac{g_m}{C_T}, \qquad \omega_{p2} = \frac{1
 <tr><td>Common-gate / regulated cascode</td><td>Tolerates large or unknown $C_D$</td><td>Extra noise from the input transistor and bias</td><td>Large-area detectors, wire-bonded photodiodes</td></tr>
 </tbody></table></div>
 <details class="inwords"><summary>In words</summary>
-<p>The table is a trade between noise and robustness: with a small, known photodiode capacitance the feedback stages give the lowest noise; with a large or uncertain one the common-gate family keeps the response stable, at a price in noise.</p>
+<p>The table is a trade between noise and robustness. With a small, known photodiode capacitance the feedback stages give the lowest noise. With a large or uncertain one the common-gate family keeps the response stable, at a price in noise.</p>
 </details>
 </section>
 
@@ -643,7 +663,8 @@ $$ DR = \frac{i_{\mathrm{ovl}}^{pp}}{i_{\mathrm{sens}}^{pp}} \quad(\text{NRZ, li
 <div class="where">$i_{\mathrm{sens}}^{pp}$ smallest peak-to-peak current for the target bit-error rate (BER) · $i_{\mathrm{lin}}^{pp}$ largest current for linear operation, e.g. at 1 dB gain compression or a stated total harmonic distortion (THD) · PAM4 = 4-level pulse-amplitude modulation</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>Why two forms: NRZ has only two levels, so a slightly squashed top level is still easy to decide. PAM4 has four levels whose spacing must stay equal, and a compressing amplifier squeezes the top levels together long before it reaches overload. For PAM4 the useful ceiling is therefore the linear limit.</p>
+<p>Why two forms: NRZ has only two levels, so a slightly squashed top level is still easy to decide.</p>
+<p>PAM4 has four levels whose spacing must stay equal. A compressing amplifier squeezes the top levels together long before it reaches overload. So for PAM4 the useful ceiling is the linear limit.</p>
 </details>
 
 <p>In the demo the band labelled "usable range" runs from the sensitivity to the upper limit. With a fixed $R_T$ and PAM4 it is narrow; adding gain-control range moves the upper limit to larger currents.</p>
@@ -687,8 +708,12 @@ Course.demo('#demo-dr', {
 });
 </script>
 <details class="inwords"><summary>In words</summary>
-<p>At the defaults (2.2 µA rms noise, $R_T = 500$ Ω, 400 mV$_{pp}$ output limit, no gain control, PAM4 at the KP4 limit) the sensitivity is $6\times3.41\times2.2 = 45$ µA, where the output is 22.5 mV. The linear limit (1 dB compression, $0.61\,V_{\max}/R_T$) is 488 µA and overload 800 µA. For PAM4 the usable range ends at the linear limit: 10.3 dB optical.</p>
-<p>Raise the gain-control range: a second curve lowers its gain at large currents and stays linear much further, so the linear limit moves right and the usable range grows. Switch to NRZ: the band now ends at overload, and the sensitivity moves. Lower the noise: the sensitivity line moves left.</p>
+<p>At the defaults (2.2 µA rms noise, $R_T = 500$ Ω, 400 mV$_{pp}$ output limit, no gain control, PAM4 at the KP4 limit) the sensitivity is $6\times3.41\times2.2 = 45$ µA, where the output is 22.5 mV. The linear limit (1 dB compression, $0.61\,V_{\max}/R_T$) is 488 µA, and overload is 800 µA. For PAM4 the usable range ends at the linear limit: 10.3 dB optical.</p>
+<ul>
+<li>Raise the gain-control range: a second curve lowers its gain at large currents and stays linear much further. The linear limit moves right and the usable range grows.</li>
+<li>Switch to NRZ: the band now ends at overload, and the sensitivity moves.</li>
+<li>Lower the noise: the sensitivity line moves left.</li>
+</ul>
 </details>
 
 <figure class="fig">
@@ -793,7 +818,8 @@ $$ L_S = \tfrac{2}{3}\,R_I^2\,C_T \qquad (\text{requires } C_D = 3C_I) $$
 })();
 </script>
 <details class="inwords"><summary>In words</summary>
-<p>Without the inductor both capacitors sit on one node and must be charged together through $R_I$. With it, the photodiode capacitance is partly isolated and the charging is spread out in time. The steeper fall of the solid curve above its corner is the signature of a higher-order response. The recipe needs $C_D = 3C_I$, as in these values.</p>
+<p>Without the inductor, both capacitors sit on one node and must be charged together through $R_I$. With it, the photodiode capacitance is partly isolated, and the charging is spread out in time.</p>
+<p>The steeper fall of the solid curve above its corner is the signature of a higher-order response. The recipe needs $C_D = 3C_I$, as in these values.</p>
 </details>
 
 <div class="ex" data-title="the cheap trick, checked">
@@ -858,7 +884,13 @@ $$ \begin{aligned} R_I &= \frac{1}{2\pi\,BW_{3\mathrm{dB}}\,C_T} = \frac{1}{2\pi
 <p><b>The shared challenge:</b> be quiet at about −6 dBm and linear at +4 dBm average power per lane (the 400GBASE-DR4 receive range), keep a bandwidth of about 35 GHz (56 GBd) or 60 GHz (112 GBd) while gain control follows that 10 dB optical range (a factor of 10 in photocurrent, 20 dB in transimpedance if the output is held constant), and keep channel-to-channel crosstalk low — all at roughly 200 mW per channel (158–238 mW in the table). In linear-drive pluggable optics (LPO) the TIA also absorbs part of the equalisation that a digital signal processor (DSP) used to do. <span class="asof">Product pages read in 2026; bandwidths are those of the parts in the table.</span></p>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>The box ties the chapter together: the quiet end is the noise of <a data-ch-link="H2"></a>, the linear end is the dynamic range of Section 6, the gain control is the loop of Fig H1.6, and the bandwidth is set by the transimpedance limit of Section 4.</p>
+<p>The box ties the chapter together:</p>
+<ul>
+<li>the quiet end is the noise of <a data-ch-link="H2"></a>;</li>
+<li>the linear end is the dynamic range of Section 6;</li>
+<li>the gain control is the loop of Fig H1.6;</li>
+<li>the bandwidth is set by the transimpedance limit of Section 4.</li>
+</ul>
 </details>
 </section>
 

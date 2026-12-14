@@ -120,7 +120,8 @@ $$ X(f) = \int_{-\infty}^{\infty} x(t)\,e^{-j2\pi ft}\,\dd t \qquad\Longleftrigh
 <div class="where">$x(t)$ waveform in volts or amperes · $X(f)$ its spectrum · $f$ frequency in Hz · $j = \sqrt{-1}$</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>Everything in the waveform that does not oscillate at $f$ averages away in the first integral. The two descriptions carry the same information. The sign of the exponent is the engineering convention: minus going to frequency, plus coming back.</p>
+<p>How the first integral works: everything in the waveform that does not oscillate at $f$ averages away. So the two descriptions carry the same information.</p>
+<p>The sign of the exponent is the engineering convention: minus going to frequency, plus coming back.</p>
 </details>
 
 <figure class="fig">
@@ -194,7 +195,8 @@ $$ y(t) = \int_{-\infty}^{\infty} h(\tau)\,x(t-\tau)\,\dd\tau \qquad\Longleftrig
 <div class="where">$h(t)$ impulse response (output for an infinitely short input) · $H(f)$ transfer function, its Fourier transform · $x$, $y$ input, output</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>Read the left side as a recipe: the output now is the input a time $\tau$ ago, weighted by $h(\tau)$, summed over all past delays. The right side says the same in frequency and is much simpler: each frequency component is multiplied by one number, $H$ at that frequency. That is why engineers prefer the frequency domain.</p>
+<p>Read the left side as a recipe: the output now is the input a time $\tau$ ago, weighted by $h(\tau)$, summed over all past delays.</p>
+<p>The right side says the same in frequency, and is much simpler: each frequency component is multiplied by one number, $H$ at that frequency. That is why engineers prefer the frequency domain.</p>
 </details>
 <p>Where (F2.4) comes from: write the input as a row of weighted impulses, let time invariance and linearity turn each into a shifted, weighted impulse response, then Fourier-transform the sum (following Grivet-Talocia &amp; Gustavsen, Eqs. (2.3)–(2.4) <a class="cite" href="#src-4">[4]</a>).</p>
 <div class="deriv">
@@ -268,7 +270,7 @@ $$ H(f) = \frac{1}{1 + j\,2\pi f RC}, \qquad f_{3\mathrm{dB}} = \frac{1}{2\pi RC
 <div class="where">$f_{3\mathrm{dB}}$: frequency where $|H|^2 = \tfrac12$</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>The bandwidth is set by a single product, $RC$; at $f_{3\mathrm{dB}}$ the output power is half the input power, the −3 dB point of the background box.</p>
+<p>The bandwidth is set by a single product, $RC$. At $f_{3\mathrm{dB}}$ the output power is half the input power: the −3 dB point of the background box.</p>
 </details>
 <p>The same time constant appears in the time domain. A step charges the capacitor exponentially towards $V_0$; the time between 10 % and 90 % is $(\ln 9)\,RC$, and replacing $RC$ by $1/(2\pi f_{3\mathrm{dB}})$ gives the rise-time rule.</p>
 
@@ -277,7 +279,8 @@ $$ v_{\mathrm{out}}(t) = V_0\big(1 - e^{-t/RC}\big), \qquad t_r = (\ln 9)\,RC = 
 <div class="where">$t_r$ rise time from 10 % to 90 % of the final value $V_0$ · $\ln 9/(2\pi) = 0.350$</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>This rule ties the two pictures together: know the bandwidth and you know the edge time; a link with twice the bandwidth has edges twice as fast. $\ln 9 \approx 2.2$ is the $2.2RC$ of Fig F2.3.</p>
+<p>This rule ties the two pictures together: know the bandwidth and you know the edge time. A link with twice the bandwidth has edges twice as fast.</p>
+<p>$\ln 9 \approx 2.2$ is the $2.2RC$ of Fig F2.3.</p>
 </details>
 <p>Where (F2.7) comes from: the capacitor charges through $R$, which gives a first-order differential equation; solve it for a step, read off the 10 % and 90 % times, and use $f_{3\mathrm{dB}}$ from (F2.6) (following Agrawal §5.2.4, Eqs. (5.2.4)–(5.2.7) <a class="cite" href="#src-3">[3]</a>).</p>
 <div class="deriv">
@@ -307,7 +310,8 @@ $$ H(s) = \frac{1}{1 + \dfrac{s}{\omega_0 Q} + \dfrac{s^2}{\omega_0^2}} \;=\; \f
 <div class="where">$\omega_0 = 2\pi f_0$ natural (pole) frequency · $Q$ pole quality factor · $\zeta$ damping factor · $\gamma$ damping rate (the form used for lasers in <a data-ch-link="C2"></a>) · poles are complex for $Q \gt 0.5$</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>Three names describe the same damping, $Q$, $\zeta$ and $\gamma$: a large $Q$ means little damping, a small $Q$ heavy damping. And $\omega_0$ only scales the frequency axis, so $Q$ alone fixes the shape.</p>
+<p>Three names describe the same damping: $Q$, $\zeta$ and $\gamma$. A large $Q$ means little damping, a small $Q$ heavy damping.</p>
+<p>$\omega_0$ only scales the frequency axis, so $Q$ alone fixes the shape.</p>
 </details>
 <p>Setting $|H|^2 = \tfrac12$ and solving for the frequency gives the 3 dB bandwidth: the natural frequency times a factor $\rho$ that depends only on $Q$.</p>
 
@@ -322,7 +326,7 @@ $$ |H|_{\max} = \frac{Q}{\sqrt{1 - \frac{1}{4Q^2}}}\;\; \big(Q \gt \tfrac{1}{\sq
 <div class="where">$|H|_{\max}$ peak gain relative to DC · OS overshoot as a fraction of the step</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>Note that the two thresholds differ: between $Q = 1/2$ and $Q = 1/\sqrt2$ the step already overshoots a little, but the gain curve has no peak yet.</p>
+<p>The two thresholds differ. Between $Q = 1/2$ and $Q = 1/\sqrt2$ the step already overshoots a little, but the gain curve has no peak yet.</p>
 </details>
 
 <p>The demo below also marks the noise bandwidth $\mathrm{BW}_n$, the width of an ideal brick-wall filter that passes the same white-noise power as $H(f)$: $\mathrm{BW}_n = \int_0^\infty |H(f)|^2\,\dd f$ for unit DC gain. Section 7 derives it as (F2.16).</p>
@@ -459,8 +463,10 @@ Course.demo('#demo-second', {
 });
 </script>
 <details class="inwords"><summary>In words</summary>
-<p>At the defaults ($f_0$ = 30 GHz, $Q = 0.707$, Butterworth, the flattest gain) $f_{3\mathrm{dB}}$ = 30.0 GHz, with no peaking; the noise bandwidth is 33.3 GHz, the 10–90 % rise time 11.4 ps and the overshoot 4.3 %; $t_r f_{3\mathrm{dB}} = 0.343$.</p>
-<p>Raise $Q$: the bandwidth grows for the same $f_0$, the gain peaks and the step rings, while $t_rf_{3\mathrm{dB}}$ stays close to 0.35 until the peaking is strong. Below 0.707 the peaking is gone, the bandwidth shrinks, and the overshoot disappears at $Q = 1/2$. Moving $f_0$ only slides the curves along the axes.</p>
+<p>At the defaults ($f_0$ = 30 GHz, $Q = 0.707$, Butterworth, the flattest gain):</p>
+<ul><li>$f_{3\mathrm{dB}}$ = 30.0 GHz, with no peaking;</li><li>noise bandwidth 33.3 GHz;</li><li>10–90 % rise time 11.4 ps; overshoot 4.3 %;</li><li>$t_r f_{3\mathrm{dB}} = 0.343$.</li></ul>
+<p>What the controls do:</p>
+<ul><li>$Q$ up: the bandwidth grows for the same $f_0$, the gain peaks and the step rings. $t_rf_{3\mathrm{dB}}$ stays close to 0.35 until the peaking is strong.</li><li>$Q$ below 0.707: the peaking is gone and the bandwidth shrinks. The overshoot disappears at $Q = 1/2$.</li><li>$f_0$: only slides the curves along the axes.</li></ul>
 </details>
 
 <div class="tbl-wrap"><table class="tbl">
@@ -474,7 +480,8 @@ Course.demo('#demo-second', {
 </tbody></table></div>
 <p>$\mathrm{BW}_n$ is the noise bandwidth defined above the demo. The values are computed from the equations above; they match Säckinger Tables <a class="cite" href="#src-1">[1]</a> 4.7, H.1, H.2, his Eq. (H.8) for $Q = 1$, and the overshoots quoted after Table H.3.</p>
 <details class="inwords"><summary>In words</summary>
-<p>Read down the table: as $Q$ grows the bandwidth ratio grows, the overshoot grows with it, and peaking appears last, only above Butterworth.</p>
+<p>Read down the table. As $Q$ grows:</p>
+<ul><li>the bandwidth ratio grows;</li><li>the overshoot grows with it;</li><li>peaking appears last, only above Butterworth.</li></ul>
 </details>
 </section>
 
@@ -489,7 +496,7 @@ $$ H_{\mathrm{tot}}(f) = \prod_i H_i(f), \qquad t_{r,\mathrm{tot}}^2 \approx \su
 <div class="where">$t_{r,i}$, $f_i$ rise time and 3 dB bandwidth of block $i$ · exact for Gaussian responses, an estimate otherwise</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>Rise times add like the sides of a right triangle, not like a plain sum: a chain of fast blocks is slower than its slowest block, but not as slow as the plain sum would suggest.</p>
+<p>Rise times add like the sides of a right triangle, not like a plain sum. So a chain of fast blocks is slower than its slowest block, but not as slow as the plain sum would suggest.</p>
 </details>
 <p>The appendix tests the rule on a chain of identical single-pole stages, where the exact answer is known: the rule is slightly optimistic.</p>
 
@@ -670,8 +677,11 @@ Course.demo('#demo-eye', {
 });
 </script>
 <details class="inwords"><summary>In words</summary>
-<p>At the defaults (one-pole filter, $f_{3\mathrm{dB}}$ = 0.5 × baud, noise σ 8 % of the swing in a baud-rate band) the eye without noise is 91.4 % of the swing, the noise after the filter ±7.1 %, from a noise bandwidth of 0.79 × baud; the badge reads within FEC limit.</p>
-<p>Narrow the bandwidth and inter-symbol interference closes the eye: the edges are too slow to reach the levels within one bit. Widen it and the eye opens, but the noise grows as the square root of the noise bandwidth: there is a best bandwidth in between. Compare where each filter gives its best eye.</p>
+<p>At the defaults (one-pole filter, $f_{3\mathrm{dB}}$ = 0.5 × baud, noise σ 8 % of the swing in a baud-rate band) the badge reads within FEC limit.</p>
+<ul><li>The eye without noise is 91.4 % of the swing.</li><li>The noise after the filter is ±7.1 %, from a noise bandwidth of 0.79 × baud.</li></ul>
+<p>Why there is a best bandwidth:</p>
+<ul><li>Narrower: inter-symbol interference closes the eye, because the edges are too slow to reach the levels within one bit.</li><li>Wider: the eye opens, but the noise grows as the square root of the noise bandwidth.</li></ul>
+<p>Compare where each filter gives its best eye.</p>
 </details>
 </section>
 
@@ -686,7 +696,7 @@ $$ \sigma^2 = \avg{n^2(t)} = \int_0^{\infty} S_n(f)\,|H(f)|^2\,\dd f \;\;\xright
 <div class="where">$n(t)$ noise waveform · $\avg{\cdot}$ time average · $S_n(f)$ one-sided PSD in $\mathrm{V^2/Hz}$ or $\mathrm{A^2/Hz}$ · $S_0$ white (flat) density · $\sigma$ rms noise · $H(f)$ normalised to 1 at low frequency</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>So for white noise all you need is one density and one bandwidth: multiply them and take the square root.</p>
+<p>For white noise all you need is one density and one bandwidth: multiply them and take the square root.</p>
 </details>
 <p>That remaining integral, divided by the low-frequency gain squared, is the noise bandwidth. It is larger than $f_{3\mathrm{dB}}$ because the filter still passes noise beyond its corner.</p>
 
@@ -695,7 +705,8 @@ $$ \mathrm{BW}_n = \frac{1}{|H_0|^2}\int_0^{\infty} |H(f)|^2\,\dd f, \qquad \mat
 <div class="where">$\mathrm{BW}_n$ width of the brick-wall filter that passes the same white-noise power · $H_0$ low-frequency gain · second-order values are in the table above</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>Replace the real roll-off by an ideal rectangle of the same height, chosen to pass the same noise power: its width is the noise bandwidth. For a single pole it is about 57 % wider than the 3 dB bandwidth.</p>
+<p>What the noise bandwidth is: replace the real roll-off by an ideal rectangle of the same height, chosen to pass the same noise power. Its width is the noise bandwidth.</p>
+<p>For a single pole it is about 57 % wider than the 3 dB bandwidth.</p>
 </details>
 <p>Where (F2.16) comes from: ask how wide a brick-wall filter with the same low-frequency gain must be to pass the same white-noise power as $H(f)$, using (F2.15); for one pole the integral is an arctangent (following Säckinger §4.5, Eq. (4.44) and Table 4.7 <a class="cite" href="#src-1">[1]</a>).</p>
 <div class="deriv">
@@ -767,9 +778,9 @@ $$ \avg{v_n^2} = 4kTR \cdot \frac{\pi}{2}\cdot\frac{1}{2\pi RC} = \frac{kT}{C} $
 </div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>Note the direction: a larger resistor has more noise voltage but less noise current.</p>
-<p>So the largest source dominates, and a small one hardly matters.</p>
-<p>Why $R$ cancels: a larger $R$ has more noise density but a narrower bandwidth, and the two cancel exactly. The smaller the capacitor, the larger the noise voltage on it.</p>
+<p>Thermal noise of a resistor: note the direction. A larger resistor has more noise voltage but less noise current.</p>
+<p>Sources adding as squares: the largest source dominates, and a small one hardly matters.</p>
+<p>kT/C: why $R$ cancels. A larger $R$ has more noise density but a narrower bandwidth, and the two cancel exactly. So the smaller the capacitor, the larger the noise voltage on it.</p>
 </details>
 
 <div class="tbl-wrap"><table class="tbl">
@@ -783,7 +794,8 @@ $$ \avg{v_n^2} = 4kTR \cdot \frac{\pi}{2}\cdot\frac{1}{2\pi RC} = \frac{kT}{C} $
 <tr><td>Shot noise, 1 mA</td><td class="num">—</td><td class="num">17.9 pA/√Hz</td></tr>
 </tbody></table></div>
 <details class="inwords"><summary>In words</summary>
-<p>As the resistor grows, the voltage density rises and the current density falls; and shot noise at 1 mA is almost the same as the thermal current noise of 50 Ω.</p>
+<p>Two things the table shows:</p>
+<ul><li>as the resistor grows, the voltage density rises and the current density falls;</li><li>shot noise at 1 mA is almost the same as the thermal current noise of 50 Ω.</li></ul>
 </details>
 
 <div class="ex" data-title="50 Ω and 1 mA in a 30 GHz receiver">
@@ -815,7 +827,7 @@ $$ \begin{aligned} Q(x) &= \int_x^{\infty}\frac{e^{-u^2/2}}{\sqrt{2\pi}}\,\dd u 
 </div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>The exponent goes as $x^2$, which is why the tail is so steep: a small step in $x$ moves $Q$ by many decades.</p>
+<p>Why the tail is so steep: the exponent goes as $x^2$. So a small step in $x$ moves $Q$ by many decades.</p>
 </details>
 <p>With the threshold midway, each level is half the swing away from it. A bit is read wrongly when the noise exceeds that distance, so the argument of $Q$ is $v_{pp}/2\sigma$. The same ratio, squared, is the signal-to-noise ratio.</p>
 
@@ -824,7 +836,7 @@ $$ \mathrm{BER} = Q\!\left(\frac{v_{pp}}{2\sigma}\right), \qquad \mathrm{SNR} = 
 <div class="where">BER bit-error ratio · $v_{pp}$ peak-to-peak swing at the decision point · threshold midway, equal noise on both levels · SNR signal-to-noise power ratio, mean-free signal power $(v_{pp}/2)^2$ over $\sigma^2$</div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>So one number, $v_{pp}/2\sigma$, sets both the error ratio and the SNR.</p>
+<p>One number, $v_{pp}/2\sigma$, sets both the error ratio and the SNR.</p>
 </details>
 <p>Where (F2.23) comes from: each level arrives with Gaussian noise (F2.21) centred on it; an error is the part of that Gaussian beyond the midway threshold, averaged over equally likely zeros and ones (following Säckinger §4.2, Eqs. (4.7)–(4.8) <a class="cite" href="#src-1">[1]</a>).</p>
 <div class="deriv">
@@ -845,7 +857,8 @@ $$ \mathrm{BER} = Q\!\left(\frac{v_{pp}}{2\sigma}\right), \qquad \mathrm{SNR} = 
 </tbody></table></div>
 <p>At $10^{-12}$ the swing must be $v_{pp} = 2 \times 7.03\,\sigma = 14.1\,\sigma$. The odd target $2.4\times10^{-4}$ is the error ratio that the optical PAM4 clauses of IEEE 802.3 budget at the input of the forward error correction (FEC) — <a data-ch-link="I4"></a>.</p>
 <details class="inwords"><summary>In words</summary>
-<p>Each further three decades of error ratio cost only a small step in the ratio, and the step shrinks as the error ratio falls: from $10^{-3}$ to $10^{-6}$ it rises by about 1.7, from $10^{-12}$ to $10^{-15}$ by less than one, 1.1 dB of SNR.</p>
+<p>The pattern: each further three decades of error ratio cost only a small step in $v_{pp}/2\sigma$, and the step shrinks as the error ratio falls.</p>
+<ul><li>From $10^{-3}$ to $10^{-6}$: up by about 1.7.</li><li>From $10^{-12}$ to $10^{-15}$: up by less than one, 1.1 dB of SNR.</li></ul>
 </details>
 
 <p><b>What the demo below computes.</b> The voltage at the decision point is the zero level, 0, or the one level, $v_{pp}$, plus Gaussian noise of rms $\sigma$ (card (F2.21)); the receiver decides "1" when it is above the threshold $v_{th}$. An error is noise that carries a level across the threshold, and its probability is the Gaussian tail $Q(x)$ of (F2.22), with $x$ the distance to the threshold counted in $\sigma$:</p>
@@ -916,8 +929,10 @@ Course.demo('#demo-tail', {
 });
 </script>
 <details class="inwords"><summary>In words</summary>
-<p>At the defaults (500 mV swing, σ = 40 mV, threshold in the middle at 250 mV) each tail is $Q(6.25) = 2.1\e{-10}$, so the BER is $2.1\e{-10}$ at $v_{pp}/2\sigma$ = 6.25 (SNR 15.9 dB): one error every 48.7 ms at 100 Gb/s, and the badge reads correctable by FEC. The FEC input needs 3.49, $10^{-12}$ needs 7.03.</p>
-<p>Lower the noise a little and the operating point slides down the steep curve past $10^{-12}$. Move the threshold off centre: one tail grows much faster than the other shrinks, which is why (F2.23) assumes a midway threshold.</p>
+<p>At the defaults (500 mV swing, σ = 40 mV, threshold in the middle at 250 mV) the badge reads correctable by FEC.</p>
+<ul><li>Each tail is $Q(6.25) = 2.1\e{-10}$, so the BER is $2.1\e{-10}$ at $v_{pp}/2\sigma$ = 6.25 (SNR 15.9 dB).</li><li>That is one error every 48.7 ms at 100 Gb/s.</li><li>For comparison, the FEC input needs 3.49, and $10^{-12}$ needs 7.03.</li></ul>
+<p>What the controls do:</p>
+<ul><li>Noise a little lower: the operating point slides down the steep curve, past $10^{-12}$.</li><li>Threshold off centre: one tail grows much faster than the other shrinks. That is why (F2.23) assumes a midway threshold.</li></ul>
 </details>
 
 <div class="ex" data-title="A quarter less noise, five decades fewer errors">
