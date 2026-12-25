@@ -725,7 +725,7 @@ $$ V_{\mathrm{SSN}} \approx N\,\frac{\Delta I}{t_r}\,L_{\mathrm{eff}}, \qquad L_
 </div>
 <details class="inwords"><summary>In words</summary>
 <p>The first part, $L/n$, shrinks as bumps are added. The second, $\tfrac{n-1}{n}kL$, grows towards $kL$.</p>
-<p>So beyond a handful of bumps, adding more does almost nothing, because the coupling between the ground bumps does not divide down.</p>
+<p>So each added bump brings less, and no number of bumps gets below $kL$, because the coupling between the ground bumps does not divide down.</p>
 </details>
 <p>Where (J4.14) comes from: the $n$ ground bumps are in parallel, so they share one voltage and, being identical, split the return current equally. The voltage across any one of them is its own $L\,\dd I/\dd t$ plus the mutual terms from the other $n-1$, following Bogatin's two-pin case, Eq. (6-27) <a class="cite" href="#src-1">[1]</a>, with $n$ pins in place of two.</p>
 <div class="deriv">
@@ -820,7 +820,7 @@ Course.demo('#demo-ssn', {
 <li>Single-ended bounce: 380 mV, far above the 45 mV line (5 % of 0.9 V). The floor $kL = 6.0$ pH means 240 mV however many bumps are added.</li>
 <li>Differential CML with 5 % imbalance: 19.0 mV.</li>
 </ul>
-<p>Thirty-two bumps barely move the single-ended curve; with $k = 0$ the bumps really do divide the inductance. A slower edge or fewer drivers bring it under the line. Changing the circuit does far more than adding bumps.</p>
+<p>Even thirty-two bumps only bring the single-ended bounce down to about 260 mV, still far above the 45 mV line; with $k = 0$ the bumps really do divide the inductance. A slower edge or fewer drivers bring it under the line. Changing the circuit does far more than adding bumps.</p>
 </details>
 
 <div class="ex" data-title="16 single-ended lanes at 8 ps">
@@ -1133,7 +1133,7 @@ $$ \text{③}\;\; v_{\mathrm{gnd}} = L_g\,\frac{\dd I_{\mathrm{drv}}}{\dd t} \;\
 <details><summary>Why is "thicker bond wire" not a fix for a 30 GHz link?</summary><p>$|Z_L| = 2\pi f L$ is already 191 × $R_{\mathrm{ac}} \approx \rho\,\ell/(2\pi r\,\delta)$ (J4.5) at 30 GHz <b>for the 1 mm gold wire of the table (693 pH, $r = 12.5\um$)</b>: $130.6\,\Omega/0.684\,\Omega = 191$, and in $L_p = \frac{\mu_0\,\ell}{2\pi}\left[\ln\frac{2\ell}{r} - \frac34\right]$ (J4.1) $L$ depends on $r$ only through $\ln(2\ell/r)$: doubling $r$ takes $\ln(2\ell/r) - 0.75$ from 4.33 to 3.63, −16 %. Shortening cuts $L$ in proportion.</p></details>
 <details><summary>For 20 dB return loss at 26.6 GHz (100G PAM4), what L and C may a joint have?</summary><p>$L_{\max} = Z_0/(10\pi f)$ (J4.6) $= 50/(10\pi \times 26.6\e9) = 60\un{pH}$; $C_{\max} = 1/(10\pi f Z_0)$ (J4.6) $= 1/(10\pi \times 26.6\e9 \times 50) = 24\un{fF}$, each alone. Together, if $Z_\pi = \sqrt{L/C_{\mathrm{tot}}} = \sqrt{L/2C}$ (J4.8) $\approx 50\,\Omega$, they partly cancel.</p></details>
 <details><summary>A 2 V, 50 Ω TDR shows an inductive spike of 4 × 10⁻¹² V·s. What is L, and its peak with a 15 ps edge?</summary><p>$L = 4Z_0A_{\mathrm{ind}}/v_s$ (J4.9) $= 4 \times 50 \times 4\e{-12}/2 = 400\un{pH}$. $\rho_L \approx L/(2Z_0 t_r)$ (J4.10) $= 400\e{-12}/(100 \times 15\e{-12}) = 27\,\%$; the exact ramp response $\tfrac{\tau}{t_r}(1 - e^{-t_r/\tau})$, $\tau = L/2Z_0 = 4\un{ps}$, gives 26 %.</p></details>
-<details><summary>More ground bumps under 16 single-ended drivers barely cut the bounce. Why?</summary><p>$L_{\mathrm{eff}} = L(1 + (n-1)k)/n$ (J4.14) $\to kL$, not 0. With $k = 0.3$, 4 → 16 bumps only takes 9.5 to 6.9 pH. Lower $k$ or differential drivers do more.</p></details>
+<details><summary>Four times the ground bumps under 16 single-ended drivers cut the bounce by only about a quarter. Why?</summary><p>$L_{\mathrm{eff}} = L(1 + (n-1)k)/n$ (J4.14) $\to kL$, not 0. With $k = 0.3$, 4 → 16 bumps only takes 9.5 to 6.9 pH. Lower $k$ or differential drivers do more.</p></details>
 <details><summary>A 1 V, 1 W device: estimate its target impedance. Now the package adds 0.1 nH. Up to what frequency can board capacitors help?</summary><p>Target impedance $Z_{\mathrm{target}} = V_{dd}\cdot\text{ripple}/I_{\mathrm{transient}}$ (J4.15) with <b>5 % ripple and $I_{\mathrm{transient}} = \tfrac12 I_{\max}$</b>, $I_{\max} = P/V_{dd}$: $Z_{\mathrm{target}} = 0.05\,V_{dd} \cdot 2V_{dd}/P = 0.1\,V_{dd}^2/P$ (Bogatin Eq. (13-9) <a class="cite" href="#src-1">[1]</a>) $= 0.1 \times 1^2/1 = 0.1\,\Omega$. Package barrier, $Z_{\mathrm{target}} \lt 2\pi L_{\mathrm{pkg}} f_{\max}$ (J4.19): $f_{\max} = Z_{\mathrm{target}}/(2\pi L) = 0.1/(2\pi \times 0.1\e{-9}) = 159\un{MHz}$.</p></details>
 <details><summary>Why does a checkerboard lower each signal bump's loop inductance, not just the aggressor count?</summary><p>Four ground neighbours at one pitch carry the return in parallel, and their mutual with the signal subtracts, $L_{\mathrm{loop}} = L_a + L_b - 2M_{ab}$ (J4.3, Bogatin Eq. 6-12), generalised by the ground elimination (J4.11): $L_{\mathrm{loop}}$ falls from 3.3 to 1.68 pH and coupling by ≈ 27 dB. Counting removed aggressors predicts 3 dB.</p></details>
 </section>

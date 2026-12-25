@@ -818,7 +818,7 @@ $$ \begin{aligned} \gamma &= K f_R^2 + \gamma_0\ \text{(C2.11)} \\ &= 0.265\un{n
 <tr><td>Higher power, longer cavity, weaker facet coupling</td><td>raises $f_R$, $\tau_L$; lowers $C_e$</td><td>current, footprint, output efficiency</td></tr>
 </tbody></table></div>
 <details class="inwords"><summary>In words</summary>
-<p>Each row attacks one factor of the critical-level equation (C3.20), from a different side.</p>
+<p>The first two rows lower the returned light $f_{ext}$ itself. The last two raise the critical level $f_{ext}|_{crit}$ of (C3.20). Either way the aim is to keep $f_{ext}$ below $f_{ext}|_{crit}$.</p>
 </details>
 </section>
 
@@ -882,7 +882,7 @@ $$ \mathrm{RIN_{add}} = \left(\frac{1}{T}\frac{\dd T}{\dd f}\right)^{\!2}\frac{\
 <div class="dl"><div class="dm">$$ x = 1,\ T_{\min} \to 0: \quad \frac{1}{T}\frac{\dd T}{\dd f} = \frac{2}{f_0/Q} \;\Rightarrow\; \mathrm{RIN_{add}} = \frac{4\,\Delta\nu}{\pi\,(f_0/Q)^2} $$</div><div class="dw">half-way up a deep dip, the value used in the example below</div></div>
 </div>
 
-<p>The relative slope is zero at the bottom of the dip (for a non-zero $T_{\min}$) and far from the resonance, and largest on the flanks. It scales as $1/(f_0/Q)$, so the added RIN scales as $Q^2$.</p>
+<p>The relative slope is zero at the bottom of the dip (for a non-zero $T_{\min}$) and far from the resonance, and largest low on the flanks, near the bottom of a deep dip. It scales as $1/(f_0/Q)$, so the added RIN scales as $Q^2$.</p>
 
 <div class="demo" id="demo-fmam"></div>
 <script>
@@ -917,13 +917,13 @@ Course.demo('#demo-fmam', {
     ui.readout([
       ['Frequency noise Δν/π', Course.fmt(dn / Math.PI, 3) + ' Hz²/Hz'], ['Linewidth for −149 dB/Hz here', Course.fmt(dn * Math.pow(10, (-149 - now) / 10) / 1e6, 2) + ' MHz']
     ]);
-    ui.note('Slope: (1/T)·dT/df at the laser. Model: static ring (not modulated), through port T = (x² + T<sub>min</sub>)/(x² + 1), white frequency noise only, noise frequencies well inside the ring linewidth (above it the ring averages the jitter and the conversion falls). Real lasers add 1/f frequency noise. The worst points are the flanks, where a modulator is biased; added RIN scales as Q² and as Δν.');
+    ui.note('Slope: (1/T)·dT/df at the laser. Model: static ring (not modulated), through port T = (x² + T<sub>min</sub>)/(x² + 1), white frequency noise only, noise frequencies well inside the ring linewidth (above it the ring averages the jitter and the conversion falls). Real lasers add 1/f frequency noise. The worst points are low on the flanks, near the bottom of a deep dip; a modulator is biased on the flank. Added RIN scales as Q² and as Δν.');
   }
 });
 </script>
 <details class="inwords"><summary>In words</summary>
 <p>At the defaults (loaded Q 10 000, laser one half-linewidth from resonance, 1 MHz linewidth, 15 dB dip) the badge reads within 10 dB of the 200G limit.</p>
-<ul><li>The ring linewidth is $f_0/Q = 22.9$ GHz, and the laser sits on its flank, where the added RIN peaks.</li><li>The laser's frequency noise is $3.18\e{5}\,\mathrm{Hz^2/Hz}$. A linewidth of 0.59 MHz would be needed for −149 dB/Hz here.</li><li>On resonance the slope is zero, and the added RIN drops into a notch.</li></ul>
+<ul><li>The ring linewidth is $f_0/Q = 22.9$ GHz, and the laser sits half-way up its flank, at −146.7 dB/Hz. The added RIN peaks nearer the bottom of the dip, about 0.17 half-linewidths from resonance, at −131.7 dB/Hz.</li><li>The laser's frequency noise is $3.18\e{5}\,\mathrm{Hz^2/Hz}$. A linewidth of 0.59 MHz would be needed for −149 dB/Hz here.</li><li>On resonance the slope is zero, and the added RIN drops into a notch.</li></ul>
 </details>
 
 <div class="ex" data-title="a 1 MHz laser on a Q = 10 000 ring">

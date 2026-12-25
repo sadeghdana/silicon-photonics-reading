@@ -1573,7 +1573,7 @@ Course.demo('#demo-loss', {
 </script>
 <details class="inwords"><summary>In words</summary>
 <p>At the defaults (3 dB/cm, 10 mm of routing, 40 bends of 5 µm radius, strip):</p>
-<ul><li>One bend costs 0.012 dB.</li><li>The best radius is 10.5 µm, where the falling mismatch term meets the rising arc term.</li><li>Route budget: 3.00 dB in straight sections, 0.40 dB in bend joints and 0.09 dB in bend arcs. That is 3.49 dB in total, so 45 % of the power is delivered.</li></ul>
+<ul><li>One bend costs 0.012 dB.</li><li>The best radius is 10.5 µm, where the mismatch term falls exactly as fast as the arc term rises (the two curves cross earlier, near 9 µm).</li><li>Route budget: 3.00 dB in straight sections, 0.40 dB in bend joints and 0.09 dB in bend arcs. That is 3.49 dB in total, so 45 % of the power is delivered.</li></ul>
 <p>What the controls do:</p>
 <ul><li>Propagation loss: lower moves the best radius outwards, higher moves it inwards.</li><li>Radius towards 1 µm: the bend-joint bar grows until it dominates.</li><li>More bends: add up quickly.</li><li>Rib: moves the whole curve to larger radii.</li><li>Longer route: grows the straight-section bar.</li></ul>
 </details>
@@ -1687,7 +1687,8 @@ Course.demo('#demo-tpa', {
     }
     var xs = M.linspace(-5, 27, 65), lin = v.a * v.L / 10;
     var pts = xs.map(function (d) { return [d, M.dBm(out(M.fromdBm(d)))]; });
-    var i3 = null; pts.forEach(function (p) { if (i3 == null && (p[0] - lin - p[1]) > 1) i3 = p[0]; });
+    var i3 = null, ex = function (p) { return p[0] - lin - p[1]; };   /* 1 dB excess: interpolated between grid points */
+    pts.forEach(function (p, i) { if (i3 == null && ex(p) > 1) { var q = pts[i - 1]; i3 = q ? q[0] + (p[0] - q[0]) * (1 - ex(q)) / (ex(p) - ex(q)) : p[0]; } });
     var I13 = 0.02 / A, N13 = beta * I13 * I13 * tau / (2 * hv), P13 = M.dBm(out(0.02)), x13 = M.dBm(0.02);
     var sT = [{ name: 'With nonlinear absorption', pts: pts, color: 1 }, { name: 'Linear loss only', pts: xs.map(function (d) { return [d, d - lin]; }), color: 'var(--ink-3)', dash: true }];
     var mT = i3 != null ? [{ v: i3 }] : [], lT = [];
@@ -1702,7 +1703,7 @@ Course.demo('#demo-tpa', {
 </script>
 <details class="inwords"><summary>In words</summary>
 <p>At the defaults (10 mm, $\tau = 5$ ns, $A_{\mathrm{eff}} = 0.1\um^2$, 2 dB/cm, silicon) the output saturates in three stages:</p>
-<ul><li>at low power it follows the linear-loss line, $P_{\mathrm{out}} = P_{\mathrm{in}} - 2.0$ dB;</li><li>then it bends away from it, and the excess loss reaches 1 dB at 17.0 dBm;</li><li>at the highest powers it barely rises at all.</li></ul>
+<ul><li>at low power it follows the linear-loss line, $P_{\mathrm{out}} = P_{\mathrm{in}} - 2.0$ dB;</li><li>then it bends away from it, and the excess loss reaches 1 dB at 16.5 dBm;</li><li>at the highest powers it barely rises at all.</li></ul>
 <p>At 20 mW (13.0 dBm), the power of the worked example, the intensity is 20.0 MW/cm² and the carrier density $5.5\e{15}\un{cm^{-3}}$.</p>
 <p>The carrier lifetime $\tau$ is the lever. Shorten it towards 0.1 ns and the 1 dB point moves to higher power; lengthen it and saturation comes sooner. The other controls:</p>
 <ul><li>A larger mode area does the same as a shorter lifetime, because the intensity falls.</li><li>A silicon-nitride core follows the linear line all the way.</li><li>A longer guide piles up more nonlinear loss.</li></ul>

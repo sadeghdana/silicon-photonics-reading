@@ -430,7 +430,7 @@ Course.demo('#demo-mv', {
     var xb = v.x * sc;
     if (v.T !== 25 && !isNaN(M25) && M25 >= 1.05 && M25 <= 100 && xb <= 112 && Math.abs(xb - v.x) > 0.3) {
       marks.push({ dim: [v.x, xb], y: M25, color: 8 }); av.push({ seg: [v.x, M25, xb, M25] });
-      lab.push({ at: [(v.x + xb) / 2, M25], color: 8, dirs: 's se n ne', gaps: [4, 8, 14, 22, 32, 48], text: (xb > v.x ? '+' : '−') + Math.abs(xb - v.x).toFixed(2) + ' %\nrestores M' });
+      lab.push({ at: [(v.x + xb) / 2, M25], color: 8, dirs: 's se n ne', gaps: [4, 8, 14, 22, 32, 48], text: 'bias ' + (xb > v.x ? '+' : '−') + Math.abs(100 * (sc - 1)).toFixed(1) + ' %\nrestores M' });
     }
     ui.plot({
       x: { label: 'Reverse bias, % of V_br(25 °C)', min: 70, max: 112, short: 'V / V_br (%)' }, y: { label: 'Avalanche gain M', log: true, min: 1, max: 100 },
@@ -444,7 +444,7 @@ Course.demo('#demo-mv', {
 </script>
 <details class="inwords"><summary>In words</summary>
 <p>At the defaults (bias 94.9 % of the 25 °C breakdown voltage, $n = 2$, 85 °C, germanium-on-silicon $\gamma$):</p>
-<ul><li>The breakdown voltage has risen to 103.0 %.</li><li>The gain at the fixed bias has fallen from 10.1 at 25 °C to 6.6. There a 1 % bias change moves it by 11 %.</li><li>Raising the bias by 2.85 % restores $M$.</li></ul>
+<ul><li>The breakdown voltage has risen to 103.0 %.</li><li>The gain at the fixed bias has fallen from 10.1 at 25 °C to 6.6. There a 1 % bias change moves it by 11 %.</li><li>Raising the bias by 3 %, to 97.7 % of the 25 °C breakdown voltage, restores $M$.</li></ul>
 <p>What the controls do:</p>
 <ul><li>$\gamma$ of InGaAs/InP: the curve moves much further right, and the gain at that bias collapses.</li><li>Below 25 °C: the curve moves left and the gain rises. Push the bias up as well and the badge warns of breakdown.</li><li>Larger $n$: keeps the gain low until the bias is closer to breakdown.</li></ul>
 </details>
@@ -798,7 +798,7 @@ Course.demo('#demo-ber', {
 </div>
 <details class="inwords"><summary>In words</summary>
 <p>Two wins for the smaller $k$:</p>
-<ul><li>at the same gain it wins by about a decibel, because its $F$ is less than half;</li><li>the bigger win: it can use far more gain, the optimum moving from 10 to 36.</li></ul>
+<ul><li>at the same gain it wins by about a decibel, because its $F$ is less than half;</li><li>the bigger win: it can use far more gain, the optimum moves from about 15 ($k = 0.5$) to 36 ($k = 0.09$).</li></ul>
 </details>
 </section>
 

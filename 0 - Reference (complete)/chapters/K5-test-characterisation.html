@@ -750,7 +750,7 @@ Course.demo('#demo-ring', {
     ui.plot(o);
     ui.readout([['If under-coupled: intrinsic Q_i, loss α', Course.fmt(Qu, 3) + ', ' + al(Qu).toFixed(2) + ' dB/cm'], ['If over-coupled: intrinsic Q_i, loss α', Course.fmt(Qo, 3) + ', ' + al(Qo).toFixed(2) + ' dB/cm']]);
     ui.badge(p[4] / v.st < 3 ? 'Step too coarse for this linewidth' : Math.abs(e) < 0.05 ? 'Fit within 5 %' : 'Fit off by > 5 %', p[4] / v.st < 3 ? 'bad' : Math.abs(e) < 0.05 ? 'good' : 'warn');
-    ui.note('Model: one Lorentzian dip at 1550 nm on a sloped coupler baseline, additive Gaussian detector noise (fixed seed), n<sub>g</sub> = 4.2. The fit is a 5-parameter Levenberg–Marquardt on linear power. The two loss values bracket the truth: the power spectrum alone cannot say which regime the ring is in (<a data-ch-link="B4"></a>).');
+    ui.note('Model: one Lorentzian dip at 1550 nm on a sloped coupler baseline, additive Gaussian detector noise (fixed seed), n<sub>g</sub> = 4.2. The fit is a 5-parameter Levenberg–Marquardt on linear power. One of the two loss values is the true one, within the fit error: the power spectrum alone cannot say which regime the ring is in (<a data-ch-link="B4"></a>).');
   }
 });
 </script>
@@ -760,7 +760,7 @@ Course.demo('#demo-ring', {
 <li>Under-coupled, that means $Q_i = 76\,500$ and 9.66 dB/cm.</li>
 <li>Over-coupled, $Q_i = 1.46\e{5}$ and 5.08 dB/cm.</li>
 </ul>
-<p>The two values bracket the truth, and the power spectrum cannot say which applies.</p>
+<p>One of the two values is the true loss, within the fit error, and the power spectrum cannot say which.</p>
 <p>A coarser step thins the points across the dip until the fit fails. A higher $Q$ narrows the dip, so the same step becomes coarse sooner. More noise makes the fitted $Q$ wander. Changing the extinction moves the two loss values apart or together.</p>
 </details>
 
@@ -1129,7 +1129,7 @@ $$ \begin{aligned} \mathrm{TL} &= \mathrm{USL} - U \;\text{(K5.20)} = 3.0 - 0.3 
 <details><summary>After 2x-thru de-embedding, a passive line shows $|S_{21}| = +0.4$ dB at 60 GHz. What happened, and what do you check?</summary><p>The fixture model removed more loss than the fixture has: halves not mirror images, or a gate cutting into the device. De-embed the 2x-thru itself (it must return a zero-length thru) and compare the halves' TDR.</p></details>
 <details><summary>Lab A reports a modulator bandwidth of 38 GHz, lab B 82 GHz. Name three explanations before blaming the device.</summary><p>(1) B quotes optical dB, the 6 dB(e) point. (2) A left probe and cable loss in the data. (3) Different reference photodiodes or calibration files. Then bias and temperature.</p></details>
 <details><summary>A 1310 nm ring shows FWHM 20 pm and 6 dB extinction; $n_g = 4.4$. What loss can you quote?</summary>$$ \begin{aligned} Q_L &= \frac{\lambda_0}{\delta\lambda} \;\text{(K5.14)} = \frac{1310}{0.020} = 6.55\e{4} \\ \mathrm{ER} &= -10\log_{10}T_0 \;\text{(K5.14)} = 6\un{dB} \;\Rightarrow\; T_0 = 0.251,\; \sqrt{T_0} = 0.501 \\ Q_i &= \frac{2Q_L}{1 \pm \sqrt{T_0}} \;\text{(K5.15)} = \frac{1.31\e{5}}{1.501} = 8.7\e{4}\;(\text{under}) \;\;\text{or}\;\; \frac{1.31\e{5}}{0.499} = 2.63\e{5}\;(\text{over}) \\ \alpha &= \frac{2\pi\,n_g}{Q_i\,\lambda} \;\text{(K5.15)} = \frac{2\pi \times 4.4}{8.7\e{4} \times 1.31\e{-6}} = 242\un{m^{-1}} \times \frac{4.343}{100} = 10.5\un{dB/cm}\;(\text{under}) \\ &\phantom{=}\;\text{or}\;\; \frac{2\pi \times 4.4}{2.63\e{5} \times 1.31\e{-6}} = 80\un{m^{-1}} \times \frac{4.343}{100} = 3.5\un{dB/cm}\;(\text{over}) \end{aligned} $$
-<p>Quote the bracket, 3.5–10.5 dB/cm, until a second measurement decides.</p></details>
+<p>Quote both values, 3.5 or 10.5 dB/cm, until a second measurement decides.</p></details>
 <details><summary>Your TDR has a 20 ps edge at the probe tip. Can it measure a 300 µm pad on silicon CPW?</summary>$$ \Delta x_{\min} \approx \frac{v\,t_r}{2} \;\text{(K5.10)} = \frac{118\um/\mathrm{ps} \times 20\un{ps}}{2} \approx 1.2\un{mm} $$
 <p>Four times the pad: the dip is shallow and wide, and its minimum is not the pad impedance. Fit a pad model instead.</p></details>
 <details><summary>Why is TRL's short line 477 µm for a 110 GHz kit, and what happens at 124 GHz?</summary><p>Line phase in degrees, on CPW with $\sqrt{\varepsilon_{\mathrm{eff}}} = \sqrt{6.45} = 2.54$:</p>

@@ -1496,14 +1496,14 @@ Course.demo('#demo-awg', {
     ui.plot({ mr: 130, h: 400, x: { label: 'Frequency offset (channel spacings)', min: -6, max: 6, short: 'Δν/Δν_ch' }, y: { label: 'Output transmission (dB)', min: -60, max: 13, tickMax: 0 }, series: ser, marks: mk });
     ui.badge(adj < -25 ? 'Adjacent XT < −25 dB' : adj < -18 ? 'Adjacent XT −25 to −18 dB' : 'Adjacent XT > −18 dB', adj < -25 ? 'good' : adj < -18 ? 'warn' : 'bad');
     ui.readout([['r.m.s. phase error of this draw', Math.sqrt(ph.reduce(function (a, b) { return a + b * b; }, 0) / Na).toFixed(2) + ' rad'],
-      ['Same σ_φ as a width error (500 nm strip, 200 µm arm)', (v.sig * 1.55 / (2 * Math.PI * 1.6e-3 * 200)).toFixed(2) + ' nm']]);
+      ['Set σ_φ as a width error (500 nm strip, 200 µm arm)', (v.sig * 1.55 / (2 * Math.PI * 1.6e-3 * 200)).toFixed(2) + ' nm']]);
     ui.note('Fourier-optics model: output k sums the arms with Gaussian power weights (both star couplers), a linear phase step 2π(ν − ν_k)/FSR and a random phase φ_j ~ N(0, σ_φ²) drawn once per "wafer". FSR = 12 lanes; star-coupler truncation and arm loss are ignored, so peak loss reflects phase errors only. Dashed lines: the mean background ≥ 2 lanes from each peak (black) and the predicted σ_φ²/N_eff (grey). With σ_φ = 0 the adjacent crosstalk is ≈ −46 dB: the floor you see is all fabrication.');
   }
 });
 </script>
 <details class="inwords"><summary>In words</summary>
 <p>At the defaults ($\sigma_\phi = 0.4$ rad per arm, 40 arms, draw 7) eight clean peaks sit on a ragged background: the phase-error floor.</p>
-<ul><li>Worst adjacent crosstalk −17.6 dB (output 2 at lane 1); worst centre loss 0.62 dB.</li><li>Mean background two or more lanes away: −22.8 dB. That almost meets the prediction $\sigma_\phi^2/N_{\mathrm{eff}}$ = −22.6 dB, with $N_{\mathrm{eff}} = 29$.</li><li>This draw's rms phase error, 0.36 rad, is the same as a 0.31 nm width error on a 200 µm arm.</li></ul>
+<ul><li>Worst adjacent crosstalk −17.6 dB (output 2 at lane 1); worst centre loss 0.62 dB.</li><li>Mean background two or more lanes away: −22.8 dB. That almost meets the prediction $\sigma_\phi^2/N_{\mathrm{eff}}$ = −22.6 dB, with $N_{\mathrm{eff}} = 29$.</li><li>This draw's rms phase error is 0.36 rad. The set value, $\sigma_\phi = 0.4$ rad, is the same as a 0.31 nm width error on a 200 µm arm.</li></ul>
 <p>What the controls do:</p>
 <ul><li>No phase error: the background drops away.</li><li>Larger error: raises the floor as its square.</li><li>More arms: lower the predicted floor as $N_{\mathrm{eff}}$ grows.</li><li>Each random draw: another wafer, with its own background and numbers.</li></ul>
 </details>
@@ -1728,7 +1728,7 @@ Course.demo('#demo-thermal', {
 <ul><li>lock it: the first row;</li><li>widen it: the second;</li><li>cancel the drift: the last three.</li></ul>
 </details>
 
-<div class="trap"><p><b>Putting laser and filter on the same chip does not make them track.</b> DFB 0.1 nm/K against silicon 0.07 nm/K walks 2.1 nm apart over 70 K (2.4 nm in <a data-ch-link="C4"></a>, which takes 0.066 nm/K for silicon): more than two 100 GHz channels.</p></div>
+<div class="trap"><p><b>Putting laser and filter on the same chip does not make them track.</b> DFB 0.1 nm/K against silicon 0.07 nm/K walks 2.1 nm apart over 70 K (<a data-ch-link="C4"></a>): more than two 100 GHz channels.</p></div>
 </section>
 
 <section class="sec" id="polar">

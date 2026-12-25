@@ -625,7 +625,7 @@ Course.demo('#demo-floor', {
       ],
       marks: mk
     }));
-    ui.badge(fl4 > 2.4e-4 ? 'PAM4 cannot close, at any power' : fl4 > 1e-6 ? 'PAM4 floor close to the FEC limit' : 'RIN floor far below the FEC limit', fl4 > 2.4e-4 ? 'bad' : fl4 > 1e-6 ? 'warn' : 'good');
+    ui.badge(fl4 > 2.4e-4 ? 'PAM4 cannot close, at any power' : fl4 > 1e-6 ? 'PAM4 floor below the FEC limit' : 'RIN floor far below the FEC limit', fl4 > 2.4e-4 ? 'bad' : fl4 > 1e-6 ? 'warn' : 'good');
     ui.readout([['Laser rms power fluctuation √(RIN·BWₙ)', (100 * r).toFixed(2) + ' %']]);
     ui.note('Model: Gaussian noise per level, σₖ² = (Iₙ² + 2q·Iₖ + RIN·Iₖ²)·BWₙ, equally spaced levels, optimum thresholds, ℛ = 0.8 A/W, no dark current, no intersymbol interference. NRZ and PAM4 are compared at the same symbol rate and noise bandwidth. Dashed: the same receiver with a noiseless laser. Floor: the BER at unlimited power, with its Q ceiling Q_max (for PAM4, that of the top eye). Lower the extinction ratio and the floor rises: the light that is always on carries RIN but no signal.');
   }
@@ -635,7 +635,7 @@ Course.demo('#demo-floor', {
 <p>At the defaults (RIN $-136$ dB/Hz, $I_n = 10$ pA/√Hz, 40 GHz, $ER = 5$ dB) the laser fluctuates by $r_I = 3.17$ %.</p>
 <ul>
 <li>NRZ: the solid curve follows its noiseless-laser partner closely. Its floor is below $10^{-30}$, with $\mathcal{Q}_{\max} = 16.4$.</li>
-<li>PAM4: the curve bends over into a floor at $6.2\times10^{-6}$, just below the FEC limit, with a top-eye ceiling of 4.1. It crosses the limit at $-10.9$ dBm, 1.88 dB later than with a noiseless laser.</li>
+<li>PAM4: the curve bends over into a floor at $6.2\times10^{-6}$, about 40 times below the FEC limit of $2.4\times10^{-4}$, with a top-eye ceiling of 4.1. It crosses the limit at $-10.9$ dBm, 1.88 dB later than with a noiseless laser.</li>
 </ul>
 <p>Raise the RIN and the PAM4 floor climbs past the FEC line: PAM4 then cannot close at any power. Lower the extinction ratio and the floor rises too. A wider noise bandwidth also raises it, because $r_I$ grows with the square root of bandwidth.</p>
 </details>

@@ -309,10 +309,10 @@ $$ \begin{aligned} \ell_{\mathrm{Cu}} &\approx \ell_0\left(\frac{R_{\mathrm{lane
 <tr><td>P802.3dj</td><td class="num">200G PAM4</td><td class="num">53.1 GHz</td><td class="num">≥ 1 m</td><td>SMF 500 m, 2 km (and 800G at 10, 40 km)</td></tr>
 </tbody></table></div>
 <details class="inwords"><summary>In words</summary>
-<p>Down the twinax column, 5, 3, 2, 1 m: copper squeezed out of the rack one generation at a time. In the last column multimode fibre stops at the 100G generation; at 200G the objectives are single-mode only.</p>
+<p>Down the twinax column, 5, 3, 2, 1 m: copper squeezed out of the rack one generation at a time. In the last column multimode fibre stops at the 100G generation; the 200G objectives of P802.3dj are single-mode only (200G multimode, 30 and 50 m, is a separate, unfinished project, P802.3ds).</p>
 </details>
 
-<div class="trap"><p><b>25G → 50G did not halve the Nyquist frequency</b> (PAM4 kept it at ~13 GHz), yet reach still fell from 5 m to 3 m: PAM4 eyes are a third of the height, so the same loss leaves less margin (<a data-ch-link="G2"></a>).</p></div>
+<div class="trap"><p><b>25G → 50G did not double the Nyquist frequency</b> (PAM4 kept it at ~13 GHz), yet reach still fell from 5 m to 3 m: PAM4 eyes are a third of the height, so the same loss leaves less margin (<a data-ch-link="G2"></a>).</p></div>
 <details class="inwords"><summary>In words</summary>
 <p>Copper reach depends on the modulation as well as on the Nyquist frequency: do not predict it from the frequency alone.</p>
 </details>
@@ -423,7 +423,7 @@ Course.demo('#demo-media', {
     putSpot(o, freeSpot(o, near([R, dac(R)], cl, false), tk), 2);
     ui.plot(o);
     ui.badge(best ? best.n : '—', best && best.e === 0 ? 'good' : best && best.e < 30 ? 'warn' : 'bad');
-    ui.note('Copper reach: IEEE 802.3 twinax objectives (bj, cd, ck, dj); 400G is the fitted trend, not a standard. AEC: 7 m from a vendor product page (Credo) at ≤ 100G per lane, scaled with the copper trend above that (an assumption). MMF SR: 802.3db, no 200G-per-lane multimode objective. Energy added above the host SerDes, both ends: retimed optics 2 × 17.5 pJ/bit, linear 2 × 10.6 pJ/bit (L1; L2 derives 10.4), AEC taken as half of an active optical cable (vendor claim "up to 50 % less"), coherent ZR an assumed 2 × 25 pJ/bit. Flight time 4.9 ns/m for copper and fibre alike (copper is slightly faster).');
+    ui.note('Copper reach: IEEE 802.3 twinax objectives (bj, cd, ck, dj); 400G is the fitted trend, not a standard. AEC: 7 m from a vendor product page (Credo) at ≤ 100G per lane, scaled with the copper trend above that (an assumption). MMF SR: 802.3db; not offered at 200G per lane, because P802.3dj has no multimode objective (P802.3ds, 30 and 50 m, is unfinished). Energy added above the host SerDes, both ends: retimed optics 2 × 17.5 pJ/bit, linear 2 × 10.6 pJ/bit (L1; L2 derives 10.4), AEC taken as half of an active optical cable (vendor claim "up to 50 % less"), coherent ZR an assumed 2 × 25 pJ/bit. Flight time 4.9 ns/m for copper and fibre alike (copper is slightly faster).');
   }
 });
 </script>
@@ -431,7 +431,7 @@ Course.demo('#demo-media', {
 <p>At the defaults (200G PAM4, 3 m, 8 lanes per port) passive copper reaches only 1.0 m. So the cheapest medium is the active electrical cable: +17.5 pJ/bit for both ends, 28 W on a 1.6 Tb/s port, with 15 ns of flight.</p>
 <ul>
 <li>At 1 m: passive copper takes over, with no added power.</li>
-<li>Beyond the AEC line at 200G, with no multimode objective: the choice jumps to single-mode DR, and the energy rises. Linear-drive optics lower the DR and FR energy.</li>
+<li>Beyond the AEC line at 200G, with no multimode objective in P802.3dj: the choice jumps to single-mode DR, and the energy rises. Linear-drive optics lower the DR and FR energy.</li>
 <li>At 25G copper reaches much further; at 400G (extrapolated) below a metre.</li>
 <li>Further out, the choice steps through FR, LR and coherent ZR.</li>
 </ul>

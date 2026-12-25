@@ -169,7 +169,7 @@ $$ \begin{gathered} N_{\mathrm{cells}} = \frac{L_x L_y L_z}{\Delta x^3}, \qquad 
 </details>
 
 <div class="ex" data-title="One directional coupler in 3D FDTD">
-<p>Box $20 \times 4 \times 2\um$, mesh $\Delta x = 22\un{nm}$ (Chrostowski <a class="cite" href="#src-1">[1]</a>'s 14–18 points per wavelength in silicon), with the cost relations (K3.1):</p>
+<p>Box $20 \times 4 \times 2\um$, mesh $\Delta x = 22\un{nm}$ (within Chrostowski <a class="cite" href="#src-1">[1]</a>'s 20–25 nm for silicon; about 20 points per wavelength in silicon at 1550 nm), with the cost relations (K3.1):</p>
 $$ \begin{aligned} N_{\mathrm{cells}} &= \frac{L_x L_y L_z}{\Delta x^3} = \frac{20\um}{22\un{nm}} \times \frac{4\um}{22\un{nm}} \times \frac{2\um}{22\un{nm}} = 909 \times 182 \times 91 = 1.5\e{7} \\[4pt] \Delta t &= \frac{\Delta x}{c\sqrt3} = \frac{22\un{nm}}{c\sqrt3} = 0.042\un{fs}, \qquad t_{\mathrm{sim}} = \frac{L\,\ng}{c} = \frac{20\um \times 4.2}{c} = 280\un{fs} \\[4pt] N_{\mathrm{steps}} &= \frac{t_{\mathrm{sim}}}{\Delta t} = \frac{280\un{fs}}{0.042\un{fs}} \approx 6\,600 \;\Rightarrow\; N_{\mathrm{cells}}\,N_{\mathrm{steps}} \approx 1.5\e{7} \times 6\,600 \approx 10^{11}\ \text{cell updates} \end{aligned} $$
 <p>Memory: six field arrays in single precision (4 bytes each), $6 \times 4\un{B} \times N_{\mathrm{cells}} = 24\un{B} \times 1.5\e{7} \approx 360\un{MB}$.</p>
 <p>Halve the mesh: work $\propto \Delta x^{-4}$ (K3.1), $2^4 = 16$× longer. A 200-device circuit is simulated from fitted S-matrices instead.</p>
@@ -193,7 +193,7 @@ Course.plot('#plot-mesh', {
 </script>
 <details class="inwords"><summary>In words</summary>
 <p>Going finer in 3D is much costlier than in 2D, and going coarser makes 3D cheaper faster.</p>
-<p>But the mesh must still give 14 to 18 points per wavelength in silicon, so the band is where the work is done.</p>
+<p>But the mesh must still resolve the wavelength in silicon: 20–25 nm gives about 18 to 22 points per wavelength at 1550 nm, so the band is where the work is done.</p>
 </details>
 
 <div class="tbl-wrap"><table class="tbl">

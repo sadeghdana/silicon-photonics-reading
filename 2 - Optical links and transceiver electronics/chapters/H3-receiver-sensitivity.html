@@ -561,8 +561,8 @@ Course.demo('#demo-rate', {
     var Np = Math.log(1 / (2 * tgt)) / 2;
     var calc = function (Bg) {
       var Bd = Bg / Math.log2(L), base = { L: L, er: Infinity, R: R, M: 1, F: 1, iT: v.i10 * 1e-6 * Math.pow(Bd / 10, p), BWn: 0.75 * Bd * 1e9, rin: 0, c: 0 };
-      var pin = G3.sens(base, tgt), apd = G3.bestM(base, tgt, v.k, Math.min(60, 340e9 / (0.5 * Bd * 1e9)));
-      return { pin: M.dBm(pin / 2), apd: M.dBm(apd.s / 2), M: apd.M, ql: M.dBm(Np * hv * Bg * 1e9) };
+      var pin = G3.sens(base, tgt), apd = G3.bestM(base, tgt, v.k, Math.min(60, 340e9 / (0.5 * Bd * 1e9))), cap = 340e9 / (0.5 * Bd * 1e9);
+      return { pin: M.dBm(pin / 2), apd: M.dBm(apd.s / 2), M: apd.M, capped: cap < 60 && apd.M > 0.995 * cap, ql: M.dBm(Np * hv * Bg * 1e9) };
     };
     var rates = M.logspace(1, 200, 36), rows = rates.map(calc), now = calc(v.B);
     var tab = [[10, -21.5, 'PIN'], [10, -27.7, 'APD'], [40, -9.1, 'PIN'], [40, -17.8, 'APD']];
@@ -571,7 +571,7 @@ Course.demo('#demo-rate', {
     /* at the readout rate: each curve's value as a dot, and the PIN-to-quantum-limit gap as an arrow */
     var nph = 1e-3 * Math.pow(10, now.pin / 10) / (hv * v.B * 1e9), inr = function (y) { return y > -60 && y < 0; };
     if (inr(now.pin) && inr(now.ql)) marks.push({ vdim: [now.ql, now.pin], x: v.B, color: 'var(--ink)', label: (now.pin - now.ql).toFixed(1) + ' dB' });
-    [[now.pin, 'PIN ' + mi(now.pin) + ' (' + Course.fmt(nph, 3) + ' photons/bit)', 1], [now.apd, 'APD ' + mi(now.apd) + ' at M_opt = ' + now.M.toFixed(1), 3], [now.ql, 'quantum limit ' + mi(now.ql) + ' (' + Np.toFixed(1) + ' photons/bit)', 7]].forEach(function (c) {
+    [[now.pin, 'PIN ' + mi(now.pin) + ' (' + Course.fmt(nph, 3) + ' photons/bit)', 1], [now.apd, 'APD ' + mi(now.apd) + (now.capped ? ' at the gain cap, M = ' : ' at M_opt = ') + now.M.toFixed(1), 3], [now.ql, 'quantum limit ' + mi(now.ql) + ' (' + Np.toFixed(1) + ' photons/bit)', 7]].forEach(function (c) {
       if (inr(c[0])) marks.push({ pt: [v.B, c[0]], color: c[2], label: c[1], anchor: v.B > 20 ? 'end' : 'start' });
       else marks.push({ text: c[1] + ', off the scale', at: [v.B > 20 ? v.B / 1.06 : v.B * 1.06, c[0] >= 0 ? -3 : -56], anchor: v.B > 20 ? 'end' : 'start', color: 'var(--s' + c[2] + ')' });
     });
@@ -594,7 +594,7 @@ Course.demo('#demo-rate', {
 <p>At the defaults (1 µA at 10 GBd, fixed technology $p = 1.5$, NRZ at $10^{-12}$, $k_A = 0.09$, read at 25.8 Gb/s):</p>
 <ul>
 <li>the PIN needs $-14.4$ dBm, about 9360 photons per bit;</li>
-<li>the APD at its best gain ($M_{\mathrm{opt}} = 26.4$) needs $-26.6$ dBm;</li>
+<li>the APD needs $-26.6$ dBm at $M = 26.4$, the highest gain its 340 GHz gain-bandwidth product allows (the optimum of (H3.7) would be about 46);</li>
 <li>the quantum limit is $-42.8$ dBm, 13.5 photons per bit, so the PIN sits 28.4 dB above it.</li>
 </ul>
 <p>At high rates the APD line closes in on the PIN, because a 340 GHz gain-bandwidth product caps the usable gain.</p>

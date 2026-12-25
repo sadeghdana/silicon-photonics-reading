@@ -847,7 +847,7 @@ Course.demo('#demo-mmi', {
     var C2 = window.C2, lam = v.lam / 1000, nc = C2.nOx(lam), ns = C2.nSi(lam), nr = C2.slab(ns, nc, nc, 0.22, lam, 'TE', 0);
     var k0 = 2 * Math.PI / lam, NA = Math.sqrt(nr * nr - nc * nc);
     var We = v.W + (lam / Math.PI) * Math.pow(nc / nr, 2) / NA;               /* Soldano & Pennings effective width, lateral TM */
-    var Lpi = 4 * nr * We * We / (3 * lam), M = Math.floor(We * k0 * NA / Math.PI);
+    var Lpi = 4 * nr * We * We / (3 * lam), M = Math.ceil(v.W * k0 * NA / Math.PI);   /* mode count ⌈2V/π⌉ */
     var off = v.inp === 'c' ? 0 : v.inp === 'p' ? We / 6 : We / 4, x0 = We / 2 - off, w0 = 0.4;   /* input Gaussian, waist 0.4 µm */
     var nr0 = C2.slab(C2.nSi(1.55), C2.nOx(1.55), C2.nOx(1.55), 0.22, 1.55, 'TE', 0), We0 = v.W + (1.55 / Math.PI) * Math.pow(C2.nOx(1.55) / nr0, 2) / Math.sqrt(nr0 * nr0 - Math.pow(C2.nOx(1.55), 2));
     var Lpi0 = 4 * nr0 * We0 * We0 / (3 * 1.55);                                /* design beat length at 1550 nm: the drawn device */
@@ -856,7 +856,7 @@ Course.demo('#demo-mmi', {
     for (m = 0; m < M; m++) {
       var kx = (m + 1) * Math.PI / We, num = 0, den = 0;
       for (i = 0; i <= 200; i++) { var x = We * i / 200, u = Math.sin(kx * x); num += Math.exp(-Math.pow((x - x0) / w0, 2)) * u; den += u * u; }
-      a.push(num / den); beta.push(v.ex ? Math.sqrt(k0 * k0 * nr * nr - kx * kx) : k0 * nr - kx * kx / (2 * k0 * nr));
+      a.push(num / den); beta.push(v.ex ? Math.sqrt(Math.max(k0 * k0 * nr * nr - kx * kx, 0)) : k0 * nr - kx * kx / (2 * k0 * nr));
     }
     var I = [], Imax = 0;
     for (var iz = 0; iz < NZ; iz++) {
@@ -906,7 +906,7 @@ Course.demo('#demo-mmi', {
 </script>
 <details class="inwords"><summary>In words</summary>
 <p>At the defaults (3 µm wide, centre input, 1550 nm):</p>
-<ul><li>Slab index 2.845; the section guides nine lateral modes.</li><li>$W_e = 3.05\um$ and $L_\pi = 22.8\um$.</li><li>The light opens into two spots at $3L_\pi/8 = 8.5\um$, the 1 × 2 length, and closes back into one spot at $3L_\pi/4 = 17.1\um$.</li></ul>
+<ul><li>Slab index 2.845; the section guides ten lateral modes.</li><li>$W_e = 3.05\um$ and $L_\pi = 22.8\um$.</li><li>The light opens into two spots at $3L_\pi/8 = 8.5\um$, the 1 × 2 length, and closes back into one spot at $3L_\pi/4 = 17.1\um$.</li></ul>
 <p>What the controls do:</p>
 <ul><li>Width: stretches every length as $W^2$.</li><li>Offset inputs, $W/6$ and $W/4$: need longer maps.</li><li>Wavelength: moves the images off the dashed lines, which stay at the 1550 nm lengths, because $L_\pi \propto 1/\lambda$.</li><li>Exact, non-paraxial $\beta_\nu$: blurs and shifts the images. In high-contrast silicon the quadratic law fails for high-order modes, which is why real MMI lengths are optimised numerically.</li></ul>
 </details>

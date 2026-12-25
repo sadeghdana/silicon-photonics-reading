@@ -260,7 +260,7 @@ $$ f_{\mathrm{baud}} = \frac{R_{\mathrm{line}}/N_{\mathrm{lane}}}{\log_2 M} $$
 </details>
 
 <figure class="fig">
-<svg class="sch" viewBox="0 0 720 232" role="img" aria-label="Five lane maps. 800G-DR4: eight fibres, one wavelength each. 800G-FR4: two fibres, four wavelengths each. 800G-DR8: sixteen fibres. 400G-SR4.2: four fibres, two wavelengths each travelling in opposite directions. 800G-LR1: two fibres, one coherent wavelength.">
+<svg class="sch" viewBox="0 0 720 232" role="img" aria-label="Five lane maps. 800G-DR4: eight fibres, one wavelength each. 800G-FR4: two fibres, four wavelengths each. 800G-DR8: sixteen fibres. 400G-SR4.2: eight fibres, two wavelengths each travelling in opposite directions. 800G-LR1: two fibres, one coherent wavelength.">
   <!-- panel 1: DR4 -->
   <text x="74" y="22" class="mid t">800G-DR4</text><text x="74" y="38" class="mid s">4 × 200G, 1 λ</text>
   <rect class="box" x="16" y="52" width="14" height="120"/><rect class="box" x="118" y="52" width="14" height="120"/>
@@ -317,7 +317,7 @@ $$ f_{\mathrm{baud}} = \frac{R_{\mathrm{line}}/N_{\mathrm{lane}}}{\log_2 M} $$
 <li>DR4 and DR8: a lane is a fibre pair.</li>
 <li>FR4: a lane is a wavelength, four colours sharing one fibre each way.</li>
 <li>LR1: a lane is one coherent wavelength.</li>
-<li>SR4.2: each of the four fibres carries two wavelengths travelling in opposite directions. That is how eight lanes fit on eight fibres.</li>
+<li>SR4.2: each of the eight fibres carries two wavelengths travelling in opposite directions. That is how eight lanes each way fit on eight fibres.</li>
 </ul>
 </details>
 </section>
@@ -682,7 +682,7 @@ $$ L_{\max} = \frac{A_{\max}}{\alpha(f_N)}, \qquad f_N = \frac{f_{\mathrm{baud}}
 </div>
 </div>
 <details class="inwords"><summary>In words</summary>
-<p>The linear dielectric term of (G5.8) grows faster than the square-root skin-effect term. So at tens of gigahertz dielectric loss dominates.</p>
+<p>The linear dielectric term of (G5.8) grows faster than the square-root skin-effect term. So its share of the loss rises with frequency. Which one dominates at a given frequency depends on the cable, through $a_c$ and $a_d$.</p>
 <p>(G5.9) is a ratio. The SerDes equaliser can recover a fixed number of decibels. The cable spends a number of decibels per metre at the Nyquist frequency. Dividing one by the other gives the metres.</p>
 </details>
 <p>Where (G5.9) comes from: loss in dB adds linearly with length, and the highest frequency a symbol stream needs is its Nyquist frequency, so the reach is reached when the cable loss at $f_N$, from (G5.8), uses up the whole equaliser range.</p>
@@ -907,7 +907,7 @@ $$ R_{\mathrm{line}} = 2\,\log_2 M \cdot f_{\mathrm{baud}} = 2 \times 4 \times 5
 <details><summary>800GBASE-DR4 and 800GBASE-FR4 carry the same 800 Gb/s. List four differences.</summary><p>Fibres: 8 (MPO-12) vs 2 (duplex). Wavelengths: one vs four (CWDM). Optics: DR4 has no mux/demux; FR4 needs both. Reach: 500 m (DR4-2: 2 km) vs 2 km. Only DR4 can break out to 4 × 200G.</p></details>
 <details><summary>Compute the symbol rate of a 100 Gb/s PAM4 lane with RS(544,514) FEC.</summary><p>$R_{\mathrm{line}} = R_{\mathrm{MAC}}\cdot\frac{257}{256}\cdot\frac{544}{514}$ (G5.2) $= 100 \times \tfrac{257}{256}\times\tfrac{544}{514} = 106.25\un{Gb/s}$; $f_{\mathrm{baud}} = \frac{R_{\mathrm{line}}/N_{\mathrm{lane}}}{\log_2 M}$ (G5.3), divided by 2 bits per symbol: $106.25/2 = 53.125\un{GBd}$.</p></details>
 <details><summary>An FR link is 2 km of 0.4 dB/km fibre with 8 connections at 0.4 dB. Does it fit 4.0 dB?</summary><p>$\mathrm{IL}_{\mathrm{ch}} = \alpha_{\mathrm{cab}}\,L + A_{\mathrm{con}}$ (G5.5) $= 0.4\times2 + 8\times0.4 = 0.8 + 3.2 = 4.0\un{dB}$: exactly at the limit, zero margin. Remove one patch panel or use 0.25 dB connectors (same sum: $0.8 + 8\times0.25 = 0.8 + 2.0 = 2.8$ dB).</p></details>
-<details><summary>Passive copper reached 5 m at 25G lanes but only 1 m at 200G. Why worse than 1/√f?</summary><p>Nyquist $f_N = f_{\mathrm{baud}}/2$ (G5.9) rose ×4.1 (12.9 → 53.1 GHz). Skin effect alone, $\alpha(f) = a_c\sqrt{f}$ (G5.8 with $a_d = 0$), gives ×2 in loss, $\sqrt{4.1}\approx 2$, so $L_{\max} = A_{\max}/\alpha(f_N)$ (G5.9) halves: $5/2$ (≈ 2.5 m); dielectric loss grows as $f$ and dominates at tens of GHz, and PAM4 needs more SNR than NRZ.</p></details>
+<details><summary>Passive copper reached 5 m at 25G lanes but only 1 m at 200G. Why worse than 1/√f?</summary><p>Nyquist $f_N = f_{\mathrm{baud}}/2$ (G5.9) rose ×4.1 (12.9 → 53.1 GHz). Skin effect alone, $\alpha(f) = a_c\sqrt{f}$ (G5.8 with $a_d = 0$), gives ×2 in loss, $\sqrt{4.1}\approx 2$, so $L_{\max} = A_{\max}/\alpha(f_N)$ (G5.9) halves: $5/2$ (≈ 2.5 m); dielectric loss grows faster, as $f$, so the reach falls further, and PAM4 needs more SNR than NRZ.</p></details>
 <details><summary>How many fibres does a 32-port 1.6T switch need with 1.6TBASE-DR8, and with a hypothetical 1.6T duplex WDM PMD?</summary><p>$F_{\mathrm{tot}} = P\cdot 2N_{\mathrm{pair}}$ (G5.4). DR8: $32\times16 = 512$ fibres. Duplex WDM: $32\times2 = 64$. No 1.6T duplex WDM PMD is in P802.3dj; the June 2026 assessment lists it as a gap.</p></details>
 </section>
 

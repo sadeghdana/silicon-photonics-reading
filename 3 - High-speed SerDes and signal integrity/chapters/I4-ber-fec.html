@@ -582,14 +582,14 @@ $$ G_{\mathrm{gross}} = 20\log_{10}\frac{Q^{-1}(\mathrm{BER}_{\mathrm{target}})}
         } });
       var gross = 20 * Math.log10(M.Qinv(tg) / M.Qinv(tp));
       ui.readout([['KP4 gross / net coding gain', gross.toFixed(2) + ' / ' + (gross - 10 * Math.log10(544 / 514)).toFixed(2) + ' dB'], ['Interleaver delay per end', (D * 51.2).toFixed(0) + ' ns']]);
-      ui.badge(now.ber <= tg ? 'Below threshold' : 'Above threshold', now.ber <= tg ? 'good' : 'bad');
+      ui.badge(now.ber <= tg ? 'Below the KP4 threshold' : 'Above the KP4 threshold', now.ber <= tg ? 'good' : 'bad');
       ui.note('Left: exact binomial tail, independent bit errors, 10-bit symbols. Right: burst model — Poisson error events, each corrupting <b>a</b> consecutive symbols, same average symbol-error ratio as the random case; depth-D interleaving deals a burst over D codewords. Delay is for a 106.25 Gb/s lane (51.2 ns per codeword).');
     }
   });
 })();
 </script>
 <details class="inwords"><summary>In words</summary>
-<p>At the defaults (pre-FEC BER $2\e{-4}$, target $10^{-15}$, 20-symbol bursts, depth 4) the thresholds are $2.2\e{-5}$ for KR4 and $2.26\e{-4}$ for KP4, and the link is below threshold.</p>
+<p>At the defaults (pre-FEC BER $2\e{-4}$, target $10^{-15}$, 20-symbol bursts, depth 4) the thresholds are $2.2\e{-5}$ for KR4 and $2.26\e{-4}$ for KP4, so the link is below the KP4 threshold but about nine times above the KR4 one.</p>
 <p>Left panel: both coded curves merge with the no-FEC diagonal at high input, where the code is overwhelmed. Then they bend into straight lines. KP4 is steeper (slope 16 against 8) and reaches the target at a much higher raw BER.</p>
 <p>Right panel, at the operating point, a KP4 codeword fails with probability:</p>
 <ul>
