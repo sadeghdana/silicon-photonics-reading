@@ -487,11 +487,13 @@
         Object.keys(at).forEach(function (id) {
           var sec = document.getElementById(id), h = sec && sec.querySelector(':scope > h2'); if (!h) return;
           var from = at[id], part = from ? v.chapters.filter(function (c) { return c[0] === from; })[0][1] : '';
-          var box = document.createElement('div'), yt = (window.YOUTUBE || {})[v.id]; box.className = 'vid';
+          var box = document.createElement('div'), yt = (window.YOUTUBE || {})[v.id], t0 = 0, t1 = 0; box.className = 'vid';
+          // "id@207-478": one YouTube video for the whole lecture, this section is the part from 207 s to 478 s; a plain "id" is a video of its own
+          if (yt && yt.indexOf('@') > 0) { var cut = yt.split('@'), se = cut[1].split('-'); yt = cut[0]; t0 = +se[0]; t1 = Math.ceil(+se[1]); }
           box.innerHTML = '<button type="button" class="vid-card" aria-expanded="false"><span class="vp"><img src="' + ROOT + 'videos/' + v.id + '-' + id + '.jpg" alt=""></span><span class="vt"><small>Video · ' + mmss(v.seconds) + (from ? ' · starts at ' + mmss(from) : '') + '</small><b>' + esc(part ? (/[?!]$/.test(v.title) ? v.title + ' ' + part : v.title + ': ' + part.charAt(0).toLowerCase() + part.slice(1)) : v.title) + '</b></span></button><div class="vs" hidden></div>';
           var prev = h.nextElementSibling; while (prev && prev.classList.contains('vid')) { h = prev; prev = prev.nextElementSibling; }
           h.insertAdjacentElement('afterend', box);
-          if (yt) {          /* online copy only (assets/youtube.js): YouTube's preview picture; a click plays the YouTube player here in the page */
+          if (yt && !t1) {          /* online copy only (assets/youtube.js): YouTube's preview picture; a click plays the YouTube player here in the page */
             var pic = box.querySelector('img'), own = pic.src; pic.onerror = function () { pic.onerror = null; pic.src = own; }; pic.src = 'https://i.ytimg.com/vi/' + encodeURIComponent(yt) + '/hqdefault.jpg';
           }
           var card = box.querySelector('.vid-card'), stage = box.querySelector('.vs');
@@ -501,10 +503,10 @@
             document.querySelectorAll('.vid.open').forEach(function (o) { o.stop(); }); if (C.pauseAudio) C.pauseAudio();
             stage.hidden = false; box.classList.add('open'); card.setAttribute('aria-expanded', 'true');
             // the parts of the video: time and topic, a click jumps there
-            var parts = v.chapters.map(function (c) { var s = Math.floor(c[0]); return '<button type="button" data-t="' + c[0] + '"><small>' + Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2) + '</small> ' + esc(c[1]) + '</button>'; }).join('');
+            var parts = v.chapters.map(function (c) { var s = Math.floor(t0 + c[0]); return '<button type="button" data-t="' + (t0 + c[0]) + '"><small>' + Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2) + '</small> ' + esc(c[1]) + '</button>'; }).join('');
             if (yt) {
-              stage.innerHTML = '<iframe class="yt" title="' + esc(v.title) + '" src="https://www.youtube-nocookie.com/embed/' + encodeURIComponent(yt) + '?autoplay=1&rel=0&enablejsapi=1' + (from ? '&start=' + Math.floor(from) : '') + '" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>' +
-                '<div class="vc">' + parts + '<a href="https://www.youtube.com/watch?v=' + encodeURIComponent(yt) + (from ? '&t=' + Math.floor(from) + 's' : '') + '" target="_blank" rel="noopener">Open on YouTube</a></div>';
+              stage.innerHTML = '<iframe class="yt" title="' + esc(v.title) + '" src="https://www.youtube-nocookie.com/embed/' + encodeURIComponent(yt) + '?autoplay=1&rel=0&enablejsapi=1' + (t0 + from ? '&start=' + Math.floor(t0 + from) : '') + (t1 ? '&end=' + t1 : '') + '" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>' +
+                '<div class="vc">' + parts + '<a href="https://www.youtube.com/watch?v=' + encodeURIComponent(yt) + (t0 + from ? '&t=' + Math.floor(t0 + from) + 's' : '') + '" target="_blank" rel="noopener">Open on YouTube</a></div>';
               var fr = stage.querySelector('iframe'), say = function (f, a) { fr.contentWindow.postMessage(JSON.stringify({ event: 'command', func: f, args: a }), 'https://www.youtube-nocookie.com'); };
               stage.querySelectorAll('.vc button').forEach(function (b) { b.onclick = function () { say('seekTo', [+b.getAttribute('data-t') + 0.05, true]); say('playVideo', []); }; });
               return;
