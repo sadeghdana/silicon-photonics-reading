@@ -42,6 +42,42 @@ window.COURSE = {
       "outline": "Slides/Slides - Lectures 01-02 - A1 - Light in matter - Outline.pdf",
       "vslides": "Slides/Slides - Lectures 01-02 - A1 - Light in matter - Video slides.pdf"
      }
+    },
+    {
+     "id": "A2",
+     "file": "A2-reflection-at-an-interface.html",
+     "title": "Reflection at an interface",
+     "sub": "Power and phase for transverse electric and transverse magnetic light.",
+     "mins": 120,
+     "pre": [
+      "A1"
+     ],
+     "course": 1,
+     "courseTitle": "Silicon Photonic Devices",
+     "lec": 3,
+     "lecN": 2,
+     "lecOf": 60,
+     "lectures": [
+      {
+       "n": 3,
+       "part": 1,
+       "of": 2,
+       "first": "foundations-maxwell-s-equations-at-a-boundary",
+       "mins": 65
+      },
+      {
+       "n": 4,
+       "part": 2,
+       "of": 2,
+       "first": "case-1-low-to-high-index-air-1-0-into-glass-1-5",
+       "mins": 55
+      }
+     ],
+     "dl": {
+      "notes": "Lecture notes/Lectures 03-04 - A2 - Reflection at an interface.pdf",
+      "slides": "Slides/Slides - Lectures 03-04 - A2 - Reflection at an interface - Presentation.pdf",
+      "outline": "Slides/Slides - Lectures 03-04 - A2 - Reflection at an interface - Outline.pdf"
+     }
     }
    ]
   }
@@ -63,7 +99,6 @@ window.COURSE = {
  "lecCourse": false,
  "publicCopy": true,
  "soon": {
-  "A2": "Reflection at an interface",
   "A3": "Semiconductor essentials",
   "B1": "Waveguides",
   "B2": "Couplers, splitters and the MZI",
