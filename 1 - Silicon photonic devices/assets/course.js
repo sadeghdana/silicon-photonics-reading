@@ -505,10 +505,15 @@
             // the parts of the video: time and topic, a click jumps there
             var parts = v.chapters.map(function (c) { var s = Math.floor(t0 + c[0]); return '<button type="button" data-t="' + (t0 + c[0]) + '"><small>' + Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2) + '</small> ' + esc(c[1]) + '</button>'; }).join('');
             if (yt) {
-              stage.innerHTML = '<iframe class="yt" title="' + esc(v.title) + '" src="https://www.youtube-nocookie.com/embed/' + encodeURIComponent(yt) + '?autoplay=1&rel=0&enablejsapi=1' + (t0 + from ? '&start=' + Math.floor(t0 + from) : '') + (t1 ? '&end=' + t1 : '') + '" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>' +
+              // no autoplay: YouTube counts a view only when the play button inside its player is pressed (IFrame API reference, playVideo)
+              var addr = function (s) { return 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(yt) + '?rel=0&enablejsapi=1' + (s ? '&start=' + Math.floor(s) : '') + (t1 ? '&end=' + t1 : ''); };
+              stage.innerHTML = '<iframe class="yt" title="' + esc(v.title) + '" src="' + addr(t0 + from) + '" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>' +
                 '<div class="vc">' + parts + '<a href="https://www.youtube.com/watch?v=' + encodeURIComponent(yt) + (t0 + from ? '&t=' + Math.floor(t0 + from) + 's' : '') + '" target="_blank" rel="noopener">Open on YouTube</a></div>';
               var fr = stage.querySelector('iframe'), say = function (f, a) { fr.contentWindow.postMessage(JSON.stringify({ event: 'command', func: f, args: a }), 'https://www.youtube-nocookie.com'); };
-              stage.querySelectorAll('.vc button').forEach(function (b) { b.onclick = function () { say('seekTo', [+b.getAttribute('data-t') + 0.05, true]); say('playVideo', []); }; });
+              // a topic button: jumps in a video that runs; before the first play it only sets the starting point
+              var ran = false, hear = function (e) { if (!fr.isConnected) { window.removeEventListener('message', hear); return; } if (e.source !== fr.contentWindow) return; try { var d = JSON.parse(e.data); if (d.info && (d.info.playerState === 1 || d.info.playerState === 2)) ran = true; } catch (x) { } };
+              window.addEventListener('message', hear); fr.onload = function () { fr.contentWindow.postMessage('{"event":"listening","id":1}', 'https://www.youtube-nocookie.com'); };
+              stage.querySelectorAll('.vc button').forEach(function (b) { b.onclick = function () { var s = +b.getAttribute('data-t'); if (ran) say('seekTo', [s + 0.05, true]); else fr.src = addr(s); }; });
               return;
             }
             stage.innerHTML = '<video controls playsinline src="' + ROOT + 'videos/' + v.id + '.mp4"><track kind="captions" srclang="en" label="English" src="' + ROOT + 'videos/' + v.id + '.vtt"></video>' +
