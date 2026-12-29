@@ -479,17 +479,74 @@
   /* ---------- concept videos (videos/<ID>-v<k>.mp4 + videos/index.js, made by tools/video/make.mjs): a strip under the chapter header ---------- */
   /* concept videos (videos/index.js, made by tools/video/make.mjs): a card under the heading of the section it explains; it opens
      into the player in place. A video whose later scene belongs to another section also has a card there, starting at that scene. */
+  /* one long video for the whole lecture: under the player stands how far this part goes; it stops 1.5 s after the part, on the topic card that ticks it off.
+     play(s): go to s and play; pause(): stop. The player reports its time with time(t). */
+  function follow(box, v, bar, t0, t1, start, play, pause) {
+    var F = { ran: false }, armed = true, timer = 0, t = start, begin = start, STOP = t1 + 1.5, over = null, mmss = function (s) { s = Math.round(s); return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); };
+    var boxes = [].slice.call(document.querySelectorAll('.vid')), nextBox = boxes.slice(boxes.indexOf(box) + 1).filter(function (b) { return b.vid !== v.id; })[0];
+    var tell = function () {
+      if (!bar) return; var end = t >= t1 - 0.2;
+      if (end !== over) { over = end; bar.className = 'vend' + (end ? ' done' : '');
+        bar.innerHTML = end ? '<b>✓ End of this part.</b><span>Read on below, or:</span><button type="button" class="again">Watch it again</button>' + (nextBox ? '<button type="button" class="next">Next part: ' + esc(nextBox.vtitle) + ' ↓</button>' : '')
+          : '<span class="vt1"></span><i><u></u></i>';
+        if (end) { bar.querySelector('.again').onclick = function () { armed = true; play(begin); };
+          if (nextBox) bar.querySelector('.next').onclick = function () { nextBox.querySelector('.vid-card').click(); nextBox.scrollIntoView({ block: 'center' }); }; } }
+      if (!end) { bar.querySelector('.vt1').textContent = 'This part ends at ' + mmss(Math.floor(t1)) + ' · ' + mmss(Math.max(0, t1 - t)) + ' left'; bar.querySelector('u').style.width = Math.max(0, Math.min(100, 100 * (t - begin) / (t1 - begin))) + '%'; }
+    };
+    var halt = function () { if (armed && bar && bar.isConnected) { armed = false; pause(); } };
+    F.rest = function () { clearTimeout(timer); };
+    F.from = function (s) { t = begin = s; over = null; tell(); };
+    F.time = function (now) { if (!t1) return; t = now; clearTimeout(timer);
+      if (t < t1 - 1) { armed = true; if (t < begin) begin = t0; } else if (t > STOP + 2) armed = false;          // somebody who moves on past the end is not stopped again
+      if (armed && F.ran && t > STOP - 2.5) { if (t >= STOP) halt(); else timer = setTimeout(halt, 1000 * (STOP - t)); }
+      tell(); };
+    tell(); return F;
+  }
+
+  /* the whole lecture as one video, with its cover, right under the chapter header (user, 2026-12-29); the topics are jumps to the parts */
+  function wholeVideo(ch, L) {
+    var head = document.querySelector('.ch-head'), cut = L.map(function (v) { var y = (window.YOUTUBE || {})[v.id]; return y && y.indexOf('@') > 0 ? y.split('@') : null; });
+    if (!head || !L.length || !L[0].whole) return;
+    var yt = cut[0] && cut.every(function (c) { return c && c[0] === cut[0][0]; }) ? cut[0][0] : '', file = !yt && L[0].join ? L[0].join[0] : ''; if (!yt && !file) return;
+    var mmss = function (s) { s = Math.floor(s); return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); }, starts = L.map(function (v, i) { return yt ? parseInt(cut[i][1], 10) : v.join[1]; });
+    var box = document.createElement('div'); box.className = 'vid whole';
+    box.innerHTML = '<button type="button" class="vid-card" aria-expanded="false"><span class="vp"><img src="' + ROOT + 'videos/' + ch.id + '.jpg" alt=""></span><span class="vt"><small>Video of the whole page · ' + mmss(L[0].whole) + '</small><b>' + esc(ch.title) + '</b></span></button><div class="vs" hidden></div>';
+    head.appendChild(box); box.vtitle = ch.title;          // inside the header: in line with the text
+    var card = box.querySelector('.vid-card'), stage = box.querySelector('.vs');
+    box.stop = function () { stage.innerHTML = ''; stage.hidden = true; box.classList.remove('open'); card.setAttribute('aria-expanded', 'false'); };
+    card.onclick = function () {
+      if (!stage.hidden) { box.stop(); return; }
+      document.querySelectorAll('.vid.open').forEach(function (o) { o.stop(); }); if (C.pauseAudio) C.pauseAudio();
+      stage.hidden = false; box.classList.add('open'); card.setAttribute('aria-expanded', 'true');
+      var parts = L.map(function (v, i) { return '<button type="button" data-t="' + starts[i] + '"><small>' + mmss(starts[i]) + '</small> ' + esc(v.title) + '</button>'; }).join('');
+      if (yt) {          // no autoplay, as at the sections: only a press on YouTube's own play button counts as a view
+        var addr = function (s) { return 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(yt) + '?rel=0&enablejsapi=1' + (s ? '&start=' + Math.floor(s) : ''); }, ran = false;
+        stage.innerHTML = '<iframe class="yt" title="' + esc(ch.title) + '" src="' + addr(0) + '" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe><div class="vc">' + parts + '<a href="https://www.youtube.com/watch?v=' + encodeURIComponent(yt) + '" target="_blank" rel="noopener">Open on YouTube</a></div>';
+        var fr = stage.querySelector('iframe'), hear = function (e) { if (!fr.isConnected) { window.removeEventListener('message', hear); return; } if (e.source !== fr.contentWindow) return; try { var d = JSON.parse(e.data).info; if (d && (d.playerState === 1 || d.playerState === 2)) ran = true; } catch (x) { } };
+        window.addEventListener('message', hear); fr.onload = function () { fr.contentWindow.postMessage('{"event":"listening","id":1}', 'https://www.youtube-nocookie.com'); };
+        stage.querySelectorAll('.vc button').forEach(function (b) { b.onclick = function () { var s = +b.getAttribute('data-t'); if (ran) fr.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'seekTo', args: [s + 0.05, true] }), 'https://www.youtube-nocookie.com'); else fr.src = addr(s); }; });
+        return;
+      }
+      stage.innerHTML = '<video controls playsinline src="' + ROOT + 'videos/' + file + '.mp4"><track kind="captions" srclang="en" label="English" src="' + ROOT + 'videos/' + file + '.vtt"></video><div class="vc">' + parts + '</div>';
+      var el = stage.querySelector('video'); el.play();
+      stage.querySelectorAll('.vc button').forEach(function (b) { b.onclick = function () { el.currentTime = +b.getAttribute('data-t') + 0.05; el.play(); }; });
+    };
+  }
+
   function videos(ch) {
     var go = function () { loadScript(ROOT + 'videos/index.js', function () {
       var mmss = function (t) { t = Math.round(t); return Math.floor(t / 60) + ':' + ('0' + t % 60).slice(-2); };
+      wholeVideo(ch, (window.VIDEOS || {})[ch.id] || []);
       ((window.VIDEOS || {})[ch.id] || []).forEach(function (v) {
         var at = {}; at[v.section] = 0; v.chapters.forEach(function (c) { if (c[2] && at[c[2]] == null) at[c[2]] = c[0]; });
         Object.keys(at).forEach(function (id) {
           var sec = document.getElementById(id), h = sec && sec.querySelector(':scope > h2'); if (!h) return;
           var from = at[id], part = from ? v.chapters.filter(function (c) { return c[0] === from; })[0][1] : '';
-          var box = document.createElement('div'), yt = (window.YOUTUBE || {})[v.id], t0 = 0, t1 = 0; box.className = 'vid';
+          var box = document.createElement('div'), yt = (window.YOUTUBE || {})[v.id], t0 = 0, t1 = 0, tc = null; box.className = 'vid';
           // "id@207-478": one YouTube video for the whole lecture, this section is the part from 207 s to 478 s; a plain "id" is a video of its own
-          if (yt && yt.indexOf('@') > 0) { var cut = yt.split('@'), se = cut[1].split('-'); yt = cut[0]; t0 = +se[0]; t1 = +se[1]; }
+          if (yt && yt.indexOf('@') > 0) { var cut = yt.split('@'), se = cut[1].split('-'); yt = cut[0]; t0 = +se[0]; t1 = +se[1]; if (se[2]) tc = +se[2]; }
+          else if (!yt && v.join) { t0 = v.join[1]; t1 = v.join[2]; tc = v.join[3]; }          // Courses/: the same joined video of the chapter as a file, [file name, start, end]
+          var go0 = !from && tc != null ? tc : t0 + from;          // the first part opens on the lecture's table of contents, every other part exactly at its own start
           box.innerHTML = '<button type="button" class="vid-card" aria-expanded="false"><span class="vp"><img src="' + ROOT + 'videos/' + v.id + '-' + id + '.jpg" alt=""></span><span class="vt"><small>Video · ' + mmss(v.seconds) + (from ? ' · starts at ' + mmss(from) : '') + '</small><b>' + esc(part ? (/[?!]$/.test(v.title) ? v.title + ' ' + part : v.title + ': ' + part.charAt(0).toLowerCase() + part.slice(1)) : v.title) + '</b></span></button><div class="vs" hidden></div>';
           var prev = h.nextElementSibling; while (prev && prev.classList.contains('vid')) { h = prev; prev = prev.nextElementSibling; }
           h.insertAdjacentElement('afterend', box); box.vid = v.id; box.vtitle = v.title;
@@ -507,38 +564,26 @@
             if (yt) {
               // no autoplay: YouTube counts a view only when the play button inside its player is pressed (IFrame API reference, playVideo)
               var addr = function (s) { return 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(yt) + '?rel=0&enablejsapi=1' + (s ? '&start=' + Math.floor(s) : ''); };
-              stage.innerHTML = '<iframe class="yt" title="' + esc(v.title) + '" src="' + addr(t0 + from) + '" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>' +
-                (t1 ? '<div class="vend"></div>' : '') + '<div class="vc">' + parts + '<a href="https://www.youtube.com/watch?v=' + encodeURIComponent(yt) + (t0 + from ? '&t=' + Math.floor(t0 + from) + 's' : '') + '" target="_blank" rel="noopener">Open on YouTube</a></div>';
+              stage.innerHTML = '<iframe class="yt" title="' + esc(v.title) + '" src="' + addr(go0) + '" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>' +
+                (t1 ? '<div class="vend"></div>' : '') + '<div class="vc">' + parts + '<a href="https://www.youtube.com/watch?v=' + encodeURIComponent(yt) + (go0 ? '&t=' + Math.floor(go0) + 's' : '') + '" target="_blank" rel="noopener">Open on YouTube</a></div>';
               var fr = stage.querySelector('iframe'), say = function (f, a) { fr.contentWindow.postMessage(JSON.stringify({ event: 'command', func: f, args: a }), 'https://www.youtube-nocookie.com'); };
               // a topic button: jumps in a video that runs; before the first play it only sets the starting point
-              // one long video for the whole lecture: under the player stands how far this part goes; it stops 1.5 s after the part, on the topic card that ticks it off
-              var ran = false, armed = true, timer = 0, bar = stage.querySelector('.vend'), t = t0 + from, begin = t, STOP = t1 + 1.5, over = null;
-              var boxes = [].slice.call(document.querySelectorAll('.vid')), nextBox = boxes.slice(boxes.indexOf(box) + 1).filter(function (b) { return b.vid !== v.id; })[0];
-              var tell = function () {
-                if (!bar) return; var end = t >= t1 - 0.2;
-                if (end !== over) { over = end; bar.className = 'vend' + (end ? ' done' : '');
-                  bar.innerHTML = end ? '<b>✓ End of this part.</b><span>Read on below, or:</span><button type="button" class="again">Watch it again</button>' + (nextBox ? '<button type="button" class="next">Next part: ' + esc(nextBox.vtitle) + ' ↓</button>' : '')
-                    : '<span class="vt1"></span><i><u></u></i>';
-                  if (end) { bar.querySelector('.again').onclick = function () { armed = true; say('seekTo', [begin + 0.05, true]); say('playVideo', []); };
-                    if (nextBox) bar.querySelector('.next').onclick = function () { nextBox.querySelector('.vid-card').click(); nextBox.scrollIntoView({ block: 'center' }); }; } }
-                if (!end) { bar.querySelector('.vt1').textContent = 'This part ends at ' + mmss(Math.floor(t1)) + ' · ' + mmss(Math.max(0, t1 - t)) + ' left'; bar.querySelector('u').style.width = Math.max(0, Math.min(100, 100 * (t - begin) / (t1 - begin))) + '%'; }
-              };
-              var halt = function () { if (armed && fr.isConnected) { armed = false; say('pauseVideo', []); } };
-              var hear = function (e) { if (!fr.isConnected) { window.removeEventListener('message', hear); clearTimeout(timer); return; } if (e.source !== fr.contentWindow) return; var d; try { d = JSON.parse(e.data).info; } catch (x) { return; } if (!d) return;
-                if (d.playerState === 1 || d.playerState === 2) ran = true;
-                if (d.playerState != null && d.playerState !== 1) clearTimeout(timer);
-                if (!t1 || d.currentTime == null) return; t = d.currentTime; clearTimeout(timer);
-                if (t < t1 - 1) { armed = true; if (t < begin) begin = t0; } else if (t > STOP + 2) armed = false;          // somebody who moves on past the end is not stopped again
-                if (armed && ran && t > STOP - 2.5) { if (t >= STOP) halt(); else timer = setTimeout(halt, 1000 * (STOP - t)); }
-                tell(); };
-              tell();
+              var F = follow(box, v, stage.querySelector('.vend'), t0, t1, go0, function (s) { say('seekTo', [s + 0.05, true]); say('playVideo', []); }, function () { if (fr.isConnected) say('pauseVideo', []); });
+              var hear = function (e) { if (!fr.isConnected) { window.removeEventListener('message', hear); F.rest(); return; } if (e.source !== fr.contentWindow) return; var d; try { d = JSON.parse(e.data).info; } catch (x) { return; } if (!d) return;
+                if (d.playerState === 1 || d.playerState === 2) F.ran = true;
+                if (d.playerState != null && d.playerState !== 1) F.rest();
+                if (d.currentTime != null) F.time(d.currentTime); };
               window.addEventListener('message', hear); fr.onload = function () { fr.contentWindow.postMessage('{"event":"listening","id":1}', 'https://www.youtube-nocookie.com'); };
-              stage.querySelectorAll('.vc button').forEach(function (b) { b.onclick = function () { var s = +b.getAttribute('data-t'); if (ran) say('seekTo', [s + 0.05, true]); else { t = begin = s; over = null; tell(); fr.src = addr(s); } }; });
+              stage.querySelectorAll('.vc button').forEach(function (b) { b.onclick = function () { var s = +b.getAttribute('data-t'); if (F.ran) say('seekTo', [s + 0.05, true]); else { F.from(s); fr.src = addr(s); } }; });
               return;
             }
-            stage.innerHTML = '<video controls playsinline src="' + ROOT + 'videos/' + v.id + '.mp4"><track kind="captions" srclang="en" label="English" src="' + ROOT + 'videos/' + v.id + '.vtt"></video>' +
+            var file = v.join ? v.join[0] : v.id;          // the chapter's joined video, or (while that is being made) the part alone
+            stage.innerHTML = '<video controls playsinline src="' + ROOT + 'videos/' + file + '.mp4' + (go0 ? '#t=' + go0 : '') + '"><track kind="captions" srclang="en" label="English" src="' + ROOT + 'videos/' + file + '.vtt"></video>' + (t1 ? '<div class="vend"></div>' : '') +
               '<div class="vc">' + parts + '</div>';
-            var el = stage.querySelector('video'); if (from) el.currentTime = from + 0.05; el.play();
+            var el = stage.querySelector('video'); var L = t1 ? follow(box, v, stage.querySelector('.vend'), t0, t1, go0, function (s) { el.currentTime = s + 0.05; el.play(); }, function () { el.pause(); }) : null;
+            if (L) { el.ontimeupdate = function () { if (el.seeking) return; L.ran = !el.paused; L.time(el.currentTime); }; el.onpause = L.rest; }
+            if (go0) { var jump = function () { if (Math.abs(el.currentTime - go0) > 1) el.currentTime = go0 + 0.05; }; el.currentTime = go0 + 0.05; el.addEventListener('loadedmetadata', jump, { once: true }); }          // some browsers forget a jump made before the file is open
+            el.play();
             stage.querySelectorAll('.vc button').forEach(function (b) { b.onclick = function () { el.currentTime = +b.getAttribute('data-t') + 0.05; el.play(); }; });
           };
         });

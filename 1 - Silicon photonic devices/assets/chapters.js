@@ -76,7 +76,8 @@ window.COURSE = {
      "dl": {
       "notes": "Lecture notes/Lectures 03-04 - A2 - Reflection at an interface.pdf",
       "slides": "Slides/Slides - Lectures 03-04 - A2 - Reflection at an interface - Presentation.pdf",
-      "outline": "Slides/Slides - Lectures 03-04 - A2 - Reflection at an interface - Outline.pdf"
+      "outline": "Slides/Slides - Lectures 03-04 - A2 - Reflection at an interface - Outline.pdf",
+      "vslides": "Slides/Slides - Lectures 03-04 - A2 - Reflection at an interface - Video slides.pdf"
      }
     }
    ]
@@ -88,7 +89,7 @@ window.COURSE = {
  "downloads": true,
  "hero": [
   "Silicon Photonic Devices",
-  "Light, reflection at an interface and semiconductors, then every device on the chip, each derived step by step: waveguides, couplers, rings, fibre coupling, filters, variation, lasers, modulators and photodetectors."
+  "Light, reflection at an interface and semiconductors, then every device on the chip, each derived step by step: waveguides, couplers, rings, fiber coupling, filters, variation, lasers, modulators and photodetectors."
  ],
  "noPlan": true,
  "brand": [
@@ -104,9 +105,9 @@ window.COURSE = {
   "B2": "Couplers, splitters and the MZI",
   "B3": "Polarization control: rotators and splitter-rotators",
   "B4": "Ring resonators",
-  "B5": "Fibre-to-chip coupling and polarization",
+  "B5": "Fiber-to-chip coupling and polarization",
   "B6": "WDM filters and their thermal problem",
-  "B7": "Fibre array units and lensed adapters",
+  "B7": "Fiber array units and lensed adapters",
   "B8": "Lot, wafer and die variation",
   "C1": "How a laser works",
   "C2": "Laser dynamics",
@@ -117,7 +118,7 @@ window.COURSE = {
   "D1": "Electro-optic effects",
   "D2": "The pn-junction phase shifter",
   "D3": "The Mach–Zehnder modulator",
-  "D4": "Travelling-wave electrodes",
+  "D4": "Traveling-wave electrodes",
   "D5": "Microring modulators",
   "D6": "Heaters, tuning and control loops",
   "D7": "Beyond silicon: TFLN, BTO, EAMs and polymers",
@@ -128,7 +129,7 @@ window.COURSE = {
   "G1": "Anatomy of an optical link",
   "G2": "NRZ versus PAM4",
   "G3": "Noise, SNR and the three regimes",
-  "G4": "Fibre, bands and WDM grids",
+  "G4": "Fiber, bands and WDM grids",
   "G5": "Reaches and PMDs",
   "H1": "The transimpedance amplifier",
   "H2": "TIA noise",
@@ -140,7 +141,7 @@ window.COURSE = {
   "I3": "Coupled lines, crosstalk and mode conversion",
   "I4": "Package interconnect and power integrity",
   "J1": "Channel, pulse response and ISI",
-  "J2": "Equalisation",
+  "J2": "Equalization",
   "J3": "Clock recovery and jitter",
   "J4": "BER, bathtubs and FEC",
   "J5": "Compliance metrics and DSP SerDes",
@@ -148,10 +149,10 @@ window.COURSE = {
   "K2": "PIC design flow and tape-out",
   "K3": "Design tools across the stack",
   "K4": "Packaging",
-  "K5": "Test and characterisation",
+  "K5": "Test and characterization",
   "L1": "Pluggable → LPO → NPO → CPO",
   "L2": "Energy per bit: slow-and-wide versus fast-and-narrow",
-  "L3": "The AI data centre",
+  "L3": "The AI data center",
   "L4": "Cost, yield and manufacturability",
   "L5": "Roadmap and standards"
  },
@@ -212,7 +213,7 @@ window.COURSE = {
     },
     {
      "id": "B5",
-     "title": "Fibre-to-chip coupling and polarization",
+     "title": "Fiber-to-chip coupling and polarization",
      "lec": 18,
      "lecN": 4
     },
@@ -224,7 +225,7 @@ window.COURSE = {
     },
     {
      "id": "B7",
-     "title": "Fibre array units and lensed adapters",
+     "title": "Fiber array units and lensed adapters",
      "lec": 25,
      "lecN": 2
     },
@@ -304,7 +305,7 @@ window.COURSE = {
     },
     {
      "id": "D4",
-     "title": "Travelling-wave electrodes",
+     "title": "Traveling-wave electrodes",
      "lec": 49,
      "lecN": 2
     },
