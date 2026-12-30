@@ -79,6 +79,51 @@ window.COURSE = {
       "outline": "Slides/Slides - Lectures 03-04 - A2 - Reflection at an interface - Outline.pdf",
       "vslides": "Slides/Slides - Lectures 03-04 - A2 - Reflection at an interface - Video slides.pdf"
      }
+    },
+    {
+     "id": "A3",
+     "file": "A3-semiconductors.html",
+     "title": "Semiconductor essentials",
+     "sub": "Bands, carriers, doping, the pn junction, absorption and gain.",
+     "mins": 150,
+     "pre": [
+      "A1"
+     ],
+     "course": 1,
+     "courseTitle": "Silicon Photonic Devices",
+     "lec": 5,
+     "lecN": 2,
+     "lecOf": 60,
+     "lectures": [
+      {
+       "n": 5,
+       "part": 1,
+       "of": 2,
+       "first": "gap",
+       "mins": 80
+      },
+      {
+       "n": 6,
+       "part": 2,
+       "of": 2,
+       "first": "bias",
+       "mins": 70
+      },
+      {
+       "n": 6,
+       "part": 3,
+       "of": 2,
+       "first": "appendix",
+       "mins": 10,
+       "appendix": true
+      }
+     ],
+     "dl": {
+      "notes": "Lecture notes/Lectures 05-06 - A3 - Semiconductor essentials.pdf",
+      "slides": "Slides/Slides - Lectures 05-06 - A3 - Semiconductor essentials - Presentation.pdf",
+      "outline": "Slides/Slides - Lectures 05-06 - A3 - Semiconductor essentials - Outline.pdf",
+      "vslides": "Slides/Slides - Lectures 05-06 - A3 - Semiconductor essentials - Video slides.pdf"
+     }
     }
    ]
   }
@@ -100,7 +145,6 @@ window.COURSE = {
  "lecCourse": false,
  "publicCopy": true,
  "soon": {
-  "A3": "Semiconductor essentials",
   "B1": "Waveguides",
   "B2": "Couplers, splitters and the MZI",
   "B3": "Polarization control: rotators and splitter-rotators",
