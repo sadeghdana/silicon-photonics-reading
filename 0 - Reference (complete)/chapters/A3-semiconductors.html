@@ -435,7 +435,7 @@ $$ \begin{aligned} J_n &= q\,n\,\mu_n E + q\,D_n\frac{\dd n}{\dd x} \\[4pt] \sig
 </div>
 <div class="eq" data-label="Einstein relation and diffusion length" data-src="Coldren et al. (2012) Appendix 2, text with book Appendix 1, Eq. (A1.15)" data-cite="1">
 $$ \frac{D}{\mu} = \frac{kT}{q}, \qquad L = \sqrt{D\,\tau} $$
-<div class="where">$\tau$ minority-carrier lifetime · $L$ average distance a minority carrier diffuses before it recombines</div>
+<div class="where">$\tau$ minority-carrier lifetime · $L$ average distance a minority carrier diffuses before it recombines · electrons in lightly doped silicon: $D = \mu\,kT/q = 1400 \times 0.0259 = 36\un{cm^2/s}$, so with $\tau = 1\un{ns}$, $L = \sqrt{36 \times 10^{-9}\un{cm^2}} = 1.9\un{\mu m}$</div>
 </div>
 </div>
 <details class="inwords"><summary>In words</summary>
@@ -443,7 +443,9 @@ $$ \frac{D}{\mu} = \frac{kT}{q}, \qquad L = \sqrt{D\,\tau} $$
 <ul><li>Drift current, pushed by the field.</li><li>Diffusion current, driven by a gradient in density. For holes it carries a minus sign: holes are positively charged, so the same gradient drives current the other way.</li></ul>
 <p>The Einstein relation ties the two together. Once the mobility is known, the diffusion coefficient follows through the thermal voltage, 25.9 mV. The diffusion length then combines how fast a carrier spreads with how long it lives.</p>
 </details>
-<p>For a thin doped layer the conductivity is best expressed per square. With one carrier type $\sigma = q\mu N$, and a square piece of a layer of thickness $t$ has resistance $1/(\sigma t)$ whatever its size. The total resistance is that value times the number of squares in series between the contacts.</p>
+<p>A current runs through a thin doped layer of length $L$, width $W$ and thickness $t$. Its cross-section is $W t$, and with one carrier type $\sigma = q\mu N$. Whoever draws the chip chooses only $L$ and $W$; doping and thickness are set by the process and are the same everywhere. So split the resistance into these two parts:</p>
+$$ R = \frac{L}{\sigma\,W\,t} = \underbrace{\frac{1}{\sigma\,t}}_{\text{set by the process}} \times \underbrace{\frac{L}{W}}_{\text{drawn}} $$
+<p>The first part is the <b>sheet resistance</b> $R_{\mathrm{sh}}$. The second is the number of squares of side $W$ that fit in a row between the contacts, seen from above. A strip of 5 squares at 2.5 kΩ per square has $5 \times 2.5 = 12.5\un{k\Omega}$.</p>
 <div class="eq" data-label="Sheet resistance" data-src="Derived: R = ρL/(Wt) with ρ = 1/(qμN); used in Chrostowski &amp; Hochberg Eq. (6.14)" data-cite="2">
 $$ R = R_{\mathrm{sh}}\,\frac{L}{W}, \qquad R_{\mathrm{sh}} = \frac{1}{q\,\mu\,N\,t} \quad [\Omega/\mathrm{sq}] $$
 <div class="where">$N$ carrier (doping) density · $t$ layer thickness · $L/W$ the number of squares between the contacts · this sets the series resistance of every modulator and photodiode: <a data-ch-link="K1"></a></div>
@@ -613,7 +615,7 @@ $$ V_{bi} = \frac{kT}{q}\,\ln\frac{N_A N_D}{n_i^2}\;\text{(A3.10)} = 25.85\un{mV
 <tr><td>2 V</td><td class="num">123 nm</td><td class="num">4.7 × 10⁵ V/cm</td><td class="num">0.84 fF/µm²</td><td class="num">186 fF</td></tr>
 <tr><td>4 V</td><td class="num">159 nm</td><td class="num">6.2 × 10⁵ V/cm</td><td class="num">0.65 fF/µm²</td><td class="num">143 fF</td></tr>
 </tbody></table></div>
-<p>The mode is about 400 nm wide, and 2 V moves the depletion edges by only 54 nm in total. That is why the effect is weak and modulators are millimeters long, or resonant.</p>
+<p>The mode is about 400 nm wide, and 2 V moves the depletion edges by only 54 nm in total. Only this thin strip of the mode sees a change, so the effect is weak, and a weak effect needs a long path. A straight modulator gets it from its length, several millimeters. A ring modulator is only 10–20 µm wide, but at resonance the light goes around in it many times.</p>
 </div>
 </section>
 
@@ -674,7 +676,7 @@ $$ V_{bi} = \frac{kT}{q}\,\ln\frac{N_A N_D}{n_i^2}\;\text{(A3.10)} = 25.85\un{mV
 </figure>
 <details class="inwords"><summary>In words</summary>
 <p>What bias does to the band picture. At zero bias there is a barrier of height $qV_{bi}$. An applied voltage lowers it or raises it. The current, the leakage, the capacitance and the speed all follow from which way it moves.</p>
-<p>Under bias the single Fermi level splits into two quasi-Fermi levels. That split returns in the next section as the condition for optical gain (A3.16).</p>
+<p>Under bias the single Fermi level splits into two quasi-Fermi levels. That split returns in the next section as the condition for optical gain (A3.17).</p>
 </details>
 
 <p>The current follows from the barrier height. Lowering the barrier by $qV$ raises the number of carriers with enough energy to cross by $e^{qV/kT}$, and these injected minority carriers diffuse away from the junction and recombine. The prefactor $I_s$ collects the minority-carrier densities $n_i^2/N_A$ and $n_i^2/N_D$ and the diffusion velocity $D/L$ on each side.</p>
@@ -870,6 +872,47 @@ $$ E \approx \frac{V_{bi} + V_R}{d}, \qquad C = \frac{\varepsilon_0\varepsilon_s
 <figcaption><b>Drawn:</b> the three optical processes between the valence band $E_v$ and the conduction band $E_c$: absorption, spontaneous emission and stimulated emission; vertical arrows are electron transitions, wavy arrows photons of energy $h\nu$. Absorption and stimulated emission are the same process run in opposite directions. Which one wins depends only on how full the upper states are compared with the lower ones.</figcaption>
 </figure>
 
+<h3>Absorption along the path</h3>
+<p>Take the first of the three. In a piece of material without injected carriers the light only fades, by the same fraction in every step of its path $z$:</p>
+<div class="eq" data-label="Absorption along a path" data-src="Beer–Lambert law; Agrawal (2021) §4.1" data-cite="3">
+$$ P(z) = P(0)\,e^{-\alpha z} $$
+<div class="where">$\alpha$ absorption coefficient, cm⁻¹ · direct-gap materials just above the edge: $\alpha \sim 10^4\un{cm^{-1}}$, so a micrometer of material absorbs most of the light</div>
+</div>
+
+<h3>The active layer</h3>
+<p class="lead">A laser must do the reverse: its light has to grow, which is called <b>gain</b>. A laser, an optical amplifier and an LED make their light in one thin layer, the <b>active layer</b>: the layer where the injected electrons and holes meet. All that follows, gain, voltage and carrier density, is about this layer.</p>
+<figure class="fig">
+<svg class="sch" viewBox="0 0 720 270" role="img" aria-label="Left: a laser seen from the side, a stack of a metal contact, a p layer, a thin active layer, an n layer and a second metal contact. Holes come down from the p layer, electrons come up from the n layer, they meet in the active layer and light leaves sideways. Right: band edges across the three layers. The active layer has the smaller gap, so electrons and holes collect in it.">
+  <text x="190" y="20" class="mid t">Seen from the side</text><text x="560" y="20" class="mid t">Bands across the layers</text>
+  <rect class="m-metal" x="90" y="34" width="200" height="14"/><rect class="m-p" x="90" y="48" width="200" height="74"/><rect class="m-iiiv" x="90" y="122" width="200" height="20"/><rect class="m-n" x="90" y="142" width="200" height="74"/><rect class="m-metal" x="90" y="216" width="200" height="14"/>
+  <text x="82" y="45" class="end s">metal</text><text x="82" y="89" class="end s">p layer</text><text x="82" y="136" class="end t">active</text><text x="82" y="183" class="end s">n layer</text><text x="82" y="227" class="end s">metal</text>
+  <circle cx="130" cy="70" r="3.5" class="f-surface"/><circle cx="190" cy="70" r="3.5" class="f-surface"/><circle cx="250" cy="70" r="3.5" class="f-surface"/><line x1="130" y1="78" x2="130" y2="112" marker-end="url(#arr)"/><line x1="190" y1="78" x2="190" y2="112" marker-end="url(#arr)"/><line x1="250" y1="78" x2="250" y2="112" marker-end="url(#arr)"/>
+  <circle cx="130" cy="196" r="3.5" class="f-ink"/><circle cx="190" cy="196" r="3.5" class="f-ink"/><circle cx="250" cy="196" r="3.5" class="f-ink"/><line x1="130" y1="188" x2="130" y2="152" marker-end="url(#arr)"/><line x1="190" y1="188" x2="190" y2="152" marker-end="url(#arr)"/><line x1="250" y1="188" x2="250" y2="152" marker-end="url(#arr)"/>
+  <path class="opt" d="M294 132 q5 -8 10 0 t10 0 t10 0 t10 0 h12" marker-end="url(#arr-opt)"/><text x="322" y="116" class="mid s opt">light</text>
+  <text x="190" y="254" class="mid s">active layer about 0.1–0.2 µm thin</text>
+  <path class="thick" fill="none" d="M430 70 H520 V94 H600 V70 H690"/><path class="thick" fill="none" d="M430 206 H520 V182 H600 V206 H690"/>
+  <text x="422" y="74" class="end s">E<tspan dy="3" font-size="10">c</tspan></text><text x="422" y="210" class="end s">E<tspan dy="3" font-size="10">v</tspan></text>
+  <text x="475" y="50" class="mid s">p layer</text><text x="560" y="50" class="mid t">active</text><text x="645" y="50" class="mid s">n layer</text>
+  <circle cx="536" cy="86" r="3.5" class="f-ink"/><circle cx="552" cy="86" r="3.5" class="f-ink"/><circle cx="568" cy="86" r="3.5" class="f-ink"/><circle cx="584" cy="86" r="3.5" class="f-ink"/><circle cx="536" cy="190" r="3.5" class="f-surface"/><circle cx="552" cy="190" r="3.5" class="f-surface"/><circle cx="568" cy="190" r="3.5" class="f-surface"/><circle cx="584" cy="190" r="3.5" class="f-surface"/>
+  <line x1="475" y1="138" x2="475" y2="76" marker-end="url(#arr)"/><line x1="475" y1="138" x2="475" y2="200" marker-end="url(#arr)"/><text x="467" y="142" class="end s">larger gap</text>
+  <line x1="560" y1="138" x2="560" y2="100" marker-end="url(#arr)"/><line x1="560" y1="138" x2="560" y2="176" marker-end="url(#arr)"/><text x="568" y="142" class="s">smaller gap</text>
+  <text x="560" y="254" class="mid s">both carriers collect in the middle</text>
+</svg>
+<div class="key-row"><span><i class="sw" style="background:var(--ink);border-radius:50%"></i>electron</span><span><i class="sw" style="border-radius:50%"></i>hole</span><span><i class="sw m-iiiv"></i>active layer</span><span><i class="sw c-opt"></i>light</span></div>
+<figcaption><b>Drawn:</b> left, the layers of a laser from the side (not to scale); right, the band edges across the three layers. The active layer is another crystal with a smaller gap than its neighbors, so electrons and holes fall in and cannot easily climb out. The voltage $V$ in the gain condition is the voltage across this layer, and $N$ is the density of carriers inside it. How the layers are chosen: <a href="#hetero">heterostructures</a>.</figcaption>
+</figure>
+
+<h3>When the copy wins: gain</h3>
+<p>First count places. A photon is absorbed when it finds an electron below and an empty place above; it is copied when it finds an electron above and an empty place below. With $f_2$ and $f_1$ the filled share of the upper and lower states:</p>
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Upper $f_2$</th><th>Lower $f_1$</th><th>Absorbed $\propto f_1(1-f_2)$</th><th>Copied $\propto f_2(1-f_1)$</th><th>Light</th></tr></thead>
+<tbody>
+<tr><td class="num">0</td><td class="num">1</td><td class="num">1 × 1 = 100 %</td><td class="num">0</td><td>only absorbed</td></tr>
+<tr><td class="num">0.3</td><td class="num">0.7</td><td class="num">0.7 × 0.7 = 49 %</td><td class="num">0.3 × 0.3 = 9 %</td><td>fades: loss</td></tr>
+<tr><td class="num">0.5</td><td class="num">0.5</td><td class="num">0.5 × 0.5 = 25 %</td><td class="num">0.5 × 0.5 = 25 %</td><td>unchanged: transparent</td></tr>
+<tr><td class="num">0.7</td><td class="num">0.3</td><td class="num">0.3 × 0.3 = 9 %</td><td class="num">0.7 × 0.7 = 49 %</td><td>grows: gain</td></tr>
+</tbody></table></div>
+<p>The difference of the two is $f_2(1-f_1) - f_1(1-f_2) = f_2 - f_1$: the copy wins as soon as the upper states are fuller than the lower ones. What fills them is the forward voltage.</p>
 <p>For light to be amplified, stimulated emission must outweigh absorption. A photon $h\nu$ links a valence state $E_1$ to a conduction state $E_2 = E_1 + h\nu$; it is amplified when $E_2$ is more likely to be full than $E_1$, so that more electrons fall than are lifted. Each band is filled up to its own quasi-Fermi level, so a state is the fuller the further it lies below that level. $E_2$ is fuller than $E_1$ exactly when it lies less far above $E_{Fc}$ than $E_1$ lies above $E_{Fv}$: $E_2 - E_{Fc} \lt E_1 - E_{Fv}$, which is $h\nu \lt E_{Fc} - E_{Fv}$. In energy terms: the bias delivers each injected electron–hole pair with energy $E_{Fc} - E_{Fv} = qV$; photons that carry less than that are amplified, photons that carry more are absorbed. At the band edges ($E_2 = E_c$, $E_1 = E_v$) this means the two quasi-Fermi levels must be further apart than the gap. At least one of them has then entered its band.</p>
 <div class="eq key" data-label="Condition for optical gain" data-src="Coldren et al. (2012) Eq. (4.6)" data-cite="1">
 $$ E_{Fc} - E_{Fv} \;\gt\; h\nu \;\ge\; E_g $$
@@ -880,26 +923,23 @@ $$ E_{Fc} - E_{Fv} \;\gt\; h\nu \;\ge\; E_g $$
 <ul><li>The photon must have at least the gap energy, or it cannot drive a transition across the gap.</li><li>The quasi-Fermi levels must be pulled apart by more than the photon energy, or absorption still wins.</li></ul>
 <p>The 0.95 V is the photon energy at 1310 nm written as a voltage. The split $qV$ in the forward-bias panel of Fig A3.6 is the very quantity this condition asks for.</p>
 </details>
-<p>Where (A3.16) comes from: following Coldren §4.2, Eqs. (4.1)–(4.7) <a class="cite" href="#src-1">[1]</a>. A photon $h\nu = E_2 - E_1$ couples a valence-band state $E_1$ to a conduction-band state $E_2$; stimulated emission needs the upper state full and the lower one empty, absorption the reverse, and each band's occupation is a Fermi function with its own quasi-Fermi level.</p>
+<p>Where (A3.17) comes from: following Coldren §4.2, Eqs. (4.1)–(4.7) <a class="cite" href="#src-1">[1]</a>. A photon $h\nu = E_2 - E_1$ couples a valence-band state $E_1$ to a conduction-band state $E_2$; stimulated emission needs the upper state full and the lower one empty, absorption the reverse, and each band's occupation is a Fermi function with its own quasi-Fermi level.</p>
 <div class="deriv">
 <div class="dl"><div class="dm">$$ R_{21} = R_r\,f_2\,(1 - f_1), \qquad R_{12} = R_r\,f_1\,(1 - f_2) $$</div><div class="dw">stimulated emission and absorption rates; the same $R_r$ for both (the two processes are the same transition run in opposite directions)</div></div>
 <div class="dl"><div class="dm">$$ f_1 = \frac{1}{e^{(E_1 - E_{Fv})/kT} + 1}, \qquad f_2 = \frac{1}{e^{(E_2 - E_{Fc})/kT} + 1} $$</div><div class="dw">Fermi occupation of each band, with its own quasi-Fermi level (Coldren Eq. (4.3))</div></div>
 <div class="dl"><div class="dm">$$ \frac{f}{1 - f} = e^{-(E - E_F)/kT} $$</div><div class="dw">property of the Fermi function, used for both bands</div></div>
 <div class="dl"><div class="dm">$$ \begin{aligned} \frac{R_{21}}{R_{12}} &= \frac{f_2}{1 - f_2}\cdot\frac{1 - f_1}{f_1} = e^{-(E_2 - E_{Fc})/kT}\,e^{(E_1 - E_{Fv})/kT} \\ &= e^{\left[(E_{Fc} - E_{Fv}) - h\nu\right]/kT} \end{aligned} $$</div><div class="dw">with $E_2 - E_1 = h\nu$ (Coldren Eq. (4.4))</div></div>
 <div class="dl"><div class="dm">$$ R_{21} \gt R_{12} \;\Longleftrightarrow\; E_{Fc} - E_{Fv} \gt h\nu $$</div><div class="dw">net stimulated emission, hence gain, needs a positive exponent (Coldren Eq. (4.6))</div></div>
-<div class="dl"><div class="dm">$$ E_{Fc} - E_{Fv} \;\gt\; h\nu \;\ge\; E_g $$</div><div class="dw">the photon must bridge the gap, (A3.1): equation (A3.16)</div></div>
+<div class="dl"><div class="dm">$$ E_{Fc} - E_{Fv} \;\gt\; h\nu \;\ge\; E_g $$</div><div class="dw">the photon must bridge the gap, (A3.1): equation (A3.17)</div></div>
 <div class="dl"><div class="dm">$$ qV \approx E_{Fc} - E_{Fv} \gt h\nu = \frac{hc}{\lambda} = \frac{1.24\un{\mu m}\cdot\mathrm{eV}}{1.31\un{\mu m}} = 0.95\un{eV} $$</div><div class="dw">check at 1310 nm: $V \gt 0.95$ V across the active layer, as quoted in the card</div></div>
 </div>
-<div class="eq" data-label="Absorption along a path" data-src="Beer–Lambert law; Agrawal (2021) §4.1" data-cite="3">
-$$ P(z) = P(0)\,e^{-\alpha z} $$
-<div class="where">$\alpha$ absorption coefficient, cm⁻¹; negative $\alpha$ is gain $g$ · direct-gap materials just above the edge: $\alpha \sim 10^4\un{cm^{-1}}$, so a micrometer of material absorbs most of the light</div>
-</div>
-<h3>Three ways to lose a carrier: defect, light, Auger</h3>
-<p>Carriers injected into the active layer do not all produce light. When an electron falls into a hole, both are gone and an energy of about $E_g$ is set free. The three processes differ in where this energy goes, and in how many carriers have to meet.</p>
+<p>With gain, the light on its path follows (A3.16) again, now with a negative $\alpha$, written as the gain $g = -\alpha$: $P(z) = P(0)\,e^{g z}$. With $g = 2000\un{cm^{-1}}$ it is stronger by $e^{0.2 \times 3} = 1.8$ after 3 µm.</p>
+<h3>Where the carriers go: light is wanted, defects and Auger are losses</h3>
+<p>Carriers injected into the active layer do not all produce light. When an electron falls into a hole, both are gone and an energy of about $E_g$ is set free. In a laser this energy should become light: that is the <b>radiative</b> process, the only useful one. The other two, <b>defects</b> and <b>Auger</b>, are losses: they use up injected carriers, that is current, and turn the energy into heat. The three differ in where the energy goes, and in how many carriers have to meet.</p>
 <figure class="fig">
 <svg class="sch" viewBox="0 0 720 250" role="img" aria-label="Three recombination processes on a band diagram. Defect: an electron drops to a level inside the gap and then into a hole, and gives off heat in both steps. Radiative: an electron drops across the gap into a hole and one photon leaves. Auger: an electron drops into a hole while a second electron takes the energy, is lifted high into the conduction band and relaxes as heat.">
   <line class="dim" x1="240" y1="14" x2="240" y2="242"/><line class="dim" x1="480" y1="14" x2="480" y2="242"/>
-  <text x="120" y="24" class="mid t">Defect</text><text x="360" y="24" class="mid t">Radiative (light)</text><text x="600" y="24" class="mid t">Auger</text>
+  <text x="120" y="24" class="mid t">Defect: loss</text><text x="360" y="24" class="mid t">Radiative: wanted</text><text x="600" y="24" class="mid t">Auger: loss</text>
   <line class="thick" x1="40" y1="106" x2="210" y2="106"/><line class="thick" x1="40" y1="182" x2="210" y2="182"/>
   <text x="34" y="110" class="end s">E<tspan dy="3" font-size="10">c</tspan></text><text x="34" y="186" class="end s">E<tspan dy="3" font-size="10">v</tspan></text>
   <circle class="f-ink" cx="90" cy="98" r="5"/><circle class="f-surface" cx="90" cy="190" r="5"/>
@@ -924,9 +964,9 @@ $$ P(z) = P(0)\,e^{-\alpha z} $$
 <figcaption><b>Drawn:</b> electron energy upward, three times the same gap; filled dots are electrons, open dots are holes. Left: a defect holds the electron at a level inside the gap, and it falls in two steps, each giving heat. Middle: the electron falls in one step and a photon leaves. Right: a second electron takes the energy, is lifted high into the band, and gives it to the crystal as heat.</figcaption>
 </figure>
 <ul>
-<li><b>Defect (Shockley–Read–Hall, SRH).</b> A missing or foreign atom offers a level inside the gap, where a perfect crystal has none. An electron is caught there and then drops into a hole; both steps shake the atoms, which is heat. The defects are always present, so only one carrier has to arrive: twice the carriers, twice the rate, $A\,N$. $1/A$ is the average time until a defect catches a carrier, about 10 ns in a good crystal.</li>
-<li><b>Radiative.</b> An electron meets a hole and falls into it in one step. The whole energy leaves as one photon: spontaneous emission. Every electron can meet every hole, so the number of possible pairs counts: 3 electrons and 3 holes make $3\times3 = 9$ pairs, 6 and 6 make $36$. Twice the carriers, four times the rate, $B\,N^2$.</li>
-<li><b>Auger.</b> An electron falls into a hole, but a second electron next to them takes the energy instead of a photon. It is lifted high into the band and gives the energy to the crystal as heat within picoseconds. (Two holes and one electron can do the same.) Three carriers must be in the same place: twice the carriers, $2\times2\times2 = 8$ times the rate, $C\,N^3$.</li>
+<li><b>Defect (Shockley–Read–Hall, SRH), a loss.</b> A missing or foreign atom offers a level inside the gap, where a perfect crystal has none. An electron is caught there and then drops into a hole; both steps shake the atoms, which is heat. The defects are always present, so only one carrier has to arrive: twice the carriers, twice the rate, $A\,N$. $1/A$ is the average time until a defect catches a carrier, about 10 ns in a good crystal.</li>
+<li><b>Radiative, the wanted one.</b> An electron meets a hole and falls into it in one step. The whole energy leaves as one photon: spontaneous emission. Every electron can meet every hole, so the number of possible pairs counts: 3 electrons and 3 holes make $3\times3 = 9$ pairs, 6 and 6 make $36$. Twice the carriers, four times the rate, $B\,N^2$.</li>
+<li><b>Auger, a loss.</b> An electron falls into a hole, but a second electron next to them takes the energy instead of a photon. It is lifted high into the band and gives the energy to the crystal as heat within picoseconds. (Two holes and one electron can do the same.) Three carriers must be in the same place: twice the carriers, $2\times2\times2 = 8$ times the rate, $C\,N^3$.</li>
 </ul>
 <p>Added up, they give the total rate $R$ at which carriers are lost, and from it the carrier lifetime:</p>
 <div class="eq" data-label="Recombination rate and carrier lifetime" data-src="Coldren et al. (2012) Eq. (2.3c) · Agrawal (2021) §3.1.2" data-cite="1,3">

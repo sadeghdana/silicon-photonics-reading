@@ -13,11 +13,11 @@ window.YOUTUBE = {
  "A2-v3": "VRAcxiYPSfM@515-704.533-515",
  "A2-v4": "VRAcxiYPSfM@710-910.2-710",
  "A2-v5": "VRAcxiYPSfM@915-1130.333-915",
- "A3-v1": "uJu93neKUjU@7-283.833-0",
- "A3-v2": "uJu93neKUjU@289-489.3-289",
- "A3-v3": "uJu93neKUjU@494-715.467-494",
- "A3-v4": "uJu93neKUjU@721-1015.6-721",
- "A3-v5": "uJu93neKUjU@1021-1381.7-1021",
- "A3-v6": "uJu93neKUjU@1387-1817.167-1387",
- "A3-v7": "uJu93neKUjU@1822-2023-1822"
+ "A3-v1": "OhJaAZaCibY@7-297.3-0",
+ "A3-v2": "OhJaAZaCibY@302-511.933-302",
+ "A3-v3": "OhJaAZaCibY@517-868.967-517",
+ "A3-v4": "OhJaAZaCibY@874-1268.967-874",
+ "A3-v5": "OhJaAZaCibY@1274-1677.233-1274",
+ "A3-v6": "OhJaAZaCibY@1682-2352.833-1682",
+ "A3-v7": "OhJaAZaCibY@2358-2567.133-2358"
 };
