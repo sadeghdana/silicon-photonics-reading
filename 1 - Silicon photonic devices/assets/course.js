@@ -15,7 +15,7 @@
 
   function H(tag, cls, parent, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; if (parent) parent.appendChild(e); return e; }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  function loadScript(src, ok, fail) { var s = document.createElement('script'); s.src = src; s.onload = ok || null; s.onerror = fail || null; document.head.appendChild(s); }
+  function loadScript(src, ok, fail) { var s = document.createElement('script'); s.src = src + '?v=c1fcec9851'; s.onload = ok || null; s.onerror = fail || null; document.head.appendChild(s); }
 
   /* ---------- manifest helpers ---------- */
   var flat = [];
