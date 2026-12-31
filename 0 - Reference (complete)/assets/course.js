@@ -15,7 +15,7 @@
 
   function H(tag, cls, parent, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; if (parent) parent.appendChild(e); return e; }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  function loadScript(src, ok, fail) { var s = document.createElement('script'); s.src = src + '?v=b6d350df35'; s.onload = ok || null; s.onerror = fail || null; document.head.appendChild(s); }
+  function loadScript(src, ok, fail) { var s = document.createElement('script'); s.src = src + '?v=71224d5654'; s.onload = ok || null; s.onerror = fail || null; document.head.appendChild(s); }
 
   /* ---------- manifest helpers ---------- */
   var flat = [];
@@ -509,7 +509,7 @@
     if (!head || !L.length || !L[0].whole) return;
     var yt = cut[0] && cut.every(function (c) { return c && c[0] === cut[0][0]; }) ? cut[0][0] : '', file = !yt && L[0].join ? L[0].join[0] : ''; if (!yt && !file) return;
     var mmss = function (s) { s = Math.floor(s); return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); }, starts = L.map(function (v, i) { return yt ? parseInt(cut[i][1], 10) : v.join[1]; });
-    var box = document.createElement('div'); box.className = 'vid whole';
+    var box = document.createElement('div'); box.className = 'vid whole'; box.id = 'video';
     box.innerHTML = '<button type="button" class="vid-card" aria-expanded="false"><span class="vp"><img src="' + ROOT + 'videos/' + ch.id + '.jpg" alt=""></span><span class="vt"><small>Video of the whole page · ' + mmss(L[0].whole) + '</small><b>' + esc(ch.title) + '</b></span></button><div class="vs" hidden></div>';
     head.appendChild(box); box.vtitle = ch.title;          // inside the header: in line with the text
     var card = box.querySelector('.vid-card'), stage = box.querySelector('.vs');
@@ -531,6 +531,7 @@
       var el = stage.querySelector('video'); el.play();
       stage.querySelectorAll('.vc button').forEach(function (b) { b.onclick = function () { el.currentTime = +b.getAttribute('data-t') + 0.05; el.play(); }; });
     };
+    if (location.hash === '#video') { card.onclick(); box.scrollIntoView(); }          // from the cover on the start page: the video opens (online it waits for the YouTube play button)
   }
 
   function videos(ch) {

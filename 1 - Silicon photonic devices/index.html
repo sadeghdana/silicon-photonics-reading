@@ -5,11 +5,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Silicon Photonics &amp; High-Speed Links — course map</title>
-<link rel="stylesheet" href="assets/course.css?v=c1fcec9851">
-<script src="assets/chapters.js?v=c1fcec9851"></script>
-<script src="assets/plot.js?v=c1fcec9851"></script>
-<script src="assets/course.js?v=c1fcec9851"></script>
-<script src="assets/pathmap.js?v=c1fcec9851"></script>
+<link rel="stylesheet" href="assets/course.css?v=d3946cad58">
+<script src="assets/chapters.js?v=d3946cad58"></script>
+<script src="assets/plot.js?v=d3946cad58"></script>
+<script src="assets/course.js?v=d3946cad58"></script>
+<script src="assets/pathmap.js?v=d3946cad58"></script>
 <style>
   .map a rect { transition: stroke-width .12s; }
   .how { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 22px auto 30px; padding: 0; list-style: none; font: 14px/1.45 var(--font-ui); color: var(--ink-2); }
@@ -62,6 +62,13 @@
   .pm-note { font-size: 12.5px; color: var(--ink-3); }
   .pm-go { font-weight: 650; }
   @media (max-width: 900px) { .pm-body { grid-template-columns: 1fr; } .pm-detail { position: static; } }
+  .lh { font-size: 17px; margin: 26px 0 12px; }
+  .lgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 18px; }
+  .lcard { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; overflow: hidden; transition: border-color .15s, transform .15s; } .lcard:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .lpic { position: relative; display: block; aspect-ratio: 16 / 9; background: #10151f; } .lpic img { display: block; width: 100%; height: 100%; object-fit: cover; } .lpic.nopic img { display: none; }
+  .lpic::after { content: "\25B6"; position: absolute; right: 10px; bottom: 10px; width: 36px; height: 36px; line-height: 36px; text-align: center; text-indent: 2px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 13px; box-shadow: 0 2px 10px rgba(0,0,0,.35); } .lpic:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+  .lb { padding: 12px 16px 14px; display: flex; flex-direction: column; flex: 1; } .lb small { color: var(--ink-3); font-size: 13px; } .lb h4 { margin: 2px 0 10px; font-size: 17px; line-height: 1.3; } .lb h4 a { color: var(--ink); text-decoration: none; } .lb h4 a:hover { color: var(--accent); }
+  .lb p { margin: auto 0 0; padding-top: 9px; border-top: 1px solid var(--rule); display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 14px; line-height: 1.6; } .lb p a { white-space: nowrap; }
 </style>
 <!-- visit counter --><script async src="https://www.googletagmanager.com/gtag/js?id=G-7N1C1M180G"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-7N1C1M180G');</script>
@@ -116,12 +123,14 @@
       if (!ok && D.external) for (var k in D.external) if (D.external[k].file === f) a.setAttribute('href', Course.chUrl(D.external[k])); });
     function link(u, t) { return u ? '<a target="_blank" href="' + u + '">' + t + '</a>' : ''; }
     if (D.downloads) {
-      h = '<h2 class="band">Lecture notes and slides</h2><p class="blurb">Every chapter as a PDF of lecture notes and as slides (Presentation: one item per click; Outline: one page per slide).</p><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Chapter</th><th>Lecture notes</th><th>Slides</th></tr></thead><tbody>';
-      var lastC = null;
-      all.forEach(function (c) { var d = Course.downloads(c);
-        if (D.lecCourse && c.course && c.course !== lastC) { lastC = c.course; h += '<tr class="grp"><td colspan="3"><b>Course ' + c.course + ' · ' + esc(c.courseTitle || '') + '</b></td></tr>'; }
-        h += '<tr><td><b>' + (D.lectures && c.lec ? Course.lecWord(c) + Course.lecNum(c) + ' · ' : '') + c.id + '</b> ' + esc(c.title) + '</td><td>' + link(d.notes, 'PDF') + link(d.notesZip, 'zip') + '</td><td>' + link(d.slides, 'Presentation') + link(d.outline, 'Outline') + link(d.slidesZip, 'zip') + '</td></tr>'; });
-      h += '</tbody></table></div>';
+      h = '<h2 class="band">Lecture notes and slides</h2><p class="blurb">Every chapter as a PDF of lecture notes and as slides (Presentation: one item per click; Outline: one page per slide).</p>';
+      var lastC = null, open = false;
+      all.forEach(function (c) { var d = Course.downloads(c), u = Course.chUrl(c), n = D.lectures && c.lec ? Course.lecWord(c) + Course.lecNum(c) : '';
+        if (D.lecCourse && c.course && c.course !== lastC) { lastC = c.course; h += (open ? '</div>' : '') + '<h3 class="lh">Course ' + c.course + ' · ' + esc(c.courseTitle || '') + '</h3>'; open = false; }
+        if (!open) { h += '<div class="lgrid">'; open = true; }
+        h += '<section class="lcard"><a class="lpic" href="' + u + '#video" aria-label="Video: ' + esc(c.title) + '"><img src="' + Course.url('videos/' + c.id + '.jpg') + '" alt="" loading="lazy" onerror="this.parentNode.classList.add(\'nopic\')"></a>' +
+          '<div class="lb"><small>' + n + '</small><h4><a href="' + u + '">' + c.id + ' · ' + esc(c.title) + '</a></h4><p><a href="' + u + '"><b>Chapter page</b></a>' + link(d.notes, 'Lecture notes') + link(d.slides, 'Slides') + link(d.outline, 'Outline') + link(d.notesZip, 'Notes zip') + link(d.slidesZip, 'Slides zip') + '</p></div></section>'; });
+      h += open ? '</div>' : '';
       document.getElementById('dl').innerHTML = h; h = '';
     }
     (D.extras || []).forEach(function (x) {
