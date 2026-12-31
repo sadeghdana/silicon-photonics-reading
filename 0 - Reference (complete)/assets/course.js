@@ -15,7 +15,7 @@
 
   function H(tag, cls, parent, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; if (parent) parent.appendChild(e); return e; }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  function loadScript(src, ok, fail) { var s = document.createElement('script'); s.src = src + '?v=71224d5654'; s.onload = ok || null; s.onerror = fail || null; document.head.appendChild(s); }
+  function loadScript(src, ok, fail) { var s = document.createElement('script'); s.src = src + '?v=eb16af9ff2'; s.onload = ok || null; s.onerror = fail || null; document.head.appendChild(s); }
 
   /* ---------- manifest helpers ---------- */
   var flat = [];
@@ -143,6 +143,13 @@
     document.body.insertAdjacentHTML('afterbegin', html);
   }
 
+  /* the "All courses" page, one level above this folder; the theme goes along (browsers that keep separate storage per local file) */
+  function hubUrl() { return new URL(DATA.hub, ROOT).href; }
+  function themeNow() { return document.documentElement.getAttribute('data-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); }
+  if (DATA.hub) document.addEventListener('click', function (ev) {
+    var a = ev.target.closest && ev.target.closest('a[href]'), here = document.body.getAttribute('data-page') === 'courses'; if (!a || a.target === '_blank') return;
+    var u = a.href.split('#'), page = u[0].split('?')[0]; if (page === hubUrl() || (here && /\.html$/.test(page) && page.indexOf(new URL('.', hubUrl()).href) === 0)) a.href = page + '?theme=' + themeNow() + (u[1] ? '#' + u[1] : '');
+  }, true);
   /* ---------- top bar + search ---------- */
   var searchLoaded = false;
   function topbar() {
@@ -153,7 +160,7 @@
     if (pref === 'hidden') document.body.classList.add('nav-hidden');
     /* default (no choice made yet): show the list briefly, then slide it away; wait while the pointer is on it */
     var autoT = null;
-    if (!pref && !narrow()) {
+    if (!pref && !narrow() && document.body.getAttribute('data-page') !== 'courses') {          // on All courses the list stays open
       var autoHide = function () {
         var sb = document.querySelector('.sidebar');
         if (sb && sb.matches(':hover')) { autoT = setTimeout(autoHide, 1500); return; }
@@ -221,7 +228,8 @@
     try { var q0 = new URLSearchParams(location.search).get('q'); if (q0) { inp.value = q0; need(run); } } catch (e) { }
     H('span', 'spacer', bar);
     var nav = H('nav', '', bar);
-    nav.innerHTML = (DATA.hub ? '<a href="' + new URL(DATA.hub, ROOT).href + '" onclick="this.href=this.href.split(\'?\')[0]+\'?theme=\'+(document.documentElement.getAttribute(\'data-theme\')||(matchMedia(\'(prefers-color-scheme: dark)\').matches?\'dark\':\'light\'))">All courses</a>' : '') + '<a href="' + ROOT + 'index.html">Course map</a><a href="' + ROOT + 'atlas.html">Equation atlas</a><a href="' + ROOT + 'glossary.html">Glossary</a>' + (DATA.noPlan ? '' : '<a href="' + ROOT + 'plan.html">Study paths</a>') + (DATA.publicCopy ? '' : '<a href="' + ROOT + 'verification.html">Verification</a>');
+    var on = function (p) { return document.body.getAttribute('data-page') === p ? ' class="on" aria-current="page"' : ''; };
+    nav.innerHTML = (DATA.hub ? '<a' + on('courses') + ' href="' + hubUrl() + '">All courses</a>' : '') + '<a href="' + ROOT + 'index.html">Course map</a><a' + on('atlas') + ' href="' + ROOT + 'atlas.html">Equation atlas</a><a' + on('glossary') + ' href="' + ROOT + 'glossary.html">Glossary</a>' + (DATA.noPlan ? '' : '<a href="' + ROOT + 'plan.html">Study paths</a>') + (DATA.publicCopy ? '' : '<a href="' + ROOT + 'verification.html">Verification</a>');
     var zb = H('button', 'icon-btn zoom-ind', bar, ''); zb.title = 'Page zoom for every chapter: Cmd/Ctrl + and −. Click to reset to 100 %';
     zb.onclick = function () { setZoom(1, true); };
     var toast = H('div', 'zoom-toast', document.body), toastT = null;
@@ -239,9 +247,10 @@
     var cur = curId ? C.chapter(curId) : null;
     // switch course from any page: the reference (all courses) and each course
     if (DATA.courses && DATA.courses.length) {
-      var cw = H('nav', 'course-switch', sb, '<div class="cs-head">Courses</div>');
+      var cw = H('nav', 'course-switch', sb, '<div class="cs-head">Courses</div>'), all = document.body.getAttribute('data-page') === 'courses';
+      if (DATA.hub) H('a', 'cs-link' + (all ? ' cur' : ''), cw, '<span>Overview · all courses</span><small>' + (DATA.courses.length - 1) + ' courses</small>').href = hubUrl();
       DATA.courses.forEach(function (k) {
-        var a = H('a', 'cs-link' + (k.here ? ' cur' : ''), cw, '<span>' + esc(k.title.replace(/^Reference: all courses in one$/, 'Reference · all courses')) + '</span><small>' + esc(k.sub) + '</small>');
+        var a = H('a', 'cs-link' + (k.here && !all ? ' cur' : ''), cw, '<span>' + esc(k.title.replace(/^Reference: all courses in one$/, 'Reference · all courses')) + '</span><small>' + esc(k.sub) + '</small>');
         a.href = C.url(k.url.split('/').map(encodeURIComponent).join('/'));
       });
     }
