@@ -186,6 +186,41 @@ window.COURSE = {
   "Silicon Photonics & High-Speed Links: the reference",
   "All 4 courses in one place."
  ],
+ "courses": [
+  {
+   "title": "Reference: all courses in one",
+   "sub": "58 chapters",
+   "url": "../0 - Reference (complete)/index.html",
+   "here": true
+  },
+  {
+   "title": "Course 1 · Silicon Photonic Devices",
+   "sub": "27 chapters",
+   "url": "../1 - Silicon photonic devices/index.html",
+   "here": false
+  },
+  {
+   "title": "Course 2 · Optical Links and Transceiver Electronics",
+   "sub": "12 chapters",
+   "url": "../2 - Optical links and transceiver electronics/index.html",
+   "here": false,
+   "soon": true
+  },
+  {
+   "title": "Course 3 · High-Speed SerDes and Signal Integrity",
+   "sub": "9 chapters",
+   "url": "../3 - High-speed SerDes and signal integrity/index.html",
+   "here": false,
+   "soon": true
+  },
+  {
+   "title": "Course 4 · Platform, Packaging and Systems",
+   "sub": "10 chapters",
+   "url": "../4 - Platform, packaging and systems/index.html",
+   "here": false,
+   "soon": true
+  }
+ ],
  "noPlan": true,
  "brand": [
   "Silicon Photonics &amp; High-Speed Links",

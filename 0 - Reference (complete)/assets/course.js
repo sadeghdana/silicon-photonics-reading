@@ -15,7 +15,7 @@
 
   function H(tag, cls, parent, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; if (parent) parent.appendChild(e); return e; }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  function loadScript(src, ok, fail) { var s = document.createElement('script'); s.src = src + '?v=eb16af9ff2'; s.onload = ok || null; s.onerror = fail || null; document.head.appendChild(s); }
+  function loadScript(src, ok, fail) { var s = document.createElement('script'); s.src = src + '?v=fef7484287'; s.onload = ok || null; s.onerror = fail || null; document.head.appendChild(s); }
 
   /* ---------- manifest helpers ---------- */
   var flat = [];
@@ -229,7 +229,7 @@
     H('span', 'spacer', bar);
     var nav = H('nav', '', bar);
     var on = function (p) { return document.body.getAttribute('data-page') === p ? ' class="on" aria-current="page"' : ''; };
-    nav.innerHTML = (DATA.hub ? '<a' + on('courses') + ' href="' + hubUrl() + '">All courses</a>' : '') + '<a href="' + ROOT + 'index.html">Course map</a><a' + on('atlas') + ' href="' + ROOT + 'atlas.html">Equation atlas</a><a' + on('glossary') + ' href="' + ROOT + 'glossary.html">Glossary</a>' + (DATA.noPlan ? '' : '<a href="' + ROOT + 'plan.html">Study paths</a>') + (DATA.publicCopy ? '' : '<a href="' + ROOT + 'verification.html">Verification</a>');
+    nav.innerHTML = (DATA.hub ? '<a' + on('courses') + ' href="' + hubUrl() + '">All courses</a>' : '') + '<a href="' + ROOT + 'index.html">Course map</a><a' + on('atlas') + ' href="' + ROOT + 'atlas.html">Equation atlas</a><a' + on('glossary') + ' href="' + ROOT + 'glossary.html">Glossary</a>' + (DATA.noPlan ? '' : '<a href="' + ROOT + 'plan.html">Study paths</a>') + (DATA.publicCopy || DATA.hub ? '' : '<a href="' + ROOT + 'verification.html">Verification</a>');
     var zb = H('button', 'icon-btn zoom-ind', bar, ''); zb.title = 'Page zoom for every chapter: Cmd/Ctrl + and −. Click to reset to 100 %';
     zb.onclick = function () { setZoom(1, true); };
     var toast = H('div', 'zoom-toast', document.body), toastT = null;
@@ -248,17 +248,20 @@
     // switch course from any page: the reference (all courses) and each course
     if (DATA.courses && DATA.courses.length) {
       var cw = H('nav', 'course-switch', sb, '<div class="cs-head">Courses</div>'), all = document.body.getAttribute('data-page') === 'courses';
-      if (DATA.hub) H('a', 'cs-link' + (all ? ' cur' : ''), cw, '<span>Overview · all courses</span><small>' + (DATA.courses.length - 1) + ' courses</small>').href = hubUrl();
       DATA.courses.forEach(function (k) {
-        var a = H('a', 'cs-link' + (k.here && !all ? ' cur' : ''), cw, '<span>' + esc(k.title.replace(/^Reference: all courses in one$/, 'Reference · all courses')) + '</span><small>' + esc(k.sub) + '</small>');
-        a.href = C.url(k.url.split('/').map(encodeURIComponent).join('/'));
+        var a = H(k.soon ? 'span' : 'a', 'cs-link' + (k.soon ? ' soon' : '') + (k.here && !all ? ' cur' : ''), cw, '<span>' + esc(k.title.replace(/^Reference: all courses in one$/, 'Reference · all courses')) + '</span><small>' + esc(k.sub) + '</small>');
+        if (k.soon) a.title = 'Coming soon'; else a.href = C.url(k.url.split('/').map(encodeURIComponent).join('/'));
       });
+    }
+    if (DATA.hub) {          // the links of the top bar, which are hidden in a narrow window (css: .cs-pages)
+      var pg = H('nav', 'course-switch cs-pages', sb, '<div class="cs-head">Pages</div>'), dp = document.body.getAttribute('data-page');
+      [['courses', 'All courses', hubUrl()], ['index', 'Course map', ROOT + 'index.html'], ['atlas', 'Equation atlas', ROOT + 'atlas.html'], ['glossary', 'Glossary', ROOT + 'glossary.html']].forEach(function (k) { H('a', 'cs-link' + (dp === k[0] ? ' cur' : ''), pg, '<span>' + k[1] + '</span>').href = k[2]; });
     }
     C.outline().forEach(function (p) {
       var d = H('details', 'part', sb); if (!cur || cur.part.id === p.id || DATA.outline) d.open = true;
       var nd = p.chapters.filter(function (c) { return C.isDone(c.id); }).length;
       H('summary', '', d, '<span class="pid">' + p.id + '</span>' + esc(p.title) + '<span class="cnt">' + nd + '/' + p.chapters.length + '</span>');
-      if (p.url) { var go = H('a', 'part-go', d, 'Open Course ' + p.id + ' on its own →'); go.href = C.url(p.url.split('/').map(encodeURIComponent).join('/')); }
+      if (p.url && !DATA.courses) { var go = H('a', 'part-go', d, 'Open Course ' + p.id + ' on its own →'); go.href = C.url(p.url.split('/').map(encodeURIComponent).join('/')); }
       p.chapters.forEach(function (c) {
         var a = H(c.soon ? 'span' : 'a', 'ch-link' + (c.soon ? ' soon' : '') + (c.id === curId ? ' cur' : '') + (C.isDone(c.id) ? ' done' : ''), d, '<span class="cid' + (DATA.lectures && c.lec ? ' lecn' : '') + '">' + (DATA.lectures && c.lec ? C.lecNum(c) : c.id) + '</span><span>' + (DATA.lectures && c.lec ? '<small class="sid">' + c.id + '</small> ' : '') + esc(c.title) + '</span>');
         if (c.soon) { a.title = 'Coming soon'; return; }
