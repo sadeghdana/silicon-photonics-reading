@@ -527,6 +527,7 @@
              render: function (v, ui) { ui.plot(0, {...}); ui.readout([['Q', '12 300'], ...]);
                                         ui.badge('Critical coupling', 'good'); ui.note('html'); } }
      ui.slot(i) returns the i-th plot container for fully custom drawing.
+     ui.shape([{ w, h, label, draw: function (S, svg) {} }, ...]) draws the device itself, above the plots, so that every slider is seen on a shape.
      ============================================================ */
   function demo(host, cfg) {
     host = $(host); if (!host) { console.error('Course.demo: host not found'); return; }
@@ -541,8 +542,9 @@
     function size(o) { if (n >= 2 && !o.w) { o.w = 440; o.h = o.h || 310; } return o; }
     var slots = []; for (var i = 0; i < n; i++) slots.push(H('div', '', plots));
     var read = H('div', 'demo-read', main), note = H('div', 'demo-note', main);
-    var v = {}, pending = false;
+    var v = {}, pending = false, sh = null;
     var ui = {
+      shape: function (list) { if (!sh) { sh = H('div', 'demo-shape', main); main.insertBefore(sh, plots); } sh.innerHTML = ''; list.forEach(function (p) { var g = S('svg', { viewBox: '0 0 ' + p.w + ' ' + p.h, role: 'img', 'aria-label': p.label }, sh); p.draw(S, g); svgSup(g); }); return sh; },
       plot: function (i, o) { if (typeof i === 'object') { o = i; i = 0; } return plot(slots[i], size(o)); },
       bars: function (i, o) { if (typeof i === 'object') { o = i; i = 0; } return bars(slots[i], size(o)); },
       slot: function (i) { return slots[i || 0]; },

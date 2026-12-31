@@ -20,7 +20,7 @@ window.COURSE = {
      "courseTitle": "Silicon Photonic Devices",
      "lec": 1,
      "lecN": 2,
-     "lecOf": 60,
+     "lecOf": 61,
      "lectures": [
       {
        "n": 1,
@@ -57,7 +57,7 @@ window.COURSE = {
      "courseTitle": "Silicon Photonic Devices",
      "lec": 3,
      "lecN": 2,
-     "lecOf": 60,
+     "lecOf": 61,
      "lectures": [
       {
        "n": 3,
@@ -94,21 +94,21 @@ window.COURSE = {
      "courseTitle": "Silicon Photonic Devices",
      "lec": 5,
      "lecN": 2,
-     "lecOf": 60,
+     "lecOf": 61,
      "lectures": [
       {
        "n": 5,
        "part": 1,
        "of": 2,
        "first": "gap",
-       "mins": 80
+       "mins": 75
       },
       {
        "n": 6,
        "part": 2,
        "of": 2,
        "first": "bias",
-       "mins": 70
+       "mins": 75
       },
       {
        "n": 6,
@@ -124,6 +124,54 @@ window.COURSE = {
       "slides": "Slides/Slides - Chapter A3 - Semiconductor essentials - Presentation.pdf",
       "outline": "Slides/Slides - Chapter A3 - Semiconductor essentials - Outline.pdf",
       "vslides": "Slides/Slides - Chapter A3 - Semiconductor essentials - Video slides.pdf"
+     }
+    },
+    {
+     "id": "B1",
+     "file": "B1-waveguides.html",
+     "title": "Slab waveguides",
+     "sub": "Guided modes, the V number, effective index, confinement and group index.",
+     "mins": 165,
+     "pre": [
+      "A1"
+     ],
+     "days": [
+      29
+     ],
+     "course": 1,
+     "courseTitle": "Silicon Photonic Devices",
+     "lec": 7,
+     "lecN": 2,
+     "lecOf": 61,
+     "lectures": [
+      {
+       "n": 7,
+       "part": 1,
+       "of": 2,
+       "first": "geometry-and-notation",
+       "mins": 120
+      },
+      {
+       "n": 8,
+       "part": 2,
+       "of": 2,
+       "first": "mode-shapes-confinement-and-group-index",
+       "mins": 45
+      },
+      {
+       "n": 8,
+       "part": 3,
+       "of": 2,
+       "first": "appendix",
+       "mins": 5,
+       "appendix": true
+      }
+     ],
+     "dl": {
+      "notes": "Lecture notes/Chapter B1 - Slab waveguides.pdf",
+      "slides": "Slides/Slides - Chapter B1 - Slab waveguides - Presentation.pdf",
+      "outline": "Slides/Slides - Chapter B1 - Slab waveguides - Outline.pdf",
+      "vslides": "Slides/Slides - Chapter B1 - Slab waveguides - Video slides.pdf"
      }
     }
    ]
@@ -147,14 +195,14 @@ window.COURSE = {
  "lecCourse": true,
  "publicCopy": true,
  "soon": {
-  "B1": "Waveguides",
-  "B2": "Couplers, splitters and the MZI",
-  "B3": "Polarization control: rotators and splitter-rotators",
-  "B4": "Ring resonators",
-  "B5": "Fiber-to-chip coupling and polarization",
-  "B6": "WDM filters and their thermal problem",
-  "B7": "Fiber array units and lensed adapters",
-  "B8": "Lot, wafer and die variation",
+  "B2": "Strip, rib and fiber waveguides",
+  "B3": "Couplers, splitters and the MZI",
+  "B4": "Polarization control: rotators and splitter-rotators",
+  "B5": "Ring resonators",
+  "B6": "Fiber-to-chip coupling and polarization",
+  "B7": "WDM filters and their thermal problem",
+  "B8": "Fiber array units and lensed adapters",
+  "B9": "Lot, wafer and die variation",
   "C1": "How a laser works",
   "C2": "Laser dynamics",
   "C3": "RIN, linewidth and chirp",
@@ -228,140 +276,146 @@ window.COURSE = {
     },
     {
      "id": "B1",
-     "title": "Waveguides",
+     "title": "Slab waveguides",
      "lec": 7,
-     "lecN": 3
+     "lecN": 2
     },
     {
      "id": "B2",
-     "title": "Couplers, splitters and the MZI",
-     "lec": 10,
-     "lecN": 3
+     "title": "Strip, rib and fiber waveguides",
+     "lec": 9,
+     "lecN": 2
     },
     {
      "id": "B3",
-     "title": "Polarization control: rotators and splitter-rotators",
-     "lec": 13,
-     "lecN": 2
+     "title": "Couplers, splitters and the MZI",
+     "lec": 11,
+     "lecN": 3
     },
     {
      "id": "B4",
-     "title": "Ring resonators",
-     "lec": 15,
-     "lecN": 3
-    },
-    {
-     "id": "B5",
-     "title": "Fiber-to-chip coupling and polarization",
-     "lec": 18,
-     "lecN": 4
-    },
-    {
-     "id": "B6",
-     "title": "WDM filters and their thermal problem",
-     "lec": 22,
-     "lecN": 3
-    },
-    {
-     "id": "B7",
-     "title": "Fiber array units and lensed adapters",
-     "lec": 25,
+     "title": "Polarization control: rotators and splitter-rotators",
+     "lec": 14,
      "lecN": 2
     },
     {
+     "id": "B5",
+     "title": "Ring resonators",
+     "lec": 16,
+     "lecN": 3
+    },
+    {
+     "id": "B6",
+     "title": "Fiber-to-chip coupling and polarization",
+     "lec": 19,
+     "lecN": 4
+    },
+    {
+     "id": "B7",
+     "title": "WDM filters and their thermal problem",
+     "lec": 23,
+     "lecN": 3
+    },
+    {
      "id": "B8",
+     "title": "Fiber array units and lensed adapters",
+     "lec": 26,
+     "lecN": 2
+    },
+    {
+     "id": "B9",
      "title": "Lot, wafer and die variation",
-     "lec": 27,
+     "lec": 28,
      "lecN": 2
     },
     {
      "id": "C1",
      "title": "How a laser works",
-     "lec": 29,
+     "lec": 30,
      "lecN": 2
     },
     {
      "id": "C2",
      "title": "Laser dynamics",
-     "lec": 31,
+     "lec": 32,
      "lecN": 2
     },
     {
      "id": "C3",
      "title": "RIN, linewidth and chirp",
-     "lec": 33,
+     "lec": 34,
      "lecN": 2
     },
     {
      "id": "C4",
      "title": "Temperature and laser architectures",
-     "lec": 35,
+     "lec": 36,
      "lecN": 2
     },
     {
      "id": "C5",
      "title": "Multi-wavelength sources: combs and quantum-dot lasers",
-     "lec": 37,
+     "lec": 38,
      "lecN": 2
     },
     {
      "id": "C6",
      "title": "MicroLEDs and VCSELs",
-     "lec": 39,
+     "lec": 40,
      "lecN": 2
     },
     {
      "id": "D1",
      "title": "Electro-optic effects",
-     "lec": 41,
+     "lec": 42,
      "lecN": 2
     },
     {
      "id": "D2",
      "title": "The pn-junction phase shifter",
-     "lec": 43,
+     "lec": 44,
      "lecN": 2
     },
     {
      "id": "D3",
      "title": "The Mach–Zehnder modulator",
-     "lec": 45,
+     "lec": 46,
      "lecN": 4
     },
     {
      "id": "D4",
      "title": "Traveling-wave electrodes",
-     "lec": 49,
+     "lec": 50,
      "lecN": 2
     },
     {
      "id": "D5",
      "title": "Microring modulators",
-     "lec": 51,
+     "lec": 52,
      "lecN": 2
     },
     {
      "id": "D6",
      "title": "Heaters, tuning and control loops",
-     "lec": 53,
+     "lec": 54,
      "lecN": 2
     },
     {
      "id": "D7",
      "title": "Beyond silicon: TFLN, BTO, EAMs and polymers",
-     "lec": 55,
+     "lec": 56,
      "lecN": 2
     },
     {
      "id": "E1",
      "title": "Germanium photodiodes",
-     "lec": 57,
+     "lec": 58,
      "lecN": 2
     },
     {
      "id": "E2",
      "title": "Avalanche photodiodes",
-     "lec": 59,
+     "lec": 60,
      "lecN": 2
     }
    ]
