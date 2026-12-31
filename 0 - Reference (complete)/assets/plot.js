@@ -322,7 +322,7 @@
       var lg = H('div', 'legend', host);
       named.forEach(function (s) {
         var i = series.indexOf(s), sp = H('span', '', lg);
-        var ic = H('i', (s.line === false ? 'dot' : s.dash ? 'dash' : ''), sp);
+        var ic = H('i', (s.line === false ? 'dot' : s.dash ? (/^[12](\.\d+)? /.test(s.dash) ? 'dash dots' : 'dash') : ''), sp);
         ic.style.color = colorOf(s.color, i); ic.style.borderColor = colorOf(s.color, i);
         H('span', 'lgt', sp).textContent = s.name;      // one inline run, so x_y / a² scripts stay inline
       });
